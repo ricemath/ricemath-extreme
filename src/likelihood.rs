@@ -119,3 +119,149 @@ pub fn gpd_log_likelihood<T: Float>(
     }
     value(sum)
 }
+
+/// First two derivatives of `ln(1 + u) / u`, including the removable limit.
+fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
+    if u.abs() < T::HALF {
+        // At |u| < 1/2, 80 terms leave less than 2^-70 in either derivative.
+        let (mut first, mut second) = (T::ZERO, T::ZERO);
+        let mut k = T::from_f64(80.0);
+        for n in (1..=80).rev() {
+            let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+            first = first * u + sign * k / (k + T::ONE);
+            if n >= 2 {
+                second = second * u + sign * k * (k - T::ONE) / (k + T::ONE);
+            }
+            k = k - T::ONE;
+        }
+        (first, second)
+    } else {
+        let inv = T::ONE / (T::ONE + u);
+        let first = (inv - r) / u;
+        (first, (-inv * inv - T::TWO * first) / u)
+    }
+}
+
+/// Analytic derivatives in `(loc, scale, shape)`, summed in observation order.
+fn derivatives<T: Float>(
+    data: &[T], loc: T, scale: T, shape: T, gev: bool,
+) -> Result<([T; 3], [[T; 3]; 3]), Error> {
+    check_data(data, 1)?;
+    check_finite(if gev { "loc" } else { "threshold" }, loc)?;
+    check_positive("scale", scale)?;
+    check_finite("shape", shape)?;
+    let q = T::ONE / scale;
+    let (mut score, mut info) = ([T::ZERO; 3], [[T::ZERO; 3]; 3]);
+    for &x in data {
+        let z = (x - loc) / scale;
+        let u = shape * z;
+        if !z.is_finite() || !u.is_finite() || u <= -T::ONE || (!gev && z < T::ZERO) {
+            return Err(no_value("an observation is outside the support or not finite"));
+        }
+        let inv = T::ONE / (T::ONE + u);
+        let r = log1p_ratio(u);
+        let (rp, rpp) = ratio_derivatives(u, r);
+        let l = z * r;
+        let e = if gev { (-l).exp() } else { T::ZERO };
+        let a = e - T::ONE - shape;
+        let dl = [-q * inv, -z * q * inv, z * z * rp];
+        let inv2 = inv * inv;
+        let ms = q * q * inv2;
+        let mx = q * z * inv2;
+        let sx = q * z * z * inv2;
+        let ddl = [
+            [-shape * ms, ms, mx],
+            [ms, q * q * z * (T::TWO + u) * inv2, sx],
+            [mx, sx, z * z * z * rpp],
+        ];
+        for (i, ((g, row), (&li, second))) in score.iter_mut().zip(&mut info)
+            .zip(dl.iter().zip(ddl)).enumerate()
+        {
+            *g = *g + a * li - if i == 1 { q } else { T::ZERO }
+                - if i == 2 { l } else { T::ZERO };
+            for (j, ((h, lij), &lj)) in row.iter_mut().zip(second).zip(&dl).enumerate() {
+                let cross = (if i == 2 { lj } else { T::ZERO })
+                    + (if j == 2 { li } else { T::ZERO });
+                *h = *h - (a * lij - e * (li * lj) - cross
+                    + if i == 1 && j == 1 { q * q } else { T::ZERO });
+            }
+        }
+    }
+    Ok((score, info))
+}
+
+/// Check every requested result component for overflow.
+fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
+    for &x in &v { value(x)?; }
+    Ok(v)
+}
+
+/// Score of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
+/// Returns [`Error::NoValue`] outside the open support or for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_extreme::likelihood::gev_score;
+/// assert_eq!(gev_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [0.0, -1.0, 0.0]);
+/// ```
+pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T; 3], Error> {
+    finite_vector(derivatives(data, loc, scale, shape, true)?.0)
+}
+
+/// Negative Hessian of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
+/// Returns [`Error::NoValue`] outside the open support or for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_extreme::likelihood::gev_observed_information;
+/// let info = gev_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
+/// assert_eq!(info[0][0], 1.0);
+/// ```
+pub fn gev_observed_information<T: Float>(
+    data: &[T], loc: T, scale: T, shape: T,
+) -> Result<[[T; 3]; 3], Error> {
+    let info = derivatives(data, loc, scale, shape, true)?.1;
+    for row in info { finite_vector(row)?; }
+    Ok(info)
+}
+
+/// Score of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.
+/// Returns [`Error::NoValue`] outside the support or for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_extreme::likelihood::gpd_score;
+/// assert_eq!(gpd_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [-1.0, 0.0]);
+/// ```
+pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<[T; 2], Error> {
+    let [_, s, x] = derivatives(data, threshold, scale, shape, false)?.0;
+    finite_vector([s, x])
+}
+
+/// Negative Hessian of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.
+/// Returns [`Error::NoValue`] outside the support or for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_extreme::likelihood::gpd_observed_information;
+/// let info = gpd_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
+/// assert_eq!(info[0][0], -1.0);
+/// ```
+pub fn gpd_observed_information<T: Float>(
+    data: &[T], threshold: T, scale: T, shape: T,
+) -> Result<[[T; 2]; 2], Error> {
+    let [_, [_, ss, sx], [_, xs, xx]] = derivatives(data, threshold, scale, shape, false)?.1;
+    Ok([finite_vector([ss, sx])?, finite_vector([xs, xx])?])
+}
