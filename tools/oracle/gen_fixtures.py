@@ -12,18 +12,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
+from importlib import import_module
 import math
 import multiprocessing
 import platform
 import sys
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Any, Protocol, TypeAlias, cast
 
-import mpmath as mp
-import numpy as np
-import scipy
-from scipy import stats
+# Oracle dependencies are optional for the repository gate and have no bundled stubs.
+mp = import_module("mpmath")
+np = import_module("numpy")
+scipy = import_module("scipy")
+stats = import_module("scipy.stats")
+MPFloat: TypeAlias = Any
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -157,7 +160,7 @@ def _adjust(fam: str, data: list[float], loc: float) -> list[float] | None:
     """Move the largest value so that the PWM shape is near 0; None when no move can."""
     mp.mp.dps = 40
 
-    def shape_of(top: float) -> mp.mpf:
+    def shape_of(top: float) -> MPFloat:
         d = [*data[:-1], top]
         if fam == "gev":
             return fm.gev_fit_pwm(d)["shape"]
@@ -207,14 +210,14 @@ def _not_o(fun: Callable) -> Callable:
 
 
 @_not_o
-def cond(fun: Callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf:
+def cond(fun: Callable, args: list[float], skip: tuple[int, ...] = ()) -> MPFloat:
     """Sum over the arguments a of |a d fun / d a| (the condition of the problem)."""
     total = mp.mpf(0)
     for i, a in enumerate(args):
         if a == 0 or i in skip:
             continue
 
-        def g(t: mp.mpf, i: int = i) -> mp.mpf:
+        def g(t: MPFloat, i: int = i) -> MPFloat:
             b = [mp.mpf(v) for v in args]
             b[i] = t
             return fun(*b)
@@ -223,7 +226,7 @@ def cond(fun: Callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf
     return total
 
 
-def _diff(g: Callable, a: mp.mpf) -> mp.mpf:
+def _diff(g: Callable, a: MPFloat) -> MPFloat:
     """Return g'(a): central, or one-sided at an end of the support (x = loc of the GPD)."""
     for side in (0, 1, -1):
         try:
@@ -240,9 +243,9 @@ class Row:
         """Make a row of `function` at `args` (variant: '-', a sample, a field)."""
         self.function, self.variant, self.args = function, variant, args
         self.error = "-"
-        self.o: mp.mpf | None = None
-        self.scale: mp.mpf | None = None
-        self.s: mp.mpf | None = None
+        self.o: MPFloat | None = None
+        self.scale: MPFloat | None = None
+        self.s: MPFloat | None = None
         self.x: float | None = None
 
 
@@ -308,7 +311,7 @@ def scalar(fun: str, a: list[float], variant: str) -> tuple:
 
 
 @_not_o
-def _s_dist(fam: str, name: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_dist(fam: str, name: str, a: list[float], o: MPFloat) -> MPFloat | None:
     """Compute route S of the distribution functions.
 
     pdf and ln_pdf: the derivative of cdf (or of sf in the upper tail); cdf and sf: one Newton
@@ -339,7 +342,7 @@ def _s_dist(fam: str, name: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
 
 
 @_not_o
-def _s_quantile(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_quantile(fam: str, a: list[float], o: MPFloat) -> MPFloat | None:
     if a[0] in (0.0, 1.0):
         return None
     mp.mp.dps = fm.S_DPS + 20
@@ -354,7 +357,7 @@ def _s_quantile(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
 
 
 @_not_o
-def _s_return(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_return(fam: str, a: list[float], o: MPFloat) -> MPFloat | None:
     mp.mp.dps = fm.S_DPS + 20
     if fam == "gev":
         target = 1 / mp.mpf(a[0])
@@ -369,7 +372,7 @@ def _s_return(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
     return o - (target - fm.gpd("sf", o, *rest)) / d
 
 
-def _points(lo: mp.mpf) -> list[mp.mpf]:
+def _points(lo: MPFloat) -> list[MPFloat]:
     """Split points of a quantile integral on [lo, 1]: dense toward the singular end 1."""
     pts = [lo]
     pts += [1 - mp.mpf(10) ** -j for j in range(1, 13) if 1 - mp.mpf(10) ** -j > lo]
@@ -384,7 +387,7 @@ def _inner(fam: str) -> Callable:
     """
     q = fm.gev_quantile if fam == "gev" else fm.gpd_quantile
 
-    def inner(p: mp.mpf, *rest: float) -> mp.mpf:
+    def inner(p: MPFloat, *rest: float) -> MPFloat:
         if p <= 0 or p >= 1:
             return mp.mpf(0)
         return q(p, *rest)
@@ -393,7 +396,7 @@ def _inner(fam: str) -> Callable:
 
 
 @_not_o
-def _s_moment(fam: str, name: str, a: list[float]) -> mp.mpf | None:
+def _s_moment(fam: str, name: str, a: list[float]) -> MPFloat | None:
     """Route S: the quantile integrals of the mean and of the variance."""
     mp.mp.dps = fm.S_DPS
     q = _inner(fam)
@@ -409,14 +412,14 @@ def _s_moment(fam: str, name: str, a: list[float]) -> mp.mpf | None:
 
 
 @_not_o
-def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
+def _s_lmom(fam: str, a: list[float], field: str) -> MPFloat | None:
     mp.mp.dps = fm.S_DPS
     if a[2] > 0.5 or a[2] < -3 or a[:2] != [0.0, 1.0]:
         return None
     q = _inner(fam)
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
 
-    def lm(w: Callable) -> mp.mpf:
+    def lm(w: Callable) -> MPFloat:
         return cast("mp.mpf", mp.quad(lambda p: q(p, *a) * w(p), pts))
 
     v = {"l1": lambda: lm(lambda _p: 1),
@@ -427,7 +430,7 @@ def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
 
 
 @_not_o
-def _s_mean_excess(a: list[float]) -> mp.mpf | None:
+def _s_mean_excess(a: list[float]) -> MPFloat | None:
     """Route S: the mean of Q(p) - v over p in [F(v), 1] (the quantile integral)."""
     mp.mp.dps = fm.S_DPS
     v, u, s, k = (mp.mpf(t) for t in a)
@@ -484,7 +487,7 @@ def data_row(row: Row) -> Row:
     return row
 
 
-def _weights(n: int) -> dict[str, list[mp.mpf]]:
+def _weights(n: int) -> dict[str, list[MPFloat]]:
     w0 = [mp.mpf(1) / n] * n
     w1 = [mp.mpf(i) / ((n - 1) * n) for i in range(n)]
     w2 = [mp.mpf(i * (i - 1)) / ((n - 1) * (n - 2) * n) for i in range(n)]
@@ -544,7 +547,7 @@ def _gev_pwm(data: list[float], field: str) -> tuple:
         {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
     keys = ["l1", "l2", "t3"]
 
-    def from_l(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
+    def from_l(l1: MPFloat, l2: MPFloat, t3: MPFloat) -> MPFloat:
         return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
 
     point = [lm[k] for k in keys]
@@ -573,7 +576,7 @@ def _gpd_pwm(data: list[float], a: list[float], field: str) -> tuple:
     s = {"scale": l1s * (1 - shape_s), "shape": shape_s}[field]
     w = _weights(n)
 
-    def g(l1: mp.mpf, l2: mp.mpf) -> mp.mpf:
+    def g(l1: MPFloat, l2: MPFloat) -> MPFloat:
         k = 2 - l1 / l2
         return {"scale": l1 * (1 - k), "shape": k}[field]
 
@@ -593,7 +596,7 @@ def _loglik(fun: str, data: list[float], a: list[float]) -> tuple:
     c = mp.mpf(0)
     for v, t in zip(data, terms, strict=True):
 
-        def one(x: mp.mpf, b0: mp.mpf, b1: mp.mpf, b2: mp.mpf) -> mp.mpf:
+        def one(x: MPFloat, b0: MPFloat, b1: MPFloat, b2: MPFloat) -> MPFloat:
             return terms_of([x], b0, b1, b2)[0]
 
         point = [mp.mpf(v), *p]
@@ -707,7 +710,7 @@ def scalar_rows(density: int = 1) -> list[Row]:
 
 
 def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
-    out = list(zs)
+    out = zs.copy()
     if abs(shape) >= 0.1:
         end = -1.0 / shape
         if fam == "gev" or shape < 0:
