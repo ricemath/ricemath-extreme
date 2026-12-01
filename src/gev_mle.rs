@@ -1,7 +1,7 @@
 //! The maximum likelihood fit of a GEV distribution to block maxima.
 //!
-//! Status: planned. Row `GEV-MLE` writes this module and its test file `tests/gev_mle.rs`,
-//! and sets `status: implemented` in `spec/gev_mle.yaml`. Nothing else is in this file yet.
+//! Implemented with analytic Newton derivatives; replay and property tests in
+//! `tests/gev_mle.rs`, with the contract in `spec/gev_mle.yaml`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -32,3 +32,128 @@
 //! Stop weights: `[scale0 / max(1, |m0|), 1, 1]` (the location in units of the scale). The
 //! data sets `gev_c` (shape near 0), `gev_b` (`xi < 0`) and `gev_far` (location 1e4, scale
 //! 0.5) are the hard cases.
+
+use crate::error::{check_data, check_sorted, no_value};
+use crate::generated::consts::EULER;
+use crate::newton::newton_max;
+use crate::pwm_fit::gev_fit_pwm;
+use crate::special::log1p_ratio;
+use crate::{Error, Float, Params};
+
+/// Derivatives of `r(u) = ln(1 + u) / u`, continued through zero.
+fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
+    if u.abs() < T::from_f64(0.125) {
+        let (mut first, mut second) = (T::ZERO, T::ZERO);
+        let mut k = T::from_f64(29.0);
+        for n in (1..30).rev() {
+            let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+            first = first * u + sign * k / (k + T::ONE);
+            if n >= 2 {
+                second = second * u + sign * k * (k - T::ONE) / (k + T::ONE);
+            }
+            k = k - T::ONE;
+        }
+        (first, second)
+    } else {
+        let inv = T::ONE / (T::ONE + u);
+        let first = (inv - r) / u;
+        (first, (-inv * inv - T::TWO * first) / u)
+    }
+}
+
+/// Likelihood, analytic score and Hessian in `(loc, ln(scale), shape)`.
+fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3]; 3])> {
+    let [m, s, xi] = *theta;
+    let q = (-s).exp();
+    let (mut value, mut g, mut h) = (T::ZERO, [T::ZERO; 3], [[T::ZERO; 3]; 3]);
+    for &x in data {
+        let z = (x - m) * q;
+        let u = xi * z;
+        if !u.is_finite() || T::ONE + u <= T::ZERO {
+            return None;
+        }
+        let r = log1p_ratio(u);
+        let (rp, rpp) = ratio_derivatives(u, r);
+        let inv = T::ONE / (T::ONE + u);
+        let inv2 = inv * inv;
+        let l = z * r;
+        let e = (-l).exp();
+        let a = e - T::ONE - xi;
+        let dl = [-q * inv, -z * inv, z * z * rp];
+        let ddl = [
+            [-xi * q * q * inv2, q * inv2, q * z * inv2],
+            [q * inv2, z * inv2, z * z * inv2],
+            [q * z * inv2, z * z * inv2, z * z * z * rpp],
+        ];
+        value = value - s - (T::ONE + xi) * l - e;
+        for (j, gj) in g.iter_mut().enumerate() {
+            let lj = *dl.get(j)?;
+            *gj = *gj + a * lj;
+            for (k, hjk) in h.get_mut(j)?.iter_mut().enumerate() {
+                let lk = *dl.get(k)?;
+                let cross =
+                    (if j == 2 { lk } else { T::ZERO }) + (if k == 2 { lj } else { T::ZERO });
+                *hjk = *hjk + a * *ddl.get(j)?.get(k)? - e * lj * lk - cross;
+            }
+        }
+        g[1] = g[1] - T::ONE;
+        g[2] = g[2] - l;
+    }
+    value.is_finite().then_some((value, g, h))
+}
+
+/// Fit block maxima by maximizing `sum(-ln(scale) - (1 + xi) L - exp(-L))`,
+/// where `L = log1p(xi * z) / xi` and `z = (x - loc) / scale`, continued at zero.
+///
+/// Data may be in any order and must contain at least three finite values.
+/// Sorted data use a PWM start; other orders use Gumbel moments. The analytic
+/// Newton iteration works in location, log scale and shape without allocation.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for too few or nonfinite data, [`Error::NoValue`]
+/// for constant data or nonfinite estimates, and [`Error::NoConvergence`] when
+/// the damped Newton iteration cannot meet its stopping rule.
+///
+/// # Example
+/// ```
+/// use ricemath_extreme::gev_mle::gev_fit_mle;
+/// let fit = gev_fit_mle(&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).unwrap();
+/// // The fitted scale is positive and below the sample range.
+/// assert!(fit.scale > 0.0 && fit.scale < 20.0);
+/// ```
+pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
+    check_data(data, 3)?;
+    if data.iter().all(|x| Some(x) == data.first()) {
+        return Err(no_value("constant data"));
+    }
+    let bound = T::from_f64(0.4);
+    let (m, scale, xi) = if check_sorted(data).is_ok() {
+        let p = gev_fit_pwm(data)?;
+        (p.loc, p.scale, p.shape.max(-bound).min(bound))
+    } else {
+        let (sum, count) = data
+            .iter()
+            .fold((T::ZERO, T::ZERO), |(sum, n), &x| (sum + x, n + T::ONE));
+        let mean = sum / count;
+        let variance = data.iter().fold(T::ZERO, |sum, &x| {
+            let d = x - mean;
+            sum + d * d
+        }) / count;
+        let scale = (T::from_f64(6.0) * variance).sqrt() / T::from_f64(core::f64::consts::PI);
+        (mean - T::from_f64(EULER) * scale, scale, T::from_f64(0.1))
+    };
+    if !scale.is_finite() || scale <= T::ZERO {
+        return Err(no_value("nonfinite starting scale"));
+    }
+    let mut start = [m, scale.ln(), xi];
+    if evaluate(data, &start).is_none() {
+        start[2] = T::ZERO;
+    }
+    let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
+    let [loc, s, shape] = newton_max(|p| evaluate(data, p), start, weights)?;
+    let scale = s.exp();
+    if !loc.is_finite() || !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
+        return Err(no_value("nonfinite estimate"));
+    }
+    Ok(Params { loc, scale, shape })
+}
