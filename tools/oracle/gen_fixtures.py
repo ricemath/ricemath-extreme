@@ -17,14 +17,30 @@ import multiprocessing
 import platform
 import sys
 import warnings
-from collections.abc import Callable
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING, Protocol, cast
 
 import mpmath as mp
 import numpy as np
 import scipy
 from scipy import stats
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+
+
+class ContinuousDistribution(Protocol):
+    """The continuous distribution operations used by route X."""
+
+    pdf: Callable
+    logpdf: Callable
+    cdf: Callable
+    sf: Callable
+    ppf: Callable
+    isf: Callable
+    mean: Callable
+    var: Callable
 
 
 def _load_formulas() -> ModuleType:
@@ -357,7 +373,7 @@ def _points(lo: mp.mpf) -> list[mp.mpf]:
     """Split points of a quantile integral on [lo, 1]: dense toward the singular end 1."""
     pts = [lo]
     pts += [1 - mp.mpf(10) ** -j for j in range(1, 13) if 1 - mp.mpf(10) ** -j > lo]
-    return [*pts, mp.mpf(1)]
+    return cast("list[mp.mpf]", [*pts, mp.mpf(1)])
 
 
 def _inner(fam: str) -> Callable:
@@ -386,10 +402,10 @@ def _s_moment(fam: str, name: str, a: list[float]) -> mp.mpf | None:
     if a[2] > (0.5 if name == "mean" else 0.25) or a[2] < -3 or a[:2] != [0.0, 1.0]:
         return None
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
-    mean = mp.quad(lambda p: q(p, *a), pts)
+    mean = cast("mp.mpf", mp.quad(lambda p: q(p, *a), pts))
     if name == "mean":
         return mean
-    return mp.quad(lambda p: (q(p, *a) - mean) ** 2, pts)
+    return cast("mp.mpf", mp.quad(lambda p: (q(p, *a) - mean) ** 2, pts))
 
 
 @_not_o
@@ -401,7 +417,7 @@ def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
 
     def lm(w: Callable) -> mp.mpf:
-        return mp.quad(lambda p: q(p, *a) * w(p), pts)
+        return cast("mp.mpf", mp.quad(lambda p: q(p, *a) * w(p), pts))
 
     v = {"l1": lambda: lm(lambda _p: 1),
          "l2": lambda: lm(lambda p: 2 * p - 1),
@@ -424,10 +440,10 @@ def _s_mean_excess(a: list[float]) -> mp.mpf | None:
     return mp.quad(lambda p: q(p, u, s, k) - v, _points(1 - sv)) / sv
 
 
-def _frozen(fam: str, loc: float, scale: float, shape: float):
+def _frozen(fam: str, loc: float, scale: float, shape: float) -> ContinuousDistribution:
     if fam == "gev":
-        return stats.genextreme(-shape, loc=loc, scale=scale)
-    return stats.genpareto(shape, loc=loc, scale=scale)
+        return cast("ContinuousDistribution", stats.genextreme(-shape, loc=loc, scale=scale))
+    return cast("ContinuousDistribution", stats.genpareto(shape, loc=loc, scale=scale))
 
 
 @_not_o
@@ -474,7 +490,7 @@ def _weights(n: int) -> dict[str, list[mp.mpf]]:
     w2 = [mp.mpf(i * (i - 1)) / ((n - 1) * (n - 2) * n) for i in range(n)]
     l2 = [2 * b - c for b, c in zip(w1, w0, strict=True)]
     l3 = [6 * c - 6 * b + d for c, b, d in zip(w2, w1, w0, strict=True)]
-    return {"l1": w0, "l2": l2, "l3": l3}
+    return cast("dict[str, list[mp.mpf]]", {"l1": w0, "l2": l2, "l3": l3})
 
 
 def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tuple:
@@ -889,7 +905,8 @@ def check_s(rows: list[Row]) -> tuple[float, int]:
         if r.error != "-" or r.s is None:
             continue
         count += 1
-        assert r.o is not None and r.scale is not None
+        assert r.o is not None
+        assert r.scale is not None
         diff = abs(r.o - r.s) / max(r.scale, mp.mpf(10) ** -300)
         worst = max(worst, float(diff))
         if diff > S_TOL:
@@ -909,7 +926,8 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
             lines.append("\t".join([r.function, r.variant, *a, r.error, "-", "-", "-", str(k),
                                     "-"]))
             continue
-        assert r.o is not None and r.scale is not None
+        assert r.o is not None
+        assert r.scale is not None
         o = float(r.o)
         if abs(r.o) > big:
             lines.append("\t".join([r.function, r.variant, *a, fm.NO_VALUE, "-", "-", "-", str(k),
