@@ -10,7 +10,7 @@ Extreme value statistics in Rust for engineers and scientists: generalized extre
 - [Fit GEV and GPD parameters with PWM or maximum likelihood](docs/guide/fit-gev-gpd-parameters.md).
 - [Compute mean excess to assess a threshold](docs/guide/mean-excess-for-threshold-selection.md).
 
-These guide paths are reserved for the next documentation rows; the pages are not yet present.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a page.
 The function index below covers the implemented API.
 
 ## Install and compute a return level
