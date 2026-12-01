@@ -918,17 +918,6 @@ def check_s(rows: list[Row]) -> tuple[float, int]:
     return worst, count
 
 
-def route_x_text(row: Row, o: float, dropped: dict[str, int]) -> str:
-    """Apply the existing route X agreement rule and count omitted check values."""
-    assert row.scale is not None
-    if row.x is None:
-        return "-"
-    if abs(row.x - o) <= X_DROP * float(row.scale):
-        return fmt(row.x)
-    dropped["x dropped"] += 1
-    return "-"
-
-
 def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
     """Return the text lines of one type, and the counts of rows not written."""
     tiny, big = (F64_TINY, sys.float_info.max) if typ == "f64" else (F32_TINY, F32_MAX)
@@ -950,7 +939,12 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
         if r.o != 0 and abs(r.o) < tiny:
             dropped["below the smallest normal value"] += 1
             continue
-        x = route_x_text(r, o, dropped)
+        x = "-"
+        if r.x is not None:
+            if abs(r.x - o) <= X_DROP * float(r.scale):
+                x = fmt(r.x)
+            else:
+                dropped["x dropped"] += 1
         bound_scale = float(r.scale)
         lines.append("\t".join([r.function, r.variant, *a, "-", fmt(o), mp.nstr(r.o, 30),
                                 fmt(bound_scale), str(k), x]))
