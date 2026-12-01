@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pwm_fit
+module: pwm_fit
+status: planned
+row: PWM-FITS
+functions: [gev_fit_pwm, gpd_fit_pwm]
+signatures: |
+  pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+  pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+summary: "fits of the GEV and GPD distributions by probability-weighted moments (the L-moment method)"
+fixture: values.tsv gev_fit_pwm
+formula: "GEV: t3 of the sample, shape = root of tau3(xi) = t3, scale = l2 / (Gamma(1 - xi) a(2)), loc = l1 - scale (Gamma(1 - xi) - 1) / xi; GPD on y = x - threshold: shape = 2 - l1 / l2, scale = l1 (1 - shape), loc = threshold"
+range_note: "data at least 3 finite values sorted ascending (GPD: each value >= threshold); threshold finite; NoValue when l2 = 0, no root, or GPD shape >= 1; fixtures: samples gev_* and gpd_* with gev_c and gpd_c at a shape near 0"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hosking, J. R. M., Wallis, J. R. and Wood, E. F. (1985). Estimation of the generalized extreme-value distribution by the method of probability-weighted moments. Technometrics 27 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Hosking, J. R. M. and Wallis, J. R. (1987). Parameter and quantile estimation for the generalized Pareto distribution. Technometrics 29 (paper; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/pwm_fit.rs
+  - route: X
+    what: "no independent package value: the x column is '-'; the generator route S (the U-statistic L-moments and a second root solver) is the independent check, named in the fixture header"
+    test: tests/pwm_fit.rs
+  - route: P
+    what: "a shift and a scale of the data move loc and scale and keep the shape; the fit of the L-moments of a distribution gives its parameters back (round trip with the L-moments row)"
+    test: tests/pwm_fit.rs
+types: [f32, f64]

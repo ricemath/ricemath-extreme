@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moments
+module: moments
+status: implemented
+row: seed
+functions: [gev_mean, gev_variance, gpd_mean, gpd_variance]
+signatures: |
+  pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the mean and the variance of the GEV and GPD distributions"
+fixture: values.tsv gev_mean
+formula: "GEV mean = loc + scale (Gamma(1 - xi) - 1) / xi (xi = 0: loc + scale EULER); GEV variance = scale^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2) / xi^2 (xi = 0: scale^2 pi^2 / 6); zeta series of ln Gamma for |xi| <= 1/4; GPD mean = loc + scale / (1 - xi); GPD variance = (scale / (1 - xi))^2 / (1 - 2 xi)"
+range_note: "loc, shape finite; scale finite > 0; NoValue for shape >= 1 (mean) and shape >= 1/2 (variance); fixtures: shape -2 to 2 with +-1e-4, +-1e-8, +-1e-15, 0 and both sides of the switch 1/4"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genextreme and genpareto mean and var"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/moments.rs
+  - route: X
+    what: "scipy.stats genextreme / genpareto mean and var in float64, the x column; check as in the fixture header"
+    test: tests/moments.rs
+  - route: P
+    what: "location and scale rules; continuity at shape 0; the series and libm meet at |shape| = 1/4; GPD shape 0 is the exponential distribution"
+    test: tests/moments.rs
+types: [f32, f64]

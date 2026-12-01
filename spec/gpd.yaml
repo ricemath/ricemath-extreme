@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gpd
+module: gpd
+status: planned
+row: GPD-DISTRIBUTION
+functions: [gpd_pdf, gpd_ln_pdf, gpd_cdf, gpd_sf, gpd_quantile]
+signatures: |
+  pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the GPD density, log density, distribution function, survival function and quantile"
+fixture: values.tsv gpd_pdf
+formula: "z = (x - loc) / scale >= 0, L = z log1p_ratio(xi z); cdf = -exp_m1(-L), sf = exp(-L), pdf = exp(-(1 + xi) L) / scale, ln_pdf = -ln scale - (1 + xi) L; quantile = loc + scale y exprel(xi y), y = -ln_1p(-p)"
+range_note: "x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genpareto (c = xi)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gpd.rs
+  - route: X
+    what: "scipy.stats.genpareto float64 with c = shape, the x column; check as in the fixture header"
+    test: tests/gpd.rs
+  - route: P
+    what: "cdf + sf = 1; quantile(cdf(x)) = x; pdf = exp(ln_pdf); pdf at x = loc is 1 / scale; continuity at shape 0; shape 0 is the exponential distribution"
+    test: tests/gpd.rs
+types: [f32, f64]

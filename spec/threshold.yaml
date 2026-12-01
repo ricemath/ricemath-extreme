@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: threshold
+module: threshold
+status: planned
+row: MEAN-EXCESS
+functions: [mean_excess, gpd_mean_excess]
+signatures: |
+  pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error>
+  pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the sample mean excess over a threshold, and the mean excess of a GPD over a level"
+fixture: values.tsv mean_excess
+formula: "sample: mean of x_i - threshold over x_i > threshold; GPD: (scale + xi (level - threshold)) / (1 - xi)"
+range_note: "data at least 1 finite value, any order; threshold, level finite, level >= threshold; scale finite > 0; no value above the threshold, shape >= 1, or a level at or above the upper end: NoValue"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats none; numpy 2.5.5 mean for mean_excess"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/threshold.rs
+  - route: X
+    what: "numpy mean of the exceedances in float64 (mean_excess), the x column; gpd_mean_excess has no x value (the generator route S quantile integral is its independent check)"
+    test: tests/threshold.rs
+  - route: P
+    what: "the mean excess of a GPD sample is near the GPD line; the GPD mean excess rises with the level for shape > 0 and falls for shape < 0; at level = threshold it is the GPD mean minus the threshold"
+    test: tests/threshold.rs
+types: [f32, f64]

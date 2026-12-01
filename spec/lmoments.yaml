@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lmoments
+module: lmoments
+status: planned
+row: DISTRIBUTION-L-MOMENTS
+functions: [gev_l_moments, gpd_l_moments]
+signatures: |
+  pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+  pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+summary: "the L-moments l1, l2, l3 and the L-skewness t3 of the GEV and GPD distributions"
+fixture: values.tsv gev_l_moments
+formula: "GEV: l1 = mean, l2 = scale Gamma(1 - xi) a(2), t3 = 2 a(3) / a(2) - 3, a(c) = ln(c) exprel(xi ln c); GPD: l1 = loc + scale / (1 - xi), l2 = scale / ((1 - xi)(2 - xi)), t3 = (1 + xi) / (3 - xi); l3 = t3 l2"
+range_note: "loc, shape finite; scale finite > 0; shape >= 1: NoValue; fixtures: as the moments, one row per field"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. J. R. Statist. Soc. B 52 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/lmoments.rs
+  - route: X
+    what: "no independent package value: the x column is '-' for these rows; route X of this spec is the route S quantile integrals of the generator (mpmath quad of Q(p) times the shifted Legendre polynomials), named in the fixture header"
+    test: tests/lmoments.rs
+  - route: P
+    what: "l1 equals the mean of the moments module; l2 > 0; t3 rises with the shape; location and scale rules; continuity at shape 0"
+    test: tests/lmoments.rs
+types: [f32, f64]

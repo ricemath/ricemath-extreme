@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: likelihood
+module: likelihood
+status: planned
+row: LOG-LIKELIHOOD
+functions: [gev_log_likelihood, gpd_log_likelihood]
+signatures: |
+  pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_log_likelihood<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the log-likelihood of a sample under a GEV or a GPD distribution"
+fixture: values.tsv gev_log_likelihood
+formula: "the sum over the data of the log density: GEV -ln scale - (1 + xi) L_i - exp(-L_i); GPD -ln scale - (1 + xi) L_i"
+range_note: "data: at least 1 finite value, any order; parameters as the distribution functions; an observation outside the support: NoValue; fixtures: 4 parameter sets per sample"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genextreme.logpdf and genpareto.logpdf summed with numpy"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/likelihood.rs
+  - route: X
+    what: "scipy logpdf summed in float64, the x column; check as in the fixture header"
+    test: tests/likelihood.rs
+  - route: P
+    what: "equals the sum of the seed's gev_ln_pdf over the data; does not depend on the order of the data; continuity at shape 0"
+    test: tests/likelihood.rs
+types: [f32, f64]

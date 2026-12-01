@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-extreme"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Extreme value statistics for f32 and f64: GEV and GPD distributions, return levels, moments and L-moments, and probability-weighted moment and maximum likelihood fits."
