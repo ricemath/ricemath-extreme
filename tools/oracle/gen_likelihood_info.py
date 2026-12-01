@@ -216,7 +216,8 @@ def generate(date: str, samples: dict, dtype: type) -> None:
             else:
                 values = scales = factors = external = ["-"] * (n + n * n)
             for tail, part in (("score", slice(0, n)), ("observed_information", slice(n, None))):
-                fields = [case.family + "_" + tail, case.sample, *map(repr, case.params), case.error]
+                fields = [case.family + "_" + tail, case.sample,
+                          *map(repr, case.params), case.error]
                 fields.extend(
                     ",".join(str(float(v)) if v != "-" else v for v in column[part])
                     for column in (values, scales, factors, external)

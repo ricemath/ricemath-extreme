@@ -186,7 +186,8 @@ fn derivatives<T: Float>(
             .zip(dl.iter().zip(ddl))
             .enumerate()
         {
-            *g = *g + a * li - if i == 1 { q } else { T::ZERO } - if i == 2 { l } else { T::ZERO };
+            *g =
+                *g + (a * li - if i == 1 { q } else { T::ZERO } - if i == 2 { l } else { T::ZERO });
             for (j, ((h, lij), &lj)) in row.iter_mut().zip(second).zip(&dl).enumerate() {
                 let cross =
                     (if i == 2 { lj } else { T::ZERO }) + (if j == 2 { li } else { T::ZERO });
