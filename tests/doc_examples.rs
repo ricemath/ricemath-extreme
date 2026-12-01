@@ -77,10 +77,12 @@ fn readme_rust_blocks_match_executable_tests() {
     for block in blocks {
         let body = block.split_once("```").map_or("", |(body, _)| body);
         assert_eq!(body.lines().count(), 10);
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(tests.contains(&indented));
     }
 }
@@ -89,7 +91,7 @@ fn readme_rust_blocks_match_executable_tests() {
 fn package_and_repository_search_metadata() {
     // Given metadata, when read, then descriptions and topic counts meet the limits.
     assert!(env!("CARGO_PKG_DESCRIPTION").len() <= 200);
-    assert!(!env!("CARGO_PKG_DESCRIPTION").is_empty());
+    assert_ne!(env!("CARGO_PKG_DESCRIPTION"), "");
     let keywords: Vec<_> = include_str!("../Cargo.toml")
         .lines()
         .find(|line| line.starts_with("keywords = "))
