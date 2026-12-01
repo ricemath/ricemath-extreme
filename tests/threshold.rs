@@ -9,10 +9,7 @@ use ricemath_extreme::{Error, Float};
 
 fn replay_all<T: Float>() -> Vec<(usize, usize)> {
     vec![
-        common::replay::<T, _>("mean_excess", |d, a| {
-            mean_excess(d, a[0]).map(Out::Value)
-        })
-        .counts(),
+        common::replay::<T, _>("mean_excess", |d, a| mean_excess(d, a[0]).map(Out::Value)).counts(),
         common::replay::<T, _>("gpd_mean_excess", |_, a| {
             gpd_mean_excess(a[0], a[1], a[2], a[3]).map(Out::Value)
         })
@@ -48,7 +45,12 @@ fn sample_mean_excess_is_exact_and_ignores_order() {
 #[test]
 fn gpd_mean_excess_at_the_threshold_is_the_mean_minus_the_threshold() {
     // At level = threshold the formula is scale / (1 - shape), which is gpd_mean - threshold.
-    for (u, s, k) in [(0.0_f64, 1.0, 0.0), (1.0, 1.0, 0.3), (0.0, 4.0, -0.5), (2.0, 2.0, 0.25)] {
+    for (u, s, k) in [
+        (0.0_f64, 1.0, 0.0),
+        (1.0, 1.0, 0.3),
+        (0.0, 4.0, -0.5),
+        (2.0, 2.0, 0.25),
+    ] {
         let excess = gpd_mean_excess(u, u, s, k).unwrap();
         let from_mean = gpd_mean(u, s, k).unwrap() - u;
         assert!(
@@ -63,7 +65,8 @@ fn gpd_mean_excess_rises_or_falls_with_the_level() {
     let up = [0.0_f64, 1.0, 4.0, 10.0].map(|level| gpd_mean_excess(level, 0.0, 1.0, 0.3).unwrap());
     assert!(up[0] < up[1] && up[1] < up[2] && up[2] < up[3]);
     // Shape -0.3, scale 1: the upper end is 1/0.3. Levels 0, 0.5, 1, 2 stay inside it.
-    let down = [0.0_f64, 0.5, 1.0, 2.0].map(|level| gpd_mean_excess(level, 0.0, 1.0, -0.3).unwrap());
+    let down =
+        [0.0_f64, 0.5, 1.0, 2.0].map(|level| gpd_mean_excess(level, 0.0, 1.0, -0.3).unwrap());
     assert!(down[0] > down[1] && down[1] > down[2] && down[2] > down[3]);
 }
 
