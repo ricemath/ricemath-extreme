@@ -674,39 +674,56 @@ def grid(points: list, phase: int, density: int) -> list:
 
 
 def scalar_rows(density: int = 1) -> list[Row]:
-    """Return every value row of the scalar functions in paired grid sweeps."""
+    """Return every value row of the scalar functions (f64 arguments)."""
     rows = []
     for phase in range(density):
         for fam, zs in (("gev", Z_GEV), ("gpd", Z_GPD)):
-            pairs = grid(LOCSCALE if fam == "gev" else GPD_LOCSCALE, phase, density)
-            rows += [Row(f"{fam}_{name}", "-", [loc + scale * z, loc, scale, shape])
-                     for name in ("pdf", "ln_pdf", "cdf", "sf")
-                     for shape in grid(SHAPES, phase, density) for loc, scale in pairs
-                     for z in grid(_z_points(fam, zs, shape), phase, density)]
-            rows += [Row(f"{fam}_quantile", "-", [p, loc, scale, shape])
-                     for shape in grid(SHAPES, phase, density) for loc, scale in pairs
-                     for p in grid(P_GRID, phase, density)]
-            rows += [Row(f"{fam}_{name}", "-", [loc, scale, shape])
-                     for name in ("mean", "variance")
-                     for shape in grid(M_SHAPES, phase, density)
-                     for loc, scale in grid(M_LOCSCALE, phase, density)]
-            rows += [Row(f"{fam}_l_moments", fld, [loc, scale, shape])
-                     for shape in grid(M_SHAPES, phase, density)
-                     for loc, scale in grid(M_LOCSCALE, phase, density)
-                     for fld in ("l1", "l2", "l3", "t3")]
-        rows += [Row("gev_return_level", "-", [t, loc, scale, shape])
-                 for shape in grid(SHAPES, phase, density)
-                 for loc, scale in grid(LOCSCALE, phase, density)
-                 for t in grid(PERIODS, phase, density)]
-        rows += [Row("gpd_return_level", "-", [t, r, u, scale, shape])
-                 for shape in grid(SHAPES, phase, density)
-                 for u, scale in grid(GPD_LOCSCALE, phase, density)
-                 for t in grid(GPD_PERIODS, phase, density) for r in grid(RATES, phase, density)]
-        rows += [Row("gpd_mean_excess", "-", [u + dv * scale, u, scale, shape])
-                 for shape in grid([-0.5, -1e-9, 0.0, 1e-9, 0.3, 0.9], phase, density)
-                 for u, scale in grid(GPD_LOCSCALE, phase, density)
-                 for dv in grid([0.0, 0.5, 3.0, 1e3], phase, density)]
+            rows += _dist_rows(fam, zs, phase, density) + _moment_rows(fam, phase, density)
+        rows += _return_rows(phase, density) + _mean_excess_rows(phase, density)
     return rows
+
+
+def _dist_rows(fam: str, zs: list[float], phase: int, density: int) -> list[Row]:
+    pairs = grid(LOCSCALE if fam == "gev" else GPD_LOCSCALE, phase, density)
+    rows = [Row(f"{fam}_{name}", "-", [loc + scale * z, loc, scale, shape])
+            for name in ("pdf", "ln_pdf", "cdf", "sf")
+            for shape in grid(SHAPES, phase, density)
+            for loc, scale in pairs
+            for z in grid(_z_points(fam, zs, shape), phase, density)]
+    rows += [Row(f"{fam}_quantile", "-", [p, loc, scale, shape])
+             for shape in grid(SHAPES, phase, density) for loc, scale in pairs
+             for p in grid(P_GRID, phase, density)]
+    return rows
+
+
+def _moment_rows(fam: str, phase: int, density: int) -> list[Row]:
+    rows = [Row(f"{fam}_{name}", "-", [loc, scale, shape])
+            for name in ("mean", "variance")
+            for shape in grid(M_SHAPES, phase, density)
+            for loc, scale in grid(M_LOCSCALE, phase, density)]
+    rows += [Row(f"{fam}_l_moments", fld, [loc, scale, shape])
+             for shape in grid(M_SHAPES, phase, density)
+             for loc, scale in grid(M_LOCSCALE, phase, density)
+             for fld in ("l1", "l2", "l3", "t3")]
+    return rows
+
+
+def _return_rows(phase: int, density: int) -> list[Row]:
+    rows = [Row("gev_return_level", "-", [t, loc, scale, shape])
+            for shape in grid(SHAPES, phase, density)
+            for loc, scale in grid(LOCSCALE, phase, density) for t in grid(PERIODS, phase, density)]
+    rows += [Row("gpd_return_level", "-", [t, r, u, scale, shape])
+             for shape in grid(SHAPES, phase, density)
+             for u, scale in grid(GPD_LOCSCALE, phase, density)
+             for t in grid(GPD_PERIODS, phase, density) for r in grid(RATES, phase, density)]
+    return rows
+
+
+def _mean_excess_rows(phase: int, density: int) -> list[Row]:
+    return [Row("gpd_mean_excess", "-", [u + dv * scale, u, scale, shape])
+            for shape in grid([-0.5, -1e-9, 0.0, 1e-9, 0.3, 0.9], phase, density)
+            for u, scale in grid(GPD_LOCSCALE, phase, density)
+            for dv in grid([0.0, 0.5, 3.0, 1e3], phase, density)]
 
 
 def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
@@ -718,6 +735,17 @@ def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
             outside = end - 0.5 * abs(end) * (1 if shape > 0 else -1)
             out += [inside, outside]
     return out
+
+
+def sample_specs(density: int) -> dict:
+    """Keep the original samples and add deterministic draws for each paired sweep."""
+    specs = SAMPLES.copy()
+    for phase in range(1, density):
+        for name, spec in SAMPLES.items():
+            fam, n, loc, scale, shape, seed, adjust = spec
+            specs[f"{name}_dense{phase}"] = (
+                fam, n, loc, scale, shape, seed + 10000 * phase, adjust)
+    return specs
 
 
 def sample_rows(density: int = 1) -> list[Row]:
@@ -1045,69 +1073,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def write_samples(fix: Path, data: dict[str, list[float]], date: str, density: int) -> int:
-    """Write the sample table without changing the original row ordering."""
+def main() -> None:
+    """Make every fixture file and the MANIFEST."""
+    args = parse_args()
+    fix = args.out
+    fix.mkdir(parents=True, exist_ok=True)
+    SAMPLES.update(sample_specs(args.density))
+    data = {name: make_sample(name) for name in SAMPLES}
+    data.update(BAD_SAMPLES)
+    _init(data)
     with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
-        out.write(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}\n")
+        out.write(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {args.date}\n")
         out.write("# the data of each sample, f32 values, in the order of the index (sorted "
                   "ascending except the sample 'unsorted'); family, n, loc, scale, shape and "
                   "seed of the numpy PCG64 draw are in tools/oracle/gen_fixtures.py\n")
-        if density > 1:
-            out.write(f"# density: {density}\n")
+        if args.density > 1:
+            out.write(f"# density: {args.density}\n")
         out.write("sample\tindex\tvalue\n")
         n_samples = 0
         for name, vals in data.items():
             for i, v in enumerate(vals):
                 out.write(f"{name}\t{i}\t{fmt(v)}\n")
                 n_samples += 1
-    return n_samples
-
-
-def write_values(fix: Path, by_type: dict[str, list[Row]], date: str,
-                 density: int) -> list[tuple[Path, int]]:
-    """Check both value tables and write their unchanged tolerance headers."""
-    manifest = []
-    for typ, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
-        rows = by_type[typ]
-        s_worst, s_count = check_s(rows)
-        lines, dropped = type_rows(rows, typ)
-        text = header(typ, len(lines), s_worst, s_count, dropped, date) + "\n".join(lines)
-        if density > 1:
-            text = f"# density: {density}\n" + text
-        (fix / name).write_text(text + "\n", encoding="utf-8")
-        manifest.append((fix / name, len(lines)))
-    return manifest
-
-
-def write_manifest(fix: Path, manifest: list[tuple[Path, int]], density: int) -> None:
-    """Record generator and fixture hashes using the existing manifest format."""
-    out = [("# sha256 of each fixture file, of the method constants and of the generator "
-            "sources; rows = data rows (0 for a source file). Written by "
-            "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
-    if density > 1:
-        out.append(f"# density: {density}")
-    for path, n in manifest:
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-        out.append(f"{digest}  {n}  {label.as_posix()}")
-    (fix / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
-
-
-def main() -> None:
-    """Make every fixture file and the MANIFEST."""
-    args = parse_args()
-    fix = args.out
-    fix.mkdir(parents=True, exist_ok=True)
-    for phase in range(1, args.density):
-        for name, spec in SAMPLES.copy().items():
-            if "_dense" not in name:
-                fam, n, loc, scale, shape, seed, adjust = spec
-                SAMPLES[f"{name}_dense{phase}"] = (
-                    fam, n, loc, scale, shape, seed + 10000 * phase, adjust)
-    data = {name: make_sample(name) for name in SAMPLES}
-    data.update(BAD_SAMPLES)
-    _init(data)
-    n_samples = write_samples(fix, data, args.date, args.density)
     base = scalar_rows(args.density) + sample_rows(args.density)
     errors = error_rows()
     with multiprocessing.Pool(args.procs, initializer=_init, initargs=(data,)) as pool:
@@ -1118,14 +1105,32 @@ def main() -> None:
     by_type = {"f64": done64 + errors,
                "f32": [next(done32) if is_scalar(r) else r for r in done64]
                       + [f32_args(r) for r in errors]}
-    manifest = write_values(fix, by_type, args.date, args.density)
+    manifest = []
+    for typ, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
+        rows = by_type[typ]
+        s_worst, s_count = check_s(rows)
+        lines, dropped = type_rows(rows, typ)
+        text = header(typ, len(lines), s_worst, s_count, dropped, args.date) + "\n".join(lines)
+        if args.density > 1:
+            text = f"# density: {args.density}\n" + text
+        (fix / name).write_text(text + "\n", encoding="utf-8")
+        manifest.append((fix / name, len(lines)))
     manifest.append((fix / "samples.tsv", n_samples))
     consts = ROOT / "src" / "generated" / "consts.rs"
     if fix == FIX:
         consts.write_text(consts_rs(), encoding="utf-8")
     manifest += [(consts, 0), (ROOT / "tools/oracle/formulas.py", 0),
                  (ROOT / "tools/oracle/gen_fixtures.py", 0)]
-    write_manifest(fix, manifest, args.density)
+    out = [("# sha256 of each fixture file, of the method constants and of the generator "
+            "sources; rows = data rows (0 for a source file). Written by "
+            "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
+    if args.density > 1:
+        out.append(f"# density: {args.density}")
+    for path, n in manifest:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        out.append(f"{digest}  {n}  {label.as_posix()}")
+    (fix / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
