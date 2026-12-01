@@ -744,22 +744,15 @@ def sample_rows(density: int = 1) -> list[Row]:
         rows.extend(Row("sample_l_moments", f"{name}/{fld}", [])
                     for fld in ("l1", "l2", "l3", "t3"))
         data = SAMPLE_DATA[name]
+        extra = [] if fam == "gev" else [loc]
+        rows += [Row(f"{fam}_fit_{method}", f"{name}/{field}", extra)
+                 for method in ("pwm", "mle") for field in ("loc", "scale", "shape")]
+        parameters = [(loc, scale, shape), (loc, 2 * scale, 0.0),
+                      (loc, scale, 1e-9), (loc, scale * 0.5, 0.3)]
         if fam == "gev":
-            rows += [Row(f"gev_fit_{m}", f"{name}/{fld}", [])
-                     for m in ("pwm", "mle") for fld in ("loc", "scale", "shape")]
-            rows += [Row("gev_log_likelihood", name, [f32(v) for v in p])
-                     for p in grid([(loc, scale, shape), (loc + scale, 2 * scale, 0.0),
-                                    (loc, scale, -1e-9), (loc, scale * 0.5, 0.3)],
-                                   phase, density)]
-        else:
-            rows.extend(Row("gpd_fit_pwm", f"{name}/{fld}", [loc])
-                        for fld in ("loc", "scale", "shape"))
-            rows.extend(Row("gpd_fit_mle", f"{name}/{fld}", [loc])
-                        for fld in ("loc", "scale", "shape"))
-            rows += [Row("gpd_log_likelihood", name, [f32(v) for v in p])
-                     for p in grid([(loc, scale, shape), (loc, 2 * scale, 0.0),
-                                    (loc, scale, 1e-9), (loc, scale * 0.5, 0.3)],
-                                   phase, density)]
+            parameters[1:3] = [(loc + scale, 2 * scale, 0.0), (loc, scale, -1e-9)]
+        rows += [Row(f"{fam}_log_likelihood", name, [f32(v) for v in p])
+                 for p in grid(parameters, phase, density)]
         rows += [Row("mean_excess", name, [data[int(q * (len(data) - 1))]])
                  for q in grid([0.0, 0.5, 0.9], phase, density)]
         rows.append(Row("mean_excess", name, [data[-1]]))
@@ -1055,6 +1048,40 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+def write_samples(fix: Path, data: dict[str, list[float]], date: str, density: int) -> int:
+    """Write the sample table without changing the original row ordering."""
+    with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
+        out.write(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}\n")
+        out.write("# the data of each sample, f32 values, in the order of the index (sorted "
+                  "ascending except the sample 'unsorted'); family, n, loc, scale, shape and "
+                  "seed of the numpy PCG64 draw are in tools/oracle/gen_fixtures.py\n")
+        if density > 1:
+            out.write(f"# density: {density}\n")
+        out.write("sample\tindex\tvalue\n")
+        n_samples = 0
+        for name, vals in data.items():
+            for i, v in enumerate(vals):
+                out.write(f"{name}\t{i}\t{fmt(v)}\n")
+                n_samples += 1
+    return n_samples
+
+
+def write_values(fix: Path, by_type: dict[str, list[Row]], date: str,
+                 density: int) -> list[tuple[Path, int]]:
+    """Check both value tables and write their unchanged tolerance headers."""
+    manifest = []
+    for typ, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
+        rows = by_type[typ]
+        s_worst, s_count = check_s(rows)
+        lines, dropped = type_rows(rows, typ)
+        text = header(typ, len(lines), s_worst, s_count, dropped, date) + "\n".join(lines)
+        if density > 1:
+            text = f"# density: {density}\n" + text
+        (fix / name).write_text(text + "\n", encoding="utf-8")
+        manifest.append((fix / name, len(lines)))
+    return manifest
+
+
 def main() -> None:
     """Make every fixture file and the MANIFEST."""
     args = parse_args()
@@ -1064,19 +1091,7 @@ def main() -> None:
     data = {name: make_sample(name) for name in SAMPLES}
     data.update(BAD_SAMPLES)
     _init(data)
-    with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
-        out.write(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {args.date}\n")
-        out.write("# the data of each sample, f32 values, in the order of the index (sorted "
-                  "ascending except the sample 'unsorted'); family, n, loc, scale, shape and "
-                  "seed of the numpy PCG64 draw are in tools/oracle/gen_fixtures.py\n")
-        if args.density > 1:
-            out.write(f"# density: {args.density}\n")
-        out.write("sample\tindex\tvalue\n")
-        n_samples = 0
-        for name, vals in data.items():
-            for i, v in enumerate(vals):
-                out.write(f"{name}\t{i}\t{fmt(v)}\n")
-                n_samples += 1
+    n_samples = write_samples(fix, data, args.date, args.density)
     base = scalar_rows(args.density) + sample_rows(args.density)
     errors = error_rows()
     by_type = {}
@@ -1088,16 +1103,7 @@ def main() -> None:
     # The data of a sample are f32 values: its rows are the same in both files.
     by_type["f32"] = [next(done32) if is_scalar(r) else r for r in done64]
     by_type["f32"] += [f32_args(r) for r in errors]
-    manifest = []
-    for typ, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
-        rows = by_type[typ]
-        s_worst, s_count = check_s(rows)
-        lines, dropped = type_rows(rows, typ)
-        text = header(typ, len(lines), s_worst, s_count, dropped, args.date) + "\n".join(lines)
-        if args.density > 1:
-            text = f"# density: {args.density}\n" + text
-        (fix / name).write_text(text + "\n", encoding="utf-8")
-        manifest.append((fix / name, len(lines)))
+    manifest = write_values(fix, by_type, args.date, args.density)
     manifest.append((fix / "samples.tsv", n_samples))
     consts = ROOT / "src" / "generated" / "consts.rs"
     if fix == FIX:
