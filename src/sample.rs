@@ -59,21 +59,37 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// `data` holds at least 3 finite values, sorted ascending (sort a copy first, for example
 /// with `sort_unstable_by(f64::total_cmp)`). The formulas are in the module doc.
 ///
+/// # Usage
+///
+/// Use this to summarize a sample; use [`crate::gev_l_moments`] for a specified GEV distribution.
+/// `data` must contain at least 3 finite values sorted ascending, with positive `l2`.
+/// `l1`, `l2`, and `l3` use the data unit; `t3` is dimensionless.
+/// Sort a copy if the original order matters; this function does not sort the slice.
+/// Constant samples have no L-skewness. Float counters are exact below `2^24` values in `f32`;
+/// prefer `f64` for larger samples.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` for fewer than 3 values, a value that is not finite, or
 /// data that are not sorted ascending; [`Error::NoValue`] when all values are equal
 /// (`l2 = 0`, so `t3` has no value) or a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::sample::sample_l_moments;
+/// use ricemath_extreme::sample_l_moments;
 /// let m = sample_l_moments(&[1.0_f64, 2.0, 3.0, 4.0]).unwrap();
 /// assert_eq!(m.l1, 2.5);
 /// assert!((m.l2 - 5.0 / 6.0).abs() < 1e-15);
 /// assert!(m.t3.abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::gev_l_moments`]: theoretical GEV L-moments.
+/// - [`crate::gpd_l_moments`]: theoretical GPD L-moments.
+/// - [`crate::gev_fit_pwm`]: GEV fit from sample L-moments.
+/// - [`crate::gpd_fit_pwm`]: GPD fit with a known threshold.
 pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;

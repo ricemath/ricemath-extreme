@@ -53,19 +53,33 @@ use crate::special::exprel;
 /// `period` must be finite and greater than one; `loc` and `shape` must be finite,
 /// and `scale` must be finite and positive. Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use this for a block-maximum level with a specified return period.
+/// Use [`crate::gev_quantile`] when the input is a non-exceedance probability instead.
+/// `period` is a finite number of blocks greater than 1, not a probability or elapsed time.
+/// `loc` and positive `scale` use the data unit; the returned level uses that unit.
+/// `loc` and dimensionless `shape` must be finite; shape zero is valid.
+/// Convert years to blocks first when blocks are not annual.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with the first invalid argument's name, or
 /// [`Error::NoValue`] when the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::return_level::gev_return_level;
+/// use ricemath_extreme::gev_return_level;
 /// // At shape one, the level for period two is 1 / ln(2) - 1.
 /// let level = gev_return_level(2.0_f64, 0.0, 1.0, 1.0).unwrap();
 /// assert!((level - (1.0 / core::f64::consts::LN_2 - 1.0)).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::gev_quantile`]: level from a non-exceedance probability.
+/// - [`gpd_return_level`]: level from an observation period and exceedance rate.
 pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     if !period.is_finite() || period <= T::ONE {
         return Err(invalid("period", "must be finite and greater than 1"));
@@ -87,20 +101,35 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 /// and `shape` finite, and `scale` finite and positive. Inputs are checked in
 /// argument order.
 ///
+/// # Usage
+///
+/// Use this for a level exceeded once per `period` observations on average.
+/// Use [`crate::gpd_quantile`] for a probability conditional on exceeding the threshold.
+/// `period` must be finite and positive; finite `rate` in `(0, 1]` is the exceedance probability.
+/// `period * rate` must be at least 1; equality returns the threshold.
+/// Finite `threshold` and positive finite `scale` use the data unit, as does the result.
+/// `shape` is finite and dimensionless. Do not pass an exceedance count as `rate`.
+/// Count observations, not blocks or years, in `period`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with the first invalid argument's name.
 /// Returns [`Error::NoValue`] if `period * rate < 1` (the level is below the
 /// threshold), or if the computed result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::return_level::gpd_return_level;
+/// use ricemath_extreme::gpd_return_level;
 /// // One expected exceedance gives exactly the threshold.
 /// let level = gpd_return_level(4.0_f64, 0.25, 2.0, 1.5, 0.4).unwrap();
 /// assert_eq!(level.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::gpd_quantile`]: level from a conditional non-exceedance probability.
+/// - [`gev_return_level`]: level for block maxima.
 pub fn gpd_return_level<T: Float>(
     period: T,
     rate: T,
