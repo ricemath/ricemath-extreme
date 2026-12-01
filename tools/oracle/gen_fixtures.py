@@ -1023,6 +1023,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args.out = args.out.resolve() if args.out is not None else FIX
     if args.density > 1 and (args.out == FIX or args.out.is_relative_to(FIX)):
         ap.error("dense output must be outside tests/fixtures/")
+    if args.density > 1:
+        for name in ("values.tsv", "values_f32.tsv", "samples.tsv", "MANIFEST"):
+            if (args.out / name).is_symlink():
+                ap.error("dense output files must not be symbolic links")
     return args
 
 

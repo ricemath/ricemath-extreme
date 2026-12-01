@@ -7,7 +7,19 @@ fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn c
 {
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
-    let script = r"
+    let script = SCRIPT;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script])
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(())
+}
+
+const SCRIPT: &str = r"
 import argparse
 import ast
 from pathlib import Path
@@ -76,16 +88,14 @@ with tempfile.TemporaryDirectory() as folder:
     args = parse_args(['--date', '2026-12-01', '--density', '10', '--out', folder])
     assert args.density == 10
     assert args.out == Path(folder).resolve()
+    link = Path(folder) / 'values.tsv'
+    link.symlink_to(namespace['FIX'] / 'values.tsv')
+    try:
+        parse_args(['--date', '2026-12-01', '--density', '10', '--out', folder])
+    except SystemExit as error:
+        assert error.code == 2
+    else:
+        raise AssertionError('output file symlink accepted')
 text = Path('tools/oracle/README.md').read_text()
 assert '--density' in text and '--out' in text
 ";
-    let output = Command::new("python3")
-        .args(["-I", "-c", script])
-        .output()?;
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    Ok(())
-}
