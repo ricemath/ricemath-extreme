@@ -191,9 +191,14 @@ fn derivatives<T: Float>(
             for (j, ((h, lij), &lj)) in row.iter_mut().zip(second).zip(&dl).enumerate() {
                 let cross =
                     (if i == 2 { lj } else { T::ZERO }) + (if j == 2 { li } else { T::ZERO });
-                *h = *h
-                    - (a * lij - e * (li * lj) - cross
-                        + if i == 1 && j == 1 { q * q } else { T::ZERO });
+                let term = if !gev && ((i == 1 && j == 2) || (i == 2 && j == 1)) {
+                    // This cross derivative vanishes exactly at z=1.
+                    q * z * (z - T::ONE) * inv2
+                } else {
+                    -(a * lij - e * (li * lj) - cross
+                        + if i == 1 && j == 1 { q * q } else { T::ZERO })
+                };
+                *h = *h + term;
             }
         }
     }
