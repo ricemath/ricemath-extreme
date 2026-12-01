@@ -153,9 +153,16 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
     if k == 0 || k > data.len() / 4 {
-        return Err(invalid("k", "must be positive with 4k at most the sample size"));
+        return Err(invalid(
+            "k",
+            "must be positive with 4k at most the sample size",
+        ));
     }
-    let at = |rank| data.get(data.len() - rank).copied().ok_or_else(|| invalid("k", "rank"));
+    let at = |rank| {
+        data.get(data.len() - rank)
+            .copied()
+            .ok_or_else(|| invalid("k", "rank"))
+    };
     let (a, b, c) = (at(k)?, at(2 * k)?, at(4 * k)?);
     if a <= b || b <= c {
         return Err(no_value("the rank gaps must be positive"));
@@ -179,14 +186,21 @@ fn log_moments<T: Float>(data: &[T], k: usize) -> Result<(T, T), Error> {
     if k == 0 || k >= data.len() {
         return Err(invalid("k", "must be positive and below the sample size"));
     }
-    let threshold = data.get(data.len() - k - 1).copied().ok_or_else(|| invalid("k", "rank"))?;
+    let threshold = data
+        .get(data.len() - k - 1)
+        .copied()
+        .ok_or_else(|| invalid("k", "rank"))?;
     if threshold <= T::ZERO {
         return Err(no_value("the threshold must be positive"));
     }
     let (mut sum, mut squares, mut count) = (T::ZERO, T::ZERO, T::ZERO);
     for &x in data.iter().rev().take(k) {
         let ratio = (x - threshold) / threshold;
-        let log = if ratio.is_finite() { ratio.ln_1p() } else { x.ln() - threshold.ln() };
+        let log = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            x.ln() - threshold.ln()
+        };
         sum = sum + log;
         squares = squares + log * log;
         count = count + T::ONE;
