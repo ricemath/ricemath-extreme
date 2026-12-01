@@ -105,22 +105,34 @@ fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3];
 /// Fit block maxima by maximizing `sum(-ln(scale) - (1 + xi) L - exp(-L))`,
 /// where `L = log1p(xi * z) / xi` and `z = (x - loc) / scale`, continued at zero.
 ///
-/// Data may be in any order and must contain at least three finite values.
-/// Sorted data use a PWM start; other orders use Gumbel moments. The analytic
-/// Newton iteration works in location, log scale and shape without allocation.
+/// # Usage
+///
+/// Fit a GEV to block maxima; use [`crate::gev_fit_pwm`] for an L-moment fit of sorted data.
+/// `data` contains at least three finite, nonconstant observations in any order, all in one unit.
+/// Returned `loc` and positive `scale` use that unit; `shape` is unitless (Coles convention).
+/// Sorted data use a PWM start; other orders use Gumbel moments. The fit does not sort the slice.
+/// Do not mix maxima from different block durations or pass threshold exceedances; use [`crate::gpd_fit_mle`] for those.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for too few or nonfinite data, [`Error::NoValue`]
-/// for constant data or nonfinite estimates, and [`Error::NoConvergence`] when
-/// the damped Newton iteration cannot meet its stopping rule.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for fewer than three observations or any nonfinite observation.
+/// [`Error::NoValue`] for constant data, an unusable starting fit, or nonfinite estimates/computation.
+/// [`Error::NoConvergence`] if the PWM starting solve or damped Newton iteration cannot meet its stopping rule.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_extreme::gev_mle::gev_fit_mle;
+/// use ricemath_extreme::gev_fit_mle;
 /// let fit = gev_fit_mle(&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).unwrap();
 /// // The fitted scale is positive and below the sample range.
 /// assert!(fit.scale > 0.0 && fit.scale < 20.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gev_fit_pwm`] fits sorted data by L-moments.
+/// [`crate::gev_log_likelihood`] evaluates a supplied fit.
+/// [`crate::gpd_fit_mle`] fits threshold exceedances.
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     if data.iter().all(|x| Some(x) == data.first()) {

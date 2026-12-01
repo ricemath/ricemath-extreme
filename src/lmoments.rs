@@ -51,28 +51,34 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GEV distribution.
 ///
-/// With `a(c) = ln(c) * exprel(xi * ln(c))` (`ln(c)` at `xi = 0`): `l1` is the
-/// GEV mean, `l2 = scale * exp(ln_gamma_1p(-xi)) * a(2)`, `t3 = 2 a(3) / a(2) - 3`
-/// and `l3 = t3 * l2`. At shape 0 this is the Gumbel distribution:
-/// `l2 = scale * ln 2` and `t3 = 2 ln 3 / ln 2 - 3`.
+/// # Usage
 ///
-/// `loc` and `shape` are finite, and `scale` is finite and greater than 0.
+/// Compute population L-moments from GEV parameters; use [`crate::sample_l_moments`] for sorted observations.
+/// `loc` is finite and `scale` is finite and positive, both in the data unit.
+/// `shape` is finite and unitless; finite L-moments require `shape < 1`.
+/// The returned `l1`, `l2` and `l3` have the data unit; `t3` is unitless.
+/// Do not confuse `l2` with variance or `t3` with ordinary skewness; shape zero is supported.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"loc"`, `"scale"` or `"shape"` for an input outside
-/// its domain; [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a
-/// result that is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] for `shape >= 1` (infinite mean) or any nonfinite computed field.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::lmoments::gev_l_moments;
+/// use ricemath_extreme::gev_l_moments;
 /// // Gumbel: l2 = ln 2, within 8 eps.
 /// let m = gev_l_moments(0.0_f64, 1.0, 0.0).unwrap();
 /// let ln2 = core::f64::consts::LN_2;
 /// assert!((m.l2 - ln2).abs() <= 8.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gev_mean`] returns only the mean, equal to l1.
+/// [`crate::sample_l_moments`] estimates L-moments from sorted data.
+/// [`crate::gev_fit_pwm`] fits parameters using sample L-moments.
 pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -89,22 +95,23 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GPD distribution.
 ///
-/// `l1 = loc + scale / (1 - xi)`, `l2 = scale / ((1 - xi) (2 - xi))`,
-/// `t3 = (1 + xi) / (3 - xi)` and `l3 = t3 * l2`. At shape 0 this is the
-/// exponential distribution: `l1 = loc + scale`, `l2 = scale / 2` and `t3 = 1/3`.
+/// # Usage
 ///
-/// Inputs as [`gev_l_moments`].
+/// Compute population L-moments from GPD parameters; use [`crate::sample_l_moments`] for sorted observations.
+/// `loc` is finite and `scale` is finite and positive, both in the data unit.
+/// `shape` is finite and unitless; finite L-moments require `shape < 1`.
+/// The returned `l1`, `l2` and `l3` have the data unit; `t3` is unitless.
+/// Do not confuse `l2` with variance or `t3` with ordinary skewness; shape zero is supported.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_l_moments`]; [`Error::NoValue`] for
-/// `shape >= 1` (the mean is infinite) or a result that is not a finite value of
-/// the type.
+/// [`Error::InvalidInput`] for nonfinite `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] for `shape >= 1` (infinite mean) or any nonfinite computed field.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::lmoments::gpd_l_moments;
+/// use ricemath_extreme::gpd_l_moments;
 /// // Shape -1, location 0, scale 6: l1 = 3, l2 = 1, t3 = 0, l3 = 0.
 /// let m = gpd_l_moments(0.0_f64, 6.0, -1.0).unwrap();
 /// assert_eq!(m.l1.to_bits(), 3.0_f64.to_bits());
@@ -112,6 +119,12 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// assert_eq!(m.t3.to_bits(), 0.0_f64.to_bits());
 /// assert_eq!(m.l3.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::gpd_mean`] returns only the mean, equal to l1.
+/// [`crate::sample_l_moments`] estimates L-moments from sorted data.
+/// [`crate::gpd_fit_pwm`] fits parameters using sample L-moments.
 pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
