@@ -21,18 +21,32 @@ use crate::float::Float;
 /// The mean of `x_i - threshold` over the values with `x_i > threshold`. `data` holds at
 /// least one finite value, in any order; `threshold` is finite.
 ///
+/// # Usage
+///
+/// Use this to explore thresholds with a sample mean residual life plot.
+/// Use [`gpd_mean_excess`] for a fitted GPD's theoretical mean excess instead.
+/// `data` must contain at least one finite value, in any order; `threshold` must be finite.
+/// Data, threshold, and returned excess use the same unit.
+/// Only values strictly above the threshold contribute; equal values are excluded.
+/// The result is an excess, so do not interpret it as an observation including the threshold.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` when a value is not finite or `data` has no value, or
 /// `"threshold"` when `threshold` is not finite; [`Error::NoValue`] when no value is above
 /// the threshold, or the mean is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::threshold::mean_excess;
+/// use ricemath_extreme::mean_excess;
 /// assert_eq!(mean_excess(&[1.0_f64, 2.0, 3.0, 6.0], 2.0).unwrap(), 2.5);
 /// ```
+///
+/// # See also
+///
+/// - [`gpd_mean_excess`]: theoretical mean excess.
+/// - [`crate::gpd_fit_pwm`]: fit above a chosen threshold.
 pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_finite("threshold", threshold)?;
@@ -55,6 +69,15 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// `(scale + xi (level - threshold)) / (1 - xi)`. `level` and `threshold` are finite and
 /// `level` is at least `threshold`; `scale` is finite and greater than 0; `shape` is finite.
 ///
+/// # Usage
+///
+/// Use this for a GPD's theoretical mean excess; use [`mean_excess`] for a sample estimate.
+/// Finite `level` must be at least finite `threshold`; `scale` must be finite and positive.
+/// Level, threshold, scale, and returned excess use the data unit; `shape` is dimensionless.
+/// Finite `shape` must be below 1; for negative shape, level must be below the upper endpoint.
+/// Pass a level in the original data unit, not an excess with the threshold subtracted.
+/// The returned excess excludes the level itself.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"level"`, `"threshold"`, `"scale"` or `"shape"` for an input
@@ -63,13 +86,19 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// above the upper end (`shape < 0` and the numerator is not positive), or when the result
 /// is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::threshold::gpd_mean_excess;
+/// use ricemath_extreme::gpd_mean_excess;
 /// // Exponential (shape 0): the mean excess is the scale at every level.
 /// assert_eq!(gpd_mean_excess(5.0_f64, 1.0, 2.0, 0.0).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`mean_excess`]: sample estimate.
+/// - [`crate::gpd_mean`]: mean observation including the threshold.
+/// - [`crate::gpd_return_level`]: level for a specified observation period.
 pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("threshold", threshold)?;
