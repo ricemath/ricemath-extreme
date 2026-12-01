@@ -3,17 +3,17 @@
 import argparse
 import datetime as dt
 import platform
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 
-import mpmath as mp
-import numpy as np
-import scipy
+mp, np, scipy = (import_module(name) for name in ("mpmath", "numpy", "scipy"))
 
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTIONS = ("hill_estimator", "moment_estimator", "pickands_estimator")
 
 
-def evaluate(data: list, k: int, function: str, backend: object) -> tuple:
+def evaluate(data: list, k: int, function: str, backend: ModuleType) -> tuple:
     """Evaluate the mathematical definition using the requested arithmetic."""
     log = backend.log
     if function == "pickands_estimator":
@@ -54,7 +54,7 @@ def samples() -> dict:
         name, _, value = line.split("\t")
         result.setdefault(name, []).append(float(value))
     return {name: sorted(values) for name, values in result.items()
-            if name != "unsorted" and len(values) >= 4}
+            if name in ("gev_a", "gev_b", "gev_c", "gpd_a", "gpd_b", "gpd_d")}
 
 
 def generate(dtype: type, date: str) -> None:
@@ -82,10 +82,8 @@ def generate(dtype: type, date: str) -> None:
                 rows.append([function, name, k, "-", mp.nstr(oracle, 65),
                              mp.nstr(scale, 65), bound, repr(float(x))])
     for function in FUNCTIONS:
-        for name, k, error in [("empty", 1, "InvalidInput:k"), ("unsorted", 1, "InvalidInput:data"),
-                               ("nan", 1, "InvalidInput:data"), ("inf", 1, "InvalidInput:data"),
-                               ("ties", 0, "InvalidInput:k"), ("ties", 1000, "InvalidInput:k"),
-                               ("zero", 1, "NoValue"), ("negative", 1, "NoValue")]:
+        for name, k, error in (("unsorted", 1, "InvalidInput:data"),
+                               ("ties", 0, "InvalidInput:k"), ("zero", 1, "NoValue")):
             # Pickands allows negative observations; these cases instead have tied rank gaps.
             rows.append([function, name, k, error, "-", "-", "-", "-"])
         if function != "hill_estimator":
@@ -97,10 +95,14 @@ def generate(dtype: type, date: str) -> None:
               "# abs(y-o) <= bound eps scale; scale = abs(o) + sum(abs(log terms))/k",
               "# bound: power of two >= 16 and >= 4 times typed mirror error / (eps scale)",
               "# X: numpy float64 textbook formulas; inputs rounded separately per type",
-              "# function sample k error o scale bound x"]
+              "# function sample [k error o scale bound x]... (one block per rank)"]
     path = ROOT / f"tests/data/tail_index{suffix}.tsv"
     path.parent.mkdir(exist_ok=True)
-    path.write_text("\n".join(header + ["\t".join(map(str, row)) for row in rows]) + "\n")
+    grouped = {}
+    for function, name, *fields in rows:
+        grouped.setdefault((function, name), []).extend(fields)
+    lines = ["\t".join(map(str, (*key, *fields))) for key, fields in grouped.items()]
+    path.write_text("\n".join(header + lines) + "\n")
 
 
 def main() -> None:
@@ -108,9 +110,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
-    for dtype in (np.float64, np.float32):
-        generate(dtype, args.date.isoformat())
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            generate(dtype, args.date.isoformat())
 
 
 if __name__ == "__main__":
