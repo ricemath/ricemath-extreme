@@ -531,26 +531,36 @@ def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tup
 
 def _pwm(fun: str, data: list[float], a: list[float], field: str) -> tuple:
     if fun == "gev_fit_pwm":
-        o_all = fm.gev_fit_pwm(data)
-        lm = fm.sample_l_moments(data)
-        su = fm.sample_l_moments_u(data)
-        s = fm.gev_from_l(
-            {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
-        keys = ["l1", "l2", "t3"]
+        return _gev_pwm(data, field)
+    return _gpd_pwm(data, a, field)
 
-        def from_l(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
-            return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
 
-        point = [lm[k] for k in keys]
-        w = _weights(len(data))
-        wt3 = [(c - lm["t3"] * b) / lm["l2"] for b, c in zip(w["l2"], w["l3"], strict=True)]
-        wts = [w["l1"], w["l2"], wt3]
-        mp.mp.dps = 40
-        grads = [mp.diff(from_l, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
-        c = mp.fsum(abs(mp.mpf(v) * mp.fsum(grads[r] * wts[r][i] for r in range(3)))
-                    for i, v in enumerate(data))
-        mp.mp.dps = fm.O_DPS
-        return o_all[field], s, None, c
+def _gev_pwm(data: list[float], field: str) -> tuple:
+    """Compute the GEV PWM oracle, independent route, and condition."""
+    o_all = fm.gev_fit_pwm(data)
+    lm = fm.sample_l_moments(data)
+    su = fm.sample_l_moments_u(data)
+    s = fm.gev_from_l(
+        {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
+    keys = ["l1", "l2", "t3"]
+
+    def from_l(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
+        return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
+
+    point = [lm[k] for k in keys]
+    w = _weights(len(data))
+    wt3 = [(c - lm["t3"] * b) / lm["l2"] for b, c in zip(w["l2"], w["l3"], strict=True)]
+    wts = [w["l1"], w["l2"], wt3]
+    mp.mp.dps = 40
+    grads = [mp.diff(from_l, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
+    c = mp.fsum(abs(mp.mpf(v) * mp.fsum(grads[r] * wts[r][i] for r in range(3)))
+                for i, v in enumerate(data))
+    mp.mp.dps = fm.O_DPS
+    return o_all[field], s, None, c
+
+
+def _gpd_pwm(data: list[float], a: list[float], field: str) -> tuple:
+    """Compute the GPD PWM oracle, independent route, and condition."""
     u = a[0]
     o_all = fm.gpd_fit_pwm(data, u)
     if field == "loc":
