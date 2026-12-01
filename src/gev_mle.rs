@@ -117,8 +117,9 @@ fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3];
 /// # Example
 /// ```
 /// use ricemath_extreme::gev_mle::gev_fit_mle;
-/// use ricemath_extreme::Error;
-/// assert!(matches!(gev_fit_mle(&[1.0_f64; 3]), Err(Error::NoValue { .. })));
+/// let fit = gev_fit_mle(&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).unwrap();
+/// // The fitted scale is positive and below the sample range.
+/// assert!(fit.scale > 0.0 && fit.scale < 20.0);
 /// ```
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
