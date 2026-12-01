@@ -209,6 +209,7 @@ const GUIDE_PAGES: [&str; 4] = [
     "return-levels-from-return-periods",
     "moments-and-l-moments",
     "fit-gev-gpd-parameters",
+    "mean-excess-for-threshold-selection",
 ];
 
 fn guide_page(name: &str) -> String {
@@ -269,7 +270,7 @@ fn guide_accuracy_rows_match_the_validation_report() {
         let mut rows = 0;
         for row in page
             .lines()
-            .filter(|row| row.starts_with("| `g") || row.starts_with("| `sample"))
+            .filter(|row| row.starts_with("| `g") || row.starts_with("| `sample") || row.starts_with("| `mean_excess"))
         {
             let cells: Vec<_> = row.split('|').map(str::trim).collect();
             let &[_, function, wide, narrow, bound, _] = cells.as_slice() else {
@@ -296,4 +297,67 @@ fn guide_accuracy_rows_match_the_validation_report() {
         }
         assert!(rows >= 2, "{name}");
     }
+}
+
+#[test]
+fn guide_index_covers_readme_groups_and_questions() {
+    // Given README task groups, when using the index, then each has a page and question map.
+    let readme = include_str!("../README.md");
+    let index = guide_page("index");
+    let groups = readme.split_once("## What you can compute\n")
+        .and_then(|(_, rest)| rest.split_once("## Install"))
+        .map_or("", |(groups, _)| groups);
+    assert!(index.contains("## Which function do I need?"));
+    let questions = index.split_once("## Which function do I need?")
+        .map_or("", |(_, rest)| rest);
+    let mut count = 0;
+    for rest in groups.split("](docs/guide/").skip(1) {
+        let page = rest.split_once(')').map_or("", |(page, _)| page);
+        assert!(!page.is_empty());
+        assert!(guide_page(page.trim_end_matches(".md")).starts_with("# "));
+        assert!(index.contains(&format!("({page})")), "{page}");
+        assert!(questions.contains(&format!("({page})")), "{page}");
+        count += 1;
+    }
+    assert_eq!(count, GUIDE_PAGES.len());
+    for synonym in ["CDF", "survival", "quantile", "design", "L-skewness", "PWM", "MLE", "mean residual life"] {
+        assert!(questions.contains(synonym), "{synonym}");
+    }
+}
+
+#[test]
+fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<()> {
+    // Given documentation, when links and Rust blocks are read, then targets exist and bodies run.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    let tests = include_str!("doc_examples.rs");
+    for path in pages {
+        let text = std::fs::read_to_string(&path)?;
+        let parent = path.parent().unwrap_or(&root);
+        for rest in text.split("](").skip(1) {
+            let link = rest.split_once(')').map_or("", |(link, _)| link);
+            assert!(!link.is_empty(), "empty link in {}", path.display());
+            let target = link.split('#').next().unwrap_or_default();
+            let target = if target.is_empty() { path.clone() } else { parent.join(target) };
+            let resolved = target.canonicalize()?;
+            assert!(resolved.starts_with(&root), "{}: {link}", path.display());
+        }
+        let name = path.file_stem().and_then(|name| name.to_str()).unwrap_or_default();
+        for (index, block) in text.split("```rust\n").skip(1).enumerate() {
+            let body = block.split_once("```").map_or("", |(body, _)| body);
+            let body: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
+            let function = format!(
+                "fn {}_block_{}() -> Result<(), ricemath_extreme::Error> {{\n{body}    Ok(())\n}}\n",
+                name.to_lowercase().replace('-', "_"), index + 1
+            );
+            assert!(tests.contains(&function), "{} block {}", path.display(), index + 1);
+        }
+    }
+    Ok(())
 }
