@@ -1,31 +1,28 @@
 //! Fixture replay and invariants for the GPD maximum likelihood estimator.
 mod common;
 use common::Out;
-use ricemath_extreme::gpd_mle::gpd_fit_mle;
 use ricemath_extreme::Error;
+use ricemath_extreme::gpd_mle::gpd_fit_mle;
 
 #[test]
 fn replay_f64() {
-    let r = common::replay::<f64, _>("gpd_fit_mle", |d, a| {
-        gpd_fit_mle(d, a[0]).map(Out::from)
-    });
+    let r = common::replay::<f64, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
     assert_eq!(r.counts(), (27, 18));
 }
 
 #[test]
 fn replay_f32() {
-    let r = common::replay::<f32, _>("gpd_fit_mle", |d, a| {
-        gpd_fit_mle(d, a[0]).map(Out::from)
-    });
+    let r = common::replay::<f32, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
     assert_eq!(r.counts(), (27, 18));
 }
 
 #[test]
 fn order_scale_location_and_score() -> Result<(), Error> {
     let samples = common::samples();
-    for row in common::load::<f64>().iter().filter(|r| {
-        r.function == "gpd_fit_mle" && r.error == "-" && r.field == "scale"
-    }) {
+    for row in common::load::<f64>()
+        .iter()
+        .filter(|r| r.function == "gpd_fit_mle" && r.error == "-" && r.field == "scale")
+    {
         let data = samples.get(&row.sample).map_or(&[][..], Vec::as_slice);
         let threshold = row.args.first().copied().unwrap_or(f64::NAN);
         let p = gpd_fit_mle(data, threshold)?;
@@ -40,10 +37,12 @@ fn order_scale_location_and_score() -> Result<(), Error> {
         assert!((q.shape - p.shape).abs() <= 1e-11);
         // Central differences independently check stationarity of the likelihood.
         let likelihood = |s: f64, xi: f64| -> f64 {
-            data.iter().map(|x| {
-                let z = (x - threshold) / s.exp();
-                -s - (1.0 + xi) * (xi * z).ln_1p() / xi
-            }).sum()
+            data.iter()
+                .map(|x| {
+                    let z = (x - threshold) / s.exp();
+                    -s - (1.0 + xi) * (xi * z).ln_1p() / xi
+                })
+                .sum()
         };
         let h = 1e-5;
         let s = p.scale.ln();
@@ -58,7 +57,12 @@ fn order_scale_location_and_score() -> Result<(), Error> {
 
 #[test]
 fn invalid_and_constant_data() {
-    assert!(matches!(gpd_fit_mle(&[0.0, 1.0, 2.0], 1.0),
-        Err(Error::InvalidInput { name: "data", .. })));
-    assert!(matches!(gpd_fit_mle(&[2.0; 4], 1.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gpd_fit_mle(&[0.0, 1.0, 2.0], 1.0),
+        Err(Error::InvalidInput { name: "data", .. })
+    ));
+    assert!(matches!(
+        gpd_fit_mle(&[2.0; 4], 1.0),
+        Err(Error::NoValue { .. })
+    ));
 }
