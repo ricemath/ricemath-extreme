@@ -79,19 +79,36 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 
 /// Fit a GPD by maximizing `sum(-ln(scale) - (1 + xi) z log1p_ratio(xi z))`.
 ///
-/// The threshold must be finite. Data may be in any order and must contain at least
-/// three finite values, each at least the threshold. The location equals the threshold.
+/// # Usage
+///
+/// Fit exceedances over a known threshold; use [`crate::gev_fit_mle`] for block maxima.
+/// `threshold` is finite; `data` has at least three finite, nonconstant observations, each >= threshold, in any order.
+/// Data and threshold share one unit; returned `loc = threshold` and positive `scale` use that unit.
+/// `shape` is unitless. Pass observations in original units, not excesses already shifted by the threshold.
+/// Use [`crate::gpd_fit_pwm`] for an L-moment fit when data are sorted ascending.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid threshold or data, [`Error::NoValue`]
-/// for constant exceedances or nonfinite estimates, and [`Error::NoConvergence`]
-/// if the damped Newton maximizer cannot meet its stopping rule.
 ///
-/// # Example
+/// [`Error::InvalidInput`] for a nonfinite threshold, fewer than three observations,
+/// nonfinite data, or an observation below the threshold.
+/// [`Error::NoValue`] for constant exceedances, an unusable starting point, or nonfinite estimates/computation.
+/// [`Error::NoConvergence`] if no acceptable Newton step is found or the iteration limit is reached.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_extreme::{gpd_mle::gpd_fit_mle, Error};
-/// assert!(matches!(gpd_fit_mle(&[2.0_f64; 4], 1.0), Err(Error::NoValue { .. })));
+/// use ricemath_extreme::gpd_fit_mle;
+/// // Observations above a known threshold, in the same data unit.
+/// let fit = gpd_fit_mle(&[1.0_f64, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).unwrap();
+/// assert_eq!(fit.loc, 0.0);
+/// assert!(fit.scale > 0.0 && fit.shape.is_finite());
 /// ```
+///
+/// # See also
+///
+/// [`crate::gpd_fit_pwm`] fits sorted data by L-moments.
+/// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
+/// [`crate::gev_fit_mle`] fits block maxima.
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     check_finite("threshold", threshold)?;
     check_data(data, 3)?;

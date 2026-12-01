@@ -37,23 +37,31 @@ use crate::special::log1p_ratio;
 
 /// The GEV log-likelihood of a nonempty sample in any order.
 ///
-/// Sums `-ln(scale) - (1 + shape) L - exp(-L)` in data order, where
-/// `z = (x - loc) / scale` and `L = z * log1p_ratio(shape * z)` (equal to `z` at shape 0).
-/// Every observation, `loc` and `shape` must be finite; `scale` must be finite and positive.
+/// # Usage
+///
+/// Score supplied GEV parameters against a sample; use [`crate::gev_fit_mle`] to estimate parameters.
+/// `data` contains at least one finite observation, in any order.
+/// Data, finite `loc` and finite positive `scale` share one unit; finite `shape` is unitless.
+/// Each observation must satisfy `1 + shape * z > 0`, where `z = (x - loc) / scale`.
+/// Use block maxima with consistent block durations; this sums natural log densities, not probabilities.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"data"`, `"loc"`, `"scale"` or `"shape"` for an
-/// invalid input, checked in that order. [`Error::NoValue`] means an observation is outside
-/// the open support `1 + shape * z > 0`, or the computation has no finite result.
+/// [`Error::InvalidInput`] for empty or nonfinite data, nonfinite `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] for an observation outside the support, nonfinite standardized data, or a nonfinite sum.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::likelihood::gev_log_likelihood;
+/// use ricemath_extreme::gev_log_likelihood;
 /// // Each Gumbel observation at the mode contributes exactly -1.
 /// assert_eq!(gev_log_likelihood(&[0.0_f64, 0.0], 0.0, 1.0, 0.0).unwrap(), -2.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gev_ln_pdf`] evaluates one log density.
+/// [`crate::gev_fit_mle`] estimates parameters from the sample.
 pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_params(loc, scale, shape)?;
@@ -76,23 +84,31 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 
 /// The GPD log-likelihood of a nonempty sample in any order, with a known threshold.
 ///
-/// Sums `-ln(scale) - (1 + shape) L` in data order, where
-/// `z = (x - threshold) / scale` and `L = z * log1p_ratio(shape * z)` (equal to `z` at shape 0).
-/// Every observation, `threshold` and `shape` must be finite; `scale` must be finite and positive.
+/// # Usage
+///
+/// Score supplied GPD parameters against a sample; use [`crate::gpd_fit_mle`] to estimate parameters.
+/// `data` contains at least one finite observation, in any order.
+/// Data, finite `threshold` and finite positive `scale` share one unit; finite `shape` is unitless.
+/// Each observation must satisfy `z >= 0` and `1 + shape * z > 0`, where `z = (x - threshold) / scale`.
+/// Pass observations in original units, not excesses already shifted by the threshold.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"data"`, `"threshold"`, `"scale"` or `"shape"` for
-/// an invalid input, checked in that order. [`Error::NoValue`] means an observation is below
-/// the threshold, violates `1 + shape * z > 0`, or the computation has no finite result.
+/// [`Error::InvalidInput`] for empty or nonfinite data, nonfinite `threshold`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] for an observation outside the support, nonfinite standardized data, or a nonfinite sum.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::likelihood::gpd_log_likelihood;
+/// use ricemath_extreme::gpd_log_likelihood;
 /// // Unit exponential: the log-likelihood is minus the sum of the observations.
 /// assert_eq!(gpd_log_likelihood(&[0.0_f64, 1.0, 2.0], 0.0, 1.0, 0.0).unwrap(), -3.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::gpd_ln_pdf`] evaluates one log density.
+/// [`crate::gpd_fit_mle`] estimates parameters from the sample.
 pub fn gpd_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,

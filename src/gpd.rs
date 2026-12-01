@@ -63,23 +63,33 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 
 /// The GPD probability density at `x`.
 ///
-/// `exp(-(1 + xi) L) / scale` with `L` of the module doc; 0 outside the support. At
-/// `x = loc` the density is `1 / scale`. `x`, `loc` and `shape` are finite, `scale` is
-/// finite and greater than 0.
+/// # Usage
+///
+/// Evaluate the density of observations above a known threshold `loc`; use [`gpd_ln_pdf`] for log densities.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
+/// The density has inverse data units; it is not the probability of a single value.
+/// At and beyond a finite support end the density is zero.
+/// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"`, `"loc"`, `"scale"` or `"shape"` for an input outside its
-/// domain; [`Error::NoValue`] when `(x - loc) / scale` is not finite or the density is above
-/// the largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_extreme::gpd_pdf;
 /// // Exponential (shape 0) at the threshold: the density is exactly 1 / scale.
-/// let d = ricemath_extreme::gpd::gpd_pdf(0.0_f64, 0.0, 2.0, 0.0).unwrap();
+/// let d = gpd_pdf(0.0_f64, 0.0, 2.0, 0.0).unwrap();
 /// assert!((d - 0.5).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`gpd_ln_pdf`] returns the natural log density.
+/// [`gpd_cdf`] returns cumulative probability.
 pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value((-(T::ONE + shape) * l).exp() / scale),
@@ -89,20 +99,34 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The natural logarithm of the GPD probability density at `x`.
 ///
-/// `-ln(scale) - (1 + xi) L` with `L` of the module doc. Inputs as [`gpd_pdf`].
+/// # Usage
+///
+/// Evaluate log densities of observations above a known threshold `loc`; use [`gpd_pdf`] for densities.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
+/// At and beyond a finite support end the log density has no finite value.
+/// Keep all observations and location/scale parameters in the same unit.
+/// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gpd_pdf`]; [`Error::NoValue`] outside the support (the
-/// density is 0), when `(x - loc) / scale` is not finite, or when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
+/// Also returns [`Error::NoValue`] below the threshold or at/beyond a finite upper end.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_extreme::gpd_ln_pdf;
 /// // Scale 1 at the threshold: the log density is exactly 0.
-/// let v = ricemath_extreme::gpd::gpd_ln_pdf(3.0_f64, 3.0, 1.0, 0.0).unwrap();
+/// let v = gpd_ln_pdf(3.0_f64, 3.0, 1.0, 0.0).unwrap();
 /// assert!(v.abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`gpd_pdf`] returns density.
+/// [`crate::gpd_log_likelihood`] sums log densities over a sample.
 pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value(-scale.ln() - (T::ONE + shape) * l),
@@ -114,21 +138,33 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 
 /// The GPD distribution function `P(X <= x) = -exp_m1(-L)`.
 ///
-/// `L` is the module doc; 0 below the threshold and 1 above the upper end. At `x = loc` the
-/// value is 0. Inputs as [`gpd_pdf`].
+/// # Usage
+///
+/// Find the probability below a value for observations above a known threshold `loc`; use [`gpd_sf`] for the upper tail.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
+/// The result is a unitless probability; outside the support it is 0 or 1.
+/// Use [`gpd_quantile`] when the input is a probability rather than a data value.
+/// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gpd_pdf`]; [`Error::NoValue`] when `(x - loc) / scale` is not
-/// finite.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_extreme::gpd_cdf;
 /// // At the threshold the distribution function is exactly 0.
-/// let p = ricemath_extreme::gpd::gpd_cdf(5.0_f64, 5.0, 2.0, 0.3).unwrap();
+/// let p = gpd_cdf(5.0_f64, 5.0, 2.0, 0.3).unwrap();
 /// assert!(p.abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`gpd_sf`] computes the upper tail directly.
+/// [`gpd_quantile`] inverts cumulative probability.
 pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ZERO),
@@ -139,21 +175,33 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The GPD survival function `P(X > x) = exp(-L)`.
 ///
-/// `L` is the module doc. It keeps its relative accuracy in the upper tail, where `1 - cdf`
-/// cancels. 1 below the threshold and 0 above the upper end. Inputs as [`gpd_pdf`].
+/// # Usage
+///
+/// Find the exceedance probability for observations above a known threshold `loc`; prefer this to `1 - cdf` in the upper tail.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
+/// The result is a unitless probability; outside the support it is 0 or 1.
+/// Use [`gpd_quantile`] when the input is a probability rather than a data value.
+/// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gpd_pdf`]; [`Error::NoValue`] when `(x - loc) / scale` is not
-/// finite.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_extreme::gpd_sf;
 /// // Exponential (shape 0) at the threshold: the survival is exactly 1.
-/// let q = ricemath_extreme::gpd::gpd_sf(0.0_f64, 0.0, 2.0, 0.0).unwrap();
+/// let q = gpd_sf(0.0_f64, 0.0, 2.0, 0.0).unwrap();
 /// assert!((q - 1.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`gpd_cdf`] computes the lower tail.
+/// [`gpd_quantile`] maps cumulative probability to a value.
 pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ONE),
@@ -164,23 +212,34 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The GPD quantile: the `x` with `cdf(x) = p`.
 ///
-/// `loc + scale * w` with `y = -ln_1p(-p)` and `w = y * exprel(xi y)` (module doc). `p` is
-/// finite in `[0, 1]`. `p = 0` is the threshold `loc`. `p = 1` is the upper end
-/// `loc - scale / xi` when `xi < 0`.
+/// # Usage
+///
+/// Convert a cumulative probability to a value for observations above a known threshold `loc`; use [`gpd_cdf`] for the reverse.
+/// `p` is a finite, unitless probability in `[0, 1]`, not a percentage.
+/// `loc` and positive `scale` are finite and in the data unit; `shape` is finite and unitless.
+/// `p = 0` returns the threshold; `p = 1` requires `shape < 0` for a finite upper end.
+/// Pass the threshold as `loc`; do not subtract it from the returned value twice.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"p"`, `"loc"`, `"scale"` or `"shape"` for an input outside its
-/// domain; [`Error::NoValue`] when `p = 1` and the support has no upper end (`xi >= 0`), or
-/// when the result is not a finite value of the type.
+/// [`Error::InvalidInput`] for nonfinite `p`, `loc`, `scale` or `shape`,
+/// for `p` outside `[0, 1]`, or for `scale <= 0`.
+/// [`Error::NoValue`] for an unbounded endpoint or a nonfinite computed result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_extreme::gpd_quantile;
 /// // Upper end of a bounded support (shape -1/2, scale 1): loc - scale / shape = 2.
-/// let x = ricemath_extreme::gpd::gpd_quantile(1.0_f64, 0.0, 1.0, -0.5).unwrap();
+/// let x = gpd_quantile(1.0_f64, 0.0, 1.0, -0.5).unwrap();
 /// assert!((x - 2.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`gpd_cdf`] maps a value to a cumulative probability.
+/// [`gpd_sf`] computes an exceedance probability.
+/// [`crate::gpd_return_level`] uses a return period instead of a probability.
 pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;
