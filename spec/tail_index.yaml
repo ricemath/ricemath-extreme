@@ -1,0 +1,28 @@
+name: tail_index
+module: threshold
+status: implemented
+row: TAIL-INDEX-ESTIMATORS
+functions: [hill_estimator, pickands_estimator, moment_estimator]
+signatures: |
+  pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error>
+  pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error>
+  pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error>
+summary: "Tail indices from the largest order statistics of sorted observations"
+fixture: ../data/tail_index.tsv hill_estimator
+formula: "H=mean(log(x_i/x_(k+1))); M2=mean(log(x_i/x_(k+1))^2); moment=H+1-1/(2*(1-H^2/M2)); Pickands=log((x_k-x_2k)/(x_2k-x_4k))/log(2)"
+range_note: "Finite ascending data; Hill and moment: 1<=k<n, positive threshold; Pickands: 1<=k<=n/4, positive rank gaps. Degenerate moments, nonpositive threshold, zero gaps or nonfinite result: NoValue; invalid data or k: InvalidInput with argument name."
+citations:
+  - source: "Mathematical definitions supplied in the task; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64 and f32 references, when tests/tail_index.rs::replay_f64_and_f32 run, then every value meets its per-row bound and every error matches its variant and argument name"
+    test: tests/tail_index.rs
+  - route: X
+    what: "Given numpy float64 textbook forms, when tests/tail_index.rs::replay_f64_and_f32 run, then each x column agrees with the 60-digit oracle within 1e-6 scale"
+    test: tests/tail_index.rs
+  - route: P
+    what: "Given valid samples, when tests/tail_index.rs::replay_f64_and_f32 runs, then multiplying by two preserves all indices and shifting preserves Pickands in both types"
+    test: tests/tail_index.rs
+types: [f32, f64]
