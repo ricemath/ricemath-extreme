@@ -27,8 +27,6 @@ let variance = gev_variance(loc, scale, shape)?; // mm squared
 println!("mean = {mean} mm, variance = {variance} mm^2");
 ```
 
-The GPD functions are `gpd_mean`, `gpd_variance` and `gpd_l_moments`.
-
 ## Check the inputs
 
 | Name | Unit | Valid range | Outside the range |
@@ -68,4 +66,4 @@ The GEV L-skewness passes zero near `xi = -0.3`, which is why `gev_l_moments` ha
 
 ## Related
 
-[Fit parameters with PWM](fit-gev-gpd-parameters.md) · [Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md) · [Mean excess](mean-excess-for-threshold-selection.md)
+`gpd_mean`, `gpd_variance`, `gpd_l_moments` (GPD twins) · [Fit parameters with PWM](fit-gev-gpd-parameters.md) · [Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md) · [Mean excess](mean-excess-for-threshold-selection.md)
