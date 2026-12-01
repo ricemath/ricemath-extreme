@@ -144,7 +144,7 @@ mod tests {
     }
 
     #[test]
-    fn flat_quartic_and_singular_hessian() -> Result<(), Error> {
+    fn flat_quartic() -> Result<(), Error> {
         let eval = |p: &[f64; 2]| {
             let [x, y] = *p;
             Some((
@@ -153,13 +153,26 @@ mod tests {
                 [[-12.0 * x * x, 0.0], [0.0, -2.0]],
             ))
         };
-        for start in [[1.0, 0.0], [0.0, 0.0]] {
-            let [x, y] = newton_max(eval, start, [1.0; 2])?;
-            // The specified four-step rule also stops a quartic's 2/3 contraction.
-            let expected = start[0] * (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0);
-            assert!(Float::abs(x - expected) < 16.0 * f64::EPSILON);
-            assert!(Float::abs(y - 1.0) < 1e-12);
-        }
+        let [x, y] = newton_max(eval, [1.0, 0.0], [1.0; 2])?;
+        // The specified four-step rule also stops a quartic's 2/3 contraction.
+        let expected = (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0);
+        assert!(Float::abs(x - expected) < 16.0 * f64::EPSILON);
+        assert!(Float::abs(y - 1.0) < 1e-12);
+        Ok(())
+    }
+
+    #[test]
+    fn singular_hessian_and_iteration_limit() -> Result<(), Error> {
+        let eval = |p: &[f64; 2]| {
+            let [_, y] = *p;
+            Some((-0.5 * y * y, [0.0, -y], [[0.0; 2], [0.0, -1.0]]))
+        };
+        let [_, y] = newton_max(eval, [0.0, 1.0], [1.0; 2])?;
+        assert!(Float::abs(y) < 1e-12);
+        assert!(matches!(
+            newton_max(|_: &[f64; 1]| Some((0.0, [1.0], [[0.0]])), [0.0], [1.0]),
+            Err(Error::NoConvergence { .. })
+        ));
         Ok(())
     }
 
