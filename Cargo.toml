@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-extreme"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Extreme value statistics for f32 and f64: GEV and GPD densities, distribution functions, quantiles and return levels, moments and L-moments, probability-weighted moment and maximum likelihood fits; no_std, no allocation, bit-identical on every platform through libm."
@@ -11,6 +11,8 @@ categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-extreme-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
+# Oracle generation and worker records are not needed to build or test the crate archive.
+exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]
 
 [lib]
 name = "ricemath_extreme"
