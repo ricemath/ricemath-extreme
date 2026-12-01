@@ -47,22 +47,31 @@ def cases(samples: dict, dtype: type) -> list[Case]:
         scale = max(abs(x - loc) for x in data)
         if fit:
             out.append(Case(family, name, [fit[k] for k in ("loc", "scale", "shape")]))
-        for shape in [-0.4, -0.2, 0.0, 1e-12, 0.2, 0.4]:
-            out.append(Case(family, name, [loc, scale, shape]))
+        out.extend(
+            Case(family, name, [loc, scale, shape]) for shape in [-0.4, -0.2, 0.0, 1e-12, 0.2, 0.4]
+        )
     for family in ("gev", "gpd"):
-        out.extend(Case(family, "unit", [0.0, 1.0, xi])
-                   for xi in (-0.500001, -0.5, -0.499999, 0.499999, 0.5, 0.500001))
-        out.extend([
-            Case(family, "empty", [float("nan"), 0.0, float("nan")], "InvalidInput:data"),
-            Case(family, "nonfinite", [0.0, 1.0, 0.0], "InvalidInput:data"),
-            Case(family, "unit", [float("inf"), 0.0, float("nan")],
-                 "InvalidInput:" + ("loc" if family == "gev" else "threshold")),
-            Case(family, "unit", [0.0, 0.0, float("nan")], "InvalidInput:scale"),
-            Case(family, "unit", [0.0, 1.0, float("nan")], "InvalidInput:shape"),
-            Case(family, "unit", [0.0, 1.0, -1.0], "NoValue"),
-            Case(family, "unit", [0.0, 1.0, -2.0], "NoValue"),
-            Case(family, "unit", [0.0, float(np.finfo(dtype).tiny), 0.0], "NoValue"),
-        ])
+        out.extend(
+            Case(family, "unit", [0.0, 1.0, xi])
+            for xi in (-0.500001, -0.5, -0.499999, 0.499999, 0.5, 0.500001)
+        )
+        out.extend(
+            [
+                Case(family, "empty", [float("nan"), 0.0, float("nan")], "InvalidInput:data"),
+                Case(family, "nonfinite", [0.0, 1.0, 0.0], "InvalidInput:data"),
+                Case(
+                    family,
+                    "unit",
+                    [float("inf"), 0.0, float("nan")],
+                    "InvalidInput:" + ("loc" if family == "gev" else "threshold"),
+                ),
+                Case(family, "unit", [0.0, 0.0, float("nan")], "InvalidInput:scale"),
+                Case(family, "unit", [0.0, 1.0, float("nan")], "InvalidInput:shape"),
+                Case(family, "unit", [0.0, 1.0, -1.0], "NoValue"),
+                Case(family, "unit", [0.0, 1.0, -2.0], "NoValue"),
+                Case(family, "unit", [0.0, float(np.finfo(dtype).tiny), 0.0], "NoValue"),
+            ]
+        )
     out.append(Case("gpd", "unit", [2.0, 1.0, 0.0], "NoValue"))
     return out
 
@@ -81,13 +90,16 @@ def oracle(case: Case, data: list) -> tuple[list, list]:
     point = params if case.family == "gev" else params[1:]
     n = len(point)
     orders = [tuple(int(i == j) for j in range(n)) for i in range(n)]
-    orders += [tuple(int(i == k) + int(j == k) for k in range(n))
-               for i in range(n) for j in range(n)]
+    orders += [
+        tuple(int(i == k) + int(j == k) for k in range(n)) for i in range(n) for j in range(n)
+    ]
     terms = [[] for _ in orders]
     for x in data:
         for column, order in zip(terms, orders, strict=True):
-            def density(*p: mp.mpf) -> mp.mpf:
-                return log_density(case.family, mp.mpf(float(x)), params[0], *p)
+
+            def density(*p: mp.mpf, observation: float = x) -> mp.mpf:
+                return log_density(case.family, mp.mpf(float(observation)), params[0], *p)
+
             sign = -1 if sum(order) == 2 else 1
             column.append(sign * mp.diff(density, point, order))
     return [mp.fsum(t) for t in terms], [mp.fsum(abs(v) for v in t) for t in terms]
@@ -118,9 +130,14 @@ def mirror(case: Case, data: list, dtype: type) -> list:
         a = e - dtype(1) - xi
         dl = np.array([-q * inv, -z * q * inv, z * z * rp], dtype=dtype)
         ms, mx, sx = q * q * inv * inv, q * z * inv * inv, q * z * z * inv * inv
-        ddl = np.array([[-xi * ms, ms, mx],
-                        [ms, q * q * z * (dtype(2) + u) * inv * inv, sx],
-                        [mx, sx, z * z * z * rpp]], dtype=dtype)
+        ddl = np.array(
+            [
+                [-xi * ms, ms, mx],
+                [ms, q * q * z * (dtype(2) + u) * inv * inv, sx],
+                [mx, sx, z * z * z * rpp],
+            ],
+            dtype=dtype,
+        )
         g += a * dl - np.array([0, q, big_l], dtype=dtype)
         cross = np.zeros((3, 3), dtype=dtype)
         cross[2, :] += dl
@@ -145,15 +162,22 @@ def central(case: Case, data: list) -> list:
         loc, scale, xi = theta if case.family == "gev" else (case.params[0], *theta)
         z = (np.array(data, dtype=np.float64) - loc) / scale
         big_l = np.log1p(xi * z) / xi if xi else z
-        return float(np.sum(-np.log(scale) - (1 + xi) * big_l
-                            - (np.exp(-big_l) if case.family == "gev" else 0)))
+        return float(
+            np.sum(
+                -np.log(scale) - (1 + xi) * big_l - (np.exp(-big_l) if case.family == "gev" else 0)
+            )
+        )
 
     basis = np.diag(steps)
-    score = [(value(p + d) - value(p - d)) / (2 * step)
-             for d, step in zip(basis, steps, strict=True)]
-    info = [-(value(p + a + b) - value(p + a - b) - value(p - a + b)
-              + value(p - a - b)) / (4 * steps[i] * steps[j])
-            for i, a in enumerate(basis) for j, b in enumerate(basis)]
+    score = [
+        (value(p + d) - value(p - d)) / (2 * step) for d, step in zip(basis, steps, strict=True)
+    ]
+    info = [
+        -(value(p + a + b) - value(p + a - b) - value(p - a + b) + value(p - a - b))
+        / (4 * steps[i] * steps[j])
+        for i, a in enumerate(basis)
+        for j, b in enumerate(basis)
+    ]
     return score + info
 
 
@@ -161,34 +185,65 @@ def generate(date: str, samples: dict, dtype: type) -> None:
     """Write both functions per family, with a separate bound per component."""
     suffix = "_f32" if dtype == np.float32 else ""
     path = ROOT / f"tests/data/likelihood_info{suffix}.tsv"
-    header = (f"# generator: tools/oracle/gen_likelihood_info.py 1.0; python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}\n"
-              "# route O: mpmath 60 digits; coordinates loc,scale,shape (GEV), scale,shape (GPD).\n"
-              "# |y-o| <= k eps scale; scale=sum_i |derivative term_i|; "
-              "k=power of two >= max(16,4*float-mirror error/(eps*scale)).\n"
-              "# Vectors and row-major matrices use comma-separated components. "
-              "X: numpy central differences; |y-x| <= 1e-4 max(1,scale).\n")
+    header = (
+        "# generator: tools/oracle/gen_likelihood_info.py 1.0; "
+        f"python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}\n"
+        "# route O: mpmath 60 digits; coordinates loc,scale,shape (GEV), scale,shape (GPD).\n"
+        "# |y-o| <= k eps scale; scale=sum_i |derivative term_i|; "
+        "k=power of two >= max(16,4*float-mirror error/(eps*scale)).\n"
+        "# Vectors and row-major matrices use comma-separated components. "
+        "X: numpy central differences; |y-x| <= 1e-4 max(1,scale).\n"
+    )
     with path.open("w", encoding="utf-8") as stream:
         stream.write(header + "function\tsample\tloc\tscale\tshape\terror\to\tbound_scale\tk\tx\n")
         for original in cases(samples, dtype):
-            case = Case(original.family, original.sample,
-                        [float(dtype(v)) for v in original.params], original.error)
+            case = Case(
+                original.family,
+                original.sample,
+                [float(dtype(v)) for v in original.params],
+                original.error,
+            )
             data = samples[case.sample]
             n = 3 if case.family == "gev" else 2
             if case.error == "-":
                 values, scales = oracle(case, data)
                 approx, external = mirror(case, data, dtype), central(case, data)
-                factors = [2 ** max(4, int(mp.ceil(mp.log(max(1, 4 * abs(mp.mpf(float(y)) - o)
-                           / (float(np.finfo(dtype).eps) * s)), 2)))) if s else 16
-                           for y, o, s in zip(approx, values, scales, strict=True)]
+                factors = [
+                    2
+                    ** max(
+                        4,
+                        int(
+                            mp.ceil(
+                                mp.log(
+                                    max(
+                                        1,
+                                        4
+                                        * abs(mp.mpf(float(y)) - o)
+                                        / (float(np.finfo(dtype).eps) * s),
+                                    ),
+                                    2,
+                                )
+                            )
+                        ),
+                    )
+                    if s
+                    else 16
+                    for y, o, s in zip(approx, values, scales, strict=True)
+                ]
             else:
                 values = scales = factors = external = ["-"] * (n + n * n)
-            for tail, part in (("score", slice(0, n)),
-                               ("observed_information", slice(n, None))):
-                fields = [case.family + "_" + tail, case.sample,
-                          *map(repr, case.params), case.error]
-                fields.extend(",".join(str(float(v)) if v != "-" else v for v in column[part])
-                              for column in (values, scales, factors, external))
+            for tail, part in (("score", slice(0, n)), ("observed_information", slice(n, None))):
+                fields = [
+                    case.family + "_" + tail,
+                    case.sample,
+                    *map(repr, case.params),
+                    case.error,
+                ]
+                fields.extend(
+                    ",".join(str(float(v)) if v != "-" else v for v in column[part])
+                    for column in (values, scales, factors, external)
+                )
                 stream.write("\t".join(fields) + "\n")
 
 
