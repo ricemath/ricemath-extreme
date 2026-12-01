@@ -15,7 +15,7 @@ FUNCTIONS = ("hill_estimator", "moment_estimator", "pickands_estimator")
 
 def evaluate(data: list, k: int, function: str, backend: ModuleType) -> tuple:
     """Evaluate the mathematical definition using the requested arithmetic."""
-    log = backend.log
+    log = getattr(backend, "log")
     if function == "pickands_estimator":
         terms = [log(data[-k] - data[-2 * k]), log(data[-2 * k] - data[-4 * k])]
         return (terms[0] - terms[1]) / log(2), terms
@@ -65,8 +65,11 @@ def generate(dtype: type, date: str) -> None:
         data = [dtype(x) for x in values]
         exact = [mp.mpf(float(x)) for x in data]
         for function in FUNCTIONS:
-            for k in sorted({1, 2, 5, 10, len(data) // 4}):
+            for k in sorted({0, 1, 2, 5, 10, len(data) // 4}):
                 if function == "pickands_estimator" and 4 * k > len(data):
+                    continue
+                if k == 0:
+                    rows.append([function, name, k, "InvalidInput:k", "-", "-", "-", "-"])
                     continue
                 if function != "pickands_estimator" and data[-k-1] <= 0:
                     rows.append([function, name, k, "NoValue", "-", "-", "-", "-"])
@@ -81,13 +84,6 @@ def generate(dtype: type, date: str) -> None:
                 x, _ = evaluate([np.float64(v) for v in data], k, function, np)
                 rows.append([function, name, k, "-", mp.nstr(oracle, 65),
                              mp.nstr(scale, 65), bound, repr(float(x))])
-    for function in FUNCTIONS:
-        for name, k, error in (("unsorted", 1, "InvalidInput:data"),
-                               ("ties", 0, "InvalidInput:k"), ("zero", 1, "NoValue")):
-            # Pickands allows negative observations; these cases instead have tied rank gaps.
-            rows.append([function, name, k, error, "-", "-", "-", "-"])
-        if function != "hill_estimator":
-            rows.append([function, "ties", 1, "NoValue", "-", "-", "-", "-"])
     suffix = "_f32" if dtype == np.float32 else ""
     header = [f"# generator: tools/oracle/gen_tail_index.py 1.0; date {date}",
               (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "

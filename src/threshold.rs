@@ -91,8 +91,7 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// Hill's tail index from the `k` largest observations of ascending sorted `data`.
 /// Returns the mean logarithmic ratio to the next observation, which must be positive.
 /// # Errors
-/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
-/// `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means the threshold is
+/// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means the threshold is
 /// nonpositive or the result is not finite.
 /// # Examples
 /// ```
@@ -105,8 +104,7 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
 /// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
 /// # Errors
-/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
-/// `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means a nonpositive
+/// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means a nonpositive
 /// threshold, degenerate log moments, or a nonfinite result.
 /// # Examples
 /// ```
@@ -124,8 +122,7 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
 /// The observations must be sorted ascending. Both adjacent rank gaps must be positive.
 /// # Errors
-/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
-/// `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
+/// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
 /// rank gap or a nonfinite result.
 /// # Examples
 /// ```
@@ -136,10 +133,7 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
     if k == 0 || k > data.len() / 4 {
-        return Err(invalid(
-            "k",
-            "must be positive with 4k at most the sample size",
-        ));
+        return Err(invalid("k", "requires 1 <= k <= n/4"));
     }
     let at = |rank| {
         data.get(data.len() - rank)
