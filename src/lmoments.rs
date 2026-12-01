@@ -1,32 +1,125 @@
-//! The L-moments of the GEV and GPD distributions.
+//! The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GEV and GPD
+//! distributions.
 //!
-//! Status: planned. Row `DISTRIBUTION-L-MOMENTS` writes this module and its test file
-//! `tests/lmoments.rs`, and sets `status: implemented` in `spec/lmoments.yaml`. Nothing else
-//! is in this file yet.
+//! Row: `DISTRIBUTION-L-MOMENTS`. Spec: `spec/lmoments.yaml`. Fixture rows:
+//! `tests/fixtures/values.tsv` (and the `_f32` twin), functions `gev_l_moments`
+//! and `gpd_l_moments`, one row for each field.
 //!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
-//! pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names, one row for each field (`variant` `l1`, `l2`, `l3`, `t3` of `crate::LMoments`).
-//!
-//! Inputs: `crate::error::check_params(loc, scale, shape)`; `shape >= 1` gives `NoValue`
-//! (the mean is infinite). With the shape `xi` of Coles and `a(c) = ln(c) * exprel(xi ln c)`
-//! (`= (c^xi - 1) / xi`, `exprel` of `crate::special`):
+//! With the shape `xi` of Coles and `a(c) = ln(c) * exprel(xi * ln(c))`
+//! (`= (c^xi - 1) / xi`, and `ln(c)` at `xi = 0`; `exprel` is
+//! `crate::special::exprel`):
 //!
 //! ```text
-//! GEV:  l1 = loc + scale * crate::moments::gamma_mean_term(xi)     (the mean)
-//!       l2 = scale * exp(crate::special::ln_gamma_1p(-xi)) * a(2)   (= scale Gamma(1 - xi) (2^xi - 1) / xi)
-//!       t3 = 2 a(3) / a(2) - 3,  l3 = t3 * l2
-//! GPD:  l1 = loc + scale / (1 - xi),  l2 = scale / ((1 - xi)(2 - xi)),
-//!       t3 = (1 + xi) / (3 - xi),  l3 = t3 * l2
+//! GEV: l1 = loc + scale * gamma_mean_term(xi)     (the mean)
+//!      l2 = scale * exp(ln_gamma_1p(-xi)) * a(2)
+//!      t3 = 2 a(3) / a(2) - 3,  l3 = t3 * l2
+//! GPD: l1 = loc + scale / (1 - xi)
+//!      l2 = scale / ((1 - xi) (2 - xi))
+//!      t3 = (1 + xi) / (3 - xi),  l3 = t3 * l2
 //! ```
 //!
-//! Each field goes through `crate::error::value`. At `xi = 0` the GEV values are the Gumbel
-//! values (`l2 = scale ln 2`, `t3 = 2 ln 3 / ln 2 - 3`); the textbook form
-//! `(1 - 2^-k) Gamma(1 + k) / k` (Hosking's `k = -xi`) loses its digits at `|xi| = 1e-8`:
-//! the fixture rows reject it.
+//! `gamma_mean_term` is `crate::moments::gamma_mean_term` and `ln_gamma_1p` is
+//! `crate::special::ln_gamma_1p`. At `xi = 0` the GEV values are the Gumbel
+//! values (`l2 = scale ln 2`, `t3 = 2 ln 3 / ln 2 - 3`). The textbook form
+//! `(1 - 2^-k) Gamma(1 + k) / k` (Hosking's `k = -xi`) loses its digits at
+//! `|xi| = 1e-8`; `a(c)` does not. `shape >= 1` has no finite mean. Each field
+//! goes through `crate::error::value`.
+
+use crate::error::{Error, check_params, no_value, value};
+use crate::float::Float;
+use crate::moments::gamma_mean_term;
+use crate::special::{exprel, ln_gamma_1p};
+use crate::types::LMoments;
+
+/// `a(c) = ln(c) * exprel(xi * ln(c))` for `c > 1`: `(c^xi - 1) / xi`, and `ln(c)` at 0.
+fn a_term<T: Float>(xi: T, c: T) -> T {
+    let ln_c = c.ln();
+    ln_c * exprel(xi * ln_c)
+}
+
+/// Builds [`LMoments`] after checking that each field is a finite value.
+fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
+    let l2 = value(l2)?;
+    let t3 = value(t3)?;
+    Ok(LMoments {
+        l1: value(l1)?,
+        l2,
+        l3: value(t3 * l2)?,
+        t3,
+    })
+}
+
+/// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GEV distribution.
+///
+/// With `a(c) = ln(c) * exprel(xi * ln(c))` (`ln(c)` at `xi = 0`): `l1` is the
+/// GEV mean, `l2 = scale * exp(ln_gamma_1p(-xi)) * a(2)`, `t3 = 2 a(3) / a(2) - 3`
+/// and `l3 = t3 * l2`. At shape 0 this is the Gumbel distribution:
+/// `l2 = scale * ln 2` and `t3 = 2 ln 3 / ln 2 - 3`.
+///
+/// `loc` and `shape` are finite, and `scale` is finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"loc"`, `"scale"` or `"shape"` for an input outside
+/// its domain; [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a
+/// result that is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::lmoments::gev_l_moments;
+/// // Gumbel: l2 = ln 2, within 8 eps.
+/// let m = gev_l_moments(0.0_f64, 1.0, 0.0).unwrap();
+/// let ln2 = core::f64::consts::LN_2;
+/// assert!((m.l2 - ln2).abs() <= 8.0 * f64::EPSILON);
+/// ```
+pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-moments are infinite for shape >= 1"));
+    }
+    let three = T::from_f64(3.0);
+    let a2 = a_term(shape, T::TWO);
+    let a3 = a_term(shape, three);
+    let l1 = loc + scale * gamma_mean_term(shape);
+    let l2 = scale * ln_gamma_1p(-shape).exp() * a2;
+    let t3 = T::TWO * a3 / a2 - three;
+    moments_of(l1, l2, t3)
+}
+
+/// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GPD distribution.
+///
+/// `l1 = loc + scale / (1 - xi)`, `l2 = scale / ((1 - xi) (2 - xi))`,
+/// `t3 = (1 + xi) / (3 - xi)` and `l3 = t3 * l2`. At shape 0 this is the
+/// exponential distribution: `l1 = loc + scale`, `l2 = scale / 2` and `t3 = 1/3`.
+///
+/// Inputs as [`gev_l_moments`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`gev_l_moments`]; [`Error::NoValue`] for
+/// `shape >= 1` (the mean is infinite) or a result that is not a finite value of
+/// the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::lmoments::gpd_l_moments;
+/// // Shape -1, location 0, scale 6: l1 = 3, l2 = 1, t3 = 0, l3 = 0.
+/// let m = gpd_l_moments(0.0_f64, 6.0, -1.0).unwrap();
+/// assert_eq!(m.l1.to_bits(), 3.0_f64.to_bits());
+/// assert_eq!(m.l2.to_bits(), 1.0_f64.to_bits());
+/// assert_eq!(m.t3.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(m.l3.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-moments are infinite for shape >= 1"));
+    }
+    let three = T::from_f64(3.0);
+    let l1 = loc + scale / (T::ONE - shape);
+    let l2 = scale / ((T::ONE - shape) * (T::TWO - shape));
+    let t3 = (T::ONE + shape) / (three - shape);
+    moments_of(l1, l2, t3)
+}
