@@ -40,15 +40,6 @@ fn width_met<T: Float>(lo: T, hi: T) -> bool {
     hi - lo <= T::TWO * T::EPSILON * scale
 }
 
-/// The end whose function value is nearer to `target`.
-fn nearer<T: Float>(lo: T, hi: T, flo: T, fhi: T, target: T) -> T {
-    if (flo - target).abs() <= (fhi - target).abs() {
-        lo
-    } else {
-        hi
-    }
-}
-
 /// False position with the Illinois weights, or the midpoint when that point is not
 /// strictly inside or the bracket is wider than half of its width two steps before.
 fn candidate<T: Float>(b: &Bracket<T>, target: T, step: u16, older: T) -> T {
@@ -90,17 +81,10 @@ fn move_end<T: Float>(b: &mut Bracket<T>, x: T, fx: T, target: T) {
     }
 }
 
-/// The root of `f(x) = target` on `[lo, hi]`, where `f` is monotonic.
-///
-/// The target must lie between `f(lo)` and `f(hi)`, ends included, or the result is
-/// [`Error::NoValue`]. An end whose value equals the target is the result. Otherwise at
-/// most 200 steps of the Illinois rule (false position; the weight of an end is halved
-/// when that same end moved two times in a row). A step is a bisection when the Illinois
-/// point is not strictly inside the bracket, or the bracket is wider than half of its
-/// width two steps before. The solve stops when `f(x) = target`, or when
-/// `hi - lo <= 2 EPSILON max(|lo|, |hi|, 1e-300)`; the result is then the end nearer to
-/// the target. After 200 steps the result is [`Error::NoConvergence`]. The solve
-/// allocates nothing.
+/// Solve `f(x) = target` on a monotonic bracket, including its ends.
+/// Uses at most 200 Illinois steps with bisection on slow or invalid steps.
+/// Stops at equality or width <= 2 EPSILON max(|lo|, |hi|, 1e-300).
+/// Returns the nearer end at the width bound; errors on no root or exhaustion.
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
     f: F,
     lo: T,
@@ -134,13 +118,13 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
     let mut step = 0u16;
     while step < MAX_STEPS {
         if width_met(bracket.lo, bracket.hi) {
-            return Ok(nearer(
-                bracket.lo,
-                bracket.hi,
-                bracket.flo,
-                bracket.fhi,
-                target,
-            ));
+            return Ok(
+                if (bracket.flo - target).abs() <= (bracket.fhi - target).abs() {
+                    bracket.lo
+                } else {
+                    bracket.hi
+                },
+            );
         }
         let width = bracket.hi - bracket.lo;
         let x = candidate(&bracket, target, step, older);
