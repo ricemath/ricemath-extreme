@@ -78,7 +78,14 @@ fn package_and_repository_search_metadata() {
     // Given metadata, when read, then descriptions and topic counts meet the limits.
     assert!(env!("CARGO_PKG_DESCRIPTION").len() <= 200);
     assert!(!env!("CARGO_PKG_DESCRIPTION").is_empty());
-    let keywords: Vec<_> = env!("CARGO_PKG_KEYWORDS").split(':').collect();
+    let keywords: Vec<_> = include_str!("../Cargo.toml")
+        .lines()
+        .find(|line| line.starts_with("keywords = "))
+        .unwrap_or_default()
+        .split('"')
+        .enumerate()
+        .filter_map(|(i, part)| (i % 2 == 1).then_some(part))
+        .collect();
     assert!(keywords.len() <= 5);
     assert!(keywords.iter().all(|word| !word.is_empty()
         && word.bytes().all(|c| c.is_ascii_lowercase() || c == b'-')));
