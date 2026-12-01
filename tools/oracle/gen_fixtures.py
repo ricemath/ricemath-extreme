@@ -1119,6 +1119,20 @@ def compute_types(base: list[Row], errors: list[Row], data: dict[str, list[float
     return by_type
 
 
+def write_manifest(fix: Path, manifest: list[tuple[Path, int]], density: int) -> None:
+    """Record generator and fixture hashes using the existing manifest format."""
+    out = [("# sha256 of each fixture file, of the method constants and of the generator "
+            "sources; rows = data rows (0 for a source file). Written by "
+            "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
+    if density > 1:
+        out.append(f"# density: {density}")
+    for path, n in manifest:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        out.append(f"{digest}  {n}  {label.as_posix()}")
+    (fix / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     """Make every fixture file and the MANIFEST."""
     args = parse_args()
@@ -1139,16 +1153,7 @@ def main() -> None:
         consts.write_text(consts_rs(), encoding="utf-8")
     manifest += [(consts, 0), (ROOT / "tools/oracle/formulas.py", 0),
                  (ROOT / "tools/oracle/gen_fixtures.py", 0)]
-    out = [("# sha256 of each fixture file, of the method constants and of the generator "
-            "sources; rows = data rows (0 for a source file). Written by "
-            "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
-    if args.density > 1:
-        out.append(f"# density: {args.density}")
-    for path, n in manifest:
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-        out.append(f"{digest}  {n}  {label.as_posix()}")
-    (fix / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
+    write_manifest(fix, manifest, args.density)
 
 
 if __name__ == "__main__":
