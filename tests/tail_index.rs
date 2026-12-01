@@ -95,9 +95,10 @@ fn properties<T: Float>() {
     for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
         for k in [1, 2, 5, 10] {
             let data = sample::<T>("gpd_a");
-            let Ok(original) = estimate(function, &data, k) else {
+            if function == "moment_estimator" && k == 1 {
                 continue;
-            };
+            }
+            let original = estimate(function, &data, k).unwrap();
             let scaled: Vec<_> = data.iter().map(|&x| x * T::TWO).collect();
             let result = estimate(function, &scaled, k).unwrap();
             let tolerance = T::from_f64(128.0) * T::EPSILON * (T::ONE + original.abs());
