@@ -1,7 +1,7 @@
 """Generate tail-index references from mpmath definitions and numpy textbook forms."""
 
 import argparse
-import datetime
+import datetime as dt
 import platform
 from pathlib import Path
 
@@ -53,7 +53,8 @@ def samples() -> dict:
             continue
         name, _, value = line.split("\t")
         result.setdefault(name, []).append(float(value))
-    return {name: sorted(values) for name, values in result.items() if name != "unsorted"}
+    return {name: sorted(values) for name, values in result.items()
+            if name != "unsorted" and len(values) >= 4}
 
 
 def generate(dtype: type, date: str) -> None:
@@ -76,9 +77,7 @@ def generate(dtype: type, date: str) -> None:
                     continue
                 scale = abs(oracle) + sum(abs(t) for t in terms) / k
                 error = abs(mp.mpf(mirror(data, k, function, dtype)) - oracle) / (eps * scale)
-                bound = 16
-                while bound < 4 * error:
-                    bound *= 2
+                bound = 2 ** max(4, int(mp.ceil(mp.log(max(1, 4 * error), 2))))
                 x, _ = evaluate([np.float64(v) for v in data], k, function, np)
                 rows.append([function, name, k, "-", mp.nstr(oracle, 65),
                              mp.nstr(scale, 65), bound, repr(float(x))])
@@ -93,8 +92,8 @@ def generate(dtype: type, date: str) -> None:
             rows.append([function, "ties", 1, "NoValue", "-", "-", "-", "-"])
     suffix = "_f32" if dtype == np.float32 else ""
     header = [f"# generator: tools/oracle/gen_tail_index.py 1.0; date {date}",
-              f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}; precision 60 digits",
+              (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+               f"numpy {np.__version__}; scipy {scipy.__version__}; precision 60 digits"),
               "# abs(y-o) <= bound eps scale; scale = abs(o) + sum(abs(log terms))/k",
               "# bound: power of two >= 16 and >= 4 times typed mirror error / (eps scale)",
               "# X: numpy float64 textbook formulas; inputs rounded separately per type",
@@ -107,7 +106,7 @@ def generate(dtype: type, date: str) -> None:
 def main() -> None:
     """Generate both supported precisions with an explicit reproducible date."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=datetime.date.fromisoformat, required=True)
+    parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     mp.mp.dps = 60
     for dtype in (np.float64, np.float32):
