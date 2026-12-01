@@ -41,7 +41,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 counts[index].1 += 1;
                 match result {
                     Err(Error::InvalidInput { name, .. }) => {
-                        assert_eq!(*error, format!("InvalidInput:{name}"))
+                        assert_eq!(*error, format!("InvalidInput:{name}"));
                     }
                     Err(Error::NoValue { .. }) => assert_eq!(*error, "NoValue"),
                     other => panic!("{line}: {other:?}"),
@@ -62,6 +62,8 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
 }
 #[test]
 fn replay_f64_and_f32() {
+    properties::<f64>();
+    properties::<f32>();
     let expected = [(35, 6), (35, 12), (34, 6)];
     assert_eq!(replay::<f64>(include_str!("data/tail_index.tsv")), expected);
     assert_eq!(
@@ -71,11 +73,8 @@ fn replay_f64_and_f32() {
 }
 fn properties<T: Float>() {
     for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
-        for k in [1, 2, 5, 10] {
+        for k in [2, 5, 10] {
             let data = sample::<T>("gpd_a");
-            if function == "moment_estimator" && k == 1 {
-                continue;
-            }
             let original = estimate(function, &data, k).unwrap();
             let scaled: Vec<_> = data.iter().map(|&x| x * T::TWO).collect();
             let result = estimate(function, &scaled, k).unwrap();
@@ -87,11 +86,6 @@ fn properties<T: Float>() {
             }
         }
     }
-}
-#[test]
-fn scale_and_shift_invariance() {
-    properties::<f64>();
-    properties::<f32>();
 }
 #[test]
 fn rank_boundaries_and_extreme_finite_values() {

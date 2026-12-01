@@ -89,7 +89,6 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 }
 
 /// Hill's tail index from the `k` largest observations of ascending sorted `data`.
-/// Returns the mean logarithmic ratio to the next observation, which must be positive.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means the threshold is
 /// nonpositive or the result is not finite.
@@ -120,7 +119,7 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     value(h + T::ONE - T::HALF / denominator)
 }
 /// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
-/// The observations must be sorted ascending. Both adjacent rank gaps must be positive.
+/// Requires ascending data and positive adjacent rank gaps.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
 /// rank gap or a nonfinite result.
@@ -159,7 +158,7 @@ fn log_moments<T: Float>(data: &[T], k: usize) -> Result<(T, T), Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
     if k == 0 || k >= data.len() {
-        return Err(invalid("k", "must be positive and below the sample size"));
+        return Err(invalid("k", "requires 1 <= k < n"));
     }
     let threshold = *data
         .get(data.len() - k - 1)

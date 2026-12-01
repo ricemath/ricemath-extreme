@@ -23,6 +23,6 @@ validation:
     what: "Given numpy float64 textbook forms, when tests/tail_index.rs::replay_f64_and_f32 run, then each x column agrees with the 60-digit oracle within 1e-6 scale"
     test: tests/tail_index.rs
   - route: P
-    what: "Given valid samples, when tests/tail_index.rs::scale_and_shift_invariance runs, then multiplying by two preserves all indices and shifting preserves Pickands in both types"
+    what: "Given valid samples, when tests/tail_index.rs::replay_f64_and_f32 runs, then multiplying by two preserves all indices and shifting preserves Pickands in both types"
     test: tests/tail_index.rs
 types: [f32, f64]

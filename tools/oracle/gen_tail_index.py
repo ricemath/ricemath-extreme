@@ -15,7 +15,7 @@ FUNCTIONS = ("hill_estimator", "moment_estimator", "pickands_estimator")
 
 def evaluate(data: list, k: int, function: str, backend: ModuleType) -> tuple:
     """Evaluate the mathematical definition using the requested arithmetic."""
-    log = getattr(backend, "log")
+    log = backend.log
     if function == "pickands_estimator":
         terms = [log(data[-k] - data[-2 * k]), log(data[-2 * k] - data[-4 * k])]
         return (terms[0] - terms[1]) / log(2), terms
@@ -90,8 +90,7 @@ def generate(dtype: type, date: str) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision 60 digits"),
               "# abs(y-o) <= bound eps scale; scale = abs(o) + sum(abs(log terms))/k",
               "# bound: power of two >= 16 and >= 4 times typed mirror error / (eps scale)",
-              "# X: numpy float64 textbook formulas; inputs rounded separately per type",
-              "# function sample [k error o scale bound x]... (one block per rank)"]
+              "# function sample [k error o scale bound x]...; x: numpy float64; typed inputs"]
     path = ROOT / f"tests/data/tail_index{suffix}.tsv"
     path.parent.mkdir(exist_ok=True)
     grouped = {}
