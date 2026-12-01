@@ -46,20 +46,33 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 /// `loc + scale (Gamma(1 - xi) - 1) / xi`, and `loc + scale EULER` at `xi = 0` (module
 /// doc). `loc` and `shape` are finite, `scale` is finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use this for the expected block maximum; use [`gev_variance`] for its spread.
+/// `loc` and positive `scale` use the data unit; the result has that unit.
+/// All inputs must be finite. The dimensionless `shape` must be below 1 for a finite mean.
+/// Shape zero is valid. Do not confuse a mean with a return level.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"loc"`, `"scale"` or `"shape"` for an input outside its domain;
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`;
 /// [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a result above the largest
 /// value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::moments::gev_mean;
+/// use ricemath_extreme::gev_mean;
 /// // Gumbel: the Euler constant.
 /// let m = gev_mean(0.0_f64, 1.0, 0.0).unwrap();
 /// assert!((m - 0.577_215_664_901_532_9).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`gev_variance`]: spread of block maxima.
+/// - [`gpd_mean`]: mean for threshold exceedances.
+/// - [`crate::gev_return_level`]: level for a chosen return period.
 pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -73,19 +86,32 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// `scale^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2) / xi^2`, and `scale^2 pi^2 / 6` at
 /// `xi = 0` (module doc). Inputs as [`gev_mean`].
 ///
+/// # Usage
+///
+/// Use this for the spread of block maxima; use [`gev_mean`] for their expected value.
+/// `loc` and positive `scale` use the data unit; the result uses the squared data unit.
+/// All inputs must be finite. The dimensionless `shape` must be below 1/2.
+/// The variance is independent of `loc`, but `loc` must still be finite.
+/// Do not interpret the variance as a standard deviation.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` (the
-/// variance is infinite) or a result above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1/2` (the variance is infinite) or a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::moments::gev_variance;
+/// use ricemath_extreme::gev_variance;
 /// // Gumbel: pi^2 / 6.
 /// let v = gev_variance(0.0_f64, 1.0, 0.0).unwrap();
 /// assert!((v - 1.644_934_066_848_226_4).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`gev_mean`]: expected block maximum.
+/// - [`gpd_variance`]: variance for threshold exceedances.
 pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {
@@ -106,17 +132,31 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// Inputs as [`gev_mean`]; `loc` is the threshold.
 ///
+/// # Usage
+///
+/// Use this for the expected observation above a known threshold.
+/// Use [`crate::gpd_mean_excess`] for the excess alone, without the threshold.
+/// `loc` is the threshold; it and positive `scale` use the data unit, as does the result.
+/// All inputs must be finite. The dimensionless `shape` must be below 1.
+/// Do not add the threshold again to the returned mean.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1` or a result
-/// above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::moments::gpd_mean;
+/// use ricemath_extreme::gpd_mean;
 /// assert_eq!(gpd_mean(10.0_f64, 2.0, 0.5).unwrap(), 14.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gpd_variance`]: spread above the threshold.
+/// - [`crate::gpd_mean_excess`]: mean excess above a specified level.
+/// - [`gev_mean`]: mean for block maxima.
 pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -129,18 +169,31 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// Inputs as [`gev_mean`].
 ///
+/// # Usage
+///
+/// Use this for the spread of observations above a threshold; use [`gpd_mean`] for their mean.
+/// `loc` is the threshold; it and positive `scale` use the data unit.
+/// The result uses the squared data unit and is independent of `loc`.
+/// All inputs must be finite. The dimensionless `shape` must be below 1/2.
+/// A finite mean does not guarantee a finite variance; do not treat variance as standard deviation.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` or a
-/// result above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1/2` (the variance is infinite) or a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::moments::gpd_variance;
+/// use ricemath_extreme::gpd_variance;
 /// // Exponential (shape 0): scale^2.
 /// assert_eq!(gpd_variance(0.0_f64, 3.0, 0.0).unwrap(), 9.0);
 /// ```
+///
+/// # See also
+///
+/// - [`gpd_mean`]: expected observation above the threshold.
+/// - [`gev_variance`]: variance for block maxima.
 pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {
