@@ -1,6 +1,6 @@
-"""Check the rustdoc sections of each public function: python3 -I tools/lint/check_fn_docs.py [ROOT].
+"""Check the rustdoc sections of each public function.
 
-Reads ROOT/src/**/*.rs (default: this repository), standard library only. Each `pub fn` needs the
+Use: python3 -I tools/lint/check_fn_docs.py [ROOT]. Reads ROOT/src/**/*.rs (default: this repository), standard library only. Each `pub fn` needs the
 headings `# Usage`, `# Examples` and `# See also` in the `///` block above it, and `# Errors` when
 it returns a `Result`. A heading inside a code fence does not count. Prints `file:line` and the
 missing sections; exit 1 when a section is missing or when no public function is found.
