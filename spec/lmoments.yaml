@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lmoments
 module: lmoments
-status: planned
+status: implemented
 row: DISTRIBUTION-L-MOMENTS
 functions: [gev_l_moments, gpd_l_moments]
 signatures: |
