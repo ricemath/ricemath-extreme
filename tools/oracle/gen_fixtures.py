@@ -619,7 +619,7 @@ def grid(points: list, phase: int, density: int) -> list:
     """Refine one grid in bounded, paired sweeps without a Cartesian explosion.
 
     Sweep zero is the original grid, including its ordering. Each other sweep moves
-    each point toward its neighbour; the final point moves back by half an interval.
+    each point toward its neighbour; the final point uses the remaining end of the last interval.
     Float rounding can exhaust a very narrow interval, so repeated points are kept.
     """
     if phase == 0 or len(points) < 2:
