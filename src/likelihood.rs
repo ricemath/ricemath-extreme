@@ -144,7 +144,11 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 
 /// Analytic derivatives in `(loc, scale, shape)`, summed in observation order.
 fn derivatives<T: Float>(
-    data: &[T], loc: T, scale: T, shape: T, gev: bool,
+    data: &[T],
+    loc: T,
+    scale: T,
+    shape: T,
+    gev: bool,
 ) -> Result<([T; 3], [[T; 3]; 3]), Error> {
     check_data(data, 1)?;
     check_finite(if gev { "loc" } else { "threshold" }, loc)?;
@@ -156,7 +160,9 @@ fn derivatives<T: Float>(
         let z = (x - loc) / scale;
         let u = shape * z;
         if !z.is_finite() || !u.is_finite() || u <= -T::ONE || (!gev && z < T::ZERO) {
-            return Err(no_value("an observation is outside the support or not finite"));
+            return Err(no_value(
+                "an observation is outside the support or not finite",
+            ));
         }
         let inv = T::ONE / (T::ONE + u);
         let r = log1p_ratio(u);
@@ -174,16 +180,19 @@ fn derivatives<T: Float>(
             [ms, q * q * z * (T::TWO + u) * inv2, sx],
             [mx, sx, z * z * z * rpp],
         ];
-        for (i, ((g, row), (&li, second))) in score.iter_mut().zip(&mut info)
-            .zip(dl.iter().zip(ddl)).enumerate()
+        for (i, ((g, row), (&li, second))) in score
+            .iter_mut()
+            .zip(&mut info)
+            .zip(dl.iter().zip(ddl))
+            .enumerate()
         {
-            *g = *g + a * li - if i == 1 { q } else { T::ZERO }
-                - if i == 2 { l } else { T::ZERO };
+            *g = *g + a * li - if i == 1 { q } else { T::ZERO } - if i == 2 { l } else { T::ZERO };
             for (j, ((h, lij), &lj)) in row.iter_mut().zip(second).zip(&dl).enumerate() {
-                let cross = (if i == 2 { lj } else { T::ZERO })
-                    + (if j == 2 { li } else { T::ZERO });
-                *h = *h - (a * lij - e * (li * lj) - cross
-                    + if i == 1 && j == 1 { q * q } else { T::ZERO });
+                let cross =
+                    (if i == 2 { lj } else { T::ZERO }) + (if j == 2 { li } else { T::ZERO });
+                *h = *h
+                    - (a * lij - e * (li * lj) - cross
+                        + if i == 1 && j == 1 { q * q } else { T::ZERO });
             }
         }
     }
@@ -192,7 +201,9 @@ fn derivatives<T: Float>(
 
 /// Check every requested result component for overflow.
 fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
-    for &x in &v { value(x)?; }
+    for &x in &v {
+        value(x)?;
+    }
     Ok(v)
 }
 
@@ -224,10 +235,15 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 /// assert_eq!(info[0][0], 1.0);
 /// ```
 pub fn gev_observed_information<T: Float>(
-    data: &[T], loc: T, scale: T, shape: T,
+    data: &[T],
+    loc: T,
+    scale: T,
+    shape: T,
 ) -> Result<[[T; 3]; 3], Error> {
     let info = derivatives(data, loc, scale, shape, true)?.1;
-    for row in info { finite_vector(row)?; }
+    for row in info {
+        finite_vector(row)?;
+    }
     Ok(info)
 }
 
@@ -260,7 +276,10 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 /// assert_eq!(info[0][0], -1.0);
 /// ```
 pub fn gpd_observed_information<T: Float>(
-    data: &[T], threshold: T, scale: T, shape: T,
+    data: &[T],
+    threshold: T,
+    scale: T,
+    shape: T,
 ) -> Result<[[T; 2]; 2], Error> {
     let [_, [_, ss, sx], [_, xs, xx]] = derivatives(data, threshold, scale, shape, false)?.1;
     Ok([finite_vector([ss, sx])?, finite_vector([xs, xx])?])

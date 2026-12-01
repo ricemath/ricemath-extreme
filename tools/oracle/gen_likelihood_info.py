@@ -30,7 +30,7 @@ def read_rows(path: Path) -> list[dict]:
         return list(csv.DictReader((s for s in stream if not s.startswith("#")), delimiter="\t"))
 
 
-def cases(samples: dict) -> list[Case]:
+def cases(samples: dict, dtype: type) -> list[Case]:
     """Use all distribution samples, fitted points and six moved shape points."""
     fits = {}
     for row in read_rows(ROOT / "tests/fixtures/values.tsv"):
@@ -61,7 +61,7 @@ def cases(samples: dict) -> list[Case]:
             Case(family, "unit", [0.0, 1.0, float("nan")], "InvalidInput:shape"),
             Case(family, "unit", [0.0, 1.0, -1.0], "NoValue"),
             Case(family, "unit", [0.0, 1.0, -2.0], "NoValue"),
-            Case(family, "unit", [0.0, 1e-30, 0.0], "NoValue"),
+            Case(family, "unit", [0.0, float(np.finfo(dtype).tiny), 0.0], "NoValue"),
         ])
     out.append(Case("gpd", "unit", [2.0, 1.0, 0.0], "NoValue"))
     return out
@@ -136,7 +136,10 @@ def mirror(case: Case, data: list, dtype: type) -> list:
 def central(case: Case, data: list) -> list:
     """Route X: numpy central differences of summed log densities in float64."""
     p = np.array(case.params if case.family == "gev" else case.params[1:])
-    steps = 1e-4 * np.maximum(1, abs(p))
+    steps = np.full(len(p), 1e-4)
+    steps[-2] *= p[-2]
+    if case.family == "gev":
+        steps[0] *= p[1]
 
     def value(theta: np.ndarray) -> float:
         loc, scale, xi = theta if case.family == "gev" else (case.params[0], *theta)
@@ -167,7 +170,7 @@ def generate(date: str, samples: dict, dtype: type) -> None:
               "X: numpy central differences; |y-x| <= 1e-4 max(1,scale).\n")
     with path.open("w", encoding="utf-8") as stream:
         stream.write(header + "function\tsample\tloc\tscale\tshape\terror\to\tbound_scale\tk\tx\n")
-        for original in cases(samples):
+        for original in cases(samples, dtype):
             case = Case(original.family, original.sample,
                         [float(dtype(v)) for v in original.params], original.error)
             data = samples[case.sample]
