@@ -17,7 +17,9 @@ import multiprocessing
 import platform
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -25,11 +27,14 @@ import scipy
 from scipy import stats
 
 
-def _load_formulas() -> object:
+def _load_formulas() -> ModuleType:
     """Load tools/oracle/formulas.py (python -I does not put this folder on sys.path)."""
     spec = importlib.util.spec_from_file_location(
         "formulas", Path(__file__).resolve().parent / "formulas.py"
     )
+    if spec is None or spec.loader is None:
+        msg = "cannot load oracle formulas"
+        raise ImportError(msg)
     module = importlib.util.module_from_spec(spec)
     sys.modules["formulas"] = module
     spec.loader.exec_module(module)
@@ -168,7 +173,7 @@ class RouteError(ArithmeticError):
     """A route other than O (or the condition) found no value: a fault of the generator."""
 
 
-def _not_o(fun: callable) -> callable:
+def _not_o(fun: Callable) -> Callable:
     """Turn a NoValueError of a check route into a RouteError.
 
     Only route O may make an error row.
@@ -186,7 +191,7 @@ def _not_o(fun: callable) -> callable:
 
 
 @_not_o
-def cond(fun: callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf:
+def cond(fun: Callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf:
     """Sum over the arguments a of |a d fun / d a| (the condition of the problem)."""
     total = mp.mpf(0)
     for i, a in enumerate(args):
@@ -202,7 +207,7 @@ def cond(fun: callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf
     return total
 
 
-def _diff(g: callable, a: mp.mpf) -> mp.mpf:
+def _diff(g: Callable, a: mp.mpf) -> mp.mpf:
     """Return g'(a): central, or one-sided at an end of the support (x = loc of the GPD)."""
     for side in (0, 1, -1):
         try:
@@ -219,10 +224,10 @@ class Row:
         """Make a row of `function` at `args` (variant: '-', a sample, a field)."""
         self.function, self.variant, self.args = function, variant, args
         self.error = "-"
-        self.o = None
-        self.scale = None
-        self.s = None
-        self.x = None
+        self.o: mp.mpf | None = None
+        self.scale: mp.mpf | None = None
+        self.s: mp.mpf | None = None
+        self.x: float | None = None
 
 
 def dist_row(row: Row) -> Row:
@@ -237,7 +242,7 @@ def dist_row(row: Row) -> Row:
     return row
 
 
-def _scipy(call: callable) -> float | None:
+def _scipy(call: Callable) -> float | None:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
@@ -355,7 +360,7 @@ def _points(lo: mp.mpf) -> list[mp.mpf]:
     return [*pts, mp.mpf(1)]
 
 
-def _inner(fam: str) -> callable:
+def _inner(fam: str) -> Callable:
     """Return the quantile function for a quadrature.
 
     It is 0 at a node that rounds to an end of [0, 1]: the weight of such a node is below
@@ -395,7 +400,7 @@ def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
     q = _inner(fam)
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
 
-    def lm(w: callable) -> mp.mpf:
+    def lm(w: Callable) -> mp.mpf:
         return mp.quad(lambda p: q(p, *a) * w(p), pts)
 
     v = {"l1": lambda: lm(lambda _p: 1),
@@ -419,7 +424,7 @@ def _s_mean_excess(a: list[float]) -> mp.mpf | None:
     return mp.quad(lambda p: q(p, u, s, k) - v, _points(1 - sv)) / sv
 
 
-def _frozen(fam: str, loc: float, scale: float, shape: float) -> object:
+def _frozen(fam: str, loc: float, scale: float, shape: float):
     if fam == "gev":
         return stats.genextreme(-shape, loc=loc, scale=scale)
     return stats.genpareto(shape, loc=loc, scale=scale)
@@ -517,7 +522,7 @@ def _pwm(fun: str, data: list[float], a: list[float], field: str) -> tuple:
             {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
         keys = ["l1", "l2", "t3"]
 
-        def g(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
+        def from_l(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
             return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
 
         point = [lm[k] for k in keys]
@@ -525,7 +530,7 @@ def _pwm(fun: str, data: list[float], a: list[float], field: str) -> tuple:
         wt3 = [(c - lm["t3"] * b) / lm["l2"] for b, c in zip(w["l2"], w["l3"], strict=True)]
         wts = [w["l1"], w["l2"], wt3]
         mp.mp.dps = 40
-        grads = [mp.diff(g, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
+        grads = [mp.diff(from_l, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
         c = mp.fsum(abs(mp.mpf(v) * mp.fsum(grads[r] * wts[r][i] for r in range(3)))
                     for i, v in enumerate(data))
         mp.mp.dps = fm.O_DPS
@@ -765,7 +770,7 @@ def error_rows() -> list[Row]:
     return out
 
 
-def _dist_errors(bad: callable, fam: str) -> None:
+def _dist_errors(bad: Callable, fam: str) -> None:
     good4 = {"x": 1.0, "p": 0.5, "loc": 0.0, "scale": 1.0, "shape": 0.1}
     for name in ("pdf", "ln_pdf", "cdf", "sf", "quantile"):
         first = "p" if name == "quantile" else "x"
@@ -782,7 +787,7 @@ def _dist_errors(bad: callable, fam: str) -> None:
                 bad(f"{fam}_{name}", "-", args, f"InvalidInput:{arg}")
 
 
-def _moment_errors(bad: callable, fam: str) -> None:
+def _moment_errors(bad: Callable, fam: str) -> None:
     for name in ("mean", "variance", "l_moments"):
         fields = ("l1", "l2", "l3", "t3") if name == "l_moments" else ("-",)
         for i, arg in enumerate(["loc", "scale", "shape"]):
@@ -794,7 +799,7 @@ def _moment_errors(bad: callable, fam: str) -> None:
                     bad(f"{fam}_{name}", fld, args, f"InvalidInput:{arg}")
 
 
-def _level_errors(bad: callable) -> None:
+def _level_errors(bad: Callable) -> None:
     for v, err in ((1.0, "period"), (0.5, "period"), (NAN, "period"), (INF, "period")):
         bad("gev_return_level", "-", [v, 0.0, 1.0, 0.1], f"InvalidInput:{err}")
     for i, arg in enumerate(["loc", "scale", "shape"]):
@@ -818,7 +823,7 @@ def _level_errors(bad: callable) -> None:
     bad("gpd_mean_excess", "-", [10.0, 0.0, 1.0, -0.5], fm.NO_VALUE)
 
 
-def _data_errors(bad: callable) -> None:
+def _data_errors(bad: Callable) -> None:
     sorted_funs = [("sample_l_moments", ("l1", "l2", "l3", "t3"), []),
                    ("gev_fit_pwm", ("loc", "scale", "shape"), []),
                    ("gpd_fit_pwm", ("loc", "scale", "shape"), [0.0])]
@@ -884,6 +889,7 @@ def check_s(rows: list[Row]) -> tuple[float, int]:
         if r.error != "-" or r.s is None:
             continue
         count += 1
+        assert r.o is not None and r.scale is not None
         diff = abs(r.o - r.s) / max(r.scale, mp.mpf(10) ** -300)
         worst = max(worst, float(diff))
         if diff > S_TOL:
@@ -903,6 +909,7 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
             lines.append("\t".join([r.function, r.variant, *a, r.error, "-", "-", "-", str(k),
                                     "-"]))
             continue
+        assert r.o is not None and r.scale is not None
         o = float(r.o)
         if abs(r.o) > big:
             lines.append("\t".join([r.function, r.variant, *a, fm.NO_VALUE, "-", "-", "-", str(k),
