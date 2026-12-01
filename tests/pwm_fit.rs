@@ -39,14 +39,9 @@ fn replay_gpd_f32() {
 
 /// `x_i = 5 + 2 i^1.3` for `i = 1 ..= n`, already sorted.
 fn power_series(n: u8) -> Vec<f64> {
-    let mut data = Vec::new();
-    let mut i = 1u8;
-    while i <= n {
-        let t = f64::from(i);
-        data.push(5.0 + 2.0 * t.powf(1.3));
-        i += 1;
-    }
-    data
+    (1..=n)
+        .map(|i| 5.0 + 2.0 * f64::from(i).powf(1.3))
+        .collect()
 }
 
 /// `tau3(xi) = 2 a(3) / a(2) - 3` with `a(c) = ln(c) exprel(xi ln c)` (module doc).
@@ -105,31 +100,17 @@ fn fitted_tau3_matches_sample_t3() {
 
 #[test]
 fn rejects_unsorted_short_and_flat_samples() {
-    let unsorted = [1.0_f64, 3.0, 2.0, 4.0];
-    assert!(matches!(
-        gev_fit_pwm(&unsorted),
-        Err(Error::InvalidInput { name: "data", .. })
-    ));
-    assert!(matches!(
-        gev_fit_pwm(&[1.0_f64, 2.0]),
-        Err(Error::InvalidInput { name: "data", .. })
-    ));
-    assert!(matches!(
-        gev_fit_pwm(&[2.0_f64, 2.0, 2.0, 2.0]),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        gpd_fit_pwm(&unsorted, 0.0),
-        Err(Error::InvalidInput { name: "data", .. })
-    ));
-    assert!(matches!(
-        gpd_fit_pwm(&[1.0_f64, 2.0], 0.0),
-        Err(Error::InvalidInput { name: "data", .. })
-    ));
-    assert!(matches!(
-        gpd_fit_pwm(&[2.0_f64, 2.0, 2.0], 0.0),
-        Err(Error::NoValue { .. })
-    ));
+    for data in [&[1.0_f64, 3.0, 2.0, 4.0][..], &[1.0, 2.0]] {
+        for result in [gev_fit_pwm(data), gpd_fit_pwm(data, 0.0)] {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "data", .. })
+            ));
+        }
+    }
+    for result in [gev_fit_pwm(&[2.0_f64; 4]), gpd_fit_pwm(&[2.0_f64; 3], 0.0)] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
 }
 
 #[test]
