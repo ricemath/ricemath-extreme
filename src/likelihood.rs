@@ -231,6 +231,13 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
 
 /// Score of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
 ///
+/// # Usage
+/// Use this for the gradient of [`gev_log_likelihood`] at supplied parameters.
+/// `data` holds at least one finite value; `scale` is positive; the result order is `(loc, scale, shape)`.
+///
+/// # See also
+/// [`gev_observed_information`] gives the second derivatives.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
 /// Returns [`Error::NoValue`] outside the open support or for a nonfinite result.
@@ -245,6 +252,14 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 }
 
 /// Negative Hessian of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
+///
+/// # Usage
+/// Use this for the curvature of [`gev_log_likelihood`] at supplied parameters.
+/// The matrix is the information, not a covariance matrix; invert it before you use it as one.
+///
+/// # See also
+/// [`gev_score`] gives the first derivatives.
+/// [`crate::return_level::gev_return_level_variance`] takes a covariance matrix in the same order.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
