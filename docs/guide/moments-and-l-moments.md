@@ -35,7 +35,7 @@ println!("mean = {mean} mm, variance = {variance} mm^2");
 
 ## Accuracy
 
-From the [validation report](../validation-report.json): `worst` is the largest error divided by machine epsilon times the condition scale; the bound is `k`. These are fixture results, not bounds for every input.
+From the [validation report](../validation-report.json): `worst` is the largest error divided by machine epsilon times the condition scale; the bound is `k`. These are fixture results, not bounds for every input. The GEV L-skewness passes zero near `xi = -0.3`, which is why `gev_l_moments` has a wider bound.
 
 | Function | f64 worst | f32 worst | k |
 |---|---|---|---|
@@ -46,8 +46,6 @@ From the [validation report](../validation-report.json): `worst` is the largest 
 | `gev_l_moments` | 32.4 | 8.51 | 128 |
 | `gpd_l_moments` | 0.977 | 0.472 | 16 |
 | `sample_l_moments` | 1.53 | 0.819 | 64 |
-
-The GEV L-skewness passes zero near `xi = -0.3`, which is why `gev_l_moments` has a wider bound.
 
 ## Avoid pitfalls
 

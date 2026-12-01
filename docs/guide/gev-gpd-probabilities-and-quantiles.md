@@ -1,6 +1,6 @@
 # Compute GEV and GPD densities, probabilities and quantiles
 
-Compute the density, cumulative probability (CDF), exceedance probability (survival function) or quantile of a generalized extreme value (GEV: Gumbel, Fréchet, Weibull types) or generalized Pareto (GPD) distribution with `gev_pdf`, `gev_cdf`, `gev_sf`, `gev_quantile` and their `gpd_` twins. Values keep your data unit; probabilities and the shape `xi` (Coles convention) have no unit.
+Compute the density, cumulative probability (CDF), exceedance probability (survival function) or quantile of a generalized extreme value (GEV: Gumbel, Fréchet, Weibull types) or generalized Pareto (GPD) distribution with `gev_pdf`, `gev_cdf`, `gev_sf`, `gev_quantile` and their `gpd_` twins. Values keep your data unit; probabilities and the shape `xi` (Coles convention) have no unit. `gev_ln_pdf` and `gpd_ln_pdf` give log densities; `gev_pdf` and `gpd_pdf` give densities in 1/unit.
 
 ## Compute an exceedance probability and a quantile
 
@@ -16,8 +16,6 @@ let tail = gpd_sf(15.0_f64, 10.0, 2.0, 0.1)?;
 let median = gpd_quantile(0.5_f64, 10.0, 2.0, 0.1)?; // mm
 println!("P(Y > 15 mm | Y > 10 mm) = {tail}, median = {median} mm");
 ```
-
-`gev_ln_pdf` and `gpd_ln_pdf` give log densities; `gev_pdf` and `gpd_pdf` give densities in 1/unit.
 
 ## Check the inputs
 
