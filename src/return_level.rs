@@ -125,3 +125,184 @@ pub fn gpd_return_level<T: Float>(
     let lm = m.ln();
     value(threshold + scale * (lm * exprel(shape * lm)))
 }
+
+/// `h(u) = (1 - e^u + u e^u) / u^2`, with `h(0) = 1 / 2`; a series for `|u| < 0.5`.
+fn delta_h<T: Float>(u: T) -> T {
+    if u.abs() < T::HALF {
+        // sum_k (k + 1) u^k / (k + 2)!, each term from the one before.
+        let mut term = T::HALF;
+        let mut sum = term;
+        for k in 1..18_u32 {
+            let kf = T::from_f64(f64::from(k));
+            term = term * u * (kf + T::ONE) / (kf * (kf + T::TWO));
+            sum = sum + term;
+        }
+        sum
+    } else {
+        (u * u.exp() - u.exp_m1()) / (u * u)
+    }
+}
+
+fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3], Error> {
+    let ly = (-(-T::ONE / period).ln_1p()).ln();
+    let u = -shape * ly;
+    Ok([
+        T::ONE,
+        value(-ly * exprel(u))?,
+        value(scale * ly * ly * delta_h(u))?,
+    ])
+}
+
+/// The gradient of the GEV return level with respect to `(loc, scale, shape)`.
+///
+/// With `ly = ln(-ln_1p(-1 / period))` and `u = -shape * ly`, the gradient is
+/// `[1, -ly * exprel(u), scale * ly^2 * h(u)]`, where
+/// `h(u) = (1 - e^u + u e^u) / u^2` (a series for `|u| < 0.5`).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with the first invalid argument's name (as for
+/// `gev_return_level`), or [`Error::NoValue`] when a component is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_gradient;
+/// let g = gev_return_level_gradient(100.0_f64, 0.0, 1.0, 0.0).unwrap();
+/// assert_eq!(g[0], 1.0);
+/// ```
+pub fn gev_return_level_gradient<T: Float>(
+    period: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<[T; 3], Error> {
+    if !period.is_finite() || period <= T::ONE {
+        return Err(invalid("period", "must be finite and greater than 1"));
+    }
+    check_params(loc, scale, shape)?;
+    gev_gradient_checked(period, scale, shape)
+}
+
+/// Checks `cov` (finite, symmetric) and returns `g' cov g`.
+fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
+    for (i, row) in cov.iter().enumerate() {
+        for (j, &c) in row.iter().enumerate() {
+            if !c.is_finite() || c != cov[j][i] {
+                return Err(invalid("cov", "must be finite and symmetric"));
+            }
+        }
+    }
+    let mut sum = T::ZERO;
+    for (i, row) in cov.iter().enumerate() {
+        for (j, &c) in row.iter().enumerate() {
+            sum = sum + g[i] * c * g[j];
+        }
+    }
+    if sum < T::ZERO {
+        return Err(no_value("the covariance matrix is not positive semi-definite"));
+    }
+    value(sum)
+}
+
+/// The delta-method variance of the GEV return level, `g' cov g`.
+///
+/// `cov` is the covariance matrix of `(loc, scale, shape)`: finite and symmetric.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with the argument name (`"cov"` for a bad matrix), or
+/// [`Error::NoValue`] when the result is negative or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_variance;
+/// let cov = [[1.0_f64, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
+/// assert_eq!(gev_return_level_variance(100.0_f64, 0.0, 1.0, 0.0, &cov).unwrap(), 1.0);
+/// ```
+pub fn gev_return_level_variance<T: Float>(
+    period: T,
+    loc: T,
+    scale: T,
+    shape: T,
+    cov: &[[T; 3]; 3],
+) -> Result<T, Error> {
+    let g = gev_return_level_gradient(period, loc, scale, shape)?;
+    quadratic_form(&g, cov)
+}
+
+/// The gradient of the GPD return level with respect to `(rate, scale, shape)`.
+///
+/// With `l = ln(period * rate)`, the gradient is
+/// `[scale * exp(shape * l) / rate, l * exprel(shape * l), scale * l^2 * h(shape * l)]`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with the first invalid argument's name, or
+/// [`Error::NoValue`] if `period * rate < 1` or a component is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_gradient;
+/// let g = gpd_return_level_gradient(100.0_f64, 0.5, 0.0, 2.0, 0.0).unwrap();
+/// assert_eq!(g[0], 4.0);
+/// ```
+pub fn gpd_return_level_gradient<T: Float>(
+    period: T,
+    rate: T,
+    threshold: T,
+    scale: T,
+    shape: T,
+) -> Result<[T; 3], Error> {
+    check_positive("period", period)?;
+    if !rate.is_finite() || rate <= T::ZERO || rate > T::ONE {
+        return Err(invalid(
+            "rate",
+            "must be finite, greater than 0 and at most 1",
+        ));
+    }
+    check_finite("threshold", threshold)?;
+    check_positive("scale", scale)?;
+    check_finite("shape", shape)?;
+    let m = period * rate;
+    if m < T::ONE {
+        return Err(no_value("the level is below the threshold"));
+    }
+    let l = m.ln();
+    let u = shape * l;
+    Ok([
+        value(scale * u.exp() / rate)?,
+        value(l * exprel(u))?,
+        value(scale * l * l * delta_h(u))?,
+    ])
+}
+
+/// The delta-method variance of the GPD return level, `g' cov g`.
+///
+/// `cov` is the covariance matrix of `(rate, scale, shape)`: finite and symmetric.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with the argument name (`"cov"` for a bad matrix), or
+/// [`Error::NoValue`] when the result is negative or not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_variance;
+/// let cov = [[0.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]];
+/// assert_eq!(gpd_return_level_variance(100.0_f64, 0.5, 0.0, 2.0, 0.0, &cov).unwrap().is_finite(), true);
+/// ```
+pub fn gpd_return_level_variance<T: Float>(
+    period: T,
+    rate: T,
+    threshold: T,
+    scale: T,
+    shape: T,
+    cov: &[[T; 3]; 3],
+) -> Result<T, Error> {
+    let g = gpd_return_level_gradient(period, rate, threshold, scale, shape)?;
+    quadratic_form(&g, cov)
+}
