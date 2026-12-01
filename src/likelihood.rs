@@ -286,6 +286,13 @@ pub fn gev_observed_information<T: Float>(
 
 /// Score of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
 ///
+/// # Usage
+/// Use this for the gradient of [`gpd_log_likelihood`] at supplied parameters.
+/// Pass observations in original units; the result order is `(scale, shape)`.
+///
+/// # See also
+/// [`gpd_observed_information`] gives the second derivatives.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.
 /// Returns [`Error::NoValue`] outside the support or for a nonfinite result.
@@ -301,6 +308,13 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 }
 
 /// Negative Hessian of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
+///
+/// # Usage
+/// Use this for the curvature of [`gpd_log_likelihood`] at supplied parameters.
+/// The matrix is the information, not a covariance matrix, and has no entry for the exceedance rate.
+///
+/// # See also
+/// [`gpd_score`] gives the first derivatives.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.

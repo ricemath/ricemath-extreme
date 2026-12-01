@@ -190,6 +190,15 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 /// `[1, -ly * exprel(u), scale * ly^2 * h(u)]`, where
 /// `h(u) = (1 - e^u + u e^u) / u^2` (a series for `|u| < 0.5`).
 ///
+/// # Usage
+///
+/// Use this to see how the level of [`gev_return_level`] changes with each parameter.
+/// The arguments have the same domains as those of that function.
+///
+/// # See also
+///
+/// - [`gev_return_level_variance`]: delta-method variance from this gradient.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with the first invalid argument's name (as for
@@ -242,6 +251,16 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 ///
 /// `cov` is the covariance matrix of `(loc, scale, shape)`: finite and symmetric.
 ///
+/// # Usage
+///
+/// Use this for the uncertainty of [`gev_return_level`] when you have a parameter covariance.
+/// The result is a variance, in the square of the data unit, not a standard error.
+///
+/// # See also
+///
+/// - [`gev_return_level_gradient`]: the gradient `g`.
+/// - [`crate::likelihood::gev_observed_information`]: information, the inverse of a covariance.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with the argument name (`"cov"` for a bad matrix), or
@@ -269,6 +288,15 @@ pub fn gev_return_level_variance<T: Float>(
 ///
 /// With `l = ln(period * rate)`, the gradient is
 /// `[scale * exp(shape * l) / rate, l * exprel(shape * l), scale * l^2 * h(shape * l)]`.
+///
+/// # Usage
+///
+/// Use this to see how the level of [`gpd_return_level`] changes with rate, scale and shape.
+/// The arguments have the same domains as those of that function; the threshold is held fixed.
+///
+/// # See also
+///
+/// - [`gpd_return_level_variance`]: delta-method variance from this gradient.
 ///
 /// # Errors
 ///
@@ -315,6 +343,15 @@ pub fn gpd_return_level_gradient<T: Float>(
 /// The delta-method variance of the GPD return level, `g' cov g`.
 ///
 /// `cov` is the covariance matrix of `(rate, scale, shape)`: finite and symmetric.
+///
+/// # Usage
+///
+/// Use this for the uncertainty of [`gpd_return_level`] when you have a covariance matrix.
+/// The result is a variance, in the square of the data unit, not a standard error.
+///
+/// # See also
+///
+/// - [`gpd_return_level_gradient`]: the gradient `g`.
 ///
 /// # Errors
 ///

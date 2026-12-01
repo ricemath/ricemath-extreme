@@ -118,6 +118,10 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 }
 
 /// Hill's tail index from the `k` largest observations of ascending sorted `data`.
+/// # Usage
+/// Use this to explore the positive shape of a heavy tail over several values of `k`.
+/// # See also
+/// [`moment_estimator`] and [`pickands_estimator`] also allow a shape that is not positive.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means the threshold is
 /// nonpositive or the result is not finite.
@@ -131,6 +135,10 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 }
 /// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
 /// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
+/// # Usage
+/// Use this for a tail index of any sign from ascending data with a positive tail threshold.
+/// # See also
+/// [`hill_estimator`] uses the first log moment only.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means a nonpositive
 /// threshold, degenerate log moments, or a nonfinite result.
@@ -149,6 +157,10 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 }
 /// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
 /// Requires ascending data and positive adjacent rank gaps.
+/// # Usage
+/// Use this for a tail index of any sign when the data need not be positive.
+/// # See also
+/// [`hill_estimator`] and [`moment_estimator`] use log ratios above a positive threshold.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
 /// rank gap or a nonfinite result.
