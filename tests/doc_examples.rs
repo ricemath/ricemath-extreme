@@ -204,7 +204,7 @@ fn fit_gev_gpd_parameters_block_1() -> Result<(), ricemath_extreme::Error> {
 }
 
 /// The how-to pages by file name.
-const GUIDE_PAGES: [&str; 4] = [
+const GUIDE_PAGES: [&str; 5] = [
     "gev-gpd-probabilities-and-quantiles",
     "return-levels-from-return-periods",
     "moments-and-l-moments",
