@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: pwm_fit
 module: pwm_fit
-status: planned
+status: implemented
 row: PWM-FITS
 functions: [gev_fit_pwm, gpd_fit_pwm]
 signatures: |
