@@ -27,6 +27,9 @@ The commands below are owner actions; the dry run executes only the offline file
 
 ## Dry-run validation
 
+`nice -n 10 tools/gate.sh` exited 0 and ended with `GATE GREEN`, including the installed
+`thumbv7em-none-eabihf` target build. All four focused Rust checks passed in under one second.
+
 The offline package listing below completed without network access. It contains `LICENSE-APACHE`,
 `LICENSE-MIT` and `NOTICE`, and no `tools/oracle/` files. Cargo synthesizes `.cargo_vcs_info.json` and
 `Cargo.toml.orig`; the listing describes the proposed crate archive, not just tracked repository files.
