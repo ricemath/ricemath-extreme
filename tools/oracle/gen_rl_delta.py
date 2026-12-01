@@ -9,7 +9,6 @@ file. Run from the repository root:
 from __future__ import annotations
 
 import argparse
-import math
 import platform
 from pathlib import Path
 
@@ -147,7 +146,6 @@ def level_x(fun: str, a: np.ndarray) -> float:
 
 def x_value(fun: str, comp: int, a: list[float], c: list[list[float]] | None) -> float:
     """Route X: the gradient by central differences, then g' c g."""
-    idx = [0, 2, 3] if fun == "gev" else [1, 3, 4]  # loc, scale, shape / rate, scale, shape
     # the gradient order is (loc, scale, shape) for GEV and (rate, scale, shape) for GPD
     v = np.array(a, dtype=np.float64)
     g = []
@@ -157,10 +155,9 @@ def x_value(fun: str, comp: int, a: list[float], c: list[list[float]] | None) ->
         up[pos] += step
         dn[pos] -= step
         g.append((level_x(fun, up) - level_x(fun, dn)) / (2 * step))
-    del idx
     if c is None:
-        return g[comp]
-    return sum(g[i] * c[i][j] * g[j] for i in range(3) for j in range(3))
+        return float(g[comp])
+    return float(sum(g[i] * c[i][j] * g[j] for i in range(3) for j in range(3)))
 
 
 def cov_for(i: int) -> list[list[float]]:
@@ -244,7 +241,7 @@ def row_text(name: str, comp: int, a: list[float], c: list[list[float]] | None, 
     else:
         tail = [fmt(float(o)), mp.nstr(o, 30), fmt(scale)]
     return "\t".join([name, str(comp) if comp >= 0 else "-", *args, cov, err, *tail,
-                      str(k) if err == "-" or True else "-", "-" if x is None else fmt(x)])
+                      str(k), "-" if x is None else fmt(x)])
 
 
 def make(typ: type, date: str) -> str:
@@ -301,7 +298,6 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "rl_delta.tsv").write_text(make(np.float64, date), encoding="utf-8")
     (out / "rl_delta_f32.tsv").write_text(make(np.float32, date), encoding="utf-8")
-    del math
 
 
 if __name__ == "__main__":

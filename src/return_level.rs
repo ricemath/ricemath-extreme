@@ -200,7 +200,9 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
         }
     }
     if sum < T::ZERO {
-        return Err(no_value("the covariance matrix is not positive semi-definite"));
+        return Err(no_value(
+            "the covariance matrix is not positive semi-definite",
+        ));
     }
     value(sum)
 }
