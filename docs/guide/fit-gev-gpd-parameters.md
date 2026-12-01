@@ -12,8 +12,14 @@ use ricemath_extreme::{gev_fit_mle, gev_fit_pwm, gpd_fit_mle, gpd_fit_pwm};
 let maxima = [2.1_f64, 2.4, 2.5, 2.8, 3.0, 3.1, 3.4, 3.9, 4.3, 5.2];
 let pwm = gev_fit_pwm(&maxima)?;
 let mle = gev_fit_mle(&maxima)?;
-println!("GEV PWM: loc {} m, scale {} m, shape {}", pwm.loc, pwm.scale, pwm.shape);
-println!("GEV MLE: loc {} m, scale {} m, shape {}", mle.loc, mle.scale, mle.shape);
+println!(
+    "GEV PWM: loc {} m, scale {} m, shape {}",
+    pwm.loc, pwm.scale, pwm.shape
+);
+println!(
+    "GEV MLE: loc {} m, scale {} m, shape {}",
+    mle.loc, mle.scale, mle.shape
+);
 // Rain above 10 mm, original values (not excesses), sorted ascending.
 let peaks = [10.4_f64, 10.9, 11.5, 12.3, 13.1, 14.8, 17.0, 21.5];
 let pwm = gpd_fit_pwm(&peaks, 10.0)?;
