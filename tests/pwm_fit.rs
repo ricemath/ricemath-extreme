@@ -6,35 +6,30 @@ use common::Out;
 use ricemath_extreme::pwm_fit::{gev_fit_pwm, gpd_fit_pwm};
 use ricemath_extreme::sample::sample_l_moments;
 use ricemath_extreme::{Error, Float};
-
-fn replay_gev<T: Float>() -> (usize, usize) {
-    let r = common::replay::<T, _>("gev_fit_pwm", |d, _| gev_fit_pwm(d).map(Out::from));
-    r.counts()
-}
-
-fn replay_gpd<T: Float>() -> (usize, usize) {
-    let r = common::replay::<T, _>("gpd_fit_pwm", |d, a| gpd_fit_pwm(d, a[0]).map(Out::from));
-    r.counts()
-}
-
 #[test]
 fn replay_gev_f64() {
-    assert_eq!(replay_gev::<f64>(), (27, 12));
+    let replay = common::replay::<f64, _>("gev_fit_pwm", |d, _| gev_fit_pwm(d).map(Out::from));
+    assert_eq!(replay.counts(), (27, 12));
 }
 
 #[test]
 fn replay_gev_f32() {
-    assert_eq!(replay_gev::<f32>(), (27, 12));
+    let replay = common::replay::<f32, _>("gev_fit_pwm", |d, _| gev_fit_pwm(d).map(Out::from));
+    assert_eq!(replay.counts(), (27, 12));
 }
 
 #[test]
 fn replay_gpd_f64() {
-    assert_eq!(replay_gpd::<f64>(), (30, 18));
+    let replay =
+        common::replay::<f64, _>("gpd_fit_pwm", |d, a| gpd_fit_pwm(d, a[0]).map(Out::from));
+    assert_eq!(replay.counts(), (30, 18));
 }
 
 #[test]
 fn replay_gpd_f32() {
-    assert_eq!(replay_gpd::<f32>(), (30, 18));
+    let replay =
+        common::replay::<f32, _>("gpd_fit_pwm", |d, a| gpd_fit_pwm(d, a[0]).map(Out::from));
+    assert_eq!(replay.counts(), (30, 18));
 }
 
 /// `x_i = 5 + 2 i^1.3` for `i = 1 ..= n`, already sorted.
@@ -70,7 +65,6 @@ fn shift_and_scale_move_location_and_scale() {
     assert!((scaled.loc - loc).abs() <= 1e-12 * loc.abs());
     assert!((scaled.scale - scale).abs() <= 1e-12 * scale.abs());
     assert!((scaled.shape - fit.shape).abs() <= 1e-12);
-
     let threshold = data[0];
     let gpd = gpd_fit_pwm(&data, threshold).unwrap();
     assert_eq!(gpd.loc.to_bits(), threshold.to_bits());
