@@ -39,14 +39,10 @@ fn sample_mean_excess_is_exact_and_ignores_order() {
     // Exceedances of 2 are 3 and 6: (1 + 4) / 2 = 2.5. The value 2 is not above the threshold.
     assert_eq!(mean_excess(&[1.0_f64, 2.0, 3.0, 6.0], 2.0), Ok(2.5));
     assert_eq!(mean_excess(&[1.0_f32, 2.0, 3.0, 6.0], 2.0), Ok(2.5));
-    let orders = [
-        [6.0_f64, 1.0, 2.0, 3.0],
-        [3.0, 6.0, 1.0, 2.0],
-        [2.0, 2.0, 6.0, 3.0, 1.0],
-    ];
-    assert_eq!(mean_excess(&orders[0], 2.0), Ok(2.5));
-    assert_eq!(mean_excess(&orders[1], 2.0), Ok(2.5));
-    assert_eq!(mean_excess(&orders[2], 2.0), Ok(2.5));
+    assert_eq!(mean_excess(&[6.0_f64, 1.0, 2.0, 3.0], 2.0), Ok(2.5));
+    assert_eq!(mean_excess(&[3.0_f64, 6.0, 1.0, 2.0], 2.0), Ok(2.5));
+    // A repeated threshold still does not count, and a longer order gives the same mean.
+    assert_eq!(mean_excess(&[2.0_f64, 2.0, 6.0, 3.0, 1.0], 2.0), Ok(2.5));
 }
 
 #[test]
