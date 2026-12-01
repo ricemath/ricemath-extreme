@@ -175,13 +175,13 @@ fn measure<T: Float>(
             Some(y) => (y - number(o)?).abs(),
             None => f64::INFINITY,
         };
-        let units = if err <= 0.0 { 0.0 } else { err / unit };
         // `f64::max` would drop a NaN: a NaN result counts as infinite.
-        entry.worst = entry.worst.max(if units.is_nan() {
-            f64::INFINITY
-        } else {
-            units
-        });
+        let units = match err / unit {
+            _ if err <= 0.0 => 0.0,
+            u if u.is_nan() => f64::INFINITY,
+            u => u,
+        };
+        entry.worst = entry.worst.max(units);
     }
     Ok(())
 }

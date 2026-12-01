@@ -85,13 +85,18 @@ fn all_functions_are_called_through_the_crate_root() {
 }
 
 fn read(path: &str) -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
+    let text = fs::read_to_string(file).unwrap_or_default();
+    assert!(!text.is_empty(), "{path}: missing or empty");
+    text
 }
 
-/// The number after `"key": ` in one line of the report.
+/// The number after `"key": ` in one line of the report; NaN (every check fails) without one.
 fn field(line: &str, key: &str) -> f64 {
-    let rest = line.split_once(&format!("\"{key}\": ")).unwrap().1;
-    rest.split([',', '}']).next().unwrap().parse().unwrap()
+    line.split_once(&format!("\"{key}\": "))
+        .and_then(|(_, rest)| rest.split([',', '}']).next())
+        .and_then(|text| text.parse().ok())
+        .unwrap_or(f64::NAN)
 }
 
 #[test]
@@ -115,7 +120,7 @@ fn report_has_every_function_and_type_with_the_fixture_counts() {
                 .lines()
                 .find(|l| l.contains(&format!("\"{kind}\": ")))
                 .unwrap();
-            let count = |key| format!("{}", field(line, key));
+            let count = |key: &str| format!("{}", field(line, key));
             let at = format!("{function} {kind}: {line}");
             assert!(!rows.is_empty(), "{at}");
             assert_eq!(
@@ -138,7 +143,9 @@ fn gate_compares_the_report_after_cargo_test() {
     let gate = read("tools/gate.sh");
     let test = gate.find("step \"cargo test\"").unwrap();
     let run = gate.find("--example validation_report").unwrap();
-    let cmp = gate.find("cmp \"$REPORT\" docs/validation-report.json").unwrap();
+    let cmp = gate
+        .find("cmp \"$REPORT\" docs/validation-report.json")
+        .unwrap();
     assert!(test < run && run < cmp);
     assert!(gate.starts_with("#!") && gate.contains("set -euo pipefail"));
 }
