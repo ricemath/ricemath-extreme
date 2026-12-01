@@ -97,7 +97,7 @@ fn replay<T: Float>(text: &str, function: &str) -> (usize, usize, usize) {
             assert!(ok, "{at}: want {}, got {got:?}", r.error);
             continue;
         }
-        let y = got.map(Float::to_f64).unwrap_or(f64::NAN);
+        let y = got.map_or(f64::NAN, Float::to_f64);
         let bound = r.k * T::EPSILON.to_f64() * r.scale;
         assert!(
             (y - r.o).abs() <= bound,
