@@ -101,9 +101,7 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     ) {
         Ok(xi) => xi,
         Err(Error::NoValue { .. }) => {
-            return Err(no_value(
-                "no shape in [-20, 0.999] has this L-skewness",
-            ));
+            return Err(no_value("no shape in [-20, 0.999] has this L-skewness"));
         }
         Err(other) => return Err(other),
     };
