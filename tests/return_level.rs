@@ -108,3 +108,33 @@ fn invalid_period_rate_and_level_below_threshold() {
         Err(Error::InvalidInput { name: "rate", .. })
     ));
 }
+
+#[test]
+fn invalid_inputs_are_checked_in_argument_order() {
+    let nan = f64::NAN;
+    for (args, name) in [
+        ([nan, nan, 0.0, nan], "period"),
+        ([2.0, nan, 0.0, nan], "loc"),
+        ([2.0, 0.0, 0.0, nan], "scale"),
+        ([2.0, 0.0, 1.0, nan], "shape"),
+    ] {
+        let [period, loc, scale, shape] = args;
+        assert!(matches!(
+            gev_return_level(period, loc, scale, shape),
+            Err(Error::InvalidInput { name: got, .. }) if got == name
+        ));
+    }
+    for (args, name) in [
+        ([nan, nan, nan, 0.0, nan], "period"),
+        ([10.0, nan, nan, 0.0, nan], "rate"),
+        ([10.0, 0.05, nan, 0.0, nan], "threshold"),
+        ([10.0, 0.05, 0.0, 0.0, nan], "scale"),
+        ([10.0, 0.05, 0.0, 1.0, nan], "shape"),
+    ] {
+        let [period, rate, threshold, scale, shape] = args;
+        assert!(matches!(
+            gpd_return_level(period, rate, threshold, scale, shape),
+            Err(Error::InvalidInput { name: got, .. }) if got == name
+        ));
+    }
+}
