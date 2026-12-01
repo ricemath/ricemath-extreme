@@ -1,7 +1,5 @@
 //! The PWM fits: replay of every fixture row and the route P properties.
-
 mod common;
-
 use common::Out;
 use ricemath_extreme::pwm_fit::{gev_fit_pwm, gpd_fit_pwm};
 use ricemath_extreme::sample::sample_l_moments;
@@ -11,34 +9,29 @@ fn replay_gev_f64() {
     let replay = common::replay::<f64, _>("gev_fit_pwm", |d, _| gev_fit_pwm(d).map(Out::from));
     assert_eq!(replay.counts(), (27, 12));
 }
-
 #[test]
 fn replay_gev_f32() {
     let replay = common::replay::<f32, _>("gev_fit_pwm", |d, _| gev_fit_pwm(d).map(Out::from));
     assert_eq!(replay.counts(), (27, 12));
 }
-
 #[test]
 fn replay_gpd_f64() {
     let replay =
         common::replay::<f64, _>("gpd_fit_pwm", |d, a| gpd_fit_pwm(d, a[0]).map(Out::from));
     assert_eq!(replay.counts(), (30, 18));
 }
-
 #[test]
 fn replay_gpd_f32() {
     let replay =
         common::replay::<f32, _>("gpd_fit_pwm", |d, a| gpd_fit_pwm(d, a[0]).map(Out::from));
     assert_eq!(replay.counts(), (30, 18));
 }
-
 /// `x_i = 5 + 2 i^1.3` for `i = 1 ..= n`, already sorted.
 fn power_series(n: u8) -> Vec<f64> {
     (1..=n)
         .map(|i| 5.0 + 2.0 * f64::from(i).powf(1.3))
         .collect()
 }
-
 /// `tau3(xi) = 2 a(3) / a(2) - 3` with `a(c) = ln(c) exprel(xi ln c)` (module doc).
 fn tau3(xi: f64) -> f64 {
     fn factor(c: f64, xi: f64) -> f64 {
@@ -53,7 +46,6 @@ fn tau3(xi: f64) -> f64 {
     }
     2.0 * factor(3.0, xi) / factor(2.0, xi) - 3.0
 }
-
 #[test]
 fn shift_and_scale_move_location_and_scale() {
     let data = power_series(40);
@@ -74,7 +66,6 @@ fn shift_and_scale_move_location_and_scale() {
     assert!((gpd_moved.scale - 3.0 * gpd.scale).abs() <= 1e-12 * (3.0 * gpd.scale).abs());
     assert!((gpd_moved.shape - gpd.shape).abs() <= 1e-12);
 }
-
 #[test]
 fn fitted_tau3_matches_sample_t3() {
     for shape in [-0.4_f64, -1.0e-9, 0.0, 0.2, 0.6] {
@@ -91,7 +82,6 @@ fn fitted_tau3_matches_sample_t3() {
         assert!(gap <= 1e-13, "shape {shape}: gap {gap}");
     }
 }
-
 #[test]
 fn rejects_unsorted_short_and_flat_samples() {
     for data in [&[1.0_f64, 3.0, 2.0, 4.0][..], &[1.0, 2.0]] {
@@ -106,7 +96,6 @@ fn rejects_unsorted_short_and_flat_samples() {
         assert!(matches!(result, Err(Error::NoValue { .. })));
     }
 }
-
 #[test]
 fn gpd_rejects_a_value_below_the_threshold_and_loc_is_the_threshold() {
     assert!(matches!(

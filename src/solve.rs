@@ -3,11 +3,9 @@
 //! `solve_monotone` finds `f(x) = target` on a bracket where `f` is monotonic, by the
 //! Illinois rule with a bisection step. The rule is the one in the module doc of
 //! [`crate::pwm_fit`].
-
 use crate::error::{Error, no_value};
 use crate::float::Float;
 const MAX_STEPS: u16 = 200;
-
 #[derive(Clone, Copy, Debug)]
 struct Bracket<T> {
     lo: T,
@@ -18,16 +16,13 @@ struct Bracket<T> {
     w_hi: T,
     last: Option<bool>,
 }
-
 fn opposite<T: Float>(a: T, b: T) -> bool {
     (a < T::ZERO && b > T::ZERO) || (a > T::ZERO && b < T::ZERO)
 }
-
 fn width_met<T: Float>(lo: T, hi: T) -> bool {
     let scale = lo.abs().max(hi.abs()).max(T::from_f64(1e-300));
     hi - lo <= T::TWO * T::EPSILON * scale
 }
-
 fn candidate<T: Float>(b: &Bracket<T>, target: T, step: u16, older: T) -> T {
     let width = b.hi - b.lo;
     let glo = b.w_lo * (b.flo - target);
@@ -42,7 +37,6 @@ fn candidate<T: Float>(b: &Bracket<T>, target: T, step: u16, older: T) -> T {
         illinois
     }
 }
-
 fn move_end<T: Float>(b: &mut Bracket<T>, x: T, fx: T, target: T) {
     let hi_moves = opposite(b.flo - target, fx - target);
     if hi_moves {
@@ -65,7 +59,6 @@ fn move_end<T: Float>(b: &mut Bracket<T>, x: T, fx: T, target: T) {
         b.last = Some(false);
     }
 }
-
 /// Solve `f(x) = target` on a monotonic bracket, including its ends.
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
     f: F,
@@ -123,7 +116,6 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
         reason: "the monotone solve did not stop within 200 steps",
     })
 }
-
 #[cfg(test)]
 mod tests {
     use super::solve_monotone;
