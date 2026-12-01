@@ -55,7 +55,7 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"loc"`, `"scale"` or `"shape"` for an input outside its domain;
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`;
 /// [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a result above the largest
 /// value of the type.
 ///
@@ -96,8 +96,8 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` (the
-/// variance is infinite) or a result above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1/2` (the variance is infinite) or a non-finite result.
 ///
 /// # Examples
 ///
@@ -142,8 +142,8 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1` or a result
-/// above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a non-finite result.
 ///
 /// # Examples
 ///
@@ -179,8 +179,8 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` or a
-/// result above the largest value of the type.
+/// [`Error::InvalidInput`] for non-finite `loc` or `shape`, or non-finite or non-positive `scale`.
+/// [`Error::NoValue`] for `shape >= 1/2` (the variance is infinite) or a non-finite result.
 ///
 /// # Examples
 ///

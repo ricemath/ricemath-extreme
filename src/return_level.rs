@@ -64,7 +64,8 @@ use crate::special::exprel;
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] with the first invalid argument's name, or
+/// [`Error::InvalidInput`] for non-finite `period` or `period <= 1`, non-finite `loc`
+/// or `shape`, or non-finite or non-positive `scale`, naming the first invalid argument.
 /// [`Error::NoValue`] when the computed result is not finite.
 ///
 /// # Examples
@@ -113,8 +114,9 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] with the first invalid argument's name.
-/// Returns [`Error::NoValue`] if `period * rate < 1` (the level is below the
+/// [`Error::InvalidInput`] for non-finite or non-positive `period` or `scale`, non-finite
+/// `rate` or `rate` outside `(0, 1]`, or non-finite `threshold` or `shape`, naming the
+/// first invalid argument. [`Error::NoValue`] if `period * rate < 1` (the level is below the
 /// threshold), or if the computed result is not finite.
 ///
 /// # Examples
