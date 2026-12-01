@@ -58,7 +58,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             counts[index].1 += 1;
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(*error, format!("InvalidInput:{name}"))
+                    assert_eq!(*error, format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(*error, "NoValue"),
                 other => panic!("{line}: {other:?}"),
@@ -82,21 +82,13 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
 #[test]
 fn replay_f64() {
     let counts = replay::<f64>(include_str!("data/tail_index.tsv"));
-    assert!(
-        counts
-            .iter()
-            .all(|&(rows, errors)| rows >= 35 && errors >= 8)
-    );
+    assert_eq!(counts, [(52, 8), (53, 18), (51, 9)]);
 }
 
 #[test]
 fn replay_f32() {
     let counts = replay::<f32>(include_str!("data/tail_index_f32.tsv"));
-    assert!(
-        counts
-            .iter()
-            .all(|&(rows, errors)| rows >= 35 && errors >= 8)
-    );
+    assert_eq!(counts, [(52, 8), (53, 18), (51, 9)]);
 }
 
 fn properties<T: Float>() {
@@ -122,4 +114,36 @@ fn properties<T: Float>() {
 fn scale_and_shift_invariance() {
     properties::<f64>();
     properties::<f32>();
+}
+
+#[test]
+fn rank_boundaries_and_extreme_finite_values() {
+    for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
+        assert!(matches!(
+            estimate(function, &[1.0_f64, 2.0, 4.0, 8.0], usize::MAX),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+        assert!(matches!(
+            estimate(function, &[f64::NAN], 0),
+            Err(Error::InvalidInput { name: "data", .. })
+        ));
+    }
+    // A logarithmic ratio can be finite even when the ratio overflows.
+    let data = [f64::MIN_POSITIVE, 1.0, f64::MAX];
+    assert!(hill_estimator(&data, 2).unwrap().is_finite());
+    assert!(moment_estimator(&data, 2).unwrap().is_finite());
+    let data = [f32::MIN_POSITIVE, 1.0, f32::MAX];
+    assert!(hill_estimator(&data, 2).unwrap().is_finite());
+    assert!(moment_estimator(&data, 2).unwrap().is_finite());
+    // The upper gap overflows; its logarithm and the index remain finite.
+    assert!(
+        pickands_estimator(&[-f64::MAX, -f64::MAX, -f64::MAX / 2.0, f64::MAX], 1)
+            .unwrap()
+            .is_finite()
+    );
+    assert_eq!(hill_estimator(&[1.0_f64, 1.0], 1), Ok(0.0));
+    assert!(matches!(
+        moment_estimator(&[1.0_f64, 2.0], 1),
+        Err(Error::NoValue { .. })
+    ));
 }
