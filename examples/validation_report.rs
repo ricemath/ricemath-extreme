@@ -135,7 +135,21 @@ fn measure<T: Float>(
     report: &mut Report,
 ) -> io::Result<()> {
     for row in rows(file)? {
-        let [function, variant, a1, a2, a3, a4, a5, error, o, _, scale, k, x] = row.as_slice()
+        let [
+            function,
+            variant,
+            a1,
+            a2,
+            a3,
+            a4,
+            a5,
+            error,
+            o,
+            _,
+            scale,
+            k,
+            x,
+        ] = row.as_slice()
         else {
             return Err(bad(&row.join(" ")));
         };
