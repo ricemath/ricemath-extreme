@@ -188,15 +188,15 @@ pub fn gev_return_level_gradient<T: Float>(
 fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
     for (i, row) in cov.iter().enumerate() {
         for (j, &c) in row.iter().enumerate() {
-            if !c.is_finite() || c != cov[j][i] {
+            if !c.is_finite() || cov.get(j).and_then(|r| r.get(i)) != Some(&c) {
                 return Err(invalid("cov", "must be finite and symmetric"));
             }
         }
     }
     let mut sum = T::ZERO;
-    for (i, row) in cov.iter().enumerate() {
-        for (j, &c) in row.iter().enumerate() {
-            sum = sum + g[i] * c * g[j];
+    for (&gi, row) in g.iter().zip(cov) {
+        for (&gj, &c) in g.iter().zip(row) {
+            sum = sum + gi * c * gj;
         }
     }
     if sum < T::ZERO {
