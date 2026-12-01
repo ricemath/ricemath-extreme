@@ -4,7 +4,7 @@ Estimate location, scale and shape of a generalized extreme value (GEV) distribu
 
 ## Fit block maxima and threshold exceedances
 
-Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
+The result is `Params { loc, scale, shape }`; for a GPD, `loc` is your threshold. Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
 
 ```rust
 use ricemath_extreme::{gev_fit_mle, gev_fit_pwm, gpd_fit_mle, gpd_fit_pwm};
@@ -28,8 +28,6 @@ println!("GPD PWM: scale {} mm, shape {}", pwm.scale, pwm.shape);
 println!("GPD MLE: scale {} mm, shape {}", mle.scale, mle.shape);
 ```
 
-The result is `Params { loc, scale, shape }`. For a GPD, `loc` is your threshold.
-
 ## Check the inputs
 
 | Name | Unit | Valid range | Outside the range |
@@ -42,9 +40,8 @@ The result is `Params { loc, scale, shape }`. For a GPD, `loc` is your threshold
 
 - `InvalidInput { name, reason }`: bad or too little data, unsorted PWM data, or a value below the threshold.
 - `NoValue`: constant data; PWM with L-scale not positive, no GEV shape in `[-20, 0.999]`, or GPD shape `>= 1`; MLE with an unusable start; a non-finite result.
-- `NoConvergence`: an iterative solve did not meet its stop rule in its step limit. Do not use the parameters; check the data.
-
-`Error` is non-exhaustive.
+- `NoConvergence`: an iterative solve did not meet its stop rule in its step limit; check the data.
+- `Error` is non-exhaustive: keep a wildcard arm.
 
 ## Accuracy
 
