@@ -67,6 +67,14 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// Then `scale = l2 / (Gamma(1 - xi) a(2))` and
 /// `loc = l1 - scale * gamma_mean_term(xi)`, using continuous limits at zero.
 ///
+/// # Usage
+///
+/// Use this to fit block maxima by L-moments; use [`crate::gev_fit_mle`] for a likelihood fit.
+/// `data` must contain at least 3 finite values sorted ascending, with positive sample `l2`.
+/// Data and returned `loc` and `scale` share a unit; returned `shape` is dimensionless.
+/// The shape solver searches `[-20, 0.999]`; some sample L-skewness values have no root there.
+/// Sort the data before calling: this function does not sort or change the slice.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` for fewer than 3 values, a value that is not finite,
@@ -74,16 +82,22 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// when no shape in `[-20, 0.999]` has this L-skewness, or when a result is not finite.
 /// [`Error::NoConvergence`] when the root solve does not stop within 200 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::pwm_fit::gev_fit_pwm;
+/// use ricemath_extreme::gev_fit_pwm;
 /// let fit = gev_fit_pwm(&[1.0_f64, 2.0, 3.0, 4.0]).unwrap();
 /// // Symmetric sample, so the shape is below the Gumbel value 0; l1 is 2.5.
 /// assert!((fit.loc - 2.5).abs() < 1.0, "{}", fit.loc);
 /// assert!(fit.scale > 0.0 && fit.scale < 2.0, "{}", fit.scale);
 /// assert!(fit.shape < 0.0 && fit.shape > -1.0, "{}", fit.shape);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::gev_fit_mle`]: maximum likelihood fit.
+/// - [`crate::sample_l_moments`]: sample summaries without a distribution fit.
+/// - [`gpd_fit_pwm`]: fit above a known threshold.
 pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;
@@ -109,6 +123,15 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// `shape = 2 - l1 / l2` and `scale = l1 (1 - shape)`, with `l1` and `l2` the
 /// probability-weighted sums of `y`. `loc` is the threshold.
 ///
+/// # Usage
+///
+/// Use this to fit observations above a known threshold by L-moments.
+/// Use [`crate::gpd_fit_mle`] for a likelihood fit with data in any order.
+/// `data` must contain at least 3 finite values sorted ascending, each at least `threshold`.
+/// `threshold` must be finite; use the same unit for data, threshold, and fitted `loc` and `scale`.
+/// Returned `loc` equals `threshold`; dimensionless `shape` must be below 1 and sample `l2` positive.
+/// Pass observations, not already-subtracted excesses, unless the threshold is zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"threshold"` when the threshold is not finite;
@@ -117,16 +140,22 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// [`Error::NoValue`] when `l2` is not positive, when the shape is not below 1, or when
 /// a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::pwm_fit::gpd_fit_pwm;
+/// use ricemath_extreme::gpd_fit_pwm;
 /// // Exceedances 0, 1, 2. Exact arithmetic gives shape 1/2 and scale 1/2.
 /// let fit = gpd_fit_pwm(&[0.0_f64, 1.0, 2.0], 0.0).unwrap();
 /// assert_eq!(fit.loc, 0.0);
 /// assert!((fit.scale - 0.5).abs() < 1e-12);
 /// assert!((fit.shape - 0.5).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::gpd_fit_mle`]: maximum likelihood fit.
+/// - [`crate::mean_excess`]: sample diagnostic for threshold choice.
+/// - [`gev_fit_pwm`]: fit of block maxima.
 pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     check_finite("threshold", threshold)?;
     check_data(data, 3)?;
