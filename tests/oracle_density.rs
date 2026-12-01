@@ -7,7 +7,7 @@ fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn c
 {
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
-    let script = r#"
+    let script = r"
 import argparse
 import ast
 from pathlib import Path
@@ -15,9 +15,15 @@ import tempfile
 
 path = Path('tools/oracle/gen_fixtures.py')
 tree = ast.parse(path.read_text())
-names = {'grid', 'parse_args'}
-nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
+names = {'grid', 'parse_args', 'Row', 'scalar_rows', '_dist_rows', '_moment_rows',
+         '_return_rows', '_mean_excess_rows', '_z_points'}
+nodes = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
+         and n.name in names]
 assert len(nodes) == len(names), 'density helpers missing'
+constants = {'SHAPES', 'LOCSCALE', 'Z_GEV', 'Z_GPD', 'P_GRID', 'M_SHAPES',
+             'M_LOCSCALE', 'PERIODS', 'GPD_PERIODS', 'RATES', 'GPD_LOCSCALE'}
+nodes += [n for n in tree.body if isinstance(n, ast.Assign)
+          and any(isinstance(t, ast.Name) and t.id in constants for t in n.targets)]
 namespace = dict(argparse=argparse, Path=Path, FIX=Path('tests/fixtures').resolve())
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), namespace)
 grid, parse_args = namespace['grid'], namespace['parse_args']
@@ -28,6 +34,24 @@ for points in ([0., 1e-300, .5, 1.], [-2., 0., 3.], [(0., 1.), (10., 2.5), (1e6,
         assert len(set(dense)) == density * len(points)
         assert set(points) <= set(dense)
         assert all(min(points) <= p <= max(points) for p in dense)
+from collections import Counter
+rows = namespace['scalar_rows']
+base, dense = rows(), rows(10)
+key = lambda r: (r.function, r.variant, tuple(r.args))
+assert set(map(key, base)) <= set(map(key, dense))
+counts = Counter(r.function for r in base)
+dense_counts = Counter(r.function for r in dense)
+assert counts.keys() == dense_counts.keys()
+assert all(dense_counts[fun] >= 9 * count for fun, count in counts.items())
+# Given committed scalar inputs, when density is one, then no input changes.
+base_keys = set(map(key, base))
+for line in Path('tests/fixtures/values.tsv').read_text().splitlines():
+    if line.startswith('#') or line.startswith('function'):
+        continue
+    fun, variant, *columns = line.split('\t')
+    if columns[5] == '-' and (variant == '-' or '/' not in variant and fun.endswith('l_moments')):
+        args = tuple(float(v) for v in columns[:5] if v != '-')
+        assert (fun, variant, args) in base_keys
 for args in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
              ['--density', '2'], ['--density', '2', '--out', 'tests/fixtures'],
              ['--density', '2', '--out', 'tests/fixtures/nested']):
@@ -44,7 +68,7 @@ with tempfile.TemporaryDirectory() as folder:
     assert args.out == Path(folder).resolve()
 text = Path('tools/oracle/README.md').read_text()
 assert '--density' in text and '--out' in text
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .output()?;
