@@ -4,8 +4,6 @@ Compute the density, cumulative probability (CDF), exceedance probability (survi
 
 ## Compute an exceedance probability and a quantile
 
-Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
-
 ```rust
 use ricemath_extreme::{gev_quantile, gev_sf, gpd_quantile, gpd_sf};
 // GEV of annual maximum water level in metres.

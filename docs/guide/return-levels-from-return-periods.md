@@ -4,8 +4,6 @@ A return level (for example the 100-year flood level or design wind speed) is th
 
 ## Compute a 100-year level from annual maxima or from threshold exceedances
 
-Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
-
 ```rust
 use ricemath_extreme::{gev_return_level, gpd_return_level};
 // Annual maxima in m/s: one block is one year, so period counts years.
@@ -55,4 +53,4 @@ These figures describe the arithmetic only, not the statistical uncertainty of y
 
 ## Related
 
-[Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md) (`gev_sf` checks a level) · [Fit parameters](fit-gev-gpd-parameters.md) · [Mean excess and threshold choice](mean-excess-for-threshold-selection.md)
+[Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md) (`gev_sf` checks a level) · [Fit parameters](fit-gev-gpd-parameters.md)

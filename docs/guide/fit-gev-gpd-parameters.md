@@ -4,7 +4,7 @@ Estimate location, scale and shape of a generalized extreme value (GEV) distribu
 
 ## Fit block maxima and threshold exceedances
 
-The result is `Params { loc, scale, shape }`; for a GPD, `loc` is your threshold. Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
+The result is `Params { loc, scale, shape }`; for a GPD, `loc` is your threshold.
 
 ```rust
 use ricemath_extreme::{gev_fit_mle, gev_fit_pwm, gpd_fit_mle, gpd_fit_pwm};
@@ -12,20 +12,12 @@ use ricemath_extreme::{gev_fit_mle, gev_fit_pwm, gpd_fit_mle, gpd_fit_pwm};
 let maxima = [2.1_f64, 2.4, 2.5, 2.8, 3.0, 3.1, 3.4, 3.9, 4.3, 5.2];
 let pwm = gev_fit_pwm(&maxima)?;
 let mle = gev_fit_mle(&maxima)?;
-println!(
-    "GEV PWM: loc {} m, scale {} m, shape {}",
-    pwm.loc, pwm.scale, pwm.shape
-);
-println!(
-    "GEV MLE: loc {} m, scale {} m, shape {}",
-    mle.loc, mle.scale, mle.shape
-);
+println!("GEV (loc and scale in m): PWM {pwm:?}, MLE {mle:?}");
 // Rain above 10 mm, original values (not excesses), sorted ascending.
 let peaks = [10.4_f64, 10.9, 11.5, 12.3, 13.1, 14.8, 17.0, 21.5];
 let pwm = gpd_fit_pwm(&peaks, 10.0)?;
 let mle = gpd_fit_mle(&peaks, 10.0)?;
-println!("GPD PWM: scale {} mm, shape {}", pwm.scale, pwm.shape);
-println!("GPD MLE: scale {} mm, shape {}", mle.scale, mle.shape);
+println!("GPD (loc and scale in mm): PWM {pwm:?}, MLE {mle:?}");
 ```
 
 ## Check the inputs
@@ -66,4 +58,4 @@ This is agreement with the reference solution of each method, not the statistica
 
 ## Related
 
-[Return levels](return-levels-from-return-periods.md) · [L-moments](moments-and-l-moments.md) · [Mean excess](mean-excess-for-threshold-selection.md) · `gev_log_likelihood`, `gpd_log_likelihood` compare supplied parameters
+[Return levels](return-levels-from-return-periods.md) · [L-moments](moments-and-l-moments.md) · `mean_excess` helps to assess a threshold · `gev_log_likelihood`, `gpd_log_likelihood` compare supplied parameters
