@@ -69,7 +69,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 /// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
 /// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
 /// The density has inverse data units; it is not the probability of a single value.
-/// At and beyond a finite support end the density is zero.
+/// The density is `1 / scale` at the threshold, zero below it and at/beyond a finite upper end.
 /// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
 /// # Errors
@@ -104,7 +104,7 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluate log densities of observations above a known threshold `loc`; use [`gpd_pdf`] for densities.
 /// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
 /// With `z = (x - loc) / scale`, the support is `z >= 0` and `1 + shape * z > 0`.
-/// At and beyond a finite support end the log density has no finite value.
+/// The threshold is included; below it or at/beyond a finite upper end there is no finite log density.
 /// Keep all observations and location/scale parameters in the same unit.
 /// `loc` is the threshold; pass observations in original units, not already shifted excesses.
 ///
