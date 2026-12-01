@@ -12,12 +12,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.util
-from importlib import import_module
 import math
 import multiprocessing
 import platform
 import sys
 import warnings
+from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, TypeAlias, cast
 
@@ -185,7 +185,7 @@ def _adjust(fam: str, data: list[float], loc: float) -> list[float] | None:
 
 def fmt(v: float) -> str:
     """Shortest round-trip text of a binary64 value."""
-    return repr(float(v))
+    return repr(v)
 
 
 class RouteError(ArithmeticError):
@@ -376,7 +376,7 @@ def _points(lo: MPFloat) -> list[MPFloat]:
     """Split points of a quantile integral on [lo, 1]: dense toward the singular end 1."""
     pts = [lo]
     pts += [1 - mp.mpf(10) ** -j for j in range(1, 13) if 1 - mp.mpf(10) ** -j > lo]
-    return cast("list[mp.mpf]", [*pts, mp.mpf(1)])
+    return cast("list[MPFloat]", [*pts, mp.mpf(1)])
 
 
 def _inner(fam: str) -> Callable:
@@ -405,10 +405,10 @@ def _s_moment(fam: str, name: str, a: list[float]) -> MPFloat | None:
     if a[2] > (0.5 if name == "mean" else 0.25) or a[2] < -3 or a[:2] != [0.0, 1.0]:
         return None
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
-    mean = cast("mp.mpf", mp.quad(lambda p: q(p, *a), pts))
+    mean = cast("MPFloat", mp.quad(lambda p: q(p, *a), pts))
     if name == "mean":
         return mean
-    return cast("mp.mpf", mp.quad(lambda p: (q(p, *a) - mean) ** 2, pts))
+    return cast("MPFloat", mp.quad(lambda p: (q(p, *a) - mean) ** 2, pts))
 
 
 @_not_o
@@ -420,7 +420,7 @@ def _s_lmom(fam: str, a: list[float], field: str) -> MPFloat | None:
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
 
     def lm(w: Callable) -> MPFloat:
-        return cast("mp.mpf", mp.quad(lambda p: q(p, *a) * w(p), pts))
+        return cast("MPFloat", mp.quad(lambda p: q(p, *a) * w(p), pts))
 
     v = {"l1": lambda: lm(lambda _p: 1),
          "l2": lambda: lm(lambda p: 2 * p - 1),
@@ -493,7 +493,7 @@ def _weights(n: int) -> dict[str, list[MPFloat]]:
     w2 = [mp.mpf(i * (i - 1)) / ((n - 1) * (n - 2) * n) for i in range(n)]
     l2 = [2 * b - c for b, c in zip(w1, w0, strict=True)]
     l3 = [6 * c - 6 * b + d for c, b, d in zip(w2, w1, w0, strict=True)]
-    return cast("dict[str, list[mp.mpf]]", {"l1": w0, "l2": l2, "l3": l3})
+    return cast("dict[str, list[MPFloat]]", {"l1": w0, "l2": l2, "l3": l3})
 
 
 def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tuple:
