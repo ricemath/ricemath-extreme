@@ -30,7 +30,10 @@ fn readme_sections_and_complete_root_function_index() {
     ];
     let mut remainder = readme;
     for heading in headings {
-        assert!(remainder.contains(heading), "missing or out-of-order heading: {heading}");
+        assert!(
+            remainder.contains(heading),
+            "missing or out-of-order heading: {heading}"
+        );
         remainder = remainder.split_once(heading).map_or("", |(_, rest)| rest);
     }
     let source = include_str!("../src/lib.rs");
@@ -47,11 +50,17 @@ fn readme_sections_and_complete_root_function_index() {
                 .map(str::trim),
         );
     }
-    let rows: Vec<_> = readme.lines().filter(|line| line.starts_with("| `")).collect();
+    let rows: Vec<_> = readme
+        .lines()
+        .filter(|line| line.starts_with("| `"))
+        .collect();
     assert_eq!(rows.len(), functions.len());
     for name in functions {
         let prefix = format!("| `{name}` |");
-        assert_eq!(rows.iter().filter(|row| row.starts_with(&prefix)).count(), 1);
+        assert_eq!(
+            rows.iter().filter(|row| row.starts_with(&prefix)).count(),
+            1
+        );
     }
     assert!(readme.contains("U²"));
     assert!(readme.contains("1/U"));
@@ -68,7 +77,10 @@ fn readme_rust_blocks_match_executable_tests() {
     for block in blocks {
         let body = block.split_once("```").map_or("", |(body, _)| body);
         assert_eq!(body.lines().count(), 10);
-        let indented = body.lines().map(|line| format!("    {line}\n")).collect::<String>();
+        let indented = body
+            .lines()
+            .map(|line| format!("    {line}\n"))
+            .collect::<String>();
         assert!(tests.contains(&indented));
     }
 }
@@ -87,22 +99,42 @@ fn package_and_repository_search_metadata() {
         .filter_map(|(i, part)| (i % 2 == 1).then_some(part))
         .collect();
     assert!(keywords.len() <= 5);
-    assert!(keywords.iter().all(|word| !word.is_empty()
-        && word.bytes().all(|c| c.is_ascii_lowercase() || c == b'-')));
-    let metadata = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"));
+    assert!(
+        keywords
+            .iter()
+            .all(|word| !word.is_empty()
+                && word.bytes().all(|c| c.is_ascii_lowercase() || c == b'-'))
+    );
+    let metadata =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"));
     assert!(metadata.is_ok(), "repository search metadata must exist");
     let metadata = metadata.unwrap_or_default();
     let quoted_values = |key: &str| -> Vec<&str> {
-        metadata.lines().find_map(|line| line.strip_prefix(key)).map_or_else(Vec::new, |value| {
-            value.split('"').enumerate().filter_map(|(i, part)| (i % 2 == 1).then_some(part)).collect()
-        })
+        metadata
+            .lines()
+            .find_map(|line| line.strip_prefix(key))
+            .map_or_else(Vec::new, |value| {
+                value
+                    .split('"')
+                    .enumerate()
+                    .filter_map(|(i, part)| (i % 2 == 1).then_some(part))
+                    .collect()
+            })
     };
     let descriptions = quoted_values("description = ");
     assert_eq!(descriptions.len(), 1);
-    assert!(descriptions.iter().all(|value| !value.is_empty() && value.len() <= 350));
+    assert!(
+        descriptions
+            .iter()
+            .all(|value| !value.is_empty() && value.len() <= 350)
+    );
     let topics = quoted_values("topics = ");
     assert!(!topics.is_empty() && topics.len() <= 20);
-    assert!(topics.iter().all(|topic| !topic.is_empty()
-        && topic.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')));
+    assert!(topics.iter().all(|topic| {
+        !topic.is_empty()
+            && topic
+                .bytes()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+    }));
     assert!((10..=20).contains(&quoted_values("search_phrases = ").len()));
 }
