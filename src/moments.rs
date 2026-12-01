@@ -1,0 +1,191 @@
+//! The mean and the variance of the GEV and GPD distributions.
+//!
+//! Row: seed. Spec: `spec/moments.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `gev_mean`, `gev_variance`, `gpd_mean`, `gpd_variance`.
+//!
+//! With `g_k = Gamma(1 - k xi)` and the shape `xi` of Coles:
+//!
+//! ```text
+//! GEV mean     = loc + scale (g_1 - 1) / xi                (xi < 1;   xi = 0: loc + scale EULER)
+//! GEV variance = scale^2 (g_2 - g_1^2) / xi^2              (xi < 1/2; xi = 0: scale^2 pi^2 / 6)
+//! GPD mean     = loc + scale / (1 - xi)                     (xi < 1)
+//! GPD variance = (scale / (1 - xi))^2 / (1 - 2 xi)          (xi < 1/2)
+//! ```
+//!
+//! Method of the GEV moments (design point C5 of `PLAN.md`), with `l = ln Gamma(1 - xi)`:
+//!
+//! ```text
+//! |xi| <= 1/4:  r = ln_gamma_1p_ratio(-xi)          (ln Gamma(1 + x) / x, zeta series)
+//!               (g_1 - 1) / xi = -r exprel(-xi r)
+//!               D / xi^2 = gamma_variance_ratio(xi)  (D = ln g_2 - 2 l, series of one sign)
+//!               variance = scale^2 exp(2 l) (D / xi^2) exprel(D)
+//! |xi| > 1/4:   (g_1 - 1) / xi = exp_m1(l) / xi,  l = lgamma(1 - xi)
+//!               D = lgamma(1 - 2 xi) - 2 l,  variance = scale^2 exp(2 l) exp_m1(D) / xi^2
+//! ```
+//!
+//! The textbook forms `(Gamma(1 - xi) - 1) / xi` and `Gamma(1 - 2 xi) - Gamma(1 - xi)^2`
+//! cancel for a small `xi`: at `xi = 1e-8` they keep about half of the digits of `f64`.
+
+use crate::error::{Error, check_params, no_value, value};
+use crate::float::Float;
+use crate::special::{SERIES_LIMIT, exprel, gamma_variance_ratio, ln_gamma_1p, ln_gamma_1p_ratio};
+
+/// `(Gamma(1 - xi) - 1) / xi` (`EULER` at 0), for `xi < 1`. The L-moment and PWM fit rows
+/// call it too.
+pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
+    if xi.abs() <= T::from_f64(SERIES_LIMIT) {
+        let r = ln_gamma_1p_ratio(-xi);
+        -r * exprel(-xi * r)
+    } else {
+        ln_gamma_1p(-xi).exp_m1() / xi
+    }
+}
+
+/// The mean of the GEV distribution.
+///
+/// `loc + scale (Gamma(1 - xi) - 1) / xi`, and `loc + scale EULER` at `xi = 0` (module
+/// doc). `loc` and `shape` are finite, `scale` is finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"loc"`, `"scale"` or `"shape"` for an input outside its domain;
+/// [`Error::NoValue`] for `shape >= 1` (the mean is infinite) or a result above the largest
+/// value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::moments::gev_mean;
+/// // Gumbel: the Euler constant.
+/// let m = gev_mean(0.0_f64, 1.0, 0.0).unwrap();
+/// assert!((m - 0.577_215_664_901_532_9).abs() < 1e-16);
+/// ```
+pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the mean is infinite for shape >= 1"));
+    }
+    value(loc + scale * gamma_mean_term(shape))
+}
+
+/// The variance of the GEV distribution.
+///
+/// `scale^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2) / xi^2`, and `scale^2 pi^2 / 6` at
+/// `xi = 0` (module doc). Inputs as [`gev_mean`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` (the
+/// variance is infinite) or a result above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::moments::gev_variance;
+/// // Gumbel: pi^2 / 6.
+/// let v = gev_variance(0.0_f64, 1.0, 0.0).unwrap();
+/// assert!((v - 1.644_934_066_848_226_4).abs() < 1e-15);
+/// ```
+pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::HALF {
+        return Err(no_value("the variance is infinite for shape >= 1/2"));
+    }
+    let l = ln_gamma_1p(-shape);
+    let ratio = if shape.abs() <= T::from_f64(SERIES_LIMIT) {
+        let d2 = gamma_variance_ratio(shape);
+        d2 * exprel(d2 * shape * shape)
+    } else {
+        let d = ln_gamma_1p(-(shape + shape)) - (l + l);
+        d.exp_m1() / (shape * shape)
+    };
+    value(scale * scale * (l + l).exp() * ratio)
+}
+
+/// The mean of the GPD distribution: `loc + scale / (1 - xi)`.
+///
+/// Inputs as [`gev_mean`]; `loc` is the threshold.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1` or a result
+/// above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::moments::gpd_mean;
+/// assert_eq!(gpd_mean(10.0_f64, 2.0, 0.5).unwrap(), 14.0);
+/// ```
+pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the mean is infinite for shape >= 1"));
+    }
+    value(loc + scale / (T::ONE - shape))
+}
+
+/// The variance of the GPD distribution: `(scale / (1 - xi))^2 / (1 - 2 xi)`.
+///
+/// Inputs as [`gev_mean`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`gev_mean`]; [`Error::NoValue`] for `shape >= 1/2` or a
+/// result above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_extreme::moments::gpd_variance;
+/// // Exponential (shape 0): scale^2.
+/// assert_eq!(gpd_variance(0.0_f64, 3.0, 0.0).unwrap(), 9.0);
+/// ```
+pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
+    check_params(loc, scale, shape)?;
+    if shape >= T::HALF {
+        return Err(no_value("the variance is infinite for shape >= 1/2"));
+    }
+    let s = scale / (T::ONE - shape);
+    value(s * s / (T::ONE - (shape + shape)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{gev_mean, gev_variance, gpd_mean, gpd_variance};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn the_two_methods_meet_at_the_switch() {
+        let below = gev_mean(0.0_f64, 1.0, 0.25).unwrap();
+        let above = gev_mean(0.0_f64, 1.0, 0.250_000_000_000_001).unwrap();
+        assert!(Float::abs(below - above) <= 1e-13, "{below} {above}");
+        let below = gev_variance(0.0_f64, 1.0, -0.25).unwrap();
+        let above = gev_variance(0.0_f64, 1.0, -0.250_000_000_000_001).unwrap();
+        assert!(
+            Float::abs(below - above) <= 1e-13 * below,
+            "{below} {above}"
+        );
+    }
+
+    #[test]
+    fn infinite_moments() {
+        assert!(matches!(
+            gev_mean(0.0_f64, 1.0, 1.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gev_variance(0.0_f32, 1.0, 0.5),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gpd_mean(0.0_f64, 1.0, 2.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gpd_variance(0.0_f64, 1.0, f64::NAN),
+            Err(Error::InvalidInput { name: "shape", .. })
+        ));
+    }
+}

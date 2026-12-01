@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sample
+module: sample
+status: implemented
+row: seed
+functions: [sample_l_moments]
+signatures: |
+  pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error>
+summary: "the sample L-moments l1, l2, l3 and the L-skewness t3 of sorted data"
+fixture: values.tsv sample_l_moments
+formula: "unbiased PWM b0, b1, b2 of the sorted data; l1 = b0, l2 = 2 b1 - b0, l3 = 6 b2 - 6 b1 + b0, t3 = l3 / l2; one weighted sum per L-moment"
+range_note: "data: at least 3 finite values sorted ascending (else InvalidInput data); all values equal: NoValue; fixtures: 9 samples of 25 to 200 f32 values in tests/fixtures/samples.tsv"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. J. R. Statist. Soc. B 52 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats lmoment (standardize=False)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/sample.rs
+  - route: X
+    what: "scipy.stats.lmoment of the sample in float64 (l1, l2, l3), the x column; check as in the fixture header"
+    test: tests/sample.rs
+  - route: P
+    what: "a shift and a scale of the data move l1 and scale l2 and keep t3; the reflection of the data changes the sign of t3; unsorted data give InvalidInput"
+    test: tests/sample.rs
+types: [f32, f64]

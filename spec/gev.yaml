@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gev
+module: gev
+status: implemented
+row: seed
+functions: [gev_pdf, gev_ln_pdf, gev_cdf, gev_sf, gev_quantile]
+signatures: |
+  pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the GEV density, log density, distribution function, survival function and quantile"
+fixture: values.tsv gev_pdf
+formula: "z = (x - loc) / scale, L = z log1p_ratio(xi z), t = exp(-L); cdf = exp(-t), sf = -exp_m1(-t), pdf = exp(-(1 + xi) L - t) / scale, ln_pdf = -ln scale - (1 + xi) L - t; quantile = loc + scale (-ln y) exprel(-xi ln y), y = -ln p"
+range_note: "x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genextreme (c = -xi)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gev.rs
+  - route: X
+    what: "scipy.stats.genextreme float64 with c = -shape, the x column; check as in the fixture header"
+    test: tests/gev.rs
+  - route: P
+    what: "cdf + sf = 1; quantile(cdf(x)) = x; pdf = exp(ln_pdf); cdf rises with x; continuity at shape 0; f32 agrees with f64"
+    test: tests/gev.rs
+types: [f32, f64]

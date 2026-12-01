@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: return_level
+module: return_level
+status: planned
+row: RETURN-LEVELS
+functions: [gev_return_level, gpd_return_level]
+signatures: |
+  pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the return level of a GEV block maximum for a return period, and the m-observation return level of a GPD over a threshold"
+fixture: values.tsv gev_return_level
+formula: "GEV: y = -ln_1p(-1 / period), level = loc + scale (-ln y) exprel(-xi ln y); GPD: m = period rate >= 1, level = threshold + scale ln(m) exprel(xi ln m)"
+range_note: "period finite > 1 (GEV) or > 0 (GPD); rate finite in (0, 1]; threshold, loc, shape finite; scale finite > 0; GPD period rate < 1: NoValue; fixtures: periods 1 + 2^-20 to 1e8, rates 1, 0.05, 1e-3"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genextreme.isf and genpareto.isf"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/return_level.rs
+  - route: X
+    what: "scipy.stats isf at 1 / period (GEV) or 1 / (period rate) (GPD), the x column; check as in the fixture header"
+    test: tests/return_level.rs
+  - route: P
+    what: "the GEV level equals gev_quantile(1 - 1 / period) where 1 - 1 / period is exact; the level rises with the period; the GPD level at m = 1 is the threshold; continuity at shape 0"
+    test: tests/return_level.rs
+types: [f32, f64]

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gev_mle
+module: gev_mle
+status: planned
+row: GEV-MLE
+functions: [gev_fit_mle]
+signatures: |
+  pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+summary: "the maximum likelihood fit of a GEV distribution to block maxima"
+fixture: values.tsv gev_fit_mle
+formula: "the root of the score of l(loc, ln scale, xi) = sum_i (-ln scale - (1 + xi) L_i - exp(-L_i)) by the private Newton maximizer, started at the PWM fit"
+range_note: "data at least 3 finite values, any order; all values equal: NoValue; fixtures: samples gev_a to gev_far"
+citations:
+  - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genextreme.fit"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/gev_mle.rs
+  - route: X
+    what: "scipy.stats.genextreme.fit with c = -shape, the x column (a coarse check; a value farther than 1e-6 scale is dropped)"
+    test: tests/gev_mle.rs
+  - route: P
+    what: "the score is near 0 at the result; the log-likelihood at the result is at least the one at the PWM fit; a shift and a scale of the data move loc and scale"
+    test: tests/gev_mle.rs
+types: [f32, f64]
