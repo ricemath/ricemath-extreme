@@ -90,6 +90,8 @@ fn properties<T: Float>() {
 #[test]
 fn rank_boundaries_and_extreme_finite_values() {
     for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
+        let tied = estimate(function, &[0.0_f64, 0.0, 0.0, 1.0], 1);
+        assert!(matches!(tied, Err(Error::NoValue { .. })));
         for k in [0, 4, usize::MAX] {
             let result = estimate(function, &[1.0_f64, 2.0, 4.0, 8.0], k);
             assert!(matches!(result, Err(Error::InvalidInput { name: "k", .. })));
