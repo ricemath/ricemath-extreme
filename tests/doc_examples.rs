@@ -335,7 +335,9 @@ fn guide_accuracy_rows_match_the_validation_report() {
                 let value: f64 = shown.parse().unwrap_or(f64::NAN);
                 // The pages round to three significant digits.
                 assert!((value - worst).abs() <= 5e-3 * worst, "{name}: {row}");
-                assert_eq!(bound.parse().ok(), field(line, "k"), "{name}: {row}");
+                let k = field(line, "k").unwrap_or(f64::NAN);
+                let limit: f64 = bound.parse().unwrap_or(f64::NAN);
+                assert!((limit - k).abs() <= 5e-3 * k, "{name}: {row}");
             }
             rows += 1;
         }

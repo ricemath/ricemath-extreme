@@ -58,6 +58,7 @@ This is agreement with the reference solution of each method, not the statistica
 - Do not mix maxima from different block durations, or give threshold exceedances to a GEV fit.
 - The shape follows Coles: scipy `genextreme` has `c = -shape`.
 - `gev_fit_mle` starts from the PWM fit when the data are sorted and from Gumbel moments otherwise.
+- For a small sample the two methods can differ much (compare the GPD shapes above).
 - The crate does not choose the threshold for you.
 
 ## Related
