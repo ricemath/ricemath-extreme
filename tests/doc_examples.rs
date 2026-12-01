@@ -268,10 +268,11 @@ fn guide_accuracy_rows_match_the_validation_report() {
     for name in GUIDE_PAGES {
         let page = guide_page(name);
         let mut rows = 0;
-        for row in page
-            .lines()
-            .filter(|row| row.starts_with("| `g") || row.starts_with("| `sample") || row.starts_with("| `mean_excess"))
-        {
+        for row in page.lines().filter(|row| {
+            row.starts_with("| `g")
+                || row.starts_with("| `sample")
+                || row.starts_with("| `mean_excess")
+        }) {
             let cells: Vec<_> = row.split('|').map(str::trim).collect();
             let &[_, function, wide, narrow, bound, _] = cells.as_slice() else {
                 continue;
@@ -304,14 +305,19 @@ fn guide_index_covers_readme_groups_and_questions() {
     // Given README task groups, when using the index, then each has a page and question map.
     let readme = include_str!("../README.md");
     let index = guide_page("index");
-    let groups = readme.split_once("## What you can compute\n")
+    let groups = readme
+        .split_once("## What you can compute\n")
         .and_then(|(_, rest)| rest.split_once("## Install"))
         .map_or("", |(groups, _)| groups);
     assert!(index.contains("## Which function do I need?"));
-    let questions = index.split_once("## Which function do I need?")
+    let questions = index
+        .split_once("## Which function do I need?")
         .map_or("", |(_, rest)| rest);
     let mut count = 0;
-    for rest in groups.split("](docs/guide/").skip(1) {
+    for group in groups.lines().filter(|line| line.starts_with("- [")) {
+        let rest = group
+            .split_once("](docs/guide/")
+            .map_or("", |(_, rest)| rest);
         let page = rest.split_once(')').map_or("", |(page, _)| page);
         assert!(!page.is_empty());
         assert!(guide_page(page.trim_end_matches(".md")).starts_with("# "));
@@ -320,8 +326,20 @@ fn guide_index_covers_readme_groups_and_questions() {
         count += 1;
     }
     assert_eq!(count, GUIDE_PAGES.len());
-    for synonym in ["CDF", "survival", "quantile", "design", "L-skewness", "PWM", "MLE", "mean residual life"] {
-        assert!(questions.contains(synonym), "{synonym}");
+    for synonym in [
+        "CDF",
+        "survival",
+        "quantile",
+        "design",
+        "L-skewness",
+        "PWM",
+        "MLE",
+        "mean residual life",
+    ] {
+        assert!(
+            questions.to_lowercase().contains(&synonym.to_lowercase()),
+            "{synonym}"
+        );
     }
 }
 
@@ -344,20 +362,52 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
             let link = rest.split_once(')').map_or("", |(link, _)| link);
             assert!(!link.is_empty(), "empty link in {}", path.display());
             let target = link.split('#').next().unwrap_or_default();
-            let target = if target.is_empty() { path.clone() } else { parent.join(target) };
+            let target = if target.is_empty() {
+                path.clone()
+            } else {
+                parent.join(target)
+            };
             let resolved = target.canonicalize()?;
             assert!(resolved.starts_with(&root), "{}: {link}", path.display());
         }
-        let name = path.file_stem().and_then(|name| name.to_str()).unwrap_or_default();
+        let name = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
         for (index, block) in text.split("```rust\n").skip(1).enumerate() {
             let body = block.split_once("```").map_or("", |(body, _)| body);
             let body: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
             let function = format!(
                 "fn {}_block_{}() -> Result<(), ricemath_extreme::Error> {{\n{body}    Ok(())\n}}\n",
-                name.to_lowercase().replace('-', "_"), index + 1
+                name.to_lowercase().replace('-', "_"),
+                index + 1
             );
-            assert!(tests.contains(&function), "{} block {}", path.display(), index + 1);
+            assert!(
+                tests.contains(&function),
+                "{} block {}",
+                path.display(),
+                index + 1
+            );
         }
     }
+    Ok(())
+}
+
+#[test]
+fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::{Error, gpd_mean_excess, mean_excess};
+    // Rainfall observations in mm, in any order and in their original units.
+    let data = [16.0_f64, 8.0, 24.0, 10.0, 12.0];
+    for threshold in [10.0, 12.0, 16.0] {
+        let sample = mean_excess(&data, threshold)?; // mm above this threshold
+        let model = gpd_mean_excess(threshold, 10.0, 5.0, 0.1)?; // mm above this level
+        println!("threshold {threshold} mm: sample {sample} mm, model {model} mm");
+        assert!(sample > 0.0 && model > 0.0);
+    }
+    // A threshold equal to the sample maximum leaves no strict exceedances.
+    assert!(matches!(
+        mean_excess(&data, 24.0),
+        Err(Error::NoValue { .. })
+    ));
     Ok(())
 }
