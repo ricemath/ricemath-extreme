@@ -4,24 +4,16 @@ Compute the mean and variance of a GEV or GPD distribution, or its L-moments (Ho
 
 ## Compare sample L-moments with distribution L-moments
 
-Run inside a function that returns `Result<(), ricemath_extreme::Error>`.
-
 ```rust
 use ricemath_extreme::{gev_l_moments, gev_mean, gev_variance, sample_l_moments};
 // Annual maximum rainfall in mm; the data must be sorted ascending.
 let mut data = [61.0_f64, 48.0, 90.0, 55.0, 72.0, 66.0, 120.0, 52.0];
 data.sort_unstable_by(f64::total_cmp);
 let sample = sample_l_moments(&data)?;
-println!(
-    "sample l1 = {} mm, l2 = {} mm, t3 = {}",
-    sample.l1, sample.l2, sample.t3
-);
+println!("sample (l1 and l2 in mm): {sample:?}");
 let (loc, scale, shape) = (60.0, 12.0, 0.1);
 let model = gev_l_moments(loc, scale, shape)?;
-println!(
-    "model l1 = {} mm, l2 = {} mm, t3 = {}",
-    model.l1, model.l2, model.t3
-);
+println!("model (l1 and l2 in mm): {model:?}");
 let mean = gev_mean(loc, scale, shape)?; // mm
 let variance = gev_variance(loc, scale, shape)?; // mm squared
 println!("mean = {mean} mm, variance = {variance} mm^2");
@@ -66,4 +58,4 @@ The GEV L-skewness passes zero near `xi = -0.3`, which is why `gev_l_moments` ha
 
 ## Related
 
-`gpd_mean`, `gpd_variance`, `gpd_l_moments` (GPD twins) · [Fit parameters with PWM](fit-gev-gpd-parameters.md) · [Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md) · [Mean excess](mean-excess-for-threshold-selection.md)
+`gpd_mean`, `gpd_variance`, `gpd_l_moments` (GPD twins) · [Fit parameters with PWM](fit-gev-gpd-parameters.md) · [Probabilities and quantiles](gev-gpd-probabilities-and-quantiles.md)
