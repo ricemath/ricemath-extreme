@@ -70,7 +70,7 @@ def check_file(path: pathlib.Path, name: str) -> tuple[int, list[str]]:
             continue
         count += 1
         signature = "\n".join(lines[index:]).split("{", 1)[0]
-        needed = list(REQUIRED)
+        needed: list[str] = list(REQUIRED)
         if returns_result(signature):
             needed.append("Errors")
         found = headings(doc_block(lines, index))
