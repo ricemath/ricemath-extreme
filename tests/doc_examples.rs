@@ -177,10 +177,16 @@ fn moments_and_l_moments_block_1() -> Result<(), ricemath_extreme::Error> {
     let mut data = [61.0_f64, 48.0, 90.0, 55.0, 72.0, 66.0, 120.0, 52.0];
     data.sort_unstable_by(f64::total_cmp);
     let sample = sample_l_moments(&data)?;
-    println!("sample l1 = {} mm, l2 = {} mm, t3 = {}", sample.l1, sample.l2, sample.t3);
+    println!(
+        "sample l1 = {} mm, l2 = {} mm, t3 = {}",
+        sample.l1, sample.l2, sample.t3
+    );
     let (loc, scale, shape) = (60.0, 12.0, 0.1);
     let model = gev_l_moments(loc, scale, shape)?;
-    println!("model l1 = {} mm, l2 = {} mm, t3 = {}", model.l1, model.l2, model.t3);
+    println!(
+        "model l1 = {} mm, l2 = {} mm, t3 = {}",
+        model.l1, model.l2, model.t3
+    );
     let mean = gev_mean(loc, scale, shape)?; // mm
     let variance = gev_variance(loc, scale, shape)?; // mm squared
     println!("mean = {mean} mm, variance = {variance} mm^2");
@@ -194,8 +200,14 @@ fn fit_gev_gpd_parameters_block_1() -> Result<(), ricemath_extreme::Error> {
     let maxima = [2.1_f64, 2.4, 2.5, 2.8, 3.0, 3.1, 3.4, 3.9, 4.3, 5.2];
     let pwm = gev_fit_pwm(&maxima)?;
     let mle = gev_fit_mle(&maxima)?;
-    println!("GEV PWM: loc {} m, scale {} m, shape {}", pwm.loc, pwm.scale, pwm.shape);
-    println!("GEV MLE: loc {} m, scale {} m, shape {}", mle.loc, mle.scale, mle.shape);
+    println!(
+        "GEV PWM: loc {} m, scale {} m, shape {}",
+        pwm.loc, pwm.scale, pwm.shape
+    );
+    println!(
+        "GEV MLE: loc {} m, scale {} m, shape {}",
+        mle.loc, mle.scale, mle.shape
+    );
     // Rain above 10 mm, original values (not excesses), sorted ascending.
     let peaks = [10.4_f64, 10.9, 11.5, 12.3, 13.1, 14.8, 17.0, 21.5];
     let pwm = gpd_fit_pwm(&peaks, 10.0)?;
@@ -249,7 +261,10 @@ fn guide_pages_have_the_listed_sections_and_are_linked() {
     // Given the README links, when each page is read, then it has every section and is short.
     let readme = include_str!("../README.md");
     for (name, page) in GUIDE_PAGES {
-        assert!(readme.contains(&format!("(docs/guide/{name}.md)")), "{name}");
+        assert!(
+            readme.contains(&format!("(docs/guide/{name}.md)")),
+            "{name}"
+        );
         assert!(page.starts_with("# "), "{name}");
         assert!(page.lines().count() <= 70, "{name}");
         for part in [
@@ -300,7 +315,9 @@ fn guide_accuracy_rows_match_the_validation_report() {
     };
     for (name, page) in GUIDE_PAGES {
         let mut rows = 0;
-        for row in page.lines().filter(|row| row.starts_with("| `g") || row.starts_with("| `mean") || row.starts_with("| `sample")) {
+        for row in page.lines().filter(|row| {
+            row.starts_with("| `g") || row.starts_with("| `mean") || row.starts_with("| `sample")
+        }) {
             let cells: Vec<_> = row.split('|').map(str::trim).collect();
             let &[_, function, wide, narrow, bound, _] = cells.as_slice() else {
                 continue;
