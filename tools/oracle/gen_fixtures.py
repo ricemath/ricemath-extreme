@@ -744,13 +744,14 @@ def sample_rows(density: int = 1) -> list[Row]:
         rows.extend(Row("sample_l_moments", f"{name}/{fld}", [])
                     for fld in ("l1", "l2", "l3", "t3"))
         data = SAMPLE_DATA[name]
-        extra = [] if fam == "gev" else [loc]
-        rows += [Row(f"{fam}_fit_{method}", f"{name}/{field}", extra)
-                 for method in ("pwm", "mle") for field in ("loc", "scale", "shape")]
+        extra = [loc]
         parameters = [(loc, scale, shape), (loc, 2 * scale, 0.0),
                       (loc, scale, 1e-9), (loc, scale * 0.5, 0.3)]
         if fam == "gev":
+            extra = []
             parameters[1:3] = [(loc + scale, 2 * scale, 0.0), (loc, scale, -1e-9)]
+        rows += [Row(f"{fam}_fit_{method}", f"{name}/{field}", extra)
+                 for method in ("pwm", "mle") for field in ("loc", "scale", "shape")]
         rows += [Row(f"{fam}_log_likelihood", name, [f32(v) for v in p])
                  for p in grid(parameters, phase, density)]
         rows += [Row("mean_excess", name, [data[int(q * (len(data) - 1))]])
@@ -908,6 +909,17 @@ def check_s(rows: list[Row]) -> tuple[float, int]:
     return worst, count
 
 
+def route_x_text(row: Row, o: float, dropped: dict[str, int]) -> str:
+    """Apply the existing route X agreement rule and count omitted check values."""
+    assert row.scale is not None
+    if row.x is None:
+        return "-"
+    if abs(row.x - o) <= X_DROP * float(row.scale):
+        return fmt(row.x)
+    dropped["x dropped"] += 1
+    return "-"
+
+
 def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
     """Return the text lines of one type, and the counts of rows not written."""
     tiny, big = (F64_TINY, sys.float_info.max) if typ == "f64" else (F32_TINY, F32_MAX)
@@ -929,11 +941,7 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
         if r.o != 0 and abs(r.o) < tiny:
             dropped["below the smallest normal value"] += 1
             continue
-        x = "-"
-        if r.x is not None and abs(r.x - o) <= X_DROP * float(r.scale):
-            x = fmt(r.x)
-        elif r.x is not None:
-            dropped["x dropped"] += 1
+        x = route_x_text(r, o, dropped)
         bound_scale = float(r.scale)
         lines.append("\t".join([r.function, r.variant, *a, "-", fmt(o), mp.nstr(r.o, 30),
                                 fmt(bound_scale), str(k), x]))
@@ -1036,15 +1044,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ap.error("--density must be a positive integer")
     if args.procs < 1:
         ap.error("--procs must be a positive integer")
-    if args.density > 1 and args.out is None:
-        ap.error("--out is required when --density > 1")
-    args.out = args.out.resolve() if args.out is not None else FIX
-    if args.density > 1 and (args.out == FIX or args.out.is_relative_to(FIX)):
+    if args.out is None:
+        if args.density > 1:
+            ap.error("--out is required when --density > 1")
+        args.out = FIX
+    else:
+        args.out = args.out.resolve()
+    if args.density == 1:
+        return args
+    if args.out.is_relative_to(FIX):
         ap.error("dense output must be outside tests/fixtures/")
-    if args.density > 1:
-        for name in ("values.tsv", "values_f32.tsv", "samples.tsv", "MANIFEST"):
-            if (args.out / name).is_symlink():
-                ap.error("dense output files must not be symbolic links")
+    for name in ("values.tsv", "values_f32.tsv", "samples.tsv", "MANIFEST"):
+        if (args.out / name).is_symlink():
+            ap.error("dense output files must not be symbolic links")
     return args
 
 
@@ -1082,6 +1094,21 @@ def write_values(fix: Path, by_type: dict[str, list[Row]], date: str,
     return manifest
 
 
+def compute_types(base: list[Row], errors: list[Row], data: dict[str, list[float]],
+                  procs: int) -> dict[str, list[Row]]:
+    """Compute each route again at the rounded inputs of each floating-point type."""
+    by_type = {}
+    with multiprocessing.Pool(procs, initializer=_init, initargs=(data,)) as pool:
+        done64 = pool.map(compute, base, chunksize=2)
+        scalar32 = [f32_args(r) for r in base if is_scalar(r)]
+        done32 = iter(pool.map(compute, scalar32, chunksize=4))
+    by_type["f64"] = done64 + errors
+    # The data of a sample are f32 values: its rows are the same in both files.
+    by_type["f32"] = [next(done32) if is_scalar(r) else r for r in done64]
+    by_type["f32"] += [f32_args(r) for r in errors]
+    return by_type
+
+
 def main() -> None:
     """Make every fixture file and the MANIFEST."""
     args = parse_args()
@@ -1094,15 +1121,7 @@ def main() -> None:
     n_samples = write_samples(fix, data, args.date, args.density)
     base = scalar_rows(args.density) + sample_rows(args.density)
     errors = error_rows()
-    by_type = {}
-    with multiprocessing.Pool(args.procs, initializer=_init, initargs=(data,)) as pool:
-        done64 = pool.map(compute, base, chunksize=2)
-        scalar32 = [f32_args(r) for r in base if is_scalar(r)]
-        done32 = iter(pool.map(compute, scalar32, chunksize=4))
-    by_type["f64"] = done64 + errors
-    # The data of a sample are f32 values: its rows are the same in both files.
-    by_type["f32"] = [next(done32) if is_scalar(r) else r for r in done64]
-    by_type["f32"] += [f32_args(r) for r in errors]
+    by_type = compute_types(base, errors, data, args.procs)
     manifest = write_values(fix, by_type, args.date, args.density)
     manifest.append((fix / "samples.tsv", n_samples))
     consts = ROOT / "src" / "generated" / "consts.rs"
