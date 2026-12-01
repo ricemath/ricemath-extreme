@@ -28,7 +28,6 @@ use crate::sample::{l_sums, pwm_weights};
 use crate::solve::solve_monotone;
 use crate::special::{exprel, ln_gamma_1p};
 use crate::types::Params;
-
 /// `a(c) = ln(c) * exprel(xi ln c)`, the shape-0 form of `(c^xi - 1) / xi`.
 fn a_factor<T: Float>(c: T, xi: T) -> T {
     let ln_c = c.ln();
@@ -66,8 +65,7 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// `l1`, `l2`, `l3` and `t3 = l3 / l2`, the shape `xi` is the root of `tau3(xi) = t3` on
 /// `[-20, 0.999]`, where `tau3(xi) = 2 a(3) / a(2) - 3` and `a(c) = ln(c) exprel(xi ln c)`.
 /// Then `scale = l2 / (Gamma(1 - xi) a(2))` and
-/// `loc = l1 - scale (Gamma(1 - xi) - 1) / xi`. At `xi = 0` the quotients take their
-/// limits: `scale = l2 / ln 2` and `loc = l1 - scale EULER`.
+/// `loc = l1 - scale * gamma_mean_term(xi)`, using continuous limits at zero.
 ///
 /// # Errors
 ///
@@ -93,18 +91,7 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     if l2 <= T::ZERO {
         return Err(no_value("l2 is not positive"));
     }
-    let shape = match solve_monotone(
-        |xi| gev_tau3(xi),
-        T::from_f64(-20.0),
-        T::from_f64(0.999),
-        l3 / l2,
-    ) {
-        Ok(xi) => xi,
-        Err(Error::NoValue { .. }) => {
-            return Err(no_value("no shape in [-20, 0.999] has this L-skewness"));
-        }
-        Err(other) => return Err(other),
-    };
+    let shape = solve_monotone(gev_tau3, T::from_f64(-20.0), T::from_f64(0.999), l3 / l2)?;
     let gamma = ln_gamma_1p(-shape).exp();
     let scale = value(l2 / (gamma * a_factor(T::TWO, shape)))?;
     let loc = value(l1 - scale * gamma_mean_term(shape))?;
