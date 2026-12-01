@@ -1,10 +1,9 @@
 //! The maximum likelihood fit of a GPD to the exceedances over a known threshold.
 //!
-//! Status: planned. Row `GPD-MLE-AND-NEWTON` writes this module, the private Newton
-//! maximizer of `src/newton.rs` and the test file `tests/gpd_mle.rs`, and sets
-//! `status: implemented` in `spec/gpd_mle.yaml`. Nothing else is in this file yet.
+//! Implemented with the private Newton maximizer in `src/newton.rs`; fixture replay
+//! and invariants are tested in `tests/gpd_mle.rs` (spec: `spec/gpd_mle.yaml`).
 //!
-//! Function to write (keep the signature exactly):
+//! Public signature:
 //!
 //! ```text
 //! pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
@@ -51,3 +50,102 @@
 //! weights_i max(1, |theta_i|)`, or when a full Newton step is accepted whose size is not
 //! below half of the size of the step before it after 4 Newton steps in a row (the rounding
 //! floor). After 100 steps: `NoConvergence`; no step inside: `NoConvergence`.
+
+use crate::error::{check_data, check_finite, invalid, no_value};
+use crate::newton::newton_max;
+use crate::special::log1p_ratio;
+use crate::{Error, Float, Params};
+
+/// The first two derivatives of `ln(1 + u) / u`, including the limit at zero.
+fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
+    if u.abs() < T::from_f64(0.125) {
+        let (mut first, mut second) = (T::ZERO, T::ZERO);
+        let mut k = T::from_f64(29.0);
+        for n in (1..30).rev() {
+            let sign = if n % 2 == 0 { T::ONE } else { -T::ONE };
+            first = first * u + sign * k / (k + T::ONE);
+            if n >= 2 {
+                second = second * u + sign * k * (k - T::ONE) / (k + T::ONE);
+            }
+            k = k - T::ONE;
+        }
+        (first, second)
+    } else {
+        let inv = T::ONE / (T::ONE + u);
+        let first = (inv - r) / u;
+        (first, (-inv * inv - T::TWO * first) / u)
+    }
+}
+
+/// Fit a GPD by maximizing `sum(-ln(scale) - (1 + xi) z log1p_ratio(xi z))`.
+///
+/// The threshold must be finite. Data may be in any order and must contain at least
+/// three finite values, each at least the threshold. The location equals the threshold.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid threshold or data, [`Error::NoValue`]
+/// for constant exceedances or nonfinite estimates, and [`Error::NoConvergence`]
+/// if the damped Newton maximizer cannot meet its stopping rule.
+///
+/// # Example
+/// ```
+/// use ricemath_extreme::{gpd_mle::gpd_fit_mle, Error};
+/// assert!(matches!(gpd_fit_mle(&[2.0_f64; 4], 1.0), Err(Error::NoValue { .. })));
+/// ```
+pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
+    check_finite("threshold", threshold)?;
+    check_data(data, 3)?;
+    if data.iter().any(|&x| x < threshold) {
+        return Err(invalid("data", "must be at least the threshold"));
+    }
+    if data.iter().all(|x| Some(x) == data.first()) {
+        return Err(no_value("constant exceedances"));
+    }
+    let (sum, count) = data.iter().fold((T::ZERO, T::ZERO), |(s, n), &x| {
+        (s + (x - threshold), n + T::ONE)
+    });
+    let mean = sum / count;
+    let variance = data.iter().fold(T::ZERO, |s, &x| {
+        let d = (x - threshold) - mean;
+        s + d * d
+    }) / count;
+    let bound = T::from_f64(0.4);
+    let shape = ((T::ONE - mean * mean / variance) * T::HALF)
+        .max(-bound)
+        .min(bound);
+    let start = [(mean * (T::ONE - shape)).ln(), shape];
+    let eval = |theta: &[T; 2]| {
+        let [s, xi] = *theta;
+        let inverse_scale = (-s).exp();
+        let (mut value, mut g, mut h) = (T::ZERO, [T::ZERO; 2], [[T::ZERO; 2]; 2]);
+        for &x in data {
+            let v = (x - threshold) * inverse_scale;
+            let u = xi * v;
+            if !u.is_finite() || T::ONE + u <= T::ZERO {
+                return None;
+            }
+            let r = log1p_ratio(u);
+            let (rp, rpp) = ratio_derivatives(u, r);
+            let t = T::ONE / (T::ONE + u);
+            let a = T::ONE + xi;
+            value = value - s - a * v * r;
+            g[0] = g[0] - T::ONE + a * v * t;
+            g[1] = g[1] - v * r - a * v * v * rp;
+            h[0][0] = h[0][0] - a * v * t * t;
+            h[0][1] = h[0][1] + v * t - a * v * v * t * t;
+            h[1][1] = h[1][1] - T::TWO * v * v * rp - a * v * v * v * rpp;
+        }
+        h[1][0] = h[0][1];
+        value.is_finite().then_some((value, g, h))
+    };
+    let [s, shape] = newton_max(eval, start, [T::ONE; 2])?;
+    let scale = s.exp();
+    if !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
+        return Err(no_value("nonfinite estimate"));
+    }
+    Ok(Params {
+        loc: threshold,
+        scale,
+        shape,
+    })
+}
