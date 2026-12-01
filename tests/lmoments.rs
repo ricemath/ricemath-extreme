@@ -136,16 +136,8 @@ fn gev_gumbel_limit_within_8_eps_and_nearby_shapes() {
     let l2 = scale * ln2;
     let t3 = 2.0 * 3.0_f64.ln() / ln2 - 3.0;
     let m = gev_l_moments(10.0, scale, 0.0).unwrap();
-    assert!(
-        (m.l2 - l2).abs() <= 8.0 * f64::EPSILON,
-        "{} {l2}",
-        m.l2
-    );
-    assert!(
-        (m.t3 - t3).abs() <= 8.0 * f64::EPSILON,
-        "{} {t3}",
-        m.t3
-    );
+    assert!((m.l2 - l2).abs() <= 8.0 * f64::EPSILON, "{} {l2}", m.l2);
+    assert!((m.t3 - t3).abs() <= 8.0 * f64::EPSILON, "{} {t3}", m.t3);
     for shape in [1e-12_f64, -1e-12] {
         let near = gev_l_moments(10.0, scale, shape).unwrap();
         assert!(
