@@ -10,22 +10,11 @@ fn estimate<T: Float>(function: &str, data: &[T], k: usize) -> Result<T, Error> 
     }
 }
 fn sample<T: Float>(name: &str) -> Vec<T> {
-    let special: Option<&[f64]> = match name {
-        "unsorted" => Some(&[2.0, 1.0, 3.0, 4.0]),
-        "ties" => Some(&[1.0, 1.0, 1.0, 1.0]),
-        "zero" => Some(&[0.0, 0.0, 0.0, 1.0]),
-        _ => None,
-    };
-    if let Some(values) = special {
-        return values.iter().copied().map(T::from_f64).collect();
-    }
     let mut data: Vec<T> = include_str!("fixtures/samples.tsv")
         .lines()
         .filter_map(|line| {
-            let mut fields = line.split('\t');
-            (fields.next()? == name).then_some(())?;
-            let _ = fields.next()?;
-            Some(T::from_f64(fields.next()?.parse().unwrap()))
+            let fields: Vec<_> = line.split('\t').collect();
+            (fields[0] == name).then(|| T::from_f64(fields[2].parse().unwrap()))
         })
         .collect();
     data.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -52,7 +41,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 counts[index].1 += 1;
                 match result {
                     Err(Error::InvalidInput { name, .. }) => {
-                        assert_eq!(*error, format!("InvalidInput:{name}"));
+                        assert_eq!(*error, format!("InvalidInput:{name}"))
                     }
                     Err(Error::NoValue { .. }) => assert_eq!(*error, "NoValue"),
                     other => panic!("{line}: {other:?}"),
@@ -73,7 +62,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
 }
 #[test]
 fn replay_f64_and_f32() {
-    let expected = [(33, 3), (34, 10), (34, 4)];
+    let expected = [(35, 6), (35, 12), (34, 6)];
     assert_eq!(replay::<f64>(include_str!("data/tail_index.tsv")), expected);
     assert_eq!(
         replay::<f32>(include_str!("data/tail_index_f32.tsv")),
