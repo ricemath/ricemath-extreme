@@ -1,10 +1,9 @@
 //! The maximum likelihood fit of a GPD to the exceedances over a known threshold.
 //!
-//! Status: planned. Row `GPD-MLE-AND-NEWTON` writes this module, the private Newton
-//! maximizer of `src/newton.rs` and the test file `tests/gpd_mle.rs`, and sets
-//! `status: implemented` in `spec/gpd_mle.yaml`. Nothing else is in this file yet.
+//! Implemented with the private Newton maximizer in `src/newton.rs`; fixture replay
+//! and invariants are tested in `tests/gpd_mle.rs` (spec: `spec/gpd_mle.yaml`).
 //!
-//! Function to write (keep the signature exactly):
+//! Public signature:
 //!
 //! ```text
 //! pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>

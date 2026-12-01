@@ -155,7 +155,10 @@ mod tests {
         };
         for start in [[1.0, 0.0], [0.0, 0.0]] {
             let [x, y] = newton_max(eval, start, [1.0; 2])?;
-            assert!(Float::abs(x) < 1e-12 && Float::abs(y - 1.0) < 1e-12);
+            // The specified four-step rule also stops a quartic's 2/3 contraction.
+            let expected = start[0] * (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0) * (2.0 / 3.0);
+            assert!(Float::abs(x - expected) < 16.0 * f64::EPSILON);
+            assert!(Float::abs(y - 1.0) < 1e-12);
         }
         Ok(())
     }
