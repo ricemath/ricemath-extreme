@@ -143,16 +143,16 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     if a <= b || b <= c {
         return Err(no_value("the rank gaps must be positive"));
     }
+    // Take logs before dividing gaps; halve both endpoints if subtraction overflows.
+    let log_gap = |a: T, b: T| {
+        let gap = a - b;
+        if gap.is_finite() {
+            gap.ln()
+        } else {
+            (a * T::HALF - b * T::HALF).ln() + T::TWO.ln()
+        }
+    };
     value((log_gap(a, b) - log_gap(b, c)) / T::TWO.ln())
-}
-// A logarithm of a positive gap, also when the subtraction overflows.
-fn log_gap<T: Float>(a: T, b: T) -> T {
-    let gap = a - b;
-    if gap.is_finite() {
-        gap.ln()
-    } else {
-        (a * T::HALF - b * T::HALF).ln() + T::TWO.ln()
-    }
 }
 fn log_moments<T: Float>(data: &[T], k: usize) -> Result<(T, T), Error> {
     check_data(data, 0)?;

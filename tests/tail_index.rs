@@ -1,14 +1,6 @@
 //! Tail-index estimators: independent reference replay, errors, and invariance properties.
 use ricemath_extreme::threshold::{hill_estimator, moment_estimator, pickands_estimator};
 use ricemath_extreme::{Error, Float};
-fn estimate<T: Float>(function: &str, data: &[T], k: usize) -> Result<T, Error> {
-    match function {
-        "hill_estimator" => hill_estimator(data, k),
-        "pickands_estimator" => pickands_estimator(data, k),
-        "moment_estimator" => moment_estimator(data, k),
-        _ => panic!("unknown function {function}"),
-    }
-}
 fn sample<T: Float>(name: &str) -> Vec<T> {
     let mut data: Vec<T> = include_str!("fixtures/samples.tsv")
         .lines()
@@ -36,7 +28,14 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 .unwrap();
             counts[index].0 += 1;
             let data = sample::<T>(name);
-            let result = estimate(function, &data, k.parse().unwrap());
+            let estimator = match *function {
+                "hill_estimator" => hill_estimator::<T>,
+                "moment_estimator" => moment_estimator::<T>,
+                "pickands_estimator" => pickands_estimator::<T>,
+                _ => panic!("unknown function {function}"),
+            };
+            let k = k.parse().unwrap();
+            let result = estimator(&data, k);
             if *error != "-" {
                 counts[index].1 += 1;
                 match result {
@@ -56,14 +55,20 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             assert!((y - o).abs() <= tolerance, "O: {line}: {y}");
             let x: f64 = x.parse().unwrap();
             assert!((x - o).abs() <= 1e-6 * scale, "X: {line}");
+            let original = result.unwrap();
+            let scaled: Vec<_> = data.iter().map(|&x| x * T::TWO).collect();
+            let tolerance = T::from_f64(128.0) * T::EPSILON * (T::ONE + original.abs());
+            assert!((original - estimator(&scaled, k).unwrap()).abs() <= tolerance);
+            if *function == "pickands_estimator" {
+                let shifted: Vec<_> = data.iter().map(|&x| x + T::TWO).collect();
+                assert!((original - estimator(&shifted, k).unwrap()).abs() <= tolerance);
+            }
         }
     }
     counts
 }
 #[test]
 fn replay_f64_and_f32() {
-    properties::<f64>();
-    properties::<f32>();
     let expected = [(35, 6), (35, 12), (34, 6)];
     assert_eq!(replay::<f64>(include_str!("data/tail_index.tsv")), expected);
     assert_eq!(
@@ -71,33 +76,17 @@ fn replay_f64_and_f32() {
         expected
     );
 }
-fn properties<T: Float>() {
-    for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
-        for k in [2, 5, 10] {
-            let data = sample::<T>("gpd_a");
-            let original = estimate(function, &data, k).unwrap();
-            let scaled: Vec<_> = data.iter().map(|&x| x * T::TWO).collect();
-            let result = estimate(function, &scaled, k).unwrap();
-            let tolerance = T::from_f64(128.0) * T::EPSILON * (T::ONE + original.abs());
-            assert!((original - result).abs() <= tolerance);
-            if function == "pickands_estimator" {
-                let shifted: Vec<_> = data.iter().map(|&x| x + T::TWO).collect();
-                assert!((original - estimate(function, &shifted, k).unwrap()).abs() <= tolerance);
-            }
-        }
-    }
-}
 #[test]
 fn rank_boundaries_and_extreme_finite_values() {
-    for function in ["hill_estimator", "moment_estimator", "pickands_estimator"] {
-        let tied = estimate(function, &[0.0_f64, 0.0, 0.0, 1.0], 1);
+    for estimator in [hill_estimator, moment_estimator, pickands_estimator] {
+        let tied = estimator(&[0.0_f64, 0.0, 0.0, 1.0], 1);
         assert!(matches!(tied, Err(Error::NoValue { .. })));
         for k in [0, 4, usize::MAX] {
-            let result = estimate(function, &[1.0_f64, 2.0, 4.0, 8.0], k);
+            let result = estimator(&[1.0_f64, 2.0, 4.0, 8.0], k);
             assert!(matches!(result, Err(Error::InvalidInput { name: "k", .. })));
         }
         for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            let result = estimate(function, &[x], 0);
+            let result = estimator(&[x], 0);
             assert!(matches!(
                 result,
                 Err(Error::InvalidInput { name: "data", .. })
