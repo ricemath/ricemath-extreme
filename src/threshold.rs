@@ -87,3 +87,109 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
     }
     value(numerator / (T::ONE - shape))
 }
+
+/// Hill's tail index from the `k` largest observations of ascending sorted `data`.
+///
+/// Returns the mean logarithmic ratio to the next observation, which must be positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
+/// `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means the threshold is
+/// nonpositive or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::threshold::hill_estimator;
+/// assert!(hill_estimator(&[1.0_f64, 2.0, 4.0], 2).unwrap() > 0.0);
+/// ```
+pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
+    log_moments(data, k).and_then(|(h, _)| value(h))
+}
+
+/// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
+///
+/// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
+/// `"k"` unless `1 <= k < data.len()`. [`Error::NoValue`] means a nonpositive
+/// threshold, degenerate log moments, or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::threshold::moment_estimator;
+/// assert!(moment_estimator(&[1.0_f64, 2.0, 4.0], 2).is_ok());
+/// ```
+pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
+    let (h, m2) = log_moments(data, k)?;
+    let denominator = T::ONE - h * h / m2;
+    if m2 <= T::ZERO || denominator <= T::ZERO {
+        return Err(no_value("the log moments are degenerate"));
+    }
+    value(h + T::ONE - T::HALF / denominator)
+}
+
+/// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
+///
+/// The observations must be sorted ascending. Both adjacent rank gaps must be positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for nonfinite or unsorted observations and
+/// `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
+/// rank gap or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::threshold::pickands_estimator;
+/// assert!(pickands_estimator(&[1.0_f64, 2.0, 4.0, 8.0], 1).is_ok());
+/// ```
+pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
+    check_data(data, 0)?;
+    crate::error::check_sorted(data)?;
+    if k == 0 || k > data.len() / 4 {
+        return Err(invalid("k", "must be positive with 4k at most the sample size"));
+    }
+    let at = |rank| data.get(data.len() - rank).copied().ok_or_else(|| invalid("k", "rank"));
+    let (a, b, c) = (at(k)?, at(2 * k)?, at(4 * k)?);
+    if a <= b || b <= c {
+        return Err(no_value("the rank gaps must be positive"));
+    }
+    value((log_gap(a, b) - log_gap(b, c)) / T::TWO.ln())
+}
+
+// A logarithm of a positive gap, also when the subtraction overflows.
+fn log_gap<T: Float>(a: T, b: T) -> T {
+    let gap = a - b;
+    if gap.is_finite() {
+        gap.ln()
+    } else {
+        (a * T::HALF - b * T::HALF).ln() + T::TWO.ln()
+    }
+}
+
+fn log_moments<T: Float>(data: &[T], k: usize) -> Result<(T, T), Error> {
+    check_data(data, 0)?;
+    crate::error::check_sorted(data)?;
+    if k == 0 || k >= data.len() {
+        return Err(invalid("k", "must be positive and below the sample size"));
+    }
+    let threshold = data.get(data.len() - k - 1).copied().ok_or_else(|| invalid("k", "rank"))?;
+    if threshold <= T::ZERO {
+        return Err(no_value("the threshold must be positive"));
+    }
+    let (mut sum, mut squares, mut count) = (T::ZERO, T::ZERO, T::ZERO);
+    for &x in data.iter().rev().take(k) {
+        let ratio = (x - threshold) / threshold;
+        let log = if ratio.is_finite() { ratio.ln_1p() } else { x.ln() - threshold.ln() };
+        sum = sum + log;
+        squares = squares + log * log;
+        count = count + T::ONE;
+    }
+    Ok((sum / count, squares / count))
+}
