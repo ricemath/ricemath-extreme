@@ -1,0 +1,3 @@
+# Worker notes: demand-317dd7b6aade49ed8c68a2f496c61ebb
+
+- 2026-12-01T09:00:01Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: spec/gpd.yaml, spec/return_level.yaml, spec/threshold.yaml, src/gpd.rs, src/pwm_fit.rs, src/return_level.rs, src/threshold.rs, tests/gpd.rs, tests/return_level.rs, tests/threshold.rs.
