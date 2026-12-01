@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gev_mle
 module: gev_mle
-status: planned
+status: implemented
 row: GEV-MLE
 functions: [gev_fit_mle]
 signatures: |

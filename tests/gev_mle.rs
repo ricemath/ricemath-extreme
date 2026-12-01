@@ -25,12 +25,18 @@ fn likelihood(data: &[f64], p: Params<f64>) -> Result<f64, Error> {
 }
 
 fn close(a: f64, b: f64) {
-    assert!((a - b).abs() <= 1e-10 * a.abs().max(b.abs()).max(1e-10), "{a} != {b}");
+    assert!(
+        (a - b).abs() <= 1e-10 * a.abs().max(b.abs()).max(1e-10),
+        "{a} != {b}"
+    );
 }
 
 #[test]
 fn order_affine_and_likelihood() -> Result<(), Error> {
-    for (name, data) in common::samples().iter().filter(|(n, _)| n.starts_with("gev_")) {
+    for (name, data) in common::samples()
+        .iter()
+        .filter(|(n, _)| n.starts_with("gev_"))
+    {
         let fit = gev_fit_mle(data)?;
         let reversed: Vec<_> = data.iter().rev().copied().collect();
         let other = gev_fit_mle(&reversed)?;
@@ -44,7 +50,10 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
             close(result.scale, scale * fit.scale);
             assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
         }
-        assert!(likelihood(data, fit)? >= likelihood(data, gev_fit_pwm(data)?)?, "{name}");
+        assert!(
+            likelihood(data, fit)? >= likelihood(data, gev_fit_pwm(data)?)?,
+            "{name}"
+        );
         // A central difference of the public density independently checks the score.
         for coordinate in 0..3 {
             let step = 1e-5 * if coordinate == 0 { fit.scale } else { 1.0 };
@@ -58,7 +67,10 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
                 likelihood(data, p)
             };
             let score = (perturb(1.0)? - perturb(-1.0)?) / (2.0 * step);
-            assert!(score.abs() * if coordinate == 0 { fit.scale } else { 1.0 } < 1e-5, "{name}: {score}");
+            assert!(
+                score.abs() * if coordinate == 0 { fit.scale } else { 1.0 } < 1e-5,
+                "{name}: {score}"
+            );
         }
     }
     Ok(())
@@ -66,8 +78,19 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
 
 #[test]
 fn invalid_and_constant_data() {
-    for data in [&[][..], &[1.0, 2.0], &[1.0, f64::NAN, 3.0], &[1.0, 2.0, f64::INFINITY]] {
-        assert!(matches!(gev_fit_mle(data), Err(Error::InvalidInput { name: "data", .. })));
+    for data in [
+        &[][..],
+        &[1.0, 2.0],
+        &[1.0, f64::NAN, 3.0],
+        &[1.0, 2.0, f64::INFINITY],
+    ] {
+        assert!(matches!(
+            gev_fit_mle(data),
+            Err(Error::InvalidInput { name: "data", .. })
+        ));
     }
-    assert!(matches!(gev_fit_mle(&[2.0_f64; 4]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gev_fit_mle(&[2.0_f64; 4]),
+        Err(Error::NoValue { .. })
+    ));
 }
