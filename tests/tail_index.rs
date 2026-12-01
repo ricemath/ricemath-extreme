@@ -44,9 +44,9 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     let mut counts = [(0, 0); 3];
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, name, k, error, oracle, scale, bound, x] = fields.as_slice() else {
-            panic!("bad row {line}");
-        };
+        let (function, name) = (&fields[0], &fields[1]);
+        for block in fields[2..].chunks(6) {
+        let [k, error, oracle, scale, bound, x] = block else { panic!("bad row {line}") };
         let index = ["hill_estimator", "moment_estimator", "pickands_estimator"]
             .iter()
             .position(|f| f == function)
@@ -75,6 +75,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
         );
         let x: f64 = x.parse().unwrap();
         assert!((x - o).abs() <= 1e-6 * scale, "X: {line}");
+    }
     }
     counts
 }
