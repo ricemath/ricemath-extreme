@@ -319,7 +319,7 @@ fn guide_index_covers_readme_groups_and_questions() {
             .split_once("](docs/guide/")
             .map_or("", |(_, rest)| rest);
         let page = rest.split_once(')').map_or("", |(page, _)| page);
-        assert!(!page.is_empty());
+        assert_ne!(page, "");
         assert!(guide_page(page.trim_end_matches(".md")).starts_with("# "));
         assert!(index.contains(&format!("({page})")), "{page}");
         assert!(questions.contains(&format!("({page})")), "{page}");
