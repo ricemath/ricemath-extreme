@@ -1,77 +1,129 @@
 # ricemath-extreme
 
-Extreme value statistics in Rust for `f32` and `f64`: the generalized extreme value (GEV) and the
-generalized Pareto (GPD) distributions (density, log density, distribution function, survival function,
-quantile), return levels, the mean and the variance, sample and distribution L-moments, fits by
-probability-weighted moments and by maximum likelihood, the log-likelihood and the mean excess.
-`no_std`, no allocation, no unsafe code, results bit-identical on every platform (all transcendental math
-through `libm`).
+Extreme value statistics in Rust for engineers and scientists: generalized extreme value (GEV) block maxima and generalized Pareto (GPD) threshold exceedances, return levels in data units, Hosking probability-weighted moments (PWM, the L-moment method), and maximum likelihood fits.
 
-## Status: 0.1 complete, not published
+## What you can compute
 
-All 27 functions are implemented and checked by the gate. Release 0.1.0 is prepared for the owner’s
-release review; the crate retains `publish = false`. See the
-[owner release checklist](docs/release-checklist-0.1.md) for the remaining publication steps.
+- [Compute GEV and GPD densities, probabilities, and quantiles](docs/guide/gev-gpd-probabilities-and-quantiles.md).
+- [Compute return levels from return periods](docs/guide/return-levels-from-return-periods.md).
+- [Compute means, variances, and sample or distribution L-moments](docs/guide/moments-and-l-moments.md).
+- [Fit GEV and GPD parameters with PWM or maximum likelihood](docs/guide/fit-gev-gpd-parameters.md).
+- [Compute mean excess to assess a threshold](docs/guide/mean-excess-for-threshold-selection.md).
 
-The shape `xi` follows Coles (`xi > 0`: heavy upper tail; `xi = 0`: Gumbel and exponential). scipy's
-`genextreme` uses `c = -xi`; its `genpareto` uses `c = xi`.
+These guide paths are reserved for the next documentation rows; the pages are not yet present.
+The function index below covers the implemented API.
 
-Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
-agree), against scipy in float64 where scipy has the function, and by properties (`cdf + sf = 1`, quantile
-round trips, continuity at shape 0, location and scale rules). Each tolerance comes from the condition of
-the problem and is tight enough that the textbook forms fail for a shape near 0. There is no comparison
-with another extreme value package or with printed examples yet.
+## Install and compute a return level
 
-```rust
-use ricemath_extreme::{gev_cdf, gev_quantile};
+Version 0.1.0 is prepared but not published; `publish = false` remains set.
+Use a local checkout now, with `path` pointing to that checkout in your Cargo dependencies:
 
-// The 100-block return level of a GEV(loc 10, scale 2, shape 0.1) maximum.
-let level = gev_quantile(0.99_f64, 10.0, 2.0, 0.1).unwrap();
-let p = gev_cdf(level, 10.0, 2.0, 0.1).unwrap();
+```toml
+[dependencies]
+ricemath-extreme = { version = "0.1.0", path = "../ricemath-extreme" }
 ```
 
-The crate is unit-neutral: `x`, `loc`, `scale`, a threshold and a return level are in the unit of the
-data; probabilities, the shape, a return period and a rate have no unit.
+Compute the level exceeded with probability `1 / period` per block.
+If each block represents one year, the period counts years; the returned level keeps the data unit.
+This example uses the public crate root and runs in [tests/doc_examples.rs](tests/doc_examples.rs).
+In a function returning `Result<(), ricemath_extreme::Error>`:
 
-## Functions
+```rust
+use ricemath_extreme::{gev_return_level, gev_sf};
+// Block maxima, in the same unit as loc and scale.
+let period = 100.0_f64;
+let loc = 10.0;
+let scale = 2.0;
+let shape = 0.1;
+let level = gev_return_level(period, loc, scale, shape)?;
+let exceedance = gev_sf(level, loc, scale, shape)?;
+assert!((exceedance * period - 1.0).abs() < 1e-12);
+assert!(level > loc);
+```
 
-Measured agreement from [the validation report](docs/validation-report.json): each error is the
-largest `abs(result - oracle) / (eps * scale)` over the fixture value rows for that type.
-`eps` is the machine epsilon; `scale` is the condition scale defined in design point C9 of
-[PLAN.md](PLAN.md), rather than the distribution scale parameter. These are measured fixture
-errors, not bounds for every input. Ranges below reproduce each spec’s `range_note`.
-For fits and L-moments, the maximum covers every returned field.
+## Find a function
 
-| Function | What it gives | Stated range (spec range_note) | f64 error / (eps * scale) | f32 error / (eps * scale) |
-|---|---|---|---:|---:|
-| `gev_cdf` | GEV distribution function | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1 | 6.48e-01 | 5.18e-01 |
-| `gev_fit_mle` | GEV maximum likelihood parameter estimates | data at least 3 finite values, any order; all values equal: NoValue; fixtures: samples gev_a to gev_far | 7.97e-01 | 6.73e-01 |
-| `gev_fit_pwm` | GEV PWM parameter estimates | data at least 3 finite values sorted ascending (GPD: each value >= threshold); threshold finite; NoValue when l2 = 0, no root, or GPD shape >= 1; fixtures: samples gev_* and gpd_* with gev_c and gpd_c at a shape near 0 | 1.53e+00 | 1.48e+00 |
-| `gev_l_moments` | GEV L-moments l1, l2, l3 and t3 | loc, shape finite; scale finite > 0; shape >= 1: NoValue; fixtures: as the moments, one row per field | 3.24e+01 | 8.51e+00 |
-| `gev_ln_pdf` | GEV log density | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1 | 6.76e-01 | 8.73e-01 |
-| `gev_log_likelihood` | GEV sample log-likelihood | data: at least 1 finite value, any order; parameters as the distribution functions; an observation outside the support: NoValue; fixtures: 4 parameter sets per sample | 3.47e-01 | 3.11e-01 |
-| `gev_mean` | GEV mean | loc, shape finite; scale finite > 0; NoValue for shape >= 1 (mean) and shape >= 1/2 (variance); fixtures: shape -2 to 2 with +-1e-4, +-1e-8, +-1e-15, 0 and both sides of the switch 1/4 | 7.76e-01 | 4.99e-01 |
-| `gev_pdf` | GEV density | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1 | 1.78e+00 | 2.08e+00 |
-| `gev_quantile` | GEV quantile | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1 | 4.89e-01 | 3.54e-01 |
-| `gev_return_level` | GEV return level in blocks | period finite > 1 (GEV) or > 0 (GPD); rate finite in (0, 1]; threshold, loc, shape finite; scale finite > 0; GPD period rate < 1: NoValue; fixtures: periods 1 + 2^-20 to 1e8, rates 1, 0.05, 1e-3 | 5.58e-01 | 3.95e-01 |
-| `gev_sf` | GEV survival probability | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support 1 + xi z > 0 (outside: pdf 0, cdf 0 or 1, ln_pdf NoValue); fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, loc 0, 10, 1e6, z -3 to 100 and the support ends; p 0, 1e-300 to 1 - 2^-53, 1 | 7.15e-01 | 3.47e-01 |
-| `gev_variance` | GEV variance | loc, shape finite; scale finite > 0; NoValue for shape >= 1 (mean) and shape >= 1/2 (variance); fixtures: shape -2 to 2 with +-1e-4, +-1e-8, +-1e-15, 0 and both sides of the switch 1/4 | 6.80e-01 | 4.43e-01 |
-| `gpd_cdf` | GPD distribution function | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end | 4.59e-01 | 3.80e-01 |
-| `gpd_fit_mle` | GPD maximum likelihood parameter estimates | threshold finite; data at least 3 finite values >= threshold, any order; all exceedances equal: NoValue; fixtures: samples gpd_a to gpd_d | 1.53e-01 | 3.36e-01 |
-| `gpd_fit_pwm` | GPD PWM parameter estimates | data at least 3 finite values sorted ascending (GPD: each value >= threshold); threshold finite; NoValue when l2 = 0, no root, or GPD shape >= 1; fixtures: samples gev_* and gpd_* with gev_c and gpd_c at a shape near 0 | 2.30e-01 | 1.28e+00 |
-| `gpd_l_moments` | GPD L-moments l1, l2, l3 and t3 | loc, shape finite; scale finite > 0; shape >= 1: NoValue; fixtures: as the moments, one row per field | 9.77e-01 | 4.72e-01 |
-| `gpd_ln_pdf` | GPD log density | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end | 8.11e-01 | 4.30e-01 |
-| `gpd_log_likelihood` | GPD sample log-likelihood | data: at least 1 finite value, any order; parameters as the distribution functions; an observation outside the support: NoValue; fixtures: 4 parameter sets per sample | 6.37e-01 | 1.19e+00 |
-| `gpd_mean` | GPD mean | loc, shape finite; scale finite > 0; NoValue for shape >= 1 (mean) and shape >= 1/2 (variance); fixtures: shape -2 to 2 with +-1e-4, +-1e-8, +-1e-15, 0 and both sides of the switch 1/4 | 4.00e-01 | 1.83e-01 |
-| `gpd_mean_excess` | GPD conditional mean excess above a level | data at least 1 finite value, any order; threshold, level finite, level >= threshold; scale finite > 0; no value above the threshold, shape >= 1, or a level at or above the upper end: NoValue | 5.00e-01 | 1.98e-01 |
-| `gpd_pdf` | GPD density | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end | 1.22e+00 | 1.27e+00 |
-| `gpd_quantile` | GPD quantile | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end | 2.59e-01 | 2.22e-01 |
-| `gpd_return_level` | GPD return level in observations with exceedance rate | period finite > 1 (GEV) or > 0 (GPD); rate finite in (0, 1]; threshold, loc, shape finite; scale finite > 0; GPD period rate < 1: NoValue; fixtures: periods 1 + 2^-20 to 1e8, rates 1, 0.05, 1e-3 | 7.84e-01 | 3.44e-01 |
-| `gpd_sf` | GPD survival probability | x, loc, shape finite; scale finite > 0; p finite in [0, 1]; support z >= 0 and 1 + xi z > 0; fixtures: shape -2 to 3 with +-1e-6, +-1e-12 and 0, z -0.5 to 1e4 with 1e-8 and the upper end | 4.88e-01 | 3.14e-01 |
-| `gpd_variance` | GPD variance | loc, shape finite; scale finite > 0; NoValue for shape >= 1 (mean) and shape >= 1/2 (variance); fixtures: shape -2 to 2 with +-1e-4, +-1e-8, +-1e-15, 0 and both sides of the switch 1/4 | 5.65e-01 | 4.72e-01 |
-| `mean_excess` | Sample mean excess above a threshold | data at least 1 finite value, any order; threshold, level finite, level >= threshold; scale finite > 0; no value above the threshold, shape >= 1, or a level at or above the upper end: NoValue | 0.00e+00 | 6.80e-01 |
-| `sample_l_moments` | Sample L-moments l1, l2, l3 and t3 | data: at least 3 finite values sorted ascending (else InvalidInput data); all values equal: NoValue; fixtures: 9 samples of 25 to 200 f32 values in tests/fixtures/samples.tsv | 1.53e+00 | 8.19e-01 |
+Every function below is re-exported by [src/lib.rs](src/lib.rs).
+All return `Result<_, Error>`. `U` denotes the caller's data unit; the crate performs no unit conversion.
+`x`, `loc`, `scale`, `threshold`, `level`, and sample values have unit `U`.
+`shape` (`xi`), probability `p`, and exceedance rate `rate` are dimensionless.
+`period` is a dimensionless count of blocks or observations, as indicated.
+`Params` contains `loc` and `scale` in `U`, and dimensionless `shape`.
+`LMoments` contains `l1`, `l2`, `l3` in `U`, and dimensionless L-skewness `t3`.
+Log densities use the numerical density in the chosen unit `1/U`; changing units changes their values.
 
-## Licence
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `gev_cdf` | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Lower-tail probability. |
+| `gev_fit_mle` | Params (U; shape dimensionless) | data (U) | GEV: Maximum likelihood; at least 3 values, any order. |
+| `gev_fit_pwm` | Params (U; shape dimensionless) | sorted data (U) | GEV: Hosking PWM / L-moment method; at least 3 values. |
+| `gev_l_moments` | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
+| `gev_ln_pdf` | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GEV: NoValue outside support. |
+| `gev_log_likelihood` | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GEV: At least 1 value, any order; support required. |
+| `gev_mean` | Mean (U) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
+| `gev_pdf` | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GEV: Zero outside support. |
+| `gev_quantile` | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GEV: Unbounded endpoints return NoValue. |
+| `gev_return_level` | Return level (U) | period (blocks); loc, scale (U); shape (dimensionless) | Exceedance probability 1 / period; period > 1. |
+| `gev_sf` | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Compute the upper tail directly. |
+| `gev_variance` | Variance (U²) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1/2. |
+| `gpd_cdf` | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Lower-tail probability. |
+| `gpd_fit_mle` | Params (U; shape dimensionless) | data (U); threshold (U) | GPD: Maximum likelihood; at least 3 values, any order. |
+| `gpd_fit_pwm` | Params (U; shape dimensionless) | sorted data (U); threshold (U) | GPD: Hosking PWM / L-moment method; at least 3 values. |
+| `gpd_l_moments` | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
+| `gpd_ln_pdf` | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GPD: NoValue outside support. |
+| `gpd_log_likelihood` | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GPD: At least 1 value, any order; support required. |
+| `gpd_mean` | Mean (U) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
+| `gpd_mean_excess` | Conditional mean excess (U) | level, threshold, scale (U); shape (dimensionless) | Mean residual life; level >= threshold, shape < 1. |
+| `gpd_pdf` | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GPD: Zero outside support. |
+| `gpd_quantile` | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GPD: Unbounded endpoints return NoValue. |
+| `gpd_return_level` | Return level (U) | period (observations), rate (dimensionless); threshold, scale (U); shape (dimensionless) | Requires period > 0, 0 < rate <= 1, period * rate >= 1. |
+| `gpd_sf` | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Compute the upper tail directly. |
+| `gpd_variance` | Variance (U²) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1/2. |
+| `mean_excess` | Sample mean excess (U) | data, threshold (U) | Mean of x - threshold for x > threshold; any order. |
+| `sample_l_moments` | LMoments (U; t3 dimensionless) | sorted data (U) | Unbiased sample L-moments; at least 3 values. |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+The shape follows Coles: `xi > 0` gives a heavy upper tail.
+At `xi = 0`, the GEV is Gumbel and the GPD is exponential.
+For scipy comparisons, `genextreme` uses `c = -xi` and `genpareto` uses `c = xi`.
+For the GPD, `loc` is the known threshold; fitted `Params.loc` keeps that threshold.
+
+## Check errors and input rules
+
+Every numeric input must be finite. Scale must be positive; probabilities must lie in `[0, 1]`.
+Inputs are checked in signature order. [Error](src/error.rs) is a non-exhaustive enum:
+
+- `InvalidInput { name, reason }`: a non-finite argument, invalid scale or probability, invalid period or rate, too few observations, unsorted PWM/L-moment data, or GPD fit data below the threshold.
+- `NoValue { reason }`: valid inputs with no finite result, including overflow, unbounded quantile endpoints, log densities or likelihood observations outside support, divergent moments, and degenerate fits or L-moments. Mean excess also returns this when no sample value exceeds the threshold, or the GPD conditioning level reaches its upper end. A GPD return level below its threshold (`period * rate < 1`) has no value.
+- `NoConvergence { reason }`: an iterative solver reaches its step limit before meeting its stop rule.
+
+With `z = (x - loc) / scale`, support requires `1 + xi * z > 0`; GPD also requires `z >= 0`.
+Outside support, densities return zero, log densities return `NoValue`, and CDF/SF return the appropriate zero or one.
+For constant data, sample L-moments and maximum likelihood fits return `NoValue`.
+PWM fits require positive sample L-scale; GEV PWM also needs a shape root and GPD PWM needs shape < 1.
+Threshold selection stays with the caller; mean excess is a diagnostic.
+
+The sealed `Float` trait supports only `f32` and `f64`. Use a suffix such as `100.0_f32` or `100.0_f64` to select the type.
+The crate allocates nothing and forbids unsafe code. All transcendental math goes through `libm`.
+For `no_std`, set `default-features = false` on the dependency above. The default feature is `std`.
+
+## Understand accuracy and validation
+
+The [validation report](docs/validation-report.json) covers 27 functions: f64 has 5,909 value rows and 924 error rows; f32 has 5,728 value rows and 1,042 error rows, all expected errors matched.
+Route O checks reference values from mpmath at 60 digits (sample L-moments use exact rational arithmetic); independent route S cross-checks the oracle.
+Route X has 5,210 f64 and 5,026 f32 comparison rows from scipy/numpy float64; distribution L-moments, PWM fits, and GPD mean excess use route S instead.
+Route P checks identities and properties in Rust tests; the report does not count these tests or route S calculations separately.
+`worst` measures absolute oracle error divided by machine epsilon and the condition scale from [PLAN.md, C9](PLAN.md#design-points); each fixture sets its factor `k`.
+These are measured fixture results, not exhaustive error bounds over the input domain; speed is not measured.
+
+## Citations and licence
+
+The [specs](spec/) and [provenance record](PROVENANCE.md) record these sources.
+The formulas were written from mathematical definitions; no source text was read for the seed.
+
+- Coles, S. (2001), *An Introduction to Statistical Modeling of Extreme Values*. Springer. `read: none`; locator: `missing`.
+- Hosking, J. R. M., Wallis, J. R. and Wood, E. F. (1985), *Estimation of the generalized extreme-value distribution by the method of probability-weighted moments*. Technometrics 27. `read: none`; locator: `missing`.
+- Hosking, J. R. M. and Wallis, J. R. (1987), *Parameter and quantile estimation for the generalized Pareto distribution*. Technometrics 29. `read: none`; locator: `missing`.
+- Hosking, J. R. M. (1990), *L-moments: analysis and estimation of distributions using linear combinations of order statistics*. J. R. Statist. Soc. B 52. `read: none`; locator: `missing`.
+- mpmath 1.4.1, numpy 2.5.5, and scipy 1.18.1 (BSD-3-Clause): oracle and comparison values only; source code not read. Specs record scipy/numpy citations as `read: none`, with locator `route X values only; source not read`.
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material.
