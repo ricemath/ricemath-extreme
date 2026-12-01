@@ -17,12 +17,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Given generated f64 and f32 references, when replay_f64 and replay_f32 run, then every value meets its per-row bound and every error matches its variant and argument name"
-    test: tests/tail_index.rs
+    what: "Given generated f64 and f32 references, when tests/tail_index.rs::replay_f64_and_f32 run, then every value meets its per-row bound and every error matches its variant and argument name"
   - route: X
-    what: "Given numpy float64 textbook forms, when replay_f64 and replay_f32 run, then each x column agrees with the 60-digit oracle within 1e-6 scale"
-    test: tests/tail_index.rs
+    what: "Given numpy float64 textbook forms, when tests/tail_index.rs::replay_f64_and_f32 run, then each x column agrees with the 60-digit oracle within 1e-6 scale"
   - route: P
-    what: "Given valid samples, when scale_and_shift_invariance runs, then multiplying by two preserves all indices and shifting preserves Pickands in both types"
-    test: tests/tail_index.rs
+    what: "Given valid samples, when tests/tail_index.rs::scale_and_shift_invariance runs, then multiplying by two preserves all indices and shifting preserves Pickands in both types"
 types: [f32, f64]
