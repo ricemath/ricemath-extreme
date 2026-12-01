@@ -37,7 +37,7 @@ println!("GPD (loc and scale in mm): PWM {pwm:?}, MLE {mle:?}");
 
 ## Accuracy
 
-From the [validation report](../validation-report.json): `worst` is the largest error divided by machine epsilon times the condition scale; the bound is `k`. The fits are checked on a small set of samples (the report gives the row counts); these are not bounds for every sample.
+From the [validation report](../validation-report.json): `worst` is the largest error divided by machine epsilon times the condition scale; the bound is `k`. The fits are checked on a small set of samples (the report gives the row counts); these are not bounds for every sample. This is agreement with the reference solution of each method, not the statistical error of the estimate.
 
 | Function | f64 worst | f32 worst | k |
 |---|---|---|---|
@@ -45,8 +45,6 @@ From the [validation report](../validation-report.json): `worst` is the largest 
 | `gpd_fit_pwm` | 0.230 | 1.28 | 256 |
 | `gev_fit_mle` | 0.797 | 0.673 | 1024 |
 | `gpd_fit_mle` | 0.153 | 0.336 | 1024 |
-
-This is agreement with the reference solution of each method, not the statistical error of the estimate.
 
 ## Avoid pitfalls
 
