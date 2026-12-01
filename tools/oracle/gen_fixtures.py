@@ -657,7 +657,8 @@ def _dist_rows(fam: str, zs: list[float], phase: int, density: int) -> list[Row]
             for loc, scale in pairs
             for z in grid(_z_points(fam, zs, shape), phase, density)]
     rows += [Row(f"{fam}_quantile", "-", [p, loc, scale, shape])
-             for shape in grid(SHAPES, phase, density) for loc, scale in pairs for p in grid(P_GRID, phase, density)]
+             for shape in grid(SHAPES, phase, density) for loc, scale in pairs
+             for p in grid(P_GRID, phase, density)]
     return rows
 
 
@@ -667,16 +668,20 @@ def _moment_rows(fam: str, phase: int, density: int) -> list[Row]:
             for shape in grid(M_SHAPES, phase, density)
             for loc, scale in grid(M_LOCSCALE, phase, density)]
     rows += [Row(f"{fam}_l_moments", fld, [loc, scale, shape])
-             for shape in grid(M_SHAPES, phase, density) for loc, scale in grid(M_LOCSCALE, phase, density)
+             for shape in grid(M_SHAPES, phase, density)
+             for loc, scale in grid(M_LOCSCALE, phase, density)
              for fld in ("l1", "l2", "l3", "t3")]
     return rows
 
 
 def _return_rows(phase: int, density: int) -> list[Row]:
     rows = [Row("gev_return_level", "-", [t, loc, scale, shape])
-            for shape in grid(SHAPES, phase, density) for loc, scale in grid(LOCSCALE, phase, density) for t in grid(PERIODS, phase, density)]
+            for shape in grid(SHAPES, phase, density)
+            for loc, scale in grid(LOCSCALE, phase, density) for t in grid(PERIODS, phase, density)]
     rows += [Row("gpd_return_level", "-", [t, r, u, scale, shape])
-             for shape in grid(SHAPES, phase, density) for u, scale in grid(GPD_LOCSCALE, phase, density) for t in grid(GPD_PERIODS, phase, density) for r in grid(RATES, phase, density)]
+             for shape in grid(SHAPES, phase, density)
+             for u, scale in grid(GPD_LOCSCALE, phase, density)
+             for t in grid(GPD_PERIODS, phase, density) for r in grid(RATES, phase, density)]
     return rows
 
 

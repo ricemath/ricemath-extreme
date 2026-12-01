@@ -3,7 +3,8 @@
 use std::process::Command;
 
 #[test]
-fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>> {
+fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
+{
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = r#"
