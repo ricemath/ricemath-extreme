@@ -39,8 +39,8 @@ fn parse(text: &str) -> Vec<Row> {
             }
             let cov = (f[7] != "-").then(|| {
                 let c: Vec<f64> = f[7].split(',').map(num).collect();
-                assert_eq!(c.len(), 6);
-                [[c[0], c[1], c[2]], [c[1], c[3], c[4]], [c[2], c[4], c[5]]]
+                assert_eq!(c.len(), 9);
+                [[c[0], c[1], c[2]], [c[3], c[4], c[5]], [c[6], c[7], c[8]]]
             });
             Row {
                 function: f[0].to_string(),

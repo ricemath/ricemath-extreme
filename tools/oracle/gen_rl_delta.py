@@ -58,7 +58,7 @@ def grad_mp(fun: str, a: list) -> list:
 
 
 def quad_terms(g: list, c: list[list[float]]) -> list:
-    """The terms g_i c_ij g_j."""
+    """Return the terms g_i c_ij g_j."""
     return [g[i] * mp.mpf(c[i][j]) * g[j] for i in range(3) for j in range(3)]
 
 
@@ -94,7 +94,7 @@ def scale_of(fun: str, comp: int, a: list, c: list[list[float]] | None, o: mpmat
 
 
 def mirror(fun: str, comp: int, a: list[float], c: list[list[float]] | None, t: type) -> float:
-    """The Rust method in the float type t (numpy), used to choose k."""
+    """Return the Rust method run in the float type t (numpy), to choose k."""
     one, half, two = t(1), t(0.5), t(2)
 
     def exprel(v: object) -> object:
@@ -131,7 +131,8 @@ def mirror(fun: str, comp: int, a: list[float], c: list[list[float]] | None, t: 
 
 
 def level_x(fun: str, a: np.ndarray) -> float:
-    """The return level in float64 numpy (for route X)."""
+    """Return the return level in float64 numpy (for route X)."""
+
     def exprel(v: float) -> float:
         return 1.0 if v == 0 else float(np.expm1(v) / v)
 
@@ -161,13 +162,15 @@ def x_value(fun: str, comp: int, a: list[float], c: list[list[float]] | None) ->
 
 
 def cov_for(i: int) -> list[list[float]]:
-    """A symmetric positive definite matrix L L' scaled by a factor that depends on i."""
+    """Return a symmetric positive definite matrix L L' with a factor that depends on i."""
     f = [0.04, 0.01, 0.25, 1.0][i % 4]
-    return [[f * sum(LOWER[r][k] * LOWER[s][k] for k in range(3)) for s in range(3)] for r in range(3)]
+    return [
+        [f * sum(LOWER[r][k] * LOWER[s][k] for k in range(3)) for s in range(3)] for r in range(3)
+    ]
 
 
 def grid() -> list[tuple[str, int, list[float], list[list[float]] | None]]:
-    """The value rows: 40 per function."""
+    """Return the value rows: 40 per function and kind."""
     rows = []
     for fun in ("gev", "gpd"):
         for kind in ("grad", "var"):
@@ -182,15 +185,20 @@ def grid() -> list[tuple[str, int, list[float], list[list[float]] | None]]:
                         rate = RATES[(si + pi) % 4]
                         rate = rate if period * rate >= 1 else 1.0
                         a = [period, rate, [0.0, 1.5, -2.0][n % 3], scale, shape]
-                    rows.append((f"{fun}_return_level_{'gradient' if kind == 'grad' else 'variance'}",
-                                 comp if kind == "grad" else -1, a,
-                                 None if kind == "grad" else cov_for(n)))
+                    rows.append(
+                        (
+                            f"{fun}_return_level_{'gradient' if kind == 'grad' else 'variance'}",
+                            comp if kind == "grad" else -1,
+                            a,
+                            None if kind == "grad" else cov_for(n),
+                        )
+                    )
                     n += 1
     return rows
 
 
 def error_rows() -> list[tuple[str, int, list[float], list[list[float]] | None, str]]:
-    """The error rows."""
+    """Return the error rows."""
     inf = float("inf")
     eye = cov_for(3)
     asym = [r[:] for r in eye]
@@ -201,27 +209,57 @@ def error_rows() -> list[tuple[str, int, list[float], list[list[float]] | None, 
     out = []
     gev_ok = [10.0, 0.0, 1.0, 0.1]
     gpd_ok = [100.0, 0.05, 0.0, 1.0, 0.1]
-    bad_gev = [(0, 1.0, "period"), (0, 0.5, "period"), (0, NAN, "period"), (0, inf, "period"),
-               (1, NAN, "loc"), (2, 0.0, "scale"), (2, -1.0, "scale"), (3, NAN, "shape"),
-               (3, inf, "shape")]
-    bad_gpd = [(0, 0.0, "period"), (0, NAN, "period"), (1, 0.0, "rate"), (1, 1.5, "rate"),
-               (1, NAN, "rate"), (2, NAN, "threshold"), (3, 0.0, "scale"), (3, NAN, "scale"),
-               (4, NAN, "shape"), (4, inf, "shape")]
+    bad_gev = [
+        (0, 1.0, "period"),
+        (0, 0.5, "period"),
+        (0, NAN, "period"),
+        (0, inf, "period"),
+        (1, NAN, "loc"),
+        (2, 0.0, "scale"),
+        (2, -1.0, "scale"),
+        (3, NAN, "shape"),
+        (3, inf, "shape"),
+    ]
+    bad_gpd = [
+        (0, 0.0, "period"),
+        (0, NAN, "period"),
+        (1, 0.0, "rate"),
+        (1, 1.5, "rate"),
+        (1, NAN, "rate"),
+        (2, NAN, "threshold"),
+        (3, 0.0, "scale"),
+        (3, NAN, "scale"),
+        (4, NAN, "shape"),
+        (4, inf, "shape"),
+    ]
     for suffix in ("gradient", "variance"):
         c = None if suffix == "gradient" else eye
         for pos, v, name in bad_gev:
             a = list(gev_ok)
             a[pos] = v
-            out.append((f"gev_return_level_{suffix}", 0 if c is None else -1, a, c, f"InvalidInput:{name}"))
+            out.append(
+                (f"gev_return_level_{suffix}", 0 if c is None else -1, a, c, f"InvalidInput:{name}")
+            )
         for pos, v, name in bad_gpd:
             a = list(gpd_ok)
             a[pos] = v
-            out.append((f"gpd_return_level_{suffix}", 0 if c is None else -1, a, c, f"InvalidInput:{name}"))
-        out.append((f"gpd_return_level_{suffix}", 0 if c is None else -1, [10.0, 0.05, 0.0, 1.0, 0.1],
-                    c, "NoValue"))
+            out.append(
+                (f"gpd_return_level_{suffix}", 0 if c is None else -1, a, c, f"InvalidInput:{name}")
+            )
+        out.append(
+            (
+                f"gpd_return_level_{suffix}",
+                0 if c is None else -1,
+                [10.0, 0.05, 0.0, 1.0, 0.1],
+                c,
+                "NoValue",
+            )
+        )
     for fun, a in (("gev", gev_ok), ("gpd", gpd_ok)):
-        for bad in (asym, nan_cov):
-            out.append((f"{fun}_return_level_variance", -1, list(a), bad, "InvalidInput:cov"))
+        out.extend(
+            (f"{fun}_return_level_variance", -1, list(a), bad, "InvalidInput:cov")
+            for bad in (asym, nan_cov)
+        )
         out.append((f"{fun}_return_level_variance", -1, list(a), neg, "NoValue"))
     return out
 
@@ -231,21 +269,33 @@ def fmt(v: float) -> str:
     return repr(v)
 
 
-def row_text(name: str, comp: int, a: list[float], c: list[list[float]] | None, err: str,
-             o: object, scale: float, k: int, x: float | None) -> str:
-    """One line of the file."""
+def row_text(
+    key: tuple[str, int, list[float], list[list[float]] | None],
+    err: str,
+    vals: tuple[object, float, int, float | None],
+) -> str:
+    """Return one line of the file; vals is (o, scale, k, x)."""
+    name, comp, a, c = key
+    o, scale, k, x = vals
     args = [fmt(v) for v in a] + ["-"] * (5 - len(a))
-    cov = "-" if c is None else ",".join(fmt(c[i][j]) for i, j in ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 2)))
-    if err != "-":
-        tail = ["-", "-", "-"]
-    else:
-        tail = [fmt(float(o)), mp.nstr(o, 30), fmt(scale)]
-    return "\t".join([name, str(comp) if comp >= 0 else "-", *args, cov, err, *tail,
-                      str(k), "-" if x is None else fmt(x)])
+    cov = "-" if c is None else ",".join(fmt(c[i][j]) for i in range(3) for j in range(3))
+    tail = ["-", "-", "-"] if err != "-" else [fmt(float(o)), mp.nstr(o, 30), fmt(scale)]
+    return "\t".join(
+        [
+            name,
+            str(comp) if comp >= 0 else "-",
+            *args,
+            cov,
+            err,
+            *tail,
+            str(k),
+            "-" if x is None else fmt(x),
+        ]
+    )
 
 
 def make(typ: type, date: str) -> str:
-    """The text of one file."""
+    """Return the text of one file."""
     rnd = (lambda v: float(np.float32(v))) if typ is np.float32 else float
     eps = float(np.finfo(typ).eps)
     lines = []
@@ -263,26 +313,30 @@ def make(typ: type, date: str) -> str:
         while k < 4 * err:
             k *= 2
         x = x_value(fun, max(comp, 0), a, c)
-        lines.append(row_text(name, comp, a, c, "-", o, s, k, x))
+        lines.append(row_text((name, comp, a, c), "-", (o, s, k, x)))
     for name, comp, a0, c0, err in error_rows():
         a = [rnd(v) for v in a0]
         c = None if c0 is None else [[rnd(v) for v in r] for r in c0]
-        lines.append(row_text(name, comp, a, c, err, None, 0.0, 16, None))
+        lines.append(row_text((name, comp, a, c), err, (None, 0.0, 16, None)))
+    kind = "f32" if typ is np.float32 else "f64"
+    versions = f"python {platform.python_version()}; mpmath {mpmath.__version__}; "
+    versions += f"numpy {np.__version__}; scipy {scipy.__version__}"
     head = [
-        f"# generator: {GEN}; python {platform.python_version()}; mpmath {mpmath.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
-        f"# file: {'f32' if typ is np.float32 else 'f64'} values of the return-level gradients and "
-        f"delta-method variances; {len(lines)} rows; the inputs of an f32 file are rounded to f32",
-        "# route O: mpmath at 60 digits; check |y - o| <= k * eps * scale; eps = 2^-52 (f64) or 2^-23 (f32)",
-        "# scale = |o| + sum over the numeric arguments a (not loc, threshold) of |a d o / d a| "
-        "+ (variance) the sum of |g_i cov_ij g_j|",
-        "# k: a float mirror of the method in the type of the file; k is the power of two >= 4 times "
-        f"its error in units of eps * scale, at least 16 (largest mirror error {worst:.3g} units)",
-        "# route X: numpy float64 central differences of the return level, step 1e-5 max(|a|, 1); "
-        "check |y - x| <= k * eps * scale + 1e-6 * scale; '-': none",
-        "# columns: comp is the gradient component 0 .. 2 (loc/rate, scale, shape) or '-' for a variance; "
-        "a1 .. a5 the arguments (GEV: period loc scale shape; GPD: period rate threshold scale shape); "
-        "cov is c00,c01,c02,c11,c12,c22 of the symmetric matrix",
+        f"# generator: {GEN}; {versions}; date {date}",
+        f"# file: {kind} values of the return-level gradients and variances; {len(lines)} rows",
+        "# the inputs of an f32 file are rounded to f32; the oracle is computed at them",
+        "# route O: mpmath at 60 digits; check |y - o| <= k * eps * scale",
+        "# eps = 2^-52 (f64 file) or 2^-23 (f32 file)",
+        "# scale = |o| + sum over the numeric arguments a (not loc, threshold) of |a d o / d a|",
+        "# plus, for a variance, the sum of |g_i cov_ij g_j|",
+        "# k: a float mirror of the method in the type of the file; k is the power of two",
+        "# at least 4 times its error in units of eps * scale, and at least 16",
+        f"# largest mirror error {worst:.3g} units",
+        "# route X: numpy float64 central differences of the return level, step 1e-5 max(|a|, 1)",
+        "# check |y - x| <= k * eps * scale + 1e-6 * scale; '-': none",
+        "# comp: gradient component 0 .. 2 (loc or rate, scale, shape), '-' for a variance",
+        "# a1 .. a5: GEV period loc scale shape; GPD period rate threshold scale shape",
+        "# cov: the 9 entries of the matrix, row by row",
         "# error: '-' (a value), NoValue or InvalidInput:<name>",
         COLUMNS,
     ]
