@@ -100,19 +100,20 @@ generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on  Status |
-|---|---|------|
-| seed | Shared API, helpers, `gev`, `moments`, `sample`, oracle, fixtures, stubs, specs, lint standard v1, gate | -  done |
-| GPD-DISTRIBUTION | `gpd`: 5 functions | -  done |
-| RETURN-LEVELS | `return_level`: 2 functions | -  done |
-| DISTRIBUTION-L-MOMENTS | `lmoments`: 2 functions | -  done |
-| PWM-FITS | `pwm_fit`: 2 functions, and `solve` | -  done |
-| LOG-LIKELIHOOD | `likelihood`: 2 functions | -  done |
-| MEAN-EXCESS | `threshold`: 2 functions | -  done |
-| GPD-MLE-AND-NEWTON | `gpd_mle`: 1 function, and `newton` | -  done |
-| GEV-MLE | `gev_mle`: 1 function | PWM fits, GPD maximum likelihood  done |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above  done |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row  done |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, helpers, `gev`, `moments`, `sample`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| GPD-DISTRIBUTION | `gpd`: 5 functions | - | done |
+| RETURN-LEVELS | `return_level`: 2 functions | - | done |
+| DISTRIBUTION-L-MOMENTS | `lmoments`: 2 functions | - | done |
+| PWM-FITS | `pwm_fit`: 2 functions, and `solve` | - | done |
+| LOG-LIKELIHOOD | `likelihood`: 2 functions | - | done |
+| MEAN-EXCESS | `threshold`: 2 functions | - | done |
+| GPD-MLE-AND-NEWTON | `gpd_mle`: 1 function, and `newton` | - | done |
+| GEV-MLE | `gev_mle`: 1 function | PWM fits, GPD maximum likelihood | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+
 Each function row edits only its own module file (and its own solver file) and spec file and creates its
 own test file, so the seven rows without a dependency run in parallel without conflicts.
 
