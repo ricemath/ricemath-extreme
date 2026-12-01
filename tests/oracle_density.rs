@@ -16,15 +16,15 @@ import tempfile
 path = Path('tools/oracle/gen_fixtures.py')
 tree = ast.parse(path.read_text())
 names = {'grid', 'parse_args', 'Row', 'scalar_rows', '_dist_rows', '_moment_rows',
-         '_return_rows', '_mean_excess_rows', '_z_points'}
+         '_return_rows', '_mean_excess_rows', '_z_points', 'sample_specs', 'sample_rows'}
 nodes = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
          and n.name in names]
 assert len(nodes) == len(names), 'density helpers missing'
 constants = {'SHAPES', 'LOCSCALE', 'Z_GEV', 'Z_GPD', 'P_GRID', 'M_SHAPES',
-             'M_LOCSCALE', 'PERIODS', 'GPD_PERIODS', 'RATES', 'GPD_LOCSCALE'}
+             'M_LOCSCALE', 'PERIODS', 'GPD_PERIODS', 'RATES', 'GPD_LOCSCALE', 'SAMPLES'}
 nodes += [n for n in tree.body if isinstance(n, ast.Assign)
           and any(isinstance(t, ast.Name) and t.id in constants for t in n.targets)]
-namespace = dict(argparse=argparse, Path=Path, FIX=Path('tests/fixtures').resolve())
+namespace = dict(argparse=argparse, Path=Path, FIX=Path('tests/fixtures').resolve(), f32=float)
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), namespace)
 grid, parse_args = namespace['grid'], namespace['parse_args']
 for points in ([0., 1e-300, .5, 1.], [-2., 0., 3.], [(0., 1.), (10., 2.5), (1e6, 1.)]):
@@ -39,6 +39,16 @@ rows = namespace['scalar_rows']
 base, dense = rows(), rows(10)
 key = lambda r: (r.function, r.variant, tuple(r.args))
 assert set(map(key, base)) <= set(map(key, dense))
+original_specs = namespace['SAMPLES']
+namespace['SAMPLE_DATA'] = {name: list(range(spec[1])) for name, spec in original_specs.items()}
+base_samples = namespace['sample_rows']()
+namespace['SAMPLES'] = namespace['sample_specs'](10)
+assert len(namespace['SAMPLES']) == 10 * len(original_specs)
+assert all(namespace['SAMPLES'][name] == spec for name, spec in original_specs.items())
+namespace['SAMPLE_DATA'] = {name: list(range(spec[1])) for name, spec in namespace['SAMPLES'].items()}
+dense_samples = namespace['sample_rows'](10)
+assert set(map(key, base_samples)) <= set(map(key, dense_samples))
+assert len(dense_samples) == 10 * len(base_samples)
 counts = Counter(r.function for r in base)
 dense_counts = Counter(r.function for r in dense)
 assert counts.keys() == dense_counts.keys()

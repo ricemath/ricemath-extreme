@@ -703,10 +703,22 @@ def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
     return out
 
 
-def sample_rows() -> list[Row]:
+def sample_specs(density: int) -> dict:
+    """Keep the original samples and add deterministic draws for each paired sweep."""
+    specs = dict(SAMPLES)
+    for phase in range(1, density):
+        for name, spec in SAMPLES.items():
+            fam, n, loc, scale, shape, seed, adjust = spec
+            specs[f"{name}_dense{phase}"] = (
+                fam, n, loc, scale, shape, seed + 10000 * phase, adjust)
+    return specs
+
+
+def sample_rows(density: int = 1) -> list[Row]:
     """Every value row of the sample functions."""
     rows = []
     for name, spec in SAMPLES.items():
+        phase = int(name.partition("_dense")[2] or 0)
         fam, _, loc, scale, shape = spec[:5]
         rows.extend(Row("sample_l_moments", f"{name}/{fld}", [])
                     for fld in ("l1", "l2", "l3", "t3"))
@@ -715,18 +727,20 @@ def sample_rows() -> list[Row]:
             rows += [Row(f"gev_fit_{m}", f"{name}/{fld}", [])
                      for m in ("pwm", "mle") for fld in ("loc", "scale", "shape")]
             rows += [Row("gev_log_likelihood", name, [f32(v) for v in p])
-                     for p in ([loc, scale, shape], [loc + scale, 2 * scale, 0.0],
-                               [loc, scale, -1e-9], [loc, scale * 0.5, 0.3])]
+                     for p in grid([(loc, scale, shape), (loc + scale, 2 * scale, 0.0),
+                                    (loc, scale, -1e-9), (loc, scale * 0.5, 0.3)],
+                                   phase, density)]
         else:
             rows.extend(Row("gpd_fit_pwm", f"{name}/{fld}", [loc])
                         for fld in ("loc", "scale", "shape"))
             rows.extend(Row("gpd_fit_mle", f"{name}/{fld}", [loc])
                         for fld in ("loc", "scale", "shape"))
             rows += [Row("gpd_log_likelihood", name, [f32(v) for v in p])
-                     for p in ([loc, scale, shape], [loc, 2 * scale, 0.0], [loc, scale, 1e-9],
-                               [loc, scale * 0.5, 0.3])]
+                     for p in grid([(loc, scale, shape), (loc, 2 * scale, 0.0),
+                                    (loc, scale, 1e-9), (loc, scale * 0.5, 0.3)],
+                                   phase, density)]
         rows += [Row("mean_excess", name, [data[int(q * (len(data) - 1))]])
-                 for q in (0.0, 0.5, 0.9)]
+                 for q in grid([0.0, 0.5, 0.9], phase, density)]
         rows.append(Row("mean_excess", name, [data[-1]]))
     return rows
 
@@ -1017,12 +1031,7 @@ def main() -> None:
     args = parse_args()
     fix = args.out
     fix.mkdir(parents=True, exist_ok=True)
-    original_samples = list(SAMPLES.items())
-    for phase in range(1, args.density):
-        for name, spec in original_samples:
-            fam, n, loc, scale, shape, seed, adjust = spec
-            SAMPLES[f"{name}_dense{phase}"] = (
-                fam, n, loc, scale, shape, seed + 10000 * phase, adjust)
+    SAMPLES.update(sample_specs(args.density))
     data = {name: make_sample(name) for name in SAMPLES}
     data.update(BAD_SAMPLES)
     _init(data)
@@ -1039,7 +1048,7 @@ def main() -> None:
             for i, v in enumerate(vals):
                 out.write(f"{name}\t{i}\t{fmt(v)}\n")
                 n_samples += 1
-    base = scalar_rows(args.density) + sample_rows()
+    base = scalar_rows(args.density) + sample_rows(args.density)
     errors = error_rows()
     by_type = {}
     with multiprocessing.Pool(args.procs, initializer=_init, initargs=(data,)) as pool:
@@ -1069,6 +1078,8 @@ def main() -> None:
     out = [("# sha256 of each fixture file, of the method constants and of the generator "
             "sources; rows = data rows (0 for a source file). Written by "
             "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
+    if args.density > 1:
+        out.append(f"# density: {args.density}")
     for path, n in manifest:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
