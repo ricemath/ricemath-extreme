@@ -209,37 +209,14 @@ def generate(date: str, samples: dict, dtype: type) -> None:
             if case.error == "-":
                 values, scales = oracle(case, data)
                 approx, external = mirror(case, data, dtype), central(case, data)
-                factors = [
-                    2
-                    ** max(
-                        4,
-                        int(
-                            mp.ceil(
-                                mp.log(
-                                    max(
-                                        1,
-                                        4
-                                        * abs(mp.mpf(float(y)) - o)
-                                        / (float(np.finfo(dtype).eps) * s),
-                                    ),
-                                    2,
-                                )
-                            )
-                        ),
-                    )
-                    if s
-                    else 16
-                    for y, o, s in zip(approx, values, scales, strict=True)
-                ]
+                eps = float(np.finfo(dtype).eps)
+                errors = [4 * abs(mp.mpf(float(y)) - o) / (eps * s) if s else 0
+                          for y, o, s in zip(approx, values, scales, strict=True)]
+                factors = [2 ** max(4, int(mp.ceil(mp.log(max(1, err), 2)))) for err in errors]
             else:
                 values = scales = factors = external = ["-"] * (n + n * n)
             for tail, part in (("score", slice(0, n)), ("observed_information", slice(n, None))):
-                fields = [
-                    case.family + "_" + tail,
-                    case.sample,
-                    *map(repr, case.params),
-                    case.error,
-                ]
+                fields = [case.family + "_" + tail, case.sample, *map(repr, case.params), case.error]
                 fields.extend(
                     ",".join(str(float(v)) if v != "-" else v for v in column[part])
                     for column in (values, scales, factors, external)
