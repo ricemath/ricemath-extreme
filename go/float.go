@@ -31,10 +31,7 @@ func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) 
 func lnGamma[T Float](x T) T       { v, _ := math.Lgamma(float64(x)); return T(v) }
 func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
 func invalidUnless(valid bool, name, reason string) error {
-	if !valid {
-		return &InvalidInputError{name, reason}
-	}
-	return nil
+	return choose(valid, error(nil), error(&InvalidInputError{name, reason}))
 }
 
 func checkFinite[T Float](name string, v T) error {
@@ -68,7 +65,7 @@ func checkData[T Float](data []T, minLen int) error {
 
 func checkSorted[T Float](data []T) error {
 	for i := 1; i < len(data); i++ {
-		if !(data[i-1] <= data[i]) {
+		if data[i-1] > data[i] || isNaN(data[i-1]) || isNaN(data[i]) {
 			return invalidUnless(false, "data", "must be sorted ascending")
 		}
 	}
