@@ -55,13 +55,19 @@ func returnReplay[T Float](t *testing.T) {
 
 func runReturnRow[T Float](r []string, period bool) (T, error) {
 	a := [5]T{}
-	for i := range a { a[i] = T(num(r[i+2])) }
+	for i := range a {
+		a[i] = T(num(r[i+2]))
+	}
 	comp, _ := strconv.Atoi(r[1])
 	c := [3][3]T{}
-	for i, s := range strings.Split(r[choose(period, 8, 7)], ",") { c[i/3][i%3] = T(num(s)) }
+	for i, s := range strings.Split(r[choose(period, 8, 7)], ",") {
+		c[i/3][i%3] = T(num(s))
+	}
 	switch r[0] {
-	case "gev_return_period": return GevReturnPeriod(a[0], a[1], a[2], a[3])
-	case "gpd_return_period": return GpdReturnPeriod(a[0], a[1], a[2], a[3], a[4])
+	case "gev_return_period":
+		return GevReturnPeriod(a[0], a[1], a[2], a[3])
+	case "gpd_return_period":
+		return GpdReturnPeriod(a[0], a[1], a[2], a[3], a[4])
 	case "gev_return_level_interval":
 		v, e := GevReturnLevelInterval(a[0], a[1], a[2], a[3], c, T(num(r[7])))
 		return v[comp], e
@@ -74,8 +80,11 @@ func runReturnRow[T Float](r []string, period bool) (T, error) {
 	case "gpd_return_level_gradient":
 		v, e := GpdReturnLevelGradient(a[0], a[1], a[2], a[3], a[4])
 		return v[comp], e
-	case "gev_return_level_variance": return GevReturnLevelVariance(a[0], a[1], a[2], a[3], c)
-	case "gpd_return_level_variance": return GpdReturnLevelVariance(a[0], a[1], a[2], a[3], a[4], c)
-	default: panic("unknown return fixture function")
+	case "gev_return_level_variance":
+		return GevReturnLevelVariance(a[0], a[1], a[2], a[3], c)
+	case "gpd_return_level_variance":
+		return GpdReturnLevelVariance(a[0], a[1], a[2], a[3], a[4], c)
+	default:
+		panic("unknown return fixture function")
 	}
 }
