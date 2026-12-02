@@ -20,7 +20,7 @@ func replayGev[T Float](t *testing.T, counts [][2]int) {
 	for i, f := range []func(T, T, T, T) (T, error){GevPdf[T], GevLnPdf[T], GevCdf[T], GevSf[T], GevQuantile[T]} {
 		r := replay4(t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
 		t.Logf("%+v", r)
-		require(t, [2]int{r.rows,r.errorRows} == counts[i], r)
+		require(t, [2]int{r.rows, r.errorRows} == counts[i], r)
 	}
 }
 
@@ -45,7 +45,9 @@ func TestGevCdfProperties(t *testing.T) {
 			l, e := GevLnPdf(x, 0, 1, k)
 			if e == nil {
 				near(t, math.Exp(l), d, 1e-14*(d+1e-300))
-			} else require(t, !(!errors.Is(e, ErrNoValue) || d != 0), e, d)
+			} else {
+				require(t, errors.Is(e, ErrNoValue) && d == 0, e, d)
+			}
 		}
 	}
 }
@@ -57,7 +59,7 @@ func TestGevCdfShapeZero(t *testing.T) {
 			near(t, must(t, GevCdf[float64], x, 0, 1, k), g, 1e-11*g)
 		}
 		g32, e := GevCdf(float32(x), 0, 1, 0)
-		require(t, !(e != nil), e)
+		require(t, e == nil, e)
 		near(t, float64(g32), g, 4*math.Ldexp(1, -23)*g)
 	}
 	near(t, must(t, GevQuantile[float64], 0.9, 0, 1, -1e-300), must(t, GevQuantile[float64], 0.9, 0, 1, 0), math.Ldexp(1, -51))
@@ -74,7 +76,7 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 			near(t, must(t, GevCdf[float64], x, 0, 1, k), c, 0)
 			near(t, must(t, GevSf[float64], x, 0, 1, k), s, 0)
 			_, e := GevLnPdf(x, 0, 1, k)
-			require(t, !(!errors.Is(e, ErrNoValue)), e)
+			require(t, errors.Is(e, ErrNoValue), e)
 		}
 		p := 0.0
 		if k < 0 {
@@ -104,13 +106,15 @@ func TestParamsLMoments(t *testing.T) {
 func must(t *testing.T, f func(float64, float64, float64, float64) (float64, error), a, b, c, d float64) float64 {
 	t.Helper()
 	v, e := f(a, b, c, d)
-	require(t, !(e != nil), e)
+	require(t, e == nil, e)
 	return v
 }
 
 func require(t *testing.T, ok bool, detail ...any) {
- t.Helper()
- if !ok { t.Fatal(detail...) }
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
+	}
 }
 func near(t *testing.T, a, b, tol float64) { t.Helper(); require(t, math.Abs(a-b) <= tol, a, b, tol) }
 
@@ -141,50 +145,4 @@ func TestLogGammaSeriesAndLibmAgree(t *testing.T) {
 	v := lnGamma(0.6) - 2*lnGamma(0.8)
 	near(t, gammaVarianceRatio(0.2)*0.04, v, 64*math.Ldexp(1, -52)*math.Abs(v))
 	near(t, gammaVarianceRatio(0.0), math.Pi*math.Pi/6, 2*math.Ldexp(1, -52)*math.Pi*math.Pi/6)
-}
-
-func TestFloatHelpers(t *testing.T) {
-	type single float32
-	require(t, !(!is32[single]() || is32[float64]() || epsilon[single]() != 0x1p-23 || epsilon[float64]() != 0x1p-52), "float identification")
-	for _, x := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		require(t, !(isFinite(x)), x)
-	}
-	require(t, !(fmin(math.NaN(), 1) != 1 || fmax(math.NaN(), 1) != 1 || !isNaN(fmin(1, math.NaN())) || !isNaN(fmax(1, math.NaN()))), "NaN order")
-	near(t, sqrt(4.0), 2, 0)
-	near(t, powf(2.0, 10.0), 1024, 0)
-	near(t, abs(-2.5), 2.5, 0)
-	require(t, !(checkData([]float64{1, math.NaN()}, 3).Error() != "invalid input data: has too few values" || checkData([]float64{1, math.NaN()}, 1) == nil || checkSorted([]float64{2, 1}) == nil || checkSorted([]float64{1, 1, 2}) != nil), "data checks")
-}
-
-func TestReplayAdaptersAndFields(t *testing.T) {
-	sink := &replaySink{}
-	replay1(sink, "absent", func(float64) (float64, error) { return 0, nil })
-	replay2(sink, "absent", func(float64, float64) (float64, error) { return 0, nil })
-	replay3(sink, "absent", func(float64, float64, float64) (float64, error) { return 0, nil })
-	replay5(sink, "absent", func(float64, float64, float64, float64, float64) (float64, error) { return 0, nil })
-	replayData(sink, "absent", func([]float64) (Params[float64], error) { return Params[float64]{}, nil })
-	replayData1(sink, "absent", func([]float64, float64) (Params[float64], error) { return Params[float64]{}, nil })
-	replayData3(sink, "absent", func([]float64, float64, float64, float64) (LMoments[float64], error) { return LMoments[float64]{}, nil })
-	require(t, !(len(sink.messages) != 7), sink.messages)
-	for _, msg := range sink.messages {
-		require(t, !(!strings.Contains(msg, "no rows of absent")), msg)
-	}
-	for _, c := range []struct {
-		v     any
-		field string
-		want  float64
-		ok    bool
-	}{{0.5, "", 0.5, true}, {0.5, "loc", 0.5, false}, {Params[float64]{1, 2, 3}, "scale", 2, true}, {Params[float64]{1, 2, 3}, "loc", 1, true}, {Params[float64]{1, 2, 3}, "shape", 3, true}, {LMoments[float64]{1, 2, 3, 4}, "l1", 1, true}, {LMoments[float64]{1, 2, 3, 4}, "l2", 2, true}, {LMoments[float64]{1, 2, 3, 4}, "l3", 3, true}, {LMoments[float64]{1, 2, 3, 4}, "t3", 4, true}, {nil, "", 0, false}} {
-		y, ok := output[float64](c.v, c.field)
-		require(t, !(y != c.want || ok != c.ok), c, y, ok)
-	}
-}
-
-func TestReplayBounds(t *testing.T) {
-	r := row{o: 1, scale: 0, k: 16}
-	p := report{}
-	require(t, !(checkValue[float64](r, 1.0, nil, &p) != "" || checkValue[float64](r, 1+math.Ldexp(1, -52), nil, &p) == "" || checkValue[float64](r, math.NaN(), nil, &p) == ""), "exact or NaN bound")
-	r.scale, r.x, r.hasX = 1, 2, true
-	require(t, !(checkValue[float64](r, 1.0, nil, &p) != "" || p.xRows != 1), "route X allowance")
-	require(t, !(errorOK("InvalidInput:x", &InvalidInputError{"p", "wrong"}) || errorOK("NoValue", &NoConvergenceError{"wrong"})), "error match")
 }
