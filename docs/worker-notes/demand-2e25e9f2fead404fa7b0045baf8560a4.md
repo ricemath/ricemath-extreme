@@ -2,3 +2,4 @@ Repair the GPD profile generator post-check findings within the assigned file sc
 Read the plan and provenance rules, reuse existing oracle helpers, and reduce unnecessary functions.
 Validate the generator and focused Rust tests, then run the declared project gate.
 Focused Rust profile replay started; identified shared row reader and optional-import conventions for the generator repair.
+Reused read_rows and gpd_ll_terms, removed five generator helper definitions, and cleared optional-import/type/dead-code findings; regenerating references next.
