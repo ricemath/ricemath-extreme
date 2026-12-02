@@ -142,7 +142,9 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 ///
 /// # Usage
 ///
+/// Compute the population L-kurtosis of the GEV distribution.
 /// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+/// The result is dimensionless and remains continuous at shape zero.
 ///
 /// # Errors
 ///
@@ -152,12 +154,13 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 ///
 /// ```
 /// use ricemath_extreme::lmoments::gev_l_kurtosis;
-/// assert!((gev_l_kurtosis(0.0_f64).unwrap() - (16.0 - 10.0 * 3.0_f64.ln() / 2.0_f64.ln())).abs() < 1e-14);
+/// assert!((gev_l_kurtosis(0.0_f64).unwrap() - (16.0 - 10.0 * 3.0_f64.log2())).abs() < 1e-14);
 /// ```
 ///
 /// # See also
 ///
 /// [`gev_l_moments`] returns the first three L-moments and L-skewness.
+/// The GPD counterpart is [`gpd_l_kurtosis`].
 pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
@@ -173,7 +176,9 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
+/// Compute the population L-kurtosis of the GPD distribution.
 /// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+/// The result is dimensionless and remains continuous at shape zero.
 ///
 /// # Errors
 ///
@@ -189,6 +194,7 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`gpd_l_moments`] returns the first three L-moments and L-skewness.
+/// The GEV counterpart is [`gev_l_kurtosis`].
 pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {

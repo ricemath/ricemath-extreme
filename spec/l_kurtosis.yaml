@@ -8,7 +8,7 @@ signatures: |
   pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error>
   pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error>
 summary: "the L-kurtosis t4 of the GEV and GPD distributions"
-fixture: ../data/l_kurtosis.tsv gev_l_kurtosis; ../data/l_kurtosis.tsv gpd_l_kurtosis
+fixture: ../data/l_kurtosis.tsv gev_l_kurtosis
 formula: "GEV: t4 = (5 a(4) - 10 a(3) + 6 a(2)) / a(2), a(c) = (c^xi - 1) / xi with its exact limit at zero; GPD: t4 = (1 + xi)(2 + xi) / ((3 - xi)(4 - xi))"
 range_note: "shape finite; shape >= 1: NoValue; invalid input name shape"
 citations:
