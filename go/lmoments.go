@@ -89,6 +89,15 @@ func GevLKurtosis[T Float](shape T) (T, error) {
 	if shape >= 1 {
 		return 0, &NoValueError{"the L-kurtosis is undefined for shape >= 1"}
 	}
+	// Go math rounds differently from libm's float32 functions. Wider
+	// intermediates protect the cancelling numerator within fixture bounds.
+	if is32[T]() {
+		y, err := GevLKurtosis(float64(shape))
+		if err != nil {
+			return 0, err
+		}
+		return value(T(y))
+	}
 	if abs(shape) <= T(0.001) {
 		return value(gevLKurtosisNearZero(shape))
 	}
