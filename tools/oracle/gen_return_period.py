@@ -7,9 +7,9 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-HighPrecision = Any
-
 import numpy as np
+
+HighPrecision = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 DELTA = runpy.run_path(str(Path(__file__).with_name("gen_rl_delta.py")))
@@ -17,9 +17,8 @@ FORMULAS = runpy.run_path(str(Path(__file__).with_name("formulas.py")))
 mpmath = import_module("mpmath")
 scipy = import_module("scipy")
 stats = import_module("scipy.stats")
-mp = mpmath.mp
+mp = DELTA["mp"]
 LEVELS = {fun: FORMULAS[fun + "_return_level"] for fun in ("gev", "gpd")}
-mp.prec = 203  # ceil(60 * log2(10)) + 3, the mpmath precision for 60 decimal digits.
 COV = [[0.01, 0.002, 0.0], [0.002, 0.02, 0.0], [0.0, 0.0, 0.001]]
 
 
