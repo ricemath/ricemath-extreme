@@ -64,10 +64,13 @@ func s64(v C.double) float64 { return float64(v) }
 func p64(v C.rm_extreme_params) extreme.Params[float64] {
 	return extreme.Params[float64]{Loc: float64(v.loc), Scale: float64(v.scale), Shape: float64(v.shape)}
 }
+
 func l64(v C.rm_extreme_l_moments) extreme.LMoments[float64] {
 	return extreme.LMoments[float64]{L1: float64(v.l1), L2: float64(v.l2), L3: float64(v.l3), T3: float64(v.t3)}
 }
+
 func g64(v [3]C.double) [3]float64 { return [3]float64{float64(v[0]), float64(v[1]), float64(v[2])} }
+
 func cov64(c [3][3]float64) (o [9]C.double) {
 	for i := range o {
 		o[i] = C.double(c[i/3][i%3])
@@ -273,6 +276,7 @@ func s32(v C.float) float32 { return float32(v) }
 func p32(v C.rm_extreme_params_f32) extreme.Params[float32] {
 	return extreme.Params[float32]{Loc: float32(v.loc), Scale: float32(v.scale), Shape: float32(v.shape)}
 }
+
 func l32(v C.rm_extreme_l_moments_f32) extreme.LMoments[float32] {
 	return extreme.LMoments[float32]{L1: float32(v.l1), L2: float32(v.l2), L3: float32(v.l3), T3: float32(v.t3)}
 }
