@@ -48,7 +48,6 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
     }
     Ok(clusters)
 }
-
 /// Estimate the extremal index as runs clusters divided by strict exceedances.
 /// # Usage
 /// Supply time-ordered data with at least two finite values, a finite threshold, and `run >= 1`.
@@ -80,7 +79,6 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
     }
     value(total / count)
 }
-
 /// Estimate the extremal index from interexceedance times (Ferro–Segers).
 /// # Usage
 /// Supply at least two finite observations in time order and a finite threshold.
