@@ -59,12 +59,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             let scale: f64 = scale.parse().unwrap();
             let tolerance = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
             let x: f64 = x.parse().unwrap();
-            assert!(
-                (y - oracle).abs() <= tolerance,
-                "O: {} {}: {y}",
-                fields[0],
-                fields[1]
-            );
+            assert!((y - oracle).abs() <= tolerance, "O: {line}: {y}");
             assert!((y - x).abs() <= tolerance, "X: {line}: {y}");
             if index == 0 {
                 assert_eq!(y, oracle);
@@ -75,13 +70,8 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 evaluate(fields[0], &scaled, threshold * T::TWO, run)
             );
             let reversed: Vec<_> = data.iter().copied().rev().collect();
-            assert!(
-                (y - evaluate(fields[0], &reversed, threshold, run)
-                    .unwrap()
-                    .to_f64())
-                .abs()
-                    <= tolerance
-            );
+            let reversed_value = evaluate(fields[0], &reversed, threshold, run).unwrap();
+            assert!((y - reversed_value.to_f64()).abs() <= tolerance);
         }
     }
     counts
