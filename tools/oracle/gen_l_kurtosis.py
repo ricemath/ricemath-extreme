@@ -32,8 +32,9 @@ def independent(function: str, xi):
         return t if xi == 0 else mp.expm1(xi * t) / xi
     # u=1-exp(-t) turns the uniform quantile integral into an exponential
     # integral and evaluates the upper tail without subtracting from one.
-    l2 = mp.quad(lambda t: quantile_at_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
-    l4 = mp.quad(lambda t: quantile_at_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
+    cuts = [0, 1, 4, 12, 40, 80, 200, 500, 1000]
+    l2 = mp.quad(lambda t: quantile_at_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), cuts, method="tanh-sinh", maxdegree=20)
+    l4 = mp.quad(lambda t: quantile_at_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), cuts, method="tanh-sinh", maxdegree=20)
     return l4/l2
 
 
