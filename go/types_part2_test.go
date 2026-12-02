@@ -217,6 +217,7 @@ func TestReplayExactZeroScaleAndRouteX(t *testing.T) {
 	require(t, checkValue[float64](r, "", o, nil, &p), "exact oracle rejected")
 	require(t, !checkValue[float64](r, "", math.Nextafter(o, math.Inf(1)), nil, &p), "zero scale allowed rounding error")
 	require(t, !checkValue[float64](r, "loc", o, nil, &p), "scalar accepted a field")
+	require(t, !checkValue[float64](r, "LOC", Params[float64]{Loc: o}, nil, &p), "field names must match Rust exactly")
 	r[12] = "nan"
 	require(t, !checkValue[float64](r, "", o, nil, &p), "route X NaN passed")
 	require(t, p.xRows == 2 && p.worst == 0, p)

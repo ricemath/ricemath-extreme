@@ -2,6 +2,7 @@
 // The exp, expM1, ln, ln1p, powf and lnGamma wrappers use Go math algorithms
 // rather than Rust libm. For float32 they compute in float64 and round back;
 // agreement with Rust is checked within the shared fixture tolerances.
+
 package extreme
 
 import (

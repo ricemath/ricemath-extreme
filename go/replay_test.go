@@ -54,7 +54,12 @@ func checkValue[T Float](r []string, field string, v any, e error, p *report) bo
 	}
 	out := reflect.ValueOf(v)
 	if out.Kind() == reflect.Struct {
-		out = out.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
+		switch field {
+		case "loc", "scale", "shape", "l1", "l2", "l3", "t3":
+			out = out.FieldByName(strings.ToUpper(field[:1]) + field[1:])
+		default:
+			return false
+		}
 	} else if field != "" {
 		return false
 	}
