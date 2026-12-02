@@ -45,8 +45,7 @@ func IntervalsExtremalIndex[T Float](data []T, threshold T) (T, error) {
 	if e := firstError(checkData(data, 2), checkFinite("threshold", threshold)); e != nil {
 		return 0, e
 	}
-	seen, small := false, true
-	gap, count, sum, squares, shifted, products := T(0), T(0), T(0), T(0), T(0), T(0)
+	seen, small, gap, count, sum, squares, shifted, products := false, true, T(0), T(0), T(0), T(0), T(0), T(0)
 	for _, x := range data {
 		if x > threshold {
 			if seen {
@@ -114,11 +113,10 @@ func HillEstimator[T Float](data []T, k int) (T, error) {
 	if e := firstError(checkData(data, 0), checkSorted(data), choose(k < 1 || k >= len(data), error(&InvalidInputError{"k", "requires 1 <= k < n"}), nil)); e != nil {
 		return 0, e
 	}
-	threshold := data[len(data)-k-1]
+	threshold, sum, count := data[len(data)-k-1], T(0), T(0)
 	if threshold <= 0 {
 		return 0, &NoValueError{"the threshold must be positive"}
 	}
-	sum, count := T(0), T(0)
 	for i := len(data) - 1; i >= len(data)-k; i-- {
 		sum, count = sum+tailLogRatio(data[i], threshold), count+1
 	}
