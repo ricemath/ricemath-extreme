@@ -34,8 +34,7 @@ func gevMlePoint[T Float](data []T) newtonEval[T] {
 					p.h[j][k] = p.h[j][k] + T(a*ddl[j][k]) - T(T(e*lj)*lk) - cross
 				}
 			}
-			p.g[1]--
-			p.g[2] -= l
+			p.g[1], p.g[2] = p.g[1]-1, p.g[2]-l
 		}
 		return p, isFinite(p.v)
 	}
@@ -82,13 +81,11 @@ func GevFitMle[T Float](data []T) (Params[T], error) {
 	if !isFinite(p.Scale) || p.Scale <= 0 {
 		return Params[T]{}, &NoValueError{"nonfinite starting scale"}
 	}
-	start := []T{p.Loc, ln(p.Scale), p.Shape}
-	eval := gevMlePoint(data)
+	start, eval := []T{p.Loc, ln(p.Scale), p.Shape}, gevMlePoint(data)
 	if _, ok := eval(start); !ok {
 		start[2] = 0
 	}
-	weights := []T{p.Scale / fmax(1, abs(p.Loc)), 1, 1}
-	point, e := newtonMax(eval, start, weights)
+	point, e := newtonMax(eval, start, []T{p.Scale / fmax(1, abs(p.Loc)), 1, 1})
 	if e != nil {
 		return Params[T]{}, e
 	}

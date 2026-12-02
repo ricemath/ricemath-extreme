@@ -14,15 +14,6 @@ func replayGevMle[T Float](t *testing.T) {
 	t.Logf("gev_fit_mle: %+v", r)
 	require(t, r.rows == 24 && r.errorRows == 9, r)
 	require(t, len(read("samples.tsv", 3).Rows) == 698, "sample count")
-}
-
-func TestGevFitMleInvalidAndConstantData(t *testing.T) {
-	gevMleInvalid[float64](t)
-	gevMleInvalid[float32](t)
-}
-
-func gevMleInvalid[T Float](t *testing.T) {
-	t.Helper()
 	for _, data := range [][]T{nil, {1, 2}, {1, T(math.NaN()), 3}, {1, 2, T(math.Inf(1))}} {
 		_, e := GevFitMle(data)
 		var bad *InvalidInputError

@@ -53,15 +53,11 @@ func IntervalsExtremalIndex[T Float](data []T, threshold T) (T, error) {
 	for _, x := range data {
 		if x > threshold {
 			if seen {
-				small = small && gap <= 2
-				count++
-				sum += gap
-				squares += T(gap * gap)
-				shifted += gap - 1
-				products += T((gap - 1) * (gap - 2))
+				small, count = small && gap <= 2, count+1
+				sum, squares = sum+gap, squares+T(gap*gap)
+				shifted, products = shifted+gap-1, products+T((gap-1)*(gap-2))
 			}
-			seen = true
-			gap = 0
+			seen, gap = true, 0
 		}
 		if seen {
 			gap++
@@ -84,8 +80,7 @@ func MeanExcess[T Float](data []T, threshold T) (T, error) {
 	sum, count := T(0), T(0)
 	for _, x := range data {
 		if x > threshold {
-			sum += x - threshold
-			count++
+			sum, count = sum+(x-threshold), count+1
 		}
 	}
 	if count <= 0 {
@@ -137,8 +132,7 @@ func HillEstimator[T Float](data []T, k int) (T, error) {
 	}
 	sum, count := T(0), T(0)
 	for i := len(data) - 1; i >= len(data)-k; i-- {
-		sum += tailLogRatio(data[i], threshold)
-		count++
+		sum, count = sum+tailLogRatio(data[i], threshold), count+1
 	}
 	return value(sum / count)
 }
@@ -153,8 +147,7 @@ func MomentEstimator[T Float](data []T, k int) (T, error) {
 	squares, count := T(0), T(0)
 	for i := len(data) - 1; i >= len(data)-k; i-- {
 		log := tailLogRatio(data[i], threshold)
-		squares += T(log * log)
-		count++
+		squares, count = squares+T(log*log), count+1
 	}
 	m2 := squares / count
 	denominator := 1 - T(T(h*h)/m2)
