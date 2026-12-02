@@ -4,3 +4,4 @@ Add failing Rust tests first, then implement Fault, run/finish and the last deta
 Run the focused C crate tests, no_std check and repository gate; preserve existing codes and output behavior.
 Read the existing C exports and core Error variants; tests will cover layout, both precisions, null details, reuse, truncation, panic and independent threads before implementation.
 Added the new tests first and confirmed the base fails to compile for the missing error detail type and trailing arguments; implementing the boundary helpers next.
+Implemented the shared detail layout, compact Fault conversion, UTF-8 copying and run/finish boundary; all 18 C crate tests pass in 0.00s. Checking no_std and the full gate next.
