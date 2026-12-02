@@ -48,34 +48,30 @@ func deltaH[T Float](u T) T {
 	return sum
 }
 
+func levelGradient[T Float](l, scale, shape, a T, e error) ([3]T, error) {
+	if e != nil {
+		return [3]T{}, e
+	}
+	u := shape * l
+	b, e1 := value(l * exprel(u))
+	c, e2 := value(scale * l * l * deltaH(u))
+	a, e3 := value(a)
+	return [3]T{a, b, c}, firstError(e3, e1, e2)
+}
+
 // GevReturnLevelGradient returns [1,-ly*exprel(u),scale*ly^2*h(u)], u=-shape*ly.
 // h(u)=(u*exp(u)-expm1(u))/u^2, h(0)=1/2. Units for (loc,scale,shape): (1,1,data).
 // InvalidInputError follows GevReturnLevel; NoValueError reports nonfinite components.
 func GevReturnLevelGradient[T Float](period, loc, scale, shape T) ([3]T, error) {
-	if e := checkGevPeriod(period, loc, scale, shape); e != nil {
-		return [3]T{}, e
-	}
-	ly := ln(-ln1p(-1 / period))
-	u := -shape * ly
-	b, e1 := value(-ly * exprel(u))
-	c, e2 := value(scale * ly * ly * deltaH(u))
-	return [3]T{1, b, c}, firstError(e1, e2)
+	return levelGradient(-ln(-ln1p(-1/period)), scale, shape, 1, checkGevPeriod(period, loc, scale, shape))
 }
 
 // GpdReturnLevelGradient returns [scale*exp(u)/rate,l*exprel(u),scale*l^2*h(u)],
 // l=ln(period*rate), u=shape*l; h is as in GevReturnLevelGradient.
 // Units for (rate,scale,shape): (data,1,data). Errors follow GpdReturnLevel, including nonfinite components.
 func GpdReturnLevelGradient[T Float](period, rate, threshold, scale, shape T) ([3]T, error) {
-	if e := checkGpdPeriod(period, rate, threshold, scale, shape); e != nil {
-		return [3]T{}, e
-	}
-	m := period * rate
-	l := ln(m)
-	u := shape * l
-	a, e1 := value(scale * exp(u) / rate)
-	b, e2 := value(l * exprel(u))
-	c, e3 := value(scale * l * l * deltaH(u))
-	return [3]T{a, b, c}, firstError(e1, e2, e3)
+	l := ln(period * rate)
+	return levelGradient(l, scale, shape, scale*exp(shape*l)/rate, checkGpdPeriod(period, rate, threshold, scale, shape))
 }
 
 func quadraticForm[T Float](g [3]T, cov [3][3]T, e error) (T, error) {
