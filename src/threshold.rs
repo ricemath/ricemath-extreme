@@ -16,6 +16,121 @@
 use crate::error::{Error, check_data, check_finite, check_positive, invalid, no_value, value};
 use crate::float::Float;
 
+/// Count runs clusters of strict exceedances in time-ordered `data`.
+/// # Usage
+/// A new cluster starts after at least `run` non-exceedances. No exceedances gives zero.
+/// Supply at least two finite observations, a finite threshold, and `run >= 1`.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid `"data"`, `"threshold"`, or `"run"`, in that order.
+/// # Examples
+/// ```
+/// use ricemath_extreme::threshold::runs_cluster_count;
+/// assert_eq!(runs_cluster_count(&[2.0_f64, 0.0, 2.0], 1.0, 1), Ok(2));
+/// ```
+/// # See also
+/// [`runs_extremal_index`] divides the cluster count by the exceedance count.
+pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Result<usize, Error> {
+    check_data(data, 2)?;
+    check_finite("threshold", threshold)?;
+    if run == 0 {
+        return Err(invalid("run", "must be at least one"));
+    }
+    let (mut clusters, mut quiet) = (0, run);
+    for &x in data {
+        if x > threshold {
+            if quiet >= run {
+                clusters += 1;
+            }
+            quiet = 0;
+        } else {
+            quiet = quiet.saturating_add(1);
+        }
+    }
+    Ok(clusters)
+}
+
+/// Estimate the extremal index as runs clusters divided by strict exceedances.
+/// # Usage
+/// Supply time-ordered data with at least two finite values, a finite threshold, and `run >= 1`.
+/// The dimensionless estimate is in `(0, 1]`; equal-to-threshold values are non-exceedances.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid `"data"`, `"threshold"`, or `"run"`.
+/// [`Error::NoValue`] means there are no exceedances.
+/// # Examples
+/// ```
+/// use ricemath_extreme::threshold::runs_extremal_index;
+/// assert_eq!(runs_extremal_index(&[2.0_f32, 2.0], 1.0, 1), Ok(0.5));
+/// ```
+/// # See also
+/// [`runs_cluster_count`] and [`intervals_extremal_index`].
+pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Result<T, Error> {
+    let clusters = runs_cluster_count(data, threshold, run)?;
+    let mut count = T::ZERO;
+    let mut total = T::ZERO;
+    for &x in data {
+        if x > threshold {
+            count = count + T::ONE;
+        }
+    }
+    if count == T::ZERO {
+        return Err(no_value("no value is above the threshold"));
+    }
+    for _ in 0..clusters {
+        total = total + T::ONE;
+    }
+    value(total / count)
+}
+
+/// Estimate the extremal index from interexceedance times (Ferro–Segers).
+/// # Usage
+/// Supply at least two finite observations in time order and a finite threshold.
+/// For gaps at most two use `2 sum(t)^2 / (m sum(t^2))`; otherwise use
+/// `2 sum(t-1)^2 / (m sum((t-1)(t-2)))`, where `m` is the number of gaps.
+/// Clamp the dimensionless estimate to one. Equal-to-threshold values do not exceed it.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid `"data"` or `"threshold"`, in that order.
+/// [`Error::NoValue`] means fewer than two exceedances or a zero denominator.
+/// # Examples
+/// ```
+/// use ricemath_extreme::threshold::intervals_extremal_index;
+/// assert_eq!(intervals_extremal_index(&[2.0_f64, 0.0, 2.0], 1.0), Ok(1.0));
+/// ```
+/// # See also
+/// [`runs_extremal_index`] uses a specified run length.
+pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
+    check_data(data, 2)?;
+    check_finite("threshold", threshold)?;
+    let (mut seen, mut small) = (false, true);
+    let (mut gap, mut count, mut sum, mut squares, mut shifted, mut products) =
+        (T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    for &x in data {
+        if x > threshold {
+            if seen {
+                small = small && gap <= T::TWO;
+                count = count + T::ONE;
+                sum = sum + gap;
+                squares = squares + gap * gap;
+                shifted = shifted + (gap - T::ONE);
+                products = products + (gap - T::ONE) * (gap - T::TWO);
+            }
+            seen = true;
+            gap = T::ZERO;
+        }
+        if seen {
+            gap = gap + T::ONE;
+        }
+    }
+    let (sum, denominator) = if small {
+        (sum, squares)
+    } else {
+        (shifted, products)
+    };
+    if count == T::ZERO || denominator == T::ZERO {
+        return Err(no_value("fewer than two exceedances or a zero denominator"));
+    }
+    value((T::TWO * (sum / count) * (sum / denominator)).min(T::ONE))
+}
+
 /// The sample mean excess over `threshold` (the mean residual life).
 ///
 /// The mean of `x_i - threshold` over the values with `x_i > threshold`. `data` holds at
