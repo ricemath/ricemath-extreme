@@ -138,8 +138,9 @@ def macro_end(lines: list[str], start: int) -> int:
         if line.strip() == "#[unsafe(no_mangle)]":
             signature = lines[index + 1]
             words = set(re.findall(r"\w+", signature))
-            allowed = set("pub unsafe extern C fn f arg t out mut output detail "
-                          "RmExtremeErrorDetail i32 data const data_len usize cov".split())
+            allowed = {"pub", "unsafe", "extern", "C", "fn", "f", "arg", "t", "out", "mut",
+                       "output", "detail", "RmExtremeErrorDetail", "i32", "data", "const",
+                       "data_len", "usize", "cov"}
             if words - allowed or not signature.endswith(
                 "detail: *mut RmExtremeErrorDetail) -> i32 {"
             ):
