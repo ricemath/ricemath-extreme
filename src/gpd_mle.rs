@@ -167,32 +167,22 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
     })
 }
 
-/// Maximize the GPD likelihood over scale at a fixed shape; return `[scale_hat, l_p]`.
-///
+/// Maximize the fixed-shape GPD likelihood over log scale; return `[scale_hat, l_p]`.
 /// # Usage
-///
-/// Pass at least three finite, nonconstant observations at or above a finite threshold.
-/// Shape is finite and unitless. Scale and observations share a unit. The method uses
-/// one-dimensional Newton maximization in log scale, starting at
-/// `max(mean * (1 - shape), -2 * shape * max_excess)`.
-///
+/// Pass nonconstant observations as for [`gpd_fit_mle`], and finite unitless shape.
+/// Scale shares the data unit. Start at `max(mean*(1-shape), -2*shape*max_excess)`.
 /// # Errors
-///
-/// [`Error::InvalidInput`] for invalid threshold, data or shape, checked in that order.
-/// [`Error::NoValue`] for constant data, an unavailable finite maximum or numerical overflow.
-/// [`Error::NoConvergence`] when Newton iteration cannot converge.
-///
+/// [`Error::InvalidInput`] for threshold, data or shape, checked in that order.
+/// [`Error::NoValue`] for constant data, shape <= -1, unusable start or overflow.
+/// [`Error::NoConvergence`] when Newton iteration fails.
 /// # Examples
-///
 /// ```
 /// use ricemath_extreme::gpd_mle::gpd_profile_log_likelihood;
 /// let p = gpd_profile_log_likelihood(&[0.0_f64, 1.0, 2.0, 3.0], 0.0, 0.0)?;
 /// assert!((p[0] - 1.5).abs() < 1e-12);
 /// # Ok::<(), ricemath_extreme::Error>(())
 /// ```
-///
 /// # See also
-///
 /// [`gpd_fit_mle`], [`gpd_shape_profile_interval`], [`crate::gpd_log_likelihood`].
 pub fn gpd_profile_log_likelihood<T: Float>(
     data: &[T],
@@ -250,29 +240,21 @@ fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
     Ok(())
 }
 
-/// Return the two shape endpoints whose profile likelihood-ratio deviance is `critical`.
-///
+/// Return the shape endpoints with profile likelihood-ratio deviance `critical`.
 /// # Usage
-///
 /// Inputs follow [`gpd_fit_mle`]; `critical` is finite and positive, typically a
-/// chi-squared quantile with one degree of freedom. From the fitted shape, step by 0.1
+/// chi-squared quantile with one degree of freedom. Step by 0.1 from the fitted shape
 /// toward each boundary of `[-0.99, 3]`, then solve the bracketed deviance equation.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] for threshold, data or critical, in that order.
-/// [`Error::NoValue`] for constant data, an unavailable fit, or either endpoint
-/// unavailable within `[-0.99, 3]`. [`Error::NoConvergence`] for a failed numerical solve.
-///
+/// [`Error::NoValue`] for constant data, unavailable fit or missing crossing in the range.
+/// [`Error::NoConvergence`] for a failed numerical solve.
 /// # Examples
-///
 /// ```
 /// use ricemath_extreme::gpd_mle::gpd_shape_profile_interval;
 /// assert!(gpd_shape_profile_interval(&[1.0_f64; 3], 0.0, 3.84).is_err());
 /// ```
-///
 /// # See also
-///
 /// [`gpd_profile_log_likelihood`], [`gpd_fit_mle`].
 pub fn gpd_shape_profile_interval<T: Float>(
     data: &[T],
@@ -303,7 +285,7 @@ pub fn gpd_shape_profile_interval<T: Float>(
             if deviance(outer)? > critical {
                 // The root solver takes scalar values; retain an evaluation error separately.
                 let error = core::cell::Cell::new(None);
-                *end = crate::solve::solve_monotone(
+                let root = crate::solve::solve_monotone(
                     |xi| match deviance(xi) {
                         Ok(value) => value,
                         Err(e) => {
@@ -314,10 +296,11 @@ pub fn gpd_shape_profile_interval<T: Float>(
                     inner.min(outer),
                     inner.max(outer),
                     critical,
-                )?;
+                );
                 if let Some(e) = error.get() {
                     return Err(e);
                 }
+                *end = root?;
                 break;
             }
             if outer == boundary {
