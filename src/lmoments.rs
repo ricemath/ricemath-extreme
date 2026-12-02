@@ -42,8 +42,8 @@ fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
     let ln2 = T::TWO.ln();
     let ln3 = T::from_f64(3.0).ln();
     let ln4 = T::from_f64(4.0).ln();
-    let ln_three_halves = T::from_f64(1.5).ln();
-    let mut numerator = T::from_f64(6.0) * ln2 - T::from_f64(10.0) * ln_three_halves;
+    let first_coefficient = T::from_f64(6.0 * libm::log(2.0) - 10.0 * libm::log(1.5));
+    let mut numerator = first_coefficient;
     let mut shape_power = T::ONE;
     let mut factorial = T::ONE;
     let mut ln2_power = ln2;

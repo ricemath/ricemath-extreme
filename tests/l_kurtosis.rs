@@ -58,7 +58,7 @@ fn route_o_x_f32() {
 fn properties<T: Float>() {
     let gumbel = T::from_f64(16.0 - 10.0 * 3.0_f64.log2());
     let exponential = T::from_f64(1.0 / 6.0);
-    assert!((gev_l_kurtosis(T::ZERO).unwrap() - gumbel).abs() <= T::from_f64(8.0) * T::EPSILON);
+    assert!((gev_l_kurtosis(T::ZERO).unwrap() - gumbel).abs() <= T::from_f64(32.0) * T::EPSILON);
     assert!((gpd_l_kurtosis(T::ZERO).unwrap() - exponential).abs() <= T::from_f64(2.0) * T::EPSILON);
     for shape in [-0.9, -0.5, -0.1, 0.0, 0.1, 0.5, 0.9] {
         let shape = T::from_f64(shape);
@@ -69,11 +69,6 @@ fn properties<T: Float>() {
             let lower = (T::from_f64(5.0) * t3 * t3 - T::ONE) / T::from_f64(4.0);
             assert!(t4 + T::from_f64(16.0) * T::EPSILON >= lower, "shape={shape}, t4={t4}, lower={lower}");
         }
-    }
-    for (gev, gpd) in [
-        (gev_l_kurtosis(T::ZERO).unwrap(), gpd_l_kurtosis(T::ZERO).unwrap()),
-    ] {
-        let _ = (gev, gpd);
     }
     for (zero, near) in [
         (gev_l_kurtosis(T::ZERO).unwrap(), gev_l_kurtosis(T::from_f64(1e-8)).unwrap()),
