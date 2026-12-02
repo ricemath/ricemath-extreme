@@ -4,6 +4,9 @@ import platform
 import runpy
 from importlib import import_module
 from pathlib import Path
+from typing import Any
+
+HighPrecision = Any
 
 # Oracle dependencies are optional; the repository gate does not need them.
 mp, np, scipy, stats = (import_module(name) for name in ("mpmath", "numpy", "scipy", "scipy.stats"))
@@ -15,12 +18,12 @@ read_rows = runpy.run_path(str(Path(__file__).with_name("gen_likelihood_info.py"
 gpd_ll_terms = runpy.run_path(str(Path(__file__).with_name("formulas.py")))["gpd_ll_terms"]
 
 
-def profile(y: list, xi: mp.mpf) -> tuple:
+def profile(y: list, xi: HighPrecision) -> tuple:
     """Find the supported scale-score root at 60 digits."""
     lower = max(mp.mpf(0), -xi * max(y))
     lo = lower + mp.mpf("1e-50")
     hi = max(mp.fsum(y) / len(y), 2 * lower, mp.mpf(1))
-    def score(b: mp.mpf) -> mp.mpf:
+    def score(b: HighPrecision) -> HighPrecision:
         return mp.fsum(-1 + (1 + xi) * v / (b + xi * v) for v in y)
     while score(hi) > 0:
         hi *= 2
@@ -31,14 +34,13 @@ def generate(dtype: type, date: str) -> None:
     samples = {}
     for r in read_rows(ROOT / "tests/fixtures/samples.tsv"):
         samples.setdefault(r["sample"], []).append(mp.mpf(float(dtype(r["value"]))))
-    fits = {}
-    for r in read_rows(ROOT / "tests/fixtures/values.tsv"):
-        if r["function"] == "gpd_fit_mle":
-            name, field = r["variant"].split("/")
-            if name in ("gpd_a", "gpd_b", "gpd_c"):
-                fits.setdefault(name, {"threshold": float(r["a1"])})
-                if r["error"] == "-":
-                    fits[name][field] = float(r["o"])
+    fits = {
+        r["variant"].split("/")[0]: r
+        for r in read_rows(ROOT / "tests/fixtures/values.tsv")
+        if r["function"] == "gpd_fit_mle"
+        and r["variant"] in ("gpd_a/shape", "gpd_b/shape", "gpd_c/shape")
+        and r["error"] in ("-", "NoValue")
+    }
     out = []
     def emit(key: tuple, error: str = "-", *, values: tuple | list = (),
              scales: tuple | list = (), x: tuple | list = ()) -> None:
@@ -48,7 +50,7 @@ def generate(dtype: type, date: str) -> None:
         out.append("\t".join([function, sample, repr(float(threshold)), repr(float(argument)),
                               error, *vectors[:2], "1024", vectors[2]]))
     for name, fit in fits.items():
-        threshold = mp.mpf(float(dtype(fit["threshold"])))
+        threshold = mp.mpf(float(dtype(fit["a1"])))
         data = samples[name]
         y = [v - threshold for v in data]
         # An independent two-score root supplies the centre even for the unusable base start.
@@ -67,11 +69,10 @@ def generate(dtype: type, date: str) -> None:
                                                     float(xi), scale=bx)))
             # C9 sensitivities from the implicit scale score and likelihood envelope.
             fb = -mp.fsum((1 + xi) * v / (b + xi * v) ** 2 for v in y)
-            fy = [(1 + xi) * b / (b + xi * v) ** 2 for v in y]
             fx = mp.fsum(v * (b - v) / (b + xi * v) ** 2 for v in y)
-            db = [-v / fb for v in fy]
+            db = [-(1 + xi) * b / ((b + xi * v) ** 2 * fb) for v in y]
             dl = [-(1 + xi) / (b + xi * v) for v in y]
-            lx_shape = mp.diff(lambda q: mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, q)), xi)
+            lx_shape = mp.diff(lambda q, y=y, b=b: mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, q)), xi)
             scales = [
                 abs(b) + abs(threshold * mp.fsum(db)) + abs(xi * fx / fb)
                 + mp.fsum(abs(v * d) for v, d in zip(data, db, strict=True)),
@@ -81,7 +82,7 @@ def generate(dtype: type, date: str) -> None:
             emit((PROFILE, name, threshold, xi), values=[b, lp], scales=scales, x=[bx, lx])
         for probability in (0.90, 0.95):
             critical = mp.mpf(float(dtype(stats.chi2.ppf(probability, 1))))
-            if "shape" not in fit:
+            if fit["error"] != "-":
                 emit((INTERVAL, name, threshold, critical), "NoValue")
                 continue
             ends, scales = [], []
