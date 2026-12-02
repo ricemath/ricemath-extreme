@@ -5,3 +5,4 @@ Run the focused tests and repository gate; record any numerical or environment l
 Initial Rust property tests fail on the two missing functions; gpd_b has an existing NoValue MLE, so interval rows must preserve that failure while fixed-shape profiles remain testable.
 Implemented one-dimensional Newton profiling and bracketed interval solves; f64/f32 stationarity, nesting and endpoint deviance properties pass. Next generate independent mpmath/scipy rows with sensitivity bounds.
 Generated both 30-row reference files with independent mpmath score/deviance roots and C9 implicit sensitivities; added replay, error and SciPy comparisons plus the implemented spec. Running focused replay and the gate next.
+All four focused tests pass, including every reference/error row. The first gate passed Rust checks but stopped on new generator lint findings; added annotations, bound closures and separated input loading, and ruff now passes.
