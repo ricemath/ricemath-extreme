@@ -3,3 +3,4 @@ I will add f64/f32 regression tests before implementing the 30 missing wrappers.
 I will preserve pointer-check ordering and caller-owned error details, then run the focused tests and project gate.
 Only the authorized C API source and these required worker notes will change unless lint accounting is necessary.
 Read the C boundary and scoped core contracts; current base has later out-of-scope APIs. Implementation comparison identifies gpd_fit_mle as changed; parity tests will use the current core and retain the required export list.
+- 2026-12-02T09:49:49Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-60a2dc89a5ea4470beaaf7993cc20c17.md.
