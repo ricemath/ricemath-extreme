@@ -35,8 +35,10 @@ fn properties<T: Float>() -> Result<(), Error> {
         let q = gpd_profile_log_likelihood(&data, T::ZERO, xi)?;
         assert!((p[1] - q[1]).abs() <= T::from_f64(64.0) * T::EPSILON);
     }
-    assert!(matches!(gpd_profile_log_likelihood(&data, T::ZERO, -T::ONE),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gpd_profile_log_likelihood(&data, T::ZERO, -T::ONE),
+        Err(Error::NoValue { .. })
+    ));
     Ok(())
 }
 #[test]
