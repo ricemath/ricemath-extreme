@@ -17,7 +17,7 @@ func sample(name string) []float64 {
 	if err != nil {
 		panic(err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	var data []float64
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
