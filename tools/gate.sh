@@ -80,4 +80,37 @@ else
   echo "SKIPPED: cc is not installed; C library header check"
 fi
 
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-extreme-capi
+mkdir -p target/capi
+
+step "C library: C99 smoke test"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_extreme_capi.a -ldl -lpthread -lm -o target/capi/smoke
+  target/capi/smoke
+else
+  echo "SKIPPED: cc is not installed; C library smoke test"
+fi
+
+step "C library: the header names equal the exported symbols"
+if command -v nm >/dev/null 2>&1; then
+  sed -nE 's/^(int32_t |const char \*)(rm_extreme_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_extreme.h | LC_ALL=C sort > target/capi/names.header
+  nm -D --defined-only target/release/libricemath_extreme_capi.so | awk '$3 ~ /^rm_extreme_/ { print $3 }' | LC_ALL=C sort > target/capi/names.library
+  test -s target/capi/names.header
+  diff -u target/capi/names.header target/capi/names.library
+else
+  echo "SKIPPED: nm is not installed; C library symbol check"
+fi
+
+step "C library: no_std code on the host"
+cargo rustc --offline --locked $J -p ricemath-extreme-capi --lib --crate-type rlib --no-default-features -- -D warnings
+
+step "C library: no_std static library for thumbv7em-none-eabihf"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-extreme-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_extreme_capi.a
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; no_std C library"
+fi
+
 printf '\nGATE GREEN\n'
