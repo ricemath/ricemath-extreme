@@ -72,7 +72,7 @@ func checkData[T Float](data []T, minLen int) error {
 
 func checkSorted[T Float](data []T) error {
 	for i := 1; i < len(data); i++ {
-		if data[i-1] > data[i] || isNaN(data[i-1]) || isNaN(data[i]) {
+		if !(data[i-1] <= data[i]) {
 			return &InvalidInputError{"data", "must be sorted ascending"}
 		}
 	}

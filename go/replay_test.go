@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"strings"
 
 	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
@@ -55,41 +56,36 @@ func load[T Float]() [][]string {
 	return read(choose(is32[T](), "values_f32.tsv", "values.tsv"), 13).Rows
 }
 
+// output selects the fixture field from a scalar, Params, or LMoments.
 func output[T Float](v any, field string) (float64, bool) {
-	var fields map[string]T
-	switch p := v.(type) {
-	case T:
-		return float64(p), field == ""
-	case Params[T]:
-		fields = map[string]T{"loc": p.Loc, "scale": p.Scale, "shape": p.Shape}
-	case LMoments[T]:
-		fields = map[string]T{"l1": p.L1, "l2": p.L2, "l3": p.L3, "t3": p.T3}
+	r := reflect.ValueOf(v)
+	if r.Kind() == reflect.Struct {
+		r = r.FieldByName(strings.ToUpper(field[:1]) + field[1:])
+	} else if field != "" {
+		return 0, false
 	}
-	y, ok := fields[field]
-	return float64(y), ok
+	if !r.IsValid() {
+		return 0, false
+	}
+	return r.Float(), true
 }
 
-func checkValue[T Float](r []string, field string, v any, e error, p *report) string {
+// checkValue applies O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|.
+// A zero scale requires exact equality; NaN never passes either route.
+func checkValue[T Float](r []string, field string, v any, e error, p *report) bool {
 	y, ok := output[T](v, field)
-	if e != nil || !ok {
-		return fmt.Sprintf("result %v, error %v, field %s", v, e, field)
-	}
 	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
 	unit := float64(epsilon[T]()) * scale
 	bound, delta := k*unit, math.Abs(y-o)
 	if unit > 0 {
 		p.worst = math.Max(p.worst, delta/unit)
 	}
-	if !(delta <= bound) {
-		return fmt.Sprintf("route O: got %g, oracle %g, error %g, bound %g", y, o, delta, bound)
-	}
-	if r[12] != "-" {
+	valid := e == nil && ok && delta <= bound
+	if r[12] != "-" && valid {
 		p.xRows++
-		if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
-			return fmt.Sprintf("route X: got %g, scipy %g", y, x)
-		}
+		valid = math.Abs(y-x) <= bound+math.Abs(x-o)
 	}
-	return ""
+	return valid
 }
 
 func errorOK(want string, e error) bool {
@@ -125,17 +121,15 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 			args[i] = fromF64[T](num(r[i+2]))
 		}
 		v, e := f(data, args)
-		why := ""
+		valid := false
 		if r[7] == "-" {
-			why = checkValue[T](r, field, v, e, &p)
+			valid = checkValue[T](r, field, v, e, &p)
 		} else {
 			p.errorRows++
-			if !errorOK(r[7], e) {
-				why = fmt.Sprintf("expected %s, got %v", r[7], e)
-			}
+			valid = errorOK(r[7], e)
 		}
-		if why != "" {
-			failures = append(failures, fmt.Sprintf("%s variant=%s args=%v: %s", function, r[1], r[2:7], why))
+		if !valid {
+			failures = append(failures, fmt.Sprintf("%s row=%v: got %v, error %v", function, r, v, e))
 		}
 	}
 	if p.rows == 0 {
@@ -147,28 +141,24 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 	return p
 }
 
-// replayArgs accepts each scalar or sample argument shape used by the public API.
+// replayArgs adapts scalar and sample signatures; reflection is test-only.
 func replayArgs[T Float, R any](t replayReporter, name string, f any) report {
 	return replay(t, name, func(d []T, a [5]T) (R, error) {
-		switch g := f.(type) {
-		case func(T) (R, error):
-			return g(a[0])
-		case func(T, T) (R, error):
-			return g(a[0], a[1])
-		case func(T, T, T) (R, error):
-			return g(a[0], a[1], a[2])
-		case func(T, T, T, T) (R, error):
-			return g(a[0], a[1], a[2], a[3])
-		case func(T, T, T, T, T) (R, error):
-			return g(a[0], a[1], a[2], a[3], a[4])
-		case func([]T) (R, error):
-			return g(d)
-		case func([]T, T) (R, error):
-			return g(d, a[0])
-		case func([]T, T, T, T) (R, error):
-			return g(d, a[0], a[1], a[2])
-		default:
-			panic("unsupported replay argument shape")
+		g := reflect.ValueOf(f)
+		args, i := make([]reflect.Value, g.Type().NumIn()), 0
+		for j := range args {
+			if g.Type().In(j).Kind() == reflect.Slice {
+				args[j] = reflect.ValueOf(d)
+			} else {
+				args[j] = reflect.ValueOf(a[i])
+				i++
+			}
 		}
+		result := g.Call(args)
+		var e error
+		if !result[1].IsNil() {
+			e = result[1].Interface().(error)
+		}
+		return result[0].Interface().(R), e
 	})
 }
