@@ -12,11 +12,11 @@ import (
 
 type (
 	replayReporter interface{ Errorf(string, ...any) }
-	replaySink     struct{ messages []string }
+	replaySink     struct{ m []string }
 )
 
 func (s *replaySink) Errorf(f string, a ...any) {
-	s.messages = append(s.messages, fmt.Sprintf(f, a...))
+	s.m = append(s.m, fmt.Sprintf(f, a...))
 }
 
 type report struct {
