@@ -136,3 +136,66 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     let t3 = (T::ONE + shape) / (three - shape);
     moments_of(l1, l2, t3)
 }
+
+
+/// Returns the L-kurtosis `t4` of the GEV distribution.
+///
+/// # Usage
+///
+/// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite shape and [`Error::NoValue`] when shape is at least one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::lmoments::gev_l_kurtosis;
+/// assert!((gev_l_kurtosis(0.0_f64).unwrap() - (16.0 - 10.0 * 3.0_f64.ln() / 2.0_f64.ln())).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// [`gev_l_moments`] returns the first three L-moments and L-skewness.
+pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
+    crate::error::check_finite("shape", shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
+    }
+    let a2 = a_term(shape, T::TWO);
+    let a3 = a_term(shape, T::from_f64(3.0));
+    let a4 = a_term(shape, T::from_f64(4.0));
+    value((T::from_f64(5.0) * a4 - T::from_f64(10.0) * a3 + T::from_f64(6.0) * a2) / a2)
+}
+
+/// Returns the L-kurtosis `t4` of the GPD distribution.
+///
+/// # Usage
+///
+/// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite shape and [`Error::NoValue`] when shape is at least one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::lmoments::gpd_l_kurtosis;
+/// assert!((gpd_l_kurtosis(0.0_f64).unwrap() - 1.0 / 6.0).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`gpd_l_moments`] returns the first three L-moments and L-skewness.
+pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
+    crate::error::check_finite("shape", shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
+    }
+    let two = T::TWO;
+    let three = T::from_f64(3.0);
+    let four = T::from_f64(4.0);
+    value((T::ONE + shape) * (two + shape) / ((three - shape) * (four - shape)))
+}
