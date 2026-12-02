@@ -127,13 +127,13 @@ func lKurtosisProperties[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range []func(T) (T, error){GevLKurtosis[T], GpdLKurtosis[T]} {
 		zero, e := f(0)
-		expected := T(choose(i == 0, 16-10*math.Log2(3), 1.0/6))
+		expected := T(choose(i == 0, 16-float64(10*math.Log2(3)), 1.0/6))
 		require(t, e == nil && abs(zero-expected) <= choose(i == 0, T(32), T(2))*epsilon[T](), zero, expected, e)
 		for _, shape := range []T{-0.9, -0.5, -0.1, 0, 0.1, 0.5, 0.9} {
 			t4, err := f(shape)
 			m, em := choose(i == 0, GevLMoments[T], GpdLMoments[T])(0, 1, shape)
-			lower := (T(5*m.T3)*m.T3 - 1) / 4
-			require(t, firstError(err, em) == nil && t4+16*epsilon[T]() >= lower, shape, t4, lower, err, em)
+			lower := (T(T(5*m.T3)*m.T3) - 1) / 4
+			require(t, firstError(err, em) == nil && t4+T(16*epsilon[T]()) >= lower, shape, t4, lower, err, em)
 		}
 		near, en := f(T(1e-8))
 		require(t, en == nil && abs(zero-near) <= T(1e-6), zero, near, en)

@@ -10,7 +10,7 @@ func aTerm[T Float](xi, c T) T {
 
 func gevLKurtosisNearZero[T Float](shape T) T {
 	ln2, ln3, ln4 := ln(T(2)), ln(T(3)), ln(T(4))
-	numerator := T(6*math.Log(2) - 10*math.Log(1.5))
+	numerator := T(float64(6*math.Log(2)) - float64(10*math.Log(1.5)))
 	shapePower, factorial := T(1), T(1)
 	ln2Power, ln3Power, ln4Power := ln2, ln3, ln4
 	n := T(2)
