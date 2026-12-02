@@ -1,29 +1,20 @@
 """Generate GPD profile references independently; run with --date YYYY-MM-DD."""
 import argparse
-import csv
 import platform
+import runpy
+from importlib import import_module
 from pathlib import Path
 
-import mpmath as mp
-import numpy as np
-import scipy
-from scipy import stats
+# Oracle dependencies are optional; the repository gate does not need them.
+mp, np, scipy, stats = (import_module(name) for name in ("mpmath", "numpy", "scipy", "scipy.stats"))
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = "gpd_profile_log_likelihood"
 INTERVAL = "gpd_shape_profile_interval"
-mp.mp.dps = 60
+read_rows = runpy.run_path(str(Path(__file__).with_name("gen_likelihood_info.py")))["read_rows"]
+gpd_ll_terms = runpy.run_path(str(Path(__file__).with_name("formulas.py")))["gpd_ll_terms"]
 
 
-def rows(path: Path) -> list[dict]:
-    """Read original oracle inputs."""
-    with path.open(encoding="utf-8") as stream:
-        return list(csv.DictReader((s for s in stream if not s.startswith("#")), delimiter="\t"))
-def likelihood(y: list, b: mp.mpf, xi: mp.mpf) -> mp.mpf:
-    """Evaluate the likelihood definition and its exponential limit."""
-    return -len(y) * mp.log(b) - (1 + xi) * mp.fsum(
-        mp.log1p(xi * v / b) / xi if xi else v / b for v in y
-    )
 def profile(y: list, xi: mp.mpf) -> tuple:
     """Find the supported scale-score root at 60 digits."""
     lower = max(mp.mpf(0), -xi * max(y))
@@ -34,48 +25,28 @@ def profile(y: list, xi: mp.mpf) -> tuple:
     while score(hi) > 0:
         hi *= 2
     b = mp.findroot(score, (lo, hi), solver="anderson", tol=mp.mpf("1e-55"))
-    return b, likelihood(y, b, xi)
-def condition(data: list, threshold: mp.mpf, xi: mp.mpf, point: tuple) -> list:
-    """Compute C9 implicit and envelope sensitivities."""
-    b, lp = point
-    y = [v - threshold for v in data]
-    fb = -mp.fsum((1 + xi) * v / (b + xi * v) ** 2 for v in y)
-    fy = [(1 + xi) * b / (b + xi * v) ** 2 for v in y]
-    fx = mp.fsum(v * (b - v) / (b + xi * v) ** 2 for v in y)
-    db = [-v / fb for v in fy]
-    dl = [-(1 + xi) / (b + xi * v) for v in y]
-    lx = mp.diff(lambda q: likelihood(y, b, q), xi)
-    return [
-        abs(b) + abs(threshold * mp.fsum(db)) + abs(xi * fx / fb)
-        + mp.fsum(abs(v * d) for v, d in zip(data, db, strict=True)),
-        abs(lp) + abs(threshold * mp.fsum(dl)) + abs(xi * lx)
-        + mp.fsum(abs(v * d) for v, d in zip(data, dl, strict=True)),
-    ]
-def inputs(dtype: type) -> tuple:
-    """Load samples and thresholds from existing generated fixtures."""
+    return b, mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, xi))
+def generate(dtype: type, date: str) -> None:
+    """Emit independent profiles, intervals and errors for one precision."""
     samples = {}
-    for r in rows(ROOT / "tests/fixtures/samples.tsv"):
+    for r in read_rows(ROOT / "tests/fixtures/samples.tsv"):
         samples.setdefault(r["sample"], []).append(mp.mpf(float(dtype(r["value"]))))
     fits = {}
-    for r in rows(ROOT / "tests/fixtures/values.tsv"):
+    for r in read_rows(ROOT / "tests/fixtures/values.tsv"):
         if r["function"] == "gpd_fit_mle":
             name, field = r["variant"].split("/")
             if name in ("gpd_a", "gpd_b", "gpd_c"):
                 fits.setdefault(name, {"threshold": float(r["a1"])})
                 if r["error"] == "-":
                     fits[name][field] = float(r["o"])
-    return samples, fits
-def generate(dtype: type, date: str) -> None:
-    """Emit independent profiles, intervals and errors for one precision."""
-    samples, fits = inputs(dtype)
     out = []
     def emit(key: tuple, error: str = "-", *, values: tuple | list = (),
              scales: tuple | list = (), x: tuple | list = ()) -> None:
         function, sample, threshold, argument = key
-        def vector(v: tuple | list) -> str:
-            return ",".join(repr(float(a)) for a in v) if v else "-"
+        vectors = [",".join(repr(float(a)) for a in v) if v else "-"
+                   for v in (values, scales, x)]
         out.append("\t".join([function, sample, repr(float(threshold)), repr(float(argument)),
-                              error, vector(values), vector(scales), "1024", vector(x)]))
+                              error, *vectors[:2], "1024", vectors[2]]))
     for name, fit in fits.items():
         threshold = mp.mpf(float(dtype(fit["threshold"])))
         data = samples[name]
@@ -83,19 +54,31 @@ def generate(dtype: type, date: str) -> None:
         # An independent two-score root supplies the centre even for the unusable base start.
         initial = stats.genpareto.fit(np.array(y, dtype=float), floc=0)
         b0, xi0 = mp.findroot(
-            lambda b, xi, y=y: (mp.diff(lambda q: likelihood(y, q, xi), b),
-                                mp.diff(lambda q: likelihood(y, b, q), xi)),
+            lambda b, xi, y=y: (mp.diff(lambda q: mp.fsum(gpd_ll_terms(y, mp.mpf(0), q, xi)), b),
+                                mp.diff(lambda q: mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, q)), xi)),
             (initial[2], initial[0]), tol=mp.mpf("1e-55"),
         )
-        lm = likelihood(y, b0, xi0)
+        lm = mp.fsum(gpd_ll_terms(y, mp.mpf(0), b0, xi0))
         for offset in (-0.2, -0.1, 0, 0.1, 0.2):
             xi = mp.mpf(float(dtype(float(xi0) + offset)))
             b, lp = profile(y, xi)
             bx = stats.genpareto.fit(np.array(y, dtype=float), fc=float(xi), floc=0)[2]
             lx = float(np.sum(stats.genpareto.logpdf(np.array(y, dtype=float),
                                                     float(xi), scale=bx)))
-            emit((PROFILE, name, threshold, xi), values=[b, lp],
-                 scales=condition(data, threshold, xi, (b, lp)), x=[bx, lx])
+            # C9 sensitivities from the implicit scale score and likelihood envelope.
+            fb = -mp.fsum((1 + xi) * v / (b + xi * v) ** 2 for v in y)
+            fy = [(1 + xi) * b / (b + xi * v) ** 2 for v in y]
+            fx = mp.fsum(v * (b - v) / (b + xi * v) ** 2 for v in y)
+            db = [-v / fb for v in fy]
+            dl = [-(1 + xi) / (b + xi * v) for v in y]
+            lx_shape = mp.diff(lambda q: mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, q)), xi)
+            scales = [
+                abs(b) + abs(threshold * mp.fsum(db)) + abs(xi * fx / fb)
+                + mp.fsum(abs(v * d) for v, d in zip(data, db, strict=True)),
+                abs(lp) + abs(threshold * mp.fsum(dl)) + abs(xi * lx_shape)
+                + mp.fsum(abs(v * d) for v, d in zip(data, dl, strict=True)),
+            ]
+            emit((PROFILE, name, threshold, xi), values=[b, lp], scales=scales, x=[bx, lx])
         for probability in (0.90, 0.95):
             critical = mp.mpf(float(dtype(stats.chi2.ppf(probability, 1))))
             if "shape" not in fit:
@@ -109,7 +92,7 @@ def generate(dtype: type, date: str) -> None:
                 end = mp.findroot(lambda q, lm=lm, y=y, c=critical: 2 * (lm - profile(y, q)[1]) - c,
                                   (xi0, outer), solver="anderson", tol=mp.mpf("1e-50"))
                 b, _ = profile(y, end)
-                lx = mp.diff(lambda q, y=y, b=b: likelihood(y, b, q), end)
+                lx = mp.diff(lambda q, y=y, b=b: mp.fsum(gpd_ll_terms(y, mp.mpf(0), b, q)), end)
                 grad = [(-(1 + xi0) / (b0 + xi0 * v)
                          + (1 + end) / (b + end * v)) / lx for v in y]
                 ends.append(end)
@@ -118,7 +101,7 @@ def generate(dtype: type, date: str) -> None:
                               + mp.fsum(abs(v * d) for v, d in zip(data, grad, strict=True)))
             emit((INTERVAL, name, threshold, critical),
                  values=ends, scales=scales)
-    for fn, sample, threshold, arg, error in [
+    for fn, sample, threshold, arg, error in (
         (PROFILE, "gpd_a", float("nan"), 0, "InvalidInput:threshold"),
         (PROFILE, "empty", 0, 0, "InvalidInput:data"),
         (PROFILE, "nonfinite", 0, 0, "InvalidInput:data"),
@@ -128,7 +111,7 @@ def generate(dtype: type, date: str) -> None:
         (INTERVAL, "gpd_a", 5, 0, "InvalidInput:critical"),
         (INTERVAL, "gpd_a", 5, float("inf"), "InvalidInput:critical"),
         (INTERVAL, "gpd_a", 5, 1e6, "NoValue"),
-    ]:
+    ):
         emit((fn, sample, threshold, arg), error)
     suffix = "_f32" if dtype == np.float32 else ""
     header = (f"# tools/oracle/gen_gpd_profile.py v1; {date}; Python {platform.python_version()}; "
@@ -142,5 +125,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for precision in (np.float64, np.float32):
-        generate(precision, args.date)
+    with mp.workdps(60):
+        for precision in (np.float64, np.float32):
+            generate(precision, args.date)
