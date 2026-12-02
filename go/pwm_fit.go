@@ -7,20 +7,6 @@ func aFactor[T Float](c, xi T) T {
 
 func gevTau3[T Float](xi T) T { return T(2*aFactor(T(3), xi))/aFactor(T(2), xi) - 3 }
 
-func exceedanceL12[T Float](data []T, threshold T) [2]T {
-	n, i, l1, l2 := T(0), T(0), T(0), T(0)
-	for range data {
-		n++
-	}
-	for _, x := range data {
-		y, w := x-threshold, pwmWeights(i, n)
-		l1 += T(w[0] * y)
-		l2 += T(w[1] * y)
-		i++
-	}
-	return [2]T{l1, l2}
-}
-
 // GevFitPwm solves 2*a(3)/a(2)-3=L3/L2, a(c)=ln(c)*exprel(shape*ln(c)). Scale=L2/(Gamma(1-shape)*a(2)); Loc=L1-Scale*gammaMeanTerm(shape). Loc/Scale use data units; Shape is unitless. InvalidInputError names short, nonfinite or unsorted data; NoValueError reports L2<=0, unbracketed roots or overflow; NoConvergenceError reports exhaustion of 200 solver steps.
 func GevFitPwm[T Float](data []T) (Params[T], error) {
 	if e := firstError(checkData(data, 3), checkSorted(data)); e != nil {
@@ -51,7 +37,7 @@ func GpdFitPwm[T Float](data []T, threshold T) (Params[T], error) {
 			return Params[T]{}, &InvalidInputError{"data", "every value must be at least the threshold"}
 		}
 	}
-	s := exceedanceL12(data, threshold)
+	s := sampleSums(data, func(x T) T { return x - threshold })
 	if s[1] <= 0 {
 		return Params[T]{}, &NoValueError{"l2 is not positive"}
 	}
