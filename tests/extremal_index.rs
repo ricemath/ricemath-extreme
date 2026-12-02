@@ -77,9 +77,6 @@ fn replay_f64_and_f32() {
     let b = replay::<f32>(include_str!("data/extremal_index_f32.tsv"));
     assert_eq!(a, [(38, 6), (38, 7), (38, 8)]);
     assert_eq!(a, b);
-}
-#[test]
-fn isolated_exceedances_and_run_boundaries() {
     for run in [1, 2, 5, usize::MAX] {
         let data = [2.0_f64, 0.0, 0.0, 2.0];
         assert_eq!(
