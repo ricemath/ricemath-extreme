@@ -422,7 +422,7 @@ pub fn gpd_return_period<T: Float>(
     shape: T,
 ) -> Result<T, Error> {
     check_finite("level", level)?;
-    if level < threshold {
+    if threshold.is_finite() && level < threshold {
         return Err(invalid("level", "must be at least the threshold"));
     }
     if !rate.is_finite() || rate <= T::ZERO || rate > T::ONE {

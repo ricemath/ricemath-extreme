@@ -33,7 +33,8 @@ fn properties<T: Float>() -> Result<(), Error> {
                 ((lo + hi) * T::HALF - level_g).abs()
                     <= t(4.0) * T::EPSILON * level_g.abs().max(T::ONE)
             );
-            for c in [zero] {
+            {
+                let c = zero;
                 assert_eq!(
                     gev_return_level_interval(period, T::ZERO, T::ONE, shape, &c, t(1.96))?,
                     [level; 2]
@@ -115,16 +116,7 @@ fn replay<T: Float>(text: &str) {
             _ => panic!("unknown function {}", f[0]),
         };
         counts[index] += 1;
-        if f[9] != "-" {
-            errors[index] += 1;
-            match f[9].strip_prefix("InvalidInput:") {
-                Some(n) => assert!(
-                    matches!(got, Err(Error::InvalidInput { name, .. }) if name == n),
-                    "{line}: {got:?}"
-                ),
-                None => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
-            }
-        } else {
+        if f[9] == "-" {
             let y = got.map_or(f64::NAN, Float::to_f64);
             let parse = |i: usize| f[i].parse::<f64>().unwrap_or(f64::NAN);
             let bound = parse(13) * T::EPSILON.to_f64() * parse(12);
@@ -137,6 +129,15 @@ fn replay<T: Float>(text: &str) {
                 "route X: {line}: {y:e}"
             );
             xs[index] += 1;
+        } else {
+            errors[index] += 1;
+            match f[9].strip_prefix("InvalidInput:") {
+                Some(n) => assert!(
+                    matches!(got, Err(Error::InvalidInput { name, .. }) if name == n),
+                    "{line}: {got:?}"
+                ),
+                None => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
+            }
         }
     }
     assert_eq!(counts, [35, 37, 38, 39]);
