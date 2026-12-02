@@ -7,3 +7,4 @@ tests pass (13603 rows, 11117 equal bits); now docs/go.md + gate
 lint fixed (no nolint); gate running; committing
 - 2026-12-02T22:35:22Z launcher: no commit for 61 s; 490 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-cae0463beee94c55b8515337ce4fb3c7.md, go/cgo/doc.go, go/cgo/extremecgo.go, go/cgo/extremecgo_test.go.
 - 2026-12-02T22:36:24Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-cae0463beee94c55b8515337ce4fb3c7.md, go/cgo/doc.go, go/cgo/extremecgo.go, go/cgo/extremecgo_test.go.
+- 2026-12-02T22:37:24Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-cae0463beee94c55b8515337ce4fb3c7.md, go/cgo/doc.go, go/cgo/extremecgo.go, go/cgo/extremecgo_test.go.
