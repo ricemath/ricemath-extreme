@@ -35,9 +35,9 @@ static int near(double a, double b, double tol)
 #define W(x) ((double)(x))
 
 /* A call that must give code 0 and one finite value. */
-#define OK1(call, name) do { FT o = V(MARK); check((call) == 0 && fin(W(o)), name); } while (0)
+#define OK1(call, name) do { o = V(MARK); check((call) == 0 && fin(W(o)), name); } while (0)
 /* A call that must give the code and leave out unchanged. */
-#define ERR1(call, code, name) do { FT o = V(MARK); check((call) == (code) && W(o) == (double)MARK, name); } while (0)
+#define ERR1(call, code, name) do { o = V(MARK); check((call) == (code) && W(o) == (double)MARK, name); } while (0)
 
 #define RUN(S, FT, P, L, TOL) \
 static void run##S(void) \
