@@ -24,13 +24,7 @@ type report struct {
 	worst                  float64
 }
 
-func num(s string) float64 {
-	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		return math.NaN()
-	}
-	return v
-}
+func num(s string) float64 { v, ok, _ := fixture.Float(s); return choose(ok, v, math.NaN()) }
 
 func read(name string, width int) *fixture.Table {
 	table, e := fixture.Read("../tests/fixtures/" + name)
@@ -60,7 +54,7 @@ func load[T Float]() [][]string {
 func output[T Float](v any, field string) (float64, bool) {
 	r := reflect.ValueOf(v)
 	if r.Kind() == reflect.Struct {
-		r = r.FieldByName(strings.ToUpper(field[:1]) + field[1:])
+		r = r.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
 	} else if field != "" {
 		return 0, false
 	}
