@@ -13,11 +13,18 @@ fn parse<T: Float>(s: &str) -> Vec<T> {
         .collect()
 }
 
-fn call<T: Float>(f: &str, data: &[T], a: [T; 2], p: [T; 3]) -> Result<T, Error> {
+fn call<T: Float>(f: &str, data: &[T], a: [&str; 2], p: [T; 3]) -> Result<T, Error> {
     if f == "gev_r_largest_log_likelihood" {
-        gev_r_largest_log_likelihood(data, a[0].to_f64() as usize, p[0], p[1], p[2])
+        gev_r_largest_log_likelihood(data, a[0].parse().unwrap(), p[0], p[1], p[2])
     } else {
-        point_process_log_likelihood(data, a[0], a[1], p[0], p[1], p[2])
+        point_process_log_likelihood(
+            data,
+            T::from_f64(a[0].parse().unwrap()),
+            T::from_f64(a[1].parse().unwrap()),
+            p[0],
+            p[1],
+            p[2],
+        )
     }
 }
 
@@ -31,12 +38,7 @@ fn replay<T: Float>(text: &str) {
         let data = parse::<T>(f[1]);
         let index = usize::from(f[0] == "point_process_log_likelihood");
         counts[index] += 1;
-        let result = call(
-            f[0],
-            &data,
-            [num(f[2]), num(f[3])],
-            [num(f[4]), num(f[5]), num(f[6])],
-        );
+        let result = call(f[0], &data, [f[2], f[3]], [num(f[4]), num(f[5]), num(f[6])]);
         if f[7] != "-" {
             errors[index] += 1;
             match f[7].strip_prefix("InvalidInput:") {
@@ -72,7 +74,7 @@ fn replay_f32() {
 
 #[test]
 fn r_one_equals_gev_bit_for_bit() {
-    let data = [0.4, 1.7, -0.2, 0.9, 2.2];
+    let data: [f64; 5] = [0.4, 1.7, -0.2, 0.9, 2.2];
     for xi in [-0.5, -1e-12, 0.0, 0.1, 0.5] {
         let a = gev_r_largest_log_likelihood(&data, 1, 0.3, 1.1, xi).unwrap();
         let b = gev_log_likelihood(&data, 0.3, 1.1, xi).unwrap();
@@ -100,7 +102,7 @@ fn r_largest_is_sum_of_density_terms() {
 
 #[test]
 fn point_process_is_shift_invariant() {
-    let data = [1.5, 2.5, 1.1, 3.0];
+    let data: [f64; 4] = [1.5, 2.0, 1.1, 1.8];
     for xi in [-0.5, 0.0, 0.3] {
         let a = point_process_log_likelihood(&data, 1.0, 3.0, 0.5, 1.2, xi).unwrap();
         let shifted: Vec<f64> = data.iter().map(|x| x + 8.0).collect();
@@ -112,13 +114,28 @@ fn point_process_is_shift_invariant() {
 #[test]
 fn input_boundaries() {
     let bad = |r: Result<f64, Error>, name: &str| {
-        assert!(matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name), "{r:?}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name),
+            "{r:?}"
+        );
     };
     bad(gev_r_largest_log_likelihood(&[1.0], 0, 0.0, 1.0, 0.0), "r");
-    bad(gev_r_largest_log_likelihood(&[2.0, 1.0, 0.0], 2, 0.0, 1.0, 0.0), "r");
-    bad(gev_r_largest_log_likelihood(&[0.0, 1.0], 2, 0.0, 1.0, 0.0), "data");
-    bad(point_process_log_likelihood(&[0.5], 0.5, 1.0, 0.0, 1.0, 0.0), "data");
-    bad(point_process_log_likelihood(&[1.0], 0.5, 0.0, 0.0, 1.0, 0.0), "blocks");
+    bad(
+        gev_r_largest_log_likelihood(&[2.0, 1.0, 0.0], 2, 0.0, 1.0, 0.0),
+        "r",
+    );
+    bad(
+        gev_r_largest_log_likelihood(&[0.0, 1.0], 2, 0.0, 1.0, 0.0),
+        "data",
+    );
+    bad(
+        point_process_log_likelihood(&[0.5], 0.5, 1.0, 0.0, 1.0, 0.0),
+        "data",
+    );
+    bad(
+        point_process_log_likelihood(&[1.0], 0.5, 0.0, 0.0, 1.0, 0.0),
+        "blocks",
+    );
     assert_eq!(
         point_process_log_likelihood::<f64>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).unwrap(),
         -2.0
