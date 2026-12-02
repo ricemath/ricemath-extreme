@@ -35,15 +35,19 @@ func invalidUnless(valid bool, name, reason string) error {
 	}
 	return nil
 }
+
 func checkFinite[T Float](name string, v T) error {
 	return invalidUnless(isFinite(v), name, "must be finite")
 }
+
 func checkPositive[T Float](name string, v T) error {
 	return invalidUnless(isFinite(v) && v > 0, name, "must be finite and greater than 0")
 }
+
 func checkProbability[T Float](name string, v T) error {
 	return invalidUnless(isFinite(v) && v >= 0 && v <= 1, name, "must be finite, at least 0 and at most 1")
 }
+
 func checkParams[T Float](loc, scale, shape T) error {
 	if e := checkFinite("loc", loc); e != nil {
 		return e
