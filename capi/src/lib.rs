@@ -2,8 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
-// The core functions return errors and do not panic; a static library is the last Rust
-// artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
+// The core functions return errors and do not panic; a static library is the last Rust artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
