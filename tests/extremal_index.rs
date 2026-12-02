@@ -13,9 +13,9 @@ fn evaluate<T: Float>(function: &str, data: &[T], threshold: T, run: usize) -> R
 }
 fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     let mut counts = [(0, 0); 3];
-    for line in text.lines().filter(|line| !line.starts_with(#)) {
-        let fields: Vec<_> = line.split(t).collect();
-        let data: Vec<T> = fields[2].split(,).filter(|s| !s.is_empty())
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let data: Vec<T> = fields[2].split(',').filter(|s| !s.is_empty())
             .map(|s| T::from_f64(s.parse().unwrap())).collect();
         let index = ["runs_cluster_count", "runs_extremal_index", "intervals_extremal_index"]
             .iter().position(|&name| name == fields[0]).unwrap();
