@@ -685,4 +685,148 @@ mod tests {
             }
         });
     }
+
+    macro_rules! fit_sample_tests {
+        ($mod:ident, $t:ty, $($export:ident as $local:ident),+ $(,)?) => {
+            mod $mod {
+                use super::*;
+                use super::super::{$($export as $local),+};
+                use ricemath_extreme::{sample, pwm_fit, gev_mle, gpd_mle, likelihood, return_level, threshold};
+                macro_rules! compare {
+                    ($f:ident, $marker:expr, $expected:expr, $bits:expr, [$($name:literal),*], $($arg:expr),*) => {{
+                        let marker = $marker;
+                        let mut out = marker;
+                        // SAFETY: inputs live through the call; out is separate writable storage.
+                        let status = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
+                        match $expected {
+                            Ok(expected) => { assert_eq!(status, 0); assert_eq!(($bits)(out), ($bits)(expected)); }
+                            Err(e) => { assert_eq!(status, error_code(&e, &[$($name),*])); assert_eq!(out, marker); }
+                        }
+                    }};
+                }
+                macro_rules! gradients {
+                    ($f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
+                        let mut a: $t = 123.0; let mut b: $t = 123.0; let mut c: $t = 123.0;
+                        let mut pointers = [&raw mut a, &raw mut b, &raw mut c];
+                        for (p, null) in pointers.iter_mut().zip($nulls) { if null { *p = core::ptr::null_mut(); } }
+                        let [pa,pb,pc] = pointers;
+                        // SAFETY: outputs are separate live values or null pointers supported by the boundary.
+                        let status = unsafe { $f($($arg,)+ pa,pb,pc,core::ptr::null_mut()) };
+                        assert_eq!(status, $want);
+                        if status == 0 { assert_eq!(Some([a,b,c].map(<$t>::to_bits)), $expected.ok().map(|g: [$t;3]| g.map(<$t>::to_bits))); }
+                        else { assert_eq!([a,b,c].map(<$t>::to_bits), [123.0;3].map(<$t>::to_bits)); }
+                    }};
+                }
+                #[test]
+                fn core_bits_and_examples() {
+                    let data: [$t; 10] = [1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0];
+                    let p = data.as_ptr();
+                    let marker = RmExtremeParams { loc: 123.0, scale: 123.0, shape: 123.0 };
+                    let bits = |p: RmExtremeParams<$t>| [p.loc,p.scale,p.shape].map(<$t>::to_bits);
+                    compare! { gpwm, marker, pwm_fit::gev_fit_pwm(&data).map(|p| params_of(&p)), bits, ["data","data_len","out"], p, 10 };
+                    compare! { ppwm, marker, pwm_fit::gpd_fit_pwm(&data, 0.5).map(|p| params_of(&p)), bits, ["data","data_len","threshold","out"], p, 10, 0.5 };
+                    compare! { gmle, marker, gev_mle::gev_fit_mle(&data).map(|p| params_of(&p)), bits, ["data","data_len","out"], p, 10 };
+                    compare! { pmle, marker, gpd_mle::gpd_fit_mle(&data, 0.5).map(|p| params_of(&p)), bits, ["data","data_len","threshold","out"], p, 10, 0.5 };
+                    let marker = RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 };
+                    compare! { slm, marker, sample::sample_l_moments(&data).map(|m| l_moments_of(&m)), |m: RmExtremeLMoments<$t>| [m.l1,m.l2,m.l3,m.t3].map(<$t>::to_bits), ["data","data_len","out"], p, 10 };
+                    compare! { gll, 123.0, likelihood::gev_log_likelihood(&data,5.0,3.0,0.1), <$t>::to_bits, ["data","data_len","loc","scale","shape","out"], p,10,5.0,3.0,0.1 };
+                    compare! { pll, 123.0, likelihood::gpd_log_likelihood(&data,0.5,3.0,0.1), <$t>::to_bits, ["data","data_len","threshold","scale","shape","out"], p,10,0.5,3.0,0.1 };
+                    compare! { excess, 123.0, threshold::mean_excess(&data,5.0), <$t>::to_bits, [], p,10,5.0 };
+                    compare! { grl, 123.0, return_level::gev_return_level::<$t>(100.0,0.0,1.0,0.1), <$t>::to_bits, [], 100.0,0.0,1.0,0.1 };
+                    compare! { prl, 123.0, return_level::gpd_return_level::<$t>(1000.0,0.05,2.0,1.5,0.2), <$t>::to_bits, [], 1000.0,0.05,2.0,1.5,0.2 };
+                    compare! { pexcess, 123.0, threshold::gpd_mean_excess::<$t>(3.0,2.0,1.5,0.2), <$t>::to_bits, [], 3.0,2.0,1.5,0.2 };
+                    let cov: [[$t;3];3] = [[0.3,0.0,0.0],[0.0,0.2,0.0],[0.0,0.0,0.1]];
+                    compare! { gvar, 123.0, return_level::gev_return_level_variance(100.0,0.0,1.0,0.1,&cov), <$t>::to_bits, [], 100.0,0.0,1.0,0.1,cov.as_ptr().cast() };
+                    compare! { pvar, 123.0, return_level::gpd_return_level_variance(1000.0,0.05,2.0,1.5,0.2,&cov), <$t>::to_bits, [], 1000.0,0.05,2.0,1.5,0.2,cov.as_ptr().cast() };
+                    gradients! { ggrad, return_level::gev_return_level_gradient::<$t>(100.0,0.0,1.0,0.1), 0, [false;3], 100.0,0.0,1.0,0.1 };
+                    gradients! { pgrad, return_level::gpd_return_level_gradient::<$t>(1000.0,0.05,2.0,1.5,0.2), 0, [false;3], 1000.0,0.05,2.0,1.5,0.2 };
+                    compare! { excess, 123.0, Ok::<$t,Error>(2.5), <$t>::to_bits, [], [1.0,2.0,3.0,6.0].as_ptr(),4,2.0 };
+                    compare! { prl, 123.0, Ok::<$t,Error>(2.0), <$t>::to_bits, [], 4.0,0.25,2.0,1.5,0.4 };
+                    gradients! { pgrad, Ok::<_,Error>([6.0,0.0,0.0]), 0, [false;3], 4.0,0.25,2.0,1.5,0.4 };
+                    let a: [$t;9] = [1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0];
+                    compare! { gvar, 123.0, Ok::<$t,Error>(1.0), <$t>::to_bits, [], 100.0,0.0,1.0,0.0,a.as_ptr() };
+                    compare! { pvar, 123.0, Ok::<$t,Error>(36.0), <$t>::to_bits, [], 4.0,0.25,2.0,1.5,0.4,a.as_ptr() };
+                }
+                #[test]
+                fn errors_preserve_outputs_and_details() {
+                    let data: [$t;10] = [1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0];
+                    let p = data.as_ptr(); let null = core::ptr::null_mut();
+                    let lm = RmExtremeLMoments { l1:123.0,l2:123.0,l3:123.0,t3:123.0 };
+                    for (ptr,n,want) in [([3.0,1.0,2.0].as_ptr(),3,257),([2.0;3].as_ptr(),3,2),(p,0,257),(null,0,260),(null,3,260)] {
+                        failure! { slm, lm, want, ptr,n };
+                    }
+                    let pm = RmExtremeParams { loc:123.0,scale:123.0,shape:123.0 };
+                    failure! { gpwm, pm, 257, p,2 };
+                    failure! { ppwm, pm, 257, p,10,1.5 };
+                    failure! { ppwm, pm, 769, p,10,<$t>::NAN };
+                    failure! { excess, 123.0, 2, p,10,100.0 };
+                    for (loc,scale,shape,want) in [(<$t>::NAN,3.0,0.1,769),(5.0,0.0,0.1,1025),(5.0,3.0,<$t>::NAN,1281)] { failure! { gll, 123.0, want, p,10,loc,scale,shape }; }
+                    failure! { grl, 123.0, 257, 1.0,0.0,1.0,0.1 };
+                    failure! { prl, 123.0, 513, 100.0,0.0,2.0,1.5,0.2 };
+                    failure! { prl, 123.0, 769, 100.0,0.05,<$t>::NAN,1.5,0.2 };
+                    failure! { pexcess, 123.0, 257, 1.0,2.0,1.5,0.2 };
+                    failure! { pexcess, 123.0, 513, 3.0,<$t>::NAN,1.5,0.2 };
+                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 257, [false;3], 1.0,0.0,1.0,0.1 };
+                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 769, [false;3], 100.0,0.0,0.0,0.1 };
+                    for (nulls,want) in [([true,false,false],1284),([false,true,false],1540),([false,false,true],1796),([true;3],1284)] {
+                        gradients! { ggrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.0,1.0,0.1 };
+                    }
+                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 1284, [true;3], 1.0,0.0,1.0,0.1 };
+                    for (rate,threshold,want) in [(0.0,2.0,513),(0.05,<$t>::NAN,769),(0.05,0.0,2)] {
+                        gradients! { pgrad, Ok::<_,Error>([0.0;3]), want, [false;3], 10.0,rate,threshold,1.0,0.1 };
+                    }
+                    for (nulls,want) in [([true,false,false],1540),([false,true,false],1796),([false,false,true],2052)] {
+                        gradients! { pgrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.05,2.0,1.5,0.2 };
+                    }
+                    for (first,off,wg,wp) in [(1.0,1.0,1281,1537),(<$t>::NAN,0.0,1281,1537),(-1.0,0.0,2,2)] {
+                        let cov = [first,off,0.0,0.0,0.0,0.0,0.0,0.0,0.0];
+                        failure! { gvar, 123.0, wg, 100.0,0.0,1.0,0.0,cov.as_ptr() };
+                        failure! { pvar, 123.0, wp, 100.0,0.5,0.0,2.0,0.0,cov.as_ptr() };
+                    }
+                    for with_detail in [false,true] {
+                        let mut d = dirty_detail(); let detail = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                        let mut out = lm;
+                        // SAFETY: data is live; out and detail are separate writable storage.
+                        let status = unsafe { slm([3.0,1.0,2.0].as_ptr(),3,&raw mut out,detail) };
+                        assert_eq!(status,257); assert_eq!(out,lm);
+                        if with_detail { check_detail(&d,257,"data","must be sorted ascending"); }
+                        d = dirty_detail();
+                        // SAFETY: null data is rejected; out and detail are valid.
+                        let status = unsafe { slm(null,3,&raw mut out,detail) };
+                        assert_eq!(status,260); assert_eq!(out,lm);
+                        if with_detail { check_detail(&d,260,"data","the pointer is null"); }
+                        let mut value: $t = 123.0; d = dirty_detail();
+                        // SAFETY: cov has nine live values; value and detail are separate writable storage.
+                        let status = unsafe { gvar(100.0,0.0,1.0,0.0,[1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0].as_ptr(),&raw mut value,detail) };
+                        assert_eq!(status,1281); assert_eq!(value.to_bits(),<$t>::to_bits(123.0));
+                        if with_detail { check_detail(&d,1281,"cov","must be finite and symmetric"); }
+                        let mut other: $t = 123.0; d = dirty_detail();
+                        // SAFETY: outputs are separate live values or a supported null pointer.
+                        let status = unsafe { ggrad(100.0,0.0,1.0,0.1,&raw mut value,&raw mut other,null,detail) };
+                        assert_eq!(status,1796); assert_eq!([value,other],[123.0;2]);
+                        if with_detail { check_detail(&d,1796,"out_shape","the pointer is null"); }
+                    }
+                    macro_rules! null_call {
+                        ($f:ident, $want:expr, $($arg:expr),+) => {{
+                            // SAFETY: null outputs are rejected and all nonnull input arrays are live.
+                            let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
+                            assert_eq!(status,$want);
+                        }};
+                    }
+                    null_call! { slm,772,p,10 }; null_call! { slm,260,null,0 };
+                    null_call! { ppwm,1028,p,10,0.5 }; null_call! { gll,1540,p,10,5.0,3.0,0.1 };
+                    null_call! { prl,1540,100.0,0.05,2.0,1.5,0.2 };
+                    for cov in [null,[1.0;9].as_ptr()] {
+                        null_call! { gvar,if cov.is_null() {1284} else {1540},100.0,0.0,1.0,0.0,cov };
+                        null_call! { pvar,if cov.is_null() {1540} else {1796},100.0,0.5,0.0,2.0,0.0,cov };
+                    }
+                    failure! { gvar,123.0,1284,100.0,0.0,1.0,0.0,null };
+                    failure! { pvar,123.0,1540,100.0,0.5,0.0,2.0,0.0,null };
+                }
+            }
+        };
+    }
+    fit_sample_tests! { fits_f64, f64, rm_extreme_sample_l_moments as slm, rm_extreme_gev_fit_pwm as gpwm, rm_extreme_gpd_fit_pwm as ppwm, rm_extreme_gev_fit_mle as gmle, rm_extreme_gpd_fit_mle as pmle, rm_extreme_gev_log_likelihood as gll, rm_extreme_gpd_log_likelihood as pll, rm_extreme_mean_excess as excess, rm_extreme_gev_return_level as grl, rm_extreme_gpd_return_level as prl, rm_extreme_gpd_mean_excess as pexcess, rm_extreme_gev_return_level_gradient as ggrad, rm_extreme_gpd_return_level_gradient as pgrad, rm_extreme_gev_return_level_variance as gvar, rm_extreme_gpd_return_level_variance as pvar }
+    fit_sample_tests! { fits_f32, f32, rm_extreme_sample_l_moments_f32 as slm, rm_extreme_gev_fit_pwm_f32 as gpwm, rm_extreme_gpd_fit_pwm_f32 as ppwm, rm_extreme_gev_fit_mle_f32 as gmle, rm_extreme_gpd_fit_mle_f32 as pmle, rm_extreme_gev_log_likelihood_f32 as gll, rm_extreme_gpd_log_likelihood_f32 as pll, rm_extreme_mean_excess_f32 as excess, rm_extreme_gev_return_level_f32 as grl, rm_extreme_gpd_return_level_f32 as prl, rm_extreme_gpd_mean_excess_f32 as pexcess, rm_extreme_gev_return_level_gradient_f32 as ggrad, rm_extreme_gpd_return_level_gradient_f32 as pgrad, rm_extreme_gev_return_level_variance_f32 as gvar, rm_extreme_gpd_return_level_variance_f32 as pvar }
+
 }
