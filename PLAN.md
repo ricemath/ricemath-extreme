@@ -45,7 +45,7 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
    process model, declustering and the extremal index, the Gumbel and the reversed Weibull as separate
    functions (they are the shape-0 and the shape < 0 cases), other estimators (Hill, moment, Pickands),
    random variate generation (the crate `ricemath-sampling`, STAT-3), units, the Python package (its own
-   repository), calculator pages, a C ABI and other languages, the platform matrix.
+   repository), calculator pages, other languages, the platform matrix.
 7. Route X has no independent package for the distribution L-moments, the PWM fits and the GPD mean
    excess: those rows hold no `x` value. The route S of the generator (quantile integrals, U-statistic
    L-moments, a second root solver) takes that place.
@@ -113,6 +113,7 @@ generator run.
 | GEV-MLE | `gev_mle`: 1 function | PWM fits, GPD maximum likelihood | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for 31 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file (and its own solver file) and spec file and creates its
 own test file, so the seven rows without a dependency run in parallel without conflicts.
