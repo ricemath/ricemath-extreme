@@ -20,8 +20,8 @@ func candidate[T Float](b *bracket[T], target T, step int, older T) T {
 	ghi := T(b.wHi * (b.fhi - target))
 	frac := -glo / (ghi - glo)
 	illinois := b.lo + T(width*frac)
-	outside := !(illinois > b.lo && illinois < b.hi)
-	if outside || (step >= 2 && width > T(older*0.5)) {
+	inside := illinois > b.lo && illinois < b.hi
+	if !inside || (step >= 2 && width > T(older*0.5)) {
 		return b.lo + T(width*0.5)
 	}
 	return illinois
