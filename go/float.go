@@ -1,6 +1,9 @@
 package extreme
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Abs is exact and Sqrt is correctly rounded, including after float32 conversion.
 // Other math wrappers use Go algorithms rather than Rust libm; float32 inputs
@@ -21,14 +24,12 @@ func isFinite[T Float](x T) bool   { return !math.IsNaN(float64(x)) && !math.IsI
 func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
-
-func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T    { return T(math.Log(float64(x))) }
-
-func ln1p[T Float](x T) T     { return T(math.Log1p(float64(x))) }
-func powf[T Float](x, y T) T  { return T(math.Pow(float64(x), float64(y))) }
-func lnGamma[T Float](x T) T  { v, _ := math.Lgamma(float64(x)); return T(v) }
-func isNaN[T Float](x T) bool { return math.IsNaN(float64(x)) }
+func expM1[T Float](x T) T         { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
+func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
+func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) }
+func lnGamma[T Float](x T) T       { v, _ := math.Lgamma(float64(x)); return T(v) }
+func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
 func invalidUnless(valid bool, name, reason string) error {
 	if !valid {
 		return &InvalidInputError{name, reason}
@@ -62,21 +63,13 @@ func checkParams[T Float](loc, scale, shape T) error {
 }
 
 func checkData[T Float](data []T, minLen int) error {
-	if len(data) < minLen {
-		return &InvalidInputError{"data", "has too few values"}
-	}
-	for _, v := range data {
-		if !isFinite(v) {
-			return &InvalidInputError{"data", "every value must be finite"}
-		}
-	}
-	return nil
+	return invalidUnless(len(data) >= minLen && !slices.ContainsFunc(data, func(v T) bool { return !isFinite(v) }), "data", choose(len(data) < minLen, "has too few values", "every value must be finite"))
 }
 
 func checkSorted[T Float](data []T) error {
 	for i := 1; i < len(data); i++ {
 		if !(data[i-1] <= data[i]) {
-			return &InvalidInputError{"data", "must be sorted ascending"}
+			return invalidUnless(false, "data", "must be sorted ascending")
 		}
 	}
 	return nil

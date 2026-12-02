@@ -22,35 +22,30 @@ func exprel[T Float](v T) T {
 	}
 	return expM1(v) / v
 }
-
-func lnGamma1pRatio[T Float](x T) T {
-	acc, n := T(0), fromF64[T](61)
-	even := true
-	for i := len(zeta) - 1; i >= 0; i-- {
-		n--
-		c := fromF64[T](zeta[i]) / n
-		if !even {
-			c = -c
-		}
-		acc = T(acc*x) + c
-		even = !even
-	}
-	return -fromF64[T](euler) + T(x*acc)
-}
-
+func lnGamma1pRatio[T Float](x T) T { return -fromF64[T](euler) + T(x*zetaSeries(x, false)) }
 func lnGamma1p[T Float](x T) T {
 	if abs(x) <= fromF64[T](seriesLimit) {
 		return x * lnGamma1pRatio(x)
 	}
 	return lnGamma(1 + x)
 }
-
-func gammaVarianceRatio[T Float](xi T) T {
+func gammaVarianceRatio[T Float](xi T) T { return zetaSeries(xi, true) }
+func zetaSeries[T Float](x T, variance bool) T {
 	acc, n, twoN := T(0), fromF64[T](61), fromF64[T](0x1p61)
 	for i := len(zeta) - 1; i >= 0; i-- {
 		n--
 		twoN *= 0.5
-		acc = T(acc*xi) + T(fromF64[T](zeta[i])*((twoN-2)/n))
+		factor := choose(i%2 == 0, T(1), T(-1))
+		if variance {
+			factor = twoN - 2
+		}
+		c := fromF64[T](zeta[i]) / n
+		if variance {
+			c = fromF64[T](zeta[i]) * (factor / n)
+		} else {
+			c *= factor
+		}
+		acc = T(acc*x) + c
 	}
 	return acc
 }
