@@ -22,12 +22,6 @@ type report struct {
 	rows, errorRows, xRows int
 	worst                  float64
 }
-type row struct {
-	function, variant, sample, field, want string
-	args                                   []float64
-	o, scale, k, x                         float64
-	hasX                                   bool
-}
 
 func num(s string) float64 {
 	v, ok, e := fixture.Float(s)
@@ -57,30 +51,8 @@ func samples() map[string][]float64 {
 	return out
 }
 
-func load[T Float](names map[string][]float64) []row {
-	name := "values.tsv"
-	if is32[T]() {
-		name = "values_f32.tsv"
-	}
-	table := read(name, 13)
-	out := make([]row, 0, len(table.Rows))
-	for _, f := range table.Rows {
-		r := row{function: f[0], variant: f[1], want: f[7], o: num(f[8]), scale: num(f[10]), k: num(f[11]), x: num(f[12]), hasX: f[12] != "-"}
-		if a, b, ok := strings.Cut(r.variant, "/"); ok {
-			r.sample, r.field = a, b
-		} else if _, ok := names[r.variant]; ok {
-			r.sample = r.variant
-		} else if r.variant != "-" {
-			r.field = r.variant
-		}
-		for _, a := range f[2:7] {
-			if a != "-" {
-				r.args = append(r.args, num(a))
-			}
-		}
-		out = append(out, r)
-	}
-	return out
+func load[T Float]() [][]string {
+	return read(choose(is32[T](), "values_f32.tsv", "values.tsv"), 13).Rows
 }
 
 func output[T Float](v any, field string) (float64, bool) {
@@ -97,27 +69,24 @@ func output[T Float](v any, field string) (float64, bool) {
 	return float64(y), ok
 }
 
-func checkValue[T Float](r row, v any, e error, p *report) string {
-	if e != nil {
-		return fmt.Sprintf("expected %g, got %v", r.o, e)
+func checkValue[T Float](r []string, field string, v any, e error, p *report) string {
+	y, ok := output[T](v, field)
+	if e != nil || !ok {
+		return fmt.Sprintf("result %v, error %v, field %s", v, e, field)
 	}
-	y, ok := output[T](v, r.field)
-	if !ok {
-		return "result has no field " + r.field
-	}
-	unit := float64(epsilon[T]()) * r.scale
-	bound := r.k * unit
-	delta := math.Abs(y - r.o)
+	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
+	unit := float64(epsilon[T]()) * scale
+	bound, delta := k*unit, math.Abs(y-o)
 	if unit > 0 {
 		p.worst = math.Max(p.worst, delta/unit)
 	}
 	if !(delta <= bound) {
-		return fmt.Sprintf("route O: got %g, oracle %g, error %g, bound %g", y, r.o, delta, bound)
+		return fmt.Sprintf("route O: got %g, oracle %g, error %g, bound %g", y, o, delta, bound)
 	}
-	if r.hasX {
+	if r[12] != "-" {
 		p.xRows++
-		if !(math.Abs(y-r.x) <= bound+math.Abs(r.x-r.o)) {
-			return fmt.Sprintf("route X: got %g, scipy %g", y, r.x)
+		if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
+			return fmt.Sprintf("route X: got %g, scipy %g", y, x)
 		}
 	}
 	return ""
@@ -138,34 +107,35 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 	names := samples()
 	p := report{}
 	failures := []string{}
-	for _, r := range load[T](names) {
-		if r.function != function {
+	for _, r := range load[T]() {
+		if r[0] != function {
 			continue
 		}
 		p.rows++
-		data := make([]T, len(names[r.sample]))
-		for i, v := range names[r.sample] {
+		sample, field, split := strings.Cut(r[1], "/")
+		if !split {
+			field = choose(r[1] == "-" || names[r[1]] != nil, "", r[1])
+		}
+		data := make([]T, len(names[sample]))
+		for i, v := range names[sample] {
 			data[i] = fromF64[T](v)
 		}
 		args := [5]T{}
 		for i := range args {
-			args[i] = fromF64[T](math.NaN())
-		}
-		for i, v := range r.args {
-			args[i] = fromF64[T](v)
+			args[i] = fromF64[T](num(r[i+2]))
 		}
 		v, e := f(data, args)
 		why := ""
-		if r.want == "-" {
-			why = checkValue[T](r, v, e, &p)
+		if r[7] == "-" {
+			why = checkValue[T](r, field, v, e, &p)
 		} else {
 			p.errorRows++
-			if !errorOK(r.want, e) {
-				why = fmt.Sprintf("expected %s, got %v", r.want, e)
+			if !errorOK(r[7], e) {
+				why = fmt.Sprintf("expected %s, got %v", r[7], e)
 			}
 		}
 		if why != "" {
-			failures = append(failures, fmt.Sprintf("%s variant=%s args=%v: %s", function, r.variant, r.args, why))
+			failures = append(failures, fmt.Sprintf("%s variant=%s args=%v: %s", function, r[1], r[2:7], why))
 		}
 	}
 	if p.rows == 0 {
