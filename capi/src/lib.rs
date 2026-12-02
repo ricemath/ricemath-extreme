@@ -384,12 +384,8 @@ mod tests {
             RM_EXTREME_DETAIL_INDEX, RM_EXTREME_DETAIL_EXPECTED_VALUE,
             RM_EXTREME_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
     }
-    macro_rules! detail_calls {
-        ($test:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $lm:ident) => {
-            #[test]
-            fn $test() {
                 macro_rules! failed {
-                    ($f:ident, $want:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
+                    ($t:ty, $f:ident, $want:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
                         let mut out: $t = 123.0;
                         let mut d = dirty_detail();
                         // SAFETY: out and d are separate aligned writable values.
@@ -404,15 +400,19 @@ mod tests {
                         d
                     }};
                 }
-                let mut d = failed!($pdf, 769, "scale", "must be finite and greater than 0", 0.5, 0.0, 0.0, 0.1);
+    macro_rules! detail_calls {
+        ($test:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $lm:ident) => {
+            #[test]
+            fn $test() {
+                let mut d = failed!($t, $pdf, 769, "scale", "must be finite and greater than 0", 0.5, 0.0, 0.0, 0.1);
                 // SAFETY: out and d are separate aligned writable values.
                 let mut out: $t = 123.0;
                 // SAFETY: out and d are separate aligned writable values.
                 let status = unsafe { $pdf(0.5, 0.0, 1.0, 0.1, &raw mut out, &raw mut d) };
                 assert_eq!(status, 0);
                 check_detail(&d, 0, "", "");
-                failed!($q, 257, "p", "must be finite, at least 0 and at most 1", 1.5, 0.0, 1.0, 0.1);
-                failed!($mean, 2, "", "the mean is infinite for shape >= 1", 0.0, 1.0, 1.0);
+                failed!($t, $q, 257, "p", "must be finite, at least 0 and at most 1", 1.5, 0.0, 1.0, 0.1);
+                failed!($t, $mean, 2, "", "the mean is infinite for shape >= 1", 0.0, 1.0, 1.0);
                 for with_detail in [true, false] {
                     let mut d = dirty_detail();
                     let detail = if with_detail { &raw mut d } else { core::ptr::null_mut() };
