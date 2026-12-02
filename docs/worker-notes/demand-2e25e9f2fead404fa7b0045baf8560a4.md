@@ -2,3 +2,4 @@ Implement GPD shape profile likelihood and intervals within the named file set.
 Read the plan and existing numerical helpers before writing the failing Rust tests.
 Generate independent reference data from the approved oracle packages, then implement and validate.
 Run the focused tests and repository gate; record any numerical or environment limitation here.
+Initial Rust property tests fail on the two missing functions; gpd_b has an existing NoValue MLE, so interval rows must preserve that failure while fixed-shape profiles remain testable.

@@ -166,3 +166,152 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
         shape,
     })
 }
+
+/// Maximize the GPD likelihood over scale at a fixed shape; return `[scale_hat, l_p]`.
+///
+/// # Usage
+///
+/// Pass at least three finite, nonconstant observations at or above a finite threshold.
+/// Shape is finite and unitless. Scale and observations share a unit. The method uses
+/// one-dimensional Newton maximization in log scale, starting at
+/// `max(mean * (1 - shape), -2 * shape * max_excess)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid threshold, data or shape, checked in that order.
+/// [`Error::NoValue`] for constant data, an unavailable finite maximum or numerical overflow.
+/// [`Error::NoConvergence`] when Newton iteration cannot converge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::gpd_mle::gpd_profile_log_likelihood;
+/// let p = gpd_profile_log_likelihood(&[0.0_f64, 1.0, 2.0, 3.0], 0.0, 0.0)?;
+/// assert!((p[0] - 1.5).abs() < 1e-12);
+/// # Ok::<(), ricemath_extreme::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`gpd_fit_mle`], [`gpd_shape_profile_interval`], [`crate::gpd_log_likelihood`].
+pub fn gpd_profile_log_likelihood<T: Float>(
+    data: &[T],
+    threshold: T,
+    shape: T,
+) -> Result<[T; 2], Error> {
+    profile_data(data, threshold)?;
+    check_finite("shape", shape)?;
+    if shape <= -T::ONE {
+        return Err(no_value("no interior scale maximum for shape <= -1"));
+    }
+    let (sum, count, largest) = data.iter().fold(
+        (T::ZERO, T::ZERO, T::ZERO),
+        |(sum, count, largest), &x| {
+            let y = x - threshold;
+            (sum + y, count + T::ONE, largest.max(y))
+        },
+    );
+    let start = ((sum / count) * (T::ONE - shape)).max(-T::TWO * shape * largest);
+    let eval = |theta: &[T; 1]| {
+        let [s] = *theta;
+        let inv = (-s).exp();
+        let (mut value, mut score, mut hessian) = (T::ZERO, T::ZERO, T::ZERO);
+        for &x in data {
+            let v = (x - threshold) * inv;
+            let u = shape * v;
+            if !u.is_finite() || T::ONE + u <= T::ZERO {
+                return None;
+            }
+            let t = T::ONE / (T::ONE + u);
+            let a = (T::ONE + shape) * v;
+            value = value - s - a * log1p_ratio(u);
+            score = score - T::ONE + a * t;
+            hessian = hessian - a * t * t;
+        }
+        value.is_finite().then_some((value, [score], [[hessian]]))
+    };
+    let point = newton_max(eval, [start.ln()], [T::ONE])?;
+    let scale = point[0].exp();
+    let result = eval(&point).ok_or_else(|| no_value("nonfinite profile"))?;
+    if !scale.is_finite() || scale <= T::ZERO {
+        return Err(no_value("nonfinite profile scale"));
+    }
+    Ok([scale, result.0])
+}
+
+fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
+    check_finite("threshold", threshold)?;
+    check_data(data, 3)?;
+    if data.iter().any(|&x| x < threshold) {
+        return Err(invalid("data", "must be at least the threshold"));
+    }
+    if data.iter().all(|x| Some(x) == data.first()) {
+        return Err(no_value("constant exceedances"));
+    }
+    Ok(())
+}
+
+/// Return the two shape endpoints whose profile likelihood-ratio deviance is `critical`.
+///
+/// # Usage
+///
+/// Inputs follow [`gpd_fit_mle`]; `critical` is finite and positive, typically a
+/// chi-squared quantile with one degree of freedom. From the fitted shape, step by 0.1
+/// toward each boundary of `[-0.99, 3]`, then solve the bracketed deviance equation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for threshold, data or critical, in that order.
+/// [`Error::NoValue`] for constant data, an unavailable fit, or either endpoint
+/// unavailable within `[-0.99, 3]`. [`Error::NoConvergence`] for a failed numerical solve.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::gpd_mle::gpd_shape_profile_interval;
+/// assert!(gpd_shape_profile_interval(&[1.0_f64; 3], 0.0, 3.84).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`gpd_profile_log_likelihood`], [`gpd_fit_mle`].
+pub fn gpd_shape_profile_interval<T: Float>(
+    data: &[T],
+    threshold: T,
+    critical: T,
+) -> Result<[T; 2], Error> {
+    profile_data(data, threshold)?;
+    crate::error::check_positive("critical", critical)?;
+    let fit = gpd_fit_mle(data, threshold)?;
+    let lm = crate::gpd_log_likelihood(data, threshold, fit.scale, fit.shape)?;
+    let deviance = |xi| {
+        gpd_profile_log_likelihood(data, threshold, xi).map(|p| T::TWO * (lm - p[1]))
+    };
+    let mut ends = [fit.shape; 2];
+    for (end, boundary) in ends.iter_mut().zip([T::from_f64(-0.99), T::from_f64(3.0)]) {
+        if fit.shape <= T::from_f64(-0.99) || fit.shape >= T::from_f64(3.0) {
+            return Err(no_value("fitted shape outside profile search range"));
+        }
+        let direction = if boundary < fit.shape { -T::ONE } else { T::ONE };
+        let mut inner = fit.shape;
+        loop {
+            let outer = (inner + direction * T::from_f64(0.1))
+                .max(T::from_f64(-0.99)).min(T::from_f64(3.0));
+            if deviance(outer)? > critical {
+                // The root solver takes scalar values; retain an evaluation error separately.
+                let error = core::cell::Cell::new(None);
+                *end = crate::solve::solve_monotone(|xi| match deviance(xi) {
+                    Ok(value) => value,
+                    Err(e) => { error.set(Some(e)); T::NAN }
+                }, inner.min(outer), inner.max(outer), critical)?;
+                if let Some(e) = error.get() { return Err(e); }
+                break;
+            }
+            if outer == boundary {
+                return Err(no_value("profile endpoint outside search range"));
+            }
+            inner = outer;
+        }
+    }
+    Ok(ends)
+}
