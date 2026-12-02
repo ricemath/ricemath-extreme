@@ -358,4 +358,121 @@ mod tests {
             [1.0, 2.0, 3.0].map(f64::to_bits)
         );
     }
+    fn dirty_detail() -> RmExtremeErrorDetail {
+        RmExtremeErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn check_text(bytes: &[c_char], text: &str) {
+        let capacity = bytes.len();
+        let bytes = bytes.iter().flat_map(|b| b.to_ne_bytes());
+        assert!(bytes.clone().take(text.len()).eq(text.bytes()));
+        assert!(bytes.skip(text.len()).all(|b| b == 0));
+        assert!(text.len() < capacity);
+    }
+    fn check_detail(d: &RmExtremeErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+    #[test]
+    fn detail_layout_and_bits() {
+        layout! { RmExtremeErrorDetail, 208, code: 0, set: 4, expected: 8, found: 16,
+            index: 24, expected_value: 32, found_value: 40, field: 48, reason: 80 };
+        assert_eq!([RM_EXTREME_DETAIL_EXPECTED, RM_EXTREME_DETAIL_FOUND,
+            RM_EXTREME_DETAIL_INDEX, RM_EXTREME_DETAIL_EXPECTED_VALUE,
+            RM_EXTREME_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    macro_rules! detail_calls {
+        ($test:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $lm:ident) => {
+            #[test]
+            fn $test() {
+                macro_rules! failed {
+                    ($f:ident, $want:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
+                        let mut out: $t = 123.0;
+                        let mut d = dirty_detail();
+                        // SAFETY: out and d are separate aligned writable values.
+                        let status = unsafe { $f($($arg,)+ &raw mut out, &raw mut d) };
+                        assert_eq!(status, $want);
+                        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
+                        check_detail(&d, $want, $field, $reason);
+                        // SAFETY: out is writable and a null detail is allowed.
+                        let status = unsafe { $f($($arg,)+ &raw mut out, core::ptr::null_mut()) };
+                        assert_eq!(status, $want);
+                        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
+                        d
+                    }};
+                }
+                let mut d = failed!($pdf, 769, "scale", "must be finite and greater than 0", 0.5, 0.0, 0.0, 0.1);
+                // SAFETY: out and d are separate aligned writable values.
+                let mut out: $t = 123.0;
+                // SAFETY: out and d are separate aligned writable values.
+                let status = unsafe { $pdf(0.5, 0.0, 1.0, 0.1, &raw mut out, &raw mut d) };
+                assert_eq!(status, 0);
+                check_detail(&d, 0, "", "");
+                failed!($q, 257, "p", "must be finite, at least 0 and at most 1", 1.5, 0.0, 1.0, 0.1);
+                failed!($mean, 2, "", "the mean is infinite for shape >= 1", 0.0, 1.0, 1.0);
+                for with_detail in [true, false] {
+                    let mut d = dirty_detail();
+                    let detail = if with_detail { &raw mut d } else { core::ptr::null_mut() };
+                    // SAFETY: null out is supported; detail is null or separate writable storage.
+                    let status = unsafe { $pdf(0.5, 0.0, 0.0, 0.1, core::ptr::null_mut(), detail) };
+                    assert_eq!(status, 1284);
+                    if with_detail { check_detail(&d, 1284, "out", "the pointer is null"); }
+                    d = dirty_detail();
+                    // SAFETY: null out is supported; detail still points to d or is null.
+                    let status = unsafe { $lm(0.0, 1.0, 0.1, core::ptr::null_mut(), detail) };
+                    assert_eq!(status, 1028);
+                    if with_detail { check_detail(&d, 1028, "out", "the pointer is null"); }
+                }
+            }
+        };
+    }
+    detail_calls!(details_f64, f64, rm_extreme_gev_pdf, rm_extreme_gev_quantile, rm_extreme_gev_mean, rm_extreme_gev_l_moments);
+    detail_calls!(details_f32, f32, rm_extreme_gev_pdf_f32, rm_extreme_gev_quantile_f32, rm_extreme_gev_mean_f32, rm_extreme_gev_l_moments_f32);
+    #[test]
+    fn fault_mapping_and_text_boundaries() {
+        for (e, inputs, code, field) in [
+            (Error::InvalidInput { name: "threshold", reason: "r" }, &["data", "data_len", "threshold", "out"][..], 769, "threshold"),
+            (Error::InvalidInput { name: "none", reason: "r" }, &["x"][..], 1, "none"),
+            (Error::NoValue { reason: "r" }, &[][..], 2, ""),
+            (Error::NoConvergence { reason: "r" }, &[][..], 3, ""),
+        ] { check_detail(&fault_of(&e, inputs).detail(), code, field, "r"); }
+        for (text, truncated) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            check_detail(&d, 1, truncated, text);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_thread_details() {
+        std::thread::scope(|scope| {
+            for (case, field, want) in [(0, "scale", 769), (1, "p", 257), (2, "out", 1284), (3, "", 2)] {
+                scope.spawn(move || {
+                    let mut d = dirty_detail();
+                    let mut out = 123.0;
+                    let mut out32 = 123.0;
+                    let status = match case {
+                        // SAFETY: out and d are separate writable values.
+                        0 => unsafe { rm_extreme_gev_pdf(0.5, 0.0, 0.0, 0.1, &raw mut out, &raw mut d) },
+                        // SAFETY: out32 and d are separate writable values.
+                        1 => unsafe { rm_extreme_gev_quantile_f32(1.5, 0.0, 1.0, 0.1, &raw mut out32, &raw mut d) },
+                        // SAFETY: null out is supported and d is writable.
+                        2 => unsafe { rm_extreme_gev_pdf_f32(0.5, 0.0, 1.0, 0.1, core::ptr::null_mut(), &raw mut d) },
+                        // SAFETY: out and d are separate writable values.
+                        _ => unsafe { rm_extreme_gev_mean(0.0, 1.0, 1.0, &raw mut out, &raw mut d) },
+                    };
+                    assert_eq!((status, d.code), (want, want));
+                    check_text(&d.field, field);
+                });
+            }
+        });
+    }
+
 }
