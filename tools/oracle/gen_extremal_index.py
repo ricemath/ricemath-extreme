@@ -94,9 +94,13 @@ def generate(dtype: type, date: str) -> None:
                       0 if name == "zero_run" else 1)]
         fields = [function, name, ",".join(map(repr, data))]
         for threshold, run in cases:
-            error = ("InvalidInput:data" if len(data) < 2 or not all(np.isfinite(data))
-                     else "InvalidInput:threshold" if not np.isfinite(threshold)
-                     else "InvalidInput:run" if run == 0 and function != FUNCTIONS[2] else "-")
+            error = "-"
+            if len(data) < 2 or not all(np.isfinite(data)):
+                error = "InvalidInput:data"
+            elif not np.isfinite(threshold):
+                error = "InvalidInput:threshold"
+            elif run == 0 and function != FUNCTIONS[2]:
+                error = "InvalidInput:run"
             oracle = rational(data, threshold, run, function) if error == "-" else None
             if oracle is None:
                 fields.extend([str(threshold), str(run), "NoValue" if error == "-" else error,
@@ -120,4 +124,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for dtype in (np.float64, np.float32):
         generate(dtype, args.date.isoformat())
-

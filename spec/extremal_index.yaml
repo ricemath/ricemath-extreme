@@ -23,6 +23,6 @@ validation:
     what: "Given independent direct-loop references, when tests/extremal_index.rs::replay_f64_and_f32 runs, then Rust values agree within each data row's bound"
     test: tests/extremal_index.rs
   - route: P
-    what: "Given valid samples, when replay_f64_and_f32 and isolated_exceedances_and_run_boundaries in tests/extremal_index.rs run, then doubling data and threshold preserves estimates, reversal preserves counts, and isolated exceedances give one"
+    what: "Given valid samples, when replay_f64_and_f32 in tests/extremal_index.rs run, then doubling data and threshold preserves estimates, reversal preserves counts, and isolated exceedances give one"
     test: tests/extremal_index.rs
 types: [f32, f64]
