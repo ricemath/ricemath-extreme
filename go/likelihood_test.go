@@ -14,6 +14,7 @@ func TestGevLogLikelihoodReplay(t *testing.T) {
 	replayLikelihood[float64](t)
 	replayLikelihood[float32](t)
 }
+
 func replayLikelihood[T Float](t *testing.T) {
 	t.Helper()
 	for i, f := range []func([]T, T, T, T) (T, error){GevLogLikelihood[T], GpdLogLikelihood[T]} {
@@ -22,6 +23,7 @@ func replayLikelihood[T Float](t *testing.T) {
 		require(t, r.rows == []int{25, 21}[i] && r.errorRows == []int{6, 5}[i], r)
 	}
 }
+
 func csv[T Float](s string) []T {
 	if s == "" {
 		return nil
@@ -32,6 +34,7 @@ func csv[T Float](s string) []T {
 	}
 	return out
 }
+
 func derivativeCall[T Float](name string, d []T, p [3]T) ([]T, error) {
 	switch name {
 	case "gev_score":
@@ -48,10 +51,12 @@ func derivativeCall[T Float](name string, d []T, p [3]T) ([]T, error) {
 		return append(v[0][:], v[1][:]...), e
 	}
 }
+
 func TestGevObservedInformationReplay(t *testing.T) {
 	replayInformation[float64](t)
 	replayInformation[float32](t)
 }
+
 func replayInformation[T Float](t *testing.T) {
 	t.Helper()
 	table, e := fixture.Read("../tests/data/" + choose(is32[T](), "likelihood_info_f32.tsv", "likelihood_info.tsv"))
@@ -89,10 +94,12 @@ func replayInformation[T Float](t *testing.T) {
 	require(t, counts == [4]int{49, 49, 42, 42} && errs == [4]int{8, 8, 9, 9}, counts, errs)
 	t.Logf("information float32=%v rows=%v errors=%v", is32[T](), counts, errs)
 }
+
 func TestGevRLargestLogLikelihoodReplay(t *testing.T) {
 	replayBlocks[float64](t)
 	replayBlocks[float32](t)
 }
+
 func replayBlocks[T Float](t *testing.T) {
 	t.Helper()
 	table, e := fixture.Read("../tests/data/" + choose(is32[T](), "rlargest_pp_f32.tsv", "rlargest_pp.tsv"))
