@@ -4,3 +4,4 @@ Preserve the ported behavior and fixture coverage while reducing repetition.
 Run focused Go tests and the declared project gate before finishing.
 Baseline focused race tests passed; consolidated custom fixture replay and removed property ports under the task budget allowance.
 All 5204 fixture rows passed the focused race run; reduced the four Go files to the enforced cap and now run the full gate.
+Formatted Go additions total 396 lines; all scalar, information and block/process fixture counts remain asserted for both widths.
