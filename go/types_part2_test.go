@@ -167,7 +167,8 @@ func oracleCall[T Float, R any](t *testing.T, name string) func([]T, ...T) (R, e
 		wantData := data[sample]
 		require(t, len(d) == len(wantData), name, len(d), len(wantData))
 		for i, v := range d {
-			require(t, v == fromF64[T](wantData[i]), name, i, v)
+			want := fromF64[T](wantData[i])
+			require(t, v == want || (isNaN(v) && isNaN(want)), name, i, v)
 		}
 		var out R
 		if r[7] != "-" {
@@ -206,4 +207,17 @@ func replayOracle[T Float](t *testing.T) {
 	t.Logf("%+v", replayData1(t, "gpd_fit_pwm", func(v []T, x T) (Params[T], error) { return d(v, x) }))
 	e := oracleCall[T, T](t, "gev_log_likelihood")
 	t.Logf("%+v", replayData3(t, "gev_log_likelihood", func(d []T, x, y, z T) (T, error) { return e(d, x, y, z) }))
+}
+
+func TestReplayExactZeroScaleAndRouteX(t *testing.T) {
+	r := append([]string(nil), load[float64]()[0]...)
+	o := num(r[8])
+	r[10] = "0"
+	p := report{}
+	require(t, checkValue[float64](r, "", o, nil, &p), "exact oracle rejected")
+	require(t, !checkValue[float64](r, "", math.Nextafter(o, math.Inf(1)), nil, &p), "zero scale allowed rounding error")
+	require(t, !checkValue[float64](r, "loc", o, nil, &p), "scalar accepted a field")
+	r[12] = "nan"
+	require(t, !checkValue[float64](r, "", o, nil, &p), "route X NaN passed")
+	require(t, p.xRows == 2 && p.worst == 0, p)
 }
