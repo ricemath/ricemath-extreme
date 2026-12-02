@@ -36,7 +36,8 @@ func replayLKurtosis[T Float](t *testing.T) {
 		t.Fatal(err)
 	}
 	values, errorRows := 0, 0
-	for _, r := range table.Rows {
+	// This generated table has no header; Read exposes its first row as Columns.
+	for _, r := range append([][]string{table.Columns}, table.Rows...) {
 		f := choose(r[0] == "gev_l_kurtosis", GevLKurtosis[T], GpdLKurtosis[T])
 		y, e := f(T(num(r[1])))
 		if r[2] != "-" {
