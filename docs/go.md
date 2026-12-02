@@ -14,7 +14,7 @@ A pure Go port of every function of the Rust crate. The package is `extreme` in 
 | 6 | GPD maximum likelihood and profile functions | done |
 | 7 | GEV maximum likelihood and threshold functions | done |
 | 8 | This document, the checked example, the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -128,3 +128,29 @@ gev_pdf = 0.02681734537
 true false
 x is outside the support: the density is 0
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-extreme-rust/go/cgo` (package `extremecgo`) calls the Rust code itself through the C library of `capi/`. A Go user who needs the exact Rust results can use it; the pure Go package `extreme` stays the default.
+
+Build the static library first, then use the package with cgo and a C compiler:
+
+```sh
+cargo build --release -p ricemath-extreme-capi
+cd go && go test ./cgo/
+```
+
+It has the functions of package `extreme` for `float64` with the same names and signatures, and the `float32` forms with the suffix `F32`, for each Rust function that the C header declares. The Rust functions without a C function are listed in the package comment; they exist only in package `extreme`. Errors have the types of package `extreme`. With `CGO_ENABLED=0` only the package comment is built.
+
+A test compares both packages on every row of `tests/fixtures/values.tsv` and `values_f32.tsv`: both give a value or both give the same error kind, both are within `k * eps * scale` of the oracle, and they differ by at most `2 * k * eps * scale`.
+
+Benchmarks of one run (`go test -run '^$' -bench . ./cgo/`; the arguments are those of the first good row of each function; the calls go through `reflect`, which adds a fixed cost to every row). CPU: Intel Xeon E5-2650 v4.
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkGevFitMleGo` | 149116 |
+| `BenchmarkGevFitMleCgo` | 80459 |
+| `BenchmarkGevPdfGo` | 1718 |
+| `BenchmarkGevPdfCgo` | 1725 |
+
+Which package to choose: use `extreme` by default (no C toolchain, cross builds, no call cost). Use `extremecgo` when you need the exact Rust results, or for a long fit such as `GevFitMle`, where the Rust code is faster. For a short call such as a pdf, the two cost the same.
