@@ -28,20 +28,18 @@ func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
 func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) }
 func lnGamma[T Float](x T) T       { v, _ := math.Lgamma(float64(x)); return T(v) }
 func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
-func invalidUnless(valid bool, name, reason string) error {
+func invalid(valid bool, name, reason string) error {
 	return choose(valid, error(nil), error(&InvalidInputError{name, reason}))
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return invalidUnless(isFinite(v), name, "must be finite")
+func checkFinite[T Float](n string, v T) error { return invalid(isFinite(v), n, "must be finite") }
+
+func checkPositive[T Float](n string, v T) error {
+	return invalid(isFinite(v) && v > 0, n, "must be finite and greater than 0")
 }
 
-func checkPositive[T Float](name string, v T) error {
-	return invalidUnless(isFinite(v) && v > 0, name, "must be finite and greater than 0")
-}
-
-func checkProbability[T Float](name string, v T) error {
-	return invalidUnless(isFinite(v) && v >= 0 && v <= 1, name, "must be finite, at least 0 and at most 1")
+func checkProbability[T Float](n string, v T) error {
+	return invalid(isFinite(v) && v >= 0 && v <= 1, n, "must be finite, at least 0 and at most 1")
 }
 
 func firstError(errors ...error) error {
@@ -58,21 +56,18 @@ func checkParams[T Float](loc, scale, shape T) error {
 }
 
 func checkData[T Float](data []T, minLen int) error {
-	return invalidUnless(len(data) >= minLen && !slices.ContainsFunc(data, func(v T) bool { return !isFinite(v) }), "data", choose(len(data) < minLen, "has too few values", "every value must be finite"))
+	return invalid(len(data) >= minLen && !slices.ContainsFunc(data, func(v T) bool { return !isFinite(v) }), "data", choose(len(data) < minLen, "has too few values", "every value must be finite"))
 }
 
 func checkSorted[T Float](data []T) error {
 	for i := 1; i < len(data); i++ {
 		if data[i-1] > data[i] || isNaN(data[i-1]) || isNaN(data[i]) {
-			return invalidUnless(false, "data", "must be sorted ascending")
+			return invalid(false, "data", "must be sorted ascending")
 		}
 	}
 	return nil
 }
 
 func value[T Float](v T) (T, error) {
-	if !isFinite(v) {
-		return 0, &NoValueError{"the result is not a finite value of the type"}
-	}
-	return v, nil
+	return choose(isFinite(v), v, T(0)), choose(isFinite(v), error(nil), error(&NoValueError{"the result is not a finite value of the type"}))
 }
