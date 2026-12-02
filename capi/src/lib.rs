@@ -808,37 +808,37 @@ mod tests {
     }
 
     macro_rules! compare {
-                    ($f:ident, $marker:expr, $expected:expr, $bits:expr, [$($name:literal),*], $($arg:expr),*) => {{
-                        let marker = $marker;
-                        let mut out = marker;
-                        // SAFETY: inputs live through the call; out is separate writable storage.
-                        let status = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
-                        match $expected {
-                            Ok(expected) => { assert_eq!(status, 0); assert_eq!(($bits)(out), ($bits)(expected)); }
-                            Err(e) => { assert_eq!(status, error_code(&e, &[$($name),*])); assert_eq!(out, marker); }
-                        }
-                    }};
-                }
+        ($f:ident, $marker:expr, $expected:expr, $bits:expr, [$($name:literal),*], $($arg:expr),*) => {{
+            let marker = $marker;
+            let mut out = marker;
+            // SAFETY: inputs live through the call; out is separate writable storage.
+            let status = unsafe { $f($($arg,)* &raw mut out, core::ptr::null_mut()) };
+            match $expected {
+                Ok(expected) => { assert_eq!(status, 0); assert_eq!(($bits)(out), ($bits)(expected)); }
+                Err(e) => { assert_eq!(status, error_code(&e, &[$($name),*])); assert_eq!(out, marker); }
+            }
+        }};
+    }
     macro_rules! gradients {
-                    ($t:ty, $f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
-                        let mut a: $t = 123.0; let mut b: $t = 123.0; let mut c: $t = 123.0;
-                        let mut pointers = [&raw mut a, &raw mut b, &raw mut c];
-                        for (p, null) in pointers.iter_mut().zip($nulls) { if null { *p = core::ptr::null_mut(); } }
-                        let [pa,pb,pc] = pointers;
-                        // SAFETY: outputs are separate live values or null pointers supported by the boundary.
-                        let status = unsafe { $f($($arg,)+ pa,pb,pc,core::ptr::null_mut()) };
-                        assert_eq!(status, $want);
-                        if status == 0 { assert_eq!(Some([a,b,c].map(<$t>::to_bits)), $expected.ok().map(|g: [$t;3]| g.map(<$t>::to_bits))); }
-                        else { assert_eq!([a,b,c].map(<$t>::to_bits), [123.0;3].map(<$t>::to_bits)); }
-                    }};
-                }
+        ($t:ty, $f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
+            let mut a: $t = 123.0; let mut b: $t = 123.0; let mut c: $t = 123.0;
+            let mut pointers = [&raw mut a, &raw mut b, &raw mut c];
+            for (p, null) in pointers.iter_mut().zip($nulls) { if null { *p = core::ptr::null_mut(); } }
+            let [pa,pb,pc] = pointers;
+            // SAFETY: outputs are separate live values or null pointers supported by the boundary.
+            let status = unsafe { $f($($arg,)+ pa,pb,pc,core::ptr::null_mut()) };
+            assert_eq!(status, $want);
+            if status == 0 { assert_eq!(Some([a,b,c].map(<$t>::to_bits)), $expected.ok().map(|g: [$t;3]| g.map(<$t>::to_bits))); }
+            else { assert_eq!([a,b,c].map(<$t>::to_bits), [123.0;3].map(<$t>::to_bits)); }
+        }};
+    }
     macro_rules! null_call {
-                        ($f:ident, $want:expr, $($arg:expr),+) => {{
-                            // SAFETY: null outputs are rejected and all nonnull input arrays are live.
-                            let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
-                            assert_eq!(status,$want);
-                        }};
-                    }
+        ($f:ident, $want:expr, $($arg:expr),+) => {{
+            // SAFETY: null outputs are rejected and all nonnull input arrays are live.
+            let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
+            assert_eq!(status,$want);
+        }};
+    }
     macro_rules! fit_sample_tests {
         ($mod:ident, $t:ty, $($export:ident as $local:ident),+ $(,)?) => {
             mod $mod {
