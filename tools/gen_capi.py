@@ -66,6 +66,8 @@ def struct_lines(lines: list[str], start: int) -> tuple[int, list[str]]:
     index = start + 1
     while index < len(lines) and lines[index].startswith("#["):
         index += 1
+    if index == len(lines):
+        reject(start + 1, lines[start])
     match = re.fullmatch(r"pub struct (\w+)(<T>)? \{", lines[index])
     if not match:
         reject(index + 1, lines[index])
@@ -141,6 +143,17 @@ def macro_end(lines: list[str], start: int) -> int:
     return index
 
 
+def fixed_line(signature: str, number: int) -> tuple[str, str]:
+    """Validate a fixed export signature and return its C declaration."""
+    match = re.fullmatch(r'pub extern "C" fn (\w+)\((.*) \{', signature)
+    if not match or match[1] not in FIXED or match[2] != FIXED[match[1]]:
+        reject(number, signature)
+    name = match[1]
+    params = "int32_t code" if name != "rm_extreme_version" else "void"
+    kind = "int32_t " if name == "rm_extreme_error_kind" else "const char *"
+    return name, f"{kind}{name}({params});"
+
+
 def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
     """Collect constants, typedefs and all exports, failing closed on unfamiliar forms."""
     constants, structs, exports = [], [], []
@@ -155,7 +168,9 @@ def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
                 reject(number, line)
             claim(match[1], names, number, line)
             constants.append(f"#define {match[1]} {match[3]}{'u' if match[2] == 'u32' else ''}")
-        elif line == "#[repr(C)]":
+        elif line.startswith("#[repr(C)]"):
+            if line != "#[repr(C)]":
+                reject(number, line)
             index, found = struct_lines(lines, index)
             for typedef in found:
                 claim(typedef.rsplit(" ", 1)[1][:-1], names, number, line)
@@ -167,17 +182,12 @@ def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
             for declaration in found[1:]:
                 claim(declaration.split("(", 1)[0].split()[-1], names, number, line)
             exports.extend(found)
-        elif line == "#[unsafe(no_mangle)]":
+        elif line.strip() == "#[unsafe(no_mangle)]":
             index += 1
             signature = lines[index] if index < len(lines) else ""
-            match = re.fullmatch(r'pub extern "C" fn (\w+)\((.*) \{', signature)
-            if not match or match[1] not in FIXED or match[2] != FIXED[match[1]]:
-                reject(number, signature)
-            name = match[1]
+            name, declaration = fixed_line(signature, number)
             claim(name, names, number, signature)
-            params = "int32_t code" if name != "rm_extreme_version" else "void"
-            kind = "int32_t " if name == "rm_extreme_error_kind" else "const char *"
-            fixed[name] = f"{kind}{name}({params});"
+            fixed[name] = declaration
         index += 1
     if fixed.keys() != FIXED.keys():
         reject(len(lines), f"missing fixed functions: {', '.join(FIXED.keys() - fixed.keys())}")
