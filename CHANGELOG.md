@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std static library, stateless error codes, error details, generated header `capi/include/ricemath_extreme.h`, 31 functions in f64 and f32, not published).
+
 ## 0.1.0
 
 - Repository seeded (gate, rules, licences, lint standard v1).
