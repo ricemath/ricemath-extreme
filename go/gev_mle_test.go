@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestGevFitMleMeanExcessGpdMeanExcessRunsClusterCountIntervalsExtremalIndexHillEstimatorMomentEstimatorPickandsEstimatorReplay(t *testing.T) {
+func TestGevFitMleMeanExcessIndicesReplay(t *testing.T) {
 	replayGevMle[float64](t)
 	replayGevMle[float32](t)
 	replayExcess[float64](t)
