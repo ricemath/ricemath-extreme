@@ -84,31 +84,17 @@ func load[T Float](names map[string][]float64) []row {
 }
 
 func output[T Float](v any, field string) (float64, bool) {
+	var fields map[string]T
 	switch p := v.(type) {
 	case T:
 		return float64(p), field == ""
 	case Params[T]:
-		switch field {
-		case "loc":
-			return float64(p.Loc), true
-		case "scale":
-			return float64(p.Scale), true
-		case "shape":
-			return float64(p.Shape), true
-		}
+		fields = map[string]T{"loc": p.Loc, "scale": p.Scale, "shape": p.Shape}
 	case LMoments[T]:
-		switch field {
-		case "l1":
-			return float64(p.L1), true
-		case "l2":
-			return float64(p.L2), true
-		case "l3":
-			return float64(p.L3), true
-		case "t3":
-			return float64(p.T3), true
-		}
+		fields = map[string]T{"l1": p.L1, "l2": p.L2, "l3": p.L3, "t3": p.T3}
 	}
-	return 0, false
+	y, ok := fields[field]
+	return float64(y), ok
 }
 
 func checkValue[T Float](r row, v any, e error, p *report) string {
