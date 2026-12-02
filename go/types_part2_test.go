@@ -117,3 +117,28 @@ func TestParamsLMomentsAndFloatHelpers(t *testing.T) {
 	require(t, sqrt(4.0) == 2 && powf(2.0, 10.0) == 1024, "math")
 	require(t, checkData([]float64{1, math.NaN()}, 3).Error() == "invalid input data: has too few values" && checkData([]float64{math.NaN()}, 1) != nil && checkSorted([]float64{2, 1}) != nil && checkSorted([]float64{1, 2}) == nil, "data")
 }
+
+// TestReplayValueFailuresKeepReport checks the Rust helper's early-error and NaN rules.
+func TestReplayValueFailuresKeepReport(t *testing.T) {
+	r := append([]string(nil), load[float64]()[0]...)
+	p := report{worst: 1}
+	require(t, !checkValue[float64](r, "", 0.0, &NoValueError{"test"}, &p), "unexpected error passed")
+	require(t, p.worst == 1, "an error return must not contribute a numeric result", p)
+	require(t, !checkValue[float64](r, "", math.NaN(), nil, &p), "NaN passed")
+	require(t, p.worst == 1, "NaN must not poison the largest measured error", p)
+}
+
+func TestReplayMissingFunctionAndWrongErrors(t *testing.T) {
+	sink := &replaySink{}
+	r := replayArgs[float64, float64](sink, "missing_function", GevPdf[float64])
+	require(t, r.rows == 0 && len(sink.m) == 1 && strings.HasPrefix(sink.m[0], "failed rows"), r, sink.m)
+	sink = &replaySink{}
+	replayArgs[float64, float64](sink, "gev_cdf", func(x, l, s, k float64) (float64, error) {
+		v, e := GevCdf(x, l, s, k)
+		if e != nil {
+			e = &InvalidInputError{"wrong", "test"}
+		}
+		return v, e
+	})
+	require(t, len(sink.m) == 1 && strings.HasPrefix(sink.m[0], "failed rows"), sink.m)
+}
