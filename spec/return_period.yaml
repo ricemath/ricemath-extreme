@@ -1,0 +1,33 @@
+# Return-period and normal-approximation interval contract.
+name: return_period
+module: return_level
+status: implemented
+row: EXTREME-RETURN-PERIOD-AND-NORMAL-INTERVALS
+functions: [gev_return_period, gpd_return_period, gev_return_level_interval, gpd_return_level_interval]
+signatures: |
+  pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gpd_return_period<T: Float>(level: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn gev_return_level_interval<T: Float>(period: T, loc: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T) -> Result<[T; 2], Error>
+  pub fn gpd_return_level_interval<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T) -> Result<[T; 2], Error>
+summary: "Return periods in blocks or observations and normal delta-method return-level intervals"
+fixture: ../data/return_period.tsv gev_return_period
+formula: "GEV period = -1/expm1(-exp(-L)); GPD period = exp(L)/rate; L = log1p(shape * standardized_level)/shape, continuous at zero; interval = level +/- z sqrt(variance)"
+range_note: "Finite inputs; scale > 0; rate in (0,1]; z > 0. Upper support end: NoValue; GEV lower end: 1; GPD level below threshold: InvalidInput level. Interval covariance order (loc,scale,shape) for GEV, (rate,scale,shape) with fixed threshold for GPD; finite symmetric covariance, nonnegative finite quadratic form; nonfinite results: NoValue. Bounds need not lie in distribution support."
+citations:
+  - source: "Distribution definitions and normal approximation, derived from the mathematics"
+    locator: missing
+    read: none
+  - source: "scipy.stats genextreme and genpareto, BSD-3-Clause; values only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 rows, when replayed, then every component and error matches its C9 bound and name; routes_o_x_p_both_float_types"
+    test: tests/return_period.rs
+  - route: X
+    what: "Given scipy survival values and quantile finite differences, when replayed, then periods and interval bounds agree within the coarse bound; routes_o_x_p_both_float_types"
+    test: tests/return_period.rs
+  - route: P
+    what: "Given both float types, when levels are inverted, then periods agree within 64 eps; interval midpoint equals level and zero covariance gives zero width; routes_o_x_p_both_float_types. Given support ends and invalid inputs, when evaluated, then boundary values and first error names match; routes_o_x_p_both_float_types"
+    test: tests/return_period.rs
+types: [f32, f64]
