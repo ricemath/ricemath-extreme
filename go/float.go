@@ -60,12 +60,7 @@ func checkData[T Float](data []T, minLen int) error {
 }
 
 func checkSorted[T Float](data []T) error {
-	for i := 1; i < len(data); i++ {
-		if data[i-1] > data[i] || isNaN(data[i-1]) || isNaN(data[i]) {
-			return invalid(false, "data", "must be sorted ascending")
-		}
-	}
-	return nil
+	return invalid(slices.IsSortedFunc(data, func(a, b T) int { return choose(a >= b, 0, -1) }), "data", "must be sorted ascending")
 }
 
 func value[T Float](v T) (T, error) {
