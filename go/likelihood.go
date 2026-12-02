@@ -4,14 +4,14 @@ func likelihoodParams[T Float](data []T, loc, scale, shape T, gev bool) error {
 	return firstError(checkData(data, 1), checkFinite(choose(gev, "loc", "threshold"), loc), checkPositive("scale", scale), checkFinite("shape", shape))
 }
 
-func likelihoodLevel[T Float](x, loc, scale, shape T, gpd bool) (T, error) {
+func likelihoodLevel[T Float](x, loc, scale, shape T) (T, error) {
 	z := (x - loc) / scale
 	if !isFinite(z) {
-		return 0, &NoValueError{choose(gpd, "(x - threshold) / scale is not finite", "(x - loc) / scale is not finite")}
+		return 0, &NoValueError{"(x - loc) / scale is not finite"}
 	}
 	u := shape * z
-	if u <= -1 || (gpd && z < 0) {
-		return 0, &NoValueError{choose(gpd, "an observation is outside the GPD support", "an observation is outside the GEV support")}
+	if u <= -1 {
+		return 0, &NoValueError{"a value is outside the GEV support"}
 	}
 	return z * log1pRatio(u), nil
 }
@@ -22,10 +22,15 @@ func logLikelihood[T Float](data []T, loc, scale, shape T, gev bool) (T, error) 
 	}
 	logScale, sum := ln(scale), T(0)
 	for _, x := range data {
-		l, e := likelihoodLevel(x, loc, scale, shape, !gev)
-		if e != nil {
-			return 0, e
+		z := (x - loc) / scale
+		if !isFinite(z) {
+			return 0, &NoValueError{choose(gev, "(x - loc) / scale is not finite", "(x - threshold) / scale is not finite")}
 		}
+		u := shape * z
+		if u <= -1 || (!gev && z < 0) {
+			return 0, &NoValueError{choose(gev, "an observation is outside the GEV support", "an observation is outside the GPD support")}
+		}
+		l := z * log1pRatio(u)
 		term := -logScale - T((1+shape)*l)
 		if gev {
 			term -= exp(-l)
@@ -65,7 +70,7 @@ func GevRLargestLogLikelihood[T Float](data []T, r int, loc, scale, shape T) (T,
 	for start := 0; start < len(data); start += r {
 		term, last := T(0), T(0)
 		for _, x := range data[start : start+r] {
-			l, e := likelihoodLevel(x, loc, scale, shape, false)
+			l, e := likelihoodLevel(x, loc, scale, shape)
 			if e != nil {
 				return 0, e
 			}
@@ -90,13 +95,13 @@ func PointProcessLogLikelihood[T Float](data []T, threshold, blocks, loc, scale,
 	if e := firstError(checkPositive("blocks", blocks), checkParams(loc, scale, shape)); e != nil {
 		return 0, e
 	}
-	l, e := likelihoodLevel(threshold, loc, scale, shape, false)
+	l, e := likelihoodLevel(threshold, loc, scale, shape)
 	if e != nil {
 		return 0, e
 	}
 	sum, logScale := -blocks*exp(-l), ln(scale)
 	for _, x := range data {
-		l, e := likelihoodLevel(x, loc, scale, shape, false)
+		l, e := likelihoodLevel(x, loc, scale, shape)
 		if e != nil {
 			return 0, e
 		}
