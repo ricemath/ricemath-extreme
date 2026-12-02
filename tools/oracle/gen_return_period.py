@@ -34,7 +34,6 @@ def oracle(
     return LEVELS[fun](*a) + (2 * comp - 1) * z * mp.sqrt(var)
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -77,7 +76,8 @@ if __name__ == "__main__":
                 )
         for z in (None, 1.96):
             for pos, bad, name in (
-                (-2, 0.0, "scale"), (0, 0.0, "level" if z is None else "period")
+                (-2, 0.0, "scale"),
+                (0, 0.0, "level" if z is None else "period"),
             ):
                 if z is None and pos == 0:
                     continue
@@ -143,7 +143,9 @@ if __name__ == "__main__":
                     v = (b[0] - loc) / scale
                     u = shape * v
                     ll = v if u == 0 else v * (np.log1p(u) / u)
-                    mirrored = float(-one / np.expm1(-np.exp(-ll)) if fun == "gev" else np.exp(ll) / b[1])
+                    mirrored = float(
+                        -one / np.expm1(-np.exp(-ll)) if fun == "gev" else np.exp(ll) / b[1]
+                    )
                 else:
                     ll = -np.log(-np.log1p(-one / b[0])) if fun == "gev" else np.log(b[0] * b[1])
                     u = b[-1] * ll
@@ -171,7 +173,9 @@ if __name__ == "__main__":
                     b = np.array(points).T
                     q = dist.isf(
                         1 / b[0] / (1 if fun == "gev" else b[1]),
-                        -b[-1] if fun == "gev" else b[-1], loc=b[-3], scale=b[-2],
+                        -b[-1] if fun == "gev" else b[-1],
+                        loc=b[-3],
+                        scale=b[-2],
                     )
                     g = (q[1::2] - q[2::2]) / (2 * np.array(steps))
                     x = q[0] + (2 * comp - 1) * z * float(np.sqrt(g @ c @ g))
