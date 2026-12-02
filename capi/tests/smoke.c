@@ -77,6 +77,10 @@ static int all_zero(const unsigned char *p, size_t n)
 #define V(x) ((FT)(x))
 #define W(x) ((double)(x))
 #define OK1(call, name) o = V(777); r = (call); chk_fin(r, W(o), name)
+#define EQ(call, want, tol, name) o = V(777); r = (call); chk_eq(r, W(o), want, tol, name)
+#define GRAD(call, name) r = (call); chk_fin3(r, W(a), W(b), W(c), name)
+#define PAR(call, fn, name) r = (call); fn(r, W(p.loc), W(p.scale), W(p.shape), name)
+#define LMOM(call, name) r = (call); g[0] = W(l.l1); g[1] = W(l.l2); g[2] = W(l.l3); g[3] = W(l.t3); chk_fin4(r, g, name)
 #define ERR1(call, code, name) o = V(777); r = (call); chk_code(r, code, W(o), name)
 
 /* One macro writes the checks of both types. */
@@ -90,17 +94,17 @@ static void exact##S(void) \
     FT b = V(777); \
     FT c = V(777); \
     int32_t r; \
-    chk_eq(F(gpd_return_level, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &o, D), W(o), 2.0, 0.0, "gpd_return_level exact" #S); \
-    chk_eq(F(mean_excess, S)(m, 4, V(2), &o, D), W(o), 2.5, 0.0, "mean_excess exact" #S); \
+    EQ(F(gpd_return_level, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &o, D), 2.0, 0.0, "gpd_return_level exact" #S); \
+    EQ(F(mean_excess, S)(m, 4, V(2), &o, D), 2.5, 0.0, "mean_excess exact" #S); \
     r = F(gpd_return_level_gradient, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &a, &b, &c, D); \
     check(r == 0, "gpd gradient code" #S); \
     check(W(a) == 6.0 && W(b) == 0.0 && W(c) == 0.0, "gpd_return_level_gradient exact" #S); \
-    chk_eq(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0), id, &o, D), W(o), 1.0, 0.0, "gev variance exact" #S); \
-    chk_eq(F(gpd_return_level_variance, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), id, &o, D), W(o), 36.0, 0.0, "gpd variance exact" #S); \
+    EQ(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0), id, &o, D), 1.0, 0.0, "gev variance exact" #S); \
+    EQ(F(gpd_return_level_variance, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), id, &o, D), 36.0, 0.0, "gpd variance exact" #S); \
     r = F(gev_cdf, S)(V(1), V(0), V(1), V(0.1), &a, D); \
     r |= F(gev_sf, S)(V(1), V(0), V(1), V(0.1), &b, D); \
     chk_eq(r, W(a) + W(b), 1.0, TOL, "cdf + sf is 1" #S); \
-    chk_eq(F(gev_cdf, S)(V(3), V(3), V(2), V(0.5), &o, D), W(o), 0.36787944117144233, TOL, "gev_cdf at loc" #S); \
+    EQ(F(gev_cdf, S)(V(3), V(3), V(2), V(0.5), &o, D), 0.36787944117144233, TOL, "gev_cdf at loc" #S); \
 }
 
 #define RUN_FUNCS(S, FT) \
@@ -140,36 +144,37 @@ static void structs##S(void) \
     FT b = V(777); \
     FT c = V(777); \
     double g[4]; \
-    P p; \
-    L l; \
+    int32_t r; \
+    P p = {V(0), V(0), V(0)}; \
+    L l = {V(0), V(0), V(0), V(0)}; \
     check(sizeof(P) == 3 * sizeof(FT) && offsetof(P, loc) == 0 && offsetof(P, scale) == sizeof(FT) \
           && offsetof(P, shape) == 2 * sizeof(FT), "layout params" #S); \
     check(sizeof(L) == 4 * sizeof(FT) && offsetof(L, l1) == 0 && offsetof(L, l2) == sizeof(FT) \
           && offsetof(L, l3) == 2 * sizeof(FT) && offsetof(L, t3) == 3 * sizeof(FT), "layout l_moments" #S); \
-    chk_fin3(F(gev_return_level_gradient, S)(V(100), V(0), V(1), V(0.1), &a, &b, &c, D), W(a), W(b), W(c), "gev gradient" #S); \
-    chk_fin3(F(gpd_return_level_gradient, S)(V(100), V(0.05), V(0), V(1), V(0.1), &a, &b, &c, D), W(a), W(b), W(c), "gpd gradient" #S); \
-    chk_fin4(F(gev_l_moments, S)(V(0), V(1), V(0.1), &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "gev_l_moments" #S); \
-    chk_fin4(F(gpd_l_moments, S)(V(0), V(1), V(0.1), &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "gpd_l_moments" #S); \
-    chk_fin4(F(sample_l_moments, S)(s, 10, &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "sample_l_moments" #S); \
-    chk_fin3(F(gev_fit_pwm, S)(s, 10, &p, D), W(p.loc), W(p.scale), W(p.shape), "gev_fit_pwm" #S); \
-    chk_fin3(F(gpd_fit_pwm, S)(s, 10, V(0.5), &p, D), W(p.loc), W(p.scale), W(p.shape), "gpd_fit_pwm" #S); \
+    GRAD(F(gev_return_level_gradient, S)(V(100), V(0), V(1), V(0.1), &a, &b, &c, D), "gev gradient" #S); \
+    GRAD(F(gpd_return_level_gradient, S)(V(100), V(0.05), V(0), V(1), V(0.1), &a, &b, &c, D), "gpd gradient" #S); \
+    LMOM(F(gev_l_moments, S)(V(0), V(1), V(0.1), &l, D), "gev_l_moments" #S); \
+    LMOM(F(gpd_l_moments, S)(V(0), V(1), V(0.1), &l, D), "gpd_l_moments" #S); \
+    LMOM(F(sample_l_moments, S)(s, 10, &l, D), "sample_l_moments" #S); \
+    PAR(F(gev_fit_pwm, S)(s, 10, &p, D), chk_fin3, "gev_fit_pwm" #S); \
+    PAR(F(gpd_fit_pwm, S)(s, 10, V(0.5), &p, D), chk_fin3, "gpd_fit_pwm" #S); \
     p.loc = p.scale = p.shape = V(777); \
-    chk_mle(F(gev_fit_mle, S)(s, 10, &p, D), W(p.loc), W(p.scale), W(p.shape), "gev_fit_mle" #S); \
+    PAR(F(gev_fit_mle, S)(s, 10, &p, D), chk_mle, "gev_fit_mle" #S); \
     p.loc = p.scale = p.shape = V(777); \
-    chk_mle(F(gpd_fit_mle, S)(s, 10, V(0.5), &p, D), W(p.loc), W(p.scale), W(p.shape), "gpd_fit_mle" #S); \
+    PAR(F(gpd_fit_mle, S)(s, 10, V(0.5), &p, D), chk_mle, "gpd_fit_mle" #S); \
 }
 
 #define RUN_ERRORS(S, FT, L, P) \
 static void errors##S(void) \
 { \
-    P p; \
+    P p = {V(0), V(0), V(0)}; \
     const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
     const FT u[3] = {V(3), V(1), V(2)}; \
     const FT bad[9] = {V(1), V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
     FT o = V(0); \
     FT a = V(777); \
     FT b = V(777); \
-    L l; \
+    L l = {V(0), V(0), V(0), V(0)}; \
     int32_t r; \
     ERR1(F(gev_pdf, S)(V(1), V(0), V(-1), V(0.1), &o, D), 769, "gev_pdf scale -1" #S); \
     ERR1(F(gev_mean, S)(V(0), V(1), V(1), &o, D), 2, "gev_mean shape 1" #S); \
