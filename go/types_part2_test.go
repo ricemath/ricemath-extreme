@@ -100,7 +100,7 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 			}
 			_, e := f(a[0], a[1], a[2], a[3])
 			var bad *InvalidInputError
-			if !errors.As(e, &bad) || (bad.Name != name && !(i == 0 && bad.Name == "p")) {
+			if !errors.As(e, &bad) || (bad.Name != name && (i != 0 || bad.Name != "p")) {
 				t.Fatal(name, e)
 			}
 		}
@@ -180,5 +180,50 @@ func TestFloatHelpers(t *testing.T) {
 	near(t, abs(-2.5), 2.5, 0)
 	if checkData([]float64{1, math.NaN()}, 3).Error() != "invalid input data: has too few values" || checkData([]float64{1, math.NaN()}, 1) == nil || checkSorted([]float64{2, 1}) == nil || checkSorted([]float64{1, 1, 2}) != nil {
 		t.Fatal("data checks")
+	}
+}
+
+func TestReplayAdaptersAndFields(t *testing.T) {
+	sink := &replaySink{}
+	replay1(sink, "absent", func(float64) (float64, error) { return 0, nil })
+	replay2(sink, "absent", func(float64, float64) (float64, error) { return 0, nil })
+	replay3(sink, "absent", func(float64, float64, float64) (float64, error) { return 0, nil })
+	replay5(sink, "absent", func(float64, float64, float64, float64, float64) (float64, error) { return 0, nil })
+	replayData(sink, "absent", func([]float64) (Params[float64], error) { return Params[float64]{}, nil })
+	replayData1(sink, "absent", func([]float64, float64) (Params[float64], error) { return Params[float64]{}, nil })
+	replayData3(sink, "absent", func([]float64, float64, float64, float64) (LMoments[float64], error) { return LMoments[float64]{}, nil })
+	if len(sink.messages) != 7 {
+		t.Fatal(sink.messages)
+	}
+	for _, msg := range sink.messages {
+		if !strings.Contains(msg, "no rows of absent") {
+			t.Fatal(msg)
+		}
+	}
+	for _, c := range []struct {
+		v     any
+		field string
+		want  float64
+		ok    bool
+	}{{0.5, "", 0.5, true}, {0.5, "loc", 0.5, false}, {Params[float64]{1, 2, 3}, "scale", 2, true}, {Params[float64]{1, 2, 3}, "loc", 1, true}, {Params[float64]{1, 2, 3}, "shape", 3, true}, {LMoments[float64]{1, 2, 3, 4}, "l1", 1, true}, {LMoments[float64]{1, 2, 3, 4}, "l2", 2, true}, {LMoments[float64]{1, 2, 3, 4}, "l3", 3, true}, {LMoments[float64]{1, 2, 3, 4}, "t3", 4, true}, {nil, "", 0, false}} {
+		y, ok := output[float64](c.v, c.field)
+		if y != c.want || ok != c.ok {
+			t.Fatal(c, y, ok)
+		}
+	}
+}
+
+func TestReplayBounds(t *testing.T) {
+	r := row{o: 1, scale: 0, k: 16}
+	p := report{}
+	if checkValue[float64](r, 1.0, nil, &p) != "" || checkValue[float64](r, 1+math.Ldexp(1, -52), nil, &p) == "" || checkValue[float64](r, math.NaN(), nil, &p) == "" {
+		t.Fatal("exact or NaN bound")
+	}
+	r.scale, r.x, r.hasX = 1, 2, true
+	if checkValue[float64](r, 1.0, nil, &p) != "" || p.xRows != 1 {
+		t.Fatal("route X allowance")
+	}
+	if errorOK("InvalidInput:x", &InvalidInputError{"p", "wrong"}) || errorOK("NoValue", &NoConvergenceError{"wrong"}) {
+		t.Fatal("error match")
 	}
 }
