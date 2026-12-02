@@ -115,7 +115,6 @@ func TestParamsLMomentsAndFloatHelpers(t *testing.T) {
 	require(t, p.Scale == 2 && m.T3 == m.L3/m.L2, p, m)
 
 	require(t, fmin(math.NaN(), 1) == 1 && fmax(math.NaN(), 1) == 1 && isNaN(fmin(1, math.NaN())) && isNaN(fmax(1, math.NaN())), "NaN")
-	near(t, sqrt(4.0), 2, 0)
-	near(t, powf(2.0, 10.0), 1024, 0)
+	require(t, sqrt(4.0) == 2 && powf(2.0, 10.0) == 1024, "math")
 	require(t, checkData([]float64{1, math.NaN()}, 3).Error() == "invalid input data: has too few values" && checkData([]float64{math.NaN()}, 1) != nil && checkSorted([]float64{2, 1}) != nil && checkSorted([]float64{1, 2}) == nil, "data")
 }
