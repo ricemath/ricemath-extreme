@@ -51,7 +51,7 @@ func IntervalsExtremalIndex[T Float](data []T, threshold T) (T, error) {
 			if seen {
 				small, count = small && gap <= 2, count+1
 				sum, squares = sum+gap, squares+T(gap*gap)
-				shifted, products = shifted+gap-1, products+T((gap-1)*(gap-2))
+				shifted, products = shifted+(gap-1), products+T((gap-1)*(gap-2))
 			}
 			seen, gap = true, 0
 		}
