@@ -46,7 +46,9 @@ func TestGevFitPwmGpdFitPwmProperties(t *testing.T) {
 		m, em := SampleLMoments(data)
 		factor := func(c float64) float64 {
 			u := fit.Shape * math.Log(c)
-			if u == 0 { return math.Log(c) }
+			if u == 0 {
+				return math.Log(c)
+			}
 			return math.Log(c) * math.Expm1(u) / u
 		}
 		require(t, firstError(e, em) == nil && abs(2*factor(3)/factor(2)-3-m.T3) <= 1e-13, fit, m, e, em)
