@@ -48,14 +48,17 @@ func checkProbability[T Float](name string, v T) error {
 	return invalidUnless(isFinite(v) && v >= 0 && v <= 1, name, "must be finite, at least 0 and at most 1")
 }
 
+func firstError(errors ...error) error {
+	for _, e := range errors {
+		if e != nil {
+			return e
+		}
+	}
+	return nil
+}
+
 func checkParams[T Float](loc, scale, shape T) error {
-	if e := checkFinite("loc", loc); e != nil {
-		return e
-	}
-	if e := checkPositive("scale", scale); e != nil {
-		return e
-	}
-	return checkFinite("shape", shape)
+	return firstError(checkFinite("loc", loc), checkPositive("scale", scale), checkFinite("shape", shape))
 }
 
 func checkData[T Float](data []T, minLen int) error {
