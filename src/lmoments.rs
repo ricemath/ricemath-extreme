@@ -37,6 +37,33 @@ fn a_term<T: Float>(xi: T, c: T) -> T {
     ln_c * exprel(xi * ln_c)
 }
 
+/// The GEV L-kurtosis numerator divided by `a(2)`, expanded near zero.
+fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
+    let ln2 = T::TWO.ln();
+    let ln3 = T::from_f64(3.0).ln();
+    let ln4 = T::from_f64(4.0).ln();
+    let first_coefficient = T::from_f64(6.0 * libm::log(2.0) - 10.0 * libm::log(1.5));
+    let mut numerator = first_coefficient;
+    let mut shape_power = T::ONE;
+    let mut factorial = T::ONE;
+    let mut ln2_power = ln2;
+    let mut ln3_power = ln3;
+    let mut ln4_power = ln4;
+    let mut n = T::TWO;
+    for _ in 2..=6 {
+        shape_power = shape_power * shape;
+        factorial = factorial * n;
+        ln2_power = ln2_power * ln2;
+        ln3_power = ln3_power * ln3;
+        ln4_power = ln4_power * ln4;
+        let coefficient = T::from_f64(5.0) * ln4_power - T::from_f64(10.0) * ln3_power
+            + T::from_f64(6.0) * ln2_power;
+        numerator = numerator + shape_power * coefficient / factorial;
+        n = n + T::ONE;
+    }
+    numerator / a_term(shape, T::TWO)
+}
+
 /// Builds [`LMoments`] after checking that each field is a finite value.
 fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
     let l2 = value(l2)?;
@@ -135,4 +162,75 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     let l2 = scale / ((T::ONE - shape) * (T::TWO - shape));
     let t3 = (T::ONE + shape) / (three - shape);
     moments_of(l1, l2, t3)
+}
+
+/// Returns the L-kurtosis `t4` of the GEV distribution.
+///
+/// # Usage
+///
+/// Compute the population L-kurtosis of the GEV distribution.
+/// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+/// The result is dimensionless and remains continuous at shape zero.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite shape and [`Error::NoValue`] when shape is at least one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::lmoments::gev_l_kurtosis;
+/// assert!((gev_l_kurtosis(0.0_f64).unwrap() - (16.0 - 10.0 * 3.0_f64.log2())).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// [`gev_l_moments`] returns the first three L-moments and L-skewness.
+/// The GPD counterpart is [`gpd_l_kurtosis`].
+pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
+    crate::error::check_finite("shape", shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
+    }
+    if shape.abs() <= T::from_f64(0.001) {
+        return value(gev_l_kurtosis_near_zero(shape));
+    }
+    let a2 = a_term(shape, T::TWO);
+    let a3 = a_term(shape, T::from_f64(3.0));
+    let a4 = a_term(shape, T::from_f64(4.0));
+    value((T::from_f64(5.0) * a4 - T::from_f64(10.0) * a3 + T::from_f64(6.0) * a2) / a2)
+}
+
+/// Returns the L-kurtosis `t4` of the GPD distribution.
+///
+/// # Usage
+///
+/// Compute the population L-kurtosis of the GPD distribution.
+/// `shape` is finite and uses the Coles convention. Values require `shape < 1`.
+/// The result is dimensionless and remains continuous at shape zero.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a nonfinite shape and [`Error::NoValue`] when shape is at least one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::lmoments::gpd_l_kurtosis;
+/// assert!((gpd_l_kurtosis(0.0_f64).unwrap() - 1.0 / 6.0).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`gpd_l_moments`] returns the first three L-moments and L-skewness.
+/// The GEV counterpart is [`gev_l_kurtosis`].
+pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
+    crate::error::check_finite("shape", shape)?;
+    if shape >= T::ONE {
+        return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
+    }
+    let two = T::TWO;
+    let three = T::from_f64(3.0);
+    let four = T::from_f64(4.0);
+    value((T::ONE + shape) * (two + shape) / ((three - shape) * (four - shape)))
 }
