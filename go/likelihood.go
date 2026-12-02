@@ -130,20 +130,14 @@ func ratioDerivatives[T Float](u, r T) (T, T) {
 
 func derivativeTerms[T Float](z, q, shape T, gev bool) ([3]T, [3][3]T) {
 	u := shape * z
-	inv := 1 / (1 + u)
-	r := log1pRatio(u)
+	inv, r := 1/(1+u), log1pRatio(u)
 	rp, rpp := ratioDerivatives(u, r)
 	l := z * r
-	e := T(0)
-	if gev {
-		e = exp(-l)
-	}
+	e := choose(gev, exp(-l), T(0))
 	a := e - 1 - shape
 	dl := [3]T{T(-q * inv), T(-z*q) * inv, T(z*z) * rp}
 	inv2 := inv * inv
-	ms := T(q*q) * inv2
-	mx := T(q*z) * inv2
-	sx := T(T(q*z)*z) * inv2
+	ms, mx, sx := T(q*q)*inv2, T(q*z)*inv2, T(T(q*z)*z)*inv2
 	ddl := [3][3]T{{-shape * ms, ms, mx}, {ms, T(T(T(q*q)*z)*(2+u)) * inv2, sx}, {mx, sx, T(T(z*z)*z) * rpp}}
 	score, info := [3]T{}, [3][3]T{}
 	for i, li := range dl {
@@ -183,57 +177,38 @@ func derivatives[T Float](data []T, loc, scale, shape T, gev bool) ([3]T, [3][3]
 	return score, info, nil
 }
 
-func finiteComponents[T Float](v []T) error {
-	for _, x := range v {
-		if _, e := value(x); e != nil {
-			return e
+func finiteComponents[T Float](e error, rows ...[]T) error {
+	for _, row := range rows {
+		for _, x := range row {
+			e = firstError(e, checkFiniteResult(x))
 		}
 	}
-	return nil
+	return e
 }
+func checkFiniteResult[T Float](x T) error { _, e := value(x); return e }
 
 // GevScore returns the gradient of GevLogLikelihood in (loc, scale, shape) order, with inverse parameter units. InvalidInputError checks data then parameters in order; NoValueError denotes outside support or nonfinite requested components.
 func GevScore[T Float](data []T, loc, scale, shape T) ([3]T, error) {
 	s, _, e := derivatives(data, loc, scale, shape, true)
-	if e == nil {
-		e = finiteComponents(s[:])
-	}
-	return s, e
+	return s, finiteComponents(e, s[:])
 }
 
 // GevObservedInformation returns the negative Hessian of GevLogLikelihood in (loc, scale, shape) order, with inverse products of parameter units. InvalidInputError checks data then parameters in order; NoValueError denotes outside support or nonfinite requested components.
 func GevObservedInformation[T Float](data []T, loc, scale, shape T) ([3][3]T, error) {
 	_, h, e := derivatives(data, loc, scale, shape, true)
-	if e == nil {
-		for _, row := range h {
-			if e = finiteComponents(row[:]); e != nil {
-				break
-			}
-		}
-	}
-	return h, e
+	return h, finiteComponents(e, h[0][:], h[1][:], h[2][:])
 }
 
 // GpdScore returns the gradient of GpdLogLikelihood in (scale, shape) order at fixed threshold, with inverse parameter units. InvalidInputError checks data, threshold, scale and shape in order; NoValueError denotes outside support or nonfinite requested components.
 func GpdScore[T Float](data []T, threshold, scale, shape T) ([2]T, error) {
 	s, _, e := derivatives(data, threshold, scale, shape, false)
 	v := [2]T{s[1], s[2]}
-	if e == nil {
-		e = finiteComponents(v[:])
-	}
-	return v, e
+	return v, finiteComponents(e, v[:])
 }
 
 // GpdObservedInformation returns the negative Hessian of GpdLogLikelihood in (scale, shape) order at fixed threshold, with inverse products of parameter units. InvalidInputError checks data, threshold, scale and shape in order; NoValueError denotes outside support or nonfinite requested components.
 func GpdObservedInformation[T Float](data []T, threshold, scale, shape T) ([2][2]T, error) {
 	_, h, e := derivatives(data, threshold, scale, shape, false)
 	v := [2][2]T{{h[1][1], h[1][2]}, {h[2][1], h[2][2]}}
-	if e == nil {
-		for _, row := range v {
-			if e = finiteComponents(row[:]); e != nil {
-				break
-			}
-		}
-	}
-	return v, e
+	return v, finiteComponents(e, v[0][:], v[1][:])
 }
