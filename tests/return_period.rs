@@ -54,19 +54,6 @@ fn properties<T: Float>() -> Result<(), Error> {
             }
         }
     }
-    assert_eq!(gev_return_period(-2.0_f64, 0.0, 1.0, 1.0)?, 1.0);
-    assert!(matches!(
-        gev_return_period(2.0_f64, 0.0, 1.0, -0.5),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        gpd_return_period(-1.0_f64, 0.5, 0.0, 1.0, 0.0),
-        Err(Error::InvalidInput { name: "level", .. })
-    ));
-    assert!(matches!(
-        gev_return_period(f64::NAN, f64::NAN, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "level", .. })
-    ));
     let c = [[T::ONE, T::ZERO, T::ZERO], [T::ZERO; 3], [T::ZERO; 3]];
     assert!(matches!(
         gev_return_period(T::MAX, T::ZERO, T::ONE, T::ZERO),
@@ -153,6 +140,19 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn routes_o_x_p_both_float_types() -> Result<(), Error> {
+    assert_eq!(gev_return_period(-2.0_f64, 0.0, 1.0, 1.0)?, 1.0);
+    assert!(matches!(
+        gev_return_period(2.0_f64, 0.0, 1.0, -0.5),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gpd_return_period(-1.0_f64, 0.5, 0.0, 1.0, 0.0),
+        Err(Error::InvalidInput { name: "level", .. })
+    ));
+    assert!(matches!(
+        gev_return_period(f64::NAN, f64::NAN, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "level", .. })
+    ));
     replay::<f64>(include_str!("data/return_period.tsv"));
     replay::<f32>(include_str!("data/return_period_f32.tsv"));
     properties::<f64>()?;
