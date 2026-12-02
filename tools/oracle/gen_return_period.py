@@ -99,12 +99,16 @@ def grid() -> list:
             for p in [1.5, 2.0, 10.0, 100.0, 1e4, 1e8]:
                 a = [*base]
                 a[0], a[-1] = p, shape
+                if fun == "gpd" and p >= 10:
+                    a[1] = 0.25
                 b = [*a]
                 b[0] = float(level(fun, list(map(mp.mpf, a))))
                 rows.append((fun, b, None, None, 0, "-"))
             for p in [1.5, 100.0, 1e8]:
                 a = [*base]
                 a[0], a[-1] = p, shape
+                if fun == "gpd" and p >= 10:
+                    a[1] = 0.25
                 rows.extend((fun, a, COV, [1.96, 2.576][comp], comp, "-") for comp in (0, 1))
         for z in (None, 1.96):
             names = [
@@ -123,6 +127,22 @@ def grid() -> list:
                     (fun, base, COV, bad, 0, "InvalidInput:z")
                     for bad in [0.0, -1.0, float("nan"), float("inf")]
                 )
+        for z in (None, 1.96):
+            for pos, bad, name in [(-2, 0.0, "scale"), (0, 0.0, "level" if z is None else "period")]:
+                if z is None and pos == 0:
+                    continue
+                a = [*base]
+                a[pos] = bad
+                rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
+            if fun == "gpd":
+                for rate in (0.0, 1.5):
+                    a = [*base]
+                    a[1] = rate
+                    rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:rate"))
+        for bad, error in [([[1.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "InvalidInput:cov"),
+                           ([[float("nan")] * 3] * 3, "InvalidInput:cov"),
+                           ([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]], "NoValue")]:
+            rows.append((fun, base, bad, 1.96, 0, error))
         a = [*base]
         a[0], a[-1] = 5.0, -0.5
         rows.append((fun, a, None, None, 0, "NoValue"))
