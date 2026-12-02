@@ -5,13 +5,12 @@ import platform
 from dataclasses import dataclass
 from pathlib import Path
 
-import mpmath as mp
+import mpmath as mp  # type: ignore[import-not-found]
 import numpy as np
-import scipy
-from scipy.stats import genextreme
+import scipy  # type: ignore[import-not-found]
+from scipy.stats import genextreme  # type: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 60
 SHAPES = (-0.5, -1e-12, 0.0, 0.1, 0.5)
 NAN = float("nan")
 
@@ -55,8 +54,8 @@ def cases(dtype: type) -> list[Case]:
                 out.append(Case("point_process_log_likelihood", xs, thr, blocks,
                                 [loc, f(scale), f(xi)]))
     rl, pp = "gev_r_largest_log_likelihood", "point_process_log_likelihood"
-    ok, one = [0.0, 1.0, 0.0], [2.0, 1.0]
-    for xs, r, p, err in [
+    ok = [0.0, 1.0, 0.0]
+    for xs, r, p, err in (
         ([1.0, 0.0], 0, ok, "InvalidInput:r"),
         ([1.0, 0.0, 2.0], 2, ok, "InvalidInput:r"),
         ([], 1, ok, "InvalidInput:r"),
@@ -66,9 +65,9 @@ def cases(dtype: type) -> list[Case]:
         ([1.0], 1, [0.0, 1.0, NAN], "InvalidInput:shape"),
         ([1.0], 1, [float("inf"), 1.0, 0.0], "InvalidInput:loc"),
         ([1.0], 1, [0.0, 1.0, -1.0], "NoValue"),
-    ]:
+    ):
         out.append(Case(rl, xs, r, NAN, p, err))
-    for xs, thr, b, p, err in [
+    for xs, thr, b, p, err in (
         ([1.0, 0.0], 0.5, 1.0, ok, "InvalidInput:data"),
         ([0.5], 0.5, 1.0, ok, "InvalidInput:data"),
         ([NAN], 0.5, 1.0, ok, "InvalidInput:data"),
@@ -78,61 +77,31 @@ def cases(dtype: type) -> list[Case]:
         ([1.0], 0.5, 1.0, [0.0, 0.0, 0.0], "InvalidInput:scale"),
         ([1.0], 0.5, 1.0, [0.0, 1.0, NAN], "InvalidInput:shape"),
         ([3.0], 0.5, 1.0, [0.0, 1.0, -1.0], "NoValue"),
-        ([3.0], one[0], 1.0, [0.0, 1.0, -1.0], "NoValue"),
-    ]:
+        ([3.0], 2.0, 1.0, [0.0, 1.0, -1.0], "NoValue"),
+    ):
         out.append(Case(pp, xs, thr, b, p, err))
     return out
 
 
-def terms(case: Case) -> tuple[list, mp.mpf]:
-    """Route O: the exact terms of the log-likelihood at 60 digits, with their sum of magnitudes."""
-    loc, scale, xi = (mp.mpf(float(v)) for v in case.params)
-
-    def big_l(x: float) -> mp.mpf:
-        z = (mp.mpf(float(x)) - loc) / scale
-        assert 1 + xi * z > 0, "support"
-        return mp.log1p(xi * z) / xi if xi else z
-
-    def base(x: float) -> mp.mpf:
-        return -mp.log(scale) - (1 + xi) * big_l(x)
-
-    out = []
-    if case.function.startswith("gev"):
-        r = int(case.a1)
-        for i in range(0, len(case.data), r):
-            block = case.data[i : i + r]
-            out += [base(x) for x in block] + [-mp.exp(-big_l(block[-1]))]
-    else:
-        out = [-mp.mpf(case.a2) * mp.exp(-big_l(case.a1))] + [base(x) for x in case.data]
-    return out, mp.fsum(abs(t) for t in out)
-
-
-def mirror(case: Case, dtype: type) -> float:
-    """Float mirror in dtype, used only to select k, never as the validation oracle."""
-    loc, scale, xi = map(dtype, case.params)
-
-    def big_l(x: float) -> object:
-        z = (dtype(x) - loc) / scale
-        u = xi * z
-        return z * (np.log1p(u) / u if u else dtype(1))
+def terms(case: Case, dtype: type | None = None) -> list:
+    """Terms of the log-likelihood: mpmath (route O) when dtype is None, else a float mirror."""
+    m, conv = (mp, mp.mpf) if dtype is None else (np, dtype)
+    loc, scale, xi = (conv(v) for v in case.params)
+    one = conv(1)
 
     def base(x: float) -> object:
-        return -np.log(scale) - (dtype(1) + xi) * big_l(x)
+        z = (conv(x) - loc) / scale
+        big_l = z if xi == 0 else m.log1p(xi * z) / xi
+        assert 1 + xi * z > 0, "support"
+        return big_l, -m.log(scale) - (one + xi) * big_l
 
-    total = dtype(0)
     if case.function.startswith("gev"):
-        r = int(case.a1)
+        r, out = int(case.a1), []
         for i in range(0, len(case.data), r):
-            block = case.data[i : i + r]
-            t = dtype(0)
-            for x in block:
-                t = t + base(x)
-            total = total + (t - np.exp(-big_l(block[-1])))
-    else:
-        total = -dtype(case.a2) * np.exp(-big_l(case.a1))
-        for x in case.data:
-            total = total + base(x)
-    return float(total)
+            block = [base(x) for x in case.data[i : i + r]]
+            out += [t for _, t in block] + [-m.exp(-block[-1][0])]
+        return out
+    return [-conv(case.a2) * m.exp(-base(case.a1)[0])] + [base(x)[1] for x in case.data]
 
 
 def external(case: Case) -> float:
@@ -174,9 +143,12 @@ def generate(date: str, dtype: type) -> None:
             fields = [case.function, ",".join(repr(v) for v in case.data),
                       repr(case.a1), repr(case.a2), *map(repr, case.params), case.error]
             if case.error == "-":
-                parts, scale = terms(case)
-                o = mp.fsum(parts)
-                err = 4 * abs(mp.mpf(mirror(case, dtype)) - o) / (eps * scale)
+                parts = terms(case)
+                o, scale = mp.fsum(parts), mp.fsum(abs(t) for t in parts)
+                mirrored = dtype(0)
+                for t in terms(case, dtype):
+                    mirrored = mirrored + t
+                err = 4 * abs(mp.mpf(float(mirrored)) - o) / (eps * scale)
                 k = 2 ** max(8, int(mp.ceil(mp.log(max(1, err), 2))))
                 fields += [str(float(o)), str(float(scale)), str(k), str(external(case))]
             else:
@@ -189,8 +161,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for dtype in (np.float64, np.float32):
-        generate(args.date, dtype)
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            generate(args.date, dtype)
 
 
 if __name__ == "__main__":
