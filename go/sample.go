@@ -7,12 +7,15 @@ func pwmWeights[T Float](i, n T) [3]T {
 	return [3]T{1 / n, (i + i - m1) / (m1 * n), numerator / (m1 * m2 * n)}
 }
 
-func lSums[T Float](data []T) [3]T {
+func lSums[T Float](data []T) [3]T { return sampleSums(data, func(x T) T { return x }) }
+
+func sampleSums[T Float](data []T, transform func(T) T) [3]T {
 	n, i, sums := T(0), T(0), [3]T{}
 	for range data {
 		n++
 	}
 	for _, x := range data {
+		x = transform(x)
 		w := pwmWeights(i, n)
 		for j := range sums {
 			sums[j] += T(w[j] * x)
