@@ -75,9 +75,10 @@ func replayProfile[T Float](t *testing.T, file string) {
 }
 
 func fixtureList(s string) []float64 {
-	var out []float64
-	for _, p := range strings.Split(s, ",") {
-		out = append(out, num(p))
+	parts := strings.Split(s, ",")
+	out := make([]float64, len(parts))
+	for i, p := range parts {
+		out[i] = num(p)
 	}
 	return out
 }

@@ -58,7 +58,7 @@ func mleFitPoint[T Float](data []T, threshold T) newtonEval[T] {
 			p.v = p.v - s - T(av*r)
 			p.g[0] = p.g[0] - 1 + T(av*t)
 			p.g[1] = p.g[1] - T(v*r) - T(T(av*v)*rp)
-			p.h[0][0] = p.h[0][0] - T(T(av*t)*t)
+			p.h[0][0] -= T(T(av*t) * t)
 			p.h[0][1] = p.h[0][1] + T(v*t) - T(T(T(av*v)*t)*t)
 			p.h[1][1] = p.h[1][1] - T(T(T(2*v)*v)*rp) - T(T(T(av*v)*v)*rpp)
 		}
