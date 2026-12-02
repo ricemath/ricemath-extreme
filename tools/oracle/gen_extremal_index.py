@@ -110,7 +110,8 @@ def generate(dtype: type, date: str) -> None:
                 fields.extend([threshold, run, "-", repr(rounded), max(1, abs(rounded)), 16, x])
             lines.append("\t".join(map(str, fields)))
     suffix = "_f32" if dtype == np.float32 else ""
-    (ROOT / f"tests/data/extremal_index{suffix}.tsv").write_text("\n".join(header) + "\n" + ";".join(lines) + "\n")
+    grouped = [";".join(line for line in lines if line.startswith(f + "\t")) for f in FUNCTIONS]
+    (ROOT / f"tests/data/extremal_index{suffix}.tsv").write_text("\n".join(header + grouped) + "\n")
 
 
 def main() -> None:
