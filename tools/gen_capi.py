@@ -63,6 +63,8 @@ def c_type(word: str, number: int, line: str) -> str:
 
 def struct_lines(lines: list[str], start: int) -> tuple[int, list[str]]:
     """Read an entire repr(C) struct, rejecting unread fields and types."""
+    if lines[start] != "#[repr(C)]":
+        reject(start + 1, lines[start])
     index = start + 1
     while index < len(lines) and lines[index].startswith("#["):
         index += 1
@@ -133,10 +135,17 @@ def macro_end(lines: list[str], start: int) -> int:
     index = start + 1
     while index < len(lines) and lines[index] != "}":
         line = lines[index]
-        if "fn $f(" in line and not line.endswith(
-            "detail: *mut RmExtremeErrorDetail) -> i32 {"
-        ):
-            reject(index + 1, line)
+        if line.strip() == "#[unsafe(no_mangle)]":
+            signature = lines[index + 1]
+            words = set(re.findall(r"\w+", signature))
+            allowed = set("pub unsafe extern C fn f arg t out mut output detail "
+                          "RmExtremeErrorDetail i32 data const data_len usize cov".split())
+            if words - allowed or not signature.endswith(
+                "detail: *mut RmExtremeErrorDetail) -> i32 {"
+            ):
+                reject(index + 2, signature)
+        for word in re.findall(r"\bf\d+\b", line):
+            c_type(word, index + 1, line)
         index += 1
     if index == len(lines):
         reject(start + 1, lines[start])
@@ -154,6 +163,12 @@ def fixed_line(signature: str, number: int) -> tuple[str, str]:
     return name, f"{kind}{name}({params});"
 
 
+def claim_lines(items: list[str], names: set[str], number: int, line: str) -> None:
+    """Reserve the names from C typedefs or function declarations."""
+    for item in items:
+        claim(item.split("(", 1)[0].split()[-1].strip("*;"), names, number, line)
+
+
 def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
     """Collect constants, typedefs and all exports, failing closed on unfamiliar forms."""
     constants, structs, exports = [], [], []
@@ -169,18 +184,14 @@ def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
             claim(match[1], names, number, line)
             constants.append(f"#define {match[1]} {match[3]}{'u' if match[2] == 'u32' else ''}")
         elif line.startswith("#[repr(C)]"):
-            if line != "#[repr(C)]":
-                reject(number, line)
             index, found = struct_lines(lines, index)
-            for typedef in found:
-                claim(typedef.rsplit(" ", 1)[1][:-1], names, number, line)
+            claim_lines(found, names, number, line)
             structs.extend(found)
         elif line.startswith("macro_rules!"):
             index = macro_end(lines, index)
         elif re.match(r"\w+!", line):
             found = export_lines(line, number)
-            for declaration in found[1:]:
-                claim(declaration.split("(", 1)[0].split()[-1], names, number, line)
+            claim_lines(found[1:], names, number, line)
             exports.extend(found)
         elif line.strip() == "#[unsafe(no_mangle)]":
             index += 1
