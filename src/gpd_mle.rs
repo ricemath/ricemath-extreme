@@ -204,13 +204,12 @@ pub fn gpd_profile_log_likelihood<T: Float>(
     if shape <= -T::ONE {
         return Err(no_value("no interior scale maximum for shape <= -1"));
     }
-    let (sum, count, largest) = data.iter().fold(
-        (T::ZERO, T::ZERO, T::ZERO),
-        |(sum, count, largest), &x| {
-            let y = x - threshold;
-            (sum + y, count + T::ONE, largest.max(y))
-        },
-    );
+    let (sum, count, largest) =
+        data.iter()
+            .fold((T::ZERO, T::ZERO, T::ZERO), |(sum, count, largest), &x| {
+                let y = x - threshold;
+                (sum + y, count + T::ONE, largest.max(y))
+            });
     let start = ((sum / count) * (T::ONE - shape)).max(-T::TWO * shape * largest);
     let eval = |theta: &[T; 1]| {
         let [s] = *theta;
@@ -284,27 +283,41 @@ pub fn gpd_shape_profile_interval<T: Float>(
     crate::error::check_positive("critical", critical)?;
     let fit = gpd_fit_mle(data, threshold)?;
     let lm = crate::gpd_log_likelihood(data, threshold, fit.scale, fit.shape)?;
-    let deviance = |xi| {
-        gpd_profile_log_likelihood(data, threshold, xi).map(|p| T::TWO * (lm - p[1]))
-    };
+    let deviance =
+        |xi| gpd_profile_log_likelihood(data, threshold, xi).map(|p| T::TWO * (lm - p[1]));
     let mut ends = [fit.shape; 2];
     for (end, boundary) in ends.iter_mut().zip([T::from_f64(-0.99), T::from_f64(3.0)]) {
         if fit.shape <= T::from_f64(-0.99) || fit.shape >= T::from_f64(3.0) {
             return Err(no_value("fitted shape outside profile search range"));
         }
-        let direction = if boundary < fit.shape { -T::ONE } else { T::ONE };
+        let direction = if boundary < fit.shape {
+            -T::ONE
+        } else {
+            T::ONE
+        };
         let mut inner = fit.shape;
         loop {
             let outer = (inner + direction * T::from_f64(0.1))
-                .max(T::from_f64(-0.99)).min(T::from_f64(3.0));
+                .max(T::from_f64(-0.99))
+                .min(T::from_f64(3.0));
             if deviance(outer)? > critical {
                 // The root solver takes scalar values; retain an evaluation error separately.
                 let error = core::cell::Cell::new(None);
-                *end = crate::solve::solve_monotone(|xi| match deviance(xi) {
-                    Ok(value) => value,
-                    Err(e) => { error.set(Some(e)); T::NAN }
-                }, inner.min(outer), inner.max(outer), critical)?;
-                if let Some(e) = error.get() { return Err(e); }
+                *end = crate::solve::solve_monotone(
+                    |xi| match deviance(xi) {
+                        Ok(value) => value,
+                        Err(e) => {
+                            error.set(Some(e));
+                            T::NAN
+                        }
+                    },
+                    inner.min(outer),
+                    inner.max(outer),
+                    critical,
+                )?;
+                if let Some(e) = error.get() {
+                    return Err(e);
+                }
                 break;
             }
             if outer == boundary {
