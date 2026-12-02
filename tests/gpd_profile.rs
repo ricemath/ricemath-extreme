@@ -31,9 +31,13 @@ fn properties<T: Float>() -> Result<(), Error> {
     Ok(())
 }
 #[test]
-fn properties_f64() -> Result<(), Error> { properties::<f64>() }
+fn properties_f64() -> Result<(), Error> {
+    properties::<f64>()
+}
 #[test]
-fn properties_f32() -> Result<(), Error> { properties::<f32>() }
+fn properties_f32() -> Result<(), Error> {
+    properties::<f32>()
+}
 
 fn replay<T: Float>(text: &str) {
     let samples = common::samples();
@@ -59,8 +63,14 @@ fn replay<T: Float>(text: &str) {
         if f[4] != "-" {
             errors += 1;
             match f[4].strip_prefix("InvalidInput:") {
-                Some(name) => assert!(matches!(result, Err(Error::InvalidInput {name: n, ..}) if n == name), "{line}: {result:?}"),
-                None => assert!(matches!(result, Err(Error::NoValue { .. })), "{line}: {result:?}"),
+                Some(name) => assert!(
+                    matches!(result, Err(Error::InvalidInput {name: n, ..}) if n == name),
+                    "{line}: {result:?}"
+                ),
+                None => assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{line}: {result:?}"
+                ),
             }
             continue;
         }
@@ -70,20 +80,34 @@ fn replay<T: Float>(text: &str) {
         let k = num(f[7]);
         assert!(k >= 1024.0 && k.log2().fract() == 0.0);
         for (i, y) in actual.into_iter().enumerate() {
-            assert!((y.to_f64() - oracle[i]).abs() <= k * T::EPSILON.to_f64() * scale[i], "O: {line}: {y}");
+            assert!(
+                (y.to_f64() - oracle[i]).abs() <= k * T::EPSILON.to_f64() * scale[i],
+                "O: {line}: {y}"
+            );
             if f[8] != "-" {
                 let x: Vec<_> = f[8].split(',').map(num).collect();
-                assert!((y.to_f64() - x[i]).abs() <= 1e-4 * x[i].abs().max(1.0), "X: {line}: {y}");
+                assert!(
+                    (y.to_f64() - x[i]).abs() <= 1e-4 * x[i].abs().max(1.0),
+                    "X: {line}: {y}"
+                );
             }
         }
     }
     assert_eq!((count, errors), (30, 11));
     // Use the shared replay machinery as well as the new array-valued rows.
-    assert_eq!(common::replay::<T, _>("gpd_fit_mle", |d, a| {
-        gpd_fit_mle(d, a[0]).map(common::Out::from)
-    }).counts(), (27, 18));
+    assert_eq!(
+        common::replay::<T, _>("gpd_fit_mle", |d, a| {
+            gpd_fit_mle(d, a[0]).map(common::Out::from)
+        })
+        .counts(),
+        (27, 18)
+    );
 }
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/gpd_profile.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/gpd_profile.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/gpd_profile_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/gpd_profile_f32.tsv"));
+}
