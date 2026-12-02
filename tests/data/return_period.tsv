@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_return_period.py 1.0; date 2026-12-01; precision 60 digits
+# generator: tools/oracle/gen_return_period.py 1.0; date 2026-12-01; precision 60d
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; type float64
 # O: mpmath; X: scipy sf/isf, GEV c=-shape, GPD c=shape; fixed GPD threshold
 # bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da| + sum |cov do/dcov|

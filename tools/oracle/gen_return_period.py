@@ -45,8 +45,9 @@ def oracle(fun: str, a: list, c: list, z: object, comp: int) -> mpmath.mpf:
     return level(fun, a) + (2 * comp - 1) * z * mp.sqrt(var)
 
 
-def mirror(fun: str, a: list, c: list, z: float | None, comp: int, typ: type) -> float:
+def mirror(fun: str, a: list, c: list, interval: tuple, typ: type) -> float:
     """Numpy mirror in the file float type, used only to choose the bound."""
+    z, comp = interval
     b = [typ(v) for v in a]
     one = typ(1)
     if z is None:
@@ -70,11 +71,17 @@ def cross(fun: str, a: list, c: list, z: float | None, comp: int) -> float:
         return float(1 / sf / (1 if fun == "gev" else a[1]))
 
     def quant(b: list) -> float:
-        return float(dist.isf(1 / b[0] / (1 if fun == "gev" else b[1]),
-                             -b[-1] if fun == "gev" else b[-1], loc=b[-3], scale=b[-2]))
+        return float(
+            dist.isf(
+                1 / b[0] / (1 if fun == "gev" else b[1]),
+                -b[-1] if fun == "gev" else b[-1],
+                loc=b[-3],
+                scale=b[-2],
+            )
+        )
 
     g = []
-    for pos in ((1, 2, 3) if fun == "gev" else (1, 3, 4)):
+    for pos in (1, 2, 3) if fun == "gev" else (1, 3, 4):
         h = 1e-5 * max(1.0, abs(a[pos]))
         up, dn = list(a), list(a)
         up[pos] += h
@@ -98,18 +105,24 @@ def grid() -> list:
             for p in [1.5, 100.0, 1e8]:
                 a = [*base]
                 a[0], a[-1] = p, shape
-                for comp in (0, 1):
-                    rows.append((fun, a, COV, [1.96, 2.576][comp], comp, "-"))
+                rows.extend((fun, a, COV, [1.96, 2.576][comp], comp, "-") for comp in (0, 1))
         for z in (None, 1.96):
-            names = ["level" if z is None else "period", *(["rate"] if fun == "gpd" else []),
-                     "loc" if fun == "gev" else "threshold", "scale", "shape"]
+            names = [
+                "level" if z is None else "period",
+                *(["rate"] if fun == "gpd" else []),
+                "loc" if fun == "gev" else "threshold",
+                "scale",
+                "shape",
+            ]
             for i, name in enumerate(names):
                 a = [*base]
                 a[i] = float("nan")
                 rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
             if z is not None:
-                for bad in [0.0, -1.0, float("nan"), float("inf")]:
-                    rows.append((fun, base, COV, bad, 0, "InvalidInput:z"))
+                rows.extend(
+                    (fun, base, COV, bad, 0, "InvalidInput:z")
+                    for bad in [0.0, -1.0, float("nan"), float("inf")]
+                )
         a = [*base]
         a[0], a[-1] = 5.0, -0.5
         rows.append((fun, a, None, None, 0, "NoValue"))
@@ -119,14 +132,18 @@ def grid() -> list:
 
 def make(typ: type, date: str) -> str:
     """Round inputs first, derive C9 scales and mirror bounds, then serialize."""
-    lines = [f"# generator: tools/oracle/gen_return_period.py 1.0; date {date}; precision 60 digits",
-             f"# Python {platform.python_version()}; mpmath {mpmath.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}; type {typ.__name__}",
-             "# O: mpmath; X: scipy sf/isf, GEV c=-shape, GPD c=shape; fixed GPD threshold",
-             "# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da| + sum |cov do/dcov|",
-             "# k: power of two >= 16 and >= 4 mirror error / (eps scale); eps is type epsilon",
-             "# X: |y-x| <= k eps scale + 1e-6 scale; f32 inputs rounded before oracle",
-             "function\tcomp\ta1\ta2\ta3\ta4\ta5\tz\tcov\terror\to\to_dec\tscale\tk\tx"]
+    lines = [
+        f"# generator: tools/oracle/gen_return_period.py 1.0; date {date}; precision 60d",
+        (
+            f"# Python {platform.python_version()}; mpmath {mpmath.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}; type {typ.__name__}"
+        ),
+        "# O: mpmath; X: scipy sf/isf, GEV c=-shape, GPD c=shape; fixed GPD threshold",
+        "# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da| + sum |cov do/dcov|",
+        "# k: power of two >= 16 and >= 4 mirror error / (eps scale); eps is type epsilon",
+        "# X: |y-x| <= k eps scale + 1e-6 scale; f32 inputs rounded before oracle",
+        "function\tcomp\ta1\ta2\ta3\ta4\ta5\tz\tcov\terror\to\to_dec\tscale\tk\tx",
+    ]
     for fun, a0, c0, z0, comp, error in grid():
         a = [float(typ(v)) for v in a0]
         c = None if c0 is None else [[float(typ(v)) for v in r] for r in c0]
@@ -137,24 +154,38 @@ def make(typ: type, date: str) -> str:
             o = oracle(fun, am, c, z, comp)
             s = abs(o)
             for i, v in enumerate(am):
-                def varied(t: object, i: int = i) -> object:
-                    b = list(am)
-                    b[i] = t
-                    return oracle(fun, b, c, z, comp)
-                s += abs(v * mp.diff(varied, v))
+                derivative = mp.diff(
+                    lambda *b, fun=fun, c=c, z=z, comp=comp: oracle(fun, list(b), c, z, comp),
+                    tuple(am),
+                    tuple(int(j == i) for j in range(len(am))),
+                )
+                s += abs(v * derivative)
             if z is not None:
                 width = abs(o - level(fun, am))
                 s += width * mp.mpf("1.5")  # z and the covariance entries
             s = float(s) or 1.0
-            err = abs(mirror(fun, a, c, z, comp, typ) - float(o)) / (float(np.finfo(typ).eps) * s)
+            err = abs(mirror(fun, a, c, (z, comp), typ) - float(o)) / (float(np.finfo(typ).eps) * s)
             k = 16
             while k < 4 * err:
                 k *= 2
-            tail = [repr(float(o)), mp.nstr(o, 30), repr(s), str(k), repr(cross(fun, a, c, z, comp))]
+            tail = [
+                repr(float(o)),
+                mp.nstr(o, 30),
+                repr(s),
+                str(k),
+                repr(cross(fun, a, c, z, comp)),
+            ]
         name = fun + ("_return_period" if z is None else "_return_level_interval")
-        fields = [name, str(comp), *map(repr, a), *(["-"] * (5 - len(a))),
-                  "-" if z is None else repr(z),
-                  "-" if c is None else ",".join(repr(v) for r in c for v in r), error, *tail]
+        fields = [
+            name,
+            str(comp),
+            *map(repr, a),
+            *(["-"] * (5 - len(a))),
+            "-" if z is None else repr(z),
+            "-" if c is None else ",".join(repr(v) for r in c for v in r),
+            error,
+            *tail,
+        ]
         lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
 
@@ -165,4 +196,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         (ROOT / "tests" / "data" / f"return_period{suffix}.tsv").write_text(
-            make(dtype, args.date), encoding="utf-8")
+            make(dtype, args.date), encoding="utf-8"
+        )
