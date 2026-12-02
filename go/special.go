@@ -27,7 +27,7 @@ func lnGamma1pRatio[T Float](x T) T {
 	acc, n := T(0), fromF64[T](61)
 	even := true
 	for i := len(zeta) - 1; i >= 0; i-- {
-		n -= 1
+		n--
 		c := fromF64[T](zeta[i]) / n
 		if !even {
 			c = -c
@@ -48,7 +48,7 @@ func lnGamma1p[T Float](x T) T {
 func gammaVarianceRatio[T Float](xi T) T {
 	acc, n, twoN := T(0), fromF64[T](61), fromF64[T](0x1p61)
 	for i := len(zeta) - 1; i >= 0; i-- {
-		n -= 1
+		n--
 		twoN *= 0.5
 		acc = T(acc*xi) + T(fromF64[T](zeta[i])*((twoN-2)/n))
 	}
