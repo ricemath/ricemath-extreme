@@ -1,3 +1,7 @@
+// The abs wrapper is exact; sqrt is correctly rounded for both float widths.
+// The exp, expM1, ln, ln1p, powf and lnGamma wrappers use Go math algorithms
+// rather than Rust libm. For float32 they compute in float64 and round back;
+// agreement with Rust is checked within the shared fixture tolerances.
 package extreme
 
 import (
@@ -5,7 +9,6 @@ import (
 	"slices"
 )
 
-// Abs is exact and Sqrt is correctly rounded, including after float32 conversion. Other math wrappers use Go algorithms rather than Rust libm; float32 inputs are evaluated in float64 and rounded back, within the shared fixture bounds.
 func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
 
 func choose[T any](condition bool, yes, no T) T {
