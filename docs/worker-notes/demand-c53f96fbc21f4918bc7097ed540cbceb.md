@@ -3,3 +3,5 @@ Inspect current code and keep the estimator behavior and generated data stable.
 Reduce function count and generator complexity; fix TSV row typing.
 Run focused Rust tests, generator checks, and the project gate.
 Flattened generator iteration, serialized mixed TSV fields, and removed two wrapper functions; checking lint and output stability next.
+Ruff, Pyright, and focused Rust tests pass; regenerated both data files unchanged. Gate found rustfmt layout; formatted the test and will rerun.
+Full project gate ended GATE GREEN, including std/no_std tests and microcontroller build. Complexity tool absent from PATH; checking existing offline cache before final verification.

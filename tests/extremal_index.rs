@@ -63,10 +63,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 assert_eq!(y, oracle);
             }
             let scaled: Vec<_> = data.iter().map(|&v| v * T::TWO).collect();
-            assert_eq!(
-                result,
-                evaluate(&scaled, threshold * T::TWO, run)
-            );
+            assert_eq!(result, evaluate(&scaled, threshold * T::TWO, run));
             let reversed: Vec<_> = data.iter().copied().rev().collect();
             let reversed_value = evaluate(&reversed, threshold, run).unwrap();
             assert!((y - reversed_value.to_f64()).abs() <= tolerance);
