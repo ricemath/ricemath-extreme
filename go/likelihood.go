@@ -3,6 +3,7 @@ package extreme
 func likelihoodParams[T Float](data []T, loc, scale, shape T, gev bool) error {
 	return firstError(checkData(data, 1), checkFinite(choose(gev, "loc", "threshold"), loc), checkPositive("scale", scale), checkFinite("shape", shape))
 }
+
 func likelihoodLevel[T Float](x, loc, scale, shape T, gpd bool) (T, error) {
 	z := (x - loc) / scale
 	if !isFinite(z) {
@@ -14,6 +15,7 @@ func likelihoodLevel[T Float](x, loc, scale, shape T, gpd bool) (T, error) {
 	}
 	return z * log1pRatio(u), nil
 }
+
 func logLikelihood[T Float](data []T, loc, scale, shape T, gev bool) (T, error) {
 	if e := likelihoodParams(data, loc, scale, shape, gev); e != nil {
 		return 0, e
@@ -152,6 +154,7 @@ func derivativeTerms[T Float](z, q, shape T, gev bool) ([3]T, [3][3]T) {
 	}
 	return score, info
 }
+
 func derivatives[T Float](data []T, loc, scale, shape T, gev bool) ([3]T, [3][3]T, error) {
 	score, info := [3]T{}, [3][3]T{}
 	if e := likelihoodParams(data, loc, scale, shape, gev); e != nil {
@@ -174,6 +177,7 @@ func derivatives[T Float](data []T, loc, scale, shape T, gev bool) ([3]T, [3][3]
 	}
 	return score, info, nil
 }
+
 func finiteComponents[T Float](v []T) error {
 	for _, x := range v {
 		if _, e := value(x); e != nil {
