@@ -30,7 +30,7 @@
 //! `256 eps scale`, and the scale holds the sum of the magnitudes of the terms (PLAN.md C9).
 
 use crate::error::{
-    Error, check_data, check_finite, check_params, check_positive, no_value, value,
+    Error, check_data, check_finite, check_params, check_positive, invalid, no_value, value,
 };
 use crate::float::Float;
 use crate::special::log1p_ratio;
@@ -132,6 +132,137 @@ pub fn gpd_log_likelihood<T: Float>(
         }
         let l = z * log1p_ratio(u);
         sum = sum + (-log_scale - (T::ONE + shape) * l);
+    }
+    value(sum)
+}
+
+/// The r-largest order statistics log-likelihood of blocks of `r` values, each descending.
+///
+/// # Usage
+///
+/// Score GEV parameters against the `r` largest values of each block; `data` holds the blocks one
+/// after the other, each in descending order. With `r = 1` the value equals [`gev_log_likelihood`].
+/// Data, `loc` and `scale` share one unit; `shape` is unitless.
+/// Each value must satisfy `1 + shape * z > 0`, where `z = (x - loc) / scale`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `r` when `r` is 0 or the length of `data` is not a nonzero
+/// multiple of `r`; named `data` for a nonfinite value or a block not in descending order; named
+/// `loc`, `scale` or `shape` for a bad parameter. [`Error::NoValue`] for a value outside the
+/// support or a nonfinite sum.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::likelihood::gev_r_largest_log_likelihood;
+/// // One block, r = 2, Gumbel: -2 ln(1) - 0 - 1 - exp(-1) at the values 0 and 1.
+/// let v = gev_r_largest_log_likelihood(&[1.0_f64, 0.0], 2, 0.0, 1.0, 0.0).unwrap();
+/// assert!((v - (-1.0 - 1.0 - (-0.0_f64).exp())).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`gev_log_likelihood`] is the case `r = 1`.
+/// [`point_process_log_likelihood`] is the model for exceedances.
+pub fn gev_r_largest_log_likelihood<T: Float>(
+    data: &[T],
+    r: usize,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error> {
+    if r == 0 || data.is_empty() || data.len() % r != 0 {
+        return Err(invalid("r", "must be at least 1 and divide a nonzero length"));
+    }
+    check_data(data, 1)?;
+    for block in data.chunks(r) {
+        if !block.windows(2).all(|w| matches!(w, [a, b] if a >= b)) {
+            return Err(invalid("data", "each block must be in descending order"));
+        }
+    }
+    check_params(loc, scale, shape)?;
+    let log_scale = scale.ln();
+    let mut sum = T::ZERO;
+    for block in data.chunks(r) {
+        let mut term = T::ZERO;
+        let mut last = T::ZERO;
+        for &x in block {
+            let z = (x - loc) / scale;
+            if !z.is_finite() {
+                return Err(no_value("(x - loc) / scale is not finite"));
+            }
+            let u = shape * z;
+            if u <= -T::ONE {
+                return Err(no_value("a value is outside the GEV support"));
+            }
+            last = z * log1p_ratio(u);
+            term = term + (-log_scale - (T::ONE + shape) * last);
+        }
+        sum = sum + (term - (-last).exp());
+    }
+    value(sum)
+}
+
+/// The point process log-likelihood of exceedances of a threshold over `blocks` blocks.
+///
+/// # Usage
+///
+/// Score GEV parameters against the values above `threshold` seen in `blocks` blocks
+/// (for example years). `data` holds only the exceedances, in any order; it may be empty.
+/// Data, `threshold`, `loc` and `scale` share one unit; `shape` is unitless.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `data` for a nonfinite value or a value not above `threshold`;
+/// named `threshold`, `blocks` (finite, above 0), `loc`, `scale` or `shape` for a bad parameter.
+/// [`Error::NoValue`] when the threshold or a value is outside the support, or the sum is not
+/// finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::likelihood::point_process_log_likelihood;
+/// // No exceedance, Gumbel, threshold 0: minus blocks times exp(0) = -2.
+/// let v = point_process_log_likelihood::<f64>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).unwrap();
+/// assert_eq!(v, -2.0);
+/// ```
+///
+/// # See also
+///
+/// [`gev_r_largest_log_likelihood`] is the model for the largest values of each block.
+/// [`gpd_log_likelihood`] ignores the rate of exceedances.
+pub fn point_process_log_likelihood<T: Float>(
+    data: &[T],
+    threshold: T,
+    blocks: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error> {
+    check_data(data, 0)?;
+    check_finite("threshold", threshold)?;
+    if !data.iter().all(|&x| x > threshold) {
+        return Err(invalid("data", "each value must be above the threshold"));
+    }
+    check_positive("blocks", blocks)?;
+    check_finite("blocks", blocks)?;
+    check_params(loc, scale, shape)?;
+    let log_scale = scale.ln();
+    let level = |x: T| -> Result<T, Error> {
+        let z = (x - loc) / scale;
+        if !z.is_finite() {
+            return Err(no_value("(x - loc) / scale is not finite"));
+        }
+        let u = shape * z;
+        if u <= -T::ONE {
+            return Err(no_value("a value is outside the GEV support"));
+        }
+        Ok(z * log1p_ratio(u))
+    };
+    let mut sum = -blocks * (-level(threshold)?).exp();
+    for &x in data {
+        sum = sum + (-log_scale - (T::ONE + shape) * level(x)?);
     }
     value(sum)
 }
