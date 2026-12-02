@@ -66,7 +66,7 @@ def generate(dtype, date: str):
                 raise ArithmeticError(f"routes disagree: {function} {shape}: {o} {x}")
             mirror = float(typed_formula(function, typed_shape))
             # Derivative contribution from the shape argument sets scale.
-            deriv = mp.diff(lambda v: oracle(function, v), xi)
+            deriv = mp.diff(lambda v, name=function: oracle(name, v), xi)
             scale = abs(o) + abs(xi*deriv)
             err = abs(mp.mpf(mirror)-o)/(eps*scale) if scale else mp.mpf(0)
             k = 2 ** max(4, int(mp.ceil(mp.log(max(1, 4*err), 2))))

@@ -56,8 +56,7 @@ fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
         ln2_power = ln2_power * ln2;
         ln3_power = ln3_power * ln3;
         ln4_power = ln4_power * ln4;
-        let coefficient = T::from_f64(5.0) * ln4_power
-            - T::from_f64(10.0) * ln3_power
+        let coefficient = T::from_f64(5.0) * ln4_power - T::from_f64(10.0) * ln3_power
             + T::from_f64(6.0) * ln2_power;
         numerator = numerator + shape_power * coefficient / factorial;
         n = n + T::ONE;
@@ -164,7 +163,6 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     let t3 = (T::ONE + shape) / (three - shape);
     moments_of(l1, l2, t3)
 }
-
 
 /// Returns the L-kurtosis `t4` of the GEV distribution.
 ///
