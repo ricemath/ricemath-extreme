@@ -347,8 +347,10 @@ mod tests {
                     for (c, r) in c.into_iter().zip(r) {
                         let mut out: $t = 123.0;
                         // SAFETY: out is live, aligned and writable.
-                        let status =
-                            unsafe { c(0.0, 1.0, shape, &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe {
+                            // SAFETY: out is live, aligned and writable; null detail is allowed.
+                            c(0.0, 1.0, shape, &raw mut out, core::ptr::null_mut())
+                        };
                         assert_eq!(status, 0);
                         assert_eq!(
                             Some(out.to_bits()),
@@ -358,8 +360,10 @@ mod tests {
                     let (l1, l2, l3, t3) = (123.0, 123.0, 123.0, 123.0);
                     let mut out = l_moments_of(&LMoments { l1, l2, l3, t3 });
                     // SAFETY: out is live, aligned and writable.
-                    let status =
-                        unsafe { $lm(0.0, 1.0, shape, &raw mut out, core::ptr::null_mut()) };
+                    let status = unsafe {
+                        // SAFETY: out is live, aligned and writable; null detail is allowed.
+                        $lm(0.0, 1.0, shape, &raw mut out, core::ptr::null_mut())
+                    };
                     assert_eq!(status, 0);
                     let expected = lmoments::$gl::<$t>(0.0, 1.0, shape).map(|m| l_moments_of(&m));
                     assert_eq!(
@@ -523,63 +527,33 @@ mod tests {
         );
     }
     macro_rules! failed {
-                    ($t:ty, $f:ident, $want:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
-                        let mut out: $t = 123.0;
-                        let mut d = dirty_detail();
-                        // SAFETY: out and d are separate aligned writable values.
-                        let status = unsafe { $f($($arg,)+ &raw mut out, &raw mut d) };
-                        assert_eq!(status, $want);
-                        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
-                        check_detail(&d, $want, $field, $reason);
-                        // SAFETY: out is writable and a null detail is allowed.
-                        let status = unsafe { $f($($arg,)+ &raw mut out, core::ptr::null_mut()) };
-                        assert_eq!(status, $want);
-                        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
-                        d
-                    }};
-                }
+    ($t:ty, $f:ident, $want:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
+        let mut out: $t = 123.0;
+        let mut d = dirty_detail();
+        // SAFETY: out and d are separate aligned writable values.
+        let status = unsafe { $f($($arg,)+ &raw mut out, &raw mut d) };
+        assert_eq!(status, $want);
+        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
+        check_detail(&d, $want, $field, $reason);
+        // SAFETY: out is writable and a null detail is allowed.
+        let status = unsafe { $f($($arg,)+ &raw mut out, core::ptr::null_mut()) };
+        assert_eq!(status, $want);
+        assert_eq!(out.to_bits(), <$t>::to_bits(123.0));
+        d
+    }};
+}
     macro_rules! detail_calls {
         ($test:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $lm:ident) => {
             #[test]
             fn $test() {
-                let mut d = failed!(
-                    $t,
-                    $pdf,
-                    769,
-                    "scale",
-                    "must be finite and greater than 0",
-                    0.5,
-                    0.0,
-                    0.0,
-                    0.1
-                );
-                // SAFETY: out and d are separate aligned writable values.
+                let mut d = failed! { $t, $pdf, 769, "scale", "must be finite and greater than 0", 0.5, 0.0, 0.0, 0.1 };
                 let mut out: $t = 123.0;
                 // SAFETY: out and d are separate aligned writable values.
                 let status = unsafe { $pdf(0.5, 0.0, 1.0, 0.1, &raw mut out, &raw mut d) };
                 assert_eq!(status, 0);
                 check_detail(&d, 0, "", "");
-                failed!(
-                    $t,
-                    $q,
-                    257,
-                    "p",
-                    "must be finite, at least 0 and at most 1",
-                    1.5,
-                    0.0,
-                    1.0,
-                    0.1
-                );
-                failed!(
-                    $t,
-                    $mean,
-                    2,
-                    "",
-                    "the mean is infinite for shape >= 1",
-                    0.0,
-                    1.0,
-                    1.0
-                );
+                failed! { $t, $q, 257, "p", "must be finite, at least 0 and at most 1", 1.5, 0.0, 1.0, 0.1 };
+                failed! { $t, $mean, 2, "", "the mean is infinite for shape >= 1", 0.0, 1.0, 1.0 };
                 for with_detail in [true, false] {
                     let mut d = dirty_detail();
                     let detail = if with_detail {
@@ -604,22 +578,8 @@ mod tests {
             }
         };
     }
-    detail_calls!(
-        details_f64,
-        f64,
-        rm_extreme_gev_pdf,
-        rm_extreme_gev_quantile,
-        rm_extreme_gev_mean,
-        rm_extreme_gev_l_moments
-    );
-    detail_calls!(
-        details_f32,
-        f32,
-        rm_extreme_gev_pdf_f32,
-        rm_extreme_gev_quantile_f32,
-        rm_extreme_gev_mean_f32,
-        rm_extreme_gev_l_moments_f32
-    );
+    detail_calls! { details_f64, f64, rm_extreme_gev_pdf, rm_extreme_gev_quantile, rm_extreme_gev_mean, rm_extreme_gev_l_moments }
+    detail_calls! { details_f32, f32, rm_extreme_gev_pdf_f32, rm_extreme_gev_quantile_f32, rm_extreme_gev_mean_f32, rm_extreme_gev_l_moments_f32 }
     #[test]
     fn fault_mapping_and_text_boundaries() {
         for (e, inputs, code, field) in [
