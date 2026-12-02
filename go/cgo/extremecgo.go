@@ -323,19 +323,19 @@ func GevVarianceF32(loc, scale, shape float32) (float32, error) {
 }
 
 func GevLMomentsF32(loc, scale, shape float32) (extreme.LMoments[float32], error) {
-	return call(l32, func(o *C.rm_extreme_l_moments, d *detail) C.int32_t {
+	return call(l32, func(o *C.rm_extreme_l_moments_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gev_l_moments_f32(C.float(loc), C.float(scale), C.float(shape), o, d)
 	})
 }
 
 func GevFitPwmF32(data []float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
+	return call(p32, func(o *C.rm_extreme_params_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gev_fit_pwm_f32(dp32(data), C.size_t(len(data)), o, d)
 	})
 }
 
 func GevFitMleF32(data []float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
+	return call(p32, func(o *C.rm_extreme_params_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gev_fit_mle_f32(dp32(data), C.size_t(len(data)), o, d)
 	})
 }
@@ -383,13 +383,13 @@ func GpdVarianceF32(loc, scale, shape float32) (float32, error) {
 }
 
 func GpdLMomentsF32(loc, scale, shape float32) (extreme.LMoments[float32], error) {
-	return call(l32, func(o *C.rm_extreme_l_moments, d *detail) C.int32_t {
+	return call(l32, func(o *C.rm_extreme_l_moments_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gpd_l_moments_f32(C.float(loc), C.float(scale), C.float(shape), o, d)
 	})
 }
 
 func SampleLMomentsF32(data []float32) (extreme.LMoments[float32], error) {
-	return call(l32, func(o *C.rm_extreme_l_moments, d *detail) C.int32_t {
+	return call(l32, func(o *C.rm_extreme_l_moments_f32, d *detail) C.int32_t {
 		return C.rm_extreme_sample_l_moments_f32(dp32(data), C.size_t(len(data)), o, d)
 	})
 }
@@ -401,13 +401,13 @@ func MeanExcessF32(data []float32, threshold float32) (float32, error) {
 }
 
 func GpdFitPwmF32(data []float32, threshold float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
+	return call(p32, func(o *C.rm_extreme_params_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gpd_fit_pwm_f32(dp32(data), C.size_t(len(data)), C.float(threshold), o, d)
 	})
 }
 
 func GpdFitMleF32(data []float32, threshold float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
+	return call(p32, func(o *C.rm_extreme_params_f32, d *detail) C.int32_t {
 		return C.rm_extreme_gpd_fit_mle_f32(dp32(data), C.size_t(len(data)), C.float(threshold), o, d)
 	})
 }
