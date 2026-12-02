@@ -5,8 +5,7 @@ import "math"
 // gevMlePoint evaluates the analytic score and Hessian in (loc, ln(scale), shape).
 func gevMlePoint[T Float](data []T) newtonEval[T] {
 	return func(theta []T) (newtonPoint[T], bool) {
-		m, s, xi := theta[0], theta[1], theta[2]
-		q := exp(-s)
+		m, s, xi, q := theta[0], theta[1], theta[2], exp(-theta[1])
 		p := newtonPoint[T]{g: make([]T, 3), h: [][]T{make([]T, 3), make([]T, 3), make([]T, 3)}}
 		for _, x := range data {
 			z := T((x - m) * q)
@@ -51,8 +50,7 @@ func gevMleStart[T Float](data []T) (Params[T], error) {
 	}
 	sum, count := T(0), T(0)
 	for _, x := range data {
-		sum += x
-		count++
+		sum, count = sum+x, count+1
 	}
 	mean := sum / count
 	variance := T(0)
@@ -65,12 +63,7 @@ func gevMleStart[T Float](data []T) (Params[T], error) {
 	return Params[T]{Loc: mean - T(fromF64[T](euler)*scale), Scale: scale, Shape: fromF64[T](0.1)}, nil
 }
 
-// GevFitMle maximizes sum(-ln(scale)-(1+shape)*L-exp(-L)), with
-// L=log1p(shape*z)/shape, z=(x-loc)/scale, continued at shape zero.
-// Data, Loc and Scale share one unit; Shape is dimensionless. Sorted data use a
-// PWM start, otherwise Gumbel moments. InvalidInputError names "data" for fewer
-// than three or nonfinite values. NoValueError denotes constant data, an unusable
-// start or nonfinite estimates; NoConvergenceError denotes a failed PWM/Newton solve.
+// GevFitMle maximizes sum(-ln(scale)-(1+shape)*L-exp(-L)), with L=log1p(shape*z)/shape, z=(x-loc)/scale, continued at shape zero. Data, Loc and Scale share one unit; Shape is dimensionless. Sorted data use a PWM start, otherwise Gumbel moments. InvalidInputError names "data" for fewer than three or nonfinite values. NoValueError denotes constant data, an unusable start or nonfinite estimates; NoConvergenceError denotes a failed PWM/Newton solve.
 func GevFitMle[T Float](data []T) (Params[T], error) {
 	if e := checkData(data, 3); e != nil {
 		return Params[T]{}, e

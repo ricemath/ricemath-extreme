@@ -8,7 +8,6 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -47,15 +46,21 @@ func replayIndices[T Float](t *testing.T) {
 				f := strings.Split(record, "\t")
 				tail := stem == "tail_index"
 				offset, width := choose(tail, 2, 3), choose(tail, 6, 7)
-				data := profileData[T](f[offset-1])
+				data := profileData[T](f[1])
 				if tail {
 					slices.Sort(data)
+				} else {
+					data = nil
+					for part := range strings.SplitSeq(f[2], ",") {
+						if part != "" {
+							data = append(data, T(num(part)))
+						}
+					}
 				}
 				require(t, len(f) > offset && (len(f)-offset)%width == 0, f)
 				for i := offset; i < len(f); i += width {
 					b := f[i : i+width]
-					k, e := strconv.Atoi(b[choose(tail, 0, 1)])
-					require(t, e == nil, e)
+					k := int(num(b[choose(tail, 0, 1)]))
 					y, e := T(0), error(nil)
 					if tail {
 						y, e = tailFunctions[f[0]](data, k)
@@ -77,17 +82,17 @@ func replayIndices[T Float](t *testing.T) {
 					block := b[width-5:]
 					c := counts[f[0]]
 					c[0]++
+					valid := errorOK(block[0], e)
 					if block[0] != "-" {
 						c[1]++
-						require(t, errorOK(block[0], e), f, b, e)
 					} else {
-						// Tail X checks reference agreement; extremal X also checks the result.
 						r := []string{"", "", "", "", "", "", "", "-", block[1], "", block[2], block[3], choose(tail, "-", block[4])}
-						require(t, checkValue[T](r, "", y, e, &report{}), f, b, y, e)
+						valid = checkValue[T](r, "", y, e, &report{})
 						if tail {
-							require(t, math.Abs(num(block[4])-num(block[1])) <= 1e-6*num(block[2]), f, b)
+							valid = valid && math.Abs(num(block[4])-num(block[1])) <= 1e-6*num(block[2])
 						}
 					}
+					require(t, valid, f[0], b, y, e)
 					counts[f[0]] = c
 				}
 			}
