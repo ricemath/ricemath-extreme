@@ -41,8 +41,7 @@ func replayIndices[T Float](t *testing.T) {
 		counts := map[string][2]int{}
 		text = regexp.MustCompile(`(?m)^#.*$`).ReplaceAll(text, nil)
 		for _, record := range strings.FieldsFunc(string(text), func(r rune) bool { return r == '\n' || r == ';' }) {
-			f := strings.Split(record, "\t")
-			tail := stem == "tail_index"
+			f, tail := strings.Split(record, "\t"), stem == "tail_index"
 			offset, width := choose(tail, 2, 3), choose(tail, 6, 7)
 			data := profileData[T](f[1])
 			if tail {
@@ -102,8 +101,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, module := range []string{"gev", "gev_mle", "gpd", "gpd_mle", "likelihood", "lmoments", "moments", "pwm_fit", "return_level", "sample", "threshold"} {
 		text, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		require(t, e == nil, e)
-		source, _, _ := strings.Cut(string(text), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(text), "#[cfg(test)]", 2)[0], -1) {
 			names[match[1]] = true
 			require(t, ports[match[1]] != nil, "missing Go port", match[1])
 		}
