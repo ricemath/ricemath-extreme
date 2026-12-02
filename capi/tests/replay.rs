@@ -134,34 +134,20 @@ mod tests {
     trait Scalar: Float {
         fn bits(self) -> u64;
     }
-    impl Scalar for f64 {
-        fn bits(self) -> u64 {
-            self.to_bits()
-        }
-    }
-    impl Scalar for f32 {
-        fn bits(self) -> u64 {
-            u64::from(self.to_bits())
-        }
+    macro_rules! scalar_output {
+        ($($t:ty),+) => { $(
+            impl Scalar for $t { fn bits(self) -> u64 { u64::from(self.to_bits()) } }
+            impl Output for $t {
+                fn marker() -> Self {123.25}
+                fn bits(self) -> Vec<u64> {vec![Scalar::bits(self)]}
+            }
+        )+ };
     }
     trait Output: Copy {
         fn marker() -> Self;
         fn bits(self) -> Vec<u64>;
     }
-    macro_rules! scalar_output {
-        ($t:ty) => {
-            impl Output for $t {
-                fn marker() -> Self {
-                    123.25
-                }
-                fn bits(self) -> Vec<u64> {
-                    vec![Scalar::bits(self)]
-                }
-            }
-        };
-    }
-    scalar_output!(f64);
-    scalar_output!(f32);
+    scalar_output!(f64, f32);
     macro_rules! struct_output {
         ($s:ident, $($field:ident),+) => { impl<T: Scalar> Output for $s<T> {
             fn marker() -> Self { Self { $($field:T::from_f64(123.25)),+ } }
@@ -206,14 +192,12 @@ mod tests {
     ) -> Outcome {
         let mut output = O::marker();
         let mut detail = detail(true);
-        let code = invoke(
-            &mut output,
-            if null {
-                ptr::null_mut()
-            } else {
-                &raw mut detail
-            },
-        );
+        let pointer = if null {
+            ptr::null_mut()
+        } else {
+            &raw mut detail
+        };
+        let code = invoke(&mut output, pointer);
         Outcome {
             code,
             bits: output.bits(),
@@ -238,15 +222,11 @@ mod tests {
                 )
             }
         };
-        actual
-            == &Outcome {
-                code,
-                bits: bits.clone(),
-                detail,
-            }
+        let expected = Outcome { code, bits, detail };
+        actual == &expected
             && actual.detail.code == code
             && row.error == error
-            && (code == 0 || (null.code == code && null.bits == bits))
+            && (code == 0 || (null.code == code && null.bits == expected.bits))
     }
     macro_rules! output_type {
         (scalar, $t:ty) => { $t };
@@ -255,17 +235,14 @@ mod tests {
         (lmom, $t:ty) => { RmExtremeLMoments<$t> };
     }
     macro_rules! convert {
-        (scalar, $v:expr) => {
-            $v
-        };
-        (gradient, $v:expr) => {
-            $v
-        };
         (params, $v:expr) => {
             $v.map(|p| params_of(&p))
         };
         (lmom, $v:expr) => {
             $v.map(|p| l_moments_of(&p))
+        };
+        ($other:ident, $v:expr) => {
+            $v
         };
     }
     macro_rules! core_call {
