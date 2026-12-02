@@ -117,21 +117,21 @@ fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
 }
 macro_rules! numbers {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
-        numbers! { @one $doc, $f, f64, $module::$core, $($arg),+ }
-        numbers! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
+        numbers! { @one $doc, $f, f64, f64, |v: &f64| *v, $module::$core, $($arg),+ }
+        numbers! { @one $doc, $f32, f32, f32, |v: &f32| *v, $module::$core, $($arg),+ }
     };
-    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
+    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $convert:expr, $module:ident::$core:ident, $($arg:ident),+) => {
         #[doc = $doc]
         ///
         /// # Safety
         /// A nonnull `out` must be aligned, writable and exclusively accessible for one output value.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $t) -> i32 {
+        pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut $output) -> i32 {
             finish(&[$(stringify!($arg),)+ "out"], || {
                 not_null("out", out)?;
                 let value = $module::$core($($arg),+)?;
                 // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
-                unsafe { out.write(value); }
+                unsafe { out.write(($convert)(&value)); }
                 Ok(())
             })
         }
@@ -139,24 +139,8 @@ macro_rules! numbers {
 }
 macro_rules! l_moments {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
-        l_moments! { @one $doc, $f, f64, $module::$core, $($arg),+ }
-        l_moments! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
-    };
-    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// A nonnull `out` must be aligned, writable and exclusively accessible for one output value.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($arg: $t,)+ out: *mut RmExtremeLMoments<$t>) -> i32 {
-            finish(&[$(stringify!($arg),)+ "out"], || {
-                not_null("out", out)?;
-                let value = $module::$core($($arg),+)?;
-                // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
-                unsafe { out.write(l_moments_of(&value)); }
-                Ok(())
-            })
-        }
+        numbers! { @one $doc, $f, f64, RmExtremeLMoments<f64>, l_moments_of, $module::$core, $($arg),+ }
+        numbers! { @one $doc, $f32, f32, RmExtremeLMoments<f32>, l_moments_of, $module::$core, $($arg),+ }
     };
 }
 numbers! { "The GEV pdf in inverse data units.", rm_extreme_gev_pdf, rm_extreme_gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
@@ -220,7 +204,11 @@ pub extern "C" fn rm_extreme_version() -> *const c_char {
 mod tests {
     use super::*;
     macro_rules! precision {
-        ($test:ident, $t:ty, $($c:ident => $r:path, [$($v:expr),*];)*) => {
+        ($f64:ident, $f32:ident, $($c64:ident, $c32:ident => $r:path, [$($v:expr),*];)*) => {
+            precision! { @one $f64, f64, $($c64 => $r, [$($v),*];)* }
+            precision! { @one $f32, f32, $($c32 => $r, [$($v),*];)* }
+        };
+        (@one $test:ident, $t:ty, $($c:ident => $r:path, [$($v:expr),*];)*) => {
             #[test]
             fn $test() {
                 $(for shape in [-0.2, 0.0, 0.3] {
@@ -238,37 +226,22 @@ mod tests {
             }
         };
     }
-    precision! { scalar_f64, f64,
-        rm_extreme_gev_pdf => gev::gev_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_ln_pdf => gev::gev_ln_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_cdf => gev::gev_cdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_sf => gev::gev_sf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_quantile => gev::gev_quantile, [0.0, 0.25, 0.9];
-        rm_extreme_gpd_pdf => gpd::gpd_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_ln_pdf => gpd::gpd_ln_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_cdf => gpd::gpd_cdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_sf => gpd::gpd_sf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_quantile => gpd::gpd_quantile, [0.0, 0.25, 0.9];
-    }
-    precision! { scalar_f32, f32,
-        rm_extreme_gev_pdf_f32 => gev::gev_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_ln_pdf_f32 => gev::gev_ln_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_cdf_f32 => gev::gev_cdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_sf_f32 => gev::gev_sf, [-1.0, 0.25, 2.5];
-        rm_extreme_gev_quantile_f32 => gev::gev_quantile, [0.0, 0.25, 0.9];
-        rm_extreme_gpd_pdf_f32 => gpd::gpd_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_ln_pdf_f32 => gpd::gpd_ln_pdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_cdf_f32 => gpd::gpd_cdf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_sf_f32 => gpd::gpd_sf, [-1.0, 0.25, 2.5];
-        rm_extreme_gpd_quantile_f32 => gpd::gpd_quantile, [0.0, 0.25, 0.9];
+    precision! { scalar_f64, scalar_f32,
+        rm_extreme_gev_pdf, rm_extreme_gev_pdf_f32 => gev::gev_pdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gev_ln_pdf, rm_extreme_gev_ln_pdf_f32 => gev::gev_ln_pdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gev_cdf, rm_extreme_gev_cdf_f32 => gev::gev_cdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gev_sf, rm_extreme_gev_sf_f32 => gev::gev_sf, [-1.0, 0.25, 2.5];
+        rm_extreme_gev_quantile, rm_extreme_gev_quantile_f32 => gev::gev_quantile, [0.0, 0.25, 0.9];
+        rm_extreme_gpd_pdf, rm_extreme_gpd_pdf_f32 => gpd::gpd_pdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gpd_ln_pdf, rm_extreme_gpd_ln_pdf_f32 => gpd::gpd_ln_pdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gpd_cdf, rm_extreme_gpd_cdf_f32 => gpd::gpd_cdf, [-1.0, 0.25, 2.5];
+        rm_extreme_gpd_sf, rm_extreme_gpd_sf_f32 => gpd::gpd_sf, [-1.0, 0.25, 2.5];
+        rm_extreme_gpd_quantile, rm_extreme_gpd_quantile_f32 => gpd::gpd_quantile, [0.0, 0.25, 0.9];
     }
     macro_rules! moments_test {
         ($test:ident, $t:ty, $bits:ty, $mean:ident, $var:ident, $gm:ident, $gv:ident, $lm:ident, $gl:ident) => {
             #[test]
             fn $test() {
-                fn bits(m: RmExtremeLMoments<$t>) -> [$bits; 4] {
-                    [m.l1, m.l2, m.l3, m.t3].map(<$t>::to_bits)
-                }
                 for shape in [-0.2, 0.0, 0.3] {
                     let c: [unsafe extern "C" fn($t, $t, $t, *mut $t) -> i32; 2] = [$mean, $var];
                     let r: [fn($t, $t, $t) -> Result<$t, Error>; 2] = [moments::$gm, moments::$gv];
@@ -282,18 +255,22 @@ mod tests {
                             r(0.0, 1.0, shape).ok().map(<$t>::to_bits)
                         );
                     }
-                    let mut out = l_moments_of(&LMoments {
+                    let marker = LMoments {
                         l1: 123.0,
                         l2: 123.0,
                         l3: 123.0,
                         t3: 123.0,
-                    });
+                    };
+                    let mut out = l_moments_of(&marker);
                     // SAFETY: out is live, aligned and writable.
                     let status = unsafe { $lm(0.0, 1.0, shape, &raw mut out) };
                     assert_eq!(status, 0);
+                    let expected = lmoments::$gl::<$t>(0.0, 1.0, shape).map(|m| l_moments_of(&m));
                     assert_eq!(
-                        Ok(bits(out)),
-                        lmoments::$gl::<$t>(0.0, 1.0, shape).map(|m| bits(l_moments_of(&m)))
+                        Some([out.l1, out.l2, out.l3, out.t3].map(<$t>::to_bits)),
+                        expected
+                            .ok()
+                            .map(|m| [m.l1, m.l2, m.l3, m.t3].map(<$t>::to_bits))
                     );
                 }
             }
@@ -361,22 +338,14 @@ mod tests {
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &["x"]), 3);
         assert_eq!(code(1, "x", &["x", "x"]), 257);
         assert_eq!(rm_extreme_error_kind(1284), 4);
-        for (c, text) in (0..)
-            .zip([
-                c"ok",
-                c"invalid_input",
-                c"no_value",
-                c"no_convergence",
-                c"null_pointer",
-                c"panic",
-                c"unknown_error",
-            ])
-            .chain([(1284, c"null_pointer"), (99, c"unknown")])
-        {
-            // SAFETY: the function returns a static NUL-terminated string.
-            let name = unsafe { core::ffi::CStr::from_ptr(rm_extreme_error_kind_name(c)) };
-            assert_eq!(name, text);
+        macro_rules! names {
+            ($($c:expr => $text:expr),+) => { $(
+                // SAFETY: each result is a static NUL-terminated string.
+                let name = unsafe { core::ffi::CStr::from_ptr(rm_extreme_error_kind_name($c)) };
+                assert_eq!(name, $text);
+            )+ };
         }
+        names! { 0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"no_convergence", 4 => c"null_pointer", 5 => c"panic", 6 => c"unknown_error", 1284 => c"null_pointer", 99 => c"unknown" }
         // SAFETY: the version is a static NUL-terminated string.
         let version = unsafe { core::ffi::CStr::from_ptr(rm_extreme_version()) };
         assert_eq!(version.to_bytes(), ricemath_extreme::VERSION.as_bytes());
