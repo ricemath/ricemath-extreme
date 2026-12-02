@@ -3,6 +3,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
+use ricemath_extreme::{gev_mle, gpd_mle, likelihood, pwm_fit, return_level, sample, threshold};
 // The core functions return errors and do not panic; a static library is the last Rust artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -235,6 +236,126 @@ macro_rules! l_moments {
         numbers! { @one $doc, $f32, f32, RmExtremeLMoments<f32>, l_moments_of, $module::$core, $($arg),+ }
     };
 }
+
+unsafe fn sample_slice<'a, T>(
+    name: &'static str,
+    pointer: *const T,
+    len: usize,
+) -> Result<&'a [T], Fail> {
+    not_null(name, pointer.cast_mut())?;
+    // SAFETY: the caller guarantees aligned readable storage for len values, including an empty slice.
+    Ok(unsafe { core::slice::from_raw_parts(pointer, len) })
+}
+macro_rules! data_number {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
+        data_number! { @one $doc, $f, f64, f64, |v: &f64| *v, $module::$core $(, $arg)* }
+        data_number! { @one $doc, $f32, f32, f32, |v: &f32| *v, $module::$core $(, $arg)* }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $convert:expr, $module:ident::$core:ident $(, $arg:ident)*) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
+        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
+        /// Input and output storage must not overlap. Each call uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&["data", "data_len", $(stringify!($arg),)* "out"], || {
+                not_null("data", data.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
+                let data = unsafe { sample_slice("data", data, data_len) }?;
+                let value = $module::$core(data $(, $arg)*)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { out.write(($convert)(&value)); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+macro_rules! data_params {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
+        data_number! { @one $doc, $f, f64, RmExtremeParams<f64>, params_of, $module::$core $(, $arg)* }
+        data_number! { @one $doc, $f32, f32, RmExtremeParams<f32>, params_of, $module::$core $(, $arg)* }
+    };
+}
+macro_rules! data_l_moments {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
+        data_number! { @one $doc, $f, f64, RmExtremeLMoments<f64>, l_moments_of, $module::$core $(, $arg)* }
+        data_number! { @one $doc, $f32, f32, RmExtremeLMoments<f32>, l_moments_of, $module::$core $(, $arg)* }
+    };
+}
+macro_rules! gradient {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+; $($out:ident),+) => {
+        gradient! { @one $doc, $f, f64, $module::$core, $($arg),+; $($out),+ }
+        gradient! { @one $doc, $f32, f32, $module::$core, $($arg),+; $($out),+ }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+; $($out:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Each nonnull output must be aligned, writable and exclusively accessible for one value.
+        /// `detail` is null or aligned and writable for one struct. All outputs and detail must be separate.
+        /// Each call uses its own detail struct; the library does not check overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $t,)+ $($out: *mut $t,)+ detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&[$(stringify!($arg),)+ $(stringify!($out)),+], || {
+                $(not_null(stringify!($out), $out)?;)+
+                let values = $module::$core($($arg),+)?;
+                for (pointer, value) in [$($out),+].into_iter().zip(values) {
+                    // SAFETY: every pointer was checked and the caller guarantees separate writable storage.
+                    unsafe { pointer.write(value); }
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
+macro_rules! variance {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
+        variance! { @one $doc, $f, f64, $module::$core, $($arg),+ }
+        variance! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `cov` must be aligned and valid for 9 reads in row order through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for one value.
+        /// `detail` is null or aligned and writable for one struct. Storage must not overlap.
+        /// Each call uses its own detail struct; the library does not check overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $t,)+ cov: *const $t, out: *mut $t, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&[$(stringify!($arg),)+ "cov", "out"], || {
+                not_null("cov", cov.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected; a 3 by 3 array has scalar alignment and nine readable values.
+                let cov = unsafe { cov.cast::<[[$t; 3]; 3]>().read() };
+                let value = $module::$core($($arg,)+ &cov)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { out.write(value); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+data_l_moments! { "The sample L-moments in data units and unitless L-skewness.", rm_extreme_sample_l_moments, rm_extreme_sample_l_moments_f32, sample::sample_l_moments }
+data_params! { "The PWM GEV fit with location and scale in data units and unitless shape.", rm_extreme_gev_fit_pwm, rm_extreme_gev_fit_pwm_f32, pwm_fit::gev_fit_pwm }
+data_params! { "The PWM GPD fit with threshold and scale in data units and unitless shape.", rm_extreme_gpd_fit_pwm, rm_extreme_gpd_fit_pwm_f32, pwm_fit::gpd_fit_pwm, threshold }
+data_params! { "The maximum likelihood GEV fit with location and scale in data units and unitless shape.", rm_extreme_gev_fit_mle, rm_extreme_gev_fit_mle_f32, gev_mle::gev_fit_mle }
+data_params! { "The maximum likelihood GPD fit with threshold and scale in data units and unitless shape.", rm_extreme_gpd_fit_mle, rm_extreme_gpd_fit_mle_f32, gpd_mle::gpd_fit_mle, threshold }
+data_number! { "The GEV sample log-likelihood in log inverse data units.", rm_extreme_gev_log_likelihood, rm_extreme_gev_log_likelihood_f32, likelihood::gev_log_likelihood, loc, scale, shape }
+data_number! { "The GPD sample log-likelihood in log inverse data units.", rm_extreme_gpd_log_likelihood, rm_extreme_gpd_log_likelihood_f32, likelihood::gpd_log_likelihood, threshold, scale, shape }
+data_number! { "The sample mean excess in data units.", rm_extreme_mean_excess, rm_extreme_mean_excess_f32, threshold::mean_excess, threshold }
+numbers! { "The GEV return level in data units.", rm_extreme_gev_return_level, rm_extreme_gev_return_level_f32, return_level::gev_return_level, period, loc, scale, shape }
+numbers! { "The GPD return level in data units.", rm_extreme_gpd_return_level, rm_extreme_gpd_return_level_f32, return_level::gpd_return_level, period, rate, threshold, scale, shape }
+numbers! { "The GPD mean excess in data units.", rm_extreme_gpd_mean_excess, rm_extreme_gpd_mean_excess_f32, threshold::gpd_mean_excess, level, threshold, scale, shape }
+gradient! { "The GEV return level gradient in unitless, unitless and data units, respectively.", rm_extreme_gev_return_level_gradient, rm_extreme_gev_return_level_gradient_f32, return_level::gev_return_level_gradient, period, loc, scale, shape; out_loc, out_scale, out_shape }
+variance! { "The GEV return level variance in squared data units.", rm_extreme_gev_return_level_variance, rm_extreme_gev_return_level_variance_f32, return_level::gev_return_level_variance, period, loc, scale, shape }
+gradient! { "The GPD return level gradient in data units, unitless and data units, respectively.", rm_extreme_gpd_return_level_gradient, rm_extreme_gpd_return_level_gradient_f32, return_level::gpd_return_level_gradient, period, rate, threshold, scale, shape; out_rate, out_scale, out_shape }
+variance! { "The GPD return level variance in squared data units.", rm_extreme_gpd_return_level_variance, rm_extreme_gpd_return_level_variance_f32, return_level::gpd_return_level_variance, period, rate, threshold, scale, shape }
 numbers! { "The GEV pdf in inverse data units.", rm_extreme_gev_pdf, rm_extreme_gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
 numbers! { "The GEV log density in log inverse data units.", rm_extreme_gev_ln_pdf, rm_extreme_gev_ln_pdf_f32, gev::gev_ln_pdf, x, loc, scale, shape }
 numbers! { "The GEV cdf in unitless probability.", rm_extreme_gev_cdf, rm_extreme_gev_cdf_f32, gev::gev_cdf, x, loc, scale, shape }
@@ -686,7 +807,7 @@ mod tests {
         });
     }
 
-                macro_rules! compare {
+    macro_rules! compare {
                     ($f:ident, $marker:expr, $expected:expr, $bits:expr, [$($name:literal),*], $($arg:expr),*) => {{
                         let marker = $marker;
                         let mut out = marker;
@@ -698,7 +819,7 @@ mod tests {
                         }
                     }};
                 }
-                macro_rules! gradients {
+    macro_rules! gradients {
                     ($t:ty, $f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
                         let mut a: $t = 123.0; let mut b: $t = 123.0; let mut c: $t = 123.0;
                         let mut pointers = [&raw mut a, &raw mut b, &raw mut c];
@@ -711,7 +832,7 @@ mod tests {
                         else { assert_eq!([a,b,c].map(<$t>::to_bits), [123.0;3].map(<$t>::to_bits)); }
                     }};
                 }
-                    macro_rules! null_call {
+    macro_rules! null_call {
                         ($f:ident, $want:expr, $($arg:expr),+) => {{
                             // SAFETY: null outputs are rejected and all nonnull input arrays are live.
                             let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
@@ -828,5 +949,4 @@ mod tests {
     }
     fit_sample_tests! { fits_f64, f64, rm_extreme_sample_l_moments as slm, rm_extreme_gev_fit_pwm as gpwm, rm_extreme_gpd_fit_pwm as ppwm, rm_extreme_gev_fit_mle as gmle, rm_extreme_gpd_fit_mle as pmle, rm_extreme_gev_log_likelihood as gll, rm_extreme_gpd_log_likelihood as pll, rm_extreme_mean_excess as excess, rm_extreme_gev_return_level as grl, rm_extreme_gpd_return_level as prl, rm_extreme_gpd_mean_excess as pexcess, rm_extreme_gev_return_level_gradient as ggrad, rm_extreme_gpd_return_level_gradient as pgrad, rm_extreme_gev_return_level_variance as gvar, rm_extreme_gpd_return_level_variance as pvar }
     fit_sample_tests! { fits_f32, f32, rm_extreme_sample_l_moments_f32 as slm, rm_extreme_gev_fit_pwm_f32 as gpwm, rm_extreme_gpd_fit_pwm_f32 as ppwm, rm_extreme_gev_fit_mle_f32 as gmle, rm_extreme_gpd_fit_mle_f32 as pmle, rm_extreme_gev_log_likelihood_f32 as gll, rm_extreme_gpd_log_likelihood_f32 as pll, rm_extreme_mean_excess_f32 as excess, rm_extreme_gev_return_level_f32 as grl, rm_extreme_gpd_return_level_f32 as prl, rm_extreme_gpd_mean_excess_f32 as pexcess, rm_extreme_gev_return_level_gradient_f32 as ggrad, rm_extreme_gpd_return_level_gradient_f32 as pgrad, rm_extreme_gev_return_level_variance_f32 as gvar, rm_extreme_gpd_return_level_variance_f32 as pvar }
-
 }
