@@ -96,12 +96,13 @@ func TestGevReturnLevelGpdReturnLevelProperties(t *testing.T) {
 			q, eq := GevQuantile(1-1/period, 2, 1.5, shape)
 			require(t, firstError(e, eq) == nil && abs(l-q) <= 1e-14*abs(q), l, q, e, eq)
 		}
-		for _, f := range []func(float64) (float64, error){
+		for i, f := range []func(float64) (float64, error){
 			func(p float64) (float64, error) { return GevReturnLevel(p, 2, 1.5, shape) },
 			func(p float64) (float64, error) { return GpdReturnLevel(p, 0.05, 2, 1.5, shape) },
 		} {
 			previous := math.Inf(-1)
-			for _, p := range []float64{20, 100, 1e4} {
+			periods := choose(i == 0, []float64{1.5, 10, 100, 1e4}, []float64{20, 100, 1e4})
+			for _, p := range periods {
 				l, e := f(p)
 				require(t, e == nil && l > previous, l, previous, e)
 				previous = l
