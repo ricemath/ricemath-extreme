@@ -358,20 +358,10 @@ mod tests {
             );
             println!("{file}: {} rows ({} error rows)", sum.0, sum.1);
         }
-        let shown = differences
-            .iter()
-            .take(20)
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(
-                "
-",
-            );
-        assert!(
-            differences.is_empty(),
-            "{} differences:\n{shown}",
-            differences.len()
-        );
+        let count = differences.len();
+        differences.truncate(20);
+        let shown = differences.join("\n");
+        assert_eq!(count, 0, "{count} differences:\n{shown}");
     }
     #[test]
     fn threads() {

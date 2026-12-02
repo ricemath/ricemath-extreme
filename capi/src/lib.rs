@@ -358,7 +358,7 @@ gradient! { "The GPD return level gradient in data units, unitless and data unit
 variance! { "The GPD return level variance in squared data units.", rm_extreme_gpd_return_level_variance, rm_extreme_gpd_return_level_variance_f32, return_level::gpd_return_level_variance, period, rate, threshold, scale, shape }
 numbers! { "The GEV pdf in inverse data units.", rm_extreme_gev_pdf, rm_extreme_gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
 numbers! { "The GEV log density in log inverse data units.", rm_extreme_gev_ln_pdf, rm_extreme_gev_ln_pdf_f32, gev::gev_ln_pdf, x, loc, scale, shape }
-numbers! { "The GEV cdf in unitless probability.", rm_extreme_gev_cdf, rm_extreme_gev_cdf_f32, gev::gev_sf, x, loc, scale, shape }
+numbers! { "The GEV cdf in unitless probability.", rm_extreme_gev_cdf, rm_extreme_gev_cdf_f32, gev::gev_cdf, x, loc, scale, shape }
 numbers! { "The GEV sf in unitless probability.", rm_extreme_gev_sf, rm_extreme_gev_sf_f32, gev::gev_sf, x, loc, scale, shape }
 numbers! { "The GEV quantile in data units.", rm_extreme_gev_quantile, rm_extreme_gev_quantile_f32, gev::gev_quantile, p, loc, scale, shape }
 numbers! { "The GPD pdf in inverse data units.", rm_extreme_gpd_pdf, rm_extreme_gpd_pdf_f32, gpd::gpd_pdf, x, loc, scale, shape }
