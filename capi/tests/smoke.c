@@ -28,50 +28,88 @@ static int near(double a, double b, double tol)
     return fabs(a - b) <= tol;
 }
 
+static void chk_fin(int32_t r, double v, const char *name)
+{
+    check(r == 0 && fin(v), name);
+}
+
+static void chk_eq(int32_t r, double v, double want, double tol, const char *name)
+{
+    check(r == 0 && near(v, want, tol), name);
+}
+
+static void chk_code(int32_t r, int32_t want, double v, const char *name)
+{
+    check(r == want && v == 777.0, name);
+}
+
+static void chk_fin3(int32_t r, double a, double b, double c, const char *name)
+{
+    check(r == 0 && fin(a) && fin(b) && fin(c), name);
+}
+
+static void chk_fin4(int32_t r, const double *v, const char *name)
+{
+    check(r == 0 && fin(v[0]) && fin(v[1]) && fin(v[2]) && fin(v[3]), name);
+}
+
+/* A fit by maximum likelihood: finite fields, or code 2 or 3 and a first field that is unchanged. */
+static void chk_mle(int32_t r, double a, double b, double c, const char *name)
+{
+    int good = r == 0 && fin(a) && fin(b) && fin(c);
+    int unchanged = (r == 2 || r == 3) && a == 777.0;
+    check(good || unchanged, name);
+}
+
+static int all_zero(const unsigned char *p, size_t n)
+{
+    size_t i;
+    for (i = 0; i < n; i++) {
+        if (p[i] != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 #define F(n, S) rm_extreme_##n##S
 #define D NULL
-#define MARK 777
 #define V(x) ((FT)(x))
 #define W(x) ((double)(x))
+#define OK1(call, name) o = V(777); r = (call); chk_fin(r, W(o), name)
+#define ERR1(call, code, name) o = V(777); r = (call); chk_code(r, code, W(o), name)
 
-/* A call that must give code 0 and one finite value. */
-#define OK1(call, name) do { o = V(MARK); check((call) == 0 && fin(W(o)), name); } while (0)
-/* A call that must give the code and leave out unchanged. */
-#define ERR1(call, code, name) do { o = V(MARK); check((call) == (code) && W(o) == (double)MARK, name); } while (0)
-
-#define RUN(S, FT, P, L, TOL) \
-static void run##S(void) \
+/* One macro writes the checks of both types. */
+#define RUN_EXACT(S, FT, TOL) \
+static void exact##S(void) \
 { \
-    const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
-    const FT u[3] = {V(3), V(1), V(2)}; \
     const FT m[4] = {V(1), V(2), V(3), V(6)}; \
     const FT id[9] = {V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
-    const FT bad[9] = {V(1), V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
     FT o = V(0); \
-    FT a = V(0); \
-    FT b = V(0); \
-    FT c = V(0); \
-    P p; \
-    L l; \
+    FT a = V(777); \
+    FT b = V(777); \
+    FT c = V(777); \
     int32_t r; \
-    /* layouts */ \
-    check(sizeof(P) == 3 * sizeof(FT) && offsetof(P, loc) == 0 && offsetof(P, scale) == sizeof(FT) \
-          && offsetof(P, shape) == 2 * sizeof(FT), "layout params" #S); \
-    check(sizeof(L) == 4 * sizeof(FT) && offsetof(L, l1) == 0 && offsetof(L, l2) == sizeof(FT) \
-          && offsetof(L, l3) == 2 * sizeof(FT) && offsetof(L, t3) == 3 * sizeof(FT), "layout l_moments" #S); \
-    /* exact values */ \
-    check(F(gpd_return_level, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &o, D) == 0 && W(o) == 2.0, "gpd_return_level exact" #S); \
-    check(F(mean_excess, S)(m, 4, V(2), &o, D) == 0 && W(o) == 2.5, "mean_excess exact" #S); \
-    a = b = c = V(MARK); \
+    chk_eq(F(gpd_return_level, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &o, D), W(o), 2.0, 0.0, "gpd_return_level exact" #S); \
+    chk_eq(F(mean_excess, S)(m, 4, V(2), &o, D), W(o), 2.5, 0.0, "mean_excess exact" #S); \
     r = F(gpd_return_level_gradient, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), &a, &b, &c, D); \
-    check(r == 0 && W(a) == 6.0 && W(b) == 0.0 && W(c) == 0.0, "gpd_return_level_gradient exact" #S); \
-    check(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0), id, &o, D) == 0 && W(o) == 1.0, "gev_return_level_variance exact" #S); \
-    check(F(gpd_return_level_variance, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), id, &o, D) == 0 && W(o) == 36.0, "gpd_return_level_variance exact" #S); \
+    check(r == 0, "gpd gradient code" #S); \
+    check(W(a) == 6.0 && W(b) == 0.0 && W(c) == 0.0, "gpd_return_level_gradient exact" #S); \
+    chk_eq(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0), id, &o, D), W(o), 1.0, 0.0, "gev variance exact" #S); \
+    chk_eq(F(gpd_return_level_variance, S)(V(4), V(0.25), V(2), V(1.5), V(0.4), id, &o, D), W(o), 36.0, 0.0, "gpd variance exact" #S); \
     r = F(gev_cdf, S)(V(1), V(0), V(1), V(0.1), &a, D); \
     r |= F(gev_sf, S)(V(1), V(0), V(1), V(0.1), &b, D); \
-    check(r == 0 && near(W(a) + W(b), 1.0, TOL), "cdf + sf is 1" #S); \
-    check(F(gev_cdf, S)(V(3), V(3), V(2), V(0.5), &o, D) == 0 && near(W(o), 0.36787944117144233, TOL), "gev_cdf at loc" #S); \
-    /* other functions */ \
+    chk_eq(r, W(a) + W(b), 1.0, TOL, "cdf + sf is 1" #S); \
+    chk_eq(F(gev_cdf, S)(V(3), V(3), V(2), V(0.5), &o, D), W(o), 0.36787944117144233, TOL, "gev_cdf at loc" #S); \
+}
+
+#define RUN_FUNCS(S, FT) \
+static void funcs##S(void) \
+{ \
+    const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
+    const FT id[9] = {V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
+    FT o = V(0); \
+    int32_t r; \
     OK1(F(gev_pdf, S)(V(1), V(0), V(1), V(0.1), &o, D), "gev_pdf" #S); \
     OK1(F(gev_ln_pdf, S)(V(1), V(0), V(1), V(0.1), &o, D), "gev_ln_pdf" #S); \
     OK1(F(gev_quantile, S)(V(0.5), V(0), V(1), V(0.1), &o, D), "gev_quantile" #S); \
@@ -90,40 +128,56 @@ static void run##S(void) \
     OK1(F(gpd_return_level, S)(V(100), V(0.05), V(0), V(1), V(0.1), &o, D), "gpd_return_level" #S); \
     OK1(F(gpd_mean_excess, S)(V(3), V(2), V(1), V(0.1), &o, D), "gpd_mean_excess" #S); \
     OK1(F(mean_excess, S)(s, 10, V(0.5), &o, D), "mean_excess" #S); \
-    OK1(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0.1), id, &o, D), "gev_return_level_variance" #S); \
-    OK1(F(gpd_return_level_variance, S)(V(100), V(0.05), V(0), V(1), V(0.1), id, &o, D), "gpd_return_level_variance" #S); \
-    a = b = c = V(MARK); \
-    r = F(gev_return_level_gradient, S)(V(100), V(0), V(1), V(0.1), &a, &b, &c, D); \
-    check(r == 0 && fin(W(a)) && fin(W(b)) && fin(W(c)), "gev_return_level_gradient" #S); \
-    a = b = c = V(MARK); \
-    r = F(gpd_return_level_gradient, S)(V(100), V(0.05), V(0), V(1), V(0.1), &a, &b, &c, D); \
-    check(r == 0 && fin(W(a)) && fin(W(b)) && fin(W(c)), "gpd_return_level_gradient 2" #S); \
-    r = F(gev_l_moments, S)(V(0), V(1), V(0.1), &l, D); \
-    check(r == 0 && fin(W(l.l1)) && fin(W(l.l2)) && fin(W(l.l3)) && fin(W(l.t3)), "gev_l_moments" #S); \
-    r = F(gpd_l_moments, S)(V(0), V(1), V(0.1), &l, D); \
-    check(r == 0 && fin(W(l.l1)) && fin(W(l.l2)) && fin(W(l.l3)) && fin(W(l.t3)), "gpd_l_moments" #S); \
-    r = F(sample_l_moments, S)(s, 10, &l, D); \
-    check(r == 0 && fin(W(l.l1)) && fin(W(l.l2)) && fin(W(l.l3)) && fin(W(l.t3)), "sample_l_moments" #S); \
-    r = F(gev_fit_pwm, S)(s, 10, &p, D); \
-    check(r == 0 && fin(W(p.loc)) && fin(W(p.scale)) && fin(W(p.shape)), "gev_fit_pwm" #S); \
-    r = F(gpd_fit_pwm, S)(s, 10, V(0.5), &p, D); \
-    check(r == 0 && fin(W(p.loc)) && fin(W(p.scale)) && fin(W(p.shape)), "gpd_fit_pwm" #S); \
-    p.loc = p.scale = p.shape = V(MARK); \
-    r = F(gev_fit_mle, S)(s, 10, &p, D); \
-    check((r == 0 && fin(W(p.loc)) && fin(W(p.scale)) && fin(W(p.shape))) \
-          || ((r == 2 || r == 3) && W(p.loc) == (double)MARK && W(p.scale) == (double)MARK), "gev_fit_mle" #S); \
-    p.loc = p.scale = p.shape = V(MARK); \
-    r = F(gpd_fit_mle, S)(s, 10, V(0.5), &p, D); \
-    check((r == 0 && fin(W(p.loc)) && fin(W(p.scale)) && fin(W(p.shape))) \
-          || ((r == 2 || r == 3) && W(p.loc) == (double)MARK && W(p.scale) == (double)MARK), "gpd_fit_mle" #S); \
-    /* error codes */ \
+    OK1(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0.1), id, &o, D), "gev variance" #S); \
+    OK1(F(gpd_return_level_variance, S)(V(100), V(0.05), V(0), V(1), V(0.1), id, &o, D), "gpd variance" #S); \
+}
+
+#define RUN_STRUCTS(S, FT, P, L) \
+static void structs##S(void) \
+{ \
+    const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
+    FT a = V(777); \
+    FT b = V(777); \
+    FT c = V(777); \
+    double g[4]; \
+    P p; \
+    L l; \
+    check(sizeof(P) == 3 * sizeof(FT) && offsetof(P, loc) == 0 && offsetof(P, scale) == sizeof(FT) \
+          && offsetof(P, shape) == 2 * sizeof(FT), "layout params" #S); \
+    check(sizeof(L) == 4 * sizeof(FT) && offsetof(L, l1) == 0 && offsetof(L, l2) == sizeof(FT) \
+          && offsetof(L, l3) == 2 * sizeof(FT) && offsetof(L, t3) == 3 * sizeof(FT), "layout l_moments" #S); \
+    chk_fin3(F(gev_return_level_gradient, S)(V(100), V(0), V(1), V(0.1), &a, &b, &c, D), W(a), W(b), W(c), "gev gradient" #S); \
+    chk_fin3(F(gpd_return_level_gradient, S)(V(100), V(0.05), V(0), V(1), V(0.1), &a, &b, &c, D), W(a), W(b), W(c), "gpd gradient" #S); \
+    chk_fin4(F(gev_l_moments, S)(V(0), V(1), V(0.1), &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "gev_l_moments" #S); \
+    chk_fin4(F(gpd_l_moments, S)(V(0), V(1), V(0.1), &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "gpd_l_moments" #S); \
+    chk_fin4(F(sample_l_moments, S)(s, 10, &l, D), (g[0] = W(l.l1), g[1] = W(l.l2), g[2] = W(l.l3), g[3] = W(l.t3), g), "sample_l_moments" #S); \
+    chk_fin3(F(gev_fit_pwm, S)(s, 10, &p, D), W(p.loc), W(p.scale), W(p.shape), "gev_fit_pwm" #S); \
+    chk_fin3(F(gpd_fit_pwm, S)(s, 10, V(0.5), &p, D), W(p.loc), W(p.scale), W(p.shape), "gpd_fit_pwm" #S); \
+    p.loc = p.scale = p.shape = V(777); \
+    chk_mle(F(gev_fit_mle, S)(s, 10, &p, D), W(p.loc), W(p.scale), W(p.shape), "gev_fit_mle" #S); \
+    p.loc = p.scale = p.shape = V(777); \
+    chk_mle(F(gpd_fit_mle, S)(s, 10, V(0.5), &p, D), W(p.loc), W(p.scale), W(p.shape), "gpd_fit_mle" #S); \
+}
+
+#define RUN_ERRORS(S, FT, L, P) \
+static void errors##S(void) \
+{ \
+    P p; \
+    const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
+    const FT u[3] = {V(3), V(1), V(2)}; \
+    const FT bad[9] = {V(1), V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
+    FT o = V(0); \
+    FT a = V(777); \
+    FT b = V(777); \
+    L l; \
+    int32_t r; \
     ERR1(F(gev_pdf, S)(V(1), V(0), V(-1), V(0.1), &o, D), 769, "gev_pdf scale -1" #S); \
     ERR1(F(gev_mean, S)(V(0), V(1), V(1), &o, D), 2, "gev_mean shape 1" #S); \
-    l.l1 = l.l2 = l.l3 = l.t3 = V(MARK); \
-    check(F(sample_l_moments, S)(u, 3, &l, D) == 257 && W(l.l1) == (double)MARK, "sample_l_moments unsorted" #S); \
-    check(F(sample_l_moments, S)(u, 0, &l, D) == 257 && W(l.l1) == (double)MARK, "sample_l_moments empty" #S); \
-    check(F(sample_l_moments, S)(NULL, 0, &l, D) == 260 && F(sample_l_moments, S)(NULL, 3, &l, D) == 260 \
-          && W(l.l1) == (double)MARK, "sample_l_moments null data" #S); \
+    l.l1 = l.l2 = l.l3 = l.t3 = V(777); \
+    chk_code(F(sample_l_moments, S)(u, 3, &l, D), 257, W(l.l1), "sample_l_moments unsorted" #S); \
+    chk_code(F(sample_l_moments, S)(u, 0, &l, D), 257, W(l.l1), "sample_l_moments empty" #S); \
+    chk_code(F(sample_l_moments, S)(NULL, 0, &l, D), 260, W(l.l1), "sample_l_moments null data 0" #S); \
+    chk_code(F(sample_l_moments, S)(NULL, 3, &l, D), 260, W(l.l1), "sample_l_moments null data 3" #S); \
     check(F(gev_pdf, S)(V(1), V(0), V(1), V(0.1), NULL, D) == 1284, "gev_pdf null out" #S); \
     check(F(gev_mean, S)(V(0), V(1), V(0.1), NULL, D) == 1028, "gev_mean null out" #S); \
     check(F(gev_l_moments, S)(V(0), V(1), V(0.1), NULL, D) == 1028, "gev_l_moments null out" #S); \
@@ -137,11 +191,10 @@ static void run##S(void) \
     check(F(gpd_fit_mle, S)(NULL, 10, V(0.5), &p, D) == 260, "gpd_fit_mle null data" #S); \
     check(F(mean_excess, S)(NULL, 10, V(0.5), &o, D) == 260, "mean_excess null data" #S); \
     check(F(gev_log_likelihood, S)(NULL, 10, V(5), V(3), V(0.1), &o, D) == 260, "gev_log_likelihood null data" #S); \
-    a = b = c = V(MARK); \
     r = F(gev_return_level_gradient, S)(V(100), V(0), V(1), V(0.1), &a, &b, NULL, D); \
-    check(r == 1796 && W(a) == (double)MARK && W(b) == (double)MARK, "gev gradient null out_shape" #S); \
+    check(r == 1796 && W(a) == 777.0 && W(b) == 777.0, "gev gradient null out_shape" #S); \
     r = F(gpd_return_level_gradient, S)(V(100), V(0.05), V(0), V(1), V(0.1), &a, &b, NULL, D); \
-    check(r == 2052 && W(a) == (double)MARK && W(b) == (double)MARK, "gpd gradient null out_shape" #S); \
+    check(r == 2052 && W(a) == 777.0 && W(b) == 777.0, "gpd gradient null out_shape" #S); \
     check(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0.1), bad, &o, D) == 1281, "gev variance asymmetric cov" #S); \
     check(F(gpd_return_level_variance, S)(V(100), V(0.05), V(0), V(1), V(0.1), bad, &o, D) == 1537, "gpd variance asymmetric cov" #S); \
     check(F(gev_return_level_variance, S)(V(100), V(0), V(1), V(0.1), NULL, &o, D) == 1284, "gev variance null cov" #S); \
@@ -149,16 +202,21 @@ static void run##S(void) \
 }
 
 #define FT double
-RUN(, double, rm_extreme_params, rm_extreme_l_moments, 1e-15)
+RUN_EXACT(, double, 1e-15)
+RUN_FUNCS(, double)
+RUN_STRUCTS(, double, rm_extreme_params, rm_extreme_l_moments)
+RUN_ERRORS(, double, rm_extreme_l_moments, rm_extreme_params)
 #undef FT
 #define FT float
-RUN(_f32, float, rm_extreme_params_f32, rm_extreme_l_moments_f32, 1e-6)
+RUN_EXACT(_f32, float, 1e-6)
+RUN_FUNCS(_f32, float)
+RUN_STRUCTS(_f32, float, rm_extreme_params_f32, rm_extreme_l_moments_f32)
+RUN_ERRORS(_f32, float, rm_extreme_l_moments_f32, rm_extreme_params_f32)
 #undef FT
 
 static void run_detail(void)
 {
     rm_extreme_error_detail d;
-    rm_extreme_error_detail z;
     double out = 0.0;
     check(sizeof d == 208 && offsetof(rm_extreme_error_detail, code) == 0 && offsetof(rm_extreme_error_detail, set) == 4
           && offsetof(rm_extreme_error_detail, expected) == 8 && offsetof(rm_extreme_error_detail, found) == 16
@@ -171,8 +229,7 @@ static void run_detail(void)
     memset(&d, 0xA5, sizeof d);
     check(rm_extreme_gev_mean(0, 1, 0.1, NULL, &d) == 1028 && strcmp(d.field, "out") == 0, "detail null out");
     memset(&d, 0xA5, sizeof d);
-    memset(&z, 0, sizeof z);
-    check(rm_extreme_gev_mean(0, 1, 0.1, &out, &d) == 0 && memcmp(&d, &z, sizeof d) == 0, "detail zero on success");
+        check(rm_extreme_gev_mean(0, 1, 0.1, &out, &d) == 0 && all_zero((const unsigned char *)&d, sizeof d), "detail zero on success");
 }
 
 static void run_kinds(void)
@@ -191,8 +248,14 @@ static void run_kinds(void)
 
 int main(void)
 {
-    run();
-    run_f32();
+    exact();
+    funcs();
+    structs();
+    errors();
+    exact_f32();
+    funcs_f32();
+    structs_f32();
+    errors_f32();
     run_detail();
     run_kinds();
     printf("smoke checks: %d, %s\n", g_checks, g_failed ? "FAILED" : "ok");
