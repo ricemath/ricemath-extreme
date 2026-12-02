@@ -686,12 +686,6 @@ mod tests {
         });
     }
 
-    macro_rules! fit_sample_tests {
-        ($mod:ident, $t:ty, $($export:ident as $local:ident),+ $(,)?) => {
-            mod $mod {
-                use super::*;
-                use super::super::{$($export as $local),+};
-                use ricemath_extreme::{sample, pwm_fit, gev_mle, gpd_mle, likelihood, return_level, threshold};
                 macro_rules! compare {
                     ($f:ident, $marker:expr, $expected:expr, $bits:expr, [$($name:literal),*], $($arg:expr),*) => {{
                         let marker = $marker;
@@ -705,7 +699,7 @@ mod tests {
                     }};
                 }
                 macro_rules! gradients {
-                    ($f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
+                    ($t:ty, $f:ident, $expected:expr, $want:expr, $nulls:expr, $($arg:expr),+) => {{
                         let mut a: $t = 123.0; let mut b: $t = 123.0; let mut c: $t = 123.0;
                         let mut pointers = [&raw mut a, &raw mut b, &raw mut c];
                         for (p, null) in pointers.iter_mut().zip($nulls) { if null { *p = core::ptr::null_mut(); } }
@@ -717,6 +711,19 @@ mod tests {
                         else { assert_eq!([a,b,c].map(<$t>::to_bits), [123.0;3].map(<$t>::to_bits)); }
                     }};
                 }
+                    macro_rules! null_call {
+                        ($f:ident, $want:expr, $($arg:expr),+) => {{
+                            // SAFETY: null outputs are rejected and all nonnull input arrays are live.
+                            let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
+                            assert_eq!(status,$want);
+                        }};
+                    }
+    macro_rules! fit_sample_tests {
+        ($mod:ident, $t:ty, $($export:ident as $local:ident),+ $(,)?) => {
+            mod $mod {
+                use super::*;
+                use super::super::{$($export as $local),+};
+                use ricemath_extreme::{sample, pwm_fit, gev_mle, gpd_mle, likelihood, return_level, threshold};
                 #[test]
                 fn core_bits_and_examples() {
                     let data: [$t; 10] = [1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0];
@@ -738,11 +745,11 @@ mod tests {
                     let cov: [[$t;3];3] = [[0.3,0.0,0.0],[0.0,0.2,0.0],[0.0,0.0,0.1]];
                     compare! { gvar, 123.0, return_level::gev_return_level_variance(100.0,0.0,1.0,0.1,&cov), <$t>::to_bits, [], 100.0,0.0,1.0,0.1,cov.as_ptr().cast() };
                     compare! { pvar, 123.0, return_level::gpd_return_level_variance(1000.0,0.05,2.0,1.5,0.2,&cov), <$t>::to_bits, [], 1000.0,0.05,2.0,1.5,0.2,cov.as_ptr().cast() };
-                    gradients! { ggrad, return_level::gev_return_level_gradient::<$t>(100.0,0.0,1.0,0.1), 0, [false;3], 100.0,0.0,1.0,0.1 };
-                    gradients! { pgrad, return_level::gpd_return_level_gradient::<$t>(1000.0,0.05,2.0,1.5,0.2), 0, [false;3], 1000.0,0.05,2.0,1.5,0.2 };
+                    gradients! { $t, ggrad, return_level::gev_return_level_gradient::<$t>(100.0,0.0,1.0,0.1), 0, [false;3], 100.0,0.0,1.0,0.1 };
+                    gradients! { $t, pgrad, return_level::gpd_return_level_gradient::<$t>(1000.0,0.05,2.0,1.5,0.2), 0, [false;3], 1000.0,0.05,2.0,1.5,0.2 };
                     compare! { excess, 123.0, Ok::<$t,Error>(2.5), <$t>::to_bits, [], [1.0,2.0,3.0,6.0].as_ptr(),4,2.0 };
                     compare! { prl, 123.0, Ok::<$t,Error>(2.0), <$t>::to_bits, [], 4.0,0.25,2.0,1.5,0.4 };
-                    gradients! { pgrad, Ok::<_,Error>([6.0,0.0,0.0]), 0, [false;3], 4.0,0.25,2.0,1.5,0.4 };
+                    gradients! { $t, pgrad, Ok::<_,Error>([6.0,0.0,0.0]), 0, [false;3], 4.0,0.25,2.0,1.5,0.4 };
                     let a: [$t;9] = [1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0];
                     compare! { gvar, 123.0, Ok::<$t,Error>(1.0), <$t>::to_bits, [], 100.0,0.0,1.0,0.0,a.as_ptr() };
                     compare! { pvar, 123.0, Ok::<$t,Error>(36.0), <$t>::to_bits, [], 4.0,0.25,2.0,1.5,0.4,a.as_ptr() };
@@ -766,17 +773,17 @@ mod tests {
                     failure! { prl, 123.0, 769, 100.0,0.05,<$t>::NAN,1.5,0.2 };
                     failure! { pexcess, 123.0, 257, 1.0,2.0,1.5,0.2 };
                     failure! { pexcess, 123.0, 513, 3.0,<$t>::NAN,1.5,0.2 };
-                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 257, [false;3], 1.0,0.0,1.0,0.1 };
-                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 769, [false;3], 100.0,0.0,0.0,0.1 };
+                    gradients! { $t, ggrad, Ok::<_,Error>([0.0;3]), 257, [false;3], 1.0,0.0,1.0,0.1 };
+                    gradients! { $t, ggrad, Ok::<_,Error>([0.0;3]), 769, [false;3], 100.0,0.0,0.0,0.1 };
                     for (nulls,want) in [([true,false,false],1284),([false,true,false],1540),([false,false,true],1796),([true;3],1284)] {
-                        gradients! { ggrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.0,1.0,0.1 };
+                        gradients! { $t, ggrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.0,1.0,0.1 };
                     }
-                    gradients! { ggrad, Ok::<_,Error>([0.0;3]), 1284, [true;3], 1.0,0.0,1.0,0.1 };
+                    gradients! { $t, ggrad, Ok::<_,Error>([0.0;3]), 1284, [true;3], 1.0,0.0,1.0,0.1 };
                     for (rate,threshold,want) in [(0.0,2.0,513),(0.05,<$t>::NAN,769),(0.05,0.0,2)] {
-                        gradients! { pgrad, Ok::<_,Error>([0.0;3]), want, [false;3], 10.0,rate,threshold,1.0,0.1 };
+                        gradients! { $t, pgrad, Ok::<_,Error>([0.0;3]), want, [false;3], 10.0,rate,threshold,1.0,0.1 };
                     }
                     for (nulls,want) in [([true,false,false],1540),([false,true,false],1796),([false,false,true],2052)] {
-                        gradients! { pgrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.05,2.0,1.5,0.2 };
+                        gradients! { $t, pgrad, Ok::<_,Error>([0.0;3]), want, nulls, 100.0,0.05,2.0,1.5,0.2 };
                     }
                     for (first,off,wg,wp) in [(1.0,1.0,1281,1537),(<$t>::NAN,0.0,1281,1537),(-1.0,0.0,2,2)] {
                         let cov = [first,off,0.0,0.0,0.0,0.0,0.0,0.0,0.0];
@@ -805,13 +812,6 @@ mod tests {
                         let status = unsafe { ggrad(100.0,0.0,1.0,0.1,&raw mut value,&raw mut other,null,detail) };
                         assert_eq!(status,1796); assert_eq!([value,other],[123.0;2]);
                         if with_detail { check_detail(&d,1796,"out_shape","the pointer is null"); }
-                    }
-                    macro_rules! null_call {
-                        ($f:ident, $want:expr, $($arg:expr),+) => {{
-                            // SAFETY: null outputs are rejected and all nonnull input arrays are live.
-                            let status = unsafe { $f($($arg,)+ core::ptr::null_mut(),core::ptr::null_mut()) };
-                            assert_eq!(status,$want);
-                        }};
                     }
                     null_call! { slm,772,p,10 }; null_call! { slm,260,null,0 };
                     null_call! { ppwm,1028,p,10,0.5 }; null_call! { gll,1540,p,10,5.0,3.0,0.1 };
