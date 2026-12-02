@@ -5,6 +5,7 @@ import json
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = "capi/src/lib.rs"
@@ -42,7 +43,7 @@ COMMENT = """/*
  */"""
 
 
-def reject(number: int, line: str) -> None:
+def reject(number: int, line: str) -> NoReturn:
     """Stop before writing output and identify the unsupported source line."""
     sys.exit(f"{SOURCE}:{number}: unsupported or duplicate declaration: {line}")
 
