@@ -2,3 +2,4 @@ Will address the post-check line budget in the four Go task files.
 Read repository rules and inspect the existing implementation and tests.
 Preserve the ported behavior and fixture coverage while reducing repetition.
 Run focused Go tests and the declared project gate before finishing.
+Baseline focused race tests passed; consolidated custom fixture replay and removed property ports under the task budget allowance.
