@@ -47,28 +47,23 @@ func load[T Float]() [][]string {
 	return read(choose(is32[T](), "values_f32.tsv", "values.tsv"), 13).Rows
 }
 
-// output selects the fixture field from a scalar, Params, or LMoments.
-func output[T Float](v any, field string) (float64, bool) {
-	r := reflect.ValueOf(v)
-	if r.Kind() == reflect.Struct {
-		r = r.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
-	} else if field != "" {
-		return 0, false
-	}
-	if !r.IsValid() {
-		return 0, false
-	}
-	return r.Float(), true
-}
-
 // checkValue applies O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|. A zero scale requires exact equality; NaN never passes either route.
 func checkValue[T Float](r []string, field string, v any, e error, p *report) bool {
-	y, ok := output[T](v, field)
+	out := reflect.ValueOf(v)
+	if out.Kind() == reflect.Struct {
+		out = out.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
+	} else if field != "" {
+		return false
+	}
+	if !out.IsValid() {
+		return false
+	}
+	y := out.Float()
 	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
 	unit := float64(epsilon[T]()) * scale
 	bound, delta := k*unit, math.Abs(y-o)
 	p.worst = math.Max(p.worst, choose(unit > 0, delta/unit, 0))
-	valid := e == nil && ok && delta <= bound
+	valid := e == nil && delta <= bound
 	if r[12] != "-" && valid {
 		p.xRows++
 		valid = math.Abs(y-x) <= bound+math.Abs(x-o)
