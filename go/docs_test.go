@@ -2,6 +2,7 @@ package extreme
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -9,7 +10,7 @@ import (
 
 func readText(t *testing.T, path string) string {
 	t.Helper()
-	text, e := os.ReadFile(path)
+	text, e := os.ReadFile(filepath.Clean(path))
 	require(t, e == nil, e)
 	return string(text)
 }
