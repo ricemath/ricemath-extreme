@@ -25,19 +25,7 @@ fn replay<T: Float>(text: &str) {
         };
         let result = function(&data, threshold, arg);
         count += 1;
-        if f[4] != "-" {
-            errors += 1;
-            match f[4].strip_prefix("InvalidInput:") {
-                Some(name) => assert!(
-                    matches!(result, Err(Error::InvalidInput {name: n, ..}) if n == name),
-                    "{line}: {result:?}"
-                ),
-                None => assert!(
-                    matches!(result, Err(Error::NoValue { .. })),
-                    "{line}: {result:?}"
-                ),
-            }
-        } else {
+        if f[4] == "-" {
             let actual = result.unwrap();
             let columns: Vec<Vec<_>> = f[5..7]
                 .iter()
@@ -57,6 +45,18 @@ fn replay<T: Float>(text: &str) {
                         "X: {line}: {y}"
                     );
                 }
+            }
+        } else {
+            errors += 1;
+            match f[4].strip_prefix("InvalidInput:") {
+                Some(name) => assert!(
+                    matches!(result, Err(Error::InvalidInput {name: n, ..}) if n == name),
+                    "{line}: {result:?}"
+                ),
+                None => assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{line}: {result:?}"
+                ),
             }
         }
     }
