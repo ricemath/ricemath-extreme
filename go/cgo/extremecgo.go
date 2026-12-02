@@ -11,9 +11,13 @@ import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	extreme "github.com/ricemath/ricemath-extreme-rust/go"
+)
+
+var (
+	empty64 [1]C.double
+	empty32 [1]C.float
 )
 
 type detail = C.rm_extreme_error_detail
@@ -51,10 +55,10 @@ func call[O, R any](conv func(O) R, f func(*O, *detail) C.int32_t) (R, error) {
 }
 
 func dp64(s []float64) *C.double {
-	if s == nil {
-		s = []float64{}
+	if len(s) == 0 {
+		return &empty64[0] // non-null pointer for an empty sample
 	}
-	return (*C.double)(unsafe.SliceData(s)) //nolint:gosec // slice data pointer for the C call; C only reads it
+	return (*C.double)(&s[0])
 }
 func s64(v C.double) float64 { return float64(v) }
 func p64(v C.rm_extreme_params) extreme.Params[float64] {
@@ -260,10 +264,10 @@ func GpdReturnLevelVariance(period, rate, threshold, scale, shape float64, cov [
 }
 
 func dp32(s []float32) *C.float {
-	if s == nil {
-		s = []float32{}
+	if len(s) == 0 {
+		return &empty32[0] // non-null pointer for an empty sample
 	}
-	return (*C.float)(unsafe.SliceData(s)) //nolint:gosec // slice data pointer for the C call; C only reads it
+	return (*C.float)(&s[0])
 }
 func s32(v C.float) float32 { return float32(v) }
 func p32(v C.rm_extreme_params_f32) extreme.Params[float32] {
