@@ -195,3 +195,17 @@ a kind-only error and an error with a C position and caller-owned details.
 The gate compiles it with both static and shared libraries and compares output.
 
 <!-- expected output of capi/examples/example.c -->
+```text
+gev_quantile: 21.6819524759265
+gev_cdf: 0.99
+gev_return_level: 21.6819524759265
+gev_return_level_gradient: 1 5.84097623796323 28.9221844256409
+gev_return_level_variance: 9.08726758775685
+gev_l_moments: 11.3725740423864 1.53398364233537 0.361751343146972 0.235824772287815
+sample_l_moments: 10.65 1.13214285714286 0.114285714285714 0.100946372239748
+gev_fit_pwm: 9.79397852383651 1.79104343810094 -0.110337715847086
+mean_excess: 2.5
+gev_quantile_f32: 21.6819553
+gev_mean error: code=2 kind=2 no_value
+gev_cdf error: code=769 kind=1 invalid_input position=2 field=scale reason=must be finite and greater than 0
+```
