@@ -1,2 +1,3 @@
 Plan: write go/cgo/{doc,extremecgo,extremecgo_test}.go and docs/go.md section; read header and go pkg first.
 - 2026-12-02T22:28:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cae0463beee94c55b8515337ce4fb3c7.md.
+built extremecgo.go via generator; next: doc.go, test, docs/go.md, build capi lib
