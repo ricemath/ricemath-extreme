@@ -24,12 +24,12 @@ func TestGevCdfPropertiesAndShapeZero(t *testing.T) {
 		last := 0.0
 		for i := 0; i < 40; i++ {
 			x := -3 + 0.2*float64(i)
-			c, d := must(t, GevCdf[float64], x, 5, 2, k), must(t, GevPdf[float64], x, 0, 1, k)
-			near(t, c+must(t, GevSf[float64], x, 5, 2, k), 1, 4*0x1p-52)
+			c, d := must(t, GevCdf[float64], x, 0, 1, k), must(t, GevPdf[float64], x, 0, 1, k)
+			near(t, c+must(t, GevSf[float64], x, 0, 1, k), 1, 4*0x1p-52)
 			require(t, c >= last, "cdf decreases")
 			last = c
 			if c > 0 && c < 1 {
-				near(t, must(t, GevQuantile[float64], c, 5, 2, k), x, 1e-9*(1+math.Abs(x)))
+				near(t, must(t, GevQuantile[float64], c, 0, 1, k), x, 1e-9*(1+math.Abs(x)))
 			}
 			l, e := GevLnPdf(x, 0, 1, k)
 			require(t, e == nil || errors.Is(e, ErrNoValue), e)
@@ -220,4 +220,17 @@ func TestReplayExactZeroScaleAndRouteX(t *testing.T) {
 	r[12] = "nan"
 	require(t, !checkValue[float64](r, "", o, nil, &p), "route X NaN passed")
 	require(t, p.xRows == 2 && p.worst == 0, p)
+}
+
+func TestGevCdfAndSfSumAndQuantileInvertsCdf(t *testing.T) {
+	for _, k := range []float64{-1.5, -0.3, -1e-9, -1e-300, 0, 1e-300, 1e-9, 0.3, 2} {
+		for _, z := range []float64{-0.4, 0, 0.7, 3} {
+			x := 5 + 2*z
+			c := must(t, GevCdf[float64], x, 5, 2, k)
+			near(t, c+must(t, GevSf[float64], x, 5, 2, k), 1, 4*0x1p-52)
+			if c > 0 && c < 1 {
+				near(t, must(t, GevQuantile[float64], c, 5, 2, k), x, 1e-9*(1+math.Abs(x)))
+			}
+		}
+	}
 }
