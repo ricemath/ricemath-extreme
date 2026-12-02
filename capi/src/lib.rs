@@ -1,9 +1,7 @@
 //! Stateless C boundary for extreme value distributions and moments.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
-
 // The core functions return errors and do not panic; a static library is the last Rust
 // artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -206,10 +204,11 @@ mod tests {
                         let expected = $r(value, 0.0, 1.0, shape);
                         // SAFETY: out is a live, aligned, exclusively borrowed scalar.
                         let status = unsafe { $c(value, 0.0, 1.0, shape, &raw mut out) };
-                        match expected {
-                            Ok(v) => { assert_eq!(status, 0); assert_eq!(out.to_bits(), v.to_bits()); }
-                            Err(e) => { assert_eq!(status, error_code(&e, &["x", "loc", "scale", "shape", "out"])); assert_eq!(out.to_bits(), <$t>::to_bits(123.0)); }
-                        }
+                        let expected = match expected {
+                            Ok(v) => (0, v.to_bits()),
+                            Err(e) => (error_code(&e, &["x", "loc", "scale", "shape", "out"]), <$t>::to_bits(123.0)),
+                        };
+                        assert_eq!((status, out.to_bits()), expected);
                     }
                 })*
             }
@@ -228,7 +227,7 @@ mod tests {
         rm_extreme_gpd_quantile, rm_extreme_gpd_quantile_f32 => gpd::gpd_quantile, [0.0, 0.25, 0.9];
     }
     macro_rules! moments_test {
-        ($test:ident, $t:ty, $bits:ty, $mean:ident, $var:ident, $gm:ident, $gv:ident, $lm:ident, $gl:ident) => {
+        ($test:ident, $t:ty, $mean:ident, $var:ident, $gm:ident, $gv:ident, $lm:ident, $gl:ident) => {
             #[test]
             fn $test() {
                 for shape in [-0.2, 0.0, 0.3] {
@@ -244,13 +243,8 @@ mod tests {
                             r(0.0, 1.0, shape).ok().map(<$t>::to_bits)
                         );
                     }
-                    let marker = LMoments {
-                        l1: 123.0,
-                        l2: 123.0,
-                        l3: 123.0,
-                        t3: 123.0,
-                    };
-                    let mut out = l_moments_of(&marker);
+                    let (l1, l2, l3, t3) = (123.0, 123.0, 123.0, 123.0);
+                    let mut out = l_moments_of(&LMoments { l1, l2, l3, t3 });
                     // SAFETY: out is live, aligned and writable.
                     let status = unsafe { $lm(0.0, 1.0, shape, &raw mut out) };
                     assert_eq!(status, 0);
@@ -265,10 +259,10 @@ mod tests {
             }
         };
     }
-    moments_test! { gev_moments_f64, f64, u64, rm_extreme_gev_mean, rm_extreme_gev_variance, gev_mean, gev_variance, rm_extreme_gev_l_moments, gev_l_moments }
-    moments_test! { gpd_moments_f64, f64, u64, rm_extreme_gpd_mean, rm_extreme_gpd_variance, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments, gpd_l_moments }
-    moments_test! { gev_moments_f32, f32, u32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, gev_mean, gev_variance, rm_extreme_gev_l_moments_f32, gev_l_moments }
-    moments_test! { gpd_moments_f32, f32, u32, rm_extreme_gpd_mean_f32, rm_extreme_gpd_variance_f32, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments_f32, gpd_l_moments }
+    moments_test! { gev_moments_f64, f64, rm_extreme_gev_mean, rm_extreme_gev_variance, gev_mean, gev_variance, rm_extreme_gev_l_moments, gev_l_moments }
+    moments_test! { gpd_moments_f64, f64, rm_extreme_gpd_mean, rm_extreme_gpd_variance, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments, gpd_l_moments }
+    moments_test! { gev_moments_f32, f32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, gev_mean, gev_variance, rm_extreme_gev_l_moments_f32, gev_l_moments }
+    moments_test! { gpd_moments_f32, f32, rm_extreme_gpd_mean_f32, rm_extreme_gpd_variance_f32, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments_f32, gpd_l_moments }
     macro_rules! failure {
         ($fun:ident, $marker:expr, $want:expr, $($arg:expr),*) => {{
             let marker = $marker;
@@ -280,7 +274,7 @@ mod tests {
         }};
     }
     macro_rules! errors {
-        ($invalid:ident, $absent:ident, $null:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $var:ident, $ln:ident, $lm:ident, $glm:ident) => {
+        ($invalid:ident, $absent:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $var:ident, $ln:ident, $lm:ident, $glm:ident) => {
             #[test]
             fn $invalid() {
                 for (x, loc, scale, shape, want) in [(<$t>::NAN, 0.0, 1.0, 0.0, 257), (0.0, <$t>::INFINITY, 1.0, 0.0, 513), (0.0, 0.0, 0.0, 0.0, 769), (0.0, 0.0, 1.0, <$t>::NAN, 1025)] {
@@ -298,9 +292,7 @@ mod tests {
                 failure! { $ln, 123.0, 2, -20.0, 0.0, 1.0, 0.5 };
                 failure! { $mean, 123.0, 2, 0.0, 1.0, 1.0 };
                 failure! { $var, 123.0, 2, 0.0, 1.0, 0.5 };
-            }
-            #[test]
-            fn $null() {
+
                 for scale in [0.0, 1.0] {
                     // SAFETY: null is supported and rejected before dereferencing.
                     let status = unsafe { $pdf(0.0, 0.0, scale, 0.0, core::ptr::null_mut()) };
@@ -315,8 +307,8 @@ mod tests {
             }
         };
     }
-    errors! { invalid_f64, absent_f64, null_f64, f64, rm_extreme_gev_pdf, rm_extreme_gev_quantile, rm_extreme_gev_mean, rm_extreme_gev_variance, rm_extreme_gev_ln_pdf, rm_extreme_gev_l_moments, rm_extreme_gpd_l_moments }
-    errors! { invalid_f32, absent_f32, null_f32, f32, rm_extreme_gev_pdf_f32, rm_extreme_gev_quantile_f32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, rm_extreme_gev_ln_pdf_f32, rm_extreme_gev_l_moments_f32, rm_extreme_gpd_l_moments_f32 }
+    errors! { invalid_f64, absent_f64, f64, rm_extreme_gev_pdf, rm_extreme_gev_quantile, rm_extreme_gev_mean, rm_extreme_gev_variance, rm_extreme_gev_ln_pdf, rm_extreme_gev_l_moments, rm_extreme_gpd_l_moments }
+    errors! { invalid_f32, absent_f32, f32, rm_extreme_gev_pdf_f32, rm_extreme_gev_quantile_f32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, rm_extreme_gev_ln_pdf_f32, rm_extreme_gev_l_moments_f32, rm_extreme_gpd_l_moments_f32 }
     #[test]
     fn codes_and_text() {
         let unknown = Error::InvalidInput {
@@ -360,11 +352,8 @@ mod tests {
         layout! { RmExtremeParams<f32>, 12, loc: 0, scale: 4, shape: 8 };
         layout! { RmExtremeLMoments<f64>, 32, l1: 0, l2: 8, l3: 16, t3: 24 };
         layout! { RmExtremeLMoments<f32>, 16, l1: 0, l2: 4, l3: 8, t3: 12 };
-        let p = params_of(&Params {
-            loc: 1.0,
-            scale: 2.0,
-            shape: 3.0,
-        });
+        let (loc, scale, shape) = (1.0, 2.0, 3.0);
+        let p = params_of(&Params { loc, scale, shape });
         assert_eq!(
             [p.loc, p.scale, p.shape].map(f64::to_bits),
             [1.0, 2.0, 3.0].map(f64::to_bits)
