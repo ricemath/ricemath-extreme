@@ -13,14 +13,14 @@ func log1pRatio[T Float](u T) T {
 	if u == 0 {
 		return 1
 	}
-	return ln_1p(u) / u
+	return ln1p(u) / u
 }
 
 func exprel[T Float](v T) T {
 	if v == 0 {
 		return 1
 	}
-	return exp_m1(v) / v
+	return expM1(v) / v
 }
 
 func lnGamma1pRatio[T Float](x T) T {

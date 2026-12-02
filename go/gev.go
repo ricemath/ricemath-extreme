@@ -75,7 +75,7 @@ func GevSf[T Float](x, loc, scale, shape T) (T, error) {
 		}
 		return 0, nil
 	}
-	return value(-exp_m1(-exp(-l)))
+	return value(-expM1(-exp(-l)))
 }
 
 // GevQuantile returns loc+scale*(-ln(-ln(p))*exprel(-shape*ln(-ln(p)))), in data units.
