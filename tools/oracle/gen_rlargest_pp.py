@@ -38,7 +38,7 @@ def cases(dtype: type) -> list[Case]:
     rng = np.random.Generator(np.random.PCG64(20261201))
     out: list[Case] = []
 
-    def rnd(values) -> list:
+    def rnd(values: list[float] | np.ndarray) -> list:
         return np.array(values, dtype=dtype).tolist()
 
     for xi in SHAPES:
@@ -55,6 +55,12 @@ def cases(dtype: type) -> list[Case]:
                 loc, sc, sh, thr = rnd([0.3, scale, xi, 0.3 + 0.5 * scale])
                 xs = [v for v in rnd(draw(rng, 60, loc, sc, sh)) if v > thr][:12]
                 out.append(Case("point_process_log_likelihood", xs, thr, blocks, [loc, sc, sh]))
+    return out + error_cases()
+
+
+def error_cases() -> list[Case]:
+    """Build invalid-input and support-boundary cases without sampling."""
+    out: list[Case] = []
     rl, pp = "gev_r_largest_log_likelihood", "point_process_log_likelihood"
     ok = [0.0, 1.0, 0.0]
     for xs, r, p, err in (
