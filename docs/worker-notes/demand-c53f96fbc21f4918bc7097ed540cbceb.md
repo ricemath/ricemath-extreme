@@ -5,3 +5,6 @@ Inspection found nine functions in src/threshold.rs; the private log_moments hel
 The CodeGraph index returned no symbols, so I used direct reads without creating an index.
 Removed log_moments; Hill now owns validation and the first moment, and the moment estimator reuses Hill.
 Focused extremal-index and tail-index tests pass. The gate caught direct indexing; replaced it with checked access.
+Verification confirms eight functions in src/threshold.rs, meeting the reported limit; focused f64/f32 and tail-index tests pass.
+Complete: tools/gate.sh ended with GATE GREEN, including full std/no_std tests, spec checks, lint, documentation, and the microcontroller build.
+The function-count finding is resolved at eight functions; no fixture, dependency, public signature, or task-plan changes were needed.
