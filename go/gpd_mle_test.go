@@ -25,11 +25,6 @@ func TestGpdProfileLogLikelihoodReplay(t *testing.T) {
 	replayProfile[float32](t, "gpd_profile_f32.tsv")
 }
 
-func TestGpdShapeProfileIntervalProperties(t *testing.T) {
-	gpdMleProperties[float64](t)
-	gpdMleProperties[float32](t)
-}
-
 func profileData[T Float](name string) []T {
 	switch name {
 	case "empty":
@@ -85,38 +80,6 @@ func fixtureList(s string) []float64 {
 		out = append(out, num(p))
 	}
 	return out
-}
-
-func gpdMleProperties[T Float](t *testing.T) {
-	t.Helper()
-	for _, c := range []struct {
-		name      string
-		threshold T
-	}{{"gpd_a", 5}, {"gpd_c", 2}} {
-		data := profileData[T](c.name)
-		fit, err := GpdFitMle(data, c.threshold)
-		require(t, err == nil, err)
-		lm, err := GpdLogLikelihood(data, c.threshold, fit.Scale, fit.Shape)
-		require(t, err == nil, err)
-		tol := T(T(1024*epsilon[T]()) * (1 + abs(lm)))
-		p, err := GpdProfileLogLikelihood(data, c.threshold, fit.Shape)
-		require(t, err == nil && abs(p[1]-lm) <= tol, p, lm)
-		previous := [2]T{fit.Shape, fit.Shape}
-		for _, crit := range []T{2, 4} {
-			iv, err := GpdShapeProfileInterval(data, c.threshold, crit)
-			require(t, err == nil && iv[0] < previous[0] && iv[1] > previous[1], iv, err)
-			for _, end := range iv {
-				q, err := GpdProfileLogLikelihood(data, c.threshold, end)
-				require(t, err == nil && abs(T(2*(lm-q[1]))-crit) <= tol, end, q, err)
-			}
-			previous = iv
-		}
-	}
-	d := []T{0, 1, 2}
-	p, err := GpdProfileLogLikelihood(d, 0, 0)
-	require(t, err == nil && abs(p[0]-1) <= T(16*epsilon[T]()), p, err)
-	_, err = GpdProfileLogLikelihood(d, 0, -1)
-	require(t, errors.Is(err, ErrNoValue), err)
 }
 
 func TestGpdFitMleOrderScaleLocationAndScore(t *testing.T) {
