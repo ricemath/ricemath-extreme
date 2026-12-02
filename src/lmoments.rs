@@ -37,6 +37,34 @@ fn a_term<T: Float>(xi: T, c: T) -> T {
     ln_c * exprel(xi * ln_c)
 }
 
+/// The GEV L-kurtosis numerator divided by `a(2)`, expanded near zero.
+fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
+    let ln2 = T::TWO.ln();
+    let ln3 = T::from_f64(3.0).ln();
+    let ln4 = T::from_f64(4.0).ln();
+    let ln_three_halves = T::from_f64(1.5).ln();
+    let mut numerator = T::from_f64(6.0) * ln2 - T::from_f64(10.0) * ln_three_halves;
+    let mut shape_power = T::ONE;
+    let mut factorial = T::ONE;
+    let mut ln2_power = ln2;
+    let mut ln3_power = ln3;
+    let mut ln4_power = ln4;
+    let mut n = T::TWO;
+    for _ in 2..=6 {
+        shape_power = shape_power * shape;
+        factorial = factorial * n;
+        ln2_power = ln2_power * ln2;
+        ln3_power = ln3_power * ln3;
+        ln4_power = ln4_power * ln4;
+        let coefficient = T::from_f64(5.0) * ln4_power
+            - T::from_f64(10.0) * ln3_power
+            + T::from_f64(6.0) * ln2_power;
+        numerator = numerator + shape_power * coefficient / factorial;
+        n = n + T::ONE;
+    }
+    numerator / a_term(shape, T::TWO)
+}
+
 /// Builds [`LMoments`] after checking that each field is a finite value.
 fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
     let l2 = value(l2)?;
@@ -165,6 +193,9 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
         return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
+    }
+    if shape.abs() <= T::from_f64(0.001) {
+        return value(gev_l_kurtosis_near_zero(shape));
     }
     let a2 = a_term(shape, T::TWO);
     let a3 = a_term(shape, T::from_f64(3.0));
