@@ -102,10 +102,7 @@ func GpdMeanExcess[T Float](level, threshold, scale, shape T) (T, error) {
 
 func tailLogRatio[T Float](x, threshold T) T {
 	ratio := (x - threshold) / threshold
-	if isFinite(ratio) {
-		return ln1p(ratio)
-	}
-	return ln(x) - ln(threshold)
+	return choose(isFinite(ratio), ln1p(ratio), ln(x)-ln(threshold))
 }
 
 // HillEstimator returns mean(log(x/threshold)) over the k largest ascending data values, with threshold=data[n-k-1]. The result is dimensionless. InvalidInputError names nonfinite/unsorted "data", then "k" unless 1 <= k < n. NoValueError means a nonpositive threshold or a nonfinite result. Data share one unit.
@@ -145,10 +142,7 @@ func MomentEstimator[T Float](data []T, k int) (T, error) {
 
 func tailLogGap[T Float](a, b T) T {
 	gap := a - b
-	if isFinite(gap) {
-		return ln(gap)
-	}
-	return ln(T(a*0.5)-T(b*0.5)) + ln(T(2))
+	return choose(isFinite(gap), ln(gap), ln(T(a*0.5)-T(b*0.5))+ln(T(2)))
 }
 
 // PickandsEstimator returns log((a-b)/(b-c))/log(2), where a,b,c are ranks k,2k,4k from the largest ascending data. The result is dimensionless; data share a unit. InvalidInputError names nonfinite/unsorted "data", then "k" unless 1 <= k <= n/4. NoValueError means a nonpositive rank gap or a nonfinite result.
