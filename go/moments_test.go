@@ -20,6 +20,35 @@ func replayMoments[T Float](t *testing.T) {
 		t.Logf("%s f32=%v: %+v", name, is32[T](), r)
 		require(t, r.rows == 86 && r.errorRows == []int{14, 23, 14, 23}[i], name, r)
 	}
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for i, f := range []func(T, T, T) (T, error){GevMean[T], GevVariance[T], GpdMean[T], GpdVariance[T]} {
+		for _, c := range []struct {
+			loc, scale, shape T
+			name              string
+		}{
+			{nan, 0, nan, "loc"},
+			{inf, 1, 0, "loc"},
+			{0, 0, nan, "scale"},
+			{0, -1, 0, "scale"},
+			{0, inf, 0, "scale"},
+			{0, nan, 0, "scale"},
+			{0, 1, nan, "shape"},
+			{0, 1, inf, "shape"},
+		} {
+			_, err := f(c.loc, c.scale, c.shape)
+			var invalid *InvalidInputError
+			require(t, errors.As(err, &invalid) && invalid.Name == c.name, c, err)
+		}
+		limit := choose(i%2 == 0, T(1), T(0.5))
+		for _, shape := range []T{limit, 2} {
+			_, err := f(0, 1, shape)
+			var noValue *NoValueError
+			require(t, errors.As(err, &noValue), i, shape, err)
+		}
+		maxFinite := choose(is32[T](), math.MaxFloat32, math.MaxFloat64)
+		_, err := f(T(maxFinite), T(maxFinite), choose(i%2 == 0, T(0.4), T(0)))
+		require(t, errors.Is(err, ErrNoValue), i, err)
+	}
 }
 
 func TestGevMeanGevVarianceLocationAndScaleRules(t *testing.T) {
@@ -53,43 +82,5 @@ func TestGevMeanGevVarianceMethodsMeetAtSwitch(t *testing.T) {
 		above, e2 := f(0, 1, k+math.Copysign(1e-15, k))
 		bound := 1e-13 * choose(i == 0, 1.0, below)
 		require(t, firstError(e1, e2) == nil && math.Abs(below-above) <= bound, below, above)
-	}
-}
-
-func TestGevMeanGevVarianceGpdMeanGpdVarianceErrors(t *testing.T) {
-	momentErrors[float64](t)
-	momentErrors[float32](t)
-}
-
-func momentErrors[T Float](t *testing.T) {
-	t.Helper()
-	nan, inf := T(math.NaN()), T(math.Inf(1))
-	for i, f := range []func(T, T, T) (T, error){GevMean[T], GevVariance[T], GpdMean[T], GpdVariance[T]} {
-		for _, c := range []struct {
-			loc, scale, shape T
-			name              string
-		}{
-			{nan, 0, nan, "loc"},
-			{inf, 1, 0, "loc"},
-			{0, 0, nan, "scale"},
-			{0, -1, 0, "scale"},
-			{0, inf, 0, "scale"},
-			{0, nan, 0, "scale"},
-			{0, 1, nan, "shape"},
-			{0, 1, inf, "shape"},
-		} {
-			_, err := f(c.loc, c.scale, c.shape)
-			var invalid *InvalidInputError
-			require(t, errors.As(err, &invalid) && invalid.Name == c.name, c, err)
-		}
-		limit := choose(i%2 == 0, T(1), T(0.5))
-		for _, shape := range []T{limit, 2} {
-			_, err := f(0, 1, shape)
-			var noValue *NoValueError
-			require(t, errors.As(err, &noValue), i, shape, err)
-		}
-		maxFinite := choose(is32[T](), math.MaxFloat32, math.MaxFloat64)
-		_, err := f(T(maxFinite), T(maxFinite), choose(i%2 == 0, T(0.4), T(0)))
-		require(t, errors.Is(err, ErrNoValue), i, err)
 	}
 }
