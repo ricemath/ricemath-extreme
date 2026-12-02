@@ -202,22 +202,12 @@ pub fn gpd_profile_log_likelihood<T: Float>(
             });
     let start = ((sum / count) * (T::ONE - shape)).max(-T::TWO * shape * largest);
     let eval = |theta: &[T; 1]| {
-        let [s] = *theta;
-        let inv = (-s).exp();
-        let (mut value, mut score, mut hessian) = (T::ZERO, T::ZERO, T::ZERO);
-        for &x in data {
-            let v = (x - threshold) * inv;
-            let u = shape * v;
-            if !u.is_finite() || T::ONE + u <= T::ZERO {
-                return None;
-            }
-            let t = T::ONE / (T::ONE + u);
-            let a = (T::ONE + shape) * v;
-            value = value - s - a * log1p_ratio(u);
-            score = score - T::ONE + a * t;
-            hessian = hessian - a * t * t;
-        }
-        value.is_finite().then_some((value, [score], [[hessian]]))
+        let scale = theta[0].exp();
+        let value = crate::gpd_log_likelihood(data, threshold, scale, shape).ok()?;
+        let g = crate::likelihood::gpd_score(data, threshold, scale, shape).ok()?;
+        let h = crate::likelihood::gpd_observed_information(data, threshold, scale, shape).ok()?;
+        let score = scale * g[0];
+        Some((value, [score], [[score - scale * scale * h[0][0]]]))
     };
     let point = newton_max(eval, [start.ln()], [T::ONE])?;
     let scale = point[0].exp();

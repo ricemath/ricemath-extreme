@@ -22,6 +22,6 @@ validation:
     what: "scipy.stats.genpareto.fit with fixed shape and location zero; scale and log likelihood within 1e-4 relative; replay_f64 and replay_f32"
     test: tests/gpd_profile.rs
   - route: P
-    what: "Profile equals fitted likelihood, interval contains fit, endpoints have critical deviance, larger critical widens interval; properties_f64 and properties_f32"
+    what: "Profile equals fitted likelihood, interval contains fit, endpoints have critical deviance, larger critical widens interval; replay_f64 and replay_f32"
     test: tests/gpd_profile.rs
 types: [f32, f64]
