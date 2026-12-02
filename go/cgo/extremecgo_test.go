@@ -120,7 +120,7 @@ func kind(err error) string {
 
 func agree[T float32 | float64](t *testing.T, file, name string, goFn, cgoFn any) (rows, same int) {
 	eps := 0x1p-52
-	if T(1+0x1p-24) != 1 {
+	if T(1+0x1p-24) == 1 {
 		eps = 0x1p-23
 	}
 	names := samples()
