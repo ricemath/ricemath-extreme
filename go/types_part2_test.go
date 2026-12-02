@@ -22,15 +22,15 @@ func TestGevCdfPropertiesAndShapeZero(t *testing.T) {
 	for _, k := range []float64{-1.5, -0.3, -1e-9, -1e-300, 0, 1e-300, 1e-9, 0.3, 2} {
 		last := 0.0
 		for i := 0; i < 40; i++ {
-			x := 5 + (-3 + 0.2*float64(i))
-			c, d := must(t, GevCdf[float64], x, 5, 1, k), must(t, GevPdf[float64], x, 5, 1, k)
-			near(t, c+must(t, GevSf[float64], x, 5, 1, k), 1, 4*0x1p-52)
+			x := -3 + 0.2*float64(i)
+			c, d := must(t, GevCdf[float64], x, 5, 2, k), must(t, GevPdf[float64], x, 0, 1, k)
+			near(t, c+must(t, GevSf[float64], x, 5, 2, k), 1, 4*0x1p-52)
 			require(t, c >= last, "cdf decreases")
 			last = c
 			if c > 0 && c < 1 {
-				near(t, must(t, GevQuantile[float64], c, 5, 1, k), x, 1e-9*(1+math.Abs(x)))
+				near(t, must(t, GevQuantile[float64], c, 5, 2, k), x, 1e-9*(1+math.Abs(x)))
 			}
-			l, e := GevLnPdf(x, 5, 1, k)
+			l, e := GevLnPdf(x, 0, 1, k)
 			require(t, e == nil || errors.Is(e, ErrNoValue), e)
 			near(t, choose(e == nil, math.Exp(l), 0), d, 1e-14*(d+1e-300))
 		}
@@ -90,7 +90,7 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
 		sink := &replaySink{}
 		replayArgs[float64, float64](sink, "gev_pdf", func(x, l, s, k float64) (float64, error) { v, e := GevPdf(x, l, s, k); return v * factor, e })
-		require(t, len(sink.messages) == 1 && strings.HasPrefix(sink.messages[0], "failed rows"), sink.messages)
+		require(t, len(sink.m) == 1 && strings.HasPrefix(sink.m[0], "failed rows"), sink.m)
 	}
 }
 
