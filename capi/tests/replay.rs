@@ -332,21 +332,15 @@ mod tests {
                     run32(&row, true)
                 };
                 if !ok {
-                    differences.push(format!(
-                        "{file}: {} args={:?} data={:?} cov={:?}",
-                        row.function, row.args, row.data, row.cov
-                    ));
+                    differences.push(format!("{file}: {} args={:?}", row.function, row.args));
                 }
                 let count = counts.entry(row.function).or_insert((0, 0));
                 count.0 += 1;
                 count.1 += usize::from(row.error != "-");
             }
             for (function, n64, n32) in COUNTS {
-                if function.ends_with("gradient") || function.ends_with("_level_variance") {
-                    if index < 2 {
-                        continue;
-                    }
-                } else if index >= 2 {
+                let delta = function.ends_with("gradient") || function.ends_with("_level_variance");
+                if (index >= 2) != delta {
                     continue;
                 }
                 assert_eq!(
@@ -364,16 +358,19 @@ mod tests {
             );
             println!("{file}: {} rows ({} error rows)", sum.0, sum.1);
         }
+        let shown = differences
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(
+                "
+",
+            );
         assert!(
             differences.is_empty(),
-            "{} differences:\n{}",
-            differences.len(),
-            differences
-                .iter()
-                .take(20)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join("\n")
+            "{} differences:\n{shown}",
+            differences.len()
         );
     }
     #[test]
