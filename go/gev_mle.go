@@ -15,10 +15,8 @@ func gevMlePoint[T Float](data []T) newtonEval[T] {
 			}
 			r := log1pRatio(u)
 			rp, rpp := mleRatioDerivatives(u, r)
-			inv := 1 / (1 + u)
-			inv2 := T(inv * inv)
-			l := T(z * r)
-			e := exp(-l)
+			inv, l := 1/(1+u), T(z*r)
+			inv2, e := T(inv*inv), exp(-l)
 			a := e - 1 - xi
 			dl := [3]T{T(-q * inv), T(-z * inv), T(T(z*z) * rp)}
 			ddl := [3][3]T{
@@ -43,22 +41,19 @@ func gevMlePoint[T Float](data []T) newtonEval[T] {
 func gevMleStart[T Float](data []T) (Params[T], error) {
 	if checkSorted(data) == nil {
 		p, e := GevFitPwm(data)
-		bound := fromF64[T](0.4)
-		p.Shape = fmin(fmax(p.Shape, -bound), bound)
+		p.Shape = fmin(fmax(p.Shape, fromF64[T](-0.4)), fromF64[T](0.4))
 		return p, e
 	}
 	sum, count := T(0), T(0)
 	for _, x := range data {
 		sum, count = sum+x, count+1
 	}
-	mean := sum / count
-	variance := T(0)
+	mean, variance := sum/count, T(0)
 	for _, x := range data {
 		d := x - mean
 		variance += T(d * d)
 	}
-	variance /= count
-	scale := sqrt(T(6*variance)) / fromF64[T](math.Pi)
+	scale := sqrt(T(6*T(variance/count))) / fromF64[T](math.Pi)
 	return Params[T]{Loc: mean - T(fromF64[T](euler)*scale), Scale: scale, Shape: fromF64[T](0.1)}, nil
 }
 
