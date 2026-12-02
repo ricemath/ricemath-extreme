@@ -11,10 +11,7 @@ func gev[T Float](x, loc, scale, shape T, kind int) (T, error) {
 	}
 	u := T(shape * z)
 	if u <= -1 {
-		if kind == 1 {
-			return 0, &NoValueError{"x is outside the support: the density is 0"}
-		}
-		return choose(kind == 0 || (shape > 0) != (kind == 3), T(0), T(1)), nil
+		return choose(kind < 2 || (shape > 0) != (kind == 3), T(0), T(1)), choose(kind == 1, error(&NoValueError{"x is outside the support: the density is 0"}), error(nil))
 	}
 	l := z * log1pRatio(u)
 	switch kind {

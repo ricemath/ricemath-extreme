@@ -15,8 +15,8 @@ type (
 	replaySink     struct{ messages []string }
 )
 
-func (s *replaySink) Errorf(format string, args ...any) {
-	s.messages = append(s.messages, fmt.Sprintf(format, args...))
+func (s *replaySink) Errorf(f string, a ...any) {
+	s.messages = append(s.messages, fmt.Sprintf(f, a...))
 }
 
 type report struct {
