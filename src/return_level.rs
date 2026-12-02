@@ -415,14 +415,21 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 /// # See also
 /// [`gpd_return_level`] inverts this function.
 pub fn gpd_return_period<T: Float>(
-    level: T, rate: T, threshold: T, scale: T, shape: T,
+    level: T,
+    rate: T,
+    threshold: T,
+    scale: T,
+    shape: T,
 ) -> Result<T, Error> {
     check_finite("level", level)?;
     if level < threshold {
         return Err(invalid("level", "must be at least the threshold"));
     }
     if !rate.is_finite() || rate <= T::ZERO || rate > T::ONE {
-        return Err(invalid("rate", "must be finite, greater than 0 and at most 1"));
+        return Err(invalid(
+            "rate",
+            "must be finite, greater than 0 and at most 1",
+        ));
     }
     check_finite("threshold", threshold)?;
     check_positive("scale", scale)?;
@@ -453,7 +460,12 @@ pub fn gpd_return_period<T: Float>(
 /// # See also
 /// [`gev_return_level`] gives the midpoint.
 pub fn gev_return_level_interval<T: Float>(
-    period: T, loc: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T,
+    period: T,
+    loc: T,
+    scale: T,
+    shape: T,
+    cov: &[[T; 3]; 3],
+    z: T,
 ) -> Result<[T; 2], Error> {
     let variance = gev_return_level_variance(period, loc, scale, shape, cov)?;
     check_positive("z", z)?;
@@ -480,7 +492,13 @@ pub fn gev_return_level_interval<T: Float>(
 /// # See also
 /// [`gpd_return_level`] gives the midpoint.
 pub fn gpd_return_level_interval<T: Float>(
-    period: T, rate: T, threshold: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T,
+    period: T,
+    rate: T,
+    threshold: T,
+    scale: T,
+    shape: T,
+    cov: &[[T; 3]; 3],
+    z: T,
 ) -> Result<[T; 2], Error> {
     let variance = gpd_return_level_variance(period, rate, threshold, scale, shape, cov)?;
     check_positive("z", z)?;
