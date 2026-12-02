@@ -3,3 +3,4 @@ Read the plan and existing numerical helpers before writing the failing Rust tes
 Generate independent reference data from the approved oracle packages, then implement and validate.
 Run the focused tests and repository gate; record any numerical or environment limitation here.
 Initial Rust property tests fail on the two missing functions; gpd_b has an existing NoValue MLE, so interval rows must preserve that failure while fixed-shape profiles remain testable.
+Implemented one-dimensional Newton profiling and bracketed interval solves; f64/f32 stationarity, nesting and endpoint deviance properties pass. Next generate independent mpmath/scipy rows with sensitivity bounds.
