@@ -36,23 +36,25 @@ def draw(rng: np.random.Generator, n: int, loc: float, scale: float, xi: float) 
 def cases(dtype: type) -> list[Case]:
     """Build the valid grid and the error rows, with every value rounded to dtype first."""
     rng = np.random.Generator(np.random.PCG64(20261201))
-    out, f = [], (lambda v: float(dtype(v)))
+    out: list[Case] = []
+
+    def rnd(values) -> list:
+        return np.array(values, dtype=dtype).tolist()
+
     for xi in SHAPES:
         for r in (1, 2, 5):
             for scale in (0.8, 2.5):
-                loc = f(0.3)
-                xs = []
+                loc, sc, sh, _ = rnd([0.3, scale, xi, 0])
+                xs: list = []
                 for _ in range(4):
-                    xs += sorted((f(v) for v in draw(rng, r, loc, scale, xi)), reverse=True)
-                out.append(Case("gev_r_largest_log_likelihood", xs, r, NAN, [loc, f(scale), f(xi)]))
+                    xs += sorted(rnd(draw(rng, r, loc, sc, sh)), reverse=True)
+                out.append(Case("gev_r_largest_log_likelihood", xs, r, NAN, [loc, sc, sh]))
     for xi in SHAPES:
         for blocks in (1.0, 7.5):
             for scale in (0.8, 2.5):
-                loc, thr = f(0.3), f(0.3 + 0.5 * scale)
-                pool = [f(v) for v in draw(rng, 60, loc, scale, xi)]
-                xs = [v for v in pool if v > thr][:12]
-                out.append(Case("point_process_log_likelihood", xs, thr, blocks,
-                                [loc, f(scale), f(xi)]))
+                loc, sc, sh, thr = rnd([0.3, scale, xi, 0.3 + 0.5 * scale])
+                xs = [v for v in rnd(draw(rng, 60, loc, sc, sh)) if v > thr][:12]
+                out.append(Case("point_process_log_likelihood", xs, thr, blocks, [loc, sc, sh]))
     rl, pp = "gev_r_largest_log_likelihood", "point_process_log_likelihood"
     ok = [0.0, 1.0, 0.0]
     for xs, r, p, err in (
@@ -87,21 +89,18 @@ def terms(case: Case, dtype: type | None = None) -> list:
     """Terms of the log-likelihood: mpmath (route O) when dtype is None, else a float mirror."""
     m, conv = (mp, mp.mpf) if dtype is None else (np, dtype)
     loc, scale, xi = (conv(v) for v in case.params)
-    one = conv(1)
-
-    def base(x: float) -> object:
-        z = (conv(x) - loc) / scale
-        big_l = z if xi == 0 else m.log1p(xi * z) / xi
-        assert 1 + xi * z > 0, "support"
-        return big_l, -m.log(scale) - (one + xi) * big_l
-
+    xs = [case.a1 if case.function.startswith("point") else case.data[0], *case.data]
+    zs = [(conv(x) - loc) / scale for x in xs]
+    assert all(1 + xi * z > 0 for z in zs), "support"
+    ls = [z if xi == 0 else m.log1p(xi * z) / xi for z in zs]
+    ts = [-m.log(scale) - (conv(1) + xi) * big_l for big_l in ls]
     if case.function.startswith("gev"):
-        r, out = int(case.a1), []
-        for i in range(0, len(case.data), r):
-            block = [base(x) for x in case.data[i : i + r]]
-            out += [t for _, t in block] + [-m.exp(-block[-1][0])]
+        r = int(case.a1)
+        out: list = []
+        for i in range(1, len(ls), r):
+            out += [*ts[1:][i - 1 : i - 1 + r], -m.exp(-ls[i + r - 1])]
         return out
-    return [-conv(case.a2) * m.exp(-base(case.a1)[0])] + [base(x)[1] for x in case.data]
+    return [-conv(case.a2) * m.exp(-ls[0]), *ts[1:]]
 
 
 def external(case: Case) -> float:
