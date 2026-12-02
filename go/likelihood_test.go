@@ -25,7 +25,7 @@ func replayLikelihood[T Float](t *testing.T) {
 }
 
 func csv[T Float](s string) []T {
-	out := []T{}
+	out := make([]T, 0, strings.Count(s, ",")+1)
 	for _, v := range strings.FieldsFunc(s, func(r rune) bool { return r == ',' }) {
 		out = append(out, T(num(v)))
 	}

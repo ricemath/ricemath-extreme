@@ -7,3 +7,4 @@ All 5204 fixture rows passed the focused race run; reduced the four Go files to 
 Formatted Go additions total 396 lines; all scalar, information and block/process fixture counts remain asserted for both widths.
 Focused race tests passed after final formatting; first gate exited nonzero, so rerunning with direct output to identify the failure.
 Gate failure was staticcheck writing to a read-only home cache; rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
+Writable caches exposed one prealloc lint in csv; added capacity without adding lines and rerun focused tests plus gate.
