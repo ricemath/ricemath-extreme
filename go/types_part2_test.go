@@ -3,6 +3,7 @@ package extreme
 import (
 	"errors"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -141,4 +142,68 @@ func TestReplayMissingFunctionAndWrongErrors(t *testing.T) {
 		return v, e
 	})
 	require(t, len(sink.m) == 1 && strings.HasPrefix(sink.m[0], "failed rows"), sink.m)
+}
+
+// oracleCall verifies replay argument mapping and feeds independent fixture values
+// back to the checker; it never calls a distribution or estimator under test.
+func oracleCall[T Float, R any](t *testing.T, name string) func([]T, ...T) (R, error) {
+	t.Helper()
+	rows := [][]string{}
+	for _, r := range load[T]() {
+		if r[0] == name {
+			rows = append(rows, r)
+		}
+	}
+	index, data := 0, samples()
+	return func(d []T, a ...T) (R, error) {
+		t.Helper()
+		r := rows[index]
+		index++
+		for i, v := range a {
+			want := fromF64[T](num(r[2+i]))
+			require(t, v == want || (isNaN(v) && isNaN(want)), name, i, v, want)
+		}
+		sample, field, split := strings.Cut(r[1], "/")
+		wantData := data[sample]
+		require(t, len(d) == len(wantData), name, len(d), len(wantData))
+		for i, v := range d {
+			require(t, v == fromF64[T](wantData[i]), name, i, v)
+		}
+		var out R
+		if r[7] != "-" {
+			if n, ok := strings.CutPrefix(r[7], "InvalidInput:"); ok {
+				return out, &InvalidInputError{n, "oracle"}
+			}
+			return out, &NoValueError{"oracle"}
+		}
+		value := reflect.ValueOf(&out).Elem()
+		if value.Kind() == reflect.Struct {
+			if !split {
+				field = r[1]
+			}
+			value = value.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
+		}
+		require(t, value.IsValid(), name, field)
+		value.SetFloat(float64(fromF64[T](num(r[8]))))
+		return out, nil
+	}
+}
+
+func TestReplayArgumentShapesAndOracle(t *testing.T) {
+	replayOracle[float64](t)
+	replayOracle[float32](t)
+}
+
+func replayOracle[T Float](t *testing.T) {
+	t.Helper()
+	a := oracleCall[T, LMoments[T]](t, "gev_l_moments")
+	t.Logf("%+v", replay3(t, "gev_l_moments", func(x, y, z T) (LMoments[T], error) { return a(nil, x, y, z) }))
+	b := oracleCall[T, T](t, "gpd_return_level")
+	t.Logf("%+v", replay5(t, "gpd_return_level", func(v, w, x, y, z T) (T, error) { return b(nil, v, w, x, y, z) }))
+	c := oracleCall[T, LMoments[T]](t, "sample_l_moments")
+	t.Logf("%+v", replayData(t, "sample_l_moments", func(d []T) (LMoments[T], error) { return c(d) }))
+	d := oracleCall[T, Params[T]](t, "gpd_fit_pwm")
+	t.Logf("%+v", replayData1(t, "gpd_fit_pwm", func(v []T, x T) (Params[T], error) { return d(v, x) }))
+	e := oracleCall[T, T](t, "gev_log_likelihood")
+	t.Logf("%+v", replayData3(t, "gev_log_likelihood", func(d []T, x, y, z T) (T, error) { return e(d, x, y, z) }))
 }
