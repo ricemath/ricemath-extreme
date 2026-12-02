@@ -2,9 +2,12 @@
 
 import argparse
 import platform
-from importlib import import_module
 import runpy
+from importlib import import_module
 from pathlib import Path
+from typing import Any
+
+HighPrecision = Any
 
 import numpy as np
 
@@ -20,7 +23,9 @@ mp.prec = 203  # ceil(60 * log2(10)) + 3, the mpmath precision for 60 decimal di
 COV = [[0.01, 0.002, 0.0], [0.002, 0.02, 0.0], [0.0, 0.0, 0.001]]
 
 
-def oracle(fun: str, a: list, c: list[list[float]] | None, z: float | None, comp: int) -> float:
+def oracle(
+    fun: str, a: list, c: list[list[float]] | None, z: float | None, comp: int
+) -> HighPrecision:
     """Route O; interval variance uses the analytic high-precision gradient."""
     if z is None:
         args = a if fun == "gev" else [a[0], *a[2:]]
@@ -76,6 +81,49 @@ def cross(fun: str, a: list, c: list[list[float]] | None, z: float | None, comp:
     return quant(a) + (2 * comp - 1) * z * float(np.sqrt(np.array(g) @ c @ g))
 
 
+def errors(fun: str, base: list) -> list:
+    """Invalid domains, covariance errors, and normal critical values."""
+    rows = []
+    for z in (None, 1.96):
+        names = [
+            "level" if z is None else "period",
+            *(["rate"] if fun == "gpd" else []),
+            "loc" if fun == "gev" else "threshold",
+            "scale",
+            "shape",
+        ]
+        for i, name in enumerate(names):
+            a = [*base]
+            a[i] = float("nan")
+            rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
+        if z is not None:
+            rows.extend(
+                (fun, base, COV, bad, 0, "InvalidInput:z")
+                for bad in (0.0, -1.0, float("nan"), float("inf"))
+            )
+    for z in (None, 1.96):
+        for pos, bad, name in (
+            (-2, 0.0, "scale"), (0, 0.0, "level" if z is None else "period")
+        ):
+            if z is None and pos == 0:
+                continue
+            a = [*base]
+            a[pos] = bad
+            rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
+        if fun == "gpd":
+            for rate in (0.0, 1.5):
+                a = [*base]
+                a[1] = rate
+                rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:rate"))
+    for bad, error in (
+        ([[1.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "InvalidInput:cov"),
+        ([[float("nan")] * 3] * 3, "InvalidInput:cov"),
+        ([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]], "NoValue"),
+    ):
+        rows.append((fun, base, bad, 1.96, 0, error))
+    return rows
+
+
 def grid() -> list:
     """Thirty value components per function, plus support and input errors."""
     rows = []
@@ -96,41 +144,7 @@ def grid() -> list:
                 if fun == "gpd" and p >= 10:
                     a[1] = 0.25
                 rows.extend((fun, a, COV, [1.96, 2.576][comp], comp, "-") for comp in (0, 1))
-        for z in (None, 1.96):
-            names = [
-                "level" if z is None else "period",
-                *(["rate"] if fun == "gpd" else []),
-                "loc" if fun == "gev" else "threshold",
-                "scale",
-                "shape",
-            ]
-            for i, name in enumerate(names):
-                a = [*base]
-                a[i] = float("nan")
-                rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
-            if z is not None:
-                rows.extend(
-                    (fun, base, COV, bad, 0, "InvalidInput:z")
-                    for bad in (0.0, -1.0, float("nan"), float("inf"))
-                )
-        for z in (None, 1.96):
-            for pos, bad, name in ((-2, 0.0, "scale"), (0, 0.0, "level" if z is None else "period")):
-                if z is None and pos == 0:
-                    continue
-                a = [*base]
-                a[pos] = bad
-                rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:" + name))
-            if fun == "gpd":
-                for rate in (0.0, 1.5):
-                    a = [*base]
-                    a[1] = rate
-                    rows.append((fun, a, None if z is None else COV, z, 0, "InvalidInput:rate"))
-        for bad, error in (
-            ([[1.0, 1.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], "InvalidInput:cov"),
-            ([[float("nan")] * 3] * 3, "InvalidInput:cov"),
-            ([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]], "NoValue"),
-        ):
-            rows.append((fun, base, bad, 1.96, 0, error))
+        rows.extend(errors(fun, base))
         a = [*base]
         a[0], a[-1] = 5.0, -0.5
         rows.append((fun, a, None, None, 0, "NoValue"))
