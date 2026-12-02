@@ -69,9 +69,14 @@ func momentErrors[T Float](t *testing.T) {
 			loc, scale, shape T
 			name              string
 		}{
-			{nan, 0, nan, "loc"}, {inf, 1, 0, "loc"},
-			{0, 0, nan, "scale"}, {0, -1, 0, "scale"}, {0, inf, 0, "scale"}, {0, nan, 0, "scale"},
-			{0, 1, nan, "shape"}, {0, 1, inf, "shape"},
+			{nan, 0, nan, "loc"},
+			{inf, 1, 0, "loc"},
+			{0, 0, nan, "scale"},
+			{0, -1, 0, "scale"},
+			{0, inf, 0, "scale"},
+			{0, nan, 0, "scale"},
+			{0, 1, nan, "shape"},
+			{0, 1, inf, "shape"},
 		} {
 			_, err := f(c.loc, c.scale, c.shape)
 			var invalid *InvalidInputError
