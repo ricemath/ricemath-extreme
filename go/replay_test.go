@@ -122,11 +122,8 @@ func replayArgs[T Float, R any](t replayReporter, function string, f any) report
 			failures = append(failures, fmt.Sprintf("%s row=%v: got %v, error %v", function, r, v, e))
 		}
 	}
-	if p.rows == 0 {
-		failures = append(failures, "no rows of "+function)
-	}
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %s (%d)\n%s", function, len(failures), strings.Join(failures, "\n"))
+	if p.rows == 0 || len(failures) > 0 {
+		t.Errorf("failed rows: %s (%d rows, %d failures)\n%s", function, p.rows, len(failures), strings.Join(failures, "\n"))
 	}
 	return p
 }

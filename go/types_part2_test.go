@@ -7,16 +7,11 @@ import (
 	"testing"
 )
 
-func TestReplayF64(t *testing.T) {
-	replayGev[float64](t, [][2]int{{443, 14}, {452, 104}, {443, 14}, {452, 14}, {484, 58}})
-}
-
-func TestReplayF32(t *testing.T) {
-	replayGev[float32](t, [][2]int{{429, 14}, {452, 113}, {445, 14}, {435, 14}, {484, 121}})
-}
-
-func replayGev[T Float](t *testing.T, counts [][2]int) {
+func TestReplayF64(t *testing.T) { replayGev[float64](t) }
+func TestReplayF32(t *testing.T) { replayGev[float32](t) }
+func replayGev[T Float](t *testing.T) {
 	t.Helper()
+	counts := choose(is32[T](), [5][2]int{{429, 14}, {452, 113}, {445, 14}, {435, 14}, {484, 121}}, [5][2]int{{443, 14}, {452, 104}, {443, 14}, {452, 14}, {484, 58}})
 	for i, f := range []func(T, T, T, T) (T, error){GevPdf[T], GevLnPdf[T], GevCdf[T], GevSf[T], GevQuantile[T]} {
 		r := replayArgs[T, T](t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
 		t.Logf("%+v", r)
@@ -28,20 +23,17 @@ func TestGevCdfProperties(t *testing.T) {
 	for _, k := range []float64{-1.5, -0.3, -1e-9, -1e-300, 0, 1e-300, 1e-9, 0.3, 2} {
 		last := 0.0
 		for i := 0; i < 40; i++ {
-			x := 5 + 2*(-3+0.2*float64(i))
-			c, d := must(t, GevCdf[float64], x, 5, 2, k), must(t, GevPdf[float64], x, 5, 2, k)
-			near(t, c+must(t, GevSf[float64], x, 5, 2, k), 1, 4*0x1p-52)
+			x := 5 + (-3 + 0.2*float64(i))
+			c, d := must(t, GevCdf[float64], x, 5, 1, k), must(t, GevPdf[float64], x, 5, 1, k)
+			near(t, c+must(t, GevSf[float64], x, 5, 1, k), 1, 4*0x1p-52)
 			require(t, c >= last, "cdf decreases")
 			last = c
 			if c > 0 && c < 1 {
-				near(t, must(t, GevQuantile[float64], c, 5, 2, k), x, 1e-9*(1+math.Abs(x)))
+				near(t, must(t, GevQuantile[float64], c, 5, 1, k), x, 1e-9*(1+math.Abs(x)))
 			}
-			l, e := GevLnPdf(x, 5, 2, k)
-			if e == nil {
-				near(t, math.Exp(l), d, 1e-14*(d+1e-300))
-			} else {
-				require(t, errors.Is(e, ErrNoValue) && d == 0, e, d)
-			}
+			l, e := GevLnPdf(x, 5, 1, k)
+			require(t, e == nil || errors.Is(e, ErrNoValue), e)
+			near(t, choose(e == nil, math.Exp(l), 0), d, 1e-14*(d+1e-300))
 		}
 	}
 }
@@ -50,7 +42,7 @@ func TestGevCdfShapeZero(t *testing.T) {
 	for _, x := range []float64{-1, 0.5, 4} {
 		g := must(t, GevCdf[float64], x, 0, 1, 0)
 		for _, k := range []float64{1e-12, -1e-12, 1e-300} {
-			near(t, must(t, GevCdf[float64], x, 5, 2, k), g, 1e-11*g)
+			near(t, must(t, GevCdf[float64], x, 0, 1, k), g, 1e-11*g)
 		}
 		g32, e := GevCdf(float32(x), 0, 1, 0)
 		require(t, e == nil, e)
@@ -76,8 +68,7 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 		for i, name := range []string{"x", "loc", "scale", "shape"} {
 			a := [4]float64{choose(i <= 0, math.NaN(), 0.5), choose(i <= 1, math.NaN(), 0.0), choose(i <= 2, math.NaN(), 1.0), math.NaN()}
 			_, e := f(a[0], a[1], a[2], a[3])
-			var bad *InvalidInputError
-			require(t, errors.As(e, &bad) && (bad.Name == name || (i == 0 && bad.Name == "p")), name, e)
+			require(t, errorOK("InvalidInput:"+name, e) || (i == 0 && errorOK("InvalidInput:p", e)), name, e)
 		}
 	}
 }
