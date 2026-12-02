@@ -110,14 +110,7 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gev_fit_mle`] fits block maxima.
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
-    check_finite("threshold", threshold)?;
-    check_data(data, 3)?;
-    if data.iter().any(|&x| x < threshold) {
-        return Err(invalid("data", "must be at least the threshold"));
-    }
-    if data.iter().all(|x| Some(x) == data.first()) {
-        return Err(no_value("constant exceedances"));
-    }
+    profile_data(data, threshold)?;
     let (sum, count) = data.iter().fold((T::ZERO, T::ZERO), |(s, n), &x| {
         (s + (x - threshold), n + T::ONE)
     });
