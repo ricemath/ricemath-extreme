@@ -179,18 +179,6 @@ func GpdLMoments(loc, scale, shape float64) (extreme.LMoments[float64], error) {
 	})
 }
 
-func GpdFitPwm(data []float64) (extreme.Params[float64], error) {
-	return call(p64, func(o *C.rm_extreme_params, d *detail) C.int32_t {
-		return C.rm_extreme_gpd_fit_pwm(dp64(data), C.size_t(len(data)), o, d)
-	})
-}
-
-func GpdFitMle(data []float64) (extreme.Params[float64], error) {
-	return call(p64, func(o *C.rm_extreme_params, d *detail) C.int32_t {
-		return C.rm_extreme_gpd_fit_mle(dp64(data), C.size_t(len(data)), o, d)
-	})
-}
-
 func SampleLMoments(data []float64) (extreme.LMoments[float64], error) {
 	return call(l64, func(o *C.rm_extreme_l_moments, d *detail) C.int32_t {
 		return C.rm_extreme_sample_l_moments(dp64(data), C.size_t(len(data)), o, d)
@@ -397,18 +385,6 @@ func GpdVarianceF32(loc, scale, shape float32) (float32, error) {
 func GpdLMomentsF32(loc, scale, shape float32) (extreme.LMoments[float32], error) {
 	return call(l32, func(o *C.rm_extreme_l_moments, d *detail) C.int32_t {
 		return C.rm_extreme_gpd_l_moments_f32(C.float(loc), C.float(scale), C.float(shape), o, d)
-	})
-}
-
-func GpdFitPwmF32(data []float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
-		return C.rm_extreme_gpd_fit_pwm_f32(dp32(data), C.size_t(len(data)), o, d)
-	})
-}
-
-func GpdFitMleF32(data []float32) (extreme.Params[float32], error) {
-	return call(p32, func(o *C.rm_extreme_params, d *detail) C.int32_t {
-		return C.rm_extreme_gpd_fit_mle_f32(dp32(data), C.size_t(len(data)), o, d)
 	})
 }
 
