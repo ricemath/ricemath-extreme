@@ -15,7 +15,11 @@ fn evaluate<T: Float>(function: &str, data: &[T], threshold: T, run: usize) -> R
 }
 fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     let mut counts = [(0, 0); 3];
-    for line in text.lines().filter(|line| !line.starts_with('#')) {
+    for line in text
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .flat_map(|line| line.split(';'))
+    {
         let fields: Vec<_> = line.split('\t').collect();
         let data: Vec<T> = fields[2]
             .split(',')
@@ -43,7 +47,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
                 counts[index].1 += 1;
                 match result {
                     Err(Error::InvalidInput { name, .. }) => {
-                        assert_eq!(*error, format!("InvalidInput:{name}"))
+                        assert_eq!(*error, format!("InvalidInput:{name}"));
                     }
                     Err(Error::NoValue { .. }) => assert_eq!(*error, "NoValue"),
                     other => panic!("{line}: {other:?}"),
@@ -86,10 +90,8 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
 fn replay_f64_and_f32() {
     let a = replay::<f64>(include_str!("data/extremal_index.tsv"));
     let b = replay::<f32>(include_str!("data/extremal_index_f32.tsv"));
+    assert_eq!(a, [(38, 6), (38, 7), (38, 8)]);
     assert_eq!(a, b);
-    for (total, errors) in a {
-        assert!(total >= 30 && errors >= 5);
-    }
 }
 #[test]
 fn isolated_exceedances_and_run_boundaries() {

@@ -79,7 +79,7 @@ def generate(dtype: type, date: str) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision exact fractions"),
               "# abs(y-o) <= k eps scale; k=16; scale=max(1,abs(o)); O rounded once to target",
               "# X: independent direct float64 loops on typed inputs; max-AR theta=0.4",
-              "# function sample data [threshold run error o scale k x]...; strict exceedances"]
+              "# Records separated by semicolons: function sample data [threshold run error o scale k x]..."]
     lines = []
     for function in FUNCTIONS:
         for name, values in (series | edges).items():
@@ -110,7 +110,7 @@ def generate(dtype: type, date: str) -> None:
                 fields.extend([threshold, run, "-", repr(rounded), max(1, abs(rounded)), 16, x])
             lines.append("\t".join(map(str, fields)))
     suffix = "_f32" if dtype == np.float32 else ""
-    (ROOT / f"tests/data/extremal_index{suffix}.tsv").write_text("\n".join(header + lines) + "\n")
+    (ROOT / f"tests/data/extremal_index{suffix}.tsv").write_text("\n".join(header) + "\n" + ";".join(lines) + "\n")
 
 
 def main() -> None:
