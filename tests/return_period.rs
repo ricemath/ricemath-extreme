@@ -140,8 +140,8 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, [35, 37, 38, 39]);
-    assert_eq!(errors, [5, 7, 8, 9]);
+    assert_eq!(counts, [36, 40, 43, 46]);
+    assert_eq!(errors, [6, 10, 13, 16]);
     assert_eq!(xs, [30; 4]);
 }
 
@@ -153,4 +153,29 @@ fn route_o_x_f64() {
 #[test]
 fn route_o_x_f32() {
     replay::<f32>(include_str!("data/return_period_f32.tsv"));
+}
+
+#[test]
+fn overflow_is_no_value() {
+    fn check<T: Float>() {
+        let c = [[T::ONE, T::ZERO, T::ZERO], [T::ZERO; 3], [T::ZERO; 3]];
+        assert!(matches!(
+            gev_return_period(T::MAX, T::ZERO, T::ONE, T::ZERO),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gpd_return_period(T::MAX, T::ONE, T::ZERO, T::ONE, T::ZERO),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gev_return_level_interval(T::TWO, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            gpd_return_level_interval(T::TWO, T::ONE, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    check::<f64>();
+    check::<f32>();
 }
