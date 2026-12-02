@@ -39,16 +39,10 @@ func GevFitPwm[T Float](data []T) (Params[T], error) {
 		return Params[T]{}, e
 	}
 	gamma := exp(lnGamma1p(-shape))
-	scale, e := value(s[1] / (gamma * aFactor(T(2), shape)))
-	if e != nil {
-		return Params[T]{}, e
-	}
-	loc, e := value(s[0] - T(scale*gammaMeanTerm(shape)))
-	if e != nil {
-		return Params[T]{}, e
-	}
-	shape, e = value(shape)
-	return Params[T]{loc, scale, shape}, e
+	scale, e1 := value(s[1] / (gamma * aFactor(T(2), shape)))
+	loc, e2 := value(s[0] - T(scale*gammaMeanTerm(shape)))
+	shape, e3 := value(shape)
+	return Params[T]{loc, scale, shape}, firstError(e1, e2, e3)
 }
 
 // GpdFitPwm returns Shape=2-L1/L2, Scale=L1*(1-Shape), Loc=threshold from exceedances.
