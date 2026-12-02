@@ -115,6 +115,12 @@ Route P checks identities and properties in Rust tests; the report does not coun
 `worst` measures absolute oracle error divided by machine epsilon and the condition scale from [PLAN.md, C9](PLAN.md#design-points); each fixture sets its factor `k`.
 These are measured fixture results, not exhaustive error bounds over the input domain; speed is not measured.
 
+## C library
+
+The C library `capi/` exposes the 31 functions listed in [docs/c-api.md](docs/c-api.md) to C with the bits of the Rust result.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) record these sources.
