@@ -178,13 +178,13 @@ if __name__ == "__main__":
                         scale=b[-2],
                     )
                     g = (q[1::2] - q[2::2]) / (2 * np.array(steps))
-                    x = q[0] + (2 * comp - 1) * z * float(np.sqrt(g @ c @ g))
+                    x = float(q[0] + (2 * comp - 1) * z * np.sqrt(g @ c @ g))
                 tail = [
                     repr(float(o)),
                     mp.nstr(o, 30),
                     repr(s),
                     str(k),
-                    repr(float(x)),
+                    repr(x),
                 ]
             name = fun + ("_return_period" if z is None else "_return_level_interval")
             fields = [
