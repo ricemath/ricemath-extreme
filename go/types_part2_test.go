@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-func TestReplayF64(t *testing.T) { replayGev[float64](t) }
-func TestReplayF32(t *testing.T) { replayGev[float32](t) }
+func TestReplay(t *testing.T) { replayGev[float64](t); replayGev[float32](t) }
 func replayGev[T Float](t *testing.T) {
 	t.Helper()
 	counts := choose(is32[T](), [5][2]int{{429, 14}, {452, 113}, {445, 14}, {435, 14}, {484, 121}}, [5][2]int{{443, 14}, {452, 104}, {443, 14}, {452, 14}, {484, 58}})
@@ -19,7 +18,7 @@ func replayGev[T Float](t *testing.T) {
 	}
 }
 
-func TestGevCdfProperties(t *testing.T) {
+func TestGevCdfPropertiesAndShapeZero(t *testing.T) {
 	for _, k := range []float64{-1.5, -0.3, -1e-9, -1e-300, 0, 1e-300, 1e-9, 0.3, 2} {
 		last := 0.0
 		for i := 0; i < 40; i++ {
@@ -36,9 +35,7 @@ func TestGevCdfProperties(t *testing.T) {
 			near(t, choose(e == nil, math.Exp(l), 0), d, 1e-14*(d+1e-300))
 		}
 	}
-}
 
-func TestGevCdfShapeZero(t *testing.T) {
 	for _, x := range []float64{-1, 0.5, 4} {
 		g := must(t, GevCdf[float64], x, 0, 1, 0)
 		for _, k := range []float64{1e-12, -1e-12, 1e-300} {
@@ -73,12 +70,6 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 	}
 }
 
-func TestParamsLMoments(t *testing.T) {
-	p := Params[float32]{1, 2, 3}
-	m := LMoments[float64]{1, 2, 3, 1.5}
-	require(t, p.Scale == 2 && m.T3 == m.L3/m.L2, p, m)
-}
-
 func must(t *testing.T, f func(float64, float64, float64, float64) (float64, error), a, b, c, d float64) float64 {
 	t.Helper()
 	v, e := f(a, b, c, d)
@@ -103,13 +94,11 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	}
 }
 
-func TestRatiosAtAndNearZero(t *testing.T) {
+func TestRatiosAtAndNearZeroAndLogGammaSeriesAndLibmAgree(t *testing.T) {
 	for _, a := range [][3]float64{{log1pRatio(0.0), 1, 0}, {float64(exprel(float32(0))), 1, 0}, {log1pRatio(1e-20), 1, 1}, {exprel(-1e-20), 1, 1}, {log1pRatio(1.0), math.Ln2, 2}, {exprel(1.0), math.E - 1, 2}} {
 		near(t, a[0], a[1], a[2]*0x1p-52*math.Abs(a[1]))
 	}
-}
 
-func TestLogGammaSeriesAndLibmAgree(t *testing.T) {
 	for _, x := range []float64{-0.25, -0.1, 0.1, 0.25} {
 		v := lnGamma(1 + x)
 		near(t, x*lnGamma1pRatio(x), v, 16*0x1p-52*math.Abs(v))
@@ -120,7 +109,11 @@ func TestLogGammaSeriesAndLibmAgree(t *testing.T) {
 	}
 }
 
-func TestFloatHelpers(t *testing.T) {
+func TestParamsLMomentsAndFloatHelpers(t *testing.T) {
+	p := Params[float32]{1, 2, 3}
+	m := LMoments[float64]{1, 2, 3, 1.5}
+	require(t, p.Scale == 2 && m.T3 == m.L3/m.L2, p, m)
+
 	require(t, fmin(math.NaN(), 1) == 1 && fmax(math.NaN(), 1) == 1 && isNaN(fmin(1, math.NaN())) && isNaN(fmax(1, math.NaN())), "NaN")
 	near(t, sqrt(4.0), 2, 0)
 	near(t, powf(2.0, 10.0), 1024, 0)

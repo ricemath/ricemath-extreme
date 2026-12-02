@@ -28,8 +28,8 @@ func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
 func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) }
 func lnGamma[T Float](x T) T       { v, _ := math.Lgamma(float64(x)); return T(v) }
 func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
-func invalid(valid bool, name, reason string) error {
-	return choose(valid, error(nil), error(&InvalidInputError{name, reason}))
+func invalid(ok bool, n, r string) error {
+	return choose(ok, error(nil), error(&InvalidInputError{n, r}))
 }
 
 func checkFinite[T Float](n string, v T) error { return invalid(isFinite(v), n, "must be finite") }
