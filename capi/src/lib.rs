@@ -15,11 +15,11 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
 }
 /// Success.
 pub const RM_EXTREME_OK: i32 = 0;
-/// Invalid input (Error::InvalidInput).
+/// Invalid input (`Error::InvalidInput`).
 pub const RM_EXTREME_INVALID_INPUT: i32 = 1;
-/// No finite value (Error::NoValue).
+/// No finite value (`Error::NoValue`).
 pub const RM_EXTREME_NO_VALUE: i32 = 2;
-/// Iteration did not converge (Error::NoConvergence).
+/// Iteration did not converge (`Error::NoConvergence`).
 pub const RM_EXTREME_NO_CONVERGENCE: i32 = 3;
 /// Null caller pointer.
 pub const RM_EXTREME_NULL_POINTER: i32 = 4;
@@ -38,7 +38,7 @@ pub struct RmExtremeParams<T> {
     /// Unitless shape.
     pub shape: T,
 }
-/// C layout of the core LMoments output.
+/// C layout of the core `LMoments` output.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RmExtremeLMoments<T> {
@@ -104,9 +104,8 @@ fn not_null<T>(name: &'static str, pointer: *mut T) -> Result<(), Fail> {
 }
 fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(body)) {
-        Ok(result) => result,
-        Err(_) => return RM_EXTREME_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(body)) else {
+        return RM_EXTREME_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = body();
@@ -161,12 +160,12 @@ macro_rules! l_moments {
     };
 }
 numbers! { "The GEV pdf in inverse data units.", rm_extreme_gev_pdf, rm_extreme_gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
-numbers! { "The GEV ln_pdf in log inverse data units.", rm_extreme_gev_ln_pdf, rm_extreme_gev_ln_pdf_f32, gev::gev_ln_pdf, x, loc, scale, shape }
+numbers! { "The GEV log density in log inverse data units.", rm_extreme_gev_ln_pdf, rm_extreme_gev_ln_pdf_f32, gev::gev_ln_pdf, x, loc, scale, shape }
 numbers! { "The GEV cdf in unitless probability.", rm_extreme_gev_cdf, rm_extreme_gev_cdf_f32, gev::gev_cdf, x, loc, scale, shape }
 numbers! { "The GEV sf in unitless probability.", rm_extreme_gev_sf, rm_extreme_gev_sf_f32, gev::gev_sf, x, loc, scale, shape }
 numbers! { "The GEV quantile in data units.", rm_extreme_gev_quantile, rm_extreme_gev_quantile_f32, gev::gev_quantile, p, loc, scale, shape }
 numbers! { "The GPD pdf in inverse data units.", rm_extreme_gpd_pdf, rm_extreme_gpd_pdf_f32, gpd::gpd_pdf, x, loc, scale, shape }
-numbers! { "The GPD ln_pdf in log inverse data units.", rm_extreme_gpd_ln_pdf, rm_extreme_gpd_ln_pdf_f32, gpd::gpd_ln_pdf, x, loc, scale, shape }
+numbers! { "The GPD log density in log inverse data units.", rm_extreme_gpd_ln_pdf, rm_extreme_gpd_ln_pdf_f32, gpd::gpd_ln_pdf, x, loc, scale, shape }
 numbers! { "The GPD cdf in unitless probability.", rm_extreme_gpd_cdf, rm_extreme_gpd_cdf_f32, gpd::gpd_cdf, x, loc, scale, shape }
 numbers! { "The GPD sf in unitless probability.", rm_extreme_gpd_sf, rm_extreme_gpd_sf_f32, gpd::gpd_sf, x, loc, scale, shape }
 numbers! { "The GPD quantile in data units.", rm_extreme_gpd_quantile, rm_extreme_gpd_quantile_f32, gpd::gpd_quantile, p, loc, scale, shape }
@@ -205,7 +204,7 @@ pub extern "C" fn rm_extreme_version() -> *const c_char {
     static VERSION: [u8; ricemath_extreme::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_extreme::VERSION.len() + 1];
         let mut input = ricemath_extreme::VERSION.as_bytes();
-        let mut output = bytes.as_mut_slice();
+        let mut output: &mut [u8] = &mut bytes;
         while let (Some((src, rest)), Some((dst, tail))) =
             (input.split_first(), output.split_first_mut())
         {
@@ -264,221 +263,153 @@ mod tests {
         rm_extreme_gpd_quantile_f32 => gpd::gpd_quantile, [0.0, 0.25, 0.9];
     }
     macro_rules! moments_test {
-        ($test:ident, $t:ty, $mean:ident, $var:ident, $gm:ident, $gv:ident, $lm:ident, $gl:ident) => {
+        ($test:ident, $t:ty, $bits:ty, $mean:ident, $var:ident, $gm:ident, $gv:ident, $lm:ident, $gl:ident) => {
             #[test]
             fn $test() {
+                fn bits(m: RmExtremeLMoments<$t>) -> [$bits; 4] {
+                    [m.l1, m.l2, m.l3, m.t3].map(<$t>::to_bits)
+                }
                 for shape in [-0.2, 0.0, 0.3] {
                     let c: [unsafe extern "C" fn($t, $t, $t, *mut $t) -> i32; 2] = [$mean, $var];
                     let r: [fn($t, $t, $t) -> Result<$t, Error>; 2] = [moments::$gm, moments::$gv];
                     for (c, r) in c.into_iter().zip(r) {
                         let mut out: $t = 123.0;
                         // SAFETY: out is live, aligned and writable.
-                        assert_eq!(unsafe { c(0.0, 1.0, shape, &raw mut out) }, 0);
+                        let status = unsafe { c(0.0, 1.0, shape, &raw mut out) };
+                        assert_eq!(status, 0);
                         assert_eq!(
                             Some(out.to_bits()),
                             r(0.0, 1.0, shape).ok().map(<$t>::to_bits)
                         );
                     }
-                    let mut out = RmExtremeLMoments {
+                    let mut out = l_moments_of(&LMoments {
                         l1: 123.0,
                         l2: 123.0,
                         l3: 123.0,
                         t3: 123.0,
-                    };
-                    // SAFETY: out is live, aligned and writable.
-                    assert_eq!(unsafe { $lm(0.0, 1.0, shape, &raw mut out) }, 0);
-                    let expected = lmoments::$gl::<$t>(0.0, 1.0, shape).map(|m| {
-                        [
-                            m.l1.to_bits(),
-                            m.l2.to_bits(),
-                            m.l3.to_bits(),
-                            m.t3.to_bits(),
-                        ]
                     });
+                    // SAFETY: out is live, aligned and writable.
+                    let status = unsafe { $lm(0.0, 1.0, shape, &raw mut out) };
+                    assert_eq!(status, 0);
                     assert_eq!(
-                        Ok([
-                            out.l1.to_bits(),
-                            out.l2.to_bits(),
-                            out.l3.to_bits(),
-                            out.t3.to_bits()
-                        ]),
-                        expected
+                        Ok(bits(out)),
+                        lmoments::$gl::<$t>(0.0, 1.0, shape).map(|m| bits(l_moments_of(&m)))
                     );
                 }
             }
         };
     }
-    moments_test! { gev_moments_f64, f64, rm_extreme_gev_mean, rm_extreme_gev_variance, gev_mean, gev_variance, rm_extreme_gev_l_moments, gev_l_moments }
-    moments_test! { gpd_moments_f64, f64, rm_extreme_gpd_mean, rm_extreme_gpd_variance, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments, gpd_l_moments }
-    moments_test! { gev_moments_f32, f32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, gev_mean, gev_variance, rm_extreme_gev_l_moments_f32, gev_l_moments }
-    moments_test! { gpd_moments_f32, f32, rm_extreme_gpd_mean_f32, rm_extreme_gpd_variance_f32, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments_f32, gpd_l_moments }
+    moments_test! { gev_moments_f64, f64, u64, rm_extreme_gev_mean, rm_extreme_gev_variance, gev_mean, gev_variance, rm_extreme_gev_l_moments, gev_l_moments }
+    moments_test! { gpd_moments_f64, f64, u64, rm_extreme_gpd_mean, rm_extreme_gpd_variance, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments, gpd_l_moments }
+    moments_test! { gev_moments_f32, f32, u32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, gev_mean, gev_variance, rm_extreme_gev_l_moments_f32, gev_l_moments }
+    moments_test! { gpd_moments_f32, f32, u32, rm_extreme_gpd_mean_f32, rm_extreme_gpd_variance_f32, gpd_mean, gpd_variance, rm_extreme_gpd_l_moments_f32, gpd_l_moments }
     macro_rules! failure {
         ($fun:ident, $marker:expr, $want:expr, $($arg:expr),*) => {{
-            let mut out = $marker;
-            // SAFETY: out is a live, aligned, exclusively borrowed output.
-            assert_eq!(unsafe { $fun($($arg,)* &raw mut out) }, $want);
-            assert_eq!(out, $marker);
+            let marker = $marker;
+            let mut out = marker;
+            // SAFETY: out is live, aligned and exclusively writable.
+            let status = unsafe { $fun($($arg,)* &raw mut out) };
+            assert_eq!(status, $want);
+            assert_eq!(out, marker);
         }};
     }
-    #[test]
-    fn errors_preserve_outputs() {
-        failure! { rm_extreme_gev_pdf, 123.0, 257, f64::NAN, 0.0, 1.0, 0.0 };
-        failure! { rm_extreme_gev_pdf, 123.0, 513, 0.0, f64::INFINITY, 1.0, 0.0 };
-        failure! { rm_extreme_gev_pdf, 123.0, 769, 0.0, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gev_pdf, 123.0, 1025, 0.0, 0.0, 1.0, f64::NAN };
-        failure! { rm_extreme_gev_quantile, 123.0, 257, 1.5, 0.0, 1.0, 0.0 };
-        failure! { rm_extreme_gev_mean, 123.0, 257, f64::NAN, 1.0, 0.0 };
-        failure! { rm_extreme_gpd_l_moments, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 257, f64::NAN, 1.0, 0.0 };
-        failure! { rm_extreme_gev_mean, 123.0, 513, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gpd_l_moments, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 513, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gev_mean, 123.0, 769, 0.0, 1.0, f64::INFINITY };
-        failure! { rm_extreme_gpd_l_moments, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 769, 0.0, 1.0, f64::INFINITY };
-        failure! { rm_extreme_gev_quantile, 123.0, 2, 1.0, 0.0, 1.0, 0.1 };
-        failure! { rm_extreme_gev_ln_pdf, 123.0, 2, -20.0, 0.0, 1.0, 0.5 };
-        failure! { rm_extreme_gev_mean, 123.0, 2, 0.0, 1.0, 1.0 };
-        failure! { rm_extreme_gev_variance, 123.0, 2, 0.0, 1.0, 0.5 };
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_pdf(0.0, 0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1284
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_pdf(0.0, 0.0, 0.0, 0.0, core::ptr::null_mut()) },
-            1284
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_mean(0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1028
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_l_moments(0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1028
-        );
-        failure! { rm_extreme_gev_pdf_f32, 123.0, 257, f32::NAN, 0.0, 1.0, 0.0 };
-        failure! { rm_extreme_gev_pdf_f32, 123.0, 513, 0.0, f32::INFINITY, 1.0, 0.0 };
-        failure! { rm_extreme_gev_pdf_f32, 123.0, 769, 0.0, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gev_pdf_f32, 123.0, 1025, 0.0, 0.0, 1.0, f32::NAN };
-        failure! { rm_extreme_gev_quantile_f32, 123.0, 257, 1.5, 0.0, 1.0, 0.0 };
-        failure! { rm_extreme_gev_mean_f32, 123.0, 257, f32::NAN, 1.0, 0.0 };
-        failure! { rm_extreme_gpd_l_moments_f32, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 257, f32::NAN, 1.0, 0.0 };
-        failure! { rm_extreme_gev_mean_f32, 123.0, 513, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gpd_l_moments_f32, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 513, 0.0, 0.0, 0.0 };
-        failure! { rm_extreme_gev_mean_f32, 123.0, 769, 0.0, 1.0, f32::INFINITY };
-        failure! { rm_extreme_gpd_l_moments_f32, RmExtremeLMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }, 769, 0.0, 1.0, f32::INFINITY };
-        failure! { rm_extreme_gev_quantile_f32, 123.0, 2, 1.0, 0.0, 1.0, 0.1 };
-        failure! { rm_extreme_gev_ln_pdf_f32, 123.0, 2, -20.0, 0.0, 1.0, 0.5 };
-        failure! { rm_extreme_gev_mean_f32, 123.0, 2, 0.0, 1.0, 1.0 };
-        failure! { rm_extreme_gev_variance_f32, 123.0, 2, 0.0, 1.0, 0.5 };
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_pdf_f32(0.0, 0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1284
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_pdf_f32(0.0, 0.0, 0.0, 0.0, core::ptr::null_mut()) },
-            1284
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_mean_f32(0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1028
-        );
-        // SAFETY: null is explicitly supported and rejected before dereferencing.
-        assert_eq!(
-            unsafe { rm_extreme_gev_l_moments_f32(0.0, 1.0, 0.0, core::ptr::null_mut()) },
-            1028
-        );
+    macro_rules! errors {
+        ($invalid:ident, $absent:ident, $null:ident, $t:ty, $pdf:ident, $q:ident, $mean:ident, $var:ident, $ln:ident, $lm:ident, $glm:ident) => {
+            #[test]
+            fn $invalid() {
+                for (x, loc, scale, shape, want) in [(<$t>::NAN, 0.0, 1.0, 0.0, 257), (0.0, <$t>::INFINITY, 1.0, 0.0, 513), (0.0, 0.0, 0.0, 0.0, 769), (0.0, 0.0, 1.0, <$t>::NAN, 1025)] {
+                    failure! { $pdf, 123.0, want, x, loc, scale, shape };
+                }
+                failure! { $q, 123.0, 257, 1.5, 0.0, 1.0, 0.0 };
+                for (loc, scale, shape, want) in [(<$t>::NAN, 1.0, 0.0, 257), (0.0, 0.0, 0.0, 513), (0.0, 1.0, <$t>::INFINITY, 769)] {
+                    failure! { $mean, 123.0, want, loc, scale, shape };
+                    failure! { $glm, l_moments_of(&LMoments { l1: 123.0, l2: 123.0, l3: 123.0, t3: 123.0 }), want, loc, scale, shape };
+                }
+            }
+            #[test]
+            fn $absent() {
+                failure! { $q, 123.0, 2, 1.0, 0.0, 1.0, 0.1 };
+                failure! { $ln, 123.0, 2, -20.0, 0.0, 1.0, 0.5 };
+                failure! { $mean, 123.0, 2, 0.0, 1.0, 1.0 };
+                failure! { $var, 123.0, 2, 0.0, 1.0, 0.5 };
+            }
+            #[test]
+            fn $null() {
+                for scale in [0.0, 1.0] {
+                    // SAFETY: null is supported and rejected before dereferencing.
+                    let status = unsafe { $pdf(0.0, 0.0, scale, 0.0, core::ptr::null_mut()) };
+                    assert_eq!(status, 1284);
+                }
+                // SAFETY: null is supported and rejected before dereferencing.
+                let status = unsafe { $mean(0.0, 1.0, 0.0, core::ptr::null_mut()) };
+                assert_eq!(status, 1028);
+                // SAFETY: null is supported and rejected before dereferencing.
+                let status = unsafe { $lm(0.0, 1.0, 0.0, core::ptr::null_mut()) };
+                assert_eq!(status, 1028);
+            }
+        };
     }
+    errors! { invalid_f64, absent_f64, null_f64, f64, rm_extreme_gev_pdf, rm_extreme_gev_quantile, rm_extreme_gev_mean, rm_extreme_gev_variance, rm_extreme_gev_ln_pdf, rm_extreme_gev_l_moments, rm_extreme_gpd_l_moments }
+    errors! { invalid_f32, absent_f32, null_f32, f32, rm_extreme_gev_pdf_f32, rm_extreme_gev_quantile_f32, rm_extreme_gev_mean_f32, rm_extreme_gev_variance_f32, rm_extreme_gev_ln_pdf_f32, rm_extreme_gev_l_moments_f32, rm_extreme_gpd_l_moments_f32 }
     #[test]
     fn codes_and_text() {
+        let unknown = Error::InvalidInput {
+            name: "none",
+            reason: "r",
+        };
+        assert_eq!(error_code(&unknown, &["x"]), 1);
         assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &["x"]), 3);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "none",
-                    reason: "r"
-                },
-                &["x"]
-            ),
-            1
-        );
         assert_eq!(code(1, "x", &["x", "x"]), 257);
         assert_eq!(rm_extreme_error_kind(1284), 4);
-        for (c, text) in (0..).zip([
-            c"ok",
-            c"invalid_input",
-            c"no_value",
-            c"no_convergence",
-            c"null_pointer",
-            c"panic",
-            c"unknown_error",
-        ]) {
+        for (c, text) in (0..)
+            .zip([
+                c"ok",
+                c"invalid_input",
+                c"no_value",
+                c"no_convergence",
+                c"null_pointer",
+                c"panic",
+                c"unknown_error",
+            ])
+            .chain([(1284, c"null_pointer"), (99, c"unknown")])
+        {
             // SAFETY: the function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { core::ffi::CStr::from_ptr(rm_extreme_error_kind_name(c)) },
-                text
-            );
-        }
-        for (c, text) in [(1284, c"null_pointer"), (99, c"unknown")] {
-            // SAFETY: the function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { core::ffi::CStr::from_ptr(rm_extreme_error_kind_name(c)) },
-                text
-            );
+            let name = unsafe { core::ffi::CStr::from_ptr(rm_extreme_error_kind_name(c)) };
+            assert_eq!(name, text);
         }
         // SAFETY: the version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { core::ffi::CStr::from_ptr(rm_extreme_version()) }.to_bytes(),
-            ricemath_extreme::VERSION.as_bytes()
-        );
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_extreme_version()) };
+        assert_eq!(version.to_bytes(), ricemath_extreme::VERSION.as_bytes());
     }
     #[cfg(feature = "std")]
     #[test]
     fn catches_panic() {
-        assert_eq!(
-            finish(&[], || {
-                assert_eq!(RM_EXTREME_OK, RM_EXTREME_PANIC);
-                Ok(())
-            }),
-            5
-        );
+        let status = finish(&[], || {
+            assert_eq!(RM_EXTREME_OK, RM_EXTREME_PANIC);
+            Ok(())
+        });
+        assert_eq!(status, 5);
+    }
+    macro_rules! layout {
+        ($t:ty, $size:expr, $($field:ident: $offset:expr),+) => {{
+            assert_eq!(core::mem::size_of::<$t>(), $size);
+            $(assert_eq!(core::mem::offset_of!($t, $field), $offset);)+
+        }};
     }
     #[test]
     fn layouts_and_conversion() {
-        use core::mem::{offset_of, size_of};
-        assert_eq!(size_of::<RmExtremeParams<f64>>(), 24);
-        assert_eq!(offset_of!(RmExtremeParams<f64>, loc), 0);
-        assert_eq!(offset_of!(RmExtremeParams<f64>, scale), 8);
-        assert_eq!(offset_of!(RmExtremeParams<f64>, shape), 16);
-        assert_eq!(size_of::<RmExtremeLMoments<f64>>(), 32);
-        assert_eq!(offset_of!(RmExtremeLMoments<f64>, l1), 0);
-        assert_eq!(offset_of!(RmExtremeLMoments<f64>, l2), 8);
-        assert_eq!(offset_of!(RmExtremeLMoments<f64>, l3), 16);
-        assert_eq!(offset_of!(RmExtremeLMoments<f64>, t3), 24);
-        assert_eq!(size_of::<RmExtremeParams<f32>>(), 12);
-        assert_eq!(offset_of!(RmExtremeParams<f32>, loc), 0);
-        assert_eq!(offset_of!(RmExtremeParams<f32>, scale), 4);
-        assert_eq!(offset_of!(RmExtremeParams<f32>, shape), 8);
-        assert_eq!(size_of::<RmExtremeLMoments<f32>>(), 16);
-        assert_eq!(offset_of!(RmExtremeLMoments<f32>, l1), 0);
-        assert_eq!(offset_of!(RmExtremeLMoments<f32>, l2), 4);
-        assert_eq!(offset_of!(RmExtremeLMoments<f32>, l3), 8);
-        assert_eq!(offset_of!(RmExtremeLMoments<f32>, t3), 12);
+        layout! { RmExtremeParams<f64>, 24, loc: 0, scale: 8, shape: 16 };
+        layout! { RmExtremeParams<f32>, 12, loc: 0, scale: 4, shape: 8 };
+        layout! { RmExtremeLMoments<f64>, 32, l1: 0, l2: 8, l3: 16, t3: 24 };
+        layout! { RmExtremeLMoments<f32>, 16, l1: 0, l2: 4, l3: 8, t3: 12 };
+        let p = params_of(&Params {
+            loc: 1.0,
+            scale: 2.0,
+            shape: 3.0,
+        });
         assert_eq!(
-            params_of(&Params {
-                loc: 1.0,
-                scale: 2.0,
-                shape: 3.0
-            }),
-            RmExtremeParams {
-                loc: 1.0,
-                scale: 2.0,
-                shape: 3.0
-            }
+            [p.loc, p.scale, p.shape].map(f64::to_bits),
+            [1.0, 2.0, 3.0].map(f64::to_bits)
         );
     }
 }
