@@ -21,11 +21,7 @@ func exceedanceL12[T Float](data []T, threshold T) [2]T {
 	return [2]T{l1, l2}
 }
 
-// GevFitPwm solves 2*a(3)/a(2)-3=L3/L2, a(c)=ln(c)*exprel(shape*ln(c)).
-// Scale=L2/(Gamma(1-shape)*a(2)); Loc=L1-Scale*gammaMeanTerm(shape).
-// Loc/Scale use data units; Shape is unitless. InvalidInputError names short,
-// nonfinite or unsorted data; NoValueError reports L2<=0, unbracketed roots or
-// overflow; NoConvergenceError reports exhaustion of 200 solver steps.
+// GevFitPwm solves 2*a(3)/a(2)-3=L3/L2, a(c)=ln(c)*exprel(shape*ln(c)). Scale=L2/(Gamma(1-shape)*a(2)); Loc=L1-Scale*gammaMeanTerm(shape). Loc/Scale use data units; Shape is unitless. InvalidInputError names short, nonfinite or unsorted data; NoValueError reports L2<=0, unbracketed roots or overflow; NoConvergenceError reports exhaustion of 200 solver steps.
 func GevFitPwm[T Float](data []T) (Params[T], error) {
 	if e := firstError(checkData(data, 3), checkSorted(data)); e != nil {
 		return Params[T]{}, e
@@ -45,10 +41,7 @@ func GevFitPwm[T Float](data []T) (Params[T], error) {
 	return Params[T]{loc, scale, shape}, firstError(e1, e2, e3)
 }
 
-// GpdFitPwm returns Shape=2-L1/L2, Scale=L1*(1-Shape), Loc=threshold from exceedances.
-// Loc/Scale use data units; Shape is unitless. InvalidInputError checks threshold,
-// then short, nonfinite, unsorted or below-threshold data; NoValueError reports
-// L2<=0, Shape>=1 or overflow. Neither fit changes the input slice.
+// GpdFitPwm returns Shape=2-L1/L2, Scale=L1*(1-Shape), Loc=threshold from exceedances. Loc/Scale use data units; Shape is unitless. InvalidInputError checks threshold, then short, nonfinite, unsorted or below-threshold data; NoValueError reports L2<=0, Shape>=1 or overflow. Neither fit changes the input slice.
 func GpdFitPwm[T Float](data []T, threshold T) (Params[T], error) {
 	if e := firstError(checkFinite("threshold", threshold), checkData(data, 3), checkSorted(data)); e != nil {
 		return Params[T]{}, e

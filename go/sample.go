@@ -22,10 +22,7 @@ func lSums[T Float](data []T) [3]T {
 	return sums
 }
 
-// SampleLMoments returns unbiased L1=b0, L2=2b1-b0, L3=6b2-6b1+b0 and T3=L3/L2.
-// b_r averages x_i times i*(i-1)*.../(n-1)/(n-2)/... for sorted zero-based i.
-// L1,L2,L3 use data units; T3 is unitless. InvalidInputError names data for fewer
-// than three, nonfinite or unsorted values; NoValueError reports L2<=0 or overflow.
+// SampleLMoments returns unbiased L1=b0, L2=2b1-b0, L3=6b2-6b1+b0 and T3=L3/L2. b_r averages x_i times i*(i-1)*.../(n-1)/(n-2)/... for sorted zero-based i. L1,L2,L3 use data units; T3 is unitless. InvalidInputError names data for fewer than three, nonfinite or unsorted values; NoValueError reports L2<=0 or overflow.
 func SampleLMoments[T Float](data []T) (LMoments[T], error) {
 	if e := firstError(checkData(data, 3), checkSorted(data)); e != nil {
 		return LMoments[T]{}, e
