@@ -25,9 +25,8 @@ func GevMean[T Float](loc, scale, shape T) (T, error) {
 
 // GevVariance returns scale^2*(Gamma(1-2*shape)-Gamma(1-shape)^2)/shape^2
 // in squared data units, with scale^2*pi^2/6 at shape zero.
-// InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1/2
-// or a nonfinite result. The result is independent of loc.
+// InvalidInputError checks finite loc, positive finite scale, then finite shape.
+// NoValueError reports shape >= 1/2 or a nonfinite result; loc has no effect.
 func GevVariance[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
 		return 0, err
@@ -48,9 +47,8 @@ func GevVariance[T Float](loc, scale, shape T) (T, error) {
 }
 
 // GpdMean returns loc+scale/(1-shape) in data units, including the threshold loc.
-// InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1
-// or a nonfinite result.
+// InvalidInputError checks finite loc, positive finite scale, then finite shape.
+// NoValueError reports shape >= 1 or a nonfinite result.
 func GpdMean[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
 		return 0, err
@@ -62,9 +60,8 @@ func GpdMean[T Float](loc, scale, shape T) (T, error) {
 }
 
 // GpdVariance returns (scale/(1-shape))^2/(1-2*shape) in squared data units.
-// InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1/2
-// or a nonfinite result. The result is independent of the threshold loc.
+// InvalidInputError checks finite loc, positive finite scale, then finite shape.
+// NoValueError reports shape >= 1/2 or a nonfinite result; loc has no effect.
 func GpdVariance[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
 		return 0, err
