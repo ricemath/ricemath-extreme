@@ -124,7 +124,7 @@ static void run##S(void) \
     check(F(sample_l_moments, S)(u, 0, &l, D) == 257 && W(l.l1) == (double)MARK, "sample_l_moments empty" #S); \
     check(F(sample_l_moments, S)(NULL, 0, &l, D) == 260 && F(sample_l_moments, S)(NULL, 3, &l, D) == 260 \
           && W(l.l1) == (double)MARK, "sample_l_moments null data" #S); \
-    ERR1(F(gev_pdf, S)(V(1), V(0), V(1), V(0.1), NULL, D) + (int32_t)MARK * 0 + (int32_t)(W(o) == (double)MARK ? 0 : 1), 1284, "gev_pdf null out" #S); \
+    check(F(gev_pdf, S)(V(1), V(0), V(1), V(0.1), NULL, D) == 1284, "gev_pdf null out" #S); \
     check(F(gev_mean, S)(V(0), V(1), V(0.1), NULL, D) == 1028, "gev_mean null out" #S); \
     check(F(gev_l_moments, S)(V(0), V(1), V(0.1), NULL, D) == 1028, "gev_l_moments null out" #S); \
     check(F(sample_l_moments, S)(s, 10, NULL, D) == 772, "sample_l_moments null out" #S); \
@@ -133,7 +133,7 @@ static void run##S(void) \
     check(F(mean_excess, S)(s, 10, V(0.5), NULL, D) == 1028, "mean_excess null out" #S); \
     check(F(gev_log_likelihood, S)(s, 10, V(5), V(3), V(0.1), NULL, D) == 1540, "gev_log_likelihood null out" #S); \
     check(F(gpd_return_level, S)(V(100), V(0.05), V(0), V(1), V(0.1), NULL, D) == 1540, "gpd_return_level null out" #S); \
-    ERR1(F(gev_fit_pwm, S)(NULL, 10, &p, D) == 260 ? 260 : 0, 260, "gev_fit_pwm null data" #S); \
+    check(F(gev_fit_pwm, S)(NULL, 10, &p, D) == 260, "gev_fit_pwm null data" #S); \
     check(F(gpd_fit_mle, S)(NULL, 10, V(0.5), &p, D) == 260, "gpd_fit_mle null data" #S); \
     check(F(mean_excess, S)(NULL, 10, V(0.5), &o, D) == 260, "mean_excess null data" #S); \
     check(F(gev_log_likelihood, S)(NULL, 10, V(5), V(3), V(0.1), &o, D) == 260, "gev_log_likelihood null data" #S); \
