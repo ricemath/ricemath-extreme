@@ -9,13 +9,12 @@ func checkRate[T Float](rate T) error {
 }
 
 func checkGpdPeriod[T Float](period, rate, threshold, scale, shape T) error {
-	return firstError(checkPositive("period", period), checkRate(rate), checkFinite("threshold", threshold), checkPositive("scale", scale), checkFinite("shape", shape))
+	return firstError(checkPositive("period", period), checkRate(rate), checkFinite("threshold", threshold), checkPositive("scale", scale), checkFinite("shape", shape), choose[error](period*rate < 1, &NoValueError{"the level is below the threshold"}, nil))
 }
 
 // GevReturnLevel returns loc+scale*(-ly*exprel(-shape*ly)), ly=ln(-ln1p(-1/period)).
-// Period is in blocks; the level, loc and scale have data units; shape is unitless.
-// InvalidInputError names the first bad argument: period must be finite and >1,
-// loc and shape finite, scale finite and positive. NoValueError reports overflow.
+// Period counts blocks; loc, scale and result use data units. InvalidInputError
+// checks period>1, loc, scale>0, shape (all finite); NoValueError reports overflow.
 func GevReturnLevel[T Float](period, loc, scale, shape T) (T, error) {
 	if e := checkGevPeriod(period, loc, scale, shape); e != nil {
 		return 0, e
@@ -24,18 +23,14 @@ func GevReturnLevel[T Float](period, loc, scale, shape T) (T, error) {
 	return value(loc + T(scale*T(-ly*exprel(-shape*ly))))
 }
 
-// GpdReturnLevel returns threshold+scale*ln(m)*exprel(shape*ln(m)), m=period*rate.
-// Period counts observations; rate and shape are unitless; other quantities use data units.
-// InvalidInputError checks period>0, rate in (0,1], threshold, scale>0 and shape,
-// all finite, in argument order. NoValueError reports m<1 or nonfinite results.
+// GpdReturnLevel returns threshold+scale*l*exprel(shape*l), l=ln(period*rate).
+// Period counts observations; rate and shape are unitless; others use data units.
+// InvalidInputError checks finite period>0, rate in (0,1], threshold, scale>0, shape; NoValueError reports period*rate<1 or overflow.
 func GpdReturnLevel[T Float](period, rate, threshold, scale, shape T) (T, error) {
 	if e := checkGpdPeriod(period, rate, threshold, scale, shape); e != nil {
 		return 0, e
 	}
 	m := period * rate
-	if m < 1 {
-		return 0, &NoValueError{"the level is below the threshold"}
-	}
 	l := ln(m)
 	return value(threshold + T(scale*T(l*exprel(shape*l))))
 }
@@ -53,9 +48,8 @@ func deltaH[T Float](u T) T {
 	return sum
 }
 
-// GevReturnLevelGradient returns [1,-ly*exprel(u),scale*ly^2*h(u)],
-// u=-shape*ly, h(u)=(u*exp(u)-expm1(u))/u^2, h(0)=1/2.
-// Components differentiate by (loc,scale,shape), with units (1,1,data).
+// GevReturnLevelGradient returns [1,-ly*exprel(u),scale*ly^2*h(u)], u=-shape*ly.
+// h(u)=(u*exp(u)-expm1(u))/u^2, h(0)=1/2. Units for (loc,scale,shape): (1,1,data).
 // InvalidInputError follows GevReturnLevel; NoValueError reports nonfinite components.
 func GevReturnLevelGradient[T Float](period, loc, scale, shape T) ([3]T, error) {
 	if e := checkGevPeriod(period, loc, scale, shape); e != nil {
@@ -68,19 +62,14 @@ func GevReturnLevelGradient[T Float](period, loc, scale, shape T) ([3]T, error) 
 	return [3]T{1, b, c}, firstError(e1, e2)
 }
 
-// GpdReturnLevelGradient returns [scale*exp(shape*l)/rate,l*exprel(shape*l),
-// scale*l^2*h(shape*l)], l=ln(period*rate), h(0)=1/2.
-// Derivatives use (rate,scale,shape), units (data,1,data), threshold fixed.
-// InvalidInputError follows GpdReturnLevel; NoValueError reports period*rate<1
-// or a nonfinite component.
+// GpdReturnLevelGradient returns [scale*exp(u)/rate,l*exprel(u),scale*l^2*h(u)],
+// l=ln(period*rate), u=shape*l; h is as in GevReturnLevelGradient.
+// Units for (rate,scale,shape): (data,1,data). Errors follow GpdReturnLevel, including nonfinite components.
 func GpdReturnLevelGradient[T Float](period, rate, threshold, scale, shape T) ([3]T, error) {
 	if e := checkGpdPeriod(period, rate, threshold, scale, shape); e != nil {
 		return [3]T{}, e
 	}
 	m := period * rate
-	if m < 1 {
-		return [3]T{}, &NoValueError{"the level is below the threshold"}
-	}
 	l := ln(m)
 	u := shape * l
 	a, e1 := value(scale * exp(u) / rate)
@@ -89,7 +78,10 @@ func GpdReturnLevelGradient[T Float](period, rate, threshold, scale, shape T) ([
 	return [3]T{a, b, c}, firstError(e1, e2, e3)
 }
 
-func quadraticForm[T Float](g [3]T, cov [3][3]T) (T, error) {
+func quadraticForm[T Float](g [3]T, cov [3][3]T, e error) (T, error) {
+	if e != nil {
+		return 0, e
+	}
 	for i, row := range cov {
 		for j, c := range row {
 			if !isFinite(c) || cov[j][i] != c {
@@ -109,34 +101,22 @@ func quadraticForm[T Float](g [3]T, cov [3][3]T) (T, error) {
 	return value(sum)
 }
 
-// GevReturnLevelVariance returns g'cov*g in squared data units, for the
-// covariance of (loc,scale,shape). InvalidInputError follows the gradient then
-// names cov for nonfinite or asymmetric matrices. NoValueError reports negative
-// or nonfinite variance, or nonfinite gradient components.
+// GevReturnLevelVariance returns g'cov*g in squared data units for (loc,scale,shape).
+// Errors follow GevReturnLevelGradient; InvalidInputError names nonfinite/asymmetric cov; NoValueError reports negative/nonfinite variance.
 func GevReturnLevelVariance[T Float](period, loc, scale, shape T, cov [3][3]T) (T, error) {
 	g, e := GevReturnLevelGradient(period, loc, scale, shape)
-	if e != nil {
-		return 0, e
-	}
-	return quadraticForm(g, cov)
+	return quadraticForm(g, cov, e)
 }
 
-// GpdReturnLevelVariance returns g'cov*g in squared data units for the
-// covariance of (rate,scale,shape), threshold fixed. InvalidInputError follows
-// the gradient then names cov for nonfinite or asymmetric matrices.
-// NoValueError reports invalid gradient results or negative/nonfinite variance.
+// GpdReturnLevelVariance returns g'cov*g in squared data units for (rate,scale,shape).
+// Errors follow GpdReturnLevelGradient; InvalidInputError names nonfinite/asymmetric cov; NoValueError reports negative/nonfinite variance.
 func GpdReturnLevelVariance[T Float](period, rate, threshold, scale, shape T, cov [3][3]T) (T, error) {
 	g, e := GpdReturnLevelGradient(period, rate, threshold, scale, shape)
-	if e != nil {
-		return 0, e
-	}
-	return quadraticForm(g, cov)
+	return quadraticForm(g, cov, e)
 }
 
-// GevReturnPeriod returns 1/P(X>level) in blocks. Level, loc and scale have
-// data units; shape is dimensionless. InvalidInputError checks finite level,
-// then loc, positive scale and shape. NoValueError reports overflow or an upper
-// endpoint. At or below a lower endpoint the period is one.
+// GevReturnPeriod returns 1/P(X>level) in blocks; level, loc, scale use data units.
+// InvalidInputError checks finite level, loc, scale>0, shape; NoValueError reports overflow or upper endpoints. Lower endpoints return one.
 func GevReturnPeriod[T Float](level, loc, scale, shape T) (T, error) {
 	if e := firstError(checkFinite("level", level), checkParams(loc, scale, shape)); e != nil {
 		return 0, e
@@ -148,11 +128,9 @@ func GevReturnPeriod[T Float](level, loc, scale, shape T) (T, error) {
 	return value(1 / s)
 }
 
-// GpdReturnPeriod returns exp(z*log1pRatio(shape*z))/rate in observations,
-// z=(level-threshold)/scale. Level, threshold and scale have data units.
-// InvalidInputError checks finite level>=threshold, rate in (0,1], finite
-// threshold, positive finite scale, finite shape, in that order.
-// NoValueError reports a nonfinite z, an upper endpoint or overflow.
+// GpdReturnPeriod returns exp(z*log1pRatio(shape*z))/rate in observations, z=(level-threshold)/scale.
+// Level, threshold and scale use data units. InvalidInputError checks finite level>=threshold,
+// rate in (0,1], threshold, scale>0, shape; NoValueError reports nonfinite z, upper endpoints or overflow.
 func GpdReturnPeriod[T Float](level, rate, threshold, scale, shape T) (T, error) {
 	if e := checkFinite("level", level); e != nil {
 		return 0, e
@@ -174,47 +152,30 @@ func GpdReturnPeriod[T Float](level, rate, threshold, scale, shape T) (T, error)
 	return value(exp(z*log1pRatio(u)) / rate)
 }
 
-func levelInterval[T Float](level, variance, z T) ([2]T, error) {
+func levelInterval[T Float](variance T, e error, z T, level func() (T, error)) ([2]T, error) {
+	if e = firstError(e, checkPositive("z", z)); e != nil {
+		return [2]T{}, e
+	}
+	l, e := level()
+	if e != nil {
+		return [2]T{}, e
+	}
 	width := z * sqrt(variance)
-	lo, e1 := value(level - width)
-	hi, e2 := value(level + width)
+	lo, e1 := value(l - width)
+	hi, e2 := value(l + width)
 	return [2]T{lo, hi}, firstError(e1, e2)
 }
 
 // GevReturnLevelInterval returns level +/- z*sqrt(g'cov*g) in data units.
-// Checks variance first, then finite positive z, then level. It propagates
-// InvalidInputError and NoValueError; nonfinite bounds give NoValueError.
-// Covariance uses (loc,scale,shape); z is a dimensionless normal critical value.
+// Covariance uses (loc,scale,shape); z is unitless. Errors follow variance, then finite z>0, then level; nonfinite bounds give NoValueError.
 func GevReturnLevelInterval[T Float](period, loc, scale, shape T, cov [3][3]T, z T) ([2]T, error) {
 	v, e := GevReturnLevelVariance(period, loc, scale, shape, cov)
-	if e != nil {
-		return [2]T{}, e
-	}
-	if e := checkPositive("z", z); e != nil {
-		return [2]T{}, e
-	}
-	l, e := GevReturnLevel(period, loc, scale, shape)
-	if e != nil {
-		return [2]T{}, e
-	}
-	return levelInterval(l, v, z)
+	return levelInterval(v, e, z, func() (T, error) { return GevReturnLevel(period, loc, scale, shape) })
 }
 
 // GpdReturnLevelInterval returns level +/- z*sqrt(g'cov*g) in data units.
-// Covariance uses (rate,scale,shape), threshold fixed; z is dimensionless.
-// Checks variance, finite positive z, then level, propagating InvalidInputError
-// or NoValueError. Nonfinite bounds give NoValueError; bounds may cross support.
+// Covariance uses (rate,scale,shape); z is unitless. Errors follow variance, then finite z>0, then level; nonfinite bounds give NoValueError.
 func GpdReturnLevelInterval[T Float](period, rate, threshold, scale, shape T, cov [3][3]T, z T) ([2]T, error) {
 	v, e := GpdReturnLevelVariance(period, rate, threshold, scale, shape, cov)
-	if e != nil {
-		return [2]T{}, e
-	}
-	if e := checkPositive("z", z); e != nil {
-		return [2]T{}, e
-	}
-	l, e := GpdReturnLevel(period, rate, threshold, scale, shape)
-	if e != nil {
-		return [2]T{}, e
-	}
-	return levelInterval(l, v, z)
+	return levelInterval(v, e, z, func() (T, error) { return GpdReturnLevel(period, rate, threshold, scale, shape) })
 }
