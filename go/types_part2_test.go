@@ -116,6 +116,7 @@ func require(t *testing.T, ok bool, detail ...any) {
 		t.Fatal(detail...)
 	}
 }
+
 func near(t *testing.T, a, b, tol float64) { t.Helper(); require(t, math.Abs(a-b) <= tol, a, b, tol) }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
