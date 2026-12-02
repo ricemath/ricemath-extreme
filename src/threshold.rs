@@ -244,7 +244,29 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// assert!(hill_estimator(&[1.0_f64, 2.0, 4.0], 2).unwrap() > 0.0);
 /// ```
 pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
-    log_moments(data, k).and_then(|(h, _)| value(h))
+    check_data(data, 0)?;
+    crate::error::check_sorted(data)?;
+    if k == 0 || k >= data.len() {
+        return Err(invalid("k", "requires 1 <= k < n"));
+    }
+    let threshold = *data
+        .get(data.len() - k - 1)
+        .ok_or_else(|| invalid("k", "rank"))?;
+    if threshold <= T::ZERO {
+        return Err(no_value("the threshold must be positive"));
+    }
+    let (mut sum, mut count) = (T::ZERO, T::ZERO);
+    for &x in data.iter().rev().take(k) {
+        let ratio = (x - threshold) / threshold;
+        let log = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            x.ln() - threshold.ln()
+        };
+        sum = sum + log;
+        count = count + T::ONE;
+    }
+    value(sum / count)
 }
 /// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
 /// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
@@ -261,7 +283,22 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// assert!(moment_estimator(&[1.0_f64, 2.0, 4.0], 2).is_ok());
 /// ```
 pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
-    let (h, m2) = log_moments(data, k)?;
+    let h = hill_estimator(data, k)?;
+    let threshold = *data
+        .get(data.len() - k - 1)
+        .ok_or_else(|| invalid("k", "rank"))?;
+    let (mut squares, mut count) = (T::ZERO, T::ZERO);
+    for &x in data.iter().rev().take(k) {
+        let ratio = (x - threshold) / threshold;
+        let log = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            x.ln() - threshold.ln()
+        };
+        squares = squares + log * log;
+        count = count + T::ONE;
+    }
+    let m2 = squares / count;
     let denominator = T::ONE - h * h / m2;
     if m2 <= T::ZERO || denominator <= T::ZERO {
         return Err(no_value("the log moments are degenerate"));
@@ -307,30 +344,4 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
         }
     };
     value((log_gap(a, b) - log_gap(b, c)) / T::TWO.ln())
-}
-fn log_moments<T: Float>(data: &[T], k: usize) -> Result<(T, T), Error> {
-    check_data(data, 0)?;
-    crate::error::check_sorted(data)?;
-    if k == 0 || k >= data.len() {
-        return Err(invalid("k", "requires 1 <= k < n"));
-    }
-    let threshold = *data
-        .get(data.len() - k - 1)
-        .ok_or_else(|| invalid("k", "rank"))?;
-    if threshold <= T::ZERO {
-        return Err(no_value("the threshold must be positive"));
-    }
-    let (mut sum, mut squares, mut count) = (T::ZERO, T::ZERO, T::ZERO);
-    for &x in data.iter().rev().take(k) {
-        let ratio = (x - threshold) / threshold;
-        let log = if ratio.is_finite() {
-            ratio.ln_1p()
-        } else {
-            x.ln() - threshold.ln()
-        };
-        sum = sum + log;
-        squares = squares + log * log;
-        count = count + T::ONE;
-    }
-    Ok((sum / count, squares / count))
 }
