@@ -1,5 +1,7 @@
 package extreme
 
+import "math"
+
 // mleRatioDerivatives gives the first two derivatives of ln(1+u)/u, with the series for |u| < 1/8.
 func mleRatioDerivatives[T Float](u, r T) (T, T) {
 	if abs(u) < 0.125 {
@@ -149,10 +151,10 @@ func profileEnd[T Float](deviance func(T) (T, error), fitShape, boundary, critic
 	if fitShape <= lowest || fitShape >= highest {
 		return 0, &NoValueError{"fitted shape outside profile search range"}
 	}
-	direction := choose(boundary < fitShape, T(-1), T(1))
+	dir := choose(boundary < fitShape, T(-1), T(1))
 	inner := fitShape
 	for {
-		outer := fmin(fmax(inner+T(direction*0.1), lowest), highest)
+		outer := fmin(fmax(inner+T(dir*0.1), lowest), highest)
 		d, err := deviance(outer)
 		if err != nil {
 			return 0, err
@@ -163,7 +165,7 @@ func profileEnd[T Float](deviance func(T) (T, error), fitShape, boundary, critic
 				v, e := deviance(xi)
 				if e != nil {
 					failure = e
-					return T(0) / T(0)
+					return T(math.NaN())
 				}
 				return v
 			}, fmin(inner, outer), fmax(inner, outer), critical)
