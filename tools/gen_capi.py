@@ -136,17 +136,20 @@ def macro_end(lines: list[str], start: int) -> int:
     while index < len(lines) and lines[index] != "}":
         line = lines[index]
         if line.strip() == "#[unsafe(no_mangle)]":
-            signature = lines[index + 1]
-            words = set(re.findall(r"\w+", signature))
-            allowed = {"pub", "unsafe", "extern", "C", "fn", "f", "arg", "t", "out", "mut",
-                       "output", "detail", "RmExtremeErrorDetail", "i32", "data", "const",
-                       "data_len", "usize", "cov"}
-            if words - allowed or not signature.endswith(
-                "detail: *mut RmExtremeErrorDetail) -> i32 {"
-            ):
+            signature = lines[index + 1] if index + 1 < len(lines) else ""
+            args = "$($arg: $t,)+ "
+            params = {"numbers": args + "out: *mut $output, ",
+                      "data_number": "data: *const $t, data_len: usize, $($arg: $t,)* "
+                                     "out: *mut $output, ",
+                      "gradient": args + "$($out: *mut $t,)+ ",
+                      "variance": args + "cov: *const $t, out: *mut $t, "}
+            shape = lines[start].split()[1]
+            expected = params.get(shape, "") + "detail: *mut RmExtremeErrorDetail) -> i32 {"
+            if signature.strip() != 'pub unsafe extern "C" fn $f(' + expected:
                 reject(index + 2, signature)
-        for word in re.findall(r"\bf\d+\b", line):
-            c_type(word, index + 1, line)
+        for word in re.findall(r"\b(?:f\d+|Rm\w+)\b", line.split("//", 1)[0]):
+            if word not in {"RmExtremeParams", "RmExtremeLMoments", "RmExtremeErrorDetail"}:
+                c_type(word, index + 1, line)
         index += 1
     if index == len(lines):
         reject(start + 1, lines[start])
