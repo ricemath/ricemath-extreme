@@ -124,3 +124,140 @@ func replayBlocks[T Float](t *testing.T) {
 	require(t, counts == [2]int{39, 30} && errs == [2]int{9, 10}, counts, errs)
 	t.Logf("blocks float32=%v rows=%v errors=%v", is32[T](), counts, errs)
 }
+
+func TestGevLogLikelihoodProperties(t *testing.T) {
+	data := []float64{0, 2, 0.25, 1, 3}
+	for _, shape := range []float64{-0.25, -1e-12, 0, 1e-12, 0.5} {
+		for _, gev := range []bool{true, false} {
+			f, pdf := GpdLogLikelihood[float64], GpdLnPdf[float64]
+			loc := 0.0
+			if gev {
+				f, pdf, loc = GevLogLikelihood[float64], GevLnPdf[float64], 0.5
+			}
+			got, e := f(data, loc, 2, shape)
+			require(t, e == nil, e)
+			sum := 0.0
+			for _, x := range data {
+				sum += must(t, pdf, x, loc, 2, shape)
+			}
+			near(t, got, sum, 1e-13*math.Abs(sum))
+			reversed := slices.Clone(data)
+			slices.Reverse(reversed)
+			back, e := f(reversed, loc, 2, shape)
+			require(t, e == nil, e)
+			near(t, back, got, 1e-13*math.Abs(got))
+			if math.Abs(shape) < 1e-11 {
+				zero, e := f(data, loc, 2, 0)
+				require(t, e == nil, e)
+				near(t, got, zero, 1e-10*math.Abs(zero))
+			}
+		}
+	}
+}
+
+func TestGpdLogLikelihoodBoundaries(t *testing.T) {
+	for _, f := range []func([]float64, float64, float64, float64) (float64, error){GevLogLikelihood[float64], GpdLogLikelihood[float64]} {
+		for _, data := range [][]float64{nil, {math.NaN()}, {math.Inf(1)}} {
+			_, e := f(data, math.NaN(), 0, math.NaN())
+			require(t, errorOK("InvalidInput:data", e), e)
+		}
+		for _, x := range []float64{1, 2} {
+			_, e := f([]float64{x}, 0, 1, -1)
+			require(t, errorOK("NoValue", e), e)
+		}
+	}
+	for _, x := range []float64{-2, -1} {
+		_, e := GevLogLikelihood([]float64{x}, 0, 1, 1)
+		require(t, errorOK("NoValue", e), e)
+	}
+	_, e := GpdLogLikelihood([]float64{-0.5}, 0, 1, 0)
+	require(t, errorOK("NoValue", e), e)
+	v, e := GpdLogLikelihood([]float64{0}, 0, 1, 0.5)
+	require(t, e == nil && v == 0, v, e)
+}
+
+func TestGevRLargestLogLikelihoodProperties(t *testing.T) {
+	data := []float64{0.4, 1.7, -0.2, 0.9, 2.2}
+	for _, shape := range []float64{-0.5, -1e-12, 0, 0.1, 0.5} {
+		a, e := GevRLargestLogLikelihood(data, 1, 0.3, 1.1, shape)
+		require(t, e == nil, e)
+		b, e := GevLogLikelihood(data, 0.3, 1.1, shape)
+		require(t, e == nil, e)
+		require(t, math.Float64bits(a) == math.Float64bits(b), a, b)
+	}
+	block := []float64{2, 1.2, 0.5}
+	expected := 0.0
+	for _, x := range block {
+		l := math.Log1p(0.1*((x-0.3)/1.1)) / 0.1
+		expected += must(t, GevLnPdf[float64], x, 0.3, 1.1, 0.1) + math.Exp(-l)
+	}
+	expected -= math.Exp(-math.Log1p(0.1*((0.5-0.3)/1.1)) / 0.1)
+	got, e := GevRLargestLogLikelihood(block, 3, 0.3, 1.1, 0.1)
+	require(t, e == nil, e)
+	near(t, got, expected, 1e-12)
+	for _, shape := range []float64{-0.5, 0, 0.3} {
+		a, e := PointProcessLogLikelihood([]float64{1.5, 2, 1.1, 1.8}, 1, 3, 0.5, 1.2, shape)
+		require(t, e == nil, e)
+		b, e := PointProcessLogLikelihood([]float64{9.5, 10, 9.1, 9.8}, 9, 3, 8.5, 1.2, shape)
+		require(t, e == nil, e)
+		near(t, a, b, 1e-12*math.Max(1, math.Abs(a)))
+	}
+}
+
+func TestGevRLargestLogLikelihoodBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		data []float64
+		r    int
+		name string
+	}{{[]float64{1}, 0, "r"}, {[]float64{1}, -1, "r"}, {nil, 1, "r"}, {[]float64{2, 1, 0}, 2, "r"}, {[]float64{0, 1}, 2, "data"}} {
+		_, e := GevRLargestLogLikelihood(tc.data, tc.r, 0, 1, 0)
+		require(t, errorOK("InvalidInput:"+tc.name, e), e)
+	}
+	_, e := PointProcessLogLikelihood([]float64{0.5}, 0.5, 1, 0, 1, 0)
+	require(t, errorOK("InvalidInput:data", e), e)
+	_, e = PointProcessLogLikelihood([]float64{1}, 0.5, 0, 0, 1, 0)
+	require(t, errorOK("InvalidInput:blocks", e), e)
+	v, e := PointProcessLogLikelihood([]float64{}, 0, 2, 0, 1, 0)
+	require(t, e == nil && v == -2, v, e)
+}
+
+func TestGevScoreAndGpdObservedInformationSymmetry(t *testing.T) {
+	for _, gev := range []bool{true, false} {
+		prefix := choose(gev, "gev_", "gpd_")
+		d := []float64{0.2, 0.7, 1.4, 2}
+		for _, shape := range []float64{-0.2, -1e-12, 0, 1e-12, 0.3} {
+			p := [3]float64{0, 2, shape}
+			score, e := derivativeCall(prefix+"score", d, p)
+			require(t, e == nil, e)
+			info, e := derivativeCall(prefix+"observed_information", d, p)
+			require(t, e == nil, e)
+			n := len(score)
+			for i := 0; i < n; i++ {
+				for j := 0; j < n; j++ {
+					require(t, math.Float64bits(info[i*n+j]) == math.Float64bits(info[j*n+i]), info)
+				}
+			}
+			// Route P uses central differences of likelihood and score, independently of the analytic Hessian.
+			for i := 0; i < n; i++ {
+				coord := i + choose(gev, 0, 1)
+				plus, minus := p, p
+				h := 1e-5
+				plus[coord] += h
+				minus[coord] -= h
+				f := choose(gev, GevLogLikelihood[float64], GpdLogLikelihood[float64])
+				a, e := f(d, plus[0], plus[1], plus[2])
+				require(t, e == nil, e)
+				b, e := f(d, minus[0], minus[1], minus[2])
+				require(t, e == nil, e)
+				near(t, score[i], (a-b)/(2*h), 1e-7)
+				sa, e := derivativeCall(prefix+"score", d, plus)
+				require(t, e == nil, e)
+				sb, e := derivativeCall(prefix+"score", d, minus)
+				require(t, e == nil, e)
+				for j := 0; j < n; j++ {
+					near(t, info[j*n+i], -(sa[j]-sb[j])/(2*h), 1e-7)
+				}
+			}
+		}
+	}
+}
