@@ -28,7 +28,7 @@ func TestGevMeanGevVarianceLocationAndScaleRules(t *testing.T) {
 		v, e2 := GevVariance(0.0, 1.0, k)
 		m2, e3 := GevMean(7.0, 3.0, k)
 		v2, e4 := GevVariance(7.0, 3.0, k)
-		require(t, firstError(e1, e2, e3, e4) == nil && v > 0 && math.Abs(m2-(7+3*m)) <= 1e-14*(1+math.Abs(m2)) && math.Abs(v2-9*v) <= 1e-14*v2, k)
+		require(t, firstError(e1, e2, e3, e4) == nil && v > 0 && math.Abs(m2-(7+float64(3*m))) <= 1e-14*(1+math.Abs(m2)) && math.Abs(v2-float64(9*v)) <= 1e-14*v2, k)
 	}
 }
 
