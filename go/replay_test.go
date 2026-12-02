@@ -49,6 +49,9 @@ func load[T Float]() [][]string {
 
 // checkValue applies O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|. A zero scale requires exact equality; NaN never passes either route.
 func checkValue[T Float](r []string, field string, v any, e error, p *report) bool {
+	if e != nil {
+		return false
+	}
 	out := reflect.ValueOf(v)
 	if out.Kind() == reflect.Struct {
 		out = out.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, field) })
@@ -62,13 +65,41 @@ func checkValue[T Float](r []string, field string, v any, e error, p *report) bo
 	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
 	unit := float64(epsilon[T]()) * scale
 	bound, delta := k*unit, math.Abs(y-o)
-	p.worst = math.Max(p.worst, choose(unit > 0, delta/unit, 0))
-	valid := e == nil && delta <= bound
+	if unit > 0 {
+		p.worst = fmax(delta/unit, p.worst)
+	}
+	valid := delta <= bound
 	if r[12] != "-" && valid {
 		p.xRows++
 		valid = math.Abs(y-x) <= bound+math.Abs(x-o)
 	}
 	return valid
+}
+
+// Typed adapters cover the argument shapes of the distribution, moment, fit,
+// likelihood and threshold rows. The shared replay owns every tolerance check.
+func replay3[T Float, R any](t replayReporter, name string, f func(T, T, T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
+}
+
+func replay4[T Float, R any](t replayReporter, name string, f func(T, T, T, T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
+}
+
+func replay5[T Float, R any](t replayReporter, name string, f func(T, T, T, T, T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
+}
+
+func replayData[T Float, R any](t replayReporter, name string, f func([]T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
+}
+
+func replayData1[T Float, R any](t replayReporter, name string, f func([]T, T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
+}
+
+func replayData3[T Float, R any](t replayReporter, name string, f func([]T, T, T, T) (R, error)) report {
+	return replayArgs[T, R](t, name, f)
 }
 
 func errorOK(want string, e error) bool {

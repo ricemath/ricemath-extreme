@@ -12,7 +12,7 @@ func replayGev[T Float](t *testing.T) {
 	t.Helper()
 	counts := choose(is32[T](), [5][2]int{{429, 14}, {452, 113}, {445, 14}, {435, 14}, {484, 121}}, [5][2]int{{443, 14}, {452, 104}, {443, 14}, {452, 14}, {484, 58}})
 	for i, f := range []func(T, T, T, T) (T, error){GevPdf[T], GevLnPdf[T], GevCdf[T], GevSf[T], GevQuantile[T]} {
-		r := replayArgs[T, T](t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
+		r := replay4[T, T](t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
 		t.Logf("%+v", r)
 		require(t, [2]int{r.rows, r.errorRows} == counts[i], r)
 	}
