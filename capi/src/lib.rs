@@ -54,21 +54,14 @@ pub struct RmExtremeLMoments<T> {
 /// Copies core parameters to the C output layout.
 #[must_use]
 pub fn params_of<T: Float>(p: &Params<T>) -> RmExtremeParams<T> {
-    RmExtremeParams {
-        loc: p.loc,
-        scale: p.scale,
-        shape: p.shape,
-    }
+    let &Params { loc, scale, shape } = p;
+    RmExtremeParams { loc, scale, shape }
 }
 /// Copies core L-moments to the C output layout.
 #[must_use]
 pub fn l_moments_of<T: Float>(m: &LMoments<T>) -> RmExtremeLMoments<T> {
-    RmExtremeLMoments {
-        l1: m.l1,
-        l2: m.l2,
-        l3: m.l3,
-        t3: m.t3,
-    }
+    let &LMoments { l1, l2, l3, t3 } = m;
+    RmExtremeLMoments { l1, l2, l3, t3 }
 }
 fn code(kind: i32, name: &str, params: &[&str]) -> i32 {
     (1..)
@@ -96,11 +89,7 @@ impl From<Error> for Fail {
     }
 }
 fn not_null<T>(name: &'static str, pointer: *mut T) -> Result<(), Fail> {
-    if pointer.is_null() {
-        Err(Fail::Null(name))
-    } else {
-        Ok(())
-    }
+    (!pointer.is_null()).then_some(()).ok_or(Fail::Null(name))
 }
 fn finish(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
     #[cfg(feature = "std")]
