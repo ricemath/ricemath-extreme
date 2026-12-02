@@ -7,3 +7,4 @@ Added the new tests first and confirmed the base fails to compile for the missin
 Implemented the shared detail layout, compact Fault conversion, UTF-8 copying and run/finish boundary; all 18 C crate tests pass in 0.00s. Checking no_std and the full gate next.
 The gate found safety comments separated from unsafe blocks by rustfmt; corrected placement. The host no_std check exposes the existing final-library panic handler/runtime limitation; checking an allocation-free validation route within scope.
 Clippy now passes without lint exceptions. The installed bare-metal target provides the existing no_std panic policy, so validation uses CARGO_BUILD_TARGET=thumbv7em-none-eabihf rather than adding a hosted std dependency or changing panic handling.
+The no-default-features C crate check passed for thumbv7em-none-eabihf (unsupported cdylib omitted by rustc). Workspace tests and all 18 boundary tests pass; the gate is completing documentation and no_std checks.
