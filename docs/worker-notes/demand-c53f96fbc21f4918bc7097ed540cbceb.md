@@ -5,3 +5,4 @@ Initial tests fail: public estimator imports and generated data are absent; corr
 Generated exact-rational and independent-loop references; clean baseline fails only on missing API. Implemented all three functions and spec; checking replay next.
 Focused tests pass for both types. Gate found one test semicolon lint; fixed. Packed generated records to keep the row below 400 added lines.
 Spec checker and clippy pass. Gate flags new generator lint; inspecting and fixing only the new generator.
+Corrected generator pairwise and line-length lint; exact replay counts are 38 cases per function and type, including errors.

@@ -5,6 +5,7 @@ import datetime as dt
 import platform
 from fractions import Fraction
 from importlib import import_module
+from itertools import pairwise
 from pathlib import Path
 
 mp, np, scipy = (import_module(name) for name in ("mpmath", "numpy", "scipy"))
@@ -15,7 +16,7 @@ FUNCTIONS = ("runs_cluster_count", "runs_extremal_index", "intervals_extremal_in
 def rational(data: list, threshold: float, run: int, function: str) -> Fraction | None:
     """Route O: exact integer gaps and rational evaluation on typed inputs."""
     positions = [i for i, value in enumerate(data) if value > threshold]
-    gaps = [b - a for a, b in zip(positions, positions[1:], strict=False)]
+    gaps = [b - a for a, b in pairwise(positions)]
     clusters = int(bool(positions)) + sum(gap > run for gap in gaps)
     if function == FUNCTIONS[0]:
         return Fraction(clusters)
@@ -79,7 +80,7 @@ def generate(dtype: type, date: str) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}; precision exact fractions"),
               "# abs(y-o) <= k eps scale; k=16; scale=max(1,abs(o)); O rounded once to target",
               "# X: independent direct float64 loops on typed inputs; max-AR theta=0.4",
-              "# Records separated by semicolons: function sample data [threshold run error o scale k x]..."]
+              "# Records (; delimiter): function sample data [threshold run error o scale k x]..."]
     lines = []
     for function in FUNCTIONS:
         for name, values in (series | edges).items():
