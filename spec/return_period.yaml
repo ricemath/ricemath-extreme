@@ -22,12 +22,12 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Given generated f64/f32 rows, when replayed, then every component and error matches its C9 bound and name; route_o_x_f64 and route_o_x_f32"
+    what: "Given generated f64/f32 rows, when replayed, then every component and error matches its C9 bound and name; routes_o_x_p_both_float_types"
     test: tests/return_period.rs
   - route: X
-    what: "Given scipy survival values and quantile finite differences, when replayed, then periods and interval bounds agree within the coarse bound; route_o_x_f64 and route_o_x_f32"
+    what: "Given scipy survival values and quantile finite differences, when replayed, then periods and interval bounds agree within the coarse bound; routes_o_x_p_both_float_types"
     test: tests/return_period.rs
   - route: P
-    what: "Given both float types, when levels are inverted, then periods agree within 64 eps; interval midpoint equals level and zero covariance gives zero width; route_p_round_trips_and_zero_width. Given support ends and invalid inputs, when evaluated, then boundary values and first error names match; support_and_input_order"
+    what: "Given both float types, when levels are inverted, then periods agree within 64 eps; interval midpoint equals level and zero covariance gives zero width; routes_o_x_p_both_float_types. Given support ends and invalid inputs, when evaluated, then boundary values and first error names match; routes_o_x_p_both_float_types"
     test: tests/return_period.rs
 types: [f32, f64]

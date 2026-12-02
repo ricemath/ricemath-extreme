@@ -54,17 +54,6 @@ fn properties<T: Float>() -> Result<(), Error> {
             }
         }
     }
-    Ok(())
-}
-
-#[test]
-fn route_p_round_trips_and_zero_width() -> Result<(), Error> {
-    properties::<f64>()?;
-    properties::<f32>()
-}
-
-#[test]
-fn support_and_input_order() -> Result<(), Error> {
     assert_eq!(gev_return_period(-2.0_f64, 0.0, 1.0, 1.0)?, 1.0);
     assert!(matches!(
         gev_return_period(2.0_f64, 0.0, 1.0, -0.5),
@@ -77,6 +66,23 @@ fn support_and_input_order() -> Result<(), Error> {
     assert!(matches!(
         gev_return_period(f64::NAN, f64::NAN, 0.0, 0.0),
         Err(Error::InvalidInput { name: "level", .. })
+    ));
+    let c = [[T::ONE, T::ZERO, T::ZERO], [T::ZERO; 3], [T::ZERO; 3]];
+    assert!(matches!(
+        gev_return_period(T::MAX, T::ZERO, T::ONE, T::ZERO),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gpd_return_period(T::MAX, T::ONE, T::ZERO, T::ONE, T::ZERO),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gev_return_level_interval(T::TWO, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gpd_return_level_interval(T::TWO, T::ONE, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
+        Err(Error::NoValue { .. })
     ));
     Ok(())
 }
@@ -146,36 +152,9 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn route_o_x_f64() {
+fn routes_o_x_p_both_float_types() -> Result<(), Error> {
     replay::<f64>(include_str!("data/return_period.tsv"));
-}
-
-#[test]
-fn route_o_x_f32() {
     replay::<f32>(include_str!("data/return_period_f32.tsv"));
-}
-
-#[test]
-fn overflow_is_no_value() {
-    fn check<T: Float>() {
-        let c = [[T::ONE, T::ZERO, T::ZERO], [T::ZERO; 3], [T::ZERO; 3]];
-        assert!(matches!(
-            gev_return_period(T::MAX, T::ZERO, T::ONE, T::ZERO),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gpd_return_period(T::MAX, T::ONE, T::ZERO, T::ONE, T::ZERO),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gev_return_level_interval(T::TWO, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(matches!(
-            gpd_return_level_interval(T::TWO, T::ONE, T::MAX, T::ONE, T::ZERO, &c, T::MAX),
-            Err(Error::NoValue { .. })
-        ));
-    }
-    check::<f64>();
-    check::<f32>();
+    properties::<f64>()?;
+    properties::<f32>()
 }
