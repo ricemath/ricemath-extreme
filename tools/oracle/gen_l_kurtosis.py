@@ -34,13 +34,13 @@ def independent(function: str, xi):
         def transformed(t):
             u = 1-mp.exp(-t)
             return quantile(u)*poly(u)*mp.exp(-t)
-        return mp.quad(transformed, [0, 1, 4, 12, 40], method="tanh-sinh", maxdegree=12)
+        return mp.quad(transformed, [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
     # Integrate against p=-log(1-u) = exponential variate.
     def transformed_t(t):
         u = 1-mp.exp(-t)
         return quantile(u)
-    l2 = mp.quad(lambda t: transformed_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), [0, 1, 4, 12, 40])
-    l4 = mp.quad(lambda t: transformed_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), [0, 1, 4, 12, 40])
+    l2 = mp.quad(lambda t: transformed_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
+    l4 = mp.quad(lambda t: transformed_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
     return l4/l2
 
 
