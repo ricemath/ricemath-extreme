@@ -173,7 +173,10 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
     shape: T,
 ) -> Result<T, Error> {
     if r == 0 || data.is_empty() || data.len() % r != 0 {
-        return Err(invalid("r", "must be at least 1 and divide a nonzero length"));
+        return Err(invalid(
+            "r",
+            "must be at least 1 and divide a nonzero length",
+        ));
     }
     check_data(data, 1)?;
     for block in data.chunks(r) {
