@@ -158,12 +158,12 @@ func returnInverse[T Float](t *testing.T) {
 			}
 		}
 	}
-	max := T(choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
-	_, e := GevReturnPeriod(max, 0, 1, 0)
-	_, ep := GpdReturnPeriod(max, 1, 0, 1, 0)
+	largest := T(choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
+	_, e := GevReturnPeriod(largest, 0, 1, 0)
+	_, ep := GpdReturnPeriod(largest, 1, 0, 1, 0)
 	c := [3][3]T{{1, 0, 0}, {}, {}}
-	_, ei := GevReturnLevelInterval(2, max, 1, 0, c, max)
-	_, eg := GpdReturnLevelInterval(2, 1, max, 1, 0, c, max)
+	_, ei := GevReturnLevelInterval(2, largest, 1, 0, c, largest)
+	_, eg := GpdReturnLevelInterval(2, 1, largest, 1, 0, c, largest)
 	for _, err := range []error{e, ep, ei, eg} {
 		require(t, errorOK("NoValue", err), err)
 	}
