@@ -41,7 +41,7 @@
 
 use crate::error::{Error, check_finite, check_params, check_positive, invalid, no_value, value};
 use crate::float::Float;
-use crate::special::exprel;
+use crate::special::{exprel, log1p_ratio};
 
 /// The GEV return level exceeded with probability `1 / period` in each block.
 ///
@@ -375,4 +375,116 @@ pub fn gpd_return_level_variance<T: Float>(
 ) -> Result<T, Error> {
     let g = gpd_return_level_gradient(period, rate, threshold, scale, shape)?;
     quadratic_form(&g, cov)
+}
+
+/// The return period in blocks of a GEV level, `1 / P(X > level)`.
+///
+/// # Usage
+/// Use to invert [`gev_return_level`]; shape follows the positive heavy-tail convention.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs or nonpositive scale, in
+/// argument order. At or above an upper end, or on overflow, returns [`Error::NoValue`].
+/// At or below a lower end the period is one block.
+/// # Examples
+/// ```
+/// use ricemath_extreme::return_level::gev_return_period;
+/// assert_eq!(gev_return_period(-2.0_f64, 0.0, 1.0, 1.0).unwrap(), 1.0);
+/// ```
+/// # See also
+/// [`crate::gev_sf`] computes the survival probability directly with `exp_m1`.
+pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
+    check_finite("level", level)?;
+    check_params(loc, scale, shape)?;
+    value(T::ONE / crate::gev::gev_sf(level, loc, scale, shape)?)
+}
+
+/// The return period in observations of a GPD level, `exp(L) / rate`.
+///
+/// # Usage
+/// `rate` is the exceedance probability in `(0, 1]`; threshold is fixed.
+/// `L = z log1p(shape z) / (shape z)`, with `z = (level - threshold) / scale`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, a bad rate, nonpositive
+/// scale or a level below threshold. At or above the upper end, or on overflow,
+/// returns [`Error::NoValue`]. Checks follow argument order.
+/// # Examples
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_period;
+/// assert_eq!(gpd_return_period(0.0_f64, 0.5, 0.0, 1.0, 0.0).unwrap(), 2.0);
+/// ```
+/// # See also
+/// [`gpd_return_level`] inverts this function.
+pub fn gpd_return_period<T: Float>(
+    level: T, rate: T, threshold: T, scale: T, shape: T,
+) -> Result<T, Error> {
+    check_finite("level", level)?;
+    if level < threshold {
+        return Err(invalid("level", "must be at least the threshold"));
+    }
+    if !rate.is_finite() || rate <= T::ZERO || rate > T::ONE {
+        return Err(invalid("rate", "must be finite, greater than 0 and at most 1"));
+    }
+    check_finite("threshold", threshold)?;
+    check_positive("scale", scale)?;
+    check_finite("shape", shape)?;
+    let z = value((level - threshold) / scale)?;
+    let u = shape * z;
+    if u <= -T::ONE {
+        return Err(no_value("level is at or above the upper end"));
+    }
+    value((z * log1p_ratio(u)).exp() / rate)
+}
+
+/// The GEV normal-approximation return-level interval, `level +/- z sqrt(variance)`.
+///
+/// # Usage
+/// Supply the covariance of `(loc, scale, shape)` and a positive normal critical value `z`.
+/// This delta-method interval can extend beyond the fitted distribution's support.
+/// # Errors
+/// Propagates [`gev_return_level_variance`] errors. Invalid `z` gives
+/// [`Error::InvalidInput`]; nonfinite bounds give [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_interval;
+/// let c = [[0.0_f64; 3]; 3];
+/// let [lo, hi] = gev_return_level_interval(10.0, 0.0, 1.0, 0.0, &c, 1.96).unwrap();
+/// assert_eq!(lo, hi);
+/// ```
+/// # See also
+/// [`gev_return_level`] gives the midpoint.
+pub fn gev_return_level_interval<T: Float>(
+    period: T, loc: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T,
+) -> Result<[T; 2], Error> {
+    let variance = gev_return_level_variance(period, loc, scale, shape, cov)?;
+    check_positive("z", z)?;
+    let level = gev_return_level(period, loc, scale, shape)?;
+    let width = z * variance.sqrt();
+    Ok([value(level - width)?, value(level + width)?])
+}
+
+/// The GPD normal-approximation return-level interval, `level +/- z sqrt(variance)`.
+///
+/// # Usage
+/// Supply the covariance of `(rate, scale, shape)` with threshold fixed, and finite `z > 0`.
+/// Bounds are in the data unit and can extend below the threshold or beyond the support.
+/// # Errors
+/// Propagates [`gpd_return_level_variance`] errors. Invalid `z` gives
+/// [`Error::InvalidInput`]; nonfinite bounds give [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_interval;
+/// let c = [[0.0_f64; 3]; 3];
+/// let [lo, hi] = gpd_return_level_interval(10.0, 0.5, 0.0, 1.0, 0.0, &c, 1.96).unwrap();
+/// assert_eq!(lo, hi);
+/// ```
+/// # See also
+/// [`gpd_return_level`] gives the midpoint.
+pub fn gpd_return_level_interval<T: Float>(
+    period: T, rate: T, threshold: T, scale: T, shape: T, cov: &[[T; 3]; 3], z: T,
+) -> Result<[T; 2], Error> {
+    let variance = gpd_return_level_variance(period, rate, threshold, scale, shape, cov)?;
+    check_positive("z", z)?;
+    let level = gpd_return_level(period, rate, threshold, scale, shape)?;
+    let width = z * variance.sqrt();
+    Ok([value(level - width)?, value(level + width)?])
 }
