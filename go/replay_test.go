@@ -28,10 +28,7 @@ func num(s string) float64 { v, ok, _ := fixture.Float(s); return choose(ok, v, 
 
 func read(name string, width int) *fixture.Table {
 	table, e := fixture.Read("../tests/fixtures/" + name)
-	if e != nil {
-		panic(e)
-	}
-	if len(table.Columns) != width || len(table.Rows) == 0 {
+	if e != nil || len(table.Columns) != width || len(table.Rows) == 0 {
 		panic("missing or malformed fixture: " + name)
 	}
 	return table
@@ -70,9 +67,7 @@ func checkValue[T Float](r []string, field string, v any, e error, p *report) bo
 	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
 	unit := float64(epsilon[T]()) * scale
 	bound, delta := k*unit, math.Abs(y-o)
-	if unit > 0 {
-		p.worst = math.Max(p.worst, delta/unit)
-	}
+	p.worst = math.Max(p.worst, choose(unit > 0, delta/unit, 0))
 	valid := e == nil && ok && delta <= bound
 	if r[12] != "-" && valid {
 		p.xRows++
@@ -82,11 +77,9 @@ func checkValue[T Float](r []string, field string, v any, e error, p *report) bo
 }
 
 func errorOK(want string, e error) bool {
-	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
-		var bad *InvalidInputError
-		return errors.As(e, &bad) && bad.Name == name
-	}
-	return errors.Is(e, ErrNoValue)
+	name, invalid := strings.CutPrefix(want, "InvalidInput:")
+	var bad *InvalidInputError
+	return (invalid && errors.As(e, &bad) && bad.Name == name) || (!invalid && errors.Is(e, ErrNoValue))
 }
 
 // replay checks O: |y-o|<=k*eps*scale and X: |y-x|<=k*eps*scale+|x-o|. Zero scale requires an exact value. Error rows match kind and input name. Missing numeric arguments are NaN. Every failure is reported together.
@@ -108,20 +101,14 @@ func replayArgs[T Float, R any](t replayReporter, function string, f any) report
 		for i, v := range names[sample] {
 			data[i] = fromF64[T](v)
 		}
-		args := [5]T{}
-		for i := range args {
-			args[i] = fromF64[T](num(r[i+2]))
+		inputs := []reflect.Value{reflect.ValueOf(data)}
+		for _, v := range r[2:7] {
+			inputs = append(inputs, reflect.ValueOf(fromF64[T](num(v))))
 		}
-		inputs, i := make([]reflect.Value, g.Type().NumIn()), 0
-		for j := range inputs {
-			if g.Type().In(j).Kind() == reflect.Slice {
-				inputs[j] = reflect.ValueOf(data)
-			} else {
-				inputs[j] = reflect.ValueOf(args[i])
-				i++
-			}
+		if g.Type().In(0).Kind() != reflect.Slice {
+			inputs = inputs[1:]
 		}
-		result := g.Call(inputs)
+		result := g.Call(inputs[:g.Type().NumIn()])
 		v := result[0].Interface().(R)
 		e, _ := result[1].Interface().(error)
 		valid := false
