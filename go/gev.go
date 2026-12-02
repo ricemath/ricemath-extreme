@@ -29,28 +29,19 @@ func gev[T Float](x, loc, scale, shape T, kind int) (T, error) {
 	}
 }
 
-// GevPdf returns exp(-(1+shape)*L-exp(-L))/scale, L=ln(1+shape*z)/shape,
-// z=(x-loc)/scale, with L=z at shape=0. Its unit is inverse data units.
-// It returns InvalidInputError for nonfinite inputs or scale<=0, in argument order,
-// and NoValueError for nonfinite standardization or result. Outside support it is zero.
+// GevPdf returns exp(-(1+shape)*L-exp(-L))/scale, L=ln(1+shape*z)/shape, z=(x-loc)/scale, with L=z at shape=0. Its unit is inverse data units. It returns InvalidInputError for nonfinite inputs or scale<=0, in argument order, and NoValueError for nonfinite standardization or result. Outside support it is zero.
 func GevPdf[T Float](x, loc, scale, shape T) (T, error) { return gev(x, loc, scale, shape, 0) }
 
-// GevLnPdf returns -ln(scale)-(1+shape)*L-exp(-L), L as in GevPdf.
-// It is the log of density in inverse data units. InvalidInputError follows argument
-// order; NoValueError denotes outside support or nonfinite standardization or result.
+// GevLnPdf returns -ln(scale)-(1+shape)*L-exp(-L), L as in GevPdf. It is the log of density in inverse data units. InvalidInputError follows argument order; NoValueError denotes outside support or nonfinite standardization or result.
 func GevLnPdf[T Float](x, loc, scale, shape T) (T, error) { return gev(x, loc, scale, shape, 1) }
 
-// GevCdf returns the unitless probability exp(-exp(-L)), L as in GevPdf.
-// InvalidInputError follows argument order for nonfinite inputs or scale<=0;
-// NoValueError denotes nonfinite standardization or result. Support ends give 0 or 1.
+// GevCdf returns the unitless probability exp(-exp(-L)), L as in GevPdf. InvalidInputError follows argument order for nonfinite inputs or scale<=0; NoValueError denotes nonfinite standardization or result. Support ends give 0 or 1.
 func GevCdf[T Float](x, loc, scale, shape T) (T, error) { return gev(x, loc, scale, shape, 2) }
 
 // GevSf returns -expm1(-exp(-L)), unitless, with the errors and support of GevCdf.
 func GevSf[T Float](x, loc, scale, shape T) (T, error) { return gev(x, loc, scale, shape, 3) }
 
-// GevQuantile returns loc+scale*(-ln(-ln(p))*exprel(-shape*ln(-ln(p)))), in data units.
-// InvalidInputError follows argument order for p outside [0,1], nonfinite inputs,
-// or scale<=0. NoValueError denotes an unbounded endpoint or nonfinite result.
+// GevQuantile returns loc+scale*(-ln(-ln(p))*exprel(-shape*ln(-ln(p)))), in data units. InvalidInputError follows argument order for p outside [0,1], nonfinite inputs, or scale<=0. NoValueError denotes an unbounded endpoint or nonfinite result.
 func GevQuantile[T Float](p, loc, scale, shape T) (T, error) {
 	if e := firstError(checkProbability("p", p), checkParams(loc, scale, shape)); e != nil {
 		return 0, e
