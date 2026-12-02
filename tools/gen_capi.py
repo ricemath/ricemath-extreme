@@ -190,7 +190,7 @@ def declarations(lines: list[str]) -> tuple[list[str], list[str], list[str]]:
             structs.extend(found)
         elif line.startswith("macro_rules!"):
             index = macro_end(lines, index)
-        elif re.match(r"\w+!", line):
+        elif re.match(r"\w+(?:::\w+)*\s*!", line):
             found = export_lines(line, number)
             claim_lines(found[1:], names, number, line)
             exports.extend(found)
