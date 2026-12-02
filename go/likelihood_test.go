@@ -268,3 +268,36 @@ func TestGevScoreAndGpdObservedInformationSymmetry(t *testing.T) {
 		}
 	}
 }
+
+func TestGevScoreFittedReferences(t *testing.T) {
+	// The generated fit references supply parameters until the Go MLE functions exist.
+	fitted := map[string][3]float64{}
+	for _, r := range load[float64]() {
+		if !strings.HasSuffix(r[0], "_fit_mle") || r[7] != "-" {
+			continue
+		}
+		sample, field, _ := strings.Cut(r[1], "/")
+		p := fitted[sample]
+		index := slices.Index([]string{"loc", "scale", "shape"}, field)
+		require(t, index >= 0, r)
+		p[index] = num(r[8])
+		fitted[sample] = p
+	}
+	require(t, len(fitted) == 8, len(fitted))
+	for name, p := range fitted {
+		prefix := choose(strings.HasPrefix(name, "gev"), "gev_", "gpd_")
+		score, e := derivativeCall(prefix+"score", samples()[name], p)
+		require(t, e == nil, name, e)
+		for _, s := range score {
+			require(t, math.Abs(s) < 1e-6, name, score)
+		}
+		info, e := derivativeCall(prefix+"observed_information", samples()[name], p)
+		require(t, e == nil, name, e)
+		n := len(score)
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				require(t, math.Float64bits(info[i*n+j]) == math.Float64bits(info[j*n+i]), name, info)
+			}
+		}
+	}
+}
