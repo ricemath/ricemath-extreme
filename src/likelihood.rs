@@ -156,9 +156,9 @@ pub fn gpd_log_likelihood<T: Float>(
 ///
 /// ```
 /// use ricemath_extreme::likelihood::gev_r_largest_log_likelihood;
-/// // One block, r = 2, Gumbel: -2 ln(1) - 0 - 1 - exp(-1) at the values 0 and 1.
+/// // One Gumbel block with the values 1 and 0: -(1 + 0) - exp(-0) = -2.
 /// let v = gev_r_largest_log_likelihood(&[1.0_f64, 0.0], 2, 0.0, 1.0, 0.0).unwrap();
-/// assert!((v - (-1.0 - 1.0 - (-0.0_f64).exp())).abs() < 1e-12);
+/// assert_eq!(v, -2.0);
 /// ```
 ///
 /// # See also
@@ -246,7 +246,6 @@ pub fn point_process_log_likelihood<T: Float>(
         return Err(invalid("data", "each value must be above the threshold"));
     }
     check_positive("blocks", blocks)?;
-    check_finite("blocks", blocks)?;
     check_params(loc, scale, shape)?;
     let log_scale = scale.ln();
     let level = |x: T| -> Result<T, Error> {
