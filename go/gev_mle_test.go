@@ -6,7 +6,15 @@ import (
 	"testing"
 )
 
-func TestGevFitMleReplay(t *testing.T) { replayGevMle[float64](t); replayGevMle[float32](t) }
+func TestGevFitMleMeanExcessGpdMeanExcessRunsClusterCountIntervalsExtremalIndexHillEstimatorMomentEstimatorPickandsEstimatorReplay(t *testing.T) {
+	replayGevMle[float64](t)
+	replayGevMle[float32](t)
+	replayExcess[float64](t)
+	replayExcess[float32](t)
+	replayIndices[float64](t)
+	replayIndices[float32](t)
+}
+
 func replayGevMle[T Float](t *testing.T) {
 	t.Helper()
 	r := replayData[T, Params[T]](t, "gev_fit_mle", GevFitMle[T])

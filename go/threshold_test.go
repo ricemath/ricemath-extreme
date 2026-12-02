@@ -12,22 +12,12 @@ import (
 	"testing"
 )
 
-func TestMeanExcessGpdMeanExcessReplay(t *testing.T) {
-	replayExcess[float64](t)
-	replayExcess[float32](t)
-}
-
 func replayExcess[T Float](t *testing.T) {
 	t.Helper()
 	a := replayData1[T, T](t, "mean_excess", MeanExcess[T])
 	b := replay4[T, T](t, "gpd_mean_excess", GpdMeanExcess[T])
 	t.Logf("mean_excess: %+v; gpd_mean_excess: %+v", a, b)
 	require(t, a.rows == 39 && a.errorRows == 12 && b.rows == 82 && b.errorRows == 16, a, b)
-}
-
-func TestRunsClusterCountIntervalsExtremalIndexHillEstimatorMomentEstimatorPickandsEstimatorReplay(t *testing.T) {
-	replayIndices[float64](t)
-	replayIndices[float32](t)
 }
 
 // replayIndices adapts the compact references to the shared O/error checker.
