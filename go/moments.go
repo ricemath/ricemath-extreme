@@ -11,7 +11,7 @@ func gammaMeanTerm[T Float](xi T) T {
 
 // GevMean returns loc+scale*(Gamma(1-shape)-1)/shape in data units,
 // with loc+scale*Euler at shape zero. InvalidInputError identifies nonfinite
-// loc or shape, or nonfinite or nonpositive scale, checked in that order.
+// loc or shape, or nonfinite or nonpositive scale, with checks in loc, scale, shape order.
 // NoValueError reports shape >= 1 or a nonfinite result.
 func GevMean[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
@@ -26,7 +26,7 @@ func GevMean[T Float](loc, scale, shape T) (T, error) {
 // GevVariance returns scale^2*(Gamma(1-2*shape)-Gamma(1-shape)^2)/shape^2
 // in squared data units, with scale^2*pi^2/6 at shape zero.
 // InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, checked in that order. NoValueError reports shape >= 1/2
+// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1/2
 // or a nonfinite result. The result is independent of loc.
 func GevVariance[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
@@ -49,7 +49,7 @@ func GevVariance[T Float](loc, scale, shape T) (T, error) {
 
 // GpdMean returns loc+scale/(1-shape) in data units, including the threshold loc.
 // InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, checked in that order. NoValueError reports shape >= 1
+// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1
 // or a nonfinite result.
 func GpdMean[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {
@@ -63,7 +63,7 @@ func GpdMean[T Float](loc, scale, shape T) (T, error) {
 
 // GpdVariance returns (scale/(1-shape))^2/(1-2*shape) in squared data units.
 // InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, checked in that order. NoValueError reports shape >= 1/2
+// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1/2
 // or a nonfinite result. The result is independent of the threshold loc.
 func GpdVariance[T Float](loc, scale, shape T) (T, error) {
 	if err := checkParams(loc, scale, shape); err != nil {

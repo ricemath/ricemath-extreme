@@ -88,8 +88,8 @@ func momentErrors[T Float](t *testing.T) {
 			var noValue *NoValueError
 			require(t, errors.As(err, &noValue), i, shape, err)
 		}
-		max := choose(is32[T](), math.MaxFloat32, math.MaxFloat64)
-		_, err := f(T(max), T(max), choose(i%2 == 0, T(0.4), T(0)))
+		maxFinite := choose(is32[T](), math.MaxFloat32, math.MaxFloat64)
+		_, err := f(T(maxFinite), T(maxFinite), choose(i%2 == 0, T(0.4), T(0)))
 		require(t, errors.Is(err, ErrNoValue), i, err)
 	}
 }

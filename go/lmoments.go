@@ -44,7 +44,7 @@ func momentsOf[T Float](l1, l2, t3 T) (LMoments[T], error) {
 // where a(c)=(c^shape-1)/shape and a(c)=ln(c) at zero.
 // L1, L2 and L3 have data units; T3 is dimensionless.
 // InvalidInputError identifies nonfinite loc or shape, or nonfinite or
-// nonpositive scale, checked in that order. NoValueError reports shape >= 1
+// nonpositive scale, with checks in loc, scale, shape order. NoValueError reports shape >= 1
 // or any nonfinite computed field. All formulas use their continuous zero limit.
 func GevLMoments[T Float](loc, scale, shape T) (LMoments[T], error) {
 	if err := checkParams(loc, scale, shape); err != nil {
@@ -63,7 +63,7 @@ func GevLMoments[T Float](loc, scale, shape T) (LMoments[T], error) {
 // GpdLMoments returns L1=loc+scale/(1-shape), L2=scale/((1-shape)*(2-shape)),
 // T3=(1+shape)/(3-shape), and L3=T3*L2. L1, L2 and L3 have data units;
 // T3 is dimensionless. InvalidInputError identifies nonfinite loc or shape,
-// or nonfinite or nonpositive scale, checked in that order.
+// or nonfinite or nonpositive scale, with checks in loc, scale, shape order.
 // NoValueError reports shape >= 1 or any nonfinite computed field.
 func GpdLMoments[T Float](loc, scale, shape T) (LMoments[T], error) {
 	if err := checkParams(loc, scale, shape); err != nil {
