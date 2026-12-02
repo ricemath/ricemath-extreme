@@ -5,9 +5,7 @@ import (
 	"slices"
 )
 
-// Abs is exact and Sqrt is correctly rounded, including after float32 conversion.
-// Other math wrappers use Go algorithms rather than Rust libm; float32 inputs
-// are evaluated in float64 and rounded back, within the shared fixture bounds.
+// Abs is exact and Sqrt is correctly rounded, including after float32 conversion. Other math wrappers use Go algorithms rather than Rust libm; float32 inputs are evaluated in float64 and rounded back, within the shared fixture bounds.
 func is32[T Float]() bool { return T(1+0x1p-24) == 1 }
 
 func choose[T any](condition bool, yes, no T) T {

@@ -64,8 +64,7 @@ func output[T Float](v any, field string) (float64, bool) {
 	return r.Float(), true
 }
 
-// checkValue applies O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|.
-// A zero scale requires exact equality; NaN never passes either route.
+// checkValue applies O: |y-o|<=k*eps*scale, X: |y-x|<=bound+|x-o|. A zero scale requires exact equality; NaN never passes either route.
 func checkValue[T Float](r []string, field string, v any, e error, p *report) bool {
 	y, ok := output[T](v, field)
 	o, scale, k, x := num(r[8]), num(r[10]), num(r[11]), num(r[12])
@@ -90,10 +89,9 @@ func errorOK(want string, e error) bool {
 	return errors.Is(e, ErrNoValue)
 }
 
-// replay checks O: |y-o|<=k*eps*scale and X: |y-x|<=k*eps*scale+|x-o|.
-// Zero scale requires an exact value. Error rows match kind and input name.
-// Missing numeric arguments are NaN. Every failure is reported together.
-func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T) (R, error)) report {
+// replay checks O: |y-o|<=k*eps*scale and X: |y-x|<=k*eps*scale+|x-o|. Zero scale requires an exact value. Error rows match kind and input name. Missing numeric arguments are NaN. Every failure is reported together.
+func replayArgs[T Float, R any](t replayReporter, function string, f any) report {
+	g := reflect.ValueOf(f)
 	names := samples()
 	p := report{}
 	failures := []string{}
@@ -114,7 +112,18 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 		for i := range args {
 			args[i] = fromF64[T](num(r[i+2]))
 		}
-		v, e := f(data, args)
+		inputs, i := make([]reflect.Value, g.Type().NumIn()), 0
+		for j := range inputs {
+			if g.Type().In(j).Kind() == reflect.Slice {
+				inputs[j] = reflect.ValueOf(data)
+			} else {
+				inputs[j] = reflect.ValueOf(args[i])
+				i++
+			}
+		}
+		result := g.Call(inputs)
+		v := result[0].Interface().(R)
+		e, _ := result[1].Interface().(error)
 		valid := false
 		if r[7] == "-" {
 			valid = checkValue[T](r, field, v, e, &p)
@@ -133,26 +142,4 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 		t.Errorf("failed rows: %s (%d)\n%s", function, len(failures), strings.Join(failures, "\n"))
 	}
 	return p
-}
-
-// replayArgs adapts scalar and sample signatures; reflection is test-only.
-func replayArgs[T Float, R any](t replayReporter, name string, f any) report {
-	return replay(t, name, func(d []T, a [5]T) (R, error) {
-		g := reflect.ValueOf(f)
-		args, i := make([]reflect.Value, g.Type().NumIn()), 0
-		for j := range args {
-			if g.Type().In(j).Kind() == reflect.Slice {
-				args[j] = reflect.ValueOf(d)
-			} else {
-				args[j] = reflect.ValueOf(a[i])
-				i++
-			}
-		}
-		result := g.Call(args)
-		var e error
-		if !result[1].IsNil() {
-			e = result[1].Interface().(error)
-		}
-		return result[0].Interface().(R), e
-	})
 }
