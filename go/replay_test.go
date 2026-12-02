@@ -147,34 +147,28 @@ func replay[T Float, R any](t replayReporter, function string, f func([]T, [5]T)
 	return p
 }
 
-func replay4[T Float, R any](t replayReporter, name string, f func(T, T, T, T) (R, error)) report {
-	return replay(t, name, func(_ []T, a [5]T) (R, error) { return f(a[0], a[1], a[2], a[3]) })
-}
-
-func replay1[T Float, R any](t replayReporter, name string, f func(T) (R, error)) report {
-	return replay(t, name, func(_ []T, a [5]T) (R, error) { return f(a[0]) })
-}
-
-func replay2[T Float, R any](t replayReporter, name string, f func(T, T) (R, error)) report {
-	return replay(t, name, func(_ []T, a [5]T) (R, error) { return f(a[0], a[1]) })
-}
-
-func replay3[T Float, R any](t replayReporter, name string, f func(T, T, T) (R, error)) report {
-	return replay(t, name, func(_ []T, a [5]T) (R, error) { return f(a[0], a[1], a[2]) })
-}
-
-func replay5[T Float, R any](t replayReporter, name string, f func(T, T, T, T, T) (R, error)) report {
-	return replay(t, name, func(_ []T, a [5]T) (R, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
-}
-
-func replayData[T Float, R any](t replayReporter, name string, f func([]T) (R, error)) report {
-	return replay(t, name, func(d []T, _ [5]T) (R, error) { return f(d) })
-}
-
-func replayData1[T Float, R any](t replayReporter, name string, f func([]T, T) (R, error)) report {
-	return replay(t, name, func(d []T, a [5]T) (R, error) { return f(d, a[0]) })
-}
-
-func replayData3[T Float, R any](t replayReporter, name string, f func([]T, T, T, T) (R, error)) report {
-	return replay(t, name, func(d []T, a [5]T) (R, error) { return f(d, a[0], a[1], a[2]) })
+// replayArgs accepts each scalar or sample argument shape used by the public API.
+func replayArgs[T Float, R any](t replayReporter, name string, f any) report {
+	return replay(t, name, func(d []T, a [5]T) (R, error) {
+		switch g := f.(type) {
+		case func(T) (R, error):
+			return g(a[0])
+		case func(T, T) (R, error):
+			return g(a[0], a[1])
+		case func(T, T, T) (R, error):
+			return g(a[0], a[1], a[2])
+		case func(T, T, T, T) (R, error):
+			return g(a[0], a[1], a[2], a[3])
+		case func(T, T, T, T, T) (R, error):
+			return g(a[0], a[1], a[2], a[3], a[4])
+		case func([]T) (R, error):
+			return g(d)
+		case func([]T, T) (R, error):
+			return g(d, a[0])
+		case func([]T, T, T, T) (R, error):
+			return g(d, a[0], a[1], a[2])
+		default:
+			panic("unsupported replay argument shape")
+		}
+	})
 }

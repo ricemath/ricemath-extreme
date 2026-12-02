@@ -18,7 +18,7 @@ func TestReplayF32(t *testing.T) {
 func replayGev[T Float](t *testing.T, counts [][2]int) {
 	t.Helper()
 	for i, f := range []func(T, T, T, T) (T, error){GevPdf[T], GevLnPdf[T], GevCdf[T], GevSf[T], GevQuantile[T]} {
-		r := replay4(t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
+		r := replayArgs[T, T](t, []string{"gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile"}[i], f)
 		t.Logf("%+v", r)
 		require(t, [2]int{r.rows, r.errorRows} == counts[i], r)
 	}
@@ -92,7 +92,7 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 			}
 			_, e := f(a[0], a[1], a[2], a[3])
 			var bad *InvalidInputError
-			require(t, !(!errors.As(e, &bad) || (bad.Name != name && (i != 0 || bad.Name != "p"))), name, e)
+			require(t, errors.As(e, &bad) && (bad.Name == name || (i == 0 && bad.Name == "p")), name, e)
 		}
 	}
 }
@@ -122,8 +122,8 @@ func near(t *testing.T, a, b, tol float64) { t.Helper(); require(t, math.Abs(a-b
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + math.Ldexp(1, -40)} {
 		sink := &replaySink{}
-		replay4(sink, "gev_pdf", func(x, l, s, k float64) (float64, error) { v, e := GevPdf(x, l, s, k); return v * factor, e })
-		require(t, !(len(sink.messages) != 1 || !strings.HasPrefix(sink.messages[0], "failed rows")), sink.messages)
+		replayArgs[float64, float64](sink, "gev_pdf", func(x, l, s, k float64) (float64, error) { v, e := GevPdf(x, l, s, k); return v * factor, e })
+		require(t, len(sink.messages) == 1 && strings.HasPrefix(sink.messages[0], "failed rows"), sink.messages)
 	}
 }
 
@@ -146,4 +146,12 @@ func TestLogGammaSeriesAndLibmAgree(t *testing.T) {
 	v := lnGamma(0.6) - 2*lnGamma(0.8)
 	near(t, gammaVarianceRatio(0.2)*0.04, v, 64*math.Ldexp(1, -52)*math.Abs(v))
 	near(t, gammaVarianceRatio(0.0), math.Pi*math.Pi/6, 2*math.Ldexp(1, -52)*math.Pi*math.Pi/6)
+}
+
+func TestFloatHelpers(t *testing.T) {
+	require(t, is32[float32]() && !is32[float64](), "width")
+	require(t, fmin(math.NaN(), 1) == 1 && fmax(math.NaN(), 1) == 1 && isNaN(fmin(1, math.NaN())) && isNaN(fmax(1, math.NaN())), "NaN")
+	near(t, sqrt(4.0), 2, 0)
+	near(t, powf(2.0, 10.0), 1024, 0)
+	require(t, checkData([]float64{1, math.NaN()}, 3).Error() == "invalid input data: has too few values" && checkData([]float64{math.NaN()}, 1) != nil && checkSorted([]float64{2, 1}) != nil && checkSorted([]float64{1, 2}) == nil, "data")
 }
