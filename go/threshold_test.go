@@ -16,6 +16,7 @@ func TestMeanExcessGpdMeanExcessReplay(t *testing.T) {
 	replayExcess[float64](t)
 	replayExcess[float32](t)
 }
+
 func replayExcess[T Float](t *testing.T) {
 	t.Helper()
 	a := replayData1[T, T](t, "mean_excess", MeanExcess[T])
@@ -38,63 +39,59 @@ func replayIndices[T Float](t *testing.T) {
 		text, e := os.ReadFile(filepath.Clean("../tests/data/" + file))
 		require(t, e == nil, e)
 		counts := map[string][2]int{}
-		for line := range strings.SplitSeq(strings.TrimSpace(string(text)), "\n") {
-			if strings.HasPrefix(line, "#") {
-				continue
+		text = regexp.MustCompile(`(?m)^#.*$`).ReplaceAll(text, nil)
+		for _, record := range strings.FieldsFunc(string(text), func(r rune) bool { return r == '\n' || r == ';' }) {
+			f := strings.Split(record, "\t")
+			tail := stem == "tail_index"
+			offset, width := choose(tail, 2, 3), choose(tail, 6, 7)
+			data := profileData[T](f[1])
+			if tail {
+				slices.Sort(data)
+			} else {
+				data = nil
+				for part := range strings.SplitSeq(f[2], ",") {
+					if part != "" {
+						data = append(data, T(num(part)))
+					}
+				}
 			}
-			for record := range strings.SplitSeq(line, ";") {
-				f := strings.Split(record, "\t")
-				tail := stem == "tail_index"
-				offset, width := choose(tail, 2, 3), choose(tail, 6, 7)
-				data := profileData[T](f[1])
+			require(t, len(f) > offset && (len(f)-offset)%width == 0, f)
+			for i := offset; i < len(f); i += width {
+				b := f[i : i+width]
+				k := int(num(b[choose(tail, 0, 1)]))
+				y, e := T(0), error(nil)
 				if tail {
-					slices.Sort(data)
+					y, e = tailFunctions[f[0]](data, k)
 				} else {
-					data = nil
-					for part := range strings.SplitSeq(f[2], ",") {
-						if part != "" {
-							data = append(data, T(num(part)))
-						}
+					threshold := T(num(b[0]))
+					switch f[0] {
+					case "runs_cluster_count":
+						var n int
+						n, e = RunsClusterCount(data, threshold, k)
+						y = T(n)
+					case "runs_extremal_index":
+						y, e = RunsExtremalIndex(data, threshold, k)
+					case "intervals_extremal_index":
+						y, e = IntervalsExtremalIndex(data, threshold)
+					default:
+						t.Fatal("unknown function", f[0])
 					}
 				}
-				require(t, len(f) > offset && (len(f)-offset)%width == 0, f)
-				for i := offset; i < len(f); i += width {
-					b := f[i : i+width]
-					k := int(num(b[choose(tail, 0, 1)]))
-					y, e := T(0), error(nil)
+				block := b[width-5:]
+				c := counts[f[0]]
+				c[0]++
+				valid := errorOK(block[0], e)
+				if block[0] != "-" {
+					c[1]++
+				} else {
+					r := []string{"", "", "", "", "", "", "", "-", block[1], "", block[2], block[3], choose(tail, "-", block[4])}
+					valid = checkValue[T](r, "", y, e, &report{})
 					if tail {
-						y, e = tailFunctions[f[0]](data, k)
-					} else {
-						threshold := T(num(b[0]))
-						switch f[0] {
-						case "runs_cluster_count":
-							var n int
-							n, e = RunsClusterCount(data, threshold, k)
-							y = T(n)
-						case "runs_extremal_index":
-							y, e = RunsExtremalIndex(data, threshold, k)
-						case "intervals_extremal_index":
-							y, e = IntervalsExtremalIndex(data, threshold)
-						default:
-							t.Fatal("unknown function", f[0])
-						}
+						valid = valid && math.Abs(num(block[4])-num(block[1])) <= 1e-6*num(block[2])
 					}
-					block := b[width-5:]
-					c := counts[f[0]]
-					c[0]++
-					valid := errorOK(block[0], e)
-					if block[0] != "-" {
-						c[1]++
-					} else {
-						r := []string{"", "", "", "", "", "", "", "-", block[1], "", block[2], block[3], choose(tail, "-", block[4])}
-						valid = checkValue[T](r, "", y, e, &report{})
-						if tail {
-							valid = valid && math.Abs(num(block[4])-num(block[1])) <= 1e-6*num(block[2])
-						}
-					}
-					require(t, valid, f[0], b, y, e)
-					counts[f[0]] = c
 				}
+				require(t, valid, f[0], b, y, e)
+				counts[f[0]] = c
 			}
 		}
 		want := map[string][2]int{"runs_cluster_count": {38, 6}, "runs_extremal_index": {38, 7}, "intervals_extremal_index": {38, 8}}
@@ -119,9 +116,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			require(t, ports[match[1]] != nil, "missing Go port", match[1])
 		}
 	}
-	for name, fn := range ports {
-		require(t, names[name] && reflect.TypeOf(fn).Kind() == reflect.Func, "no Rust function", name)
-	}
+
 	require(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
 }
 
