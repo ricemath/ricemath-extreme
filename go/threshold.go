@@ -2,11 +2,8 @@ package extreme
 
 // RunsClusterCount counts strict exceedance clusters separated by at least run non-exceedances. Data and threshold share a unit; the count is dimensionless. InvalidInputError names "data" (fewer than two or nonfinite values), then "threshold" (nonfinite), then "run" (less than one). No exceedances returns zero.
 func RunsClusterCount[T Float](data []T, threshold T, run int) (int, error) {
-	if e := firstError(checkData(data, 2), checkFinite("threshold", threshold)); e != nil {
+	if e := firstError(checkData(data, 2), checkFinite("threshold", threshold), choose(run < 1, error(&InvalidInputError{"run", "must be at least one"}), nil)); e != nil {
 		return 0, e
-	}
-	if run < 1 {
-		return 0, &InvalidInputError{"run", "must be at least one"}
 	}
 	clusters, quiet := 0, run
 	for _, x := range data {
@@ -91,13 +88,7 @@ func MeanExcess[T Float](data []T, threshold T) (T, error) {
 
 // GpdMeanExcess returns (scale+shape*(level-threshold))/(1-shape) in the data unit; shape is dimensionless. InvalidInputError names nonfinite "level", "threshold", then "level" below threshold, nonpositive/nonfinite "scale", then nonfinite "shape". NoValueError means shape >= 1, level at/beyond the upper endpoint, or a nonfinite result.
 func GpdMeanExcess[T Float](level, threshold, scale, shape T) (T, error) {
-	if e := firstError(checkFinite("level", level), checkFinite("threshold", threshold)); e != nil {
-		return 0, e
-	}
-	if level < threshold {
-		return 0, &InvalidInputError{"level", "must be at least the threshold"}
-	}
-	if e := firstError(checkPositive("scale", scale), checkFinite("shape", shape)); e != nil {
+	if e := firstError(checkFinite("level", level), checkFinite("threshold", threshold), choose(level < threshold, error(&InvalidInputError{"level", "must be at least the threshold"}), nil), checkPositive("scale", scale), checkFinite("shape", shape)); e != nil {
 		return 0, e
 	}
 	if shape >= 1 {
@@ -120,11 +111,8 @@ func tailLogRatio[T Float](x, threshold T) T {
 
 // HillEstimator returns mean(log(x/threshold)) over the k largest ascending data values, with threshold=data[n-k-1]. The result is dimensionless. InvalidInputError names nonfinite/unsorted "data", then "k" unless 1 <= k < n. NoValueError means a nonpositive threshold or a nonfinite result. Data share one unit.
 func HillEstimator[T Float](data []T, k int) (T, error) {
-	if e := firstError(checkData(data, 0), checkSorted(data)); e != nil {
+	if e := firstError(checkData(data, 0), checkSorted(data), choose(k < 1 || k >= len(data), error(&InvalidInputError{"k", "requires 1 <= k < n"}), nil)); e != nil {
 		return 0, e
-	}
-	if k < 1 || k >= len(data) {
-		return 0, &InvalidInputError{"k", "requires 1 <= k < n"}
 	}
 	threshold := data[len(data)-k-1]
 	if threshold <= 0 {
@@ -167,11 +155,8 @@ func tailLogGap[T Float](a, b T) T {
 
 // PickandsEstimator returns log((a-b)/(b-c))/log(2), where a,b,c are ranks k,2k,4k from the largest ascending data. The result is dimensionless; data share a unit. InvalidInputError names nonfinite/unsorted "data", then "k" unless 1 <= k <= n/4. NoValueError means a nonpositive rank gap or a nonfinite result.
 func PickandsEstimator[T Float](data []T, k int) (T, error) {
-	if e := firstError(checkData(data, 0), checkSorted(data)); e != nil {
+	if e := firstError(checkData(data, 0), checkSorted(data), choose(k < 1 || k > len(data)/4, error(&InvalidInputError{"k", "requires 1 <= k <= n/4"}), nil)); e != nil {
 		return 0, e
-	}
-	if k < 1 || k > len(data)/4 {
-		return 0, &InvalidInputError{"k", "requires 1 <= k <= n/4"}
 	}
 	a, b, c := data[len(data)-k], data[len(data)-2*k], data[len(data)-4*k]
 	if a <= b || b <= c {

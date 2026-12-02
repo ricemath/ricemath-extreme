@@ -33,7 +33,17 @@ func TestRunsClusterCountIntervalsExtremalIndexHillEstimatorMomentEstimatorPicka
 // replayIndices adapts the compact references to the shared O/error checker.
 func replayIndices[T Float](t *testing.T) {
 	t.Helper()
-	tailFunctions := map[string]func([]T, int) (T, error){"hill_estimator": HillEstimator[T], "moment_estimator": MomentEstimator[T], "pickands_estimator": PickandsEstimator[T]}
+	functions := map[string]func([]T, []string) (T, error){
+		"hill_estimator":     func(d []T, b []string) (T, error) { return HillEstimator(d, int(num(b[0]))) },
+		"moment_estimator":   func(d []T, b []string) (T, error) { return MomentEstimator(d, int(num(b[0]))) },
+		"pickands_estimator": func(d []T, b []string) (T, error) { return PickandsEstimator(d, int(num(b[0]))) },
+		"runs_cluster_count": func(d []T, b []string) (T, error) {
+			n, e := RunsClusterCount(d, T(num(b[0])), int(num(b[1])))
+			return T(n), e
+		},
+		"runs_extremal_index":      func(d []T, b []string) (T, error) { return RunsExtremalIndex(d, T(num(b[0])), int(num(b[1]))) },
+		"intervals_extremal_index": func(d []T, b []string) (T, error) { return IntervalsExtremalIndex(d, T(num(b[0]))) },
+	}
 	for _, stem := range []string{"extremal_index", "tail_index"} {
 		file := stem + choose(is32[T](), "_f32.tsv", ".tsv")
 		text, e := os.ReadFile(filepath.Clean("../tests/data/" + file))
@@ -58,25 +68,7 @@ func replayIndices[T Float](t *testing.T) {
 			require(t, len(f) > offset && (len(f)-offset)%width == 0, f)
 			for i := offset; i < len(f); i += width {
 				b := f[i : i+width]
-				k := int(num(b[choose(tail, 0, 1)]))
-				y, e := T(0), error(nil)
-				if tail {
-					y, e = tailFunctions[f[0]](data, k)
-				} else {
-					threshold := T(num(b[0]))
-					switch f[0] {
-					case "runs_cluster_count":
-						var n int
-						n, e = RunsClusterCount(data, threshold, k)
-						y = T(n)
-					case "runs_extremal_index":
-						y, e = RunsExtremalIndex(data, threshold, k)
-					case "intervals_extremal_index":
-						y, e = IntervalsExtremalIndex(data, threshold)
-					default:
-						t.Fatal("unknown function", f[0])
-					}
-				}
+				y, e := functions[f[0]](data, b)
 				block := b[width-5:]
 				c := counts[f[0]]
 				c[0]++
@@ -122,22 +114,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 
 func rustGoPorts() map[string]any {
 	return map[string]any{
-		"gev_pdf": GevPdf[float64], "gev_ln_pdf": GevLnPdf[float64], "gev_cdf": GevCdf[float64],
-		"gev_sf": GevSf[float64], "gev_quantile": GevQuantile[float64], "gev_fit_mle": GevFitMle[float64],
-		"gpd_pdf": GpdPdf[float64], "gpd_ln_pdf": GpdLnPdf[float64], "gpd_cdf": GpdCdf[float64],
-		"gpd_sf": GpdSf[float64], "gpd_quantile": GpdQuantile[float64], "gpd_fit_mle": GpdFitMle[float64],
-		"gpd_profile_log_likelihood": GpdProfileLogLikelihood[float64], "gpd_shape_profile_interval": GpdShapeProfileInterval[float64], "gev_log_likelihood": GevLogLikelihood[float64],
-		"gpd_log_likelihood": GpdLogLikelihood[float64], "gev_r_largest_log_likelihood": GevRLargestLogLikelihood[float64], "point_process_log_likelihood": PointProcessLogLikelihood[float64],
-		"gev_score": GevScore[float64], "gev_observed_information": GevObservedInformation[float64], "gpd_score": GpdScore[float64],
-		"gpd_observed_information": GpdObservedInformation[float64], "gev_l_moments": GevLMoments[float64], "gpd_l_moments": GpdLMoments[float64],
-		"gev_l_kurtosis": GevLKurtosis[float64], "gpd_l_kurtosis": GpdLKurtosis[float64], "gev_mean": GevMean[float64],
-		"gev_variance": GevVariance[float64], "gpd_mean": GpdMean[float64], "gpd_variance": GpdVariance[float64],
-		"gev_fit_pwm": GevFitPwm[float64], "gpd_fit_pwm": GpdFitPwm[float64], "gev_return_level": GevReturnLevel[float64],
-		"gpd_return_level": GpdReturnLevel[float64], "gev_return_level_gradient": GevReturnLevelGradient[float64], "gev_return_level_variance": GevReturnLevelVariance[float64],
-		"gpd_return_level_gradient": GpdReturnLevelGradient[float64], "gpd_return_level_variance": GpdReturnLevelVariance[float64], "gev_return_period": GevReturnPeriod[float64],
-		"gpd_return_period": GpdReturnPeriod[float64], "gev_return_level_interval": GevReturnLevelInterval[float64], "gpd_return_level_interval": GpdReturnLevelInterval[float64],
-		"sample_l_moments": SampleLMoments[float64], "runs_cluster_count": RunsClusterCount[float64], "runs_extremal_index": RunsExtremalIndex[float64],
-		"intervals_extremal_index": IntervalsExtremalIndex[float64], "mean_excess": MeanExcess[float64], "gpd_mean_excess": GpdMeanExcess[float64],
-		"hill_estimator": HillEstimator[float64], "moment_estimator": MomentEstimator[float64], "pickands_estimator": PickandsEstimator[float64],
+		"gev_pdf": GevPdf[float64], "gev_ln_pdf": GevLnPdf[float64], "gev_cdf": GevCdf[float64], "gev_sf": GevSf[float64], "gev_quantile": GevQuantile[float64],
+		"gev_fit_mle": GevFitMle[float64], "gpd_pdf": GpdPdf[float64], "gpd_ln_pdf": GpdLnPdf[float64], "gpd_cdf": GpdCdf[float64], "gpd_sf": GpdSf[float64],
+		"gpd_quantile": GpdQuantile[float64], "gpd_fit_mle": GpdFitMle[float64], "gpd_profile_log_likelihood": GpdProfileLogLikelihood[float64], "gpd_shape_profile_interval": GpdShapeProfileInterval[float64], "gev_log_likelihood": GevLogLikelihood[float64],
+		"gpd_log_likelihood": GpdLogLikelihood[float64], "gev_r_largest_log_likelihood": GevRLargestLogLikelihood[float64], "point_process_log_likelihood": PointProcessLogLikelihood[float64], "gev_score": GevScore[float64], "gev_observed_information": GevObservedInformation[float64],
+		"gpd_score": GpdScore[float64], "gpd_observed_information": GpdObservedInformation[float64], "gev_l_moments": GevLMoments[float64], "gpd_l_moments": GpdLMoments[float64], "gev_l_kurtosis": GevLKurtosis[float64],
+		"gpd_l_kurtosis": GpdLKurtosis[float64], "gev_mean": GevMean[float64], "gev_variance": GevVariance[float64], "gpd_mean": GpdMean[float64], "gpd_variance": GpdVariance[float64],
+		"gev_fit_pwm": GevFitPwm[float64], "gpd_fit_pwm": GpdFitPwm[float64], "gev_return_level": GevReturnLevel[float64], "gpd_return_level": GpdReturnLevel[float64], "gev_return_level_gradient": GevReturnLevelGradient[float64],
+		"gev_return_level_variance": GevReturnLevelVariance[float64], "gpd_return_level_gradient": GpdReturnLevelGradient[float64], "gpd_return_level_variance": GpdReturnLevelVariance[float64], "gev_return_period": GevReturnPeriod[float64], "gpd_return_period": GpdReturnPeriod[float64],
+		"gev_return_level_interval": GevReturnLevelInterval[float64], "gpd_return_level_interval": GpdReturnLevelInterval[float64], "sample_l_moments": SampleLMoments[float64], "runs_cluster_count": RunsClusterCount[float64], "runs_extremal_index": RunsExtremalIndex[float64],
+		"intervals_extremal_index": IntervalsExtremalIndex[float64], "mean_excess": MeanExcess[float64], "gpd_mean_excess": GpdMeanExcess[float64], "hill_estimator": HillEstimator[float64], "moment_estimator": MomentEstimator[float64],
+		"pickands_estimator": PickandsEstimator[float64],
 	}
 }
