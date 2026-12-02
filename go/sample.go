@@ -2,7 +2,9 @@ package extreme
 
 func pwmWeights[T Float](i, n T) [3]T {
 	m1, m2 := n-1, n-2
-	return [3]T{1 / n, (i + i - m1) / (m1 * n), (T(T(T(6*i)*(i-1))-T(T(6*i)*m2)) + T(m1*m2)) / (m1 * m2 * n)}
+	numerator := T(T(6*i)*(i-1)) - T(T(6*i)*m2)
+	numerator += T(m1 * m2)
+	return [3]T{1 / n, (i + i - m1) / (m1 * n), numerator / (m1 * m2 * n)}
 }
 
 func lSums[T Float](data []T) [3]T {
@@ -22,6 +24,8 @@ func lSums[T Float](data []T) [3]T {
 
 // SampleLMoments computes unbiased sums L1=b0, L2=2b1-b0, L3=6b2-6b1+b0
 // and T3=L3/L2. The first three have data units; T3 is dimensionless.
+// For zero-based sorted x_i, b_r=sum_i(w_r*x_i)/n, with w_0=1,
+// w_1=i/(n-1), w_2=i*(i-1)/((n-1)*(n-2)).
 // Data must contain at least three finite values sorted ascending; it is not changed.
 // InvalidInputError names data for bad length, values or order. NoValueError
 // reports nonpositive L2 or nonfinite results. Float counters are exact below 2^24 in float32.
