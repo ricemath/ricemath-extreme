@@ -8,3 +8,4 @@ Generated both 30-row reference files with independent mpmath score/deviance roo
 All four focused tests pass, including every reference/error row. The first gate passed Rust checks but stopped on new generator lint findings; added annotations, bound closures and separated input loading, and ruff now passes.
 The gate now passes lint and the complete std suite; no_std checks are running. Regeneration succeeded after the generator lint fixes. Added exponential-limit and shape=-1 edge checks and made root evaluation errors propagate before the solver result.
 Both precision replays and added limit checks pass; std and no_std suites, docs and lint pass. Final gate is finishing its embedded-target build; checking the final change scope and compactness next.
+Full gate reached GATE GREEN. Final cleanup reuses existing analytic likelihood derivatives for the log-scale Newton step and combines property checks with precision replays; rerunning verification after this cleanup.
