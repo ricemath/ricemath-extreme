@@ -332,7 +332,7 @@ mod tests {
                     run32(&row, true)
                 };
                 if !ok {
-                    differences.push(format!("{file}: {} args={:?}", row.function, row.args));
+                    differences.push(format!("{file}: {row:?}"));
                 }
                 let count = counts.entry(row.function).or_insert((0, 0));
                 count.0 += 1;
