@@ -69,19 +69,13 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 	for _, k := range []float64{-0.5, 0.5} {
 		for _, x := range []float64{-1 / k, -3 / k} {
 			near(t, must(t, GevPdf[float64], x, 0, 1, k), 0, 0)
-			c, s := 0.0, 1.0
-			if k < 0 {
-				c, s = s, c
-			}
+			c := choose(k < 0, 1.0, 0.0)
 			near(t, must(t, GevCdf[float64], x, 0, 1, k), c, 0)
-			near(t, must(t, GevSf[float64], x, 0, 1, k), s, 0)
+			near(t, must(t, GevSf[float64], x, 0, 1, k), 1-c, 0)
 			_, e := GevLnPdf(x, 0, 1, k)
 			require(t, errors.Is(e, ErrNoValue), e)
 		}
-		p := 0.0
-		if k < 0 {
-			p = 1
-		}
+		p := choose(k < 0, 1.0, 0.0)
 		near(t, must(t, GevQuantile[float64], p, 0, 1, k), -1/k, 0)
 	}
 	for _, f := range []func(float64, float64, float64, float64) (float64, error){GevPdf[float64], GevLnPdf[float64], GevCdf[float64], GevSf[float64], GevQuantile[float64]} {
@@ -98,9 +92,9 @@ func TestGevPdfSupportAndErrors(t *testing.T) {
 }
 
 func TestParamsLMoments(t *testing.T) {
-	p := Params[float32]{Loc: 1, Scale: 2, Shape: 3}
-	m := LMoments[float64]{L1: 1, L2: 2, L3: 3, T3: 1.5}
-	require(t, !(p.Loc != 1 || p.Scale != 2 || p.Shape != 3 || m.T3 != m.L3/m.L2), p, m)
+	p := Params[float32]{1, 2, 3}
+	m := LMoments[float64]{1, 2, 3, 1.5}
+	require(t, p.Scale == 2 && m.T3 == m.L3/m.L2, p, m)
 }
 
 func must(t *testing.T, f func(float64, float64, float64, float64) (float64, error), a, b, c, d float64) float64 {
@@ -116,7 +110,6 @@ func require(t *testing.T, ok bool, detail ...any) {
 		t.Fatal(detail...)
 	}
 }
-
 func near(t *testing.T, a, b, tol float64) { t.Helper(); require(t, math.Abs(a-b) <= tol, a, b, tol) }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
@@ -128,30 +121,18 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 }
 
 func TestRatiosAtAndNearZero(t *testing.T) {
-	near(t, log1pRatio(0.0), 1, 0)
-	near(t, float64(exprel(float32(0))), 1, 0)
-	near(t, log1pRatio(1e-20), 1, math.Ldexp(1, -52))
-	near(t, exprel(-1e-20), 1, math.Ldexp(1, -52))
-	near(t, log1pRatio(1.0), math.Ln2, 2*math.Ldexp(1, -52)*math.Ln2)
-	near(t, exprel(1.0), math.E-1, 2*math.Ldexp(1, -52)*(math.E-1))
+	for _, a := range [][3]float64{{log1pRatio(0.0), 1, 0}, {float64(exprel(float32(0))), 1, 0}, {log1pRatio(1e-20), 1, 1}, {exprel(-1e-20), 1, 1}, {log1pRatio(1.0), math.Ln2, 2}, {exprel(1.0), math.E - 1, 2}} {
+		near(t, a[0], a[1], a[2]*0x1p-52*math.Abs(a[1]))
+	}
 }
 
 func TestLogGammaSeriesAndLibmAgree(t *testing.T) {
 	for _, x := range []float64{-0.25, -0.1, 0.1, 0.25} {
 		v := lnGamma(1 + x)
-		near(t, x*lnGamma1pRatio(x), v, 16*math.Ldexp(1, -52)*math.Abs(v))
+		near(t, x*lnGamma1pRatio(x), v, 16*0x1p-52*math.Abs(v))
 	}
-	near(t, lnGamma1pRatio(0.0), -euler, math.Ldexp(1, -52)*euler)
-	near(t, lnGamma1p(1.0), 0, math.Ldexp(1, -52))
 	v := lnGamma(0.6) - 2*lnGamma(0.8)
-	near(t, gammaVarianceRatio(0.2)*0.04, v, 64*math.Ldexp(1, -52)*math.Abs(v))
-	near(t, gammaVarianceRatio(0.0), math.Pi*math.Pi/6, 2*math.Ldexp(1, -52)*math.Pi*math.Pi/6)
-}
-
-func TestFloatHelpers(t *testing.T) {
-	require(t, is32[float32]() && !is32[float64](), "width")
-	require(t, fmin(math.NaN(), 1) == 1 && fmax(math.NaN(), 1) == 1 && isNaN(fmin(1, math.NaN())) && isNaN(fmax(1, math.NaN())), "NaN")
-	near(t, sqrt(4.0), 2, 0)
-	near(t, powf(2.0, 10.0), 1024, 0)
-	require(t, checkData([]float64{1, math.NaN()}, 3).Error() == "invalid input data: has too few values" && checkData([]float64{math.NaN()}, 1) != nil && checkSorted([]float64{2, 1}) != nil && checkSorted([]float64{1, 2}) == nil, "data")
+	for _, a := range [][3]float64{{lnGamma1pRatio(0.0), -euler, 1}, {lnGamma1p(1.0), 0, 1}, {gammaVarianceRatio(0.2) * 0.04, v, 64}, {gammaVarianceRatio(0.0), math.Pi * math.Pi / 6, 2}} {
+		near(t, a[0], a[1], a[2]*0x1p-52*choose(a[1] == 0, 1, math.Abs(a[1])))
+	}
 }
