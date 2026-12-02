@@ -51,12 +51,11 @@ func TestGevCdfPropertiesAndShapeZero(t *testing.T) {
 func TestGevPdfSupportAndErrors(t *testing.T) {
 	for _, k := range []float64{-0.5, 0.5} {
 		for _, x := range []float64{-1 / k, -3 / k} {
-			near(t, must(t, GevPdf[float64], x, 0, 1, k), 0, 0)
 			c := choose(k < 0, 1.0, 0.0)
-			near(t, must(t, GevCdf[float64], x, 0, 1, k), c, 0)
-			near(t, must(t, GevSf[float64], x, 0, 1, k), 1-c, 0)
-			_, e := GevLnPdf(x, 0, 1, k)
-			require(t, errors.Is(e, ErrNoValue), e)
+			for kind, want := range []float64{0, 0, c, 1 - c} {
+				got, e := gev(x, 0, 1, k, kind)
+				require(t, got == want && ((kind == 1 && errorOK("NoValue", e)) || (kind != 1 && e == nil)), kind, got, e)
+			}
 		}
 		p := choose(k < 0, 1.0, 0.0)
 		near(t, must(t, GevQuantile[float64], p, 0, 1, k), -1/k, 0)

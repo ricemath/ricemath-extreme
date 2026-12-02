@@ -40,13 +40,11 @@ func checkProbability[T Float](n string, v T) error {
 	return invalid(isFinite(v) && v >= 0 && v <= 1, n, "must be finite, at least 0 and at most 1")
 }
 
-func firstError(errors ...error) error {
-	for _, e := range errors {
-		if e != nil {
-			return e
-		}
+func firstError(e error, rest ...error) error {
+	for _, next := range rest {
+		e = choose(e != nil, e, next)
 	}
-	return nil
+	return e
 }
 
 func checkParams[T Float](loc, scale, shape T) error {
