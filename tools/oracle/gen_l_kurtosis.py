@@ -24,23 +24,16 @@ def oracle(function: str, xi):
 
 def independent(function: str, xi):
     """Integrate quantile times shifted P3 and P1; return l4/l2."""
-    def quantile(u):
+    def quantile_at_t(t):
+        q = mp.exp(-t)
         if function == "gev_l_kurtosis":
-            return -mp.log(-mp.log(u)) if xi == 0 else (mp.power(-mp.log(u), -xi) - 1) / xi
-        return -mp.log(1-u) if xi == 0 else (mp.power(1-u, -xi) - 1) / xi
-    # u=1-exp(-t) removes the GPD upper endpoint singularity; split the
-    # semi-infinite interval to keep mpmath quadrature well conditioned.
-    def integrals(poly):
-        def transformed(t):
-            u = 1-mp.exp(-t)
-            return quantile(u)*poly(u)*mp.exp(-t)
-        return mp.quad(transformed, [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
-    # Integrate against p=-log(1-u) = exponential variate.
-    def transformed_t(t):
-        u = 1-mp.exp(-t)
-        return quantile(u)
-    l2 = mp.quad(lambda t: transformed_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
-    l4 = mp.quad(lambda t: transformed_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
+            z = -mp.log1p(-q)
+            return -mp.log(z) if xi == 0 else mp.expm1(-xi * mp.log(z)) / xi
+        return t if xi == 0 else mp.expm1(xi * t) / xi
+    # u=1-exp(-t) turns the uniform quantile integral into an exponential
+    # integral and evaluates the upper tail without subtracting from one.
+    l2 = mp.quad(lambda t: quantile_at_t(t)*(1-2*mp.exp(-t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
+    l4 = mp.quad(lambda t: quantile_at_t(t)*(1-12*mp.exp(-t)+30*mp.exp(-2*t)-20*mp.exp(-3*t))*mp.exp(-t), [0, 1, 4, 12, 40, 80], method="tanh-sinh", maxdegree=20)
     return l4/l2
 
 
