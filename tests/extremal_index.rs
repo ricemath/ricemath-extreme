@@ -4,15 +4,6 @@ use ricemath_extreme::threshold::{
 };
 use ricemath_extreme::{Error, Float};
 
-fn evaluate<T: Float>(function: &str, data: &[T], threshold: T, run: usize) -> Result<T, Error> {
-    match function {
-        "runs_cluster_count" => runs_cluster_count(data, threshold, run)
-            .map(|count| T::from_f64(f64::from(u32::try_from(count).unwrap()))),
-        "runs_extremal_index" => runs_extremal_index(data, threshold, run),
-        "intervals_extremal_index" => intervals_extremal_index(data, threshold),
-        _ => panic!("unknown function {function}"),
-    }
-}
 fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     let mut counts = [(0, 0); 3];
     for line in text
@@ -26,6 +17,13 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             .filter(|s| !s.is_empty())
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
+        let evaluate = |data: &[T], threshold: T, run: usize| match fields[0] {
+            "runs_cluster_count" => runs_cluster_count(data, threshold, run)
+                .map(|count| T::from_f64(f64::from(u32::try_from(count).unwrap()))),
+            "runs_extremal_index" => runs_extremal_index(data, threshold, run),
+            "intervals_extremal_index" => intervals_extremal_index(data, threshold),
+            name => panic!("unknown function {name}"),
+        };
         let index = [
             "runs_cluster_count",
             "runs_extremal_index",
@@ -42,7 +40,7 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             counts[index].0 += 1;
             let threshold = T::from_f64(threshold.parse().unwrap());
             let run = run.parse().unwrap();
-            let result = evaluate(fields[0], &data, threshold, run);
+            let result = evaluate(&data, threshold, run);
             if *error != "-" {
                 counts[index].1 += 1;
                 match result {
@@ -67,10 +65,10 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
             let scaled: Vec<_> = data.iter().map(|&v| v * T::TWO).collect();
             assert_eq!(
                 result,
-                evaluate(fields[0], &scaled, threshold * T::TWO, run)
+                evaluate(&scaled, threshold * T::TWO, run)
             );
             let reversed: Vec<_> = data.iter().copied().rev().collect();
-            let reversed_value = evaluate(fields[0], &reversed, threshold, run).unwrap();
+            let reversed_value = evaluate(&reversed, threshold, run).unwrap();
             assert!((y - reversed_value.to_f64()).abs() <= tolerance);
         }
     }

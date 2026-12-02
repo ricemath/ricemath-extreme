@@ -5,7 +5,7 @@ import datetime as dt
 import platform
 from fractions import Fraction
 from importlib import import_module
-from itertools import pairwise
+from itertools import pairwise, product
 from pathlib import Path
 
 mp, np, scipy = (import_module(name) for name in ("mpmath", "numpy", "scipy"))
@@ -82,47 +82,42 @@ def generate(dtype: type, date: str) -> None:
               "# X: independent direct float64 loops on typed inputs; max-AR theta=0.4",
               "# Records (; delimiter): function sample data [threshold run error o scale k x]..."]
     lines = []
-    for function in FUNCTIONS:
-        for name, values in (series | edges).items():
-            data = [float(dtype(v)) for v in values]
-            thresholds = ([0.2, 0.5, 0.8] if name != "max_ar_theta_0.4" else [1, 2, 4])
-            if function == FUNCTIONS[2] and name in series:
-                thresholds = [v * factor for v in thresholds for factor in (0.9, 1, 1.1)]
-            cases = [(float(dtype(t)), r) for t in thresholds
-                     for r in ((1,) if function == FUNCTIONS[2] else (1, 2, 5))]
-            if name in edges:
-                cases = [(float("nan") if name == "bad_threshold" else 1.0,
-                          0 if name == "zero_run" else 1)]
-            fields = [function, name, ",".join(map(repr, data))]
-            for threshold, run in cases:
-                error = ("InvalidInput:data" if len(data) < 2 or not all(np.isfinite(data))
-                         else "InvalidInput:threshold" if not np.isfinite(threshold)
-                         else "InvalidInput:run" if run == 0 and function != FUNCTIONS[2] else "-")
-                oracle = rational(data, threshold, run, function) if error == "-" else None
-                if oracle is None:
-                    fields.extend([threshold, run, "NoValue" if error == "-" else error,
-                                   "-", "-", "-", "-"])
-                    continue
-                # Convert the rational directly at sufficient precision before target rounding.
-                with mp.workprec(200):
-                    exact = mp.mpf(oracle.numerator) / oracle.denominator
-                    rounded = float(dtype(str(exact)))
-                x = direct(data, threshold, run, function)
-                fields.extend([threshold, run, "-", repr(rounded), max(1, abs(rounded)), 16, x])
-            lines.append("\t".join(map(str, fields)))
+    for function, (name, values) in product(FUNCTIONS, (series | edges).items()):
+        data = [float(dtype(v)) for v in values]
+        thresholds = ([0.2, 0.5, 0.8] if name != "max_ar_theta_0.4" else [1, 2, 4])
+        if function == FUNCTIONS[2] and name in series:
+            thresholds = [v * factor for v in thresholds for factor in (0.9, 1, 1.1)]
+        cases = [(float(dtype(t)), r) for t in thresholds
+                 for r in ((1,) if function == FUNCTIONS[2] else (1, 2, 5))]
+        if name in edges:
+            cases = [(float("nan") if name == "bad_threshold" else 1.0,
+                      0 if name == "zero_run" else 1)]
+        fields = [function, name, ",".join(map(repr, data))]
+        for threshold, run in cases:
+            error = ("InvalidInput:data" if len(data) < 2 or not all(np.isfinite(data))
+                     else "InvalidInput:threshold" if not np.isfinite(threshold)
+                     else "InvalidInput:run" if run == 0 and function != FUNCTIONS[2] else "-")
+            oracle = rational(data, threshold, run, function) if error == "-" else None
+            if oracle is None:
+                fields.extend([str(threshold), str(run), "NoValue" if error == "-" else error,
+                               "-", "-", "-", "-"])
+                continue
+            # Convert the rational directly at sufficient precision before target rounding.
+            with mp.workprec(200):
+                exact = mp.mpf(oracle.numerator) / oracle.denominator
+                rounded = float(dtype(str(exact)))
+            x = direct(data, threshold, run, function)
+            fields.extend(map(str, [threshold, run, "-", rounded, max(1, abs(rounded)), 16, x]))
+        lines.append("\t".join(map(str, fields)))
     suffix = "_f32" if dtype == np.float32 else ""
     grouped = [";".join(line for line in lines if line.startswith(f + "\t")) for f in FUNCTIONS]
     (ROOT / f"tests/data/extremal_index{suffix}.tsv").write_text("\n".join(header + grouped) + "\n")
 
 
-def main() -> None:
-    """Generate both precisions for an explicit date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     for dtype in (np.float64, np.float32):
         generate(dtype, args.date.isoformat())
 
-
-if __name__ == "__main__":
-    main()
