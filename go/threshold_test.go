@@ -86,34 +86,16 @@ func replayIndices[T Float](t *testing.T) {
 				counts[f[0]] = c
 			}
 		}
-		want := map[string][2]int{"runs_cluster_count": {38, 6}, "runs_extremal_index": {38, 7}, "intervals_extremal_index": {38, 8}}
-		if stem == "tail_index" {
-			want = map[string][2]int{"hill_estimator": {35, 6}, "moment_estimator": {35, 12}, "pickands_estimator": {34, 6}}
-		}
+		want := choose(stem == "tail_index",
+			map[string][2]int{"hill_estimator": {35, 6}, "moment_estimator": {35, 12}, "pickands_estimator": {34, 6}},
+			map[string][2]int{"runs_cluster_count": {38, 6}, "runs_extremal_index": {38, 7}, "intervals_extremal_index": {38, 8}})
 		require(t, reflect.DeepEqual(counts, want), counts)
 		t.Logf("%s: %+v", file, counts)
 	}
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := rustGoPorts()
-	names := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
-	for _, module := range []string{"gev", "gev_mle", "gpd", "gpd_mle", "likelihood", "lmoments", "moments", "pwm_fit", "return_level", "sample", "threshold"} {
-		text, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		require(t, e == nil, e)
-		source, _, _ := strings.Cut(string(text), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			names[match[1]] = true
-			require(t, ports[match[1]] != nil, "missing Go port", match[1])
-		}
-	}
-
-	require(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
-}
-
-func rustGoPorts() map[string]any {
-	return map[string]any{
+	ports := map[string]any{
 		"gev_pdf": GevPdf[float64], "gev_ln_pdf": GevLnPdf[float64], "gev_cdf": GevCdf[float64], "gev_sf": GevSf[float64], "gev_quantile": GevQuantile[float64],
 		"gev_fit_mle": GevFitMle[float64], "gpd_pdf": GpdPdf[float64], "gpd_ln_pdf": GpdLnPdf[float64], "gpd_cdf": GpdCdf[float64], "gpd_sf": GpdSf[float64],
 		"gpd_quantile": GpdQuantile[float64], "gpd_fit_mle": GpdFitMle[float64], "gpd_profile_log_likelihood": GpdProfileLogLikelihood[float64], "gpd_shape_profile_interval": GpdShapeProfileInterval[float64], "gev_log_likelihood": GevLogLikelihood[float64],
@@ -126,4 +108,16 @@ func rustGoPorts() map[string]any {
 		"intervals_extremal_index": IntervalsExtremalIndex[float64], "mean_excess": MeanExcess[float64], "gpd_mean_excess": GpdMeanExcess[float64], "hill_estimator": HillEstimator[float64], "moment_estimator": MomentEstimator[float64],
 		"pickands_estimator": PickandsEstimator[float64],
 	}
+	names, pattern := map[string]bool{}, regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	for _, module := range []string{"gev", "gev_mle", "gpd", "gpd_mle", "likelihood", "lmoments", "moments", "pwm_fit", "return_level", "sample", "threshold"} {
+		text, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
+		require(t, e == nil, e)
+		source, _, _ := strings.Cut(string(text), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+			names[match[1]] = true
+			require(t, ports[match[1]] != nil, "missing Go port", match[1])
+		}
+	}
+
+	require(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
 }
