@@ -49,14 +49,16 @@ func derivativeCall[T Float](name string, d []T, p [3]T) ([]T, error) {
 	}
 }
 
-// Each custom fixture uses the shared scalar checker for route O; route X follows its Rust test.
+// Custom fixtures check routes O and X with the bounds of their Rust tests.
 func TestGevObservedInformationAndGevRLargestLogLikelihoodReplay(t *testing.T) {
 	replayCustom[float64](t)
 	replayCustom[float32](t)
 }
+
 func replayCustom[T Float](t *testing.T) {
 	t.Helper()
 	names := samples()
+	names["unit"], names["nonfinite"] = []float64{1}, []float64{math.NaN()}
 	for _, info := range []bool{true, false} {
 		file := choose(info, "likelihood_info", "rlargest_pp") + choose(is32[T](), "_f32.tsv", ".tsv")
 		table, err := fixture.Read("../tests/data/" + file)
@@ -72,12 +74,6 @@ func replayCustom[T Float](t *testing.T) {
 				d := []T{}
 				for _, x := range names[r[1]] {
 					d = append(d, T(x))
-				}
-				if r[1] == "unit" {
-					d = []T{1}
-				}
-				if r[1] == "nonfinite" {
-					d = []T{T(math.NaN())}
 				}
 				v, e = derivativeCall(r[0], d, [3]T{T(num(r[2])), T(num(r[3])), T(num(r[4]))})
 				offset = 5
