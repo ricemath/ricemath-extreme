@@ -171,3 +171,31 @@ fn location_stopping_rule_rejects_an_unfinished_fit() {
         })
     );
 }
+
+#[test]
+fn extreme_ranges_never_return_nonfinite_parameters() {
+    // Given finite observations across the type's range, when a fit succeeds, then its parameters are finite.
+    fn check<T: ricemath_extreme::Float>(data: &[T], threshold: T) {
+        for fit in [gev_fit_mle(data), gpd_fit_mle(data, threshold)]
+            .into_iter()
+            .flatten()
+        {
+            assert!(fit.loc.is_finite() && fit.scale.is_finite() && fit.shape.is_finite());
+            assert!(fit.scale > T::ZERO);
+        }
+    }
+    for pattern in [
+        [-1.0, -1.0, 1.0],
+        [-1.0, 0.0, 1.0],
+        [0.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0],
+    ] {
+        for unit in [1.0, 1e150, 1e154, 1e155, 1e300, f64::MAX / 2.0] {
+            check(&pattern.map(|x| x * unit), -unit);
+        }
+        for unit in [1.0_f32, 1e18, 1e19, 1e20, 1e35, f32::MAX / 2.0] {
+            let data = pattern.map(|x| <f32 as ricemath_extreme::Float>::from_f64(x) * unit);
+            check(&data, -unit);
+        }
+    }
+}
