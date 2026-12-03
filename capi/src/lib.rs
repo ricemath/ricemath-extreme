@@ -445,7 +445,11 @@ macro_rules! data_tail {
                 not_null("out", out)?;
                 // SAFETY: null was rejected and the caller guarantees data_len readable elements.
                 let data = unsafe { sample_slice("data", data, data_len) }?;
+<<<<<<< HEAD
                 let value = $module::$core(data, k $(, $arg)*)?;
+=======
+                let value = $module::$core(data $(, $arg)*, $index)?;
+>>>>>>> origin/dev-001
                 // SAFETY: null was rejected and the caller guarantees separate writable storage.
                 unsafe { out.write(value); }
                 Ok(())
@@ -453,6 +457,7 @@ macro_rules! data_tail {
         }
     };
 }
+<<<<<<< HEAD
 macro_rules! data_run {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
         data_run! { @one $doc, $f, f64, f64, |v: &f64| *v, $module::$core $(, $arg)* }
@@ -507,6 +512,12 @@ macro_rules! data_clusters {
                 Ok(())
             }), detail)
         }
+=======
+macro_rules! data_index_count {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        data_index! { @one $doc, $f, f64, usize, $module::$core $(, $arg)*; $index }
+        data_index! { @one $doc, $f32, f32, usize, $module::$core $(, $arg)*; $index }
+>>>>>>> origin/dev-001
     };
 }
 macro_rules! interval {
@@ -629,6 +640,19 @@ pub extern "C" fn rm_extreme_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+numbers! { "The gev l kurtosis result.", rm_extreme_gev_l_kurtosis, rm_extreme_gev_l_kurtosis_f32, lmoments::gev_l_kurtosis, shape }
+numbers! { "The gpd l kurtosis result.", rm_extreme_gpd_l_kurtosis, rm_extreme_gpd_l_kurtosis_f32, lmoments::gpd_l_kurtosis, shape }
+numbers! { "The gev return period result.", rm_extreme_gev_return_period, rm_extreme_gev_return_period_f32, return_level::gev_return_period, level, loc, scale, shape }
+numbers! { "The gpd return period result.", rm_extreme_gpd_return_period, rm_extreme_gpd_return_period_f32, return_level::gpd_return_period, level, rate, threshold, scale, shape }
+interval! { "The gev return level interval result.", rm_extreme_gev_return_level_interval, rm_extreme_gev_return_level_interval_f32, return_level::gev_return_level_interval, period, loc, scale, shape }
+interval! { "The gpd return level interval result.", rm_extreme_gpd_return_level_interval, rm_extreme_gpd_return_level_interval_f32, return_level::gpd_return_level_interval, period, rate, threshold, scale, shape }
+data_index_count! { "The runs cluster count result.", rm_extreme_runs_cluster_count, rm_extreme_runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
+data_index! { "The runs extremal index result.", rm_extreme_runs_extremal_index, rm_extreme_runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
+data_number! { "The intervals extremal index result.", rm_extreme_intervals_extremal_index, rm_extreme_intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
+data_index! { "The hill estimator result.", rm_extreme_hill_estimator, rm_extreme_hill_estimator_f32, threshold::hill_estimator; k }
+data_index! { "The moment estimator result.", rm_extreme_moment_estimator, rm_extreme_moment_estimator_f32, threshold::moment_estimator; k }
+data_index! { "The pickands estimator result.", rm_extreme_pickands_estimator, rm_extreme_pickands_estimator_f32, threshold::pickands_estimator; k }
+
 #[cfg(test)]
 mod tests {
     use super::*;
