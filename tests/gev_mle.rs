@@ -95,3 +95,20 @@ fn invalid_and_constant_data() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn dense_probe() {
+    let text = std::fs::read_to_string("/tmp/gev-mle-dense-samples.tsv").unwrap();
+    for line in text.lines() {
+        let (name, values) = line.split_once('\t').unwrap();
+        let data: Vec<f64> = values.split(',').map(|v| v.parse().unwrap()).collect();
+        let mut cases = vec![("original", data.clone())];
+        cases.push(("reversed", data.iter().rev().copied().collect()));
+        for (shift, scale) in [(100.0, 1.0), (0.0, 3.0), (100.0, 3.0)] {
+            cases.push((if shift == 0.0 { "scaled" } else if scale == 1.0 { "shifted" } else { "both" }, data.iter().map(|x| shift + scale * x).collect()));
+        }
+        for (case, data) in cases {
+            if let Err(e) = gev_fit_mle(&data) { println!("{name}: {case}: {e:?}"); }
+        }
+    }
+}
