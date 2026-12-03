@@ -116,7 +116,8 @@ for _name, _kinds, _out in (
         _function.restype = ctypes.c_int32
 
 
-def _inputs(kinds: str, args: tuple, number: type) -> list[object]:
+def _inputs(kinds: str, args: tuple, kind_of: type) -> list[object]:
+    number: Any = kind_of
     values: list[object] = []
     for kind, value in zip(kinds, args, strict=True):
         if kind == "D":
@@ -144,7 +145,7 @@ def _make(
 ) -> Callable[..., Any]:
     kinds = _native.PROTOTYPES[name][0]
     single = suffix == "_f32"
-    number = ctypes.c_float if single else ctypes.c_double
+    number: Any = ctypes.c_float if single else ctypes.c_double
     output = _native.PROTOTYPES[name][1]
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}")
     signature = inspect.Signature(
@@ -167,12 +168,14 @@ def _make(
 
     def call(*args: object, **kwargs: object) -> object:
         values = _inputs(kinds, signature.bind(*args, **kwargs).args, number)
+        out: Any
         if shape is None:
             out = (_native.ParamsF32 if single else _native.Params)()
-        elif shape == "LMoments":
+        elif isinstance(shape, str):
             out = (_native.LMomentsF32 if single else _native.LMoments)()
         else:
-            out = ((ctypes.c_size_t if output == "z" else number) * math.prod(shape))()
+            unit: Any = ctypes.c_size_t if output == "z" else number
+            out = (unit * math.prod(shape))()
         detail = _native.Detail()
         outputs = [ctypes.byref(out)] if shape is None or shape == "LMoments" else [out]
         if output == "g":
@@ -183,11 +186,12 @@ def _make(
         check(function(*values, *outputs, ctypes.byref(detail)), detail)
         if shape is None:
             return Params(out.loc, out.scale, out.shape)
-        if shape == "LMoments":
+        if isinstance(shape, str):
             return LMoments(out.l1, out.l2, out.l3, out.t3)
         flat = list(out)
         if len(shape) == 2:
-            return tuple(tuple(flat[i : i + shape[1]]) for i in range(0, len(flat), shape[1]))
+            width = shape[1]
+            return tuple(tuple(flat[i : i + width]) for i in range(0, len(flat), width))
         return flat[0] if shape == () else tuple(flat)
 
     call.__name__ = call.__qualname__ = name + suffix
