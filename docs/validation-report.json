@@ -4,8 +4,8 @@
     "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 429, "worst": 6.48e-1, "x_rows": 429}
   },
   "gev_fit_mle": {
-    "f32": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 15, "worst": 6.73e-1, "x_rows": 6},
-    "f64": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 15, "worst": 7.97e-1, "x_rows": 6}
+    "f32": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 24, "worst": 6.56e1, "x_rows": 15},
+    "f64": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 24, "worst": 7.97e-1, "x_rows": 15}
   },
   "gev_fit_pwm": {
     "f32": {"error_rows": 12, "error_rows_ok": 12, "k": 2.56e2, "value_rows": 15, "worst": 1.48e0, "x_rows": 0},

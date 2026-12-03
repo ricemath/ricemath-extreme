@@ -9,13 +9,13 @@ use ricemath_extreme::{Error, Params};
 #[test]
 fn replay_f64() {
     let r = common::replay::<f64, _>("gev_fit_mle", |d, _| gev_fit_mle(d).map(Out::from));
-    assert_eq!(r.counts(), (24, 9));
+    assert_eq!(r.counts(), (33, 9));
 }
 
 #[test]
 fn replay_f32() {
     let r = common::replay::<f32, _>("gev_fit_mle", |d, _| gev_fit_mle(d).map(Out::from));
-    assert_eq!(r.counts(), (24, 9));
+    assert_eq!(r.counts(), (33, 9));
 }
 
 fn likelihood(data: &[f64], p: Params<f64>) -> Result<f64, Error> {
@@ -37,18 +37,22 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
         .iter()
         .filter(|(n, _)| n.starts_with("gev_"))
     {
-        let fit = gev_fit_mle(data)?;
+        let fit = gev_fit_mle(data).unwrap_or_else(|e| panic!("{name}: original: {e:?}"));
         let reversed: Vec<_> = data.iter().rev().copied().collect();
-        let other = gev_fit_mle(&reversed)?;
+        let other = gev_fit_mle(&reversed).unwrap_or_else(|e| panic!("{name}: reversed: {e:?}"));
         close(fit.loc, other.loc);
         close(fit.scale, other.scale);
         assert!((fit.shape - other.shape).abs() < 1e-10, "{name}");
         for (shift, scale) in [(100.0, 1.0), (0.0, 3.0), (100.0, 3.0)] {
             let moved: Vec<_> = data.iter().map(|x| shift + scale * x).collect();
-            let result = gev_fit_mle(&moved)?;
+            let result = gev_fit_mle(&moved)
+                .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
             close(result.loc, shift + scale * fit.loc);
             close(result.scale, scale * fit.scale);
-            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
+            assert!(
+                (result.shape - fit.shape).abs() < 1e-10,
+                "{name}: shift={shift} scale={scale} fit={fit:?} result={result:?}"
+            );
         }
         assert!(
             likelihood(data, fit)? >= likelihood(data, gev_fit_pwm(data)?)?,
@@ -93,4 +97,25 @@ fn invalid_and_constant_data() {
         gev_fit_mle(&[2.0_f64; 4]),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn bounded_dense_samples_converge_after_affine_changes() {
+    // Given the three failing oracle samples, when shifted or scaled, then fits converge.
+    let samples = common::samples();
+    for name in ["gev_b_dense2", "gev_b_dense5", "gev_b_dense9"] {
+        let data = samples.get(name).expect("generated regression sample");
+        let fit = gev_fit_mle(data).unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        for (shift, scale) in [(100.0, 1.0), (0.0, 3.0), (100.0, 3.0)] {
+            let moved: Vec<_> = data.iter().map(|x| shift + scale * x).collect();
+            let result = gev_fit_mle(&moved)
+                .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
+            close(result.loc, shift + scale * fit.loc);
+            close(result.scale, scale * fit.scale);
+            assert!(
+                (result.shape - fit.shape).abs() < 1e-10,
+                "{name}: shift={shift} scale={scale} fit={fit:?} result={result:?}"
+            );
+        }
+    }
 }
