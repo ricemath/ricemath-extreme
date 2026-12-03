@@ -228,3 +228,26 @@ fn zero_log_moments_keep_the_degeneracy_reason() {
         })
     );
 }
+
+#[test]
+fn strict_exceedance_boundaries_agree_for_both_precisions() {
+    // Given only threshold ties, when counted, then there are no clusters or index values.
+    fn check<T: ricemath_extreme::Float>() {
+        let data = [T::ONE; 3];
+        assert_eq!(runs_cluster_count(&data, T::ONE, 1), Ok(0));
+        assert_eq!(
+            runs_extremal_index(&data, T::ONE, 1),
+            Err(Error::NoValue {
+                reason: "no value is above the threshold"
+            })
+        );
+        assert_eq!(
+            intervals_extremal_index(&data, T::ONE),
+            Err(Error::NoValue {
+                reason: "fewer than two exceedances or a zero denominator"
+            })
+        );
+    }
+    check::<f32>();
+    check::<f64>();
+}
