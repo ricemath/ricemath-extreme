@@ -16,6 +16,6 @@ Locations use the original list unless a current location is specified; equivale
 `tests/mutants_2_threshold_gev_mle.rs` tests strict thresholds, exact stationary samples, translation, overflow, and convergence status; private modules test derivatives and curvature.
 `translated_stationary_samples_keep_exact_parameters` kills the variance threshold-sign mutation; `gpd_initialization_preserves_the_iteration_limit` kills the initial-shape multiplier mutation.
 `overflowing_gpd_estimate_is_rejected` kills the first GPD final guard; the analogous GEV regression kills its first two final guards.
-The original-40 repeat before overflow tests caught 28 and missed 12 in five minutes; the final repeat includes compacted tests and both overflow regressions.
+Final verification: all 40 original operators tested against the compacted suite; 31 caught, nine equivalent survivors, no timeout or unviable result.
 Two unrestricted-command attempts found 609 current mutants, including later profile functions; temporary-disk exhaustion and build throughput prevented completion.
 Resource-induced unviable builds are not kills; the gate uses task-local Go caches.
