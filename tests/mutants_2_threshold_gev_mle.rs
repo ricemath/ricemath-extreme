@@ -288,3 +288,15 @@ fn integer_stationary_samples_have_exact_exponential_fits() {
         assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
     }
 }
+
+#[test]
+fn translated_stationary_samples_keep_exact_parameters() {
+    // Given binary threshold shifts, when exact exponential score zeros are fit, then parameters persist.
+    for threshold in [-1.0_f64, -0.25, 0.125, 0.25, 0.5, 1.0, 2.0] {
+        let data = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0].map(|x| x + threshold);
+        let fit = gpd_fit_mle(&data, threshold).unwrap();
+        assert_eq!(fit.loc.to_bits(), threshold.to_bits());
+        assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
+    }
+}
