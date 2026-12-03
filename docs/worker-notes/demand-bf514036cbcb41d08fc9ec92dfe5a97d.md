@@ -4,3 +4,4 @@ Add focused return-bit and error-detail coverage, adding missing C exports only 
 Run the Python checks and full project gate; record outcomes and remaining issues here.
 Inspected the ctypes factory and C generator: eleven exports and three argument shapes are missing; the current gate has no Python package step. Added the first failing Python test before implementation.
 The initial sample test failed as expected. Added missing C exports and Python table entries; now checking result conversion and collecting direct Rust core bit patterns for both widths.
+Implemented L-moment dataclasses, covariance validation, separate gradient pointers, integer counts and matching stubs. Fixed a C wrapper parameter shadowing the boundary runner; recording core results next.
