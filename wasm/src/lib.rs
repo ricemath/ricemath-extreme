@@ -1,8 +1,6 @@
 //! WebAssembly module with a plain C ABI for the extreme value functions.
-//!
 //! The host writes an argument list, calls one numbered export and reads a result list or an
-//! error record. All lists are `f64`; the `f32` call rounds each argument to `f32` first.
-//! The module has no import. See `docs/wasm.md` for the ABI.
+//! error record. The module has no import. See `docs/wasm.md` for the ABI.
 #[rustfmt::skip]
 mod abi {
 use core::cell::RefCell;
@@ -197,7 +195,6 @@ fn run<T: Float>(function: u32) -> i32 {
         status
     })
 }
-// Exports: see docs/wasm.md.
 /// Sizes the argument list to `count` zeros; returns its address, 0 when too large.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
@@ -253,9 +250,7 @@ pub extern "C" fn rm_extreme_wasm_version() -> u32 { address(ricemath_extreme_ca
 mod tests {
     use super::*;
     const DATA: [f64; 8] = [0.5, 1.25, 0.75, 2.5, 1.5, 0.25, 3.0, 1.75];
-    fn ok<R>(r: Result<R, Error>) -> R {
-        r.unwrap_or_else(|e| panic!("{e:?}"))
-    }
+    fn ok<R>(r: Result<R, Error>) -> R { r.unwrap_or_else(|e| panic!("{e:?}")) }
     /// Runs through the exports; returns the status and the result list.
     fn exported<T: Float>(function: u32, args: &[f64]) -> (i32, Vec<f64>) {
         let _ = rm_extreme_wasm_args(u32::try_from(args.len()).unwrap_or(0));
@@ -285,8 +280,7 @@ mod tests {
         let d: Vec<T> = DATA.iter().map(|x| t(*x)).collect();
         let with = |lead: &[f64]| [lead, &DATA[..]].concat();
         let (l3, g3) = ([0.5, 1.5, 0.2], [0.1, 1.5, 0.2]);
-        let (a, b, c) = (t(0.5), t(1.5), t(0.2));
-        let th = t(0.1);
+        let (a, b, c, th) = (t(0.5), t(1.5), t(0.2), t(0.1));
         same::<T>(5, &with(&l3), &[ok(likelihood::gev_log_likelihood(&d, a, b, c))]);
         same::<T>(6, &with(&g3), &[ok(likelihood::gpd_log_likelihood(&d, th, b, c))]);
         let p = ok(gpd_mle::gpd_fit_mle(&d, th));
@@ -302,15 +296,12 @@ mod tests {
         let pp = likelihood::point_process_log_likelihood(&d, th, t(4.0), a, b, c);
         same::<T>(34, &with(&[0.1, 4.0, 0.5, 1.5, 0.2]), &[ok(pp)]);
         same::<T>(35, &with(&l3), &ok(likelihood::gev_score(&d, a, b, c)));
-        let m = ok(likelihood::gev_observed_information(&d, a, b, c));
-        same::<T>(36, &with(&l3), &m.concat());
+        same::<T>(36, &with(&l3), &ok(likelihood::gev_observed_information(&d, a, b, c)).concat());
         same::<T>(37, &with(&g3), &ok(likelihood::gpd_score(&d, th, b, c)));
-        let m = ok(likelihood::gpd_observed_information(&d, th, b, c));
-        same::<T>(38, &with(&g3), &m.concat());
+        same::<T>(38, &with(&g3), &ok(likelihood::gpd_observed_information(&d, th, b, c)).concat());
     }
     #[test] fn each_function_gives_the_core_bits() {
-        every_function::<f64>();
-        every_function::<f32>();
+        every_function::<f64>(); every_function::<f32>();
     }
     #[test] fn core_errors_give_the_c_code_and_field() {
         let bad = [0.5, 0.0, -1.0, 0.2];
@@ -326,7 +317,7 @@ mod tests {
         let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (0, vec![])];
         for (n, args) in wrong.into_iter().chain([(33, vec![0.5, 0.0, 1.0, 0.2])]) {
             assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
-            assert_eq!(exported::<f32>(n, &args), (100, vec![]), "function {n}");
+            assert_eq!(exported::<f32>(n, &args), (100, vec![]));
         }
         let (mut out, big) = (vec![1.0], vec![0.0; MAX_VALUES + 1]);
         assert!(matches!(call::<f64>(15, &big, &mut out), Err(Fault::BadCall(_))) && out.is_empty());
