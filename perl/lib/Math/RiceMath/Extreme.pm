@@ -56,8 +56,12 @@ for my $row (@functions) {
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
         no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined exports.
-        *{$public}
-            = Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix, $args, $output, $single );
+        my $bound;
+        *{$public} = sub {
+            $bound ||= Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix,
+                $args, $output, $single );
+            return $bound->(@_);
+        };
     }
 }
 
