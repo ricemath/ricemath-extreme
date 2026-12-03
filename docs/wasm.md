@@ -171,6 +171,12 @@ Missing Node or the target prints `SKIPPED:` under the same conditions as replay
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+gevCdf: 0.36787944117144233
+gpdQuantile (f32): 5.178508281707764
+gevReturnLevel: 21.681952475926458
+sampleLMoments: {"l1":5,"l2":2.5,"l3":0.7000000000000002,"t3":0.2800000000000001}
+meanExcess: 4.333333333333333
+gevPdf error: status=769 code=invalid_input input=scale reason=must be finite and greater than 0
 ```
 
 ### Focused checks
