@@ -262,3 +262,16 @@ fn exponential_stationary_sample_keeps_exact_units() {
         assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
     }
 }
+
+#[test]
+fn gpd_initialization_preserves_the_iteration_limit() {
+    // Given this short sample in binary units, when fit, then Newton exhausts its iteration limit.
+    let unit = 2.0_f64.powi(20);
+    let data = [5.0, 17.0, 1.0, 6.0].map(|x| x * unit);
+    assert_eq!(
+        gpd_fit_mle(&data, 0.0),
+        Err(Error::NoConvergence {
+            reason: "Newton iteration limit"
+        })
+    );
+}
