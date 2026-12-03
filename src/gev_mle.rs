@@ -210,6 +210,19 @@ mod mutation_tests {
     }
 
     #[test]
+    fn nonzero_shape_origin_has_exact_curvature() {
+        // Given x=loc=ln(scale)=0 and shape=1, then the scale curvature vanishes exactly.
+        assert_eq!(
+            evaluate(&[0.0_f64], &[0.0, 0.0, 1.0]),
+            Some((
+                -1.0,
+                [1.0, -1.0, 0.0],
+                [[0.0, -1.0, 1.0], [-1.0, 0.0, 0.0], [1.0, 0.0, 0.0],]
+            ))
+        );
+    }
+
+    #[test]
     fn support_and_overflow_reject_without_a_likelihood() {
         for (data, theta) in [
             ([2.0_f64], [0.0, 0.0, -1.0]),
