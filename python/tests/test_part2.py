@@ -540,7 +540,7 @@ def test_core_bits(name: str, args: tuple, f64: str, f32: str, suffix: str) -> N
     ],
 )
 def test_error_detail(
-    name: str, args: tuple, status: int, field: str, reason: str, suffix: str
+    name: str, args: tuple, status: int, field: str, reason: str, *, suffix: str
 ) -> None:
     """Given invalid input, when called, then the C status and detail survive the binding."""
     with pytest.raises(rx.InvalidInputError) as caught:
