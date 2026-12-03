@@ -6,3 +6,5 @@ Read all fixture layouts and replay closures; added a failing-first type check (
 Native generation and Wasm replay passed: END 15411, all bits/status/fields equal; type check passed 3 exports and 52 precision members. Fixed three core-versus-std lint findings; preparing intentional failures and gate run.
 Intentional failure: removed Functions.gevPdf; check-types exited 1 in 0.078 s. Restored declarations.
 Intentional failure: swapped first two distribution arguments only on wasm32; replay exited 1 in 0.716 s and capped row diagnostics at 20. Restored source.
+Both fault injections failed as required and were reverted: missing Functions.gevPdf (0.078 s), Wasm-only argument swap (0.716 s). Added Node checks exercising both missing-prerequisite gate branches; focused types/skip checks pass. Full gate is running.
+Full gate has passed fixture/spec/doc checks, formatting, clippy, lint standards and entered workspace tests. Source and declarations now both reject default/export-list forms; no fixture or Cargo file changed.

@@ -205,7 +205,8 @@ also checked against `call` in each precision. Success prints
 Given the wrapper and declarations, `check-types.mjs` compares declared value
 exports with the imported namespace, and `Functions` with both runtime member
 sets. It rejects export lists and default exports, and checks the package is
-private with no dependencies. Success prints
+private with no dependencies. It also executes the gate suffix with each missing
+prerequisite simulated, requiring `SKIPPED:` and a final `GATE GREEN`. Success prints
 `types check: 3 value exports, 52 precision members`.
 
 Focused runs after building the module:
