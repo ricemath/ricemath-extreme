@@ -33,7 +33,7 @@ nodes = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
          and n.name in names]
 assert len(nodes) == len(names), 'density helpers missing'
 constants = {'SHAPES', 'LOCSCALE', 'Z_GEV', 'Z_GPD', 'P_GRID', 'M_SHAPES',
-             'M_LOCSCALE', 'PERIODS', 'GPD_PERIODS', 'RATES', 'GPD_LOCSCALE', 'SAMPLES'}
+             'M_LOCSCALE', 'PERIODS', 'GPD_PERIODS', 'RATES', 'GPD_LOCSCALE', 'SAMPLES', 'GEV_MLE_SAMPLES'}
 nodes += [n for n in tree.body if isinstance(n, ast.Assign)
           and any(isinstance(t, ast.Name) and t.id in constants for t in n.targets)]
 namespace = dict(argparse=argparse, Path=Path, FIX=Path('tests/fixtures').resolve(), f32=float)
@@ -60,7 +60,12 @@ assert all(namespace['SAMPLES'][name] == spec for name, spec in original_specs.i
 namespace['SAMPLE_DATA'] = {name: list(range(spec[1])) for name, spec in namespace['SAMPLES'].items()}
 dense_samples = namespace['sample_rows'](10)
 assert set(map(key, base_samples)) <= set(map(key, dense_samples))
-assert len(dense_samples) == 10 * len(base_samples)
+# Explicit regressions also occur in the dense sweep; only original samples multiply.
+regular_base = [r for r in base_samples
+                if r.variant.partition('/')[0] not in namespace['GEV_MLE_SAMPLES']]
+assert len(dense_samples) == 10 * len(regular_base)
+assert all(('gev_fit_mle', f'{name}/{field}', ()) in set(map(key, base_samples))
+           for name in namespace['GEV_MLE_SAMPLES'] for field in ('loc', 'scale', 'shape'))
 counts = Counter(r.function for r in base)
 dense_counts = Counter(r.function for r in dense)
 assert counts.keys() == dense_counts.keys()
