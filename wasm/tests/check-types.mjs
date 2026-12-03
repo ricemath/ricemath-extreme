@@ -5,7 +5,7 @@ import {readFileSync as read} from "node:fs";
 import * as wrapper from "../js/extreme.js";
 const source = read(new URL("../js/extreme.js", import.meta.url), "utf8");
 const types = read(new URL("../js/extreme.d.ts", import.meta.url), "utf8");
-assert.doesNotMatch(source, /export\s*(?:\{|default\b)/);
+for (const text of [source, types]) assert.doesNotMatch(text, /export\s*(?:\{|default\b)/);
 const names = text => [...text.matchAll(/export\s+(?:async\s+)?(?:const|let|var|class|function)\s+(\w+)/g)].map(m => m[1]).sort();
 assert.deepEqual(names(source), Object.keys(wrapper).sort());
 assert.deepEqual(names(types), names(source));
