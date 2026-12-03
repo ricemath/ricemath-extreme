@@ -109,6 +109,12 @@ SAMPLES = {
     "gpd_c": ("gpd", 50, 2.0, 1.0, 0.0, 203, True),
     "gpd_d": ("gpd", 30, 20.0, 4.0, 0.6, 204, False),
 }
+# Explicit density-sweep regressions for GEV Newton convergence, including affine inputs.
+GEV_MLE_SAMPLES = {
+    "gev_b_dense2": ("gev", 200, 100.0, 15.0, -0.25, 20102, False),
+    "gev_b_dense5": ("gev", 200, 100.0, 15.0, -0.25, 50102, False),
+    "gev_b_dense9": ("gev", 200, 100.0, 15.0, -0.25, 90102, False),
+}
 BAD_SAMPLES = {
     "short": [1.0, 2.0],
     "unsorted": [1.0, 3.0, 2.0, 4.0, 5.0],
@@ -130,7 +136,7 @@ def make_sample(name: str) -> list[float]:
     times its value plus 10; then the largest value is set so that the PWM shape is near 0
     (a hard case of the fits: the limit branch at shape 0).
     """
-    fam, n, loc, scale, shape, seed, adjust = SAMPLES[name]
+    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES)[name]
     for s in range(seed, seed + 1000, 7):
         data = _draw(fam, n, (loc, scale, shape), s)
         if not adjust:
@@ -773,6 +779,9 @@ def sample_rows(density: int = 1) -> list[Row]:
         rows += [Row("mean_excess", name, [data[int(q * (len(data) - 1))]])
                  for q in grid([0.0, 0.5, 0.9], phase, density)]
         rows.append(Row("mean_excess", name, [data[-1]]))
+    rows += [Row("gev_fit_mle", f"{name}/{field}", [])
+             for name in GEV_MLE_SAMPLES if name not in SAMPLES
+             for field in ("loc", "scale", "shape")]
     return rows
 
 
@@ -1078,6 +1087,7 @@ def main() -> None:
     fix.mkdir(parents=True, exist_ok=True)
     SAMPLES.update(sample_specs(args.density))
     data = {name: make_sample(name) for name in SAMPLES}
+    data.update({name: make_sample(name) for name in GEV_MLE_SAMPLES if name not in data})
     data.update(BAD_SAMPLES)
     _init(data)
     with (fix / "samples.tsv").open("w", encoding="utf-8") as out:

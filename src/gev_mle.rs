@@ -63,10 +63,20 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 
 /// Likelihood, analytic score and Hessian in `(loc, ln(scale), shape)`.
 fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3]; 3])> {
+    evaluate_values(data.iter().copied(), theta, false)
+}
+
+/// Evaluate observations supplied in the coordinates used by the optimizer.
+fn evaluate_values<T: Float>(
+    data: impl Iterator<Item = T>,
+    theta: &[T; 3],
+    compensated: bool,
+) -> Option<(T, [T; 3], [[T; 3]; 3])> {
     let [m, s, xi] = *theta;
     let q = (-s).exp();
     let (mut value, mut g, mut h) = (T::ZERO, [T::ZERO; 3], [[T::ZERO; 3]; 3]);
-    for &x in data {
+    let mut correction = T::ZERO;
+    for x in data {
         let z = (x - m) * q;
         let u = xi * z;
         if !u.is_finite() || T::ONE + u <= T::ZERO {
@@ -85,7 +95,14 @@ fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3];
             [q * inv2, z * inv2, z * z * inv2],
             [q * z * inv2, z * z * inv2, z * z * z * rpp],
         ];
-        value = value - s - (T::ONE + xi) * l - e;
+        if compensated {
+            let term = -s - (T::ONE + xi) * l - e - correction;
+            let next = value + term;
+            correction = (next - value) - term;
+            value = next;
+        } else {
+            value = value - s - (T::ONE + xi) * l - e;
+        }
         for (j, gj) in g.iter_mut().enumerate() {
             let lj = *dl.get(j)?;
             *gj = *gj + a * lj;
@@ -162,7 +179,23 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
         start[2] = T::ZERO;
     }
     let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
-    let [loc, s, shape] = newton_max(|p| evaluate(data, p), start, weights)?;
+    let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
+        Ok(fit) => fit,
+        Err(error @ Error::NoConvergence { .. }) => {
+            // Retry in units of the starting scale. Compensated likelihood sums
+            // prevent rounding noise from rejecting corrections near the maximum.
+            let normalized =
+                |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p, true);
+            let [a, b, shape] = newton_max(normalized, [T::ZERO, T::ZERO, start[2]], [T::ONE; 3])?;
+            // Below -1 the likelihood is unbounded at the upper support endpoint;
+            // a shortened step there does not establish a stationary maximum.
+            if shape <= -T::ONE {
+                return Err(error);
+            }
+            [m + scale * a, scale.ln() + b, shape]
+        }
+        Err(error) => return Err(error),
+    };
     let scale = s.exp();
     if !loc.is_finite() || !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
         return Err(no_value("nonfinite estimate"));
