@@ -11,3 +11,4 @@ Monitoring the all-mutant focused-target run and full gate; no new failures have
 Monitoring the all-mutant focused-target run and full gate; no new failures have required production changes.
 The selected-target baseline encountered a linker bus error with /tmp almost full. Restarted with scratch files under target/ and target filters applied to both build and test; workspace tests and doctests have passed in the full gate.
 Monitoring mutation progress using structured outcomes; recording surviving locations for the report while the full gate continues.
+Monitoring mutation progress using structured outcomes; recording surviving locations for the report while the full gate continues.
