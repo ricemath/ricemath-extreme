@@ -13,6 +13,7 @@ printf "gev_l_moments(0, 1, 0): l1=%.6f l2=%.6f t3=%.6f\n", @{$moments}{qw(l1 l2
 printf "mean_excess([1..5], 2) = %.6f\n", mean_excess( [ 1 .. 5 ], 2 );
 
 my $ok = eval { gev_pdf( 0, 0, -1, 0 ); 1 };
+
 my $error = $@;
 if ( !$ok && ref $error && $error->isa('Math::RiceMath::Extreme::Error') ) {
     print "caught: ", $error->kind_name, "\n";
