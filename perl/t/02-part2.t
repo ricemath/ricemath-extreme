@@ -61,7 +61,7 @@ sub replay {
             is( $error->field,    $field eq q{-}   ? q{}                  : $field, q{C field} );
             is( $error->position, ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,  q{C position} );
             ok( length $error->reason, q{C reason} );
-            is( "$error",         $error->reason, q{stringification} );
+            is( "$error", $error->reason, q{stringification} );
             for my $number (qw(expected found index expected_value found_value)) {
                 is( $error->$number, undef, q{unset number} );
             }
@@ -93,6 +93,20 @@ sub replay {
     return;
 }
 replay();
+
+# Given a missing override, when loading, then the error names both lookup locations.
+{
+    local $ENV{RICEMATH_EXTREME_LIB} = q{/nonexistent/ricemath-extreme-library};
+    is( system(
+            $^X, q{-I}, ( -d q{perl} ? q{perl/} : q{} ) . q{lib}, q{-e},
+            q{eval { require Math::RiceMath::Extreme }; my $e = $@;
+          exit !(ref($e) eq "Math::RiceMath::Extreme::Error::LibraryNotFound"
+              && "$e" =~ /RICEMATH_EXTREME_LIB=.*repository default=/s)}
+        ),
+        0,
+        q{missing library error}
+    );
+}
 done_testing;
 
 1;
