@@ -260,30 +260,22 @@ static void run_part3(void)
     double out[2] = {0};
     float out32[2] = {0};
     size_t count = 0;
-    check(rm_extreme_gev_l_kurtosis(0, out, NULL) == 0, "gev_l_kurtosis");
-    check(rm_extreme_gpd_l_kurtosis(0, out, NULL) == 0, "gpd_l_kurtosis");
-    check(rm_extreme_gev_return_period(2, 0, 1, 0, out, NULL) == 0, "gev_return_period");
-    check(rm_extreme_gpd_return_period(2, 0.5, 0, 1, 0, out, NULL) == 0, "gpd_return_period");
-    check(rm_extreme_gev_return_level_interval(10, 0, 1, 0, cov, 1.96, out, NULL) == 0, "gev_return_level_interval");
-    check(rm_extreme_gpd_return_level_interval(10, 0.5, 0, 1, 0, cov, 1.96, out, NULL) == 0, "gpd_return_level_interval");
-    check(rm_extreme_runs_cluster_count(data, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count");
-    check(rm_extreme_runs_extremal_index(data, 9, 3, 1, out, NULL) == 0, "runs_extremal_index");
-    check(rm_extreme_intervals_extremal_index(data, 9, 3, out, NULL) == 0, "intervals_extremal_index");
-    check(rm_extreme_hill_estimator(data, 9, 4, out, NULL) == 0, "hill_estimator");
-    check(rm_extreme_moment_estimator(data, 9, 4, out, NULL) == 0, "moment_estimator");
-    check(rm_extreme_pickands_estimator(data, 9, 2, out, NULL) == 0, "pickands_estimator");
-    check(rm_extreme_gev_l_kurtosis_f32(0, out32, NULL) == 0, "gev_l_kurtosis_f32");
-    check(rm_extreme_gpd_l_kurtosis_f32(0, out32, NULL) == 0, "gpd_l_kurtosis_f32");
-    check(rm_extreme_gev_return_period_f32(2, 0, 1, 0, out32, NULL) == 0, "gev_return_period_f32");
-    check(rm_extreme_gpd_return_period_f32(2, 0.5, 0, 1, 0, out32, NULL) == 0, "gpd_return_period_f32");
-    check(rm_extreme_gev_return_level_interval_f32(10, 0, 1, 0, cov32, 1.96, out32, NULL) == 0, "gev_return_level_interval_f32");
-    check(rm_extreme_gpd_return_level_interval_f32(10, 0.5, 0, 1, 0, cov32, 1.96, out32, NULL) == 0, "gpd_return_level_interval_f32");
-    check(rm_extreme_runs_cluster_count_f32(data32, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count_f32");
-    check(rm_extreme_runs_extremal_index_f32(data32, 9, 3, 1, out32, NULL) == 0, "runs_extremal_index_f32");
-    check(rm_extreme_intervals_extremal_index_f32(data32, 9, 3, out32, NULL) == 0, "intervals_extremal_index_f32");
-    check(rm_extreme_hill_estimator_f32(data32, 9, 4, out32, NULL) == 0, "hill_estimator_f32");
-    check(rm_extreme_moment_estimator_f32(data32, 9, 4, out32, NULL) == 0, "moment_estimator_f32");
-    check(rm_extreme_pickands_estimator_f32(data32, 9, 2, out32, NULL) == 0, "pickands_estimator_f32");
+#define PART3(S, DATA, COV, OUT) \
+check(F(gev_l_kurtosis, S)(0, OUT, NULL) == 0, "gev_l_kurtosis"); \
+    check(F(gpd_l_kurtosis, S)(0, OUT, NULL) == 0, "gpd_l_kurtosis"); \
+    check(F(gev_return_period, S)(2, 0, 1, 0, OUT, NULL) == 0, "gev_return_period"); \
+    check(F(gpd_return_period, S)(2, 0.5, 0, 1, 0, OUT, NULL) == 0, "gpd_return_period"); \
+    check(F(gev_return_level_interval, S)(10, 0, 1, 0, COV, 1.96, OUT, NULL) == 0, "gev_return_level_interval"); \
+    check(F(gpd_return_level_interval, S)(10, 0.5, 0, 1, 0, COV, 1.96, OUT, NULL) == 0, "gpd_return_level_interval"); \
+    check(F(runs_cluster_count, S)(DATA, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count"); \
+    check(F(runs_extremal_index, S)(DATA, 9, 3, 1, OUT, NULL) == 0, "runs_extremal_index"); \
+    check(F(intervals_extremal_index, S)(DATA, 9, 3, OUT, NULL) == 0, "intervals_extremal_index"); \
+    check(F(hill_estimator, S)(DATA, 9, 4, OUT, NULL) == 0, "hill_estimator"); \
+    check(F(moment_estimator, S)(DATA, 9, 4, OUT, NULL) == 0, "moment_estimator"); \
+    check(F(pickands_estimator, S)(DATA, 9, 2, OUT, NULL) == 0, "pickands_estimator");
+    PART3(, data, cov, out)
+    PART3(_f32, data32, cov32, out32)
+#undef PART3
 }
 
 int main(void)
