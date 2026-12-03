@@ -49,7 +49,7 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
                 .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
             close(result.loc, shift + scale * fit.loc);
             close(result.scale, scale * fit.scale);
-            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
+            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}: shift={shift} scale={scale} fit={fit:?} result={result:?}");
         }
         assert!(
             likelihood(data, fit)? >= likelihood(data, gev_fit_pwm(data)?)?,
@@ -109,7 +109,7 @@ fn bounded_dense_samples_converge_after_affine_changes() {
                 .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
             close(result.loc, shift + scale * fit.loc);
             close(result.scale, scale * fit.scale);
-            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
+            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}: shift={shift} scale={scale} fit={fit:?} result={result:?}");
         }
     }
 }
