@@ -63,17 +63,19 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 
 /// Likelihood, analytic score and Hessian in `(loc, ln(scale), shape)`.
 fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3]; 3])> {
-    evaluate_values(data.iter().copied(), theta)
+    evaluate_values(data.iter().copied(), theta, false)
 }
 
 /// Evaluate observations supplied in the coordinates used by the optimizer.
 fn evaluate_values<T: Float>(
     data: impl Iterator<Item = T>,
     theta: &[T; 3],
+    compensated: bool,
 ) -> Option<(T, [T; 3], [[T; 3]; 3])> {
     let [m, s, xi] = *theta;
     let q = (-s).exp();
     let (mut value, mut g, mut h) = (T::ZERO, [T::ZERO; 3], [[T::ZERO; 3]; 3]);
+    let mut correction = T::ZERO;
     for x in data {
         let z = (x - m) * q;
         let u = xi * z;
@@ -93,7 +95,14 @@ fn evaluate_values<T: Float>(
             [q * inv2, z * inv2, z * z * inv2],
             [q * z * inv2, z * z * inv2, z * z * z * rpp],
         ];
-        value = value - s - (T::ONE + xi) * l - e;
+        if compensated {
+            let term = -s - (T::ONE + xi) * l - e - correction;
+            let next = value + term;
+            correction = (next - value) - term;
+            value = next;
+        } else {
+            value = value - s - (T::ONE + xi) * l - e;
+        }
         for (j, gj) in g.iter_mut().enumerate() {
             let lj = *dl.get(j)?;
             *gj = *gj + a * lj;
@@ -170,19 +179,13 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
         start[2] = T::ZERO;
     }
     let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
-    let result = newton_max(|p| evaluate(data, p), start, weights);
-    let refine = result.as_ref().is_ok_and(|fit| {
-        evaluate(data, fit).is_some_and(|(value, score, _)| {
-            let bound = T::from_f64(64.0) * T::EPSILON * (T::ONE + value.abs());
-            score[0].abs() * scale > bound || score[1].abs() > bound || score[2].abs() > bound
-        })
-    });
-    let [loc, s, shape] = match result {
-        Ok(fit) if !refine => fit,
-        Ok(_) | Err(Error::NoConvergence { .. }) => {
+    let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
+        Ok(fit) => fit,
+        Err(Error::NoConvergence { .. }) => {
             // Large locations can round away Newton corrections. Retry in units of
             // the starting scale, subtracting the origin before fitting location.
-            let normalized = |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p);
+            let normalized =
+                |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p, true);
             let fit = newton_max(normalized, [T::ZERO, T::ZERO, start[2]], [T::ONE; 3])?;
             let [a, b, shape] = newton_max(normalized, fit, [T::ONE; 3])?;
             [m + scale * a, scale.ln() + b, shape]
