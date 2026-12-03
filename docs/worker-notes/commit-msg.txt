@@ -1,5 +1,0 @@
-EXTREME-MUTANTS-1-SOLVE: tests for src/solve.rs mutants
-
-Add trace-based tests in the cfg(test) module of src/solve.rs and the list of equivalent mutants in docs/mutants/1-solve.md.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
