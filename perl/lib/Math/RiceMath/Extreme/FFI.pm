@@ -2,8 +2,9 @@ package Math::RiceMath::Extreme::FFI;
 use strict;
 use warnings;
 
-package Math::RiceMath::Extreme::FFI::Detail
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 use strict;
 use warnings;
 
@@ -23,8 +24,9 @@ sub define {
     );
 }
 
-package Math::RiceMath::Extreme::FFI::Params
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI::Params; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 
 sub define {
     require FFI::Platypus::Record;
@@ -32,8 +34,9 @@ sub define {
     return record_layout_1( double => q{loc}, double => q{scale}, double => q{shape} );
 }
 
-package Math::RiceMath::Extreme::FFI::Params32
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI::Params32; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 
 sub define {
     require FFI::Platypus::Record;
@@ -41,8 +44,9 @@ sub define {
     return record_layout_1( float => q{loc}, float => q{scale}, float => q{shape} );
 }
 
-package Math::RiceMath::Extreme::FFI::LMoments
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI::LMoments; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 
 sub define {
     require FFI::Platypus::Record;
@@ -50,8 +54,9 @@ sub define {
     return record_layout_1( double => q{l1}, double => q{l2}, double => q{l3}, double => q{t3} );
 }
 
-package Math::RiceMath::Extreme::FFI::LMoments32
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI::LMoments32; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 
 sub define {
     require FFI::Platypus::Record;
@@ -59,7 +64,9 @@ sub define {
     return record_layout_1( float => q{l1}, float => q{l2}, float => q{l3}, float => q{t3} );
 }
 
-package Math::RiceMath::Extreme::FFI;  ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#<<<
+package Math::RiceMath::Extreme::FFI; ## no critic (Modules::ProhibitMultiplePackages) -- C layout.
+#>>>
 use File::Basename qw(dirname);
 use File::Spec;
 use Carp qw(croak);
