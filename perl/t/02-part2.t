@@ -98,10 +98,14 @@ replay();
 {
     local $ENV{RICEMATH_EXTREME_LIB} = q{/nonexistent/ricemath-extreme-library};
     is( system(
-            $^X, q{-I}, ( -d q{perl} ? q{perl/} : q{} ) . q{lib}, q{-e},
-            q{eval { require Math::RiceMath::Extreme }; my $e = $@;}
-            . q{exit !(ref($e) eq "Math::RiceMath::Extreme::Error::LibraryNotFound"}
-            . q{ && "$e" =~ /RICEMATH_EXTREME_LIB=.*repository default=/s)}
+            $^X,
+            q{-I},
+            ( -d q{perl} ? q{perl/} : q{} ) . q{lib},
+            q{-e},
+            q{require Math::RiceMath::Extreme::FFI;}
+                . q{eval { Math::RiceMath::Extreme::FFI::library() }; my $e = $@;}
+                . q{exit !(ref($e) eq "Math::RiceMath::Extreme::Error::LibraryNotFound"}
+                . q{ && "$e" =~ /RICEMATH_EXTREME_LIB=.*repository default=/s)}
         ),
         0,
         q{missing library error}
