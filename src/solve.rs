@@ -133,16 +133,17 @@ mod tests {
     }
     use core::cell::RefCell;
     type Case = (fn(f64) -> f64, f64, f64, f64, f64, usize);
-    fn trace(
-        f: impl Fn(f64) -> f64,
-        lo: f64,
-        hi: f64,
-        target: f64,
-    ) -> (Vec<f64>, Result<f64, Error>) {
-        let seen = RefCell::new(Vec::new());
+    fn trace(f: impl Fn(f64) -> f64, lo: f64, hi: f64, target: f64) -> (Seen, Result<f64, Error>) {
+        let seen = RefCell::new(Seen {
+            xs: [0.0; 64],
+            n: 0,
+        });
         let res = solve_monotone(
             |x| {
-                seen.borrow_mut().push(x);
+                let mut s = seen.borrow_mut();
+                let n = s.n;
+                s.xs[n] = x;
+                s.n = n + 1;
                 f(x)
             },
             lo,
@@ -150,6 +151,22 @@ mod tests {
             target,
         );
         (seen.into_inner(), res)
+    }
+    #[derive(PartialEq, Debug)]
+    struct Seen {
+        xs: [f64; 64],
+        n: usize,
+    }
+    impl Seen {
+        fn len(&self) -> usize {
+            self.n
+        }
+    }
+    impl core::ops::Index<usize> for Seen {
+        type Output = f64;
+        fn index(&self, i: usize) -> &f64 {
+            &self.xs[i]
+        }
     }
     #[test]
     fn linear_function_lands_on_the_root_at_the_first_step() {
