@@ -199,3 +199,12 @@ fn extreme_ranges_never_return_nonfinite_parameters() {
         }
     }
 }
+
+#[test]
+fn zero_log_moments_keep_the_degeneracy_reason() {
+    // Given a constant positive tail, when both log moments vanish, then degeneracy is reported.
+    assert_eq!(
+        moment_estimator(&[2.0_f64; 4], 3),
+        Err(Error::NoValue { reason: "the log moments are degenerate" })
+    );
+}
