@@ -64,7 +64,7 @@ fn scan(source: &str) -> io::Result<String> {
 #[test]
 fn given_lint_attributes_when_scanned_then_count_lints_and_require_reasons() -> io::Result<()> {
     assert_eq!(
-        scan("#![expect(dead_code, clippy::unwrap_used, reason = \"helper()\")]" )?,
+        scan("#![expect(dead_code, clippy::unwrap_used, reason = \"helper()\")]")?,
         "2\n"
     );
     assert_eq!(
