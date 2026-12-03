@@ -18,3 +18,5 @@ First gate stopped at Go staticcheck because its default cache is read-only. All
 - 2026-12-03T11:18:24Z launcher: no commit for 60 s; 624 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-26f9870baaba4afb81c034dd221b67ff.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
 Rerun passed all Rust, C, no_std and documentation checks again. Go lint is now running with a writable target-directory cache; the original filesystem-cache failure has not recurred.
 Go staticcheck/golangci-lint passed with zero issues; race tests and benchmarks passed. Only Go cross-builds and the final WebAssembly gate step remain.
+Full gate with writable cache: exit 0, elapsed 195.329 s.
+Complete: gate exited 0 and ended GATE GREEN, including types check (3 exports, 52 members) and exact-bit replay (15411 rows: 7737 f64, 7674 f32). Both required intentional failures were observed and restored; missing-prerequisite branches passed. Use the recorded counts, seconds and fault trials for the launcher commit message. No git writes or publishing performed.
