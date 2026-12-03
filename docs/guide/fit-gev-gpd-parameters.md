@@ -43,7 +43,7 @@ From the [validation report](../validation-report.json): `worst` is the largest 
 |---|---|---|---|
 | `gev_fit_pwm` | 1.53 | 1.48 | 256 |
 | `gpd_fit_pwm` | 0.230 | 1.28 | 256 |
-| `gev_fit_mle` | 0.797 | 0.673 | 1024 |
+| `gev_fit_mle` | 0.797 | 65.6 | 1024 |
 | `gpd_fit_mle` | 0.153 | 0.336 | 1024 |
 
 ## Avoid pitfalls
