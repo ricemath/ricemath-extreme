@@ -7,3 +7,4 @@ Added strict-threshold, unclamped-interval, overflow and private derivative test
 Corrected exact gap calculations after failing focused tests; using sum overflow to exercise unusable GPD starts.
 Seven integration regressions and four private helper tests now pass; clippy and baseline mutation run remain in progress.
 Added strict series-switch tests using one-ulp changes to the cached ratio, avoiding copied derivative formulas.
+Focused mutation selection contains 39 candidates; checking moved GPD validation locations and equivalents while gate runs.
