@@ -265,8 +265,8 @@ check(F(gev_l_kurtosis, S)(0, OUT, NULL) == 0, "gev_l_kurtosis"); \
     check(F(gpd_l_kurtosis, S)(0, OUT, NULL) == 0, "gpd_l_kurtosis"); \
     check(F(gev_return_period, S)(2, 0, 1, 0, OUT, NULL) == 0, "gev_return_period"); \
     check(F(gpd_return_period, S)(2, 0.5, 0, 1, 0, OUT, NULL) == 0, "gpd_return_period"); \
-    check(F(gev_return_level_interval, S)(10, 0, 1, 0, COV, 1.96, OUT, NULL) == 0, "gev_return_level_interval"); \
-    check(F(gpd_return_level_interval, S)(10, 0.5, 0, 1, 0, COV, 1.96, OUT, NULL) == 0, "gpd_return_level_interval"); \
+    check(F(gev_return_level_interval, S)(10, 0, 1, 0, COV, 2, OUT, NULL) == 0, "gev_return_level_interval"); \
+    check(F(gpd_return_level_interval, S)(10, 0.5, 0, 1, 0, COV, 2, OUT, NULL) == 0, "gpd_return_level_interval"); \
     check(F(runs_cluster_count, S)(DATA, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count"); \
     check(F(runs_extremal_index, S)(DATA, 9, 3, 1, OUT, NULL) == 0, "runs_extremal_index"); \
     check(F(intervals_extremal_index, S)(DATA, 9, 3, OUT, NULL) == 0, "intervals_extremal_index"); \
