@@ -6,3 +6,4 @@ Confirmed all 51 ABI calls and detail offsets; initial Node import fails because
 - 2026-12-03T10:40:08Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-ab8137d5cd9f4f94bfe73f96d6ce0c6b.md, wasm/js/extreme.js, wasm/js/package.json.
 Added all 51 named members, raw named calls, typed result shapes, package metadata, and repeatable documentation checks.
 Wasm release build succeeded; documented Node checks pass: core values 0.36787944117144233 and 1; errors and declaration members PASS.
+All 102 named calls match raw module results; all load forms, memory growth, and frozen snapshots pass. Added these checks to the documentation.
