@@ -228,9 +228,16 @@ def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
     """Count expected lints and reject forbidden or unexplained attributes."""
     count = 0
     for attribute in rust_attributes(text):
-        if re.search(r"\ballow\s*\(", attribute):
+        # Strings can document lint syntax or explain an exception; neither is a lint.
+        syntax = re.sub(
+            r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"',
+            lambda match: " " if match.group().startswith(("//", "/*")) else '""',
+            attribute,
+            flags=re.DOTALL,
+        )
+        if re.search(r"\ballow\s*\(", syntax):
             faults.append(f"check_lints: {name}: allow attribute is forbidden")
-        for match in re.finditer(r"\bexpect\s*\((.*?)\)", attribute, re.DOTALL):
+        for match in re.finditer(r"\bexpect\s*\((.*?)\)", syntax, re.DOTALL):
             body = match.group(1)
             if not re.search(r'\breason\s*=\s*"', body):
                 faults.append(f"check_lints: {name}: expect attribute needs a reason string")
