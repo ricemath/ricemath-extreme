@@ -5,10 +5,7 @@
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | `wasm/` crate, calls 4-6, 15-28, 31-38 | done |
-| 2 | the other calls | open |
-| 3 | JavaScript wrapper | open |
-| 4 | gate step: types check, fixture replay | open |
-| 5 | document and example | open |
+| 2-5 | other calls, JavaScript wrapper, gate step, example | open |
 
 ## Module ABI
 
@@ -34,8 +31,7 @@ matrix gives its rows.
 | 4 | `gpd_fit_mle` | threshold, data | loc, scale, shape |
 | 5 | `gev_log_likelihood` | loc, scale, shape, data | 1 value |
 | 6 | `gpd_log_likelihood` | threshold, scale, shape, data | 1 value |
-| 15-19 | `gev_pdf`, `gev_ln_pdf`, `gev_cdf`, `gev_sf`, `gev_quantile` | x (p), loc, scale, shape | 1 value |
-| 20-24 | `gpd_pdf`, `gpd_ln_pdf`, `gpd_cdf`, `gpd_sf`, `gpd_quantile` | x (p), loc, scale, shape | 1 value |
+| 15-24 | `gev_*` (15-19), `gpd_*` (20-24): `pdf`, `ln_pdf`, `cdf`, `sf`, `quantile` | x (p), loc, scale, shape | 1 value |
 | 25-28 | `gev_mean`, `gev_variance`, `gpd_mean`, `gpd_variance` | loc, scale, shape | 1 value |
 | 31 | `gpd_profile_log_likelihood` | threshold, shape, data | 2 values |
 | 32 | `gpd_shape_profile_interval` | threshold, critical, data | 2 values |
