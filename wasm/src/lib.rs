@@ -135,58 +135,13 @@ fn sample3<T: Float>(a: &[f64], o: &mut Vec<f64>, f: Sample3<T>, n: &[&str]) -> 
     Ok(())
 }
 
-/// Calls the function with the number `function`; no formula lives here.
-///
-/// Leading scalars come in the parameter order of the Rust function; a data slice is the rest
-/// of the list. The result list is cleared first and holds the values in field or row order.
-///
-/// # Errors
-/// `Fault::BadCall` for a wrong count, an unknown number, a number that a later part adds or
-/// a list above `MAX_VALUES`; `Fault::Core` when the core function fails.
-pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    if args.len() > MAX_VALUES {
-        return Err(Fault::BadCall("too many values"));
-    }
+/// The calls of the likelihood family whose list ends in a data slice.
+fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let d = ["data", "data_len"];
     let names = |tail: &[&'static str]| -> Vec<&'static str> {
         d.iter().chain(tail).copied().chain(["out"]).collect()
     };
     match function {
-        4 => {
-            let ([threshold], data) = lead::<T, 1>(args)?;
-            let p: Params<T> = core(
-                gpd_mle::gpd_fit_mle(&data, threshold),
-                &names(&["threshold"]),
-            )?;
-            push(out, [p.loc, p.scale, p.shape]);
-        }
-        5 => sample3::<T>(
-            args,
-            out,
-            likelihood::gev_log_likelihood,
-            &names(&["loc", "scale", "shape"]),
-        )?,
-        6 => sample3::<T>(
-            args,
-            out,
-            likelihood::gpd_log_likelihood,
-            &names(&["threshold", "scale", "shape"]),
-        )?,
-        15 => scalar4::<T>(args, out, gev::gev_pdf, &X4)?,
-        16 => scalar4::<T>(args, out, gev::gev_ln_pdf, &X4)?,
-        17 => scalar4::<T>(args, out, gev::gev_cdf, &X4)?,
-        18 => scalar4::<T>(args, out, gev::gev_sf, &X4)?,
-        19 => scalar4::<T>(args, out, gev::gev_quantile, &P4)?,
-        20 => scalar4::<T>(args, out, gpd::gpd_pdf, &X4)?,
-        21 => scalar4::<T>(args, out, gpd::gpd_ln_pdf, &X4)?,
-        22 => scalar4::<T>(args, out, gpd::gpd_cdf, &X4)?,
-        23 => scalar4::<T>(args, out, gpd::gpd_sf, &X4)?,
-        24 => scalar4::<T>(args, out, gpd::gpd_quantile, &P4)?,
-        25 => scalar3::<T>(args, out, moments::gev_mean)?,
-        26 => scalar3::<T>(args, out, moments::gev_variance)?,
-        27 => scalar3::<T>(args, out, moments::gpd_mean)?,
-        28 => scalar3::<T>(args, out, moments::gpd_variance)?,
         31 | 32 => {
             let ([threshold, last], data) = lead::<T, 2>(args)?;
             let n = names(&[
@@ -254,6 +209,64 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 push(out, m.into_iter().flatten());
             }
         }
+        _ => return Err(Fault::BadCall("unknown function number")),
+    }
+    Ok(())
+}
+
+/// Calls the function with the number `function`; no formula lives here.
+///
+/// Leading scalars come in the parameter order of the Rust function; a data slice is the rest
+/// of the list. The result list is cleared first and holds the values in field or row order.
+///
+/// # Errors
+/// `Fault::BadCall` for a wrong count, an unknown number, a number that a later part adds or
+/// a list above `MAX_VALUES`; `Fault::Core` when the core function fails.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("too many values"));
+    }
+    let d = ["data", "data_len"];
+    let names = |tail: &[&'static str]| -> Vec<&'static str> {
+        d.iter().chain(tail).copied().chain(["out"]).collect()
+    };
+    match function {
+        4 => {
+            let ([threshold], data) = lead::<T, 1>(args)?;
+            let p: Params<T> = core(
+                gpd_mle::gpd_fit_mle(&data, threshold),
+                &names(&["threshold"]),
+            )?;
+            push(out, [p.loc, p.scale, p.shape]);
+        }
+        5 => sample3::<T>(
+            args,
+            out,
+            likelihood::gev_log_likelihood,
+            &names(&["loc", "scale", "shape"]),
+        )?,
+        6 => sample3::<T>(
+            args,
+            out,
+            likelihood::gpd_log_likelihood,
+            &names(&["threshold", "scale", "shape"]),
+        )?,
+        15 => scalar4::<T>(args, out, gev::gev_pdf, &X4)?,
+        16 => scalar4::<T>(args, out, gev::gev_ln_pdf, &X4)?,
+        17 => scalar4::<T>(args, out, gev::gev_cdf, &X4)?,
+        18 => scalar4::<T>(args, out, gev::gev_sf, &X4)?,
+        19 => scalar4::<T>(args, out, gev::gev_quantile, &P4)?,
+        20 => scalar4::<T>(args, out, gpd::gpd_pdf, &X4)?,
+        21 => scalar4::<T>(args, out, gpd::gpd_ln_pdf, &X4)?,
+        22 => scalar4::<T>(args, out, gpd::gpd_cdf, &X4)?,
+        23 => scalar4::<T>(args, out, gpd::gpd_sf, &X4)?,
+        24 => scalar4::<T>(args, out, gpd::gpd_quantile, &P4)?,
+        25 => scalar3::<T>(args, out, moments::gev_mean)?,
+        26 => scalar3::<T>(args, out, moments::gev_variance)?,
+        27 => scalar3::<T>(args, out, moments::gpd_mean)?,
+        28 => scalar3::<T>(args, out, moments::gpd_variance)?,
+        31..=38 => call_data::<T>(function, args, out)?,
         0..=50 => return Err(Fault::BadCall("function is not available in this part")),
         _ => return Err(Fault::BadCall("unknown function number")),
     }
@@ -460,6 +473,10 @@ mod tests {
                 &[f(t(0.5), t(1.5), t(0.2)).unwrap_or(t(-1.0))],
             );
         }
+        every_data_function::<T>();
+    }
+    fn every_data_function<T: Float>() {
+        let t = |v: f64| T::from_f64(v);
         let d = conv::<T>(&DATA);
         let with = |lead: &[f64]| [lead, &DATA[..]].concat();
         same::<T>(
