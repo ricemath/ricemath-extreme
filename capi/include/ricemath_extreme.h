@@ -167,6 +167,42 @@ int32_t rm_extreme_gpd_profile_log_likelihood_f32(const float *data, size_t data
 /* The GPD shape profile interval, 2 values: lower and upper shape. */
 int32_t rm_extreme_gpd_shape_profile_interval(const double *data, size_t data_len, double threshold, double critical, double *out, rm_extreme_error_detail *detail);
 int32_t rm_extreme_gpd_shape_profile_interval_f32(const float *data, size_t data_len, float threshold, float critical, float *out, rm_extreme_error_detail *detail);
+/* The GEV unitless L-kurtosis. */
+int32_t rm_extreme_gev_l_kurtosis(double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_l_kurtosis_f32(float shape, float *out, rm_extreme_error_detail *detail);
+/* The GEV unitless return period. */
+int32_t rm_extreme_gev_return_period(double level, double loc, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_return_period_f32(float level, float loc, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GEV return-level interval in data units. */
+int32_t rm_extreme_gev_return_level_interval(double period, double loc, double scale, double shape, const double *cov, double z, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_return_level_interval_f32(float period, float loc, float scale, float shape, const float *cov, float z, float *out, rm_extreme_error_detail *detail);
+/* The GPD unitless L-kurtosis. */
+int32_t rm_extreme_gpd_l_kurtosis(double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_l_kurtosis_f32(float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD unitless return period. */
+int32_t rm_extreme_gpd_return_period(double level, double rate, double threshold, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_return_period_f32(float level, float rate, float threshold, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD return-level interval in data units. */
+int32_t rm_extreme_gpd_return_level_interval(double period, double rate, double threshold, double scale, double shape, const double *cov, double z, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_return_level_interval_f32(float period, float rate, float threshold, float scale, float shape, const float *cov, float z, float *out, rm_extreme_error_detail *detail);
+/* The hill estimator in unitless units. */
+int32_t rm_extreme_hill_estimator(const double *data, size_t data_len, size_t k, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_hill_estimator_f32(const float *data, size_t data_len, size_t k, float *out, rm_extreme_error_detail *detail);
+/* The moment estimator in unitless units. */
+int32_t rm_extreme_moment_estimator(const double *data, size_t data_len, size_t k, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_moment_estimator_f32(const float *data, size_t data_len, size_t k, float *out, rm_extreme_error_detail *detail);
+/* The pickands estimator in unitless units. */
+int32_t rm_extreme_pickands_estimator(const double *data, size_t data_len, size_t k, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_pickands_estimator_f32(const float *data, size_t data_len, size_t k, float *out, rm_extreme_error_detail *detail);
+/* The unitless intervals extremal index. */
+int32_t rm_extreme_intervals_extremal_index(const double *data, size_t data_len, double threshold, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_intervals_extremal_index_f32(const float *data, size_t data_len, float threshold, float *out, rm_extreme_error_detail *detail);
+/* The runs cluster count. */
+int32_t rm_extreme_runs_cluster_count(const double *data, size_t data_len, double threshold, size_t run, size_t *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_runs_cluster_count_f32(const float *data, size_t data_len, float threshold, size_t run, size_t *out, rm_extreme_error_detail *detail);
+/* The unitless runs extremal index. */
+int32_t rm_extreme_runs_extremal_index(const double *data, size_t data_len, double threshold, size_t run, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_runs_extremal_index_f32(const float *data, size_t data_len, float threshold, size_t run, float *out, rm_extreme_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
