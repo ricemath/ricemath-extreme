@@ -150,3 +150,12 @@ fn equal_tail_observations_have_zero_hill_index() {
     // Given a positive constant tail, when its log ratios are averaged, then the index is zero.
     assert_eq!(hill_estimator(&[2.0_f64; 4], 3), Ok(0.0));
 }
+
+#[test]
+fn exponential_stationary_sample_is_returned_exactly() {
+    // Given mean=variance=1 and second raw moment=2, when fit, then the exponential score is zero.
+    // The third raw moment is 5, so the stationary point has a negative definite Hessian.
+    let fit = gpd_fit_mle(&[0.0_f64, 0.0, 1.0, 1.0, 1.0, 3.0], 0.0).unwrap();
+    assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
+}

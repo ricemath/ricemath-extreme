@@ -14,3 +14,4 @@ Monitoring mutation progress using structured outcomes; recording surviving loca
 Monitoring mutation progress using structured outcomes; recording surviving locations for the report while the full gate continues.
 - 2026-12-03T10:50:32Z launcher: no commit for 60 s; 594 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/wasm.md, docs/worker-notes/demand-88e87b6fecbd48baa535ec3971dba27b.md, tests/mutants_2_threshold_gev_mle.rs, wasm/Cargo.toml, wasm/src/lib.rs.
 All-mutant exploration is too slow under the CPU cap; switched to the exact 40 reported operators, mapping moved GPD validation into profile_data. The run selected exactly 40 candidates, with build and test target filters.
+Added an exact exponential stationary sample (mean=variance=1, second moment=2, third moment=5) to distinguish changed initialization arithmetic by returned bits without hard-coded fixture values.
