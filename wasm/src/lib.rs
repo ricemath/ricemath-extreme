@@ -13,6 +13,7 @@ use ricemath_extreme_capi::{Fault as CoreFault, RmExtremeErrorDetail, fault_of};
 pub const RM_EXTREME_WASM_BAD_CALL: i32 = 100;
 /// The most values that an argument list may hold.
 pub const MAX_VALUES: usize = 16_777_216;
+const MAX_VALUES_U32: u32 = 16_777_216;
 /// Names of the functions; the index is the function number (0 to 30: order of the C exports).
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 51] = [
@@ -43,6 +44,10 @@ pub enum Fault {
 const X4: [&str; 5] = ["x", "loc", "scale", "shape", "out"];
 const P4: [&str; 5] = ["p", "loc", "scale", "shape", "out"];
 const M3: [&str; 4] = ["loc", "scale", "shape", "out"];
+const WRONG: Fault = Fault::BadCall("wrong argument count");
+type Fn4<T> = fn(T, T, T, T) -> Result<T, Error>;
+type Fn3<T> = fn(T, T, T) -> Result<T, Error>;
+type Sample3<T> = fn(&[T], T, T, T) -> Result<T, Error>;
 
 fn core<R>(result: Result<R, Error>, names: &[&str]) -> Result<R, Fault> {
     result.map_err(|e| Fault::Core(fault_of(&e, names)))
@@ -50,21 +55,22 @@ fn core<R>(result: Result<R, Error>, names: &[&str]) -> Result<R, Fault> {
 fn exact<T: Float, const N: usize>(args: &[f64]) -> Result<[T; N], Fault> {
     <[f64; N]>::try_from(args)
         .map(|a| a.map(T::from_f64))
-        .map_err(|_| Fault::BadCall("wrong argument count"))
+        .map_err(|_| WRONG)
 }
 /// Splits `N` leading scalars from the data that is the rest of the list.
 fn lead<T: Float, const N: usize>(args: &[f64]) -> Result<([T; N], Vec<T>), Fault> {
-    let bad = || Fault::BadCall("wrong argument count");
-    let (head, rest) = args.split_at_checked(N).ok_or_else(bad)?;
-    let head = exact::<T, N>(head)?;
-    Ok((head, rest.iter().map(|v| T::from_f64(*v)).collect()))
+    let (head, rest) = args.split_at_checked(N).ok_or(WRONG)?;
+    Ok((
+        exact::<T, N>(head)?,
+        rest.iter().map(|v| T::from_f64(*v)).collect(),
+    ))
 }
 fn push<T: Float>(out: &mut Vec<f64>, values: impl IntoIterator<Item = T>) {
     out.extend(values.into_iter().map(Float::to_f64));
 }
 /// The count `v` as an integer, or `None` when it is not a whole count in range.
 fn count_of(v: f64) -> Option<usize> {
-    let (mut low, mut high) = (0_u32, 16_777_216_u32);
+    let (mut low, mut high) = (0_u32, MAX_VALUES_U32);
     while low <= high {
         let mid = low + (high - low) / 2;
         match f64::from(mid).total_cmp(&v) {
@@ -75,10 +81,6 @@ fn count_of(v: f64) -> Option<usize> {
     }
     None
 }
-type Fn4<T> = fn(T, T, T, T) -> Result<T, Error>;
-type Fn3<T> = fn(T, T, T) -> Result<T, Error>;
-type Sample3<T> = fn(&[T], T, T, T) -> Result<T, Error>;
-
 /// Names for `fault_of`: the data pair, then `tail`, then the output.
 fn names(tail: &[&'static str]) -> Vec<&'static str> {
     ["data", "data_len"]
@@ -110,27 +112,36 @@ fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         34 => {
             let ([th, blocks, loc, scale, shape], d) = lead::<T, 5>(args)?;
             let v = likelihood::point_process_log_likelihood(&d, th, blocks, loc, scale, shape);
-            let n = names(&["threshold", "blocks", "loc", "scale", "shape"]);
-            push(out, [core(v, &n)?]);
+            push(
+                out,
+                [core(
+                    v,
+                    &names(&["threshold", "blocks", "loc", "scale", "shape"]),
+                )?],
+            );
         }
-        35 | 36 => {
-            let ([loc, scale, shape], d) = lead::<T, 3>(args)?;
-            let n = names(&["loc", "scale", "shape"]);
-            if function == 35 {
-                push(out, core(likelihood::gev_score(&d, loc, scale, shape), &n)?);
-            } else {
-                let m = likelihood::gev_observed_information(&d, loc, scale, shape);
-                push(out, core(m, &n)?.into_iter().flatten());
-            }
-        }
-        37 | 38 => {
-            let ([th, scale, shape], d) = lead::<T, 3>(args)?;
-            let n = names(&["threshold", "scale", "shape"]);
-            if function == 37 {
-                push(out, core(likelihood::gpd_score(&d, th, scale, shape), &n)?);
-            } else {
-                let m = likelihood::gpd_observed_information(&d, th, scale, shape);
-                push(out, core(m, &n)?.into_iter().flatten());
+        35..=38 => {
+            let ([x, y, z], d) = lead::<T, 3>(args)?;
+            let n = names(&[
+                if function < 37 { "loc" } else { "threshold" },
+                "scale",
+                "shape",
+            ]);
+            match function {
+                35 => push(out, core(likelihood::gev_score(&d, x, y, z), &n)?),
+                36 => push(
+                    out,
+                    core(likelihood::gev_observed_information(&d, x, y, z), &n)?
+                        .into_iter()
+                        .flatten(),
+                ),
+                37 => push(out, core(likelihood::gpd_score(&d, x, y, z), &n)?),
+                _ => push(
+                    out,
+                    core(likelihood::gpd_observed_information(&d, x, y, z), &n)?
+                        .into_iter()
+                        .flatten(),
+                ),
             }
         }
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -172,20 +183,13 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             push(out, [core(f(&d, x, y, z), &n)?]);
         }
         15..=24 => {
-            let fs: [Fn4<T>; 10] = [
-                gev::gev_pdf,
-                gev::gev_ln_pdf,
-                gev::gev_cdf,
-                gev::gev_sf,
-                gev::gev_quantile,
-                gpd::gpd_pdf,
-                gpd::gpd_ln_pdf,
-                gpd::gpd_cdf,
-                gpd::gpd_sf,
-                gpd::gpd_quantile,
-            ];
+            #[rustfmt::skip]
+            let fs: [Fn4<T>; 10] = [gev::gev_pdf, gev::gev_ln_pdf, gev::gev_cdf, gev::gev_sf, gev::gev_quantile,
+                gpd::gpd_pdf, gpd::gpd_ln_pdf, gpd::gpd_cdf, gpd::gpd_sf, gpd::gpd_quantile];
             let [w, x, y, z] = exact::<T, 4>(args)?;
-            let f = fs[usize::try_from(function - 15).unwrap_or(0)];
+            let f = fs
+                .get(usize::try_from(function - 15).unwrap_or(99))
+                .ok_or(WRONG)?;
             let n = if function % 5 == 4 { &P4 } else { &X4 };
             push(out, [core(f(w, x, y, z), n)?]);
         }
@@ -197,7 +201,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
                 moments::gpd_variance,
             ];
             let [x, y, z] = exact::<T, 3>(args)?;
-            let f = fs[usize::try_from(function - 25).unwrap_or(0)];
+            let f = fs
+                .get(usize::try_from(function - 25).unwrap_or(99))
+                .ok_or(WRONG)?;
             push(out, [core(f(x, y, z), &M3)?]);
         }
         31..=38 => call_data::<T>(function, args, out)?,
@@ -365,18 +371,10 @@ mod tests {
     }
     fn every_function<T: Float>() {
         let t = T::from_f64;
-        let four: [(u32, Fn4<T>); 10] = [
-            (15, gev::gev_pdf),
-            (16, gev::gev_ln_pdf),
-            (17, gev::gev_cdf),
-            (18, gev::gev_sf),
-            (19, gev::gev_quantile),
-            (20, gpd::gpd_pdf),
-            (21, gpd::gpd_ln_pdf),
-            (22, gpd::gpd_cdf),
-            (23, gpd::gpd_sf),
-            (24, gpd::gpd_quantile),
-        ];
+        #[rustfmt::skip]
+        let four: [(u32, Fn4<T>); 10] = [(15, gev::gev_pdf), (16, gev::gev_ln_pdf), (17, gev::gev_cdf),
+            (18, gev::gev_sf), (19, gev::gev_quantile), (20, gpd::gpd_pdf), (21, gpd::gpd_ln_pdf),
+            (22, gpd::gpd_cdf), (23, gpd::gpd_sf), (24, gpd::gpd_quantile)];
         for (n, f) in four {
             same::<T>(
                 n,
@@ -384,12 +382,9 @@ mod tests {
                 &[ok(f(t(0.6), t(0.0), t(1.5), t(0.2)))],
             );
         }
-        let three: [(u32, Fn3<T>); 4] = [
-            (25, moments::gev_mean),
-            (26, moments::gev_variance),
-            (27, moments::gpd_mean),
-            (28, moments::gpd_variance),
-        ];
+        #[rustfmt::skip]
+        let three: [(u32, Fn3<T>); 4] = [(25, moments::gev_mean), (26, moments::gev_variance),
+            (27, moments::gpd_mean), (28, moments::gpd_variance)];
         for (n, f) in three {
             same::<T>(n, &[0.5, 1.5, 0.2], &[ok(f(t(0.5), t(1.5), t(0.2)))]);
         }
