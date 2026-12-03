@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_extreme as rx
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +21,7 @@ ROW_FUNCTIONS = [n for n in rx.__all__ if n.startswith(("gev_", "gpd_", "point_"
 
 
 def _names() -> list[str]:
-    """The function names of the replay stream, in its index order."""
+    """Return the function names of the replay stream, in its index order."""
     text = (ROOT / "wasm" / "src" / "lib.rs").read_text(encoding="utf-8")
     block = text.split("FUNCTION_NAMES", 1)[1].split("];", 1)[0]
     return re.findall(r'c"(\w+)"', block)
@@ -67,12 +66,16 @@ def _bits(values: list[float], width: str) -> list[bytes]:
 
 @pytest.mark.skipif(not RESULTS, reason="RICEMATH_EXTREME_RESULTS is not set")
 def test_every_function_of_the_row_is_replayed() -> None:
+    """Check every function of the row is replayed."""
     covered = {name for name, *_ in _rows()}
     assert {n for n in ROW_FUNCTIONS if n.endswith("_f32")} <= {c for c in covered if "_f32" in c}
 
 
 @pytest.mark.parametrize(("name", "width", "args", "expected"), _rows())
-def test_bits_of_the_rust_core(name: str, width: str, args: list[float], expected: list[float]) -> None:
+def test_bits_of_the_rust_core(
+    name: str, width: str, args: list[float], expected: list[float]
+) -> None:
+    """Check bits of the rust core."""
     function = getattr(rx, name + ("_f32" if width == "f32" else ""))
     params = list(inspect.signature(function).parameters)
     scalars = len(params) - ("data" in params)
@@ -94,6 +97,7 @@ def test_bits_of_the_rust_core(name: str, width: str, args: list[float], expecte
     ],
 )
 def test_error_classes(call: object, status: int, name: str, kind: type[rx.ExtremeError]) -> None:
+    """Check error classes."""
     with pytest.raises(kind) as caught:
         call()  # type: ignore[operator]
     error = caught.value
@@ -104,6 +108,7 @@ def test_error_classes(call: object, status: int, name: str, kind: type[rx.Extre
 
 
 def test_stub_names_and_parameters() -> None:
+    """Check stub names and parameters."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text(encoding="utf-8"))
     stubs = {}
     for node in tree.body:
@@ -120,6 +125,7 @@ def test_stub_names_and_parameters() -> None:
 
 
 def test_version_is_the_crate_version() -> None:
+    """Check version is the crate version."""
     cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)
     assert match
@@ -127,6 +133,7 @@ def test_version_is_the_crate_version() -> None:
 
 
 def test_missing_library_fails_the_import() -> None:
+    """Check missing library fails the import."""
     env = {**os.environ, "RICEMATH_EXTREME_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     run = subprocess.run(

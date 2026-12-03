@@ -71,11 +71,11 @@ def _make(
         return_annotation="Params" if shape is None else "float | tuple",
     )
 
-    def call(*args: Any, **kwargs: Any) -> Any:
-        values: list[Any] = []
+    def call(*args: object, **kwargs: object) -> object:
+        values: list[object] = []
         for kind, value in zip(kinds, signature.bind(*args, **kwargs).args, strict=True):
             if kind == "D":
-                data = [float(v) for v in value]
+                data = [float(v) for v in value]  # type: ignore[attr-defined]
                 values += [(number * len(data))(*data), len(data)]
             else:
                 values.append(int(value) if kind == "z" else float(value))

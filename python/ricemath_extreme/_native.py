@@ -85,7 +85,7 @@ FIXED = {
 
 
 def argtypes(kinds: str, out: str, suffix: str) -> list[type]:
-    """The ctypes argument types of one C function at one precision."""
+    """Return the ctypes argument types of one C function at one precision."""
     single = suffix == "_f32"
     number = ctypes.c_float if single else ctypes.c_double
     params = ParamsF32 if single else Params

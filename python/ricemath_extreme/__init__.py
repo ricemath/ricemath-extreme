@@ -29,5 +29,5 @@ __all__ = [
     "Params",
     "UnknownError",
     "__version__",
-    *PUBLIC,
+    *list(PUBLIC),
 ]
