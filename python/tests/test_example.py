@@ -86,7 +86,9 @@ def test_repository_python_entries() -> None:
         assert text in section
     changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     unreleased = changes.split("## Unreleased\n", 1)[1].split("\n## ", 1)[0]
-    assert "Python ctypes package" in unreleased and "docs/python.md" in unreleased
+    assert "Python ctypes package" in unreleased
+    assert "docs/python.md" in unreleased
     plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
     rows = plan.split("## Rows\n", 1)[1].split("\n## ", 1)[0]
-    assert "| PYTHON-1 to -4 |" in rows and "docs/python.md" in rows
+    assert "| PYTHON-1 to -4 |" in rows
+    assert "docs/python.md" in rows

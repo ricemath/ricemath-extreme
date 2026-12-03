@@ -43,7 +43,7 @@ for GEV and `rate, scale, shape` for GPD. Gradients use those same orders.
 `shape`; GPD fits keep the supplied threshold as `loc`. `LMoments` has `l1`, `l2`,
 `l3`, `t3`, where `t3` is L-skewness. Vectors and matrices are tuples (matrices
 are tuples of rows); interval results are `(lower, upper)`. The profile likelihood
-returns `(log_likelihood, scale)`. GEV scores have 3 components and information
+returns `(scale, log_likelihood)`. GEV scores have 3 components and information
 is 3 by 3; GPD scores have 2 components and information is 2 by 2.
 
 Shape is Coles' `xi`: positive shape means a heavy upper tail. For comparisons,
