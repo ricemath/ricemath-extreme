@@ -1,0 +1,4 @@
+This row adds tests for the forty reported threshold and maximum-likelihood mutants.
+I will use exact boundary cases and existing reference fixtures, with private helper tests where needed.
+Production code and generated fixtures remain unchanged; surviving equivalent mutants will be documented.
+Focused Rust tests, mutation checks where available, and the project gate will validate the change.
