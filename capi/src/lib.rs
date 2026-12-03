@@ -526,18 +526,6 @@ data_array! { "The GPD score, 2 values in scale, shape order.", rm_extreme_gpd_s
 data_array! { "The GPD observed information, 4 values row by row in scale, shape order.", rm_extreme_gpd_observed_information, rm_extreme_gpd_observed_information_f32, likelihood::gpd_observed_information, threshold, scale, shape }
 data_array! { "The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood.", rm_extreme_gpd_profile_log_likelihood, rm_extreme_gpd_profile_log_likelihood_f32, gpd_mle::gpd_profile_log_likelihood, threshold, shape }
 data_array! { "The GPD shape profile interval, 2 values: lower and upper shape.", rm_extreme_gpd_shape_profile_interval, rm_extreme_gpd_shape_profile_interval_f32, gpd_mle::gpd_shape_profile_interval, threshold, critical }
-numbers! { "The GEV unitless L-kurtosis.", rm_extreme_gev_l_kurtosis, rm_extreme_gev_l_kurtosis_f32, lmoments::gev_l_kurtosis, shape }
-numbers! { "The GEV unitless return period.", rm_extreme_gev_return_period, rm_extreme_gev_return_period_f32, return_level::gev_return_period, level, loc, scale, shape }
-interval! { "The GEV return-level interval in data units.", rm_extreme_gev_return_level_interval, rm_extreme_gev_return_level_interval_f32, return_level::gev_return_level_interval, period, loc, scale, shape }
-numbers! { "The GPD unitless L-kurtosis.", rm_extreme_gpd_l_kurtosis, rm_extreme_gpd_l_kurtosis_f32, lmoments::gpd_l_kurtosis, shape }
-numbers! { "The GPD unitless return period.", rm_extreme_gpd_return_period, rm_extreme_gpd_return_period_f32, return_level::gpd_return_period, level, rate, threshold, scale, shape }
-interval! { "The GPD return-level interval in data units.", rm_extreme_gpd_return_level_interval, rm_extreme_gpd_return_level_interval_f32, return_level::gpd_return_level_interval, period, rate, threshold, scale, shape }
-data_tail! { "The hill estimator in unitless units.", rm_extreme_hill_estimator, rm_extreme_hill_estimator_f32, threshold::hill_estimator }
-data_tail! { "The moment estimator in unitless units.", rm_extreme_moment_estimator, rm_extreme_moment_estimator_f32, threshold::moment_estimator }
-data_tail! { "The pickands estimator in unitless units.", rm_extreme_pickands_estimator, rm_extreme_pickands_estimator_f32, threshold::pickands_estimator }
-data_number! { "The unitless intervals extremal index.", rm_extreme_intervals_extremal_index, rm_extreme_intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
-data_clusters! { "The runs cluster count.", rm_extreme_runs_cluster_count, rm_extreme_runs_cluster_count_f32, threshold::runs_cluster_count, threshold }
-data_run! { "The unitless runs extremal index.", rm_extreme_runs_extremal_index, rm_extreme_runs_extremal_index_f32, threshold::runs_extremal_index, threshold }
 /// Extracts the kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]
