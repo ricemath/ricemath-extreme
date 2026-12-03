@@ -27,9 +27,7 @@ sys.stdout.write(f"gev_quantile_f32: {rx.gev_quantile_f32(0.99, 10, 2, 0.1):.9g}
 try:
     rx.gev_mean(loc, scale, 1)
 except rx.NoValueError as error:
-    sys.stdout.write(
-        f"gev_mean error: code={error.status} kind={error.kind} {error.kind_name}\n"
-    )
+    sys.stdout.write(f"gev_mean error: code={error.status} kind={error.kind} {error.kind_name}\n")
 try:
     rx.gev_cdf(level, loc, -1, shape)
 except rx.InvalidInputError as error:
