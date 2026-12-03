@@ -12,7 +12,7 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
-from ._functions import PUBLIC, Params
+from ._functions import PUBLIC, LMoments, Params
 from ._native import LIB, LibraryNotFoundError
 
 __version__: str = LIB.rm_extreme_version().decode()
@@ -21,6 +21,7 @@ __all__ = [
     "ExtremeError",
     "InvalidInputError",
     "Kind",
+    "LMoments",
     "LibraryNotFoundError",
     "NoConvergenceError",
     "NoValueError",
@@ -29,5 +30,6 @@ __all__ = [
     "Params",
     "UnknownError",
     "__version__",
-    *list(PUBLIC),
 ]
+
+__all__ += list(PUBLIC)

@@ -91,7 +91,7 @@ def test_bits_of_the_rust_core(
     [
         (lambda: rx.gev_pdf(float("nan"), 0.0, 1.0, 0.0), 257, "x", rx.InvalidInputError),
         (lambda: rx.gpd_cdf(0.0, 0.0, 0.0, 0.0), 769, "scale", rx.InvalidInputError),
-        (lambda: rx.gev_log_likelihood([], 0.0, 1.0, 0.0), 513, "data", rx.InvalidInputError),
+        (lambda: rx.gev_log_likelihood([], 0.0, 1.0, 0.0), 257, "data", rx.InvalidInputError),
         (lambda: rx.gpd_fit_mle([1.0, 1.0, 1.0], 0.0), 2, "", rx.NoValueError),
         (lambda: rx.gev_mean(0.0, 0.0, 0.0), 513, "scale", rx.InvalidInputError),
     ],

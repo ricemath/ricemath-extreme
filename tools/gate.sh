@@ -72,6 +72,20 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "Python bindings: lint and format"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+
+step "Python bindings: build C library and run tests"
+cargo build --offline --locked $J --release -p ricemath-extreme-capi
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH=python python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python binding tests"
+fi
+
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
 if command -v cc >/dev/null 2>&1; then
