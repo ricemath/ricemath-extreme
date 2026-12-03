@@ -25,7 +25,7 @@ is( $report->{missing},    [],             q{every function has a line in both p
 
 # Given no results variable, when this test starts, then it fails and names the variable.
 {
-    local $ENV{RICEMATH_EXTREME_RESULTS};
+    local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
     delete $ENV{RICEMATH_EXTREME_RESULTS};
     my $stderr = gensym;
     my $pid    = open3( my $in, my $out, $stderr, $^X, q{-I}, "$Bin/../lib", "$Bin/10-replay.t" );

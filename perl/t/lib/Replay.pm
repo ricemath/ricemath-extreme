@@ -127,7 +127,7 @@ sub replay {
     while ( my $line = <$fh> ) {
         chomp $line;
         croak q{row after END} if defined $report->{end};
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
             $report->{end} = 0 + $1;
             next;
         }
