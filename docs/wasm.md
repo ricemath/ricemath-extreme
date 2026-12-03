@@ -143,6 +143,29 @@ const declared = [...read("wasm/js/extreme.d.ts", "utf8").split("export interfac
 assert.deepEqual(declared, Object.keys(m.f64).sort());
 assert.deepEqual(declared, Object.keys(m.f32).sort());
 console.log("errors and declaration members: PASS");
+const rows = [...read("wasm/js/extreme.js", "utf8").matchAll(/^  \["(\w+)", "(\w+)", "([^"]+)"\],$/gm)];
+assert.equal(rows.length, m.functionNames.length);
+const data = Array.from({length:40}, (_,i) => m.f64.gpdQuantile((i+.5)/40,0,1,.3));
+const values = {data,loc:0,threshold:0,scale:1,shape:.2,x:.6,p:.6,period:50,rate:.1,level:2,critical:3.84,r:2,blocks:4,run:1,k:2,cov:[[.1,0,0],[0,.2,.01],[0,.01,.05]],z:1.96};
+for (const f of [m.f64, m.f32]) for (const [,member,name,names] of rows) {
+  const args = names.split(" ").map(n => values[n]);
+  if (name === "gev_r_largest_log_likelihood") args[args.length-1] = [...data].reverse();
+  const raw = f.call(name, args.flat(Infinity)), actual = f[member](...args);
+  assert.deepEqual(typeof actual === "number" ? [actual] : Array.isArray(actual) ? actual.flat() : Object.values(actual), raw);
+  if (typeof actual === "object") assert.ok(Object.isFrozen(actual));
+}
+const saved = m.f64.gevLMoments(0,1,.2), snapshot = Object.values(saved), old = m.exports.memory.buffer;
+m.f64.call("mean_excess", [0,...Array(200000).fill(1)]);
+assert.notEqual(m.exports.memory.buffer, old);
+assert.deepEqual(Object.values(saved), snapshot);
+m.exports.memory.grow(1);
+assert.equal(m.f32.gpdMean(0,1,0), 1);
+const bytes = read("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm");
+const padded = Buffer.concat([Buffer.alloc(7), bytes]);
+for (const source of [bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength), await WebAssembly.compile(bytes), padded.subarray(7)]) {
+  assert.equal((await load(source)).f64.gpdMean(0,1,0), 1);
+}
+console.log("102 named calls, memory growth, snapshots, all load forms: PASS");
 JS
 nice -n 10 tools/gate.sh
 ```
