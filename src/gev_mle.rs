@@ -173,7 +173,7 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 #[cfg(test)]
 mod mutation_tests {
     use super::{evaluate, ratio_derivatives};
-    use crate::{Float, special::log1p_ratio};
+    use crate::special::log1p_ratio;
 
     #[test]
     fn derivatives_at_zero_and_tiny_arguments() {

@@ -21,9 +21,9 @@ fn equality_is_not_an_exceedance() {
 
 #[test]
 fn intervals_with_one_long_gap_are_not_clamped() {
-    // Given gaps 1,1,1,6, when estimated, then the exact result is 8/5 divided by 4.
+    // Given gaps 1,1,1,6, when estimated, then the exact result is 5/8.
     let data = [2.0_f64, 2.0, 2.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0];
-    assert_eq!(intervals_extremal_index(&data, 1.0), Ok(0.4));
+    assert_eq!(intervals_extremal_index(&data, 1.0), Ok(0.625));
 }
 
 #[test]
@@ -51,11 +51,11 @@ fn degenerate_moments_and_one_equal_rank_gap_are_rejected() {
 
 #[test]
 fn pickands_handles_overflowing_rank_gaps() {
-    // Given gaps 3*2^1022 and 2^1022, when estimated, then the index is log2(3).
-    let unit = 2.0_f64.powi(1022);
-    let data = [-3.0 * unit, -2.0 * unit, -unit, 2.0 * unit];
+    // Given gaps 2.5*2^1023 and 0.5*2^1023, when estimated, then the index is log2(5).
+    let unit = 2.0_f64.powi(1023);
+    let data = [-1.5 * unit, -unit, -unit, 1.5 * unit];
     let actual = pickands_estimator(&data, 1).unwrap();
-    assert!((actual - 3.0_f64.log2()).abs() < 5e-13, "{actual}");
+    assert!((actual - 5.0_f64.log2()).abs() < 5e-13, "{actual}");
 }
 
 #[test]
@@ -74,7 +74,7 @@ fn overflowing_starting_scales_are_no_value() {
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        gpd_fit_mle(&[0.0_f64, 1e200, 2e200], 0.0),
+        gpd_fit_mle(&[0.0_f64, 1e308, 1.5e308], 0.0),
         Err(Error::NoValue { .. })
     ));
 }
