@@ -3,14 +3,12 @@
 ## Status
 
 The local package `python/ricemath_extreme` is not published. No wheel is provided.
-It calls the C library; it has no statistical formulas of its own and uses only
-the Python standard library at runtime. The tests use pytest.
+It calls the C library and uses only the Python standard library at runtime. Tests use pytest.
 
 ## Why ctypes
 
-`ctypes` ships with Python and loads the shared C library directly. There is no
-Python extension to compile and no additional runtime package to install.
-The Rust core still performs all statistical calculations through `libm`.
+`ctypes` ships with Python and loads the shared C library directly, without an extension build.
+The Rust core performs all statistical calculations through `libm`.
 
 ## Setup
 
@@ -56,8 +54,7 @@ data; runs and intervals estimators use time order. Other sample functions accep
 any order. See [the C API](c-api.md) and [the guides](guide/index.md) for support,
 input ranges, units and statistical interpretation.
 
-Each numerical name below maps to the C name in its row. Scalar results are
-`float`, except `runs_cluster_count` and its f32 variant, which return `int`.
+Each numerical name maps to its C name. Scalars are `float`; cluster counts are `int`.
 
 | Python name | C function | Python arguments | Result |
 |---|---|---|---|
