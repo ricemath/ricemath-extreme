@@ -159,3 +159,15 @@ fn exponential_stationary_sample_is_returned_exactly() {
     assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
     assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
 }
+
+#[test]
+fn location_stopping_rule_rejects_an_unfinished_fit() {
+    // Given a translated small-range sample, when location steps remain unresolved, then the fit fails.
+    let data = [3.0_f64, 2.0, 1.0, 0.0].map(|x| 8.0 + 0.1 * x);
+    assert_eq!(
+        gev_fit_mle(&data),
+        Err(Error::NoConvergence {
+            reason: "Newton iteration limit"
+        })
+    );
+}
