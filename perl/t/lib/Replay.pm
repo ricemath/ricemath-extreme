@@ -8,8 +8,7 @@ use Math::RiceMath::Extreme ();
 # Native function-number order. Each row gives the public name, the number of
 # scalars before a trailing sample (undef for scalar calls), and integer positions
 # in the public Perl argument list, where the sample occupies position zero.
-my @functions = ( [ q{sample_l_moments}, undef, [] ], );
-@functions = (
+my @functions = (
     [ q{sample_l_moments},   0, [] ],
     [ q{gev_fit_pwm},        0, [] ],
     [ q{gpd_fit_pwm},        1, [] ],
