@@ -68,3 +68,25 @@ def test_document_sections_and_api() -> None:
             )
         ):
             assert any(f"`{name}`" in row and f"`rm_extreme_{name}`" in row for row in rows)
+
+
+def test_repository_python_entries() -> None:
+    """Given repository indexes, when read, then Python appears in each requested section."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    start = readme.index("\n## JavaScript and WebAssembly\n")
+    python = readme.index("\n## Python\n", start)
+    licence = readme.index("\n## Citations and licence\n", python)
+    section = readme[python:licence]
+    for text in (
+        "python/ricemath_extreme",
+        "ctypes",
+        "not published",
+        "[docs/python.md](docs/python.md)",
+    ):
+        assert text in section
+    changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    unreleased = changes.split("## Unreleased\n", 1)[1].split("\n## ", 1)[0]
+    assert "Python ctypes package" in unreleased and "docs/python.md" in unreleased
+    plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
+    rows = plan.split("## Rows\n", 1)[1].split("\n## ", 1)[0]
+    assert "| PYTHON-1 to -4 |" in rows and "docs/python.md" in rows
