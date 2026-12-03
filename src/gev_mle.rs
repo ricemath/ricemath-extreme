@@ -186,6 +186,14 @@ mod mutation_tests {
     }
 
     #[test]
+    fn single_precision_zero_derivatives_are_exact() {
+        // Given zero shape, when derivatives use f32, then their analytic limits round exactly.
+        let (first, second) = ratio_derivatives(0.0_f32, 1.0_f32);
+        assert_eq!(first.to_bits(), (-0.5_f32).to_bits());
+        assert_eq!(second.to_bits(), (2.0_f32 / 3.0).to_bits());
+    }
+
+    #[test]
     fn derivatives_at_zero_and_tiny_arguments() {
         // Given the integral r(u)=integral_0^1 1/(1+ut) dt, its zero derivatives are exact.
         for u in [0.0_f64, 1e-20, -1e-20] {
