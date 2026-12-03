@@ -37,15 +37,16 @@ fn order_affine_and_likelihood() -> Result<(), Error> {
         .iter()
         .filter(|(n, _)| n.starts_with("gev_"))
     {
-        let fit = gev_fit_mle(data)?;
+        let fit = gev_fit_mle(data).unwrap_or_else(|e| panic!("{name}: original: {e:?}"));
         let reversed: Vec<_> = data.iter().rev().copied().collect();
-        let other = gev_fit_mle(&reversed)?;
+        let other = gev_fit_mle(&reversed).unwrap_or_else(|e| panic!("{name}: reversed: {e:?}"));
         close(fit.loc, other.loc);
         close(fit.scale, other.scale);
         assert!((fit.shape - other.shape).abs() < 1e-10, "{name}");
         for (shift, scale) in [(100.0, 1.0), (0.0, 3.0), (100.0, 3.0)] {
             let moved: Vec<_> = data.iter().map(|x| shift + scale * x).collect();
-            let result = gev_fit_mle(&moved)?;
+            let result = gev_fit_mle(&moved)
+                .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
             close(result.loc, shift + scale * fit.loc);
             close(result.scale, scale * fit.scale);
             assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
