@@ -8,3 +8,4 @@ Corrected exact gap calculations after failing focused tests; using sum overflow
 Seven integration regressions and four private helper tests now pass; clippy and baseline mutation run remain in progress.
 Added strict series-switch tests using one-ulp changes to the cached ratio, avoiding copied derivative formulas.
 Focused mutation selection contains 39 candidates; checking moved GPD validation locations and equivalents while gate runs.
+Added exact error-reason assertions and nonzero-shape curvature; these distinguish redundant-looking guards with different public error details.
