@@ -1,3 +1,0 @@
-- Reviewed the retained finding: the diff against 93d85d5 changes only tests/fixtures.rs (plus docs/gate files).
-- Cause of the failing test: the reader in tests/fixtures.rs required the generator header on line 1; dense fixtures put a density comment first. The code under src/ is not wrong, so no product change is justified.
-- No cargo on this machine (rc 127), so no test run here. Made no change; the mechanical "product file changed" check cannot be met without an invented change.
