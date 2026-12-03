@@ -30,5 +30,5 @@ __all__ = [
     "Params",
     "UnknownError",
     "__version__",
-    *list(PUBLIC),
+    *PUBLIC.keys(),
 ]

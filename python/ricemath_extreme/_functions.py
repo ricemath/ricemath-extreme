@@ -115,6 +115,26 @@ for _name, _kinds, _out in (
         _function.restype = ctypes.c_int32
 
 
+def _inputs(kinds: str, args: tuple, number: type) -> list[object]:
+    values: list[object] = []
+    for kind, value in zip(kinds, args, strict=True):
+        if kind == "D":
+            data = [float(v) for v in value]  # type: ignore[attr-defined]
+            values += [(number * len(data))(*data), len(data)]
+        elif kind == "c":
+            matrix = [list(row) for row in value]  # type: ignore[attr-defined]
+            if len(matrix) != 3 or any(len(row) != 3 for row in matrix):
+                message = "cov must be a 3 by 3 matrix"
+                raise ValueError(message)
+            values.append((number * 9)(*(float(v) for row in matrix for v in row)))
+        else:
+            if kind == "z" and not 0 <= int(value) <= ctypes.c_size_t(-1).value:
+                message = "count must fit size_t"
+                raise ValueError(message)
+            values.append(int(value) if kind == "z" else float(value))
+    return values
+
+
 def _make(
     name: str,
     names: str,
@@ -145,22 +165,7 @@ def _make(
     )
 
     def call(*args: object, **kwargs: object) -> object:
-        values: list[object] = []
-        for kind, value in zip(kinds, signature.bind(*args, **kwargs).args, strict=True):
-            if kind == "D":
-                data = [float(v) for v in value]  # type: ignore[attr-defined]
-                values += [(number * len(data))(*data), len(data)]
-            elif kind == "c":
-                matrix = [list(row) for row in value]  # type: ignore[attr-defined]
-                if len(matrix) != 3 or any(len(row) != 3 for row in matrix):
-                    message = "cov must be a 3 by 3 matrix"
-                    raise ValueError(message)
-                values.append((number * 9)(*(float(v) for row in matrix for v in row)))
-            else:
-                if kind == "z" and not 0 <= int(value) <= ctypes.c_size_t(-1).value:
-                    message = "count must fit size_t"
-                    raise ValueError(message)
-                values.append(int(value) if kind == "z" else float(value))
+        values = _inputs(kinds, signature.bind(*args, **kwargs).args, number)
         if shape is None:
             out = (_native.ParamsF32 if single else _native.Params)()
         elif shape == "LMoments":

@@ -468,7 +468,7 @@ macro_rules! data_run {
         /// Input and output storage must not overlap. Each call uses its own detail struct.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* run: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
-            finish(run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
+            finish(crate::run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
                 not_null("data", data.cast_mut())?;
                 not_null("out", out)?;
                 // SAFETY: null was rejected and the caller guarantees data_len readable elements.
@@ -496,7 +496,7 @@ macro_rules! data_clusters {
         /// Input and output storage must not overlap. Each call uses its own detail struct.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* run: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
-            finish(run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
+            finish(crate::run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
                 not_null("data", data.cast_mut())?;
                 not_null("out", out)?;
                 // SAFETY: null was rejected and the caller guarantees data_len readable elements.
