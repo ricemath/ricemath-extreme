@@ -173,7 +173,7 @@ def _make(
         else:
             out = ((ctypes.c_size_t if output == "z" else number) * math.prod(shape))()
         detail = _native.Detail()
-        outputs = [ctypes.byref(out)]
+        outputs = [ctypes.byref(out)] if shape is None or shape == "LMoments" else [out]
         if output == "g":
             outputs = [
                 ctypes.cast(ctypes.byref(out, i * ctypes.sizeof(number)), ctypes.POINTER(number))

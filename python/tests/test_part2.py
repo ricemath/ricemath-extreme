@@ -529,20 +529,19 @@ def test_core_bits(name: str, args: tuple, f64: str, f32: str, suffix: str) -> N
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
-    ("name", "args", "status", "field", "reason"),
+    ("name", "args", "expected"),
     [
-        ("gev_l_moments", (0.0, 0.0, 0.0), 513, "scale", "must be positive"),
-        ("gev_return_level", (1.0, 0.0, 1.0, 0.0), 257, "period", "must be greater than one"),
-        ("sample_l_moments", ([],), 513, "data", "too few values"),
-        ("gev_fit_pwm", ([],), 513, "data", "too few values"),
-        ("gev_fit_mle", ([],), 513, "data", "too few values"),
-        ("hill_estimator", (DATA[0], 0), 769, "k", "requires 1 <= k < n"),
+        ("gev_l_moments", (0.0, 0.0, 0.0), (513, "scale", "must be positive")),
+        ("gev_return_level", (1.0, 0.0, 1.0, 0.0), (257, "period", "must be greater than one")),
+        ("sample_l_moments", ([],), (513, "data", "too few values")),
+        ("gev_fit_pwm", ([],), (513, "data", "too few values")),
+        ("gev_fit_mle", ([],), (513, "data", "too few values")),
+        ("hill_estimator", (DATA[0], 0), (769, "k", "requires 1 <= k < n")),
     ],
 )
-def test_error_detail(
-    name: str, args: tuple, status: int, field: str, reason: str, *, suffix: str
-) -> None:
+def test_error_detail(name: str, args: tuple, expected: tuple[int, str, str], suffix: str) -> None:
     """Given invalid input, when called, then the C status and detail survive the binding."""
+    status, field, reason = expected
     with pytest.raises(rx.InvalidInputError) as caught:
         getattr(rx, name + suffix)(*args)
     error = caught.value
