@@ -5,37 +5,56 @@ use warnings;
 package Math::RiceMath::Extreme::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use strict;
 use warnings;
-use FFI::Platypus::Record;
-record_layout_1(
-    sint32         => q{code},
-    uint32         => q{set},
-    uint64         => q{expected},
-    uint64         => q{found},
-    uint64         => q{index},
-    double         => q{expected_value},
-    double         => q{found_value},
-    q{string(32)}  => q{field},
-    q{string(128)} => q{reason},
-);
+
+sub define {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import;
+    return record_layout_1(
+        sint32         => q{code},
+        uint32         => q{set},
+        uint64         => q{expected},
+        uint64         => q{found},
+        uint64         => q{index},
+        double         => q{expected_value},
+        double         => q{found_value},
+        q{string(32)}  => q{field},
+        q{string(128)} => q{reason},
+    );
+}
 
 package Math::RiceMath::Extreme::FFI::Params;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
-use FFI::Platypus::Record;
-record_layout_1( double => q{loc}, double => q{scale}, double => q{shape} );
+
+sub define {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import;
+    return record_layout_1( double => q{loc}, double => q{scale}, double => q{shape} );
+}
 
 package Math::RiceMath::Extreme::FFI::Params32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
-use FFI::Platypus::Record;
-record_layout_1( float => q{loc}, float => q{scale}, float => q{shape} );
+
+sub define {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import;
+    return record_layout_1( float => q{loc}, float => q{scale}, float => q{shape} );
+}
 
 package Math::RiceMath::Extreme::FFI::LMoments;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
-use FFI::Platypus::Record;
-record_layout_1( double => q{l1}, double => q{l2}, double => q{l3}, double => q{t3} );
+
+sub define {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import;
+    return record_layout_1( double => q{l1}, double => q{l2}, double => q{l3}, double => q{t3} );
+}
 
 package Math::RiceMath::Extreme::FFI::LMoments32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
-use FFI::Platypus::Record;
-record_layout_1( float => q{l1}, float => q{l2}, float => q{l3}, float => q{t3} );
+
+sub define {
+    require FFI::Platypus::Record;
+    FFI::Platypus::Record->import;
+    return record_layout_1( float => q{l1}, float => q{l2}, float => q{l3}, float => q{t3} );
+}
 
 package Math::RiceMath::Extreme::FFI;                ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
-use FFI::Platypus;
 use File::Basename qw(dirname);
 use File::Spec;
 use Carp qw(croak);
@@ -55,6 +74,12 @@ sub library {
                   reason => "C library not found: RICEMATH_EXTREME_LIB="
                 . ( $override // q{unset} )
                 . "; repository default=$default", );
+    }
+    require FFI::Platypus;
+    for my $class (qw(Detail Params Params32 LMoments LMoments32)) {
+        my $define = __PACKAGE__ . "::${class}::define";
+        no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- records are defined lazily by name.
+        &{$define}();
     }
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     return $ffi;
