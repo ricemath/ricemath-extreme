@@ -9,13 +9,13 @@ use ricemath_extreme::{Error, Params};
 #[test]
 fn replay_f64() {
     let r = common::replay::<f64, _>("gev_fit_mle", |d, _| gev_fit_mle(d).map(Out::from));
-    assert_eq!(r.counts(), (24, 9));
+    assert_eq!(r.counts(), (33, 9));
 }
 
 #[test]
 fn replay_f32() {
     let r = common::replay::<f32, _>("gev_fit_mle", |d, _| gev_fit_mle(d).map(Out::from));
-    assert_eq!(r.counts(), (24, 9));
+    assert_eq!(r.counts(), (33, 9));
 }
 
 fn likelihood(data: &[f64], p: Params<f64>) -> Result<f64, Error> {
@@ -97,18 +97,19 @@ fn invalid_and_constant_data() {
 }
 
 #[test]
-fn dense_probe() {
-    let text = std::fs::read_to_string("/tmp/gev-mle-dense-samples.tsv").unwrap();
-    for line in text.lines() {
-        let (name, values) = line.split_once('\t').unwrap();
-        let data: Vec<f64> = values.split(',').map(|v| v.parse().unwrap()).collect();
-        let mut cases = vec![("original", data.clone())];
-        cases.push(("reversed", data.iter().rev().copied().collect()));
+fn bounded_dense_samples_converge_after_affine_changes() {
+    // Given the three failing oracle samples, when shifted or scaled, then fits converge.
+    let samples = common::samples();
+    for name in ["gev_b_dense2", "gev_b_dense5", "gev_b_dense9"] {
+        let data = samples.get(name).expect("generated regression sample");
+        let fit = gev_fit_mle(data).unwrap_or_else(|e| panic!("{name}: {e:?}"));
         for (shift, scale) in [(100.0, 1.0), (0.0, 3.0), (100.0, 3.0)] {
-            cases.push((if shift == 0.0 { "scaled" } else if scale == 1.0 { "shifted" } else { "both" }, data.iter().map(|x| shift + scale * x).collect()));
-        }
-        for (case, data) in cases {
-            gev_fit_mle(&data).unwrap_or_else(|e| panic!("{name}: {case}: {e:?}"));
+            let moved: Vec<_> = data.iter().map(|x| shift + scale * x).collect();
+            let result = gev_fit_mle(&moved)
+                .unwrap_or_else(|e| panic!("{name}: shift={shift}, scale={scale}: {e:?}"));
+            close(result.loc, shift + scale * fit.loc);
+            close(result.scale, scale * fit.scale);
+            assert!((result.shape - fit.shape).abs() < 1e-10, "{name}");
         }
     }
 }
