@@ -147,15 +147,16 @@ mod tests {
     }
     #[test]
     fn probe() {
-        for (name, f, lo, hi, t) in [
-            ("cube", (|x: f64| x * x * x) as fn(f64) -> f64, -2.0, 4.0, 8.0),
+        let cases: [(&str, fn(f64) -> f64, f64, f64, f64); 7] = [
+            ("cube", |x: f64| x * x * x, -2.0, 4.0, 8.0),
             ("ninth", |x: f64| x.powi(9), 0.0, 2.0, 1.0),
             ("negexp", |x: f64| -x.exp(), 0.5, 2.0, -std::f64::consts::E),
             ("lin", |x: f64| 3.0 * x, 0.0, 10.0, 6.0),
             ("negcube", |x: f64| -(x * x * x), -2.0, 4.0, -8.0),
             ("tiny", |x: f64| x * x * x, -1e-200, 3e-200, 0.0),
             ("lin2", |x: f64| 2.0 * x + 1.0, -3.0, 5.0, 3.0),
-        ] {
+        ];
+        for (name, f, lo, hi, t) in cases {
             let (seen, r) = trace(f, lo, hi, t);
             println!("PROBE {name} n={} res={:?} {:?}", seen.len(), r.map(|v| v.to_bits()), seen.iter().map(|v| v.to_bits() % 100000).collect::<Vec<_>>());
         }
