@@ -159,17 +159,3 @@ fn exponential_stationary_sample_is_returned_exactly() {
     assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
     assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
 }
-
-#[test]
-fn investigate_location_weights() {
- let mut results=Vec::new();
- for data in [vec![0.0_f64,1.0,2.0,3.0,4.0,6.0,9.0,13.0,20.0],vec![0.0,1.0,2.0,3.0],vec![0.0,0.0,1.0,1.0,1.0,3.0],vec![0.0,0.5,2.0,4.0,8.0,32.0]] {
-  for shift in [8.0,1024.0,1e6,1e9,1e12] {
-   for factor in [0.001,0.1,1.0,1000.0] {
-    let moved:Vec<_>=data.iter().rev().map(|x|shift+factor*x).collect();
-    results.push((shift,factor,gev_fit_mle(&moved)));
-   }
-  }
- }
- assert!(results.is_empty(), "{results:?}");
-}
