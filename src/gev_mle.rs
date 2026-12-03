@@ -176,6 +176,16 @@ mod mutation_tests {
     use crate::special::log1p_ratio;
 
     #[test]
+    fn switch_boundary_uses_the_supplied_ratio() {
+        // Given |u|=1/8, when the cached ratio changes by one ulp, the closed branch observes it.
+        for u in [-0.125_f64, 0.125] {
+            let r = log1p_ratio(u);
+            let adjacent = f64::from_bits(r.to_bits() + 1);
+            assert_ne!(ratio_derivatives(u, r), ratio_derivatives(u, adjacent));
+        }
+    }
+
+    #[test]
     fn derivatives_at_zero_and_tiny_arguments() {
         // Given the integral r(u)=integral_0^1 1/(1+ut) dt, its zero derivatives are exact.
         for u in [0.0_f64, 1e-20, -1e-20] {
