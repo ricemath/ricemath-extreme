@@ -182,12 +182,11 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
         Ok(fit) => fit,
         Err(Error::NoConvergence { .. }) => {
-            // Large locations can round away Newton corrections. Retry in units of
-            // the starting scale, subtracting the origin before fitting location.
+            // Retry in units of the starting scale. Compensated likelihood sums
+            // prevent rounding noise from rejecting corrections near the maximum.
             let normalized =
                 |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p, true);
-            let fit = newton_max(normalized, [T::ZERO, T::ZERO, start[2]], [T::ONE; 3])?;
-            let [a, b, shape] = newton_max(normalized, fit, [T::ONE; 3])?;
+            let [a, b, shape] = newton_max(normalized, [T::ZERO, T::ZERO, start[2]], [T::ONE; 3])?;
             [m + scale * a, scale.ln() + b, shape]
         }
         Err(error) => return Err(error),
