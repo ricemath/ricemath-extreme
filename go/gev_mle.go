@@ -1,6 +1,9 @@
 package extreme
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // gevMlePoint evaluates the analytic score and Hessian in (loc, ln(scale), shape).
 func gevMlePoint[T Float](data []T) newtonEval[T] {
@@ -95,7 +98,8 @@ func GevFitMle[T Float](data []T) (Params[T], error) {
 	}
 	point, e := newtonMax(eval, start, []T{p.Scale / fmax(1, abs(p.Loc)), 1, 1})
 	if e != nil {
-		if _, ok := e.(*NoConvergenceError); !ok {
+		var noConvergence *NoConvergenceError
+		if !errors.As(e, &noConvergence) {
 			return Params[T]{}, e
 		}
 		// Use the same normalized, compensated retry as the Rust implementation.
