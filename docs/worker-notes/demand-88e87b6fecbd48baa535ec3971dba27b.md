@@ -8,3 +8,4 @@ Twelve integration tests pass in 0.03 s; the mutation baseline passes. Inspectin
 The unfiltered command was started, but per-mutant package-wide rebuilds exceed the session budget. Restarted all 609 mutations with the relevant Rust unit and integration targets, retaining the two-worker CPU cap; full gate continues separately.
 The gate has passed formatting, clippy, fixture/spec validation and language lint steps; workspace tests are running. No production code changes have been made.
 Monitoring the all-mutant focused-target run and full gate; no new failures have required production changes.
+Monitoring the all-mutant focused-target run and full gate; no new failures have required production changes.
