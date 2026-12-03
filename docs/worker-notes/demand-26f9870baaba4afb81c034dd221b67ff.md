@@ -10,3 +10,5 @@ Both fault injections failed as required and were reverted: missing Functions.ge
 Full gate has passed fixture/spec/doc checks, formatting, clippy, lint standards and entered workspace tests. Source and declarations now both reject default/export-list forms; no fixture or Cargo file changed.
 Additional replay rejection checks passed: missing END, incorrect END, missing function with adjusted count, changed result bit. Per-precision row counts {"f64":7737,"f32":7674}.
 Focused native stream: 15411 records in 16.838 s. Types and simulated prerequisite skips still pass.
+Positive Node replay: all 15411 rows equal in 0.574 s; no WebAssembly-only correction was needed. Waiting for remaining full-gate stages.
+Workspace tests passed; the gate is compiling no_std tests. Cargo reported shared-cache database-lock warnings but continued successfully. No project configuration changed.
