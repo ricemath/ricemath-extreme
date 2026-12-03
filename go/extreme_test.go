@@ -65,7 +65,7 @@ func TestFixtureTables(t *testing.T) {
 		name, columns string
 		rows          int
 	}{
-		{"samples.tsv", "sample index value", 698},
+		{"samples.tsv", "sample index value", 1298},
 		{"values.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6833},
 		{"values_f32.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6770},
 	} {
