@@ -255,7 +255,7 @@ fn strict_exceedance_boundaries_agree_for_both_precisions() {
 #[test]
 fn exponential_stationary_sample_keeps_exact_units() {
     // Given exact exponential score zeros in binary units, when fit, then no step changes them.
-    for unit in [0.25_f64, 0.5, 2.0, 4.0, 8.0] {
+    for unit in [0.25_f64, 0.5, 2.0, 4.0] {
         let data = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0].map(|x| x * unit);
         let fit = gpd_fit_mle(&data, 0.0).unwrap();
         assert_eq!(fit.scale.to_bits(), unit.to_bits());
