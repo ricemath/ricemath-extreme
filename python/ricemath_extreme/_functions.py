@@ -109,9 +109,10 @@ for _name, _kinds, _out in (
     _native.PROTOTYPES[_name] = (_kinds, _out)
     for _suffix in ("", "_f32"):
         _function = getattr(_native.LIB, _native.PREFIX + _name + _suffix)
-        _function.argtypes = _native.argtypes(_kinds, _out, _suffix)
+        _types = _native.argtypes(_kinds, _out, _suffix)
         if _out == "z":
-            _function.argtypes[-2] = ctypes.POINTER(ctypes.c_size_t)
+            _types[-2] = ctypes.POINTER(ctypes.c_size_t)
+        _function.argtypes = _types
         _function.restype = ctypes.c_int32
 
 
