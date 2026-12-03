@@ -2,3 +2,4 @@ This row adds tests for the forty reported threshold and maximum-likelihood muta
 I will use exact boundary cases and existing reference fixtures, with private helper tests where needed.
 Production code and generated fixtures remain unchanged; surviving equivalent mutants will be documented.
 Focused Rust tests, mutation checks where available, and the project gate will validate the change.
+Baseline mutation run started (609 mutants); empty CodeGraph index required direct source reads.
