@@ -42,8 +42,14 @@ fn lines(name: &str) -> Vec<Vec<String>> {
         .iter()
         .collect();
     let text = fs::read_to_string(&path).unwrap_or_default();
+    parse_lines(name, &text)
+}
+
+fn parse_lines(name: &str, text: &str) -> Vec<Vec<String>> {
     assert!(
-        text.starts_with("# generator: tools/oracle/gen_fixtures.py "),
+        text.lines()
+            .take_while(|line| line.starts_with('#'))
+            .any(|line| line.starts_with("# generator: tools/oracle/gen_fixtures.py ")),
         "{name}: header"
     );
     text.lines()
@@ -135,5 +141,35 @@ fn hard_cases_are_there() {
     assert!(
         rows.iter()
             .any(|r| field(r, 0) == "gev_fit_pwm" && field(r, 1) == "gev_c/shape")
+    );
+}
+
+#[test]
+fn density_comment_preserves_fixture_rows() {
+    // Given the generator's density prefix, parsing must preserve every original row.
+    for name in ["values.tsv", "values_f32.tsv"] {
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+            .iter()
+            .collect();
+        let text = fs::read_to_string(path).unwrap_or_default();
+        let dense = format!("# density: 10\n{text}");
+        assert_eq!(parse_lines(name, &dense), parse_lines(name, &text));
+    }
+}
+
+#[test]
+#[should_panic(expected = "missing.tsv: header")]
+fn density_comment_requires_generator_header() {
+    // Given density metadata alone, parsing must reject the missing provenance header.
+    parse_lines("missing.tsv", "# density: 10\nfunction\tvariant\n");
+}
+
+#[test]
+#[should_panic(expected = "misplaced.tsv: header")]
+fn generator_header_must_precede_columns() {
+    // Given a generator marker after the columns, parsing must reject it as data.
+    parse_lines(
+        "misplaced.tsv",
+        "# density: 10\nfunction\tvariant\n# generator: tools/oracle/gen_fixtures.py 1.0\n",
     );
 }
