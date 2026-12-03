@@ -4,9 +4,15 @@ import "math"
 
 // gevMlePoint evaluates the analytic score and Hessian in (loc, ln(scale), shape).
 func gevMlePoint[T Float](data []T) newtonEval[T] {
+	return gevMlePointWithSum(data, false)
+}
+
+// gevMlePointWithSum optionally compensates likelihood summation for a retry.
+func gevMlePointWithSum[T Float](data []T, compensated bool) newtonEval[T] {
 	return func(theta []T) (newtonPoint[T], bool) {
 		m, s, xi, q := theta[0], theta[1], theta[2], exp(-theta[1])
 		p := newtonPoint[T]{g: make([]T, 3), h: [][]T{make([]T, 3), make([]T, 3), make([]T, 3)}}
+		correction := T(0)
 		for _, x := range data {
 			z := T((x - m) * q)
 			u := T(xi * z)
@@ -24,7 +30,14 @@ func gevMlePoint[T Float](data []T) newtonEval[T] {
 				{T(q * inv2), T(z * inv2), T(T(z*z) * inv2)},
 				{T(T(q*z) * inv2), T(T(z*z) * inv2), T(T(T(z*z)*z) * rpp)},
 			}
-			p.v = p.v - s - T((1+xi)*l) - e
+			if compensated {
+				term := -s - T((1+xi)*l) - e - correction
+				next := p.v + term
+				correction = (next - p.v) - term
+				p.v = next
+			} else {
+				p.v = p.v - s - T((1+xi)*l) - e
+			}
 			for j, lj := range dl {
 				p.g[j] += T(a * lj)
 				for k, lk := range dl {
@@ -82,7 +95,22 @@ func GevFitMle[T Float](data []T) (Params[T], error) {
 	}
 	point, e := newtonMax(eval, start, []T{p.Scale / fmax(1, abs(p.Loc)), 1, 1})
 	if e != nil {
-		return Params[T]{}, e
+		if _, ok := e.(*NoConvergenceError); !ok {
+			return Params[T]{}, e
+		}
+		// Use the same normalized, compensated retry as the Rust implementation.
+		dataNormalized := make([]T, len(data))
+		for i, x := range data {
+			dataNormalized[i] = (x - p.Loc) / p.Scale
+		}
+		retry, retryError := newtonMax(gevMlePointWithSum(dataNormalized, true), []T{0, 0, start[2]}, []T{1, 1, 1})
+		if retryError != nil {
+			return Params[T]{}, retryError
+		}
+		if retry[2] <= -1 {
+			return Params[T]{}, e
+		}
+		point = []T{p.Loc + T(p.Scale*retry[0]), ln(p.Scale) + retry[1], retry[2]}
 	}
 	p = Params[T]{Loc: point[0], Scale: exp(point[1]), Shape: point[2]}
 	if !isFinite(p.Loc) || !isFinite(p.Scale) || p.Scale <= 0 || !isFinite(p.Shape) {
