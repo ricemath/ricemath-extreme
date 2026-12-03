@@ -9,3 +9,4 @@ Wasm release build succeeded; documented Node checks pass: core values 0.3678794
 All 102 named calls match raw module results; all load forms, memory growth, and frozen snapshots pass. Added these checks to the documentation.
 Documented focused script passes in 469 ms, including proof that unknown names preserve the module result without calling it. Gate lint stages pass; Rust checks continue.
 Gate workspace tests and documentation tests pass; no_std, C, and Go stages remain. No protected implementation files changed.
+Gate Rust, no_std, rustdoc, and C checks pass, including 143 C smoke checks. Go gate checks are running.
