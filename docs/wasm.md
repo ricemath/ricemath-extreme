@@ -8,7 +8,7 @@
 | 2 | other calls | done |
 | 3 | JavaScript wrapper and declarations | done |
 | 4 | wrapper gate step and fixture replay | done |
-| 5 | example | open |
+| 5 | example | done |
 
 ## Module ABI
 
@@ -110,20 +110,76 @@ For example, invalid scale has status 769 and code `invalid_input` in a density 
 An unknown function name throws status `STATUS.BAD_CALL` (100), code `bad_call`, and
 an empty input before any module call. Wrong argument counts also give status 100.
 
-Build from the repository root:
+## Build
+
+The owner installs the target as a toolchain setup step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+From the repository root, build the module offline:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
 ```
 
+The output is `target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_extreme_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. Load caller-supplied bytes with the local ES module wrapper:
+
 ```js
 import { readFile } from "node:fs/promises";
-import { load, ExtremeError } from "./wasm/js/extreme.js";
-const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm"));
-console.log(m.f64.gevCdf(0, 0, 1, 0), m.f32.gpdMean(0, 1, 0));
-try { m.f64.gevPdf(0, 0, -1, 0); }
-catch (error) { if (error instanceof ExtremeError) console.log(error.status, error.code, error.input); }
+import { load } from "./wasm/js/extreme.js";
+const module = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm"));
+console.log(module.f64.gevCdf(0, 0, 1, 0));
 ```
+
+Run this code from the repository root with `node --input-type=module`, or save
+it as an `.mjs` file at that root. The wrapper does not fetch the module.
+
+## Rules
+
+- Use one instance per thread. Calls share the instance's argument, result and
+  error buffers; do not overlap raw ABI calls on the same instance.
+- The import list is empty (`[]`): no WASI, JavaScript imports or wasm-bindgen
+  runtime is required. The wrapper instantiates with `{}`.
+- Both precisions use JavaScript numbers and `f64` ABI slots. An `f32` call
+  rounds each input to `f32` and widens the `f32` result to a JavaScript number.
+- A flat call accepts at most 16,777,216 argument values, including scalar
+  prefixes before sample data. Larger lists give `bad_call`.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not an `ExtremeError`.
+  Normal core errors throw `ExtremeError` with `status`, `code`, `input` and `reason`.
+- The JavaScript package is private, has no dependencies and is not published.
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) reads the module path from its first
+argument. It calls distribution, return-level, sample L-moment and threshold
+members, then prints the details of an invalid scale error. Every printed
+numeric result comes from the module.
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm
+```
+
+The gate runs this example and compares its output with the following block.
+Missing Node or the target prints `SKIPPED:` under the same conditions as replay.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+gevCdf: 0.36787944117144233
+gpdQuantile (f32): 5.178508281707764
+gevReturnLevel: 21.681952475926458
+sampleLMoments: {"l1":5,"l2":2.5,"l3":0.7000000000000002,"t3":0.2800000000000001}
+meanExcess: 4.333333333333333
+gevPdf error: status=769 code=invalid_input input=scale reason=must be finite and greater than 0
+```
+
+### Focused checks
 
 Focused checks (Node scripts, each below one minute): given the built module, loading
 and calling two members prints core results; invalid input and an unknown name throw
