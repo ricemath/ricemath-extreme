@@ -6,7 +6,8 @@ mod abi {
 use core::cell::RefCell;
 use core::cmp::Ordering;
 use core::ffi::CStr;
-use ricemath_extreme::{Error, Float, Params, gev, gpd, gpd_mle, likelihood, moments};
+use ricemath_extreme::{Error, Float, LMoments, Params, gev, gev_mle, gpd, gpd_mle, likelihood, lmoments, moments,
+    pwm_fit, return_level, sample, threshold};
 use ricemath_extreme_capi::{Fault as CoreFault, RmExtremeErrorDetail, fault_of};
 /// Status of a call that the module itself rejects.
 pub const RM_EXTREME_WASM_BAD_CALL: i32 = 100;
@@ -114,6 +115,71 @@ fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
     }
     Ok(())
 }
+fn lm<T: Float>(l: LMoments<T>) -> [T; 4] { [l.l1, l.l2, l.l3, l.t3] }
+fn pr<T: Float>(p: Params<T>) -> [T; 3] { [p.loc, p.scale, p.shape] }
+/// The scalar calls of return levels, periods, L-moments and mean excess (numbers 8 to 14, 29, 30, 39 to 44).
+fn call_scalar<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let five = matches!(function, 9 | 13 | 14 | 42 | 44);
+    let k = match function { 39 | 40 => 1, 29 | 30 => 3, 8 | 10 | 11 | 12 | 41 | 43 => 4, _ => 5 };
+    let cov = matches!(function, 12 | 14 | 43 | 44);
+    let total = k + if cov { 9 } else { 0 } + usize::from(matches!(function, 43 | 44));
+    if args.len() != total {
+        return Err(WRONG);
+    }
+    let v: Vec<T> = args.iter().map(|a| T::from_f64(*a)).collect();
+    let c: [[T; 3]; 3] = core::array::from_fn(|i| core::array::from_fn(|j| v.get(k + 3 * i + j).copied().unwrap_or(T::ZERO)));
+    let z = v.get(k + 9).copied().unwrap_or(T::ZERO);
+    let first = if matches!(function, 41 | 42 | 10) { "level" } else { "period" };
+    let tail: &[&str] = if five { &["rate", "threshold", "scale", "shape", "cov", "z"] } else { &["loc", "scale", "shape", "cov", "z"] };
+    let n: Vec<&str> = [first].iter().chain(tail).copied().chain(["out"]).collect();
+    let n = if k == 3 { &M3[..] } else if k == 1 { &["shape", "out"][..] } else if function == 10 { &["level", "threshold", "scale", "shape", "out"][..] } else { &n[..] };
+    match (function, v.as_slice()) {
+        (29, [a, b, d]) => push(out, lm(core(lmoments::gev_l_moments(*a, *b, *d), n)?)),
+        (30, [a, b, d]) => push(out, lm(core(lmoments::gpd_l_moments(*a, *b, *d), n)?)),
+        (39, [a]) => push(out, [core(lmoments::gev_l_kurtosis(*a), n)?]),
+        (40, [a]) => push(out, [core(lmoments::gpd_l_kurtosis(*a), n)?]),
+        (10, [a, b, d, e]) => push(out, [core(threshold::gpd_mean_excess(*a, *b, *d, *e), n)?]),
+        (8, [p, a, b, d]) => push(out, [core(return_level::gev_return_level(*p, *a, *b, *d), n)?]),
+        (11, [p, a, b, d]) => push(out, core(return_level::gev_return_level_gradient(*p, *a, *b, *d), n)?),
+        (12, [p, a, b, d, ..]) => push(out, [core(return_level::gev_return_level_variance(*p, *a, *b, *d, &c), n)?]),
+        (41, [p, a, b, d]) => push(out, [core(return_level::gev_return_period(*p, *a, *b, *d), n)?]),
+        (43, [p, a, b, d, ..]) => push(out, core(return_level::gev_return_level_interval(*p, *a, *b, *d, &c, z), n)?),
+        (9, [p, r, t, b, d]) => push(out, [core(return_level::gpd_return_level(*p, *r, *t, *b, *d), n)?]),
+        (13, [p, r, t, b, d]) => push(out, core(return_level::gpd_return_level_gradient(*p, *r, *t, *b, *d), n)?),
+        (14, [p, r, t, b, d, ..]) => push(out, [core(return_level::gpd_return_level_variance(*p, *r, *t, *b, *d, &c), n)?]),
+        (42, [p, r, t, b, d]) => push(out, [core(return_level::gpd_return_period(*p, *r, *t, *b, *d), n)?]),
+        (44, [p, r, t, b, d, ..]) => push(out, core(return_level::gpd_return_level_interval(*p, *r, *t, *b, *d, &c, z), n)?),
+        _ => return Err(WRONG),
+    }
+    Ok(())
+}
+/// The data calls of sample L-moments, fits and threshold tools (numbers 0 to 3, 7, 45 to 50).
+fn call_stat<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let lead_n = match function { 0 | 1 | 3 => 0, 45 | 46 => 2, _ => 1 };
+    let (_, d) = lead::<T, 0>(&[])?;
+    let _ = d;
+    let (sc, d) = args.split_at_checked(lead_n).map(|(h, r)| (h, r.iter().map(|v| T::from_f64(*v)).collect::<Vec<T>>())).ok_or(WRONG)?;
+    let th = sc.first().map_or(T::ZERO, |v| T::from_f64(*v));
+    let whole = |v: Option<&f64>| count_of(v.copied().unwrap_or(f64::NAN)).ok_or(Fault::BadCall("count is not a whole number"));
+    let n = names(&if lead_n == 0 { vec![] } else if function == 7 || function == 2 || function == 47 { vec!["threshold"] } else if function >= 48 { vec!["k"] } else { vec!["threshold", "run"] });
+    match function {
+        0 => push(out, lm(core(sample::sample_l_moments(&d), &n)?)),
+        1 => push(out, pr(core(pwm_fit::gev_fit_pwm(&d), &n)?)),
+        2 => push(out, pr(core(pwm_fit::gpd_fit_pwm(&d, th), &n)?)),
+        3 => push(out, pr(core(gev_mle::gev_fit_mle(&d), &n)?)),
+        7 => push(out, [core(threshold::mean_excess(&d, th), &n)?]),
+        45 => {
+            let c = core(threshold::runs_cluster_count(&d, th, whole(sc.get(1))?), &n)?;
+            out.push(f64::from(u32::try_from(c).unwrap_or(u32::MAX)));
+        }
+        46 => push(out, [core(threshold::runs_extremal_index(&d, th, whole(sc.get(1))?), &n)?]),
+        47 => push(out, [core(threshold::intervals_extremal_index(&d, th), &n)?]),
+        48 => push(out, [core(threshold::hill_estimator(&d, whole(sc.first())?), &n)?]),
+        49 => push(out, [core(threshold::moment_estimator(&d, whole(sc.first())?), &n)?]),
+        _ => push(out, [core(threshold::pickands_estimator(&d, whole(sc.first())?), &n)?]),
+    }
+    Ok(())
+}
 /// Calls function `function`; no formula lives here. Scalars come first, a data slice is the rest.
 ///
 /// # Errors
@@ -151,7 +217,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             push(out, [core(f(x, y, z), &M3)?]);
         }
         31..=38 => call_data::<T>(function, args, out)?,
-        0..=50 => return Err(Fault::BadCall("function is not available in this part")),
+        0..=3 | 7 | 45..=50 => call_stat::<T>(function, args, out)?,
+        8..=14 | 29 | 30 | 39..=44 => call_scalar::<T>(function, args, out)?,
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     Ok(())
