@@ -5,7 +5,9 @@
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | `wasm/` crate, calls 4-6, 15-28, 31-38 | done |
-| 2-5 | other calls, JavaScript wrapper, gate step, example | open |
+| 2 | other calls | done |
+| 3 | JavaScript wrapper and declarations | done |
+| 4-5 | wrapper gate step, example | open |
 
 ## Module ABI
 
@@ -39,3 +41,108 @@ matrix gives its rows.
 | 34 | `point_process_log_likelihood` | threshold, blocks, loc, scale, shape, data | 1 value |
 | 35, 36 | `gev_score`, `gev_observed_information` | loc, scale, shape, data | 3, 9 values |
 | 37, 38 | `gpd_score`, `gpd_observed_information` | threshold, scale, shape, data | 2, 4 values |
+
+## JavaScript wrapper
+
+`wasm/js/extreme.js` is an ES module for Node 22 and browsers. It exports `STATUS`,
+`ExtremeError`, and `load`. The private package has no dependencies. Its hand-written
+`extreme.d.ts` exports the result types and the `Functions` interface.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a view with a
+nonzero byte offset), or a compiled `WebAssembly.Module`. It performs no network access.
+The returned object has exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
+`exports` exposes the raw module ABI; `functionNames` lists its names in number order.
+Each precision has `call(name, args)`, which accepts a flat numeric list and returns a
+frozen result list. Numbers are resolved from `functionNames`, never hard-coded.
+The named members below take positional arguments in the listed order. `data` accepts
+an array or typed array; `cov` is a three-by-three array in row order. Inputs are not
+sorted or changed. The module rounds inputs and results for `f32`.
+
+Named scalar results are numbers. Fits return frozen `Params` objects with `loc`,
+`scale`, `shape`; L-moments return frozen `LMoments` objects with `l1`, `l2`, `l3`, `t3`.
+Other lists are frozen arrays; information matrices have frozen rows. Results are
+copied, so later calls and memory growth do not change them. Views are created after
+export calls, since those calls may grow memory.
+
+| Member | Module function | Arguments |
+| --- | --- | --- |
+| sampleLMoments | sample_l_moments | data |
+| gevFitPwm | gev_fit_pwm | data |
+| gpdFitPwm | gpd_fit_pwm | threshold, data |
+| gevFitMle | gev_fit_mle | data |
+| gpdFitMle | gpd_fit_mle | threshold, data |
+| gevLogLikelihood | gev_log_likelihood | loc, scale, shape, data |
+| gpdLogLikelihood | gpd_log_likelihood | threshold, scale, shape, data |
+| meanExcess | mean_excess | threshold, data |
+| gevReturnLevel | gev_return_level | period, loc, scale, shape |
+| gpdReturnLevel | gpd_return_level | period, rate, threshold, scale, shape |
+| gpdMeanExcess | gpd_mean_excess | level, threshold, scale, shape |
+| gevReturnLevelGradient | gev_return_level_gradient | period, loc, scale, shape |
+| gevReturnLevelVariance | gev_return_level_variance | period, loc, scale, shape, cov |
+| gpdReturnLevelGradient | gpd_return_level_gradient | period, rate, threshold, scale, shape |
+| gpdReturnLevelVariance | gpd_return_level_variance | period, rate, threshold, scale, shape, cov |
+| gevPdf, gevLnPdf, gevCdf, gevSf | gev_pdf, gev_ln_pdf, gev_cdf, gev_sf | x, loc, scale, shape |
+| gevQuantile | gev_quantile | p, loc, scale, shape |
+| gpdPdf, gpdLnPdf, gpdCdf, gpdSf | gpd_pdf, gpd_ln_pdf, gpd_cdf, gpd_sf | x, loc, scale, shape |
+| gpdQuantile | gpd_quantile | p, loc, scale, shape |
+| gevMean, gevVariance | gev_mean, gev_variance | loc, scale, shape |
+| gpdMean, gpdVariance | gpd_mean, gpd_variance | loc, scale, shape |
+| gevLMoments, gpdLMoments | gev_l_moments, gpd_l_moments | loc, scale, shape |
+| gpdProfileLogLikelihood | gpd_profile_log_likelihood | threshold, shape, data |
+| gpdShapeProfileInterval | gpd_shape_profile_interval | threshold, critical, data |
+| gevRLargestLogLikelihood | gev_r_largest_log_likelihood | r, loc, scale, shape, data |
+| pointProcessLogLikelihood | point_process_log_likelihood | threshold, blocks, loc, scale, shape, data |
+| gevScore, gevObservedInformation | gev_score, gev_observed_information | loc, scale, shape, data |
+| gpdScore, gpdObservedInformation | gpd_score, gpd_observed_information | threshold, scale, shape, data |
+| gevLKurtosis, gpdLKurtosis | gev_l_kurtosis, gpd_l_kurtosis | shape |
+| gevReturnPeriod | gev_return_period | level, loc, scale, shape |
+| gpdReturnPeriod | gpd_return_period | level, rate, threshold, scale, shape |
+| gevReturnLevelInterval | gev_return_level_interval | period, loc, scale, shape, cov, z |
+| gpdReturnLevelInterval | gpd_return_level_interval | period, rate, threshold, scale, shape, cov, z |
+| runsClusterCount, runsExtremalIndex | runs_cluster_count, runs_extremal_index | threshold, run, data |
+| intervalsExtremalIndex | intervals_extremal_index | threshold, data |
+| hillEstimator, momentEstimator, pickandsEstimator | hill_estimator, moment_estimator, pickands_estimator | k, data |
+
+`ExtremeError extends Error` has `status` (the full C code, including argument position),
+`code` (the module's status name), `input` (the detail field), and `reason` (the detail reason).
+For example, invalid scale has status 769 and code `invalid_input` in a density call.
+An unknown function name throws status `STATUS.BAD_CALL` (100), code `bad_call`, and
+an empty input before any module call. Wrong argument counts also give status 100.
+
+Build from the repository root:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
+```
+
+```js
+import { readFile } from "node:fs/promises";
+import { load, ExtremeError } from "./wasm/js/extreme.js";
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm"));
+console.log(m.f64.gevCdf(0, 0, 1, 0), m.f32.gpdMean(0, 1, 0));
+try { m.f64.gevPdf(0, 0, -1, 0); }
+catch (error) { if (error instanceof ExtremeError) console.log(error.status, error.code, error.input); }
+```
+
+Focused checks (Node scripts, each below one minute): given the built module, loading
+and calling two members prints core results; invalid input and an unknown name throw
+the stated errors; declaration members equal runtime members, including `call`.
+
+```sh
+node --input-type=module -e 'import {readFileSync as read} from "node:fs"; import {load} from "./wasm/js/extreme.js"; const m=await load(read("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm")); console.log(m.f64.gevCdf(0,0,1,0),m.f32.gpdMean(0,1,0));'
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import {readFileSync as read} from "node:fs";
+import {load, ExtremeError, STATUS} from "./wasm/js/extreme.js";
+const m = await load(read("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm"));
+for (const f of [m.f64, m.f32]) {
+  assert.throws(() => f.gevPdf(0,0,-1,0), e => e instanceof ExtremeError && e.status === 769 && e.code === "invalid_input" && e.input === "scale" && !!e.reason);
+  assert.throws(() => f.call("unknown", []), e => e instanceof ExtremeError && e.status === STATUS.BAD_CALL && e.code === "bad_call");
+}
+const declared = [...read("wasm/js/extreme.d.ts", "utf8").split("export interface Functions {")[1].split("\n}")[0].matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort();
+assert.deepEqual(declared, Object.keys(m.f64).sort());
+assert.deepEqual(declared, Object.keys(m.f32).sort());
+console.log("errors and declaration members: PASS");
+JS
+nice -n 10 tools/gate.sh
+```
