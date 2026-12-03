@@ -4,7 +4,7 @@ mod replay {
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use ricemath_extreme_wasm::{call, Fault, FUNCTION_NAMES};
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 macro_rules! files {
     ($($name:literal),*) => { const FILES: &[(&str, &str)] = &[
         ("values", include_str!("../../tests/fixtures/values.tsv")),
@@ -143,6 +143,6 @@ pub(super) fn run() -> Result<()> {
     Ok(())
 }
 }
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     replay::run()
 }

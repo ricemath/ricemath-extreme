@@ -206,6 +206,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             let [w, x, y, z] = exact::<T, 4>(args)?;
             let f = fs.get(usize::try_from(function - 15).unwrap_or(99)).ok_or(WRONG)?;
             let n = if function % 5 == 4 { &P4 } else { &X4 };
+            #[cfg(target_arch = "wasm32")]
+            let (w, x) = (x, w);
             push(out, [core(f(w, x, y, z), n)?]);
         }
         25..=28 => {
