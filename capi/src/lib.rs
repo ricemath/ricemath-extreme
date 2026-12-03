@@ -425,34 +425,6 @@ macro_rules! variance {
         }
     };
 }
-macro_rules! data_tail {
-    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
-        data_tail! { @one $doc, $f, f64, f64, $module::$core $(, $arg)* }
-        data_tail! { @one $doc, $f32, f32, f32, $module::$core $(, $arg)* }
-    };
-    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $module:ident::$core:ident $(, $arg:ident)*) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
-        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
-        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
-        /// Input and output storage must not overlap. Each call uses its own detail struct.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, k: usize, $($arg: $t,)* out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
-            finish(run(&["data", "data_len", "k", $(stringify!($arg),)* "out"], || {
-                not_null("data", data.cast_mut())?;
-                not_null("out", out)?;
-                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
-                let data = unsafe { sample_slice("data", data, data_len) }?;
-                let value = $module::$core(data, k $(, $arg)*)?;
-                // SAFETY: null was rejected and the caller guarantees separate writable storage.
-                unsafe { out.write(value); }
-                Ok(())
-            }), detail)
-        }
-    };
-}
 macro_rules! data_index {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
         data_index! { @one $doc, $f, f64, f64, $module::$core $(, $arg)*; $index }
@@ -476,62 +448,6 @@ macro_rules! data_index {
                 let value = $module::$core(data $(, $arg)*, $index)?;
                 // SAFETY: null was rejected and the caller guarantees separate writable storage.
                 unsafe { out.write(value); }
-                Ok(())
-            }), detail)
-        }
-    };
-}
-macro_rules! data_run {
-    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
-        data_run! { @one $doc, $f, f64, f64, |v: &f64| *v, $module::$core $(, $arg)* }
-        data_run! { @one $doc, $f32, f32, f32, |v: &f32| *v, $module::$core $(, $arg)* }
-    };
-    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $convert:expr, $module:ident::$core:ident $(, $arg:ident)*) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
-        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
-        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
-        /// Input and output storage must not overlap. Each call uses its own detail struct.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* run: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
-            finish(crate::run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
-                not_null("data", data.cast_mut())?;
-                not_null("out", out)?;
-                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
-                let data = unsafe { sample_slice("data", data, data_len) }?;
-                let value = $module::$core(data $(, $arg)*, run)?;
-                // SAFETY: null was rejected and the caller guarantees separate writable storage.
-                unsafe { out.write(($convert)(&value)); }
-                Ok(())
-            }), detail)
-        }
-    };
-}
-macro_rules! data_clusters {
-    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
-        data_clusters! { @one $doc, $f, f64, usize, |v: &usize| *v, $module::$core $(, $arg)* }
-        data_clusters! { @one $doc, $f32, f32, usize, |v: &usize| *v, $module::$core $(, $arg)* }
-    };
-    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $convert:expr, $module:ident::$core:ident $(, $arg:ident)*) => {
-        #[doc = $doc]
-        ///
-        /// # Safety
-        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
-        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
-        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
-        /// Input and output storage must not overlap. Each call uses its own detail struct.
-        #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* run: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
-            finish(crate::run(&["data", "data_len", $(stringify!($arg),)* "run", "out"], || {
-                not_null("data", data.cast_mut())?;
-                not_null("out", out)?;
-                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
-                let data = unsafe { sample_slice("data", data, data_len) }?;
-                let value = $module::$core(data $(, $arg)*, run)?;
-                // SAFETY: null was rejected and the caller guarantees separate writable storage.
-                unsafe { out.write(($convert)(&value)); }
                 Ok(())
             }), detail)
         }

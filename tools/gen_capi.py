@@ -13,8 +13,8 @@ HEADER = "capi/include/ricemath_extreme.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "f32": "float", "usize": "size_t", "c_char": "char"}
 SHAPES = {"numbers", "l_moments", "data_number", "data_params", "data_l_moments",
-          "gradient", "variance", "data_count", "data_array", "data_tail",
-          "data_run", "data_clusters", "interval", "data_index", "data_index_count"}
+          "gradient", "variance", "data_count", "data_array", "interval", "data_index",
+          "data_index_count"}
 FIXED = {"rm_extreme_error_kind": "code: i32) -> i32",
          "rm_extreme_error_kind_name": "code: i32) -> *const c_char",
          "rm_extreme_version": ") -> *const c_char"}
@@ -117,20 +117,15 @@ def export_lines(line: str, number: int) -> list[str]:
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
         params = [f"{kind} {arg}" for arg in arguments]
         if shape.startswith("data_"):
-            count = (
-                ["size_t r"] if shape == "data_count"
-                else ["size_t k"] if shape == "data_tail" else []
-            )
+            count = ["size_t r"] if shape == "data_count" else []
             params = [f"const {kind} *data", "size_t data_len", *count, *params]
-        if shape in {"data_run", "data_clusters"}:
-            params.append("size_t run")
         if shape in {"data_index", "data_index_count"}:
             params.append(f"size_t {outputs[2:]}")
         if shape in {"variance", "interval"}:
             params.append(f"const {kind} *cov")
         if shape == "interval":
             params.append(f"{kind} z")
-        output = "size_t" if shape in {"data_clusters", "data_index_count"} else kind
+        output = "size_t" if shape == "data_index_count" else kind
         if shape in {"l_moments", "data_l_moments", "data_params"}:
             output = "rm_extreme_" + ("params" if shape == "data_params" else "l_moments")
             output += suffix
@@ -164,10 +159,6 @@ def macro_end(lines: list[str], start: int) -> int:
                       "interval": args + "cov: *const $t, z: $t, out: *mut $t, ",
                       "gradient": args + "$($out: *mut $t,)+ ",
                       "variance": args + "cov: *const $t, out: *mut $t, "}
-            params["data_tail"] = params["data_count"].replace("r: usize", "k: usize")
-            params["data_run"] = params["data_number"].replace("out:", "run: usize, out:")
-            params["data_clusters"] = params["data_run"]
-            params["interval"] = params["variance"].replace("out:", "z: $t, out:")
             shape = lines[start].split()[1]
             expected = params.get(shape, "") + "detail: *mut RmExtremeErrorDetail) -> i32 {"
             if signature.strip() != 'pub unsafe extern "C" fn $f(' + expected:
