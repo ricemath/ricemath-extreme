@@ -190,10 +190,28 @@ fn extreme_ranges_never_return_nonfinite_parameters() {
         [0.0, 0.0, 1.0],
         [0.0, 1.0, 1.0],
     ] {
-        for unit in [1.0, 1e150, 1e154, 1e155, 1e300, f64::MAX / 2.0] {
+        for unit in [
+            f64::MIN_POSITIVE / 4.0,
+            1.0,
+            1e150,
+            1e154,
+            1e155,
+            1e300,
+            f64::MAX / 2.0,
+            f64::MAX,
+        ] {
             check(&pattern.map(|x| x * unit), -unit);
         }
-        for unit in [1.0_f32, 1e18, 1e19, 1e20, 1e35, f32::MAX / 2.0] {
+        for unit in [
+            f32::MIN_POSITIVE / 4.0,
+            1.0_f32,
+            1e18,
+            1e19,
+            1e20,
+            1e35,
+            f32::MAX / 2.0,
+            f32::MAX,
+        ] {
             let data = pattern.map(|x| <f32 as ricemath_extreme::Float>::from_f64(x) * unit);
             check(&data, -unit);
         }
