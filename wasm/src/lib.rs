@@ -156,8 +156,6 @@ fn call_scalar<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res
 /// The data calls of sample L-moments, fits and threshold tools (numbers 0 to 3, 7, 45 to 50).
 fn call_stat<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let lead_n = match function { 0 | 1 | 3 => 0, 45 | 46 => 2, _ => 1 };
-    let (_, d) = lead::<T, 0>(&[])?;
-    let _ = d;
     let (sc, d) = args.split_at_checked(lead_n).map(|(h, r)| (h, r.iter().map(|v| T::from_f64(*v)).collect::<Vec<T>>())).ok_or(WRONG)?;
     let th = sc.first().map_or(T::ZERO, |v| T::from_f64(*v));
     let whole = |v: Option<&f64>| count_of(v.copied().unwrap_or(f64::NAN)).ok_or(Fault::BadCall("count is not a whole number"));
@@ -381,7 +379,7 @@ mod tests {
         }
     }
     #[test] fn a_wrong_call_gives_100_and_an_empty_result() {
-        let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (0, vec![])];
+        let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (51, vec![])];
         for (n, args) in wrong.into_iter().chain([(33, vec![0.5, 0.0, 1.0, 0.2])]) {
             assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
             assert_eq!(exported::<f32>(n, &args), (100, vec![]));
@@ -389,6 +387,65 @@ mod tests {
         let (mut out, big) = (vec![1.0], vec![0.0; MAX_VALUES + 1]);
         assert!(matches!(call::<f64>(15, &big, &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_extreme_wasm_args(u32::MAX), 0);
+    }
+    fn every_new_function<T: Float>() {
+        let t = T::from_f64;
+        let d: Vec<T> = DATA.iter().map(|x| t(*x)).collect();
+        let sorted = { let mut s = d.clone(); s.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal)); s };
+        let sd: Vec<f64> = { let mut s = DATA.to_vec(); s.sort_by(f64::total_cmp); s };
+        let (a, b, c, p, r, th) = (t(0.5), t(1.5), t(0.2), t(50.0), t(0.1), t(0.3));
+        let cv = [[t(0.1), t(0.0), t(0.0)], [t(0.0), t(0.2), t(0.01)], [t(0.0), t(0.01), t(0.05)]];
+        let cf: Vec<f64> = [0.1, 0.0, 0.0, 0.0, 0.2, 0.01, 0.0, 0.01, 0.05].to_vec();
+        let l3 = [0.5, 1.5, 0.2];
+        let g5 = [50.0, 0.1, 0.3, 1.5, 0.2];
+        let sdw = |lead: &[f64]| [lead, &sd[..]].concat();
+        same::<T>(0, &sd, &lm(ok(sample::sample_l_moments(&sorted))));
+        same::<T>(1, &sd, &pr(ok(pwm_fit::gev_fit_pwm(&sorted))));
+        same::<T>(2, &sdw(&[0.1]), &pr(ok(pwm_fit::gpd_fit_pwm(&sorted, r))));
+        same::<T>(3, &DATA, &pr(ok(gev_mle::gev_fit_mle(&d))));
+        same::<T>(7, &[&[0.1][..], &DATA[..]].concat(), &[ok(threshold::mean_excess(&d, r))]);
+        same::<T>(8, &[50.0, 0.5, 1.5, 0.2], &[ok(return_level::gev_return_level(p, a, b, c))]);
+        same::<T>(9, &g5, &[ok(return_level::gpd_return_level(p, r, th, b, c))]);
+        same::<T>(10, &[1.0, 0.3, 1.5, 0.2], &[ok(threshold::gpd_mean_excess(t(1.0), th, b, c))]);
+        same::<T>(11, &[50.0, 0.5, 1.5, 0.2], &ok(return_level::gev_return_level_gradient(p, a, b, c)));
+        same::<T>(12, &[&[50.0, 0.5, 1.5, 0.2][..], &cf[..]].concat(), &[ok(return_level::gev_return_level_variance(p, a, b, c, &cv))]);
+        same::<T>(13, &g5, &ok(return_level::gpd_return_level_gradient(p, r, th, b, c)));
+        same::<T>(14, &[&g5[..], &cf[..]].concat(), &[ok(return_level::gpd_return_level_variance(p, r, th, b, c, &cv))]);
+        same::<T>(29, &l3, &lm(ok(lmoments::gev_l_moments(a, b, c))));
+        same::<T>(30, &l3, &lm(ok(lmoments::gpd_l_moments(a, b, c))));
+        same::<T>(39, &[0.2], &[ok(lmoments::gev_l_kurtosis(c))]);
+        same::<T>(40, &[0.2], &[ok(lmoments::gpd_l_kurtosis(c))]);
+        same::<T>(41, &[2.0, 0.5, 1.5, 0.2], &[ok(return_level::gev_return_period(t(2.0), a, b, c))]);
+        same::<T>(42, &[2.0, 0.1, 0.3, 1.5, 0.2], &[ok(return_level::gpd_return_period(t(2.0), r, th, b, c))]);
+        same::<T>(43, &[&[50.0, 0.5, 1.5, 0.2][..], &cf[..], &[1.96]].concat(), &ok(return_level::gev_return_level_interval(p, a, b, c, &cv, t(1.96))));
+        same::<T>(44, &[&g5[..], &cf[..], &[1.96]].concat(), &ok(return_level::gpd_return_level_interval(p, r, th, b, c, &cv, t(1.96))));
+        let cl = ok(threshold::runs_cluster_count(&d, t(1.0), 1));
+        same::<T>(45, &[&[1.0, 1.0][..], &DATA[..]].concat(), &[T::from_f64(f64::from(u32::try_from(cl).unwrap_or(0)))]);
+        same::<T>(46, &[&[1.0, 1.0][..], &DATA[..]].concat(), &[ok(threshold::runs_extremal_index(&d, t(1.0), 1))]);
+        same::<T>(47, &[&[1.0][..], &DATA[..]].concat(), &[ok(threshold::intervals_extremal_index(&d, t(1.0)))]);
+        same::<T>(48, &sdw(&[3.0]), &[ok(threshold::hill_estimator(&sorted, 3))]);
+        same::<T>(49, &sdw(&[3.0]), &[ok(threshold::moment_estimator(&sorted, 3))]);
+        same::<T>(50, &sdw(&[2.0]), &[ok(threshold::pickands_estimator(&sorted, 2))]);
+    }
+    #[test] fn each_new_function_gives_the_core_bits() {
+        every_new_function::<f64>(); every_new_function::<f32>();
+    }
+    #[test] fn new_core_errors_give_the_c_code_and_detail() {
+        let (s, r) = exported::<f64>(8, &[0.5, 0.5, 1.5, 0.2]);
+        assert_eq!((s, r.len()), (257, 0));
+        let field = STATE.with(|c| c.borrow().detail.field);
+        assert_eq!(field[..7].iter().map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), b"period\0");
+        assert_eq!(exported::<f64>(29, &[0.5, -1.0, 0.2]).0, 1 + 256 * 2);
+        assert_eq!(exported::<f64>(39, &[2.0]).1.len(), 0);
+        assert_ne!(exported::<f64>(1, &[1.0, 1.0, 1.0]).0, 0);
+        assert_ne!(exported::<f64>(7, &[f64::NAN, 1.0]).0, 0);
+    }
+    #[test] fn a_new_wrong_count_gives_100_and_an_empty_result() {
+        for (n, args) in [(8, vec![1.0; 3]), (12, vec![1.0; 12]), (44, vec![1.0; 14]), (29, vec![]), (39, vec![0.1, 0.2]),
+            (48, vec![]), (45, vec![1.0]), (48, vec![0.5, 1.0, 2.0])] {
+            assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
+            assert_eq!(exported::<f32>(n, &args), (100, vec![]));
+        }
     }
     #[test] fn function_names_count_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
