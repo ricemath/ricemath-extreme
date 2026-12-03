@@ -219,7 +219,11 @@ fn fixture_checker_accepts_density_metadata_and_keeps_integrity_checks() {
         assert_eq!(output.status.code(), Some(1), "{errors}");
         // Header flexibility must never bypass the MANIFEST digest check.
         assert!(errors.contains("sha256 differs from MANIFEST"), "{errors}");
-        assert_eq!(errors.contains("generator header"), header_error, "{errors}");
+        assert_eq!(
+            errors.contains("generator header"),
+            header_error,
+            "{errors}"
+        );
     }
     fs::remove_dir_all(scratch).unwrap();
 }
