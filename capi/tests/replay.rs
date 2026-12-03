@@ -307,7 +307,7 @@ mod tests {
         data lmom sample::sample_l_moments rm_extreme_sample_l_moments rm_extreme_sample_l_moments_f32 [] (52,16,52,16);
         data params pwm_fit::gev_fit_pwm rm_extreme_gev_fit_pwm rm_extreme_gev_fit_pwm_f32 [] (27,12,27,12);
         data params pwm_fit::gpd_fit_pwm rm_extreme_gpd_fit_pwm rm_extreme_gpd_fit_pwm_f32 [0] (30,18,30,18);
-        data params gev_mle::gev_fit_mle rm_extreme_gev_fit_mle rm_extreme_gev_fit_mle_f32 [] (24,9,24,9);
+        data params gev_mle::gev_fit_mle rm_extreme_gev_fit_mle rm_extreme_gev_fit_mle_f32 [] (33,9,33,9);
         data params gpd_mle::gpd_fit_mle rm_extreme_gpd_fit_mle rm_extreme_gpd_fit_mle_f32 [0] (27,18,27,18);
         data scalar likelihood::gev_log_likelihood rm_extreme_gev_log_likelihood rm_extreme_gev_log_likelihood_f32 [0,1,2] (25,6,25,6);
         data scalar likelihood::gpd_log_likelihood rm_extreme_gpd_log_likelihood rm_extreme_gpd_log_likelihood_f32 [0,1,2] (21,5,21,5);
