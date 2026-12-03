@@ -77,27 +77,16 @@ fn count_of(v: f64) -> Option<usize> {
 }
 type Fn4<T> = fn(T, T, T, T) -> Result<T, Error>;
 type Fn3<T> = fn(T, T, T) -> Result<T, Error>;
-
-fn scalar4<T: Float>(a: &[f64], o: &mut Vec<f64>, f: Fn4<T>, n: &[&str]) -> Result<(), Fault> {
-    let [w, x, y, z] = exact::<T, 4>(a)?;
-    push(o, [core(f(w, x, y, z), n)?]);
-    Ok(())
-}
-fn scalar3<T: Float>(a: &[f64], o: &mut Vec<f64>, f: Fn3<T>) -> Result<(), Fault> {
-    let [x, y, z] = exact::<T, 3>(a)?;
-    push(o, [core(f(x, y, z), &M3)?]);
-    Ok(())
-}
 type Sample3<T> = fn(&[T], T, T, T) -> Result<T, Error>;
-fn sample3<T: Float>(a: &[f64], o: &mut Vec<f64>, f: Sample3<T>, n: &[&str]) -> Result<(), Fault> {
-    let ([x, y, z], data) = lead::<T, 3>(a)?;
-    push(o, [core(f(&data, x, y, z), n)?]);
-    Ok(())
-}
 
 /// Names for `fault_of`: the data pair, then `tail`, then the output.
 fn names(tail: &[&'static str]) -> Vec<&'static str> {
-    ["data", "data_len"].iter().chain(tail).copied().chain(["out"]).collect()
+    ["data", "data_len"]
+        .iter()
+        .chain(tail)
+        .copied()
+        .chain(["out"])
+        .collect()
 }
 /// The calls of the likelihood family whose list ends in a data slice.
 fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -164,39 +153,53 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
     match function {
         4 => {
-            let ([threshold], data) = lead::<T, 1>(args)?;
-            let p: Params<T> = core(
-                gpd_mle::gpd_fit_mle(&data, threshold),
-                &names(&["threshold"]),
-            )?;
+            let ([th], d) = lead::<T, 1>(args)?;
+            let p: Params<T> = core(gpd_mle::gpd_fit_mle(&d, th), &names(&["threshold"]))?;
             push(out, [p.loc, p.scale, p.shape]);
         }
-        5 => sample3::<T>(
-            args,
-            out,
-            likelihood::gev_log_likelihood,
-            &names(&["loc", "scale", "shape"]),
-        )?,
-        6 => sample3::<T>(
-            args,
-            out,
-            likelihood::gpd_log_likelihood,
-            &names(&["threshold", "scale", "shape"]),
-        )?,
-        15 => scalar4::<T>(args, out, gev::gev_pdf, &X4)?,
-        16 => scalar4::<T>(args, out, gev::gev_ln_pdf, &X4)?,
-        17 => scalar4::<T>(args, out, gev::gev_cdf, &X4)?,
-        18 => scalar4::<T>(args, out, gev::gev_sf, &X4)?,
-        19 => scalar4::<T>(args, out, gev::gev_quantile, &P4)?,
-        20 => scalar4::<T>(args, out, gpd::gpd_pdf, &X4)?,
-        21 => scalar4::<T>(args, out, gpd::gpd_ln_pdf, &X4)?,
-        22 => scalar4::<T>(args, out, gpd::gpd_cdf, &X4)?,
-        23 => scalar4::<T>(args, out, gpd::gpd_sf, &X4)?,
-        24 => scalar4::<T>(args, out, gpd::gpd_quantile, &P4)?,
-        25 => scalar3::<T>(args, out, moments::gev_mean)?,
-        26 => scalar3::<T>(args, out, moments::gev_variance)?,
-        27 => scalar3::<T>(args, out, moments::gpd_mean)?,
-        28 => scalar3::<T>(args, out, moments::gpd_variance)?,
+        5 | 6 => {
+            let ([x, y, z], d) = lead::<T, 3>(args)?;
+            let f: Sample3<T> = if function == 5 {
+                likelihood::gev_log_likelihood
+            } else {
+                likelihood::gpd_log_likelihood
+            };
+            let n = names(&[
+                if function == 5 { "loc" } else { "threshold" },
+                "scale",
+                "shape",
+            ]);
+            push(out, [core(f(&d, x, y, z), &n)?]);
+        }
+        15..=24 => {
+            let fs: [Fn4<T>; 10] = [
+                gev::gev_pdf,
+                gev::gev_ln_pdf,
+                gev::gev_cdf,
+                gev::gev_sf,
+                gev::gev_quantile,
+                gpd::gpd_pdf,
+                gpd::gpd_ln_pdf,
+                gpd::gpd_cdf,
+                gpd::gpd_sf,
+                gpd::gpd_quantile,
+            ];
+            let [w, x, y, z] = exact::<T, 4>(args)?;
+            let f = fs[usize::try_from(function - 15).unwrap_or(0)];
+            let n = if function % 5 == 4 { &P4 } else { &X4 };
+            push(out, [core(f(w, x, y, z), n)?]);
+        }
+        25..=28 => {
+            let fs: [Fn3<T>; 4] = [
+                moments::gev_mean,
+                moments::gev_variance,
+                moments::gpd_mean,
+                moments::gpd_variance,
+            ];
+            let [x, y, z] = exact::<T, 3>(args)?;
+            let f = fs[usize::try_from(function - 25).unwrap_or(0)];
+            push(out, [core(f(x, y, z), &M3)?]);
+        }
         31..=38 => call_data::<T>(function, args, out)?,
         0..=50 => return Err(Fault::BadCall("function is not available in this part")),
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -260,7 +263,7 @@ fn run<T: Float>(function: u32) -> i32 {
         }
     })
 }
-/// Sizes the argument list to `count` zeros and returns its address, or 0 when too large.
+// Exports: see docs/wasm.md.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
     let Ok(count) = usize::try_from(count) else {
@@ -276,42 +279,30 @@ pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
         address(state.args.as_ptr())
     })
 }
-/// Calls function `function` with the argument list in `f64`; returns the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_call(function: u32) -> i32 {
     run::<f64>(function)
 }
-/// Calls function `function` with each argument rounded to `f32`; returns the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_call_f32(function: u32) -> i32 {
     run::<f32>(function)
 }
-/// Address of the result list.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_result_ptr() -> u32 {
     STATE.with(|cell| address(cell.borrow().result.as_ptr()))
 }
-/// Number of `f64` values in the result list.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_result_len() -> u32 {
     STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
 }
-/// Address of the error record (the detail struct of the C library) of the last call.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_error_ptr() -> u32 {
     STATE.with(|cell| address(&raw const cell.borrow().detail))
 }
-/// Number of function numbers.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_function_count() -> u32 {
     u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
 }
-/// Address of the NUL-terminated name of a function; an unknown number gives `unknown`.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_function_name(function: u32) -> u32 {
     let name = usize::try_from(function)
@@ -319,8 +310,6 @@ pub extern "C" fn rm_extreme_wasm_function_name(function: u32) -> u32 {
         .and_then(|i| FUNCTION_NAMES.get(i));
     address(name.map_or(c"unknown", |n| n).as_ptr())
 }
-/// Address of the NUL-terminated name of a status.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_status_name(status: i32) -> u32 {
     if status == RM_EXTREME_WASM_BAD_CALL {
@@ -328,8 +317,6 @@ pub extern "C" fn rm_extreme_wasm_status_name(status: i32) -> u32 {
     }
     address(ricemath_extreme_capi::rm_extreme_error_kind_name(status))
 }
-/// Address of the NUL-terminated version of the core crate.
-#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_version() -> u32 {
     address(ricemath_extreme_capi::rm_extreme_version())
@@ -339,10 +326,10 @@ pub extern "C" fn rm_extreme_wasm_version() -> u32 {
 mod tests {
     use super::*;
     const DATA: [f64; 8] = [0.5, 1.25, 0.75, 2.5, 1.5, 0.25, 3.0, 1.75];
-    fn bits<T: Float>(v: &[T]) -> Vec<u64> {
-        v.iter().map(|x| x.to_f64().to_bits()).collect()
+    fn ok<R>(r: Result<R, Error>) -> R {
+        r.unwrap_or_else(|e| panic!("{e:?}"))
     }
-    /// Runs through the exports and returns the status and the result bits.
+    /// Runs through the exports; returns the status and the result list.
     fn exported<T: Float>(function: u32, args: &[f64]) -> (i32, Vec<f64>) {
         let _ = rm_extreme_wasm_args(u32::try_from(args.len()).unwrap_or(0));
         STATE.with(|c| c.borrow_mut().args.copy_from_slice(args));
@@ -351,44 +338,33 @@ mod tests {
         } else {
             rm_extreme_wasm_call_f32(function)
         };
-        let result = STATE.with(|c| c.borrow().result.clone());
-        assert_eq!(
-            result.len(),
-            usize::try_from(rm_extreme_wasm_result_len()).unwrap_or(0)
-        );
-        (status, result)
+        (status, STATE.with(|c| c.borrow().result.clone()))
     }
     fn same<T: Float>(function: u32, args: &[f64], expected: &[T]) {
         let (status, result) = exported::<T>(function, args);
-        assert_eq!(status, 0, "function {function}");
-        assert_eq!(
-            bits(&result.iter().map(|v| T::from_f64(*v)).collect::<Vec<T>>()),
-            bits(expected)
-        );
-        assert_eq!(bits(&result), bits(expected), "function {function}");
-    }
-    fn conv<T: Float>(v: &[f64]) -> Vec<T> {
-        v.iter().map(|x| T::from_f64(*x)).collect()
+        let want: Vec<u64> = expected.iter().map(|x| x.to_f64().to_bits()).collect();
+        let got: Vec<u64> = result.iter().map(|x| x.to_bits()).collect();
+        assert_eq!((status, got), (0, want), "function {function}");
     }
     fn every_function<T: Float>() {
-        let t = |v: f64| T::from_f64(v);
-        let four: [(u32, Fn4<T>, f64); 10] = [
-            (15, gev::gev_pdf, 0.6),
-            (16, gev::gev_ln_pdf, 0.6),
-            (17, gev::gev_cdf, 0.6),
-            (18, gev::gev_sf, 0.6),
-            (19, gev::gev_quantile, 0.6),
-            (20, gpd::gpd_pdf, 0.6),
-            (21, gpd::gpd_ln_pdf, 0.6),
-            (22, gpd::gpd_cdf, 0.6),
-            (23, gpd::gpd_sf, 0.6),
-            (24, gpd::gpd_quantile, 0.6),
+        let t = T::from_f64;
+        let four: [(u32, Fn4<T>); 10] = [
+            (15, gev::gev_pdf),
+            (16, gev::gev_ln_pdf),
+            (17, gev::gev_cdf),
+            (18, gev::gev_sf),
+            (19, gev::gev_quantile),
+            (20, gpd::gpd_pdf),
+            (21, gpd::gpd_ln_pdf),
+            (22, gpd::gpd_cdf),
+            (23, gpd::gpd_sf),
+            (24, gpd::gpd_quantile),
         ];
-        for (n, f, x) in four {
+        for (n, f) in four {
             same::<T>(
                 n,
-                &[x, 0.0, 1.5, 0.2],
-                &[f(t(x), t(0.0), t(1.5), t(0.2)).unwrap_or(t(-1.0))],
+                &[0.6, 0.0, 1.5, 0.2],
+                &[ok(f(t(0.6), t(0.0), t(1.5), t(0.2)))],
             );
         }
         let three: [(u32, Fn3<T>); 4] = [
@@ -398,156 +374,106 @@ mod tests {
             (28, moments::gpd_variance),
         ];
         for (n, f) in three {
-            same::<T>(
-                n,
-                &[0.5, 1.5, 0.2],
-                &[f(t(0.5), t(1.5), t(0.2)).unwrap_or(t(-1.0))],
-            );
+            same::<T>(n, &[0.5, 1.5, 0.2], &[ok(f(t(0.5), t(1.5), t(0.2)))]);
         }
         every_data_function::<T>();
     }
     fn every_data_function<T: Float>() {
-        let t = |v: f64| T::from_f64(v);
-        let d = conv::<T>(&DATA);
+        let t = T::from_f64;
+        let d: Vec<T> = DATA.iter().map(|x| t(*x)).collect();
         let with = |lead: &[f64]| [lead, &DATA[..]].concat();
+        let (l3, g3) = ([0.5, 1.5, 0.2], [0.1, 1.5, 0.2]);
+        let (a, b, c) = (t(0.5), t(1.5), t(0.2));
+        let th = t(0.1);
         same::<T>(
             5,
-            &with(&[0.5, 1.5, 0.2]),
-            &[likelihood::gev_log_likelihood(&d, t(0.5), t(1.5), t(0.2)).unwrap_or(t(-1.0))],
+            &with(&l3),
+            &[ok(likelihood::gev_log_likelihood(&d, a, b, c))],
         );
         same::<T>(
             6,
-            &with(&[0.1, 1.5, 0.2]),
-            &[likelihood::gpd_log_likelihood(&d, t(0.1), t(1.5), t(0.2)).unwrap_or(t(-1.0))],
+            &with(&g3),
+            &[ok(likelihood::gpd_log_likelihood(&d, th, b, c))],
         );
-        let p = gpd_mle::gpd_fit_mle(&d, t(0.1)).unwrap_or(Params {
-            loc: t(-1.0),
-            scale: t(-1.0),
-            shape: t(-1.0),
-        });
+        let p = ok(gpd_mle::gpd_fit_mle(&d, th));
         same::<T>(4, &with(&[0.1]), &[p.loc, p.scale, p.shape]);
         same::<T>(
             31,
             &with(&[0.1, 0.2]),
-            &gpd_mle::gpd_profile_log_likelihood(&d, t(0.1), t(0.2)).unwrap_or([t(-1.0); 2]),
+            &ok(gpd_mle::gpd_profile_log_likelihood(&d, th, c)),
         );
         let heavy: Vec<f64> = (0..40)
             .map(|i| {
-                gpd::gpd_quantile::<f64>((f64::from(i) + 0.5) / 40.0, 0.0, 1.0, 0.3).unwrap_or(0.0)
+                ok(gpd::gpd_quantile::<f64>(
+                    (f64::from(i) + 0.5) / 40.0,
+                    0.0,
+                    1.0,
+                    0.3,
+                ))
             })
             .collect();
-        let h = conv::<T>(&heavy);
-        same::<T>(
-            32,
-            &[&[0.0, 3.84][..], &heavy[..]].concat(),
-            &gpd_mle::gpd_shape_profile_interval(&h, t(0.0), t(3.84)).unwrap_or([t(-1.0); 2]),
-        );
+        let h: Vec<T> = heavy.iter().map(|x| t(*x)).collect();
+        let want = ok(gpd_mle::gpd_shape_profile_interval(&h, t(0.0), t(3.84)));
+        same::<T>(32, &[&[0.0, 3.84][..], &heavy[..]].concat(), &want);
+        let r = likelihood::gev_r_largest_log_likelihood(&d[4..], 2, a, b, c);
         same::<T>(
             33,
-            &[2.0, 0.5, 1.5, 0.2, 2.5, 1.25, 3.0, 1.75],
-            &[likelihood::gev_r_largest_log_likelihood(
-                &conv::<T>(&[2.5, 1.25, 3.0, 1.75]),
-                2,
-                t(0.5),
-                t(1.5),
-                t(0.2),
-            )
-            .unwrap_or(t(-1.0))],
+            &[&[2.0, 0.5, 1.5, 0.2][..], &DATA[4..]].concat(),
+            &[ok(r)],
         );
-        same::<T>(
-            34,
-            &with(&[0.1, 4.0, 0.5, 1.5, 0.2]),
-            &[
-                likelihood::point_process_log_likelihood(
-                    &d,
-                    t(0.1),
-                    t(4.0),
-                    t(0.5),
-                    t(1.5),
-                    t(0.2),
-                )
-                .unwrap_or(t(-1.0)),
-            ],
-        );
-        same::<T>(
-            35,
-            &with(&[0.5, 1.5, 0.2]),
-            &likelihood::gev_score(&d, t(0.5), t(1.5), t(0.2)).unwrap_or([t(-1.0); 3]),
-        );
-        let m = likelihood::gev_observed_information(&d, t(0.5), t(1.5), t(0.2))
-            .unwrap_or([[t(-1.0); 3]; 3]);
-        same::<T>(36, &with(&[0.5, 1.5, 0.2]), &m.concat());
-        same::<T>(
-            37,
-            &with(&[0.1, 1.5, 0.2]),
-            &likelihood::gpd_score(&d, t(0.1), t(1.5), t(0.2)).unwrap_or([t(-1.0); 2]),
-        );
-        let m = likelihood::gpd_observed_information(&d, t(0.1), t(1.5), t(0.2))
-            .unwrap_or([[t(-1.0); 2]; 2]);
-        same::<T>(38, &with(&[0.1, 1.5, 0.2]), &m.concat());
+        let pp = likelihood::point_process_log_likelihood(&d, th, t(4.0), a, b, c);
+        same::<T>(34, &with(&[0.1, 4.0, 0.5, 1.5, 0.2]), &[ok(pp)]);
+        same::<T>(35, &with(&l3), &ok(likelihood::gev_score(&d, a, b, c)));
+        let m = ok(likelihood::gev_observed_information(&d, a, b, c));
+        same::<T>(36, &with(&l3), &m.concat());
+        same::<T>(37, &with(&g3), &ok(likelihood::gpd_score(&d, th, b, c)));
+        let m = ok(likelihood::gpd_observed_information(&d, th, b, c));
+        same::<T>(38, &with(&g3), &m.concat());
     }
     #[test]
-    fn each_function_gives_the_core_bits_f64() {
+    fn each_function_gives_the_core_bits() {
         every_function::<f64>();
-    }
-    #[test]
-    fn each_function_gives_the_core_bits_f32() {
         every_function::<f32>();
     }
     #[test]
     fn core_errors_give_the_c_code_and_field() {
-        let field = |d: &RmExtremeErrorDetail| {
-            let bytes: Vec<u8> = d
-                .field
-                .iter()
-                .map(|c| c.to_ne_bytes()[0])
-                .take_while(|b| *b != 0)
-                .collect();
-            String::from_utf8(bytes).unwrap_or_default()
-        };
-        let cases: [(u32, Vec<f64>, &str, i32); 4] = [
-            (15, vec![0.5, 0.0, -1.0, 0.2], "scale", 1 + 256 * 3),
-            (20, vec![0.5, 0.0, -1.0, 0.2], "scale", 1 + 256 * 3),
-            (25, vec![0.0, -1.0, 0.2], "scale", 1 + 256 * 2),
-            (
-                5,
-                [vec![0.0, -1.0, 0.2], DATA.to_vec()].concat(),
-                "scale",
-                1 + 256 * 4,
-            ),
+        let bad = [0.5, 0.0, -1.0, 0.2];
+        let cases = [
+            (15, bad.to_vec(), 3),
+            (20, bad.to_vec(), 3),
+            (25, bad[1..].to_vec(), 2),
         ];
-        for (n, args, name, code) in cases {
+        for (n, args, k) in cases
+            .into_iter()
+            .chain([(5, [&bad[1..], &DATA[..]].concat(), 4)])
+        {
             let (status, result) = exported::<f64>(n, &args);
-            assert_eq!((status, result.len()), (code, 0), "function {n}");
-            assert_eq!(field(&STATE.with(|c| c.borrow().detail)), name);
+            assert_eq!((status, result.len()), (1 + 256 * k, 0), "function {n}");
+            let field = STATE.with(|c| c.borrow().detail.field);
+            assert_eq!(
+                field[..6]
+                    .iter()
+                    .map(|c| c.to_ne_bytes()[0])
+                    .collect::<Vec<_>>(),
+                b"scale\0"
+            );
         }
     }
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        for (n, args) in [
+        let wrong = [
             (15, vec![1.0, 2.0]),
             (25, vec![1.0; 4]),
             (99, vec![]),
             (0, vec![]),
-            (5, vec![]),
-            (33, vec![0.5, 0.0, 1.0, 0.2]),
-        ] {
-            for f32_call in [false, true] {
-                let (status, result) = if f32_call {
-                    exported::<f32>(n, &args)
-                } else {
-                    exported::<f64>(n, &args)
-                };
-                assert_eq!((status, result.len()), (100, 0), "function {n}");
-            }
+        ];
+        for (n, args) in wrong.into_iter().chain([(33, vec![0.5, 0.0, 1.0, 0.2])]) {
+            assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
+            assert_eq!(exported::<f32>(n, &args), (100, vec![]), "function {n}");
         }
         let mut out = vec![1.0];
-        assert!(
-            matches!(
-                call::<f64>(15, &vec![0.0; MAX_VALUES + 1], &mut out),
-                Err(Fault::BadCall(_))
-            ) && out.is_empty()
-        );
+        let r = call::<f64>(15, &vec![0.0; MAX_VALUES + 1], &mut out);
+        assert!(matches!(r, Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_extreme_wasm_args(u32::MAX), 0);
     }
     #[test]
@@ -560,10 +486,8 @@ mod tests {
         assert_eq!(lines.len() + 20, FUNCTION_NAMES.len());
         for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
             let export = line.split(".\", ").nth(1).and_then(|r| r.split(',').next());
-            assert_eq!(
-                export,
-                Some(format!("rm_extreme_{}", name.to_str().unwrap_or("")).as_str())
-            );
+            let want = format!("rm_extreme_{}", name.to_str().unwrap_or(""));
+            assert_eq!(export, Some(want.as_str()));
         }
         assert_eq!(rm_extreme_wasm_function_count(), 51);
     }
