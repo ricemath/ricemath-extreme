@@ -135,3 +135,18 @@ fn gpd_fit_preserves_threshold_translation() {
         assert!((fit.shape - reference.shape).abs() < 1e-12);
     }
 }
+
+#[test]
+fn constant_intervals_have_unit_extremal_index() {
+    // Given exceedance gaps of exactly two, when estimated, then regular spacing clamps to one.
+    assert_eq!(
+        intervals_extremal_index(&[2.0_f64, 0.0, 2.0, 0.0, 2.0], 1.0),
+        Ok(1.0)
+    );
+}
+
+#[test]
+fn equal_tail_observations_have_zero_hill_index() {
+    // Given a positive constant tail, when its log ratios are averaged, then the index is zero.
+    assert_eq!(hill_estimator(&[2.0_f64; 4], 3), Ok(0.0));
+}
