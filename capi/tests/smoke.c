@@ -268,6 +268,33 @@ static void run_kinds(void)
     check(strlen(rm_extreme_version()) > 0, "version not empty");
 }
 
+static void run_part3(void)
+{
+    const double data[] = {1, 2, 3, 4, 6, 9, 15, 25, 40};
+    const float data32[] = {1, 2, 3, 4, 6, 9, 15, 25, 40};
+    const double cov[9] = {0};
+    const float cov32[9] = {0};
+    double out[2] = {0};
+    float out32[2] = {0};
+    size_t count = 0;
+#define PART3(S, DATA, COV, OUT) \
+    check(F(gev_l_kurtosis, S)(0, OUT, NULL) == 0, "gev_l_kurtosis"); \
+    check(F(gpd_l_kurtosis, S)(0, OUT, NULL) == 0, "gpd_l_kurtosis"); \
+    check(F(gev_return_period, S)(2, 0, 1, 0, OUT, NULL) == 0, "gev_return_period"); \
+    check(F(gpd_return_period, S)(2, 0.5, 0, 1, 0, OUT, NULL) == 0, "gpd_return_period"); \
+    check(F(gev_return_level_interval, S)(10, 0, 1, 0, COV, 2, OUT, NULL) == 0, "gev_return_level_interval"); \
+    check(F(gpd_return_level_interval, S)(10, 0.5, 0, 1, 0, COV, 2, OUT, NULL) == 0, "gpd_return_level_interval"); \
+    check(F(runs_cluster_count, S)(DATA, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count"); \
+    check(F(runs_extremal_index, S)(DATA, 9, 3, 1, OUT, NULL) == 0, "runs_extremal_index"); \
+    check(F(intervals_extremal_index, S)(DATA, 9, 3, OUT, NULL) == 0, "intervals_extremal_index"); \
+    check(F(hill_estimator, S)(DATA, 9, 4, OUT, NULL) == 0, "hill_estimator"); \
+    check(F(moment_estimator, S)(DATA, 9, 4, OUT, NULL) == 0, "moment_estimator"); \
+    check(F(pickands_estimator, S)(DATA, 9, 2, OUT, NULL) == 0, "pickands_estimator");
+    PART3(, data, cov, out)
+    PART3(_f32, data32, cov32, out32)
+#undef PART3
+}
+
 int main(void)
 {
     exact();
@@ -280,6 +307,7 @@ int main(void)
     errors_f32();
     run_detail();
     run_kinds();
+    run_part3();
     printf("smoke checks: %d, %s\n", g_checks, g_failed ? "FAILED" : "ok");
     return g_failed;
 }

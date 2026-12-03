@@ -48,7 +48,7 @@ has the same fields as `float`. A GPD fit returns the known threshold as `loc`.
 in `rm_extreme_l_moments_f32`. `l1` is L-location, `l2` L-scale, `l3` the third
 L-moment (all in data units); `t3 = l3 / l2` is unitless L-skewness.
 
-The table lists all 31 functions by Rust module. Names omit `rm_extreme_` and
+The table lists the original 31 functions by Rust module. Names omit `rm_extreme_` and
 the optional `_f32`. Arguments omit output pointers and the final `detail`.
 Unless a struct or gradient is named, `*out` is a scalar at the selected precision.
 
@@ -86,6 +86,7 @@ Unless a struct or gradient is named, `*out` is a scalar at the selected precisi
 | `return_level` | `gev_return_level_variance` | period, loc, scale, shape, cov | delta-method variance |
 | `return_level` | `gpd_return_level_variance` | period, rate, threshold, scale, shape, cov | delta-method variance |
 
+<<<<<<< HEAD
 The appended exports also include the following functions (both precisions):
 
 | Module | Function | Input arguments, in order | Output |
@@ -106,6 +107,24 @@ The appended exports also include the following functions (both precisions):
 For intervals, `out` holds two consecutive values, lower then upper. Counts `k`, `run`
 and cluster outputs use `size_t` at both precisions. Tail estimators require ascending
 samples. Runs functions use time order; the caller retains the input order.
+=======
+Additional exports use the same precision suffix and final detail pointer:
+
+| Module | Function | Input arguments, in order | Output |
+|---|---|---|---|
+| `lmoments` | `gev_l_kurtosis`, `gpd_l_kurtosis` | shape | scalar |
+| `return_level` | `gev_return_period` | level, loc, scale, shape | scalar |
+| `return_level` | `gpd_return_period` | level, rate, threshold, scale, shape | scalar |
+| `return_level` | `gev_return_level_interval` | period, loc, scale, shape, cov, z | 2 values: lower, upper |
+| `return_level` | `gpd_return_level_interval` | period, rate, threshold, scale, shape, cov, z | 2 values: lower, upper |
+| `threshold` | `runs_cluster_count` | data, data_len, threshold, run | size_t count |
+| `threshold` | `runs_extremal_index` | data, data_len, threshold, run | scalar |
+| `threshold` | `intervals_extremal_index` | data, data_len, threshold | scalar |
+| `threshold` | `hill_estimator`, `moment_estimator`, `pickands_estimator` | data, data_len, k | scalar |
+
+`run` and `k` are `size_t` in both precisions. Tail estimators require ascending data;
+runs and intervals use time order. Interval `out` provides two writable elements.
+>>>>>>> origin/dev-001
 
 `cov` points to 9 finite values, row by row, in the order `loc, scale, shape`
 for GEV or `rate, scale, shape` for GPD. The matrix must be symmetric; an invalid
