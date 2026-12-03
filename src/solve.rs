@@ -131,6 +131,101 @@ mod tests {
             Err(Error::NoValue { .. })
         ));
     }
+    use core::cell::RefCell;
+    type Case = (fn(f64) -> f64, f64, f64, f64, f64, usize);
+    fn trace(f: impl Fn(f64) -> f64, lo: f64, hi: f64, target: f64) -> (Seen, Result<f64, Error>) {
+        let seen = RefCell::new(Seen {
+            xs: [0.0; 64],
+            n: 0,
+        });
+        let res = solve_monotone(
+            |x| {
+                let mut s = seen.borrow_mut();
+                let n = s.n;
+                s.xs[n] = x;
+                s.n = n + 1;
+                f(x)
+            },
+            lo,
+            hi,
+            target,
+        );
+        (seen.into_inner(), res)
+    }
+    #[derive(PartialEq, Debug)]
+    struct Seen {
+        xs: [f64; 64],
+        n: usize,
+    }
+    impl Seen {
+        fn len(&self) -> usize {
+            self.n
+        }
+    }
+    impl core::ops::Index<usize> for Seen {
+        type Output = f64;
+        fn index(&self, i: usize) -> &f64 {
+            &self.xs[i]
+        }
+    }
+    #[test]
+    fn linear_function_lands_on_the_root_at_the_first_step() {
+        let (seen, res) = trace(|x| 3.0 * x, 0.0, 10.0, 6.0);
+        assert_eq!(res.unwrap().to_bits(), 2.0_f64.to_bits());
+        assert_eq!(seen.len(), 3);
+        assert_eq!(seen[2].to_bits(), 2.0_f64.to_bits());
+        let (seen, res) = trace(|x| 2.0 * x + 1.0, -3.0, 5.0, 3.0);
+        assert_eq!(res.unwrap().to_bits(), 1.0_f64.to_bits());
+        assert_eq!(seen.len(), 3);
+        let (seen, res) = trace(|x| -(2.0 * x + 1.0), -3.0, 5.0, -3.0);
+        assert_eq!(res.unwrap().to_bits(), 1.0_f64.to_bits());
+        assert_eq!(seen.len(), 3);
+    }
+    #[test]
+    fn evaluation_counts_and_exact_roots_of_curved_functions() {
+        let cases: [Case; 4] = [
+            (|x| x * x * x, -2.0, 4.0, 8.0, 2.0, 34),
+            (|x| -(x * x * x), -2.0, 4.0, -8.0, 2.0, 34),
+            (|x| x.powi(9), 0.0, 2.0, 1.0, 1.0, 24),
+            (|x| -Float::exp(x), 0.5, 2.0, -core::f64::consts::E, 1.0, 30),
+        ];
+        for (f, lo, hi, target, root, count) in cases {
+            let (seen, res) = trace(f, lo, hi, target);
+            assert!(Float::abs(res.unwrap() - root) <= 2.0 * f64::EPSILON);
+            assert_eq!(seen.len(), count);
+            assert_eq!(seen[0].to_bits(), lo.to_bits());
+            assert_eq!(seen[1].to_bits(), hi.to_bits());
+        }
+        let (up, _) = trace(|x| x * x * x, -2.0, 4.0, 8.0);
+        let (down, _) = trace(|x| -(x * x * x), -2.0, 4.0, -8.0);
+        assert_eq!(up, down);
+    }
+    #[test]
+    fn right_end_decreasing_and_outside_targets() {
+        let (seen, res) = trace(|x| x * x * x, -2.0, 4.0, 64.0);
+        assert_eq!(res.unwrap().to_bits(), 4.0_f64.to_bits());
+        assert_eq!(seen.len(), 2);
+        let (seen, res) = trace(|x| -x, 1.0, 3.0, -3.0);
+        assert_eq!(res.unwrap().to_bits(), 3.0_f64.to_bits());
+        assert_eq!(seen.len(), 2);
+        for target in [-100.0, 100.0] {
+            assert!(matches!(
+                trace(|x| x * x * x, -2.0, 4.0, target).1,
+                Err(Error::NoValue { .. })
+            ));
+            assert!(matches!(
+                trace(|x| -(x * x * x), -2.0, 4.0, target).1,
+                Err(Error::NoValue { .. })
+            ));
+        }
+    }
+    #[test]
+    fn stop_width_follows_the_size_of_the_ends() {
+        let small = trace(|x| x * x * x, 5e-4, 2e-3, 1e-9).1.unwrap();
+        assert!(Float::abs(small - 1e-3) <= 16.0 * f64::EPSILON * 1e-3);
+        let big = trace(|x| x * x * x, 5e5, 2e6, 1e18).1.unwrap();
+        assert!(Float::abs(big - 1e6) <= 16.0 * f64::EPSILON * 1e6);
+    }
     #[test]
     fn root_end_and_no_root_on_cube_and_exp() {
         check_roots(|x| x * x * x, -2.0, 4.0, 2.0, 100.0);
