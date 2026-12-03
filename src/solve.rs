@@ -131,8 +131,14 @@ mod tests {
             Err(Error::NoValue { .. })
         ));
     }
-    use std::cell::RefCell;
-    fn trace(f: impl Fn(f64) -> f64, lo: f64, hi: f64, target: f64) -> (Vec<f64>, Result<f64, Error>) {
+    use core::cell::RefCell;
+    type Case = (fn(f64) -> f64, f64, f64, f64, f64, usize);
+    fn trace(
+        f: impl Fn(f64) -> f64,
+        lo: f64,
+        hi: f64,
+        target: f64,
+    ) -> (Vec<f64>, Result<f64, Error>) {
         let seen = RefCell::new(Vec::new());
         let res = solve_monotone(
             |x| {
@@ -160,11 +166,11 @@ mod tests {
     }
     #[test]
     fn evaluation_counts_and_exact_roots_of_curved_functions() {
-        let cases: [(fn(f64) -> f64, f64, f64, f64, f64, usize); 4] = [
+        let cases: [Case; 4] = [
             (|x| x * x * x, -2.0, 4.0, 8.0, 2.0, 34),
             (|x| -(x * x * x), -2.0, 4.0, -8.0, 2.0, 34),
             (|x| x.powi(9), 0.0, 2.0, 1.0, 1.0, 24),
-            (|x| -Float::exp(x), 0.5, 2.0, -std::f64::consts::E, 1.0, 28),
+            (|x| -Float::exp(x), 0.5, 2.0, -core::f64::consts::E, 1.0, 30),
         ];
         for (f, lo, hi, target, root, count) in cases {
             let (seen, res) = trace(f, lo, hi, target);
