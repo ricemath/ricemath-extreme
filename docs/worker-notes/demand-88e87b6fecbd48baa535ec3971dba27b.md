@@ -18,3 +18,4 @@ Added an exact exponential stationary sample (mean=variance=1, second moment=2, 
 Mutation checking found a nonzero derivative-series gap; added independent logarithm finite-difference tests in both private modules. The gate reached Go linting but staticcheck needed a writable cache; restarted the gate with cache directories under target/.
 The original-40 run is checking the pre-enhancement tests; new derivative and stationary-sample tests will be included in the final targeted rerun. Monitoring survivor identities for the equivalence report.
 The original-40 run is checking the pre-enhancement tests; new derivative and stationary-sample tests will be included in the final targeted rerun. Monitoring survivor identities for the equivalence report.
+The original-40 run is checking the pre-enhancement tests; new derivative and stationary-sample tests will be included in the final targeted rerun. Monitoring survivor identities for the equivalence report.
