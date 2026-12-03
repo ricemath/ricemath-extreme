@@ -105,9 +105,7 @@ __END__
 
 Math::RiceMath::Extreme::FFI - internal C loader and record layouts
 
-=head1 DESCRIPTION
-
-Uses C<RICEMATH_EXTREME_LIB> when set, otherwise the repository release library.
-Each call owns its result and error detail storage. Samples are Perl array references.
+Uses C<RICEMATH_EXTREME_LIB> or the repository release library. Each call owns its
+result and error storage; samples are array references.
 
 =cut

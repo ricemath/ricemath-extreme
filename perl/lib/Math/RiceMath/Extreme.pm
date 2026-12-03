@@ -76,12 +76,10 @@ Math::RiceMath::Extreme - extreme value statistics over the ricemath-extreme C l
 
 =head1 DESCRIPTION
 
-Functions use Rust argument order. C<data> is an array reference. The C<_f32>
-variants round inputs and results to single precision. Scalars return numbers;
-fits return hashes with C<loc>, C<scale>, C<shape>. Scores return arrays in
-parameter order (GEV: loc, scale, shape; GPD: scale, shape); information matrices
-return arrays of rows. Profiles return [scale, log_likelihood], and intervals
-return [lower, upper]. Shape is xi, positive for a heavy upper tail.
+Functions use Rust argument order; C<data> is an array reference. C<_f32> uses single
+precision. Scalars return numbers; fits return hashes (loc, scale, shape). Scores
+return arrays (GEV: loc, scale, shape; GPD: scale, shape); information returns rows.
+Profiles return [scale, log_likelihood]; intervals [lower, upper]. Positive xi is a heavy tail.
 
 =head1 FUNCTIONS
 
