@@ -294,3 +294,19 @@ pub fn gpd_shape_profile_interval<T: Float>(
     }
     Ok(ends)
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::ratio_derivatives;
+    use crate::special::log1p_ratio;
+
+    #[test]
+    fn derivatives_at_zero_and_tiny_arguments() {
+        // Given r(u)=integral_0^1 1/(1+ut) dt, then r prime=-1/2 and r double-prime=2/3 at zero.
+        for u in [0.0_f64, 1e-20, -1e-20] {
+            let (first, second) = ratio_derivatives(u, log1p_ratio(u));
+            assert_eq!(first.to_bits(), (-0.5_f64).to_bits());
+            assert_eq!(second.to_bits(), (2.0_f64 / 3.0).to_bits());
+        }
+    }
+}

@@ -11,8 +11,12 @@ fn equality_is_not_an_exceedance() {
     let data = [2.0_f64, 1.0, 2.0, 1.0, 1.0];
     assert_eq!(runs_cluster_count(&data, 1.0, 1), Ok(2));
     assert_eq!(runs_extremal_index(&data, 1.0, 1), Ok(1.0));
-    assert_eq!(intervals_extremal_index(&[1.0, 2.0, 1.0], 1.0),
-        Err(Error::NoValue { reason: "fewer than two exceedances or a zero denominator" }));
+    assert_eq!(
+        intervals_extremal_index(&[1.0, 2.0, 1.0], 1.0),
+        Err(Error::NoValue {
+            reason: "fewer than two exceedances or a zero denominator"
+        })
+    );
 }
 
 #[test]
@@ -33,9 +37,15 @@ fn hill_handles_overflowing_ratios() {
 
 #[test]
 fn degenerate_moments_and_one_equal_rank_gap_are_rejected() {
-    assert!(matches!(moment_estimator(&[1.0_f64, 2.0, 2.0], 2), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        moment_estimator(&[1.0_f64, 2.0, 2.0], 2),
+        Err(Error::NoValue { .. })
+    ));
     for data in [[1.0_f64, 2.0, 3.0, 3.0], [1.0, 1.0, 1.0, 2.0]] {
-        assert!(matches!(pickands_estimator(&data, 1), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            pickands_estimator(&data, 1),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
 
@@ -59,6 +69,12 @@ fn gpd_accepts_an_observation_equal_to_threshold() {
 #[test]
 fn overflowing_starting_scales_are_no_value() {
     // Given finite nonconstant samples with overflowing variance, then the start is rejected.
-    assert!(matches!(gev_fit_mle(&[1e200_f64, -1e200, 0.0]), Err(Error::NoValue { .. })));
-    assert!(matches!(gpd_fit_mle(&[0.0_f64, 1e200, 2e200], 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gev_fit_mle(&[1e200_f64, -1e200, 0.0]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        gpd_fit_mle(&[0.0_f64, 1e200, 2e200], 0.0),
+        Err(Error::NoValue { .. })
+    ));
 }

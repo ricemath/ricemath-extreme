@@ -169,3 +169,43 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     }
     Ok(Params { loc, scale, shape })
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::{evaluate, ratio_derivatives};
+    use crate::{Float, special::log1p_ratio};
+
+    #[test]
+    fn derivatives_at_zero_and_tiny_arguments() {
+        // Given the integral r(u)=integral_0^1 1/(1+ut) dt, its zero derivatives are exact.
+        for u in [0.0_f64, 1e-20, -1e-20] {
+            let (first, second) = ratio_derivatives(u, log1p_ratio(u));
+            assert_eq!(first.to_bits(), (-0.5_f64).to_bits());
+            assert_eq!(second.to_bits(), (2.0_f64 / 3.0).to_bits());
+        }
+    }
+
+    #[test]
+    fn gumbel_origin_has_exact_score_and_hessian() {
+        // Given x=loc=shape=ln(scale)=0, then differentiating the density gives these integers.
+        let result = evaluate(&[0.0_f64], &[0.0; 3]);
+        assert_eq!(
+            result,
+            Some((
+                -1.0,
+                [0.0, -1.0, 0.0],
+                [[-1.0, 0.0, 1.0], [0.0, 0.0, 0.0], [1.0, 0.0, 0.0],]
+            ))
+        );
+    }
+
+    #[test]
+    fn support_and_overflow_reject_without_a_likelihood() {
+        for (data, theta) in [
+            ([2.0_f64], [0.0, 0.0, -1.0]),
+            ([f64::MAX], [-f64::MAX, 0.0, 1.0]),
+        ] {
+            assert!(evaluate(&data, &theta).is_none());
+        }
+    }
+}
