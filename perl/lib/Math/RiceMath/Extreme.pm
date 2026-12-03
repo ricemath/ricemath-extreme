@@ -43,58 +43,41 @@ my @functions = (
     [   q{gpd_shape_profile_interval}, q{rm_extreme_gpd_shape_profile_interval},
         [qw(data threshold critical)], q{2}
     ],
-    [ q{gev_mean},         q{rm_extreme_gev_mean},         [qw(loc scale shape)], q{1} ],
-    [ q{gev_variance},     q{rm_extreme_gev_variance},     [qw(loc scale shape)], q{1} ],
-    [ q{gpd_mean},         q{rm_extreme_gpd_mean},         [qw(loc scale shape)], q{1} ],
-    [ q{gpd_variance},     q{rm_extreme_gpd_variance},     [qw(loc scale shape)], q{1} ],
-    [ q{gev_l_moments},    q{rm_extreme_gev_l_moments},    [qw(loc scale shape)], q{lmoments} ],
-    [ q{gpd_l_moments},    q{rm_extreme_gpd_l_moments},    [qw(loc scale shape)], q{lmoments} ],
-    [ q{gev_l_kurtosis},   q{rm_extreme_gev_l_kurtosis},   [qw(shape)],           q{1} ],
-    [ q{gpd_l_kurtosis},   q{rm_extreme_gpd_l_kurtosis},   [qw(shape)],           q{1} ],
-    [ q{gev_return_level}, q{rm_extreme_gev_return_level}, [qw(period loc scale shape)], q{1} ],
-    [   q{gpd_return_level},                     q{rm_extreme_gpd_return_level},
-        [qw(period rate threshold scale shape)], q{1}
-    ],
-    [   q{gev_return_level_gradient}, q{rm_extreme_gev_return_level_gradient},
-        [qw(period loc scale shape)], q{gradient}
-    ],
-    [   q{gev_return_level_variance},     q{rm_extreme_gev_return_level_variance},
-        [qw(period loc scale shape cov)], q{1}
-    ],
-    [   q{gpd_return_level_gradient},            q{rm_extreme_gpd_return_level_gradient},
-        [qw(period rate threshold scale shape)], q{gradient}
-    ],
-    [   q{gpd_return_level_variance},                q{rm_extreme_gpd_return_level_variance},
-        [qw(period rate threshold scale shape cov)], q{1}
-    ],
-    [ q{gev_return_period}, q{rm_extreme_gev_return_period}, [qw(level loc scale shape)], q{1} ],
-    [   q{gpd_return_period},                   q{rm_extreme_gpd_return_period},
-        [qw(level rate threshold scale shape)], q{1}
-    ],
-    [   q{gev_return_level_interval},       q{rm_extreme_gev_return_level_interval},
-        [qw(period loc scale shape cov z)], q{2}
-    ],
-    [   q{gpd_return_level_interval},                  q{rm_extreme_gpd_return_level_interval},
-        [qw(period rate threshold scale shape cov z)], q{2}
-    ],
-    [ q{sample_l_moments},   q{rm_extreme_sample_l_moments},   [qw(data)],           q{lmoments} ],
-    [ q{gev_fit_pwm},        q{rm_extreme_gev_fit_pwm},        [qw(data)],           q{params} ],
-    [ q{gpd_fit_pwm},        q{rm_extreme_gpd_fit_pwm},        [qw(data threshold)], q{params} ],
-    [ q{gev_fit_mle},        q{rm_extreme_gev_fit_mle},        [qw(data)],           q{params} ],
-    [ q{runs_cluster_count}, q{rm_extreme_runs_cluster_count}, [qw(data threshold run)], q{count} ],
-    [ q{runs_extremal_index}, q{rm_extreme_runs_extremal_index}, [qw(data threshold run)], q{1} ],
-    [   q{intervals_extremal_index}, q{rm_extreme_intervals_extremal_index},
-        [qw(data threshold)],        q{1}
-    ],
-    [ q{mean_excess},     q{rm_extreme_mean_excess},     [qw(data threshold)],              q{1} ],
-    [ q{gpd_mean_excess}, q{rm_extreme_gpd_mean_excess}, [qw(level threshold scale shape)], q{1} ],
-    [ q{hill_estimator},  q{rm_extreme_hill_estimator},  [qw(data k)],                      q{1} ],
-    [ q{moment_estimator},   q{rm_extreme_moment_estimator},   [qw(data k)],                q{1} ],
-    [ q{pickands_estimator}, q{rm_extreme_pickands_estimator}, [qw(data k)],                q{1} ],
+    [ q{gev_mean},         q{rm_extreme_gev_mean},     [qw(loc scale shape)],        q{1} ],
+    [ q{gev_variance},     q{rm_extreme_gev_variance}, [qw(loc scale shape)],        q{1} ],
+    [ q{gpd_mean},         q{rm_extreme_gpd_mean},     [qw(loc scale shape)],        q{1} ],
+    [ q{gpd_variance},     q{rm_extreme_gpd_variance}, [qw(loc scale shape)],        q{1} ],
+    [ q{gev_l_moments},    undef,                      [qw(loc scale shape)],        q{lmoments} ],
+    [ q{gpd_l_moments},    undef,                      [qw(loc scale shape)],        q{lmoments} ],
+    [ q{gev_l_kurtosis},   undef,                      [qw(shape)],                  q{1} ],
+    [ q{gpd_l_kurtosis},   undef,                      [qw(shape)],                  q{1} ],
+    [ q{gev_return_level}, undef,                      [qw(period loc scale shape)], q{1} ],
+    [ q{gpd_return_level},          undef, [qw(period rate threshold scale shape)],  q{1} ],
+    [ q{gev_return_level_gradient}, undef, [qw(period loc scale shape)],             q{gradient} ],
+    [ q{gev_return_level_variance}, undef, [qw(period loc scale shape cov)],         q{1} ],
+    [ q{gpd_return_level_gradient}, undef, [qw(period rate threshold scale shape)],  q{gradient} ],
+    [ q{gpd_return_level_variance}, undef, [qw(period rate threshold scale shape cov)],   q{1} ],
+    [ q{gev_return_period},         undef, [qw(level loc scale shape)],                   q{1} ],
+    [ q{gpd_return_period},         undef, [qw(level rate threshold scale shape)],        q{1} ],
+    [ q{gev_return_level_interval}, undef, [qw(period loc scale shape cov z)],            q{2} ],
+    [ q{gpd_return_level_interval}, undef, [qw(period rate threshold scale shape cov z)], q{2} ],
+    [ q{sample_l_moments},          undef, [qw(data)],                        q{lmoments} ],
+    [ q{gev_fit_pwm},               undef, [qw(data)],                        q{params} ],
+    [ q{gpd_fit_pwm},               undef, [qw(data threshold)],              q{params} ],
+    [ q{gev_fit_mle},               undef, [qw(data)],                        q{params} ],
+    [ q{runs_cluster_count},        undef, [qw(data threshold run)],          q{count} ],
+    [ q{runs_extremal_index},       undef, [qw(data threshold run)],          q{1} ],
+    [ q{intervals_extremal_index},  undef, [qw(data threshold)],              q{1} ],
+    [ q{mean_excess},               undef, [qw(data threshold)],              q{1} ],
+    [ q{gpd_mean_excess},           undef, [qw(level threshold scale shape)], q{1} ],
+    [ q{hill_estimator},            undef, [qw(data k)],                      q{1} ],
+    [ q{moment_estimator},          undef, [qw(data k)],                      q{1} ],
+    [ q{pickands_estimator},        undef, [qw(data k)],                      q{1} ],
 );
 
 for my $row (@functions) {
     my ( $name, $c_name, $args, $output ) = @{$row};
+    $c_name //= q{rm_extreme_} . $name;
     for my $single ( 0, 1 ) {
         my $suffix = $single ? q{_f32} : q{};
         my $public = $name . $suffix;
