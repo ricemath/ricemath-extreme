@@ -293,6 +293,12 @@ def scalar(fun: str, a: list[float], variant: str) -> tuple:
         rl = fm.gev_return_level if fam == "gev" else fm.gpd_return_level
         o = rl(*a)
         return o, _s_return(fam, a, o), _x_return(fam, a), cond(rl, a)
+    return _scalar_rest(fun, a, variant)
+
+
+def _scalar_rest(fun: str, a: list[float], variant: str) -> tuple:
+    """Route O, S, X and the condition of the moment, L-moment and mean-excess rows."""
+    fam, _, name = fun.partition("_")
     if name in {"mean", "variance"}:
         mo = fm.gev_moment if fam == "gev" else fm.gpd_moment
         o = mo(name, *a)
