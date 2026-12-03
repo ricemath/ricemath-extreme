@@ -108,7 +108,7 @@ fn dense_probe() {
             cases.push((if shift == 0.0 { "scaled" } else if scale == 1.0 { "shifted" } else { "both" }, data.iter().map(|x| shift + scale * x).collect()));
         }
         for (case, data) in cases {
-            if let Err(e) = gev_fit_mle(&data) { println!("{name}: {case}: {e:?}"); }
+            gev_fit_mle(&data).unwrap_or_else(|e| panic!("{name}: {case}: {e:?}"));
         }
     }
 }
