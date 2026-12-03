@@ -85,59 +85,31 @@ return [lower, upper]. Shape is xi, positive for a heavy upper tail.
 
 =head1 FUNCTIONS
 
-=over
-
-=item gev_pdf(x, loc, scale, shape), gev_pdf_f32
-
-=item gev_ln_pdf(x, loc, scale, shape), gev_ln_pdf_f32
-
-=item gev_cdf(x, loc, scale, shape), gev_cdf_f32
-
-=item gev_sf(x, loc, scale, shape), gev_sf_f32
-
-=item gev_quantile(p, loc, scale, shape), gev_quantile_f32
-
-=item gpd_pdf(x, loc, scale, shape), gpd_pdf_f32
-
-=item gpd_ln_pdf(x, loc, scale, shape), gpd_ln_pdf_f32
-
-=item gpd_cdf(x, loc, scale, shape), gpd_cdf_f32
-
-=item gpd_sf(x, loc, scale, shape), gpd_sf_f32
-
-=item gpd_quantile(p, loc, scale, shape), gpd_quantile_f32
-
-=item gev_log_likelihood(data, loc, scale, shape), gev_log_likelihood_f32
-
-=item gpd_log_likelihood(data, threshold, scale, shape), gpd_log_likelihood_f32
-
-=item gev_r_largest_log_likelihood(data, r, loc, scale, shape), gev_r_largest_log_likelihood_f32
-
-=item point_process_log_likelihood(data, threshold, blocks, loc, scale, shape), point_process_log_likelihood_f32
-
-=item gev_score(data, loc, scale, shape), gev_score_f32
-
-=item gev_observed_information(data, loc, scale, shape), gev_observed_information_f32
-
-=item gpd_score(data, threshold, scale, shape), gpd_score_f32
-
-=item gpd_observed_information(data, threshold, scale, shape), gpd_observed_information_f32
-
-=item gpd_fit_mle(data, threshold), gpd_fit_mle_f32
-
-=item gpd_profile_log_likelihood(data, threshold, shape), gpd_profile_log_likelihood_f32
-
-=item gpd_shape_profile_interval(data, threshold, critical), gpd_shape_profile_interval_f32
-
-=item gev_mean(loc, scale, shape), gev_mean_f32
-
-=item gev_variance(loc, scale, shape), gev_variance_f32
-
-=item gpd_mean(loc, scale, shape), gpd_mean_f32
-
-=item gpd_variance(loc, scale, shape), gpd_variance_f32
-
-=back
+    gev_pdf(x, loc, scale, shape), gev_pdf_f32
+    gev_ln_pdf(x, loc, scale, shape), gev_ln_pdf_f32
+    gev_cdf(x, loc, scale, shape), gev_cdf_f32
+    gev_sf(x, loc, scale, shape), gev_sf_f32
+    gev_quantile(p, loc, scale, shape), gev_quantile_f32
+    gpd_pdf(x, loc, scale, shape), gpd_pdf_f32
+    gpd_ln_pdf(x, loc, scale, shape), gpd_ln_pdf_f32
+    gpd_cdf(x, loc, scale, shape), gpd_cdf_f32
+    gpd_sf(x, loc, scale, shape), gpd_sf_f32
+    gpd_quantile(p, loc, scale, shape), gpd_quantile_f32
+    gev_log_likelihood(data, loc, scale, shape), gev_log_likelihood_f32
+    gpd_log_likelihood(data, threshold, scale, shape), gpd_log_likelihood_f32
+    gev_r_largest_log_likelihood(data, r, loc, scale, shape), gev_r_largest_log_likelihood_f32
+    point_process_log_likelihood(data, threshold, blocks, loc, scale, shape), point_process_log_likelihood_f32
+    gev_score(data, loc, scale, shape), gev_score_f32
+    gev_observed_information(data, loc, scale, shape), gev_observed_information_f32
+    gpd_score(data, threshold, scale, shape), gpd_score_f32
+    gpd_observed_information(data, threshold, scale, shape), gpd_observed_information_f32
+    gpd_fit_mle(data, threshold), gpd_fit_mle_f32
+    gpd_profile_log_likelihood(data, threshold, shape), gpd_profile_log_likelihood_f32
+    gpd_shape_profile_interval(data, threshold, critical), gpd_shape_profile_interval_f32
+    gev_mean(loc, scale, shape), gev_mean_f32
+    gev_variance(loc, scale, shape), gev_variance_f32
+    gpd_mean(loc, scale, shape), gpd_mean_f32
+    gpd_variance(loc, scale, shape), gpd_variance_f32
 
 =head1 ERRORS
 

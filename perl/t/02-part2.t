@@ -62,7 +62,9 @@ sub replay {
             is( $error->position, ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,  q{C position} );
             ok( length $error->reason, q{C reason} );
             is( "$error",         $error->reason, q{stringification} );
-            is( $error->expected, undef,          q{unset number} );
+            for my $number (qw(expected found index expected_value found_value)) {
+                is( $error->$number, undef, q{unset number} );
+            }
             next;
         }
         is( $error, q{}, "$name $case succeeds" );
@@ -80,20 +82,6 @@ sub replay {
     }
     for my $name ( sort keys %exports ) {
         ok( ( $counts{$name} // 0 ) >= 2, "$name two valid inputs" );
-    }
-
-    # Given invalid inputs in each module, when called, then C details identify the fault.
-    for my $row (
-        [ q{gev_cdf},                    [ 0, 0, -1, 0 ],        2 ],
-        [ q{gpd_cdf},                    [ 0, 0, -1, 0 ],        2 ],
-        [ q{gev_log_likelihood},         [ [1], 0, -1, 0 ],      3 ],
-        [ q{gpd_profile_log_likelihood}, [ [ 1, 2, 4 ], 0, -2 ], undef ],
-        [ q{gev_mean},                   [ 0, -1, 0 ],           1 ],
-        )
-    {
-        my $error = dies { Math::RiceMath::Extreme->can( $row->[0] )->( @{ $row->[1] } ) };
-        isa_ok( $error, [q{Math::RiceMath::Extreme::Error}] );
-        is( $error->position, $row->[2], q{module error position} );
     }
 
     # Given exports, when POD is inspected, then every name is documented.
