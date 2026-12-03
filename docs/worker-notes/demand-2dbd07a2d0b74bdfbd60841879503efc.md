@@ -4,3 +4,4 @@ Production code and generated fixtures remain unchanged; surviving equivalent mu
 Focused Rust tests, mutation checks where available, and the project gate will validate the change.
 Baseline mutation run started (609 mutants); empty CodeGraph index required direct source reads.
 Added strict-threshold, unclamped-interval, overflow and private derivative tests; focused test compilation started.
+Corrected exact gap calculations after failing focused tests; using sum overflow to exercise unusable GPD starts.
