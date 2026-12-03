@@ -66,7 +66,9 @@ sub replay {
     my $path = $ENV{RICEMATH_EXTREME_RESULTS} // croak q{gate must supply RICEMATH_EXTREME_RESULTS};
     open my $fh, q{<}, $path or croak $!;
     my ( %counts, %errors );
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak $!;
+    while ( my $line = shift @lines ) {
         chomp $line;
         next if $line !~ /\AR\t/xms;
         my ( undef, $precision, $id, $case, $input, $expected, $status, $field ) = split /\t/xms,
@@ -101,7 +103,6 @@ sub replay {
         );
         $counts{$name}++;
     }
-    close $fh or croak $!;
     for my $id (@ids) {
         for my $suffix ( q{}, q{_f32} ) {
             ok( ( $counts{ $names[$id] . $suffix } // 0 ) >= 2,
@@ -114,7 +115,7 @@ sub replay {
     for my $id ( 0, 1, 3, 7, 8, 29 ) { ok( $errors{$id}, "$names[$id] module error covered" ); }
     return;
 }
-replay() if $ENV{RICEMATH_EXTREME_RESULTS};
+replay();
 
 # Given exports, when POD is inspected, then every name occurs in the POD body.
 open my $pod, q{<}, ( -d q{perl} ? q{perl/} : q{} ) . q{lib/Math/RiceMath/Extreme.pm} or croak $!;

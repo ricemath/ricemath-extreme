@@ -99,8 +99,7 @@ for my $row (@functions) {
         my $suffix = $single ? q{_f32} : q{};
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict q{refs}
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined exports.
+        no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Named exports.
         my $bound;
         *{$public} = sub {
             $bound ||= Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix,
