@@ -137,7 +137,10 @@ import {load, ExtremeError, STATUS} from "./wasm/js/extreme.js";
 const m = await load(read("target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm"));
 for (const f of [m.f64, m.f32]) {
   assert.throws(() => f.gevPdf(0,0,-1,0), e => e instanceof ExtremeError && e.status === 769 && e.code === "invalid_input" && e.input === "scale" && !!e.reason);
+  f.call("gpd_mean", [0,1,0]);
   assert.throws(() => f.call("unknown", []), e => e instanceof ExtremeError && e.status === STATUS.BAD_CALL && e.code === "bad_call");
+  assert.equal(m.exports.rm_extreme_wasm_result_len(), 1);
+  assert.equal(new Float64Array(m.exports.memory.buffer, m.exports.rm_extreme_wasm_result_ptr(), 1)[0], 1);
 }
 const declared = [...read("wasm/js/extreme.d.ts", "utf8").split("export interface Functions {")[1].split("\n}")[0].matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort();
 assert.deepEqual(declared, Object.keys(m.f64).sort());
