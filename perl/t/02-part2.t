@@ -8,6 +8,19 @@ use Math::RiceMath::Extreme ();
 
 # Given the gate Rust run, when replayed through Perl, then every output bit agrees.
 # fixture_results calls the Rust core once per fixture row, including f32 rounding.
+sub arguments {
+    my ( $id, $input ) = @_;
+    my @args   = map { unpack q{d>}, pack q{H*}, $_ } split /,/xms, $input;
+    my $sample = $id == 4 || $id == 5 || $id == 6 || $id >= 31;
+
+    if ($sample) {
+        my $lead = $id == 4 ? 1 : $id == 31 || $id == 32 ? 2 : $id == 33 ? 4 : $id == 34 ? 5 : 3;
+        my @head = splice @args, 0, $lead;
+        @args = ( [@args], @head );
+    }
+    return @args;
+}
+
 sub replay {
     my @names = qw(sample_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle gpd_fit_mle
         gev_log_likelihood gpd_log_likelihood mean_excess gev_return_level gpd_return_level
@@ -21,9 +34,11 @@ sub replay {
     is( scalar keys %exports, 50, q{25 functions at both precisions} );
     my $path = $ENV{RICEMATH_EXTREME_RESULTS} // croak q{gate must supply RICEMATH_EXTREME_RESULTS};
     open my $fh, q{<}, $path or croak "Rust results: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
     my %counts;
 
-    while ( my $line = <$fh> ) {
+    while ( my $line = shift @lines ) {
         chomp $line;
         next if $line !~ /\AR\t/xms;
         my ( undef, $precision, $id, $case, $input, $expected, $status, $field ) = split /\t/xms,
@@ -31,15 +46,7 @@ sub replay {
         my $name = $names[$id] // next;
         $name .= q{_f32} if $precision eq q{f32};
         next             if !$exports{$name};
-        my @args   = map { unpack q{d>}, pack q{H*}, $_ } split /,/xms, $input;
-        my $sample = $id == 4 || $id == 5 || $id == 6 || $id >= 31;
-
-        if ($sample) {
-            my $lead
-                = $id == 4 ? 1 : $id == 31 || $id == 32 ? 2 : $id == 33 ? 4 : $id == 34 ? 5 : 3;
-            my @head = splice @args, 0, $lead;
-            @args = ( [@args], @head );
-        }
+        my @args = arguments( $id, $input );
         my ( $value, $error );
         {
             local $@ = q{};
@@ -77,11 +84,11 @@ sub replay {
 
     # Given invalid inputs in each module, when called, then C details identify the fault.
     for my $row (
-        [ q{gev_cdf},                    [ 0, 0, -1, 0 ],   2 ],
-        [ q{gpd_cdf},                    [ 0, 0, -1, 0 ],   2 ],
-        [ q{gev_log_likelihood},         [ [1], 0, -1, 0 ], 3 ],
-        [ q{gpd_profile_log_likelihood}, [ [1], 0, -2 ],    undef ],
-        [ q{gev_mean},                   [ 0, -1, 0 ],      1 ],
+        [ q{gev_cdf},                    [ 0, 0, -1, 0 ],        2 ],
+        [ q{gpd_cdf},                    [ 0, 0, -1, 0 ],        2 ],
+        [ q{gev_log_likelihood},         [ [1], 0, -1, 0 ],      3 ],
+        [ q{gpd_profile_log_likelihood}, [ [ 1, 2, 4 ], 0, -2 ], undef ],
+        [ q{gev_mean},                   [ 0, -1, 0 ],           1 ],
         )
     {
         my $error = dies { Math::RiceMath::Extreme->can( $row->[0] )->( @{ $row->[1] } ) };
@@ -95,6 +102,7 @@ sub replay {
     my $text = do { local $/ = undef; <$pod> };
     close $pod or croak $!;
     for my $name ( sort keys %exports ) { like( $text, qr/\b\Q$name\E\b/xms, "$name POD" ); }
+    return;
 }
 replay();
 done_testing;
