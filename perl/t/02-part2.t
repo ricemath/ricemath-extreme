@@ -97,7 +97,8 @@ replay();
 # Given a missing override, when loading, then the error names both lookup locations.
 {
     local $ENV{RICEMATH_EXTREME_LIB} = q{/nonexistent/ricemath-extreme-library};
-    is( system( $^X,
+    is( system(
+            $^X,
             q{-I},
             ( -d q{perl} ? q{perl/} : q{} ) . q{lib},
             q{-e},
