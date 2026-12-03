@@ -319,4 +319,21 @@ mod mutation_tests {
             assert_eq!(second.to_bits(), (2.0_f64 / 3.0).to_bits());
         }
     }
+
+    #[test]
+    fn interior_derivatives_match_independent_differences() {
+        // Given nonzero series arguments, when differentiated numerically, then both derivatives agree.
+        // libm evaluates the defining logarithm independently of the derivative recurrence.
+        let step = 1e-4;
+        let ratio = |u: f64| libm::log1p(u) / u;
+        for u in [-0.0625_f64, 0.0625] {
+            let (first, second) = ratio_derivatives(u, log1p_ratio(u));
+            let left = ratio(u - step);
+            let right = ratio(u + step);
+            let slope = (right - left) / (2.0 * step);
+            let curvature = (right - 2.0 * ratio(u) + left) / (step * step);
+            assert!(libm::fabs(first - slope) < 1e-6);
+            assert!(libm::fabs(second - curvature) < 1e-6);
+        }
+    }
 }
