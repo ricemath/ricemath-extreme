@@ -275,3 +275,16 @@ fn gpd_initialization_preserves_the_iteration_limit() {
         })
     );
 }
+
+#[test]
+fn integer_stationary_samples_have_exact_exponential_fits() {
+    // Given these integer samples, both mean and variance are exactly one and the score vanishes.
+    for (k, maximum) in [(3, 3.0_f64), (4, 4.0), (5, 5.0), (6, 6.0)] {
+        let mut data = vec![0.0; k - 1];
+        data.resize(k - 1 + k * (k - 2), 1.0);
+        data.push(maximum);
+        let fit = gpd_fit_mle(&data, 0.0).unwrap();
+        assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
+    }
+}
