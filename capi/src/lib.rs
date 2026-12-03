@@ -445,11 +445,7 @@ macro_rules! data_tail {
                 not_null("out", out)?;
                 // SAFETY: null was rejected and the caller guarantees data_len readable elements.
                 let data = unsafe { sample_slice("data", data, data_len) }?;
-<<<<<<< HEAD
                 let value = $module::$core(data, k $(, $arg)*)?;
-=======
-                let value = $module::$core(data $(, $arg)*, $index)?;
->>>>>>> origin/dev-001
                 // SAFETY: null was rejected and the caller guarantees separate writable storage.
                 unsafe { out.write(value); }
                 Ok(())
@@ -457,7 +453,34 @@ macro_rules! data_tail {
         }
     };
 }
-<<<<<<< HEAD
+macro_rules! data_index {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        data_index! { @one $doc, $f, f64, f64, $module::$core $(, $arg)*; $index }
+        data_index! { @one $doc, $f32, f32, f32, $module::$core $(, $arg)*; $index }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
+        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
+        /// Input and output storage must not overlap. Each call uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* $index: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&["data", "data_len", $(stringify!($arg),)* stringify!($index), "out"], || {
+                not_null("data", data.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
+                let data = unsafe { sample_slice("data", data, data_len) }?;
+                let value = $module::$core(data $(, $arg)*, $index)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { out.write(value); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
 macro_rules! data_run {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
         data_run! { @one $doc, $f, f64, f64, |v: &f64| *v, $module::$core $(, $arg)* }
@@ -512,12 +535,12 @@ macro_rules! data_clusters {
                 Ok(())
             }), detail)
         }
-=======
+    };
+}
 macro_rules! data_index_count {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
         data_index! { @one $doc, $f, f64, usize, $module::$core $(, $arg)*; $index }
         data_index! { @one $doc, $f32, f32, usize, $module::$core $(, $arg)*; $index }
->>>>>>> origin/dev-001
     };
 }
 macro_rules! interval {

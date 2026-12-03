@@ -13,13 +13,8 @@ HEADER = "capi/include/ricemath_extreme.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "f32": "float", "usize": "size_t", "c_char": "char"}
 SHAPES = {"numbers", "l_moments", "data_number", "data_params", "data_l_moments",
-<<<<<<< HEAD
           "gradient", "variance", "data_count", "data_array", "data_tail",
-          "data_run", "data_clusters", "interval"}
-=======
-          "gradient", "variance", "data_count", "data_array", "interval", "data_index",
-          "data_index_count"}
->>>>>>> origin/dev-001
+          "data_run", "data_clusters", "interval", "data_index", "data_index_count"}
 FIXED = {"rm_extreme_error_kind": "code: i32) -> i32",
          "rm_extreme_error_kind_name": "code: i32) -> *const c_char",
          "rm_extreme_version": ") -> *const c_char"}
@@ -127,22 +122,15 @@ def export_lines(line: str, number: int) -> list[str]:
                 else ["size_t k"] if shape == "data_tail" else []
             )
             params = [f"const {kind} *data", "size_t data_len", *count, *params]
-<<<<<<< HEAD
         if shape in {"data_run", "data_clusters"}:
             params.append("size_t run")
-=======
         if shape in {"data_index", "data_index_count"}:
             params.append(f"size_t {outputs[2:]}")
->>>>>>> origin/dev-001
         if shape in {"variance", "interval"}:
             params.append(f"const {kind} *cov")
         if shape == "interval":
             params.append(f"{kind} z")
-<<<<<<< HEAD
-        output = "size_t" if shape == "data_clusters" else kind
-=======
-        output = "size_t" if shape == "data_index_count" else kind
->>>>>>> origin/dev-001
+        output = "size_t" if shape in {"data_clusters", "data_index_count"} else kind
         if shape in {"l_moments", "data_l_moments", "data_params"}:
             output = "rm_extreme_" + ("params" if shape == "data_params" else "l_moments")
             output += suffix
