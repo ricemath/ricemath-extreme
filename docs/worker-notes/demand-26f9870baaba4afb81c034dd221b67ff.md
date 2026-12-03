@@ -8,3 +8,4 @@ Intentional failure: removed Functions.gevPdf; check-types exited 1 in 0.078 s. 
 Intentional failure: swapped first two distribution arguments only on wasm32; replay exited 1 in 0.716 s and capped row diagnostics at 20. Restored source.
 Both fault injections failed as required and were reverted: missing Functions.gevPdf (0.078 s), Wasm-only argument swap (0.716 s). Added Node checks exercising both missing-prerequisite gate branches; focused types/skip checks pass. Full gate is running.
 Full gate has passed fixture/spec/doc checks, formatting, clippy, lint standards and entered workspace tests. Source and declarations now both reject default/export-list forms; no fixture or Cargo file changed.
+Additional replay rejection checks passed: missing END, incorrect END, missing function with adjusted count, changed result bit. Per-precision row counts {"f64":7737,"f32":7674}.
