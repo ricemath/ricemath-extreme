@@ -13,62 +13,22 @@ use ricemath_extreme_capi::{Fault as CoreFault, RmExtremeErrorDetail, fault_of};
 pub const RM_EXTREME_WASM_BAD_CALL: i32 = 100;
 /// The most values that an argument list may hold.
 pub const MAX_VALUES: usize = 16_777_216;
-/// Names of the functions; the index is the function number.
-///
-/// Numbers 0 to 30 follow the export lines of the C library; 31 and up are the other core
-/// functions in the order of the modules of the root crate.
+/// Names of the functions; the index is the function number (0 to 30: order of the C exports).
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 51] = [
-    c"sample_l_moments",
-    c"gev_fit_pwm",
-    c"gpd_fit_pwm",
-    c"gev_fit_mle",
-    c"gpd_fit_mle",
-    c"gev_log_likelihood",
-    c"gpd_log_likelihood",
-    c"mean_excess",
-    c"gev_return_level",
-    c"gpd_return_level",
-    c"gpd_mean_excess",
-    c"gev_return_level_gradient",
-    c"gev_return_level_variance",
-    c"gpd_return_level_gradient",
-    c"gpd_return_level_variance",
-    c"gev_pdf",
-    c"gev_ln_pdf",
-    c"gev_cdf",
-    c"gev_sf",
-    c"gev_quantile",
-    c"gpd_pdf",
-    c"gpd_ln_pdf",
-    c"gpd_cdf",
-    c"gpd_sf",
-    c"gpd_quantile",
-    c"gev_mean",
-    c"gev_variance",
-    c"gpd_mean",
-    c"gpd_variance",
-    c"gev_l_moments",
-    c"gpd_l_moments",
-    c"gpd_profile_log_likelihood",
-    c"gpd_shape_profile_interval",
-    c"gev_r_largest_log_likelihood",
-    c"point_process_log_likelihood",
-    c"gev_score",
-    c"gev_observed_information",
-    c"gpd_score",
-    c"gpd_observed_information",
-    c"gev_l_kurtosis",
-    c"gpd_l_kurtosis",
-    c"gev_return_period",
-    c"gpd_return_period",
-    c"gev_return_level_interval",
-    c"gpd_return_level_interval",
-    c"runs_cluster_count",
-    c"runs_extremal_index",
-    c"intervals_extremal_index",
-    c"hill_estimator",
-    c"moment_estimator",
-    c"pickands_estimator",
+    c"sample_l_moments", c"gev_fit_pwm", c"gpd_fit_pwm", c"gev_fit_mle", c"gpd_fit_mle",
+    c"gev_log_likelihood", c"gpd_log_likelihood", c"mean_excess", c"gev_return_level",
+    c"gpd_return_level", c"gpd_mean_excess", c"gev_return_level_gradient",
+    c"gev_return_level_variance", c"gpd_return_level_gradient", c"gpd_return_level_variance",
+    c"gev_pdf", c"gev_ln_pdf", c"gev_cdf", c"gev_sf", c"gev_quantile", c"gpd_pdf", c"gpd_ln_pdf",
+    c"gpd_cdf", c"gpd_sf", c"gpd_quantile", c"gev_mean", c"gev_variance", c"gpd_mean",
+    c"gpd_variance", c"gev_l_moments", c"gpd_l_moments", c"gpd_profile_log_likelihood",
+    c"gpd_shape_profile_interval", c"gev_r_largest_log_likelihood",
+    c"point_process_log_likelihood", c"gev_score", c"gev_observed_information", c"gpd_score",
+    c"gpd_observed_information", c"gev_l_kurtosis", c"gpd_l_kurtosis", c"gev_return_period",
+    c"gpd_return_period", c"gev_return_level_interval", c"gpd_return_level_interval",
+    c"runs_cluster_count", c"runs_extremal_index", c"intervals_extremal_index", c"hill_estimator",
+    c"moment_estimator", c"pickands_estimator",
 ];
 
 /// Why a call failed.
@@ -135,78 +95,53 @@ fn sample3<T: Float>(a: &[f64], o: &mut Vec<f64>, f: Sample3<T>, n: &[&str]) -> 
     Ok(())
 }
 
+/// Names for `fault_of`: the data pair, then `tail`, then the output.
+fn names(tail: &[&'static str]) -> Vec<&'static str> {
+    ["data", "data_len"].iter().chain(tail).copied().chain(["out"]).collect()
+}
 /// The calls of the likelihood family whose list ends in a data slice.
 fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let d = ["data", "data_len"];
-    let names = |tail: &[&'static str]| -> Vec<&'static str> {
-        d.iter().chain(tail).copied().chain(["out"]).collect()
-    };
     match function {
         31 | 32 => {
-            let ([threshold, last], data) = lead::<T, 2>(args)?;
-            let n = names(&[
-                "threshold",
-                if function == 31 { "shape" } else { "critical" },
-            ]);
+            let ([th, x], d) = lead::<T, 2>(args)?;
             let r = if function == 31 {
-                gpd_mle::gpd_profile_log_likelihood(&data, threshold, last)
+                (gpd_mle::gpd_profile_log_likelihood(&d, th, x), "shape")
             } else {
-                gpd_mle::gpd_shape_profile_interval(&data, threshold, last)
+                (gpd_mle::gpd_shape_profile_interval(&d, th, x), "critical")
             };
-            push(out, core(r, &n)?);
+            push(out, core(r.0, &names(&["threshold", r.1]))?);
         }
         33 => {
-            let ([r, loc, scale, shape], data) = lead::<f64, 4>(args)?;
-            let n = names(&["r", "loc", "scale", "shape"]);
-            let r = count_of(r).ok_or(Fault::BadCall("r is not a whole count"))?;
-            let (loc, scale, shape) = (T::from_f64(loc), T::from_f64(scale), T::from_f64(shape));
-            let data: Vec<T> = data.into_iter().map(T::from_f64).collect();
-            push(
-                out,
-                [core(
-                    likelihood::gev_r_largest_log_likelihood(&data, r, loc, scale, shape),
-                    &n,
-                )?],
-            );
+            let r = count_of(args.first().copied().unwrap_or(f64::NAN));
+            let r = r.ok_or(Fault::BadCall("r is not a whole count"))?;
+            let ([_, loc, scale, shape], d) = lead::<T, 4>(args)?;
+            let v = likelihood::gev_r_largest_log_likelihood(&d, r, loc, scale, shape);
+            push(out, [core(v, &names(&["r", "loc", "scale", "shape"]))?]);
         }
         34 => {
-            let ([threshold, blocks, loc, scale, shape], data) = lead::<T, 5>(args)?;
+            let ([th, blocks, loc, scale, shape], d) = lead::<T, 5>(args)?;
+            let v = likelihood::point_process_log_likelihood(&d, th, blocks, loc, scale, shape);
             let n = names(&["threshold", "blocks", "loc", "scale", "shape"]);
-            let r = likelihood::point_process_log_likelihood(
-                &data, threshold, blocks, loc, scale, shape,
-            );
-            push(out, [core(r, &n)?]);
+            push(out, [core(v, &n)?]);
         }
         35 | 36 => {
-            let ([loc, scale, shape], data) = lead::<T, 3>(args)?;
+            let ([loc, scale, shape], d) = lead::<T, 3>(args)?;
             let n = names(&["loc", "scale", "shape"]);
             if function == 35 {
-                push(
-                    out,
-                    core(likelihood::gev_score(&data, loc, scale, shape), &n)?,
-                );
+                push(out, core(likelihood::gev_score(&d, loc, scale, shape), &n)?);
             } else {
-                let m = core(
-                    likelihood::gev_observed_information(&data, loc, scale, shape),
-                    &n,
-                )?;
-                push(out, m.into_iter().flatten());
+                let m = likelihood::gev_observed_information(&d, loc, scale, shape);
+                push(out, core(m, &n)?.into_iter().flatten());
             }
         }
         37 | 38 => {
-            let ([threshold, scale, shape], data) = lead::<T, 3>(args)?;
+            let ([th, scale, shape], d) = lead::<T, 3>(args)?;
             let n = names(&["threshold", "scale", "shape"]);
             if function == 37 {
-                push(
-                    out,
-                    core(likelihood::gpd_score(&data, threshold, scale, shape), &n)?,
-                );
+                push(out, core(likelihood::gpd_score(&d, th, scale, shape), &n)?);
             } else {
-                let m = core(
-                    likelihood::gpd_observed_information(&data, threshold, scale, shape),
-                    &n,
-                )?;
-                push(out, m.into_iter().flatten());
+                let m = likelihood::gpd_observed_information(&d, th, scale, shape);
+                push(out, core(m, &n)?.into_iter().flatten());
             }
         }
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -227,10 +162,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("too many values"));
     }
-    let d = ["data", "data_len"];
-    let names = |tail: &[&'static str]| -> Vec<&'static str> {
-        d.iter().chain(tail).copied().chain(["out"]).collect()
-    };
     match function {
         4 => {
             let ([threshold], data) = lead::<T, 1>(args)?;
