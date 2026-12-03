@@ -123,6 +123,11 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `extreme`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The private JavaScript wrapper calls the WebAssembly module from Node or a browser in f64 and f32.
+It is not published; see [docs/wasm.md](docs/wasm.md) for build steps, usage rules and a gate-checked Node example.
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) record these sources.
