@@ -252,9 +252,9 @@ if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
 elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
   echo "SKIPPED: perl module Test2::V0 is not installed; Perl tests"
 else
-  cargo build --offline --locked $J --release -p ricemath-extreme-capi
+  cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/perl/fixture_results.tsv
+  cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" RICEMATH_EXTREME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
