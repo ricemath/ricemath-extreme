@@ -5,3 +5,4 @@ Focused Rust tests, mutation checks where available, and the project gate will v
 Baseline mutation run started (609 mutants); empty CodeGraph index required direct source reads.
 Added strict-threshold, unclamped-interval, overflow and private derivative tests; focused test compilation started.
 Corrected exact gap calculations after failing focused tests; using sum overflow to exercise unusable GPD starts.
+Seven integration regressions and four private helper tests now pass; clippy and baseline mutation run remain in progress.
