@@ -162,7 +162,7 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     if executable is None:
         return set()
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
             executable,
             "check",

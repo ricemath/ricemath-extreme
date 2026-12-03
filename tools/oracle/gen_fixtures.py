@@ -132,7 +132,7 @@ def make_sample(name: str) -> list[float]:
     """
     fam, n, loc, scale, shape, seed, adjust = SAMPLES[name]
     for s in range(seed, seed + 1000, 7):
-        data = _draw(fam, n, loc, scale, shape, s)
+        data = _draw(fam, n, (loc, scale, shape), s)
         if not adjust:
             return data
         moved = _adjust(fam, data, loc)
@@ -142,7 +142,8 @@ def make_sample(name: str) -> list[float]:
     raise ArithmeticError(msg)
 
 
-def _draw(fam: str, n: int, loc: float, scale: float, shape: float, seed: int) -> list[float]:
+def _draw(fam: str, n: int, params: tuple[float, float, float], seed: int) -> list[float]:
+    loc, scale, shape = params
     u = np.random.Generator(np.random.PCG64(seed)).uniform(size=n)
     y = -np.log(u)
     if fam == "gev":
@@ -967,8 +968,9 @@ def f32_args(row: Row) -> Row:
 HEADER_COLUMNS = "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx"
 
 
-def header(typ: str, n: int, s_worst: float, s_count: int, dropped: dict, date: str) -> str:
-    """Return the header lines of a value file."""
+def header(typ: str, n: int, s_stats: tuple[float, int], dropped: dict, date: str) -> str:
+    """Return the header lines of a value file (s_stats: worst route O-S difference, row count)."""
+    s_worst, s_count = s_stats
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
          f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -1106,7 +1108,7 @@ def main() -> None:
         rows = by_type[typ]
         s_worst, s_count = check_s(rows)
         lines, dropped = type_rows(rows, typ)
-        text = header(typ, len(lines), s_worst, s_count, dropped, args.date) + "\n".join(lines)
+        text = header(typ, len(lines), (s_worst, s_count), dropped, args.date) + "\n".join(lines)
         if args.density > 1:
             text = f"# density: {args.density}\n" + text
         (fix / name).write_text(text + "\n", encoding="utf-8")
