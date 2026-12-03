@@ -181,12 +181,17 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
     let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
         Ok(fit) => fit,
-        Err(Error::NoConvergence { .. }) => {
+        Err(error @ Error::NoConvergence { .. }) => {
             // Retry in units of the starting scale. Compensated likelihood sums
             // prevent rounding noise from rejecting corrections near the maximum.
             let normalized =
                 |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p, true);
             let [a, b, shape] = newton_max(normalized, [T::ZERO, T::ZERO, start[2]], [T::ONE; 3])?;
+            // Below -1 the likelihood is unbounded at the upper support endpoint;
+            // a shortened step there does not establish a stationary maximum.
+            if shape <= -T::ONE {
+                return Err(error);
+            }
             [m + scale * a, scale.ln() + b, shape]
         }
         Err(error) => return Err(error),
