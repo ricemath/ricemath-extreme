@@ -15,3 +15,5 @@ Rerun with writable cache passes wrapper lint and workspace tests; remaining gat
 - 2026-12-03T10:46:11Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-ab8137d5cd9f4f94bfe73f96d6ce0c6b.md, wasm/js/extreme.d.ts, wasm/js/extreme.js, wasm/js/package.json.
 Writable cache resolved staticcheck; Go linters report zero issues. Gate race tests and cross builds remain.
 - 2026-12-03T10:47:42Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-ab8137d5cd9f4f94bfe73f96d6ce0c6b.md, wasm/js/extreme.d.ts, wasm/js/extreme.js, wasm/js/package.json.
+Go race tests and benchmarks pass; final cross builds continue without reported errors.
+Completed: gate exits 0 and ends GATE GREEN with XDG_CACHE_HOME=/tmp/extreme-wasm-3-cache. Wrapper, declarations, documentation, and focused checks are complete.
