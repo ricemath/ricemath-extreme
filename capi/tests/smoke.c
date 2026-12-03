@@ -112,8 +112,25 @@ static void funcs##S(void) \
 { \
     const FT s[10] = {V(1), V(2), V(3), V(4), V(5), V(6), V(7), V(8), V(9), V(10)}; \
     const FT id[9] = {V(1), V(0), V(0), V(0), V(0), V(0), V(0), V(0), V(0)}; \
+    FT bounds[2]; \
+    size_t clusters = 0; \
     FT o = V(0); \
     int32_t r; \
+    OK1(F(gev_l_kurtosis, S)(V(0.1), &o, D), "gev kurtosis" #S); \
+    OK1(F(gev_return_period, S)(V(3), V(0), V(1), V(0.1), &o, D), "gev period" #S); \
+    r = F(gev_return_level_interval, S)(V(10), V(0), V(1), V(0.1), id, V(1.96), bounds, D); \
+    check(r == 0 && fin(W(bounds[0])) && bounds[0] <= bounds[1], "gev interval" #S); \
+    OK1(F(gpd_l_kurtosis, S)(V(0.1), &o, D), "gpd kurtosis" #S); \
+    OK1(F(gpd_return_period, S)(V(3), V(0.5), V(0), V(1), V(0.1), &o, D), "gpd period" #S); \
+    r = F(gpd_return_level_interval, S)(V(10), V(0.5), V(0), V(1), V(0.1), id, V(1.96), bounds, D); \
+    check(r == 0 && fin(W(bounds[0])) && bounds[0] <= bounds[1], "gpd interval" #S); \
+    OK1(F(hill_estimator, S)(s, 10, 2, &o, D), "hill_estimator" #S); \
+    OK1(F(moment_estimator, S)(s, 10, 2, &o, D), "moment_estimator" #S); \
+    OK1(F(pickands_estimator, S)(s, 10, 2, &o, D), "pickands_estimator" #S); \
+    OK1(F(intervals_extremal_index, S)(s, 10, V(5), &o, D), "intervals index" #S); \
+    OK1(F(runs_extremal_index, S)(s, 10, V(5), 1, &o, D), "runs index" #S); \
+    r = F(runs_cluster_count, S)(s, 10, V(5), 1, &clusters, D); \
+    check(r == 0 && clusters == 1, "runs count" #S); \
     OK1(F(gev_pdf, S)(V(1), V(0), V(1), V(0.1), &o, D), "gev_pdf" #S); \
     OK1(F(gev_ln_pdf, S)(V(1), V(0), V(1), V(0.1), &o, D), "gev_ln_pdf" #S); \
     OK1(F(gev_quantile, S)(V(0.5), V(0), V(1), V(0.1), &o, D), "gev_quantile" #S); \
