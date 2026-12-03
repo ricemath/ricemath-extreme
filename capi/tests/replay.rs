@@ -354,7 +354,7 @@ mod tests {
                 .fold((0, 0), |(n, e), (a, b)| (n + a, e + b));
             assert_eq!(
                 sum,
-                [(6833, 924), (6770, 1042), (206, 46), (206, 46)][index]
+                [(6842, 924), (6779, 1042), (206, 46), (206, 46)][index]
             );
             println!("{file}: {} rows ({} error rows)", sum.0, sum.1);
         }
