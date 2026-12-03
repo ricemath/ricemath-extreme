@@ -4,3 +4,4 @@ I will validate representative mutations, run the focused Rust tests, and finish
 Existing merged tests cover many listed boundaries; the required mutant report is absent. Started cargo-mutants with two workers per repository CPU limit after creating its missing output parent.
 Focused library and integration tests pass (42 tests, integration time 0.01 s). Added exact regular-gap and constant-tail cases while the 609-mutant run proceeds.
 Twelve integration tests pass in 0.03 s; the mutation baseline passes. Inspecting structured outcomes rather than compiler logfiles, and checking remaining guard equivalence arguments.
+- 2026-12-03T10:43:44Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/wasm.md, docs/worker-notes/demand-88e87b6fecbd48baa535ec3971dba27b.md, tests/mutants_2_threshold_gev_mle.rs, wasm/Cargo.toml, wasm/src/lib.rs.
