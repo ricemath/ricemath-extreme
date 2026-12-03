@@ -116,7 +116,10 @@ def export_lines(line: str, number: int) -> list[str]:
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
         params = [f"{kind} {arg}" for arg in arguments]
         if shape.startswith("data_"):
-            count = ["size_t r"] if shape == "data_count" else ["size_t k"] if shape == "data_tail" else []
+            count = (
+                ["size_t r"] if shape == "data_count"
+                else ["size_t k"] if shape == "data_tail" else []
+            )
             params = [f"const {kind} *data", "size_t data_len", *count, *params]
         if shape in {"data_run", "data_clusters"}:
             params.append("size_t run")

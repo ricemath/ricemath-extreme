@@ -219,3 +219,13 @@ def test_count_range(count: int) -> None:
     """Given an out-of-range count, when called, then size_t cannot wrap it."""
     with pytest.raises(ValueError, match="count must fit size_t"):
         rx.hill_estimator(DATA[0], count)
+
+
+def test_row_coverage() -> None:
+    """Given the row table, when collected, then all 26 functions have two inputs."""
+    counts = {}
+    for name, *_ in ROWS:
+        counts[name] = counts.get(name, 0) + 1
+    assert len(counts) == 26
+    assert set(counts.values()) == {2}
+    assert {name + suffix for name in counts for suffix in ("", "_f32")} <= set(rx.__all__)
