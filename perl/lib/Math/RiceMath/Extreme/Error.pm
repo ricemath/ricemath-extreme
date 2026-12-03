@@ -2,6 +2,7 @@ package Math::RiceMath::Extreme::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 
 my @classes = qw(Ok InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
@@ -20,7 +21,7 @@ for my $field (
 sub throw {
     my ( $class, %fields ) = @_;
     $fields{message} //= $fields{reason} // q{C library error};
-    die bless \%fields, $class;
+    croak bless \%fields, $class;
 }
 
 sub from_detail {
@@ -35,6 +36,7 @@ sub from_detail {
         reason    => $detail->reason,
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
     );
+    for my $text (qw(field reason)) { $fields{$text} =~ s/\x00.*\z//xms; }
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
         $fields{$field} = $detail->$field if $detail->set & $bit;

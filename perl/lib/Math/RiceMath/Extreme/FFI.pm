@@ -1,4 +1,8 @@
-package Math::RiceMath::Extreme::FFI::Detail;
+package Math::RiceMath::Extreme::FFI;
+use strict;
+use warnings;
+
+package Math::RiceMath::Extreme::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use strict;
 use warnings;
 use FFI::Platypus::Record;
@@ -14,23 +18,23 @@ record_layout_1(
     q{string(128)} => q{reason},
 );
 
-package Math::RiceMath::Extreme::FFI::Params;
+package Math::RiceMath::Extreme::FFI::Params;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use FFI::Platypus::Record;
 record_layout_1( double => q{loc}, double => q{scale}, double => q{shape} );
 
-package Math::RiceMath::Extreme::FFI::Params32;
+package Math::RiceMath::Extreme::FFI::Params32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use FFI::Platypus::Record;
 record_layout_1( float => q{loc}, float => q{scale}, float => q{shape} );
 
-package Math::RiceMath::Extreme::FFI::LMoments;
+package Math::RiceMath::Extreme::FFI::LMoments;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use FFI::Platypus::Record;
 record_layout_1( double => q{l1}, double => q{l2}, double => q{l3}, double => q{t3} );
 
-package Math::RiceMath::Extreme::FFI::LMoments32;
+package Math::RiceMath::Extreme::FFI::LMoments32;    ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use FFI::Platypus::Record;
 record_layout_1( float => q{l1}, float => q{l2}, float => q{l3}, float => q{t3} );
 
-package Math::RiceMath::Extreme::FFI;
+package Math::RiceMath::Extreme::FFI;                ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 use FFI::Platypus;
 use File::Basename qw(dirname);
 use File::Spec;
@@ -66,8 +70,8 @@ sub binding {
             : $name eq q{r}    ? q{size_t}
             :                    $type;
     }
-    my $record   = __PACKAGE__ . ( $single ? q{::Params32} : q{::Params} );
-    my $out_type = $output eq q{params} ? "record($record)*" : "$type\[$output\]";
+    my $record_class = __PACKAGE__ . ( $single ? q{::Params32} : q{::Params} );
+    my $out_type     = $output eq q{params} ? "record($record_class)*" : "$type\[$output\]";
     my $function
         = library()
         ->function( $c_name,
@@ -81,7 +85,7 @@ sub binding {
             unshift @args, ( @{$data} ? $data : [0] ), scalar @{$data};
         }
         my $detail = Math::RiceMath::Extreme::FFI::Detail->new;
-        my $out    = $output eq q{params} ? $record->new : [ (0) x $output ];
+        my $out    = $output eq q{params} ? $record_class->new : [ (0) x $output ];
         my $code   = $function->call( @args, $out, $detail );
         Math::RiceMath::Extreme::Error->from_detail($detail)  if $code;
         return { map { $_ => $out->$_ } qw(loc scale shape) } if $output eq q{params};
