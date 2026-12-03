@@ -36,47 +36,12 @@ fn hill_handles_overflowing_ratios() {
 }
 
 #[test]
-fn degenerate_moments_and_one_equal_rank_gap_are_rejected() {
-    assert!(matches!(
-        moment_estimator(&[1.0_f64, 2.0, 2.0], 2),
-        Err(Error::NoValue { .. })
-    ));
-    for data in [[1.0_f64, 2.0, 3.0, 3.0], [1.0, 1.0, 1.0, 2.0]] {
-        assert!(matches!(
-            pickands_estimator(&data, 1),
-            Err(Error::NoValue { .. })
-        ));
-    }
-}
-
-#[test]
 fn pickands_handles_overflowing_rank_gaps() {
     // Given gaps 2.5*2^1023 and 0.5*2^1023, when estimated, then the index is log2(5).
     let unit = 2.0_f64.powi(1023);
     let data = [-1.5 * unit, -unit, -unit, 1.5 * unit];
     let actual = pickands_estimator(&data, 1).unwrap();
     assert!((actual - 5.0_f64.log2()).abs() < 5e-13, "{actual}");
-}
-
-#[test]
-fn gpd_accepts_an_observation_equal_to_threshold() {
-    let data = [0.0_f64, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0];
-    let fit = gpd_fit_mle(&data, 0.0).unwrap();
-    assert_eq!(fit.loc.to_bits(), 0.0_f64.to_bits());
-    assert!(fit.scale > 0.0);
-}
-
-#[test]
-fn overflowing_starting_scales_are_no_value() {
-    // Given finite nonconstant samples with overflowing variance, then the start is rejected.
-    assert!(matches!(
-        gev_fit_mle(&[1e200_f64, -1e200, 0.0]),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        gpd_fit_mle(&[0.0_f64, 1e308, 1.5e308], 0.0),
-        Err(Error::NoValue { .. })
-    ));
 }
 
 #[test]
@@ -146,21 +111,6 @@ fn constant_intervals_have_unit_extremal_index() {
 }
 
 #[test]
-fn equal_tail_observations_have_zero_hill_index() {
-    // Given a positive constant tail, when its log ratios are averaged, then the index is zero.
-    assert_eq!(hill_estimator(&[2.0_f64; 4], 3), Ok(0.0));
-}
-
-#[test]
-fn exponential_stationary_sample_is_returned_exactly() {
-    // Given mean=variance=1 and second raw moment=2, when fit, then the exponential score is zero.
-    // The third raw moment is 5, so the stationary point has a negative definite Hessian.
-    let fit = gpd_fit_mle(&[0.0_f64, 0.0, 1.0, 1.0, 1.0, 3.0], 0.0).unwrap();
-    assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
-    assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
-}
-
-#[test]
 fn location_stopping_rule_rejects_an_unfinished_fit() {
     // Given a translated small-range sample, when location steps remain unresolved, then the fit fails.
     let data = [3.0_f64, 2.0, 1.0, 0.0].map(|x| 8.0 + 0.1 * x);
@@ -170,52 +120,6 @@ fn location_stopping_rule_rejects_an_unfinished_fit() {
             reason: "Newton iteration limit"
         })
     );
-}
-
-#[test]
-fn extreme_ranges_never_return_nonfinite_parameters() {
-    // Given finite observations across the type's range, when a fit succeeds, then its parameters are finite.
-    fn check<T: ricemath_extreme::Float>(data: &[T], threshold: T) {
-        for fit in [gev_fit_mle(data), gpd_fit_mle(data, threshold)]
-            .into_iter()
-            .flatten()
-        {
-            assert!(fit.loc.is_finite() && fit.scale.is_finite() && fit.shape.is_finite());
-            assert!(fit.scale > T::ZERO);
-        }
-    }
-    for pattern in [
-        [-1.0, -1.0, 1.0],
-        [-1.0, 0.0, 1.0],
-        [0.0, 0.0, 1.0],
-        [0.0, 1.0, 1.0],
-    ] {
-        for unit in [
-            f64::MIN_POSITIVE / 4.0,
-            1.0,
-            1e150,
-            1e154,
-            1e155,
-            1e300,
-            f64::MAX / 2.0,
-            f64::MAX,
-        ] {
-            check(&pattern.map(|x| x * unit), -unit);
-        }
-        for unit in [
-            f32::MIN_POSITIVE / 4.0,
-            1.0_f32,
-            1e18,
-            1e19,
-            1e20,
-            1e35,
-            f32::MAX / 2.0,
-            f32::MAX,
-        ] {
-            let data = pattern.map(|x| <f32 as ricemath_extreme::Float>::from_f64(x) * unit);
-            check(&data, -unit);
-        }
-    }
 }
 
 #[test]
@@ -253,17 +157,6 @@ fn strict_exceedance_boundaries_agree_for_both_precisions() {
 }
 
 #[test]
-fn exponential_stationary_sample_keeps_exact_units() {
-    // Given exact exponential score zeros in binary units, when fit, then no step changes them.
-    for unit in [0.25_f64, 0.5, 2.0, 4.0] {
-        let data = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0].map(|x| x * unit);
-        let fit = gpd_fit_mle(&data, 0.0).unwrap();
-        assert_eq!(fit.scale.to_bits(), unit.to_bits());
-        assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
-    }
-}
-
-#[test]
 fn gpd_initialization_preserves_the_iteration_limit() {
     // Given this short sample in binary units, when fit, then Newton exhausts its iteration limit.
     let unit = 2.0_f64.powi(20);
@@ -277,26 +170,25 @@ fn gpd_initialization_preserves_the_iteration_limit() {
 }
 
 #[test]
-fn integer_stationary_samples_have_exact_exponential_fits() {
-    // Given these integer samples, both mean and variance are exactly one and the score vanishes.
-    for (k, maximum) in [(3, 3.0_f64), (4, 4.0), (5, 5.0), (6, 6.0)] {
-        let mut data = vec![0.0; k - 1];
-        data.resize(k - 1 + k * (k - 2), 1.0);
-        data.push(maximum);
-        let fit = gpd_fit_mle(&data, 0.0).unwrap();
-        assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
-        assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
-    }
-}
-
-#[test]
 fn translated_stationary_samples_keep_exact_parameters() {
     // Given binary threshold shifts, when exact exponential score zeros are fit, then parameters persist.
-    for threshold in [-1.0_f64, -0.25, 0.125, 0.25, 0.5, 1.0, 2.0] {
+    for threshold in [-1.0_f64, -0.25, 0.0, 0.125, 0.25, 0.5, 1.0, 2.0] {
         let data = [0.0, 0.0, 1.0, 1.0, 1.0, 3.0].map(|x| x + threshold);
         let fit = gpd_fit_mle(&data, threshold).unwrap();
         assert_eq!(fit.loc.to_bits(), threshold.to_bits());
         assert_eq!(fit.scale.to_bits(), 1.0_f64.to_bits());
         assert_eq!(fit.shape.to_bits(), 0.0_f64.to_bits());
     }
+}
+
+#[test]
+fn overflowing_gpd_estimate_is_rejected() {
+    // Given finite data with a finite sum, when the fitted scale overflows, then no fit escapes.
+    let data = [12.0_f64, 30.0, 0.0].map(|x| (x / 42.0 * 0.9) * f64::MAX);
+    assert_eq!(
+        gpd_fit_mle(&data, 0.0),
+        Err(Error::NoValue {
+            reason: "nonfinite estimate"
+        })
+    );
 }

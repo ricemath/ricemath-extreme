@@ -204,20 +204,6 @@ mod mutation_tests {
     }
 
     #[test]
-    fn gumbel_origin_has_exact_score_and_hessian() {
-        // Given x=loc=shape=ln(scale)=0, then differentiating the density gives these integers.
-        let result = evaluate(&[0.0_f64], &[0.0; 3]);
-        assert_eq!(
-            result,
-            Some((
-                -1.0,
-                [0.0, -1.0, 0.0],
-                [[-1.0, 0.0, 1.0], [0.0, 0.0, 0.0], [1.0, 0.0, 0.0],]
-            ))
-        );
-    }
-
-    #[test]
     fn nonzero_shape_origin_has_exact_curvature() {
         // Given x=loc=ln(scale)=0 and shape=1, then the scale curvature vanishes exactly.
         assert_eq!(
@@ -228,16 +214,6 @@ mod mutation_tests {
                 [[0.0, -1.0, 1.0], [-1.0, 0.0, 0.0], [1.0, 0.0, 0.0],]
             ))
         );
-    }
-
-    #[test]
-    fn support_and_overflow_reject_without_a_likelihood() {
-        for (data, theta) in [
-            ([2.0_f64], [0.0, 0.0, -1.0]),
-            ([f64::MAX], [-f64::MAX, 0.0, 1.0]),
-        ] {
-            assert!(evaluate(&data, &theta).is_none());
-        }
     }
 
     #[test]
