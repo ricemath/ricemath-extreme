@@ -15,11 +15,13 @@ uses `c = xi`.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 Mpf = Any  # mpmath exposes mpf and matrix as variables, which type checkers reject as types
 Matrix = Any
