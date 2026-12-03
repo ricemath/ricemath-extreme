@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 import ricemath_extreme as rx
-from test_replay import ROOT
+from test_replay import FUNCTIONS, ROOT
 
 
 def output_block(document: str, example: str) -> str:
@@ -29,7 +29,7 @@ def test_example_output() -> None:
     expected = output_block(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     assert expected == output_block(c_document, "capi/examples/example.c")
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
@@ -51,22 +51,10 @@ def test_document_sections_and_api() -> None:
     api = document.split("\n## API\n", 1)[1].split("\n## Threads\n", 1)[0]
     rows = [line for line in api.splitlines() if line.startswith("| `")]
     names = {name for row in rows for name in re.findall(r"`(\w+)`", row.split("|")[1])}
-    assert names == set(rx.__all__)
-    for name in rx.__all__:
-        if name.startswith(
-            (
-                "gev_",
-                "gpd_",
-                "sample_",
-                "mean_",
-                "runs_",
-                "intervals_",
-                "hill_",
-                "moment_",
-                "pickands_",
-                "point_",
-            )
-        ):
+    exports: list[str] = vars(rx)["__all__"]
+    assert names == set(exports)
+    for name in exports:
+        if name.removesuffix("_f32") in FUNCTIONS:
             assert any(f"`{name}`" in row and f"`rm_extreme_{name}`" in row for row in rows)
 
 

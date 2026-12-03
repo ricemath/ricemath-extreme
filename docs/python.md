@@ -61,108 +61,57 @@ Each numerical name below maps to the C name in its row. Scalar results are
 
 | Python name | C function | Python arguments | Result |
 |---|---|---|---|
-| `gev_pdf` | `rm_extreme_gev_pdf` | x, loc, scale, shape | float |
-| `gev_pdf_f32` | `rm_extreme_gev_pdf_f32` | x, loc, scale, shape | float |
-| `gev_ln_pdf` | `rm_extreme_gev_ln_pdf` | x, loc, scale, shape | float |
-| `gev_ln_pdf_f32` | `rm_extreme_gev_ln_pdf_f32` | x, loc, scale, shape | float |
-| `gev_cdf` | `rm_extreme_gev_cdf` | x, loc, scale, shape | float |
-| `gev_cdf_f32` | `rm_extreme_gev_cdf_f32` | x, loc, scale, shape | float |
-| `gev_sf` | `rm_extreme_gev_sf` | x, loc, scale, shape | float |
-| `gev_sf_f32` | `rm_extreme_gev_sf_f32` | x, loc, scale, shape | float |
-| `gpd_pdf` | `rm_extreme_gpd_pdf` | x, loc, scale, shape | float |
-| `gpd_pdf_f32` | `rm_extreme_gpd_pdf_f32` | x, loc, scale, shape | float |
-| `gpd_ln_pdf` | `rm_extreme_gpd_ln_pdf` | x, loc, scale, shape | float |
-| `gpd_ln_pdf_f32` | `rm_extreme_gpd_ln_pdf_f32` | x, loc, scale, shape | float |
-| `gpd_cdf` | `rm_extreme_gpd_cdf` | x, loc, scale, shape | float |
-| `gpd_cdf_f32` | `rm_extreme_gpd_cdf_f32` | x, loc, scale, shape | float |
-| `gpd_sf` | `rm_extreme_gpd_sf` | x, loc, scale, shape | float |
-| `gpd_sf_f32` | `rm_extreme_gpd_sf_f32` | x, loc, scale, shape | float |
-| `gev_quantile` | `rm_extreme_gev_quantile` | p, loc, scale, shape | float |
-| `gev_quantile_f32` | `rm_extreme_gev_quantile_f32` | p, loc, scale, shape | float |
-| `gpd_quantile` | `rm_extreme_gpd_quantile` | p, loc, scale, shape | float |
-| `gpd_quantile_f32` | `rm_extreme_gpd_quantile_f32` | p, loc, scale, shape | float |
-| `gev_log_likelihood` | `rm_extreme_gev_log_likelihood` | data, loc, scale, shape | float |
-| `gev_log_likelihood_f32` | `rm_extreme_gev_log_likelihood_f32` | data, loc, scale, shape | float |
-| `gpd_log_likelihood` | `rm_extreme_gpd_log_likelihood` | data, threshold, scale, shape | float |
-| `gpd_log_likelihood_f32` | `rm_extreme_gpd_log_likelihood_f32` | data, threshold, scale, shape | float |
-| `gev_r_largest_log_likelihood` | `rm_extreme_gev_r_largest_log_likelihood` | data, r, loc, scale, shape | float |
-| `gev_r_largest_log_likelihood_f32` | `rm_extreme_gev_r_largest_log_likelihood_f32` | data, r, loc, scale, shape | float |
-| `point_process_log_likelihood` | `rm_extreme_point_process_log_likelihood` | data, threshold, blocks, loc, scale, shape | float |
-| `point_process_log_likelihood_f32` | `rm_extreme_point_process_log_likelihood_f32` | data, threshold, blocks, loc, scale, shape | float |
-| `gev_score` | `rm_extreme_gev_score` | data, loc, scale, shape | tuple (3 values) |
-| `gev_score_f32` | `rm_extreme_gev_score_f32` | data, loc, scale, shape | tuple (3 values) |
-| `gev_observed_information` | `rm_extreme_gev_observed_information` | data, loc, scale, shape | tuple of rows (3 by 3) |
-| `gev_observed_information_f32` | `rm_extreme_gev_observed_information_f32` | data, loc, scale, shape | tuple of rows (3 by 3) |
-| `gpd_score` | `rm_extreme_gpd_score` | data, threshold, scale, shape | tuple (2 values) |
-| `gpd_score_f32` | `rm_extreme_gpd_score_f32` | data, threshold, scale, shape | tuple (2 values) |
-| `gpd_observed_information` | `rm_extreme_gpd_observed_information` | data, threshold, scale, shape | tuple of rows (2 by 2) |
-| `gpd_observed_information_f32` | `rm_extreme_gpd_observed_information_f32` | data, threshold, scale, shape | tuple of rows (2 by 2) |
-| `gpd_fit_mle` | `rm_extreme_gpd_fit_mle` | data, threshold | Params |
-| `gpd_fit_mle_f32` | `rm_extreme_gpd_fit_mle_f32` | data, threshold | Params |
-| `gpd_profile_log_likelihood` | `rm_extreme_gpd_profile_log_likelihood` | data, threshold, shape | tuple (2 values) |
-| `gpd_profile_log_likelihood_f32` | `rm_extreme_gpd_profile_log_likelihood_f32` | data, threshold, shape | tuple (2 values) |
-| `gpd_shape_profile_interval` | `rm_extreme_gpd_shape_profile_interval` | data, threshold, critical | tuple (2 values) |
-| `gpd_shape_profile_interval_f32` | `rm_extreme_gpd_shape_profile_interval_f32` | data, threshold, critical | tuple (2 values) |
-| `gev_mean` | `rm_extreme_gev_mean` | loc, scale, shape | float |
-| `gev_mean_f32` | `rm_extreme_gev_mean_f32` | loc, scale, shape | float |
-| `gev_variance` | `rm_extreme_gev_variance` | loc, scale, shape | float |
-| `gev_variance_f32` | `rm_extreme_gev_variance_f32` | loc, scale, shape | float |
-| `gpd_mean` | `rm_extreme_gpd_mean` | loc, scale, shape | float |
-| `gpd_mean_f32` | `rm_extreme_gpd_mean_f32` | loc, scale, shape | float |
-| `gpd_variance` | `rm_extreme_gpd_variance` | loc, scale, shape | float |
-| `gpd_variance_f32` | `rm_extreme_gpd_variance_f32` | loc, scale, shape | float |
-| `gev_l_moments` | `rm_extreme_gev_l_moments` | loc, scale, shape | LMoments |
-| `gev_l_moments_f32` | `rm_extreme_gev_l_moments_f32` | loc, scale, shape | LMoments |
-| `gev_l_kurtosis` | `rm_extreme_gev_l_kurtosis` | shape | float |
-| `gev_l_kurtosis_f32` | `rm_extreme_gev_l_kurtosis_f32` | shape | float |
-| `gev_return_level` | `rm_extreme_gev_return_level` | period, loc, scale, shape | float |
-| `gev_return_level_f32` | `rm_extreme_gev_return_level_f32` | period, loc, scale, shape | float |
-| `gev_return_level_gradient` | `rm_extreme_gev_return_level_gradient` | period, loc, scale, shape | tuple (3 values) |
-| `gev_return_level_gradient_f32` | `rm_extreme_gev_return_level_gradient_f32` | period, loc, scale, shape | tuple (3 values) |
-| `gev_return_level_variance` | `rm_extreme_gev_return_level_variance` | period, loc, scale, shape, cov | float |
-| `gev_return_level_variance_f32` | `rm_extreme_gev_return_level_variance_f32` | period, loc, scale, shape, cov | float |
-| `gev_return_level_interval` | `rm_extreme_gev_return_level_interval` | period, loc, scale, shape, cov, z | tuple (2 values) |
-| `gev_return_level_interval_f32` | `rm_extreme_gev_return_level_interval_f32` | period, loc, scale, shape, cov, z | tuple (2 values) |
-| `gev_return_period` | `rm_extreme_gev_return_period` | level, loc, scale, shape | float |
-| `gev_return_period_f32` | `rm_extreme_gev_return_period_f32` | level, loc, scale, shape | float |
-| `gpd_l_moments` | `rm_extreme_gpd_l_moments` | loc, scale, shape | LMoments |
-| `gpd_l_moments_f32` | `rm_extreme_gpd_l_moments_f32` | loc, scale, shape | LMoments |
-| `gpd_l_kurtosis` | `rm_extreme_gpd_l_kurtosis` | shape | float |
-| `gpd_l_kurtosis_f32` | `rm_extreme_gpd_l_kurtosis_f32` | shape | float |
-| `gpd_return_level` | `rm_extreme_gpd_return_level` | period, rate, threshold, scale, shape | float |
-| `gpd_return_level_f32` | `rm_extreme_gpd_return_level_f32` | period, rate, threshold, scale, shape | float |
-| `gpd_return_level_gradient` | `rm_extreme_gpd_return_level_gradient` | period, rate, threshold, scale, shape | tuple (3 values) |
-| `gpd_return_level_gradient_f32` | `rm_extreme_gpd_return_level_gradient_f32` | period, rate, threshold, scale, shape | tuple (3 values) |
-| `gpd_return_level_variance` | `rm_extreme_gpd_return_level_variance` | period, rate, threshold, scale, shape, cov | float |
-| `gpd_return_level_variance_f32` | `rm_extreme_gpd_return_level_variance_f32` | period, rate, threshold, scale, shape, cov | float |
-| `gpd_return_level_interval` | `rm_extreme_gpd_return_level_interval` | period, rate, threshold, scale, shape, cov, z | tuple (2 values) |
-| `gpd_return_level_interval_f32` | `rm_extreme_gpd_return_level_interval_f32` | period, rate, threshold, scale, shape, cov, z | tuple (2 values) |
-| `gpd_return_period` | `rm_extreme_gpd_return_period` | level, rate, threshold, scale, shape | float |
-| `gpd_return_period_f32` | `rm_extreme_gpd_return_period_f32` | level, rate, threshold, scale, shape | float |
-| `sample_l_moments` | `rm_extreme_sample_l_moments` | data | LMoments |
-| `sample_l_moments_f32` | `rm_extreme_sample_l_moments_f32` | data | LMoments |
-| `gev_fit_pwm` | `rm_extreme_gev_fit_pwm` | data | Params |
-| `gev_fit_pwm_f32` | `rm_extreme_gev_fit_pwm_f32` | data | Params |
-| `gpd_fit_pwm` | `rm_extreme_gpd_fit_pwm` | data, threshold | Params |
-| `gpd_fit_pwm_f32` | `rm_extreme_gpd_fit_pwm_f32` | data, threshold | Params |
-| `gev_fit_mle` | `rm_extreme_gev_fit_mle` | data | Params |
-| `gev_fit_mle_f32` | `rm_extreme_gev_fit_mle_f32` | data | Params |
-| `runs_cluster_count` | `rm_extreme_runs_cluster_count` | data, threshold, run | int |
-| `runs_cluster_count_f32` | `rm_extreme_runs_cluster_count_f32` | data, threshold, run | int |
-| `runs_extremal_index` | `rm_extreme_runs_extremal_index` | data, threshold, run | float |
-| `runs_extremal_index_f32` | `rm_extreme_runs_extremal_index_f32` | data, threshold, run | float |
-| `intervals_extremal_index` | `rm_extreme_intervals_extremal_index` | data, threshold | float |
-| `intervals_extremal_index_f32` | `rm_extreme_intervals_extremal_index_f32` | data, threshold | float |
-| `mean_excess` | `rm_extreme_mean_excess` | data, threshold | float |
-| `mean_excess_f32` | `rm_extreme_mean_excess_f32` | data, threshold | float |
-| `gpd_mean_excess` | `rm_extreme_gpd_mean_excess` | level, threshold, scale, shape | float |
-| `gpd_mean_excess_f32` | `rm_extreme_gpd_mean_excess_f32` | level, threshold, scale, shape | float |
-| `hill_estimator` | `rm_extreme_hill_estimator` | data, k | float |
-| `hill_estimator_f32` | `rm_extreme_hill_estimator_f32` | data, k | float |
-| `moment_estimator` | `rm_extreme_moment_estimator` | data, k | float |
-| `moment_estimator_f32` | `rm_extreme_moment_estimator_f32` | data, k | float |
-| `pickands_estimator` | `rm_extreme_pickands_estimator` | data, k | float |
-| `pickands_estimator_f32` | `rm_extreme_pickands_estimator_f32` | data, k | float |
+| `gev_pdf`, `gev_pdf_f32` | `rm_extreme_gev_pdf`, `rm_extreme_gev_pdf_f32` | x, loc, scale, shape | float |
+| `gev_ln_pdf`, `gev_ln_pdf_f32` | `rm_extreme_gev_ln_pdf`, `rm_extreme_gev_ln_pdf_f32` | x, loc, scale, shape | float |
+| `gev_cdf`, `gev_cdf_f32` | `rm_extreme_gev_cdf`, `rm_extreme_gev_cdf_f32` | x, loc, scale, shape | float |
+| `gev_sf`, `gev_sf_f32` | `rm_extreme_gev_sf`, `rm_extreme_gev_sf_f32` | x, loc, scale, shape | float |
+| `gpd_pdf`, `gpd_pdf_f32` | `rm_extreme_gpd_pdf`, `rm_extreme_gpd_pdf_f32` | x, loc, scale, shape | float |
+| `gpd_ln_pdf`, `gpd_ln_pdf_f32` | `rm_extreme_gpd_ln_pdf`, `rm_extreme_gpd_ln_pdf_f32` | x, loc, scale, shape | float |
+| `gpd_cdf`, `gpd_cdf_f32` | `rm_extreme_gpd_cdf`, `rm_extreme_gpd_cdf_f32` | x, loc, scale, shape | float |
+| `gpd_sf`, `gpd_sf_f32` | `rm_extreme_gpd_sf`, `rm_extreme_gpd_sf_f32` | x, loc, scale, shape | float |
+| `gev_quantile`, `gev_quantile_f32` | `rm_extreme_gev_quantile`, `rm_extreme_gev_quantile_f32` | p, loc, scale, shape | float |
+| `gpd_quantile`, `gpd_quantile_f32` | `rm_extreme_gpd_quantile`, `rm_extreme_gpd_quantile_f32` | p, loc, scale, shape | float |
+| `gev_log_likelihood`, `gev_log_likelihood_f32` | `rm_extreme_gev_log_likelihood`, `rm_extreme_gev_log_likelihood_f32` | data, loc, scale, shape | float |
+| `gpd_log_likelihood`, `gpd_log_likelihood_f32` | `rm_extreme_gpd_log_likelihood`, `rm_extreme_gpd_log_likelihood_f32` | data, threshold, scale, shape | float |
+| `gev_r_largest_log_likelihood`, `gev_r_largest_log_likelihood_f32` | `rm_extreme_gev_r_largest_log_likelihood`, `rm_extreme_gev_r_largest_log_likelihood_f32` | data, r, loc, scale, shape | float |
+| `point_process_log_likelihood`, `point_process_log_likelihood_f32` | `rm_extreme_point_process_log_likelihood`, `rm_extreme_point_process_log_likelihood_f32` | data, threshold, blocks, loc, scale, shape | float |
+| `gev_score`, `gev_score_f32` | `rm_extreme_gev_score`, `rm_extreme_gev_score_f32` | data, loc, scale, shape | tuple (3 values) |
+| `gev_observed_information`, `gev_observed_information_f32` | `rm_extreme_gev_observed_information`, `rm_extreme_gev_observed_information_f32` | data, loc, scale, shape | tuple of rows (3 by 3) |
+| `gpd_score`, `gpd_score_f32` | `rm_extreme_gpd_score`, `rm_extreme_gpd_score_f32` | data, threshold, scale, shape | tuple (2 values) |
+| `gpd_observed_information`, `gpd_observed_information_f32` | `rm_extreme_gpd_observed_information`, `rm_extreme_gpd_observed_information_f32` | data, threshold, scale, shape | tuple of rows (2 by 2) |
+| `gpd_fit_mle`, `gpd_fit_mle_f32` | `rm_extreme_gpd_fit_mle`, `rm_extreme_gpd_fit_mle_f32` | data, threshold | Params |
+| `gpd_profile_log_likelihood`, `gpd_profile_log_likelihood_f32` | `rm_extreme_gpd_profile_log_likelihood`, `rm_extreme_gpd_profile_log_likelihood_f32` | data, threshold, shape | tuple (2 values) |
+| `gpd_shape_profile_interval`, `gpd_shape_profile_interval_f32` | `rm_extreme_gpd_shape_profile_interval`, `rm_extreme_gpd_shape_profile_interval_f32` | data, threshold, critical | tuple (2 values) |
+| `gev_mean`, `gev_mean_f32` | `rm_extreme_gev_mean`, `rm_extreme_gev_mean_f32` | loc, scale, shape | float |
+| `gev_variance`, `gev_variance_f32` | `rm_extreme_gev_variance`, `rm_extreme_gev_variance_f32` | loc, scale, shape | float |
+| `gpd_mean`, `gpd_mean_f32` | `rm_extreme_gpd_mean`, `rm_extreme_gpd_mean_f32` | loc, scale, shape | float |
+| `gpd_variance`, `gpd_variance_f32` | `rm_extreme_gpd_variance`, `rm_extreme_gpd_variance_f32` | loc, scale, shape | float |
+| `gev_l_moments`, `gev_l_moments_f32` | `rm_extreme_gev_l_moments`, `rm_extreme_gev_l_moments_f32` | loc, scale, shape | LMoments |
+| `gev_l_kurtosis`, `gev_l_kurtosis_f32` | `rm_extreme_gev_l_kurtosis`, `rm_extreme_gev_l_kurtosis_f32` | shape | float |
+| `gev_return_level`, `gev_return_level_f32` | `rm_extreme_gev_return_level`, `rm_extreme_gev_return_level_f32` | period, loc, scale, shape | float |
+| `gev_return_level_gradient`, `gev_return_level_gradient_f32` | `rm_extreme_gev_return_level_gradient`, `rm_extreme_gev_return_level_gradient_f32` | period, loc, scale, shape | tuple (3 values) |
+| `gev_return_level_variance`, `gev_return_level_variance_f32` | `rm_extreme_gev_return_level_variance`, `rm_extreme_gev_return_level_variance_f32` | period, loc, scale, shape, cov | float |
+| `gev_return_level_interval`, `gev_return_level_interval_f32` | `rm_extreme_gev_return_level_interval`, `rm_extreme_gev_return_level_interval_f32` | period, loc, scale, shape, cov, z | tuple (2 values) |
+| `gev_return_period`, `gev_return_period_f32` | `rm_extreme_gev_return_period`, `rm_extreme_gev_return_period_f32` | level, loc, scale, shape | float |
+| `gpd_l_moments`, `gpd_l_moments_f32` | `rm_extreme_gpd_l_moments`, `rm_extreme_gpd_l_moments_f32` | loc, scale, shape | LMoments |
+| `gpd_l_kurtosis`, `gpd_l_kurtosis_f32` | `rm_extreme_gpd_l_kurtosis`, `rm_extreme_gpd_l_kurtosis_f32` | shape | float |
+| `gpd_return_level`, `gpd_return_level_f32` | `rm_extreme_gpd_return_level`, `rm_extreme_gpd_return_level_f32` | period, rate, threshold, scale, shape | float |
+| `gpd_return_level_gradient`, `gpd_return_level_gradient_f32` | `rm_extreme_gpd_return_level_gradient`, `rm_extreme_gpd_return_level_gradient_f32` | period, rate, threshold, scale, shape | tuple (3 values) |
+| `gpd_return_level_variance`, `gpd_return_level_variance_f32` | `rm_extreme_gpd_return_level_variance`, `rm_extreme_gpd_return_level_variance_f32` | period, rate, threshold, scale, shape, cov | float |
+| `gpd_return_level_interval`, `gpd_return_level_interval_f32` | `rm_extreme_gpd_return_level_interval`, `rm_extreme_gpd_return_level_interval_f32` | period, rate, threshold, scale, shape, cov, z | tuple (2 values) |
+| `gpd_return_period`, `gpd_return_period_f32` | `rm_extreme_gpd_return_period`, `rm_extreme_gpd_return_period_f32` | level, rate, threshold, scale, shape | float |
+| `sample_l_moments`, `sample_l_moments_f32` | `rm_extreme_sample_l_moments`, `rm_extreme_sample_l_moments_f32` | data | LMoments |
+| `gev_fit_pwm`, `gev_fit_pwm_f32` | `rm_extreme_gev_fit_pwm`, `rm_extreme_gev_fit_pwm_f32` | data | Params |
+| `gpd_fit_pwm`, `gpd_fit_pwm_f32` | `rm_extreme_gpd_fit_pwm`, `rm_extreme_gpd_fit_pwm_f32` | data, threshold | Params |
+| `gev_fit_mle`, `gev_fit_mle_f32` | `rm_extreme_gev_fit_mle`, `rm_extreme_gev_fit_mle_f32` | data | Params |
+| `runs_cluster_count`, `runs_cluster_count_f32` | `rm_extreme_runs_cluster_count`, `rm_extreme_runs_cluster_count_f32` | data, threshold, run | int |
+| `runs_extremal_index`, `runs_extremal_index_f32` | `rm_extreme_runs_extremal_index`, `rm_extreme_runs_extremal_index_f32` | data, threshold, run | float |
+| `intervals_extremal_index`, `intervals_extremal_index_f32` | `rm_extreme_intervals_extremal_index`, `rm_extreme_intervals_extremal_index_f32` | data, threshold | float |
+| `mean_excess`, `mean_excess_f32` | `rm_extreme_mean_excess`, `rm_extreme_mean_excess_f32` | data, threshold | float |
+| `gpd_mean_excess`, `gpd_mean_excess_f32` | `rm_extreme_gpd_mean_excess`, `rm_extreme_gpd_mean_excess_f32` | level, threshold, scale, shape | float |
+| `hill_estimator`, `hill_estimator_f32` | `rm_extreme_hill_estimator`, `rm_extreme_hill_estimator_f32` | data, k | float |
+| `moment_estimator`, `moment_estimator_f32` | `rm_extreme_moment_estimator`, `rm_extreme_moment_estimator_f32` | data, k | float |
+| `pickands_estimator`, `pickands_estimator_f32` | `rm_extreme_pickands_estimator`, `rm_extreme_pickands_estimator_f32` | data, k | float |
 
 The remaining public exports are:
 
