@@ -110,7 +110,8 @@ def export_lines(line: str, number: int) -> list[str]:
     shape, doc, f64, f32, args, outputs = match.groups()
     arguments = args.removeprefix(", ").split(", ") if args else []
     if ((shape in {"gradient", "data_index", "data_index_count"}) != bool(outputs)
-            or (shape == "gradient" and len(outputs[2:].split(", ")) != 3)):
+            or (shape == "gradient" and len(outputs[2:].split(", ")) != 3)
+            or (shape in {"data_index", "data_index_count"} and "," in (outputs or ""))):
         reject(number, line)
     result = [f"/* {str(json.loads(doc)).replace('*/', '* /')} */"]
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
