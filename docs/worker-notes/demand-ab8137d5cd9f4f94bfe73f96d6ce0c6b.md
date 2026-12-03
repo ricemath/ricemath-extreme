@@ -2,3 +2,4 @@ Implement the JavaScript wrapper, declarations, and Wasm documentation.
 Read the ABI and preserve all core behavior; resolve function numbers from module names.
 Verify with focused Node assertions, then run the declared project gate.
 - 2026-12-03T10:38:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ab8137d5cd9f4f94bfe73f96d6ce0c6b.md.
+Confirmed all 51 ABI calls and detail offsets; initial Node import fails because the wrapper is absent.
