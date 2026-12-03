@@ -78,3 +78,33 @@ fn overflowing_starting_scales_are_no_value() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn rejection_reasons_identify_the_failed_check() {
+    assert_eq!(
+        gev_fit_mle(&[2.0_f64; 4]),
+        Err(Error::NoValue {
+            reason: "constant data"
+        })
+    );
+    assert_eq!(
+        gev_fit_mle(&[1e200_f64, -1e200, 0.0]),
+        Err(Error::NoValue {
+            reason: "nonfinite starting scale"
+        })
+    );
+    assert_eq!(
+        moment_estimator(&[1.0_f64, 2.0, 2.0], 2),
+        Err(Error::NoValue {
+            reason: "the log moments are degenerate"
+        })
+    );
+    for data in [[1.0_f64, 2.0, 3.0, 3.0], [1.0, 1.0, 1.0, 2.0]] {
+        assert_eq!(
+            pickands_estimator(&data, 1),
+            Err(Error::NoValue {
+                reason: "the rank gaps must be positive"
+            })
+        );
+    }
+}
