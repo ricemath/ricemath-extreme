@@ -425,6 +425,68 @@ macro_rules! variance {
         }
     };
 }
+macro_rules! data_index {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        data_index! { @one $doc, $f, f64, f64, $module::$core $(, $arg)*; $index }
+        data_index! { @one $doc, $f32, f32, f32, $module::$core $(, $arg)*; $index }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
+        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
+        /// Input and output storage must not overlap. Each call uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* $index: usize, out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&["data", "data_len", $(stringify!($arg),)* stringify!($index), "out"], || {
+                not_null("data", data.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
+                let data = unsafe { sample_slice("data", data, data_len) }?;
+                let value = $module::$core(data $(, $arg)*, $index)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { out.write(value); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+macro_rules! data_index_count {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        data_index! { @one $doc, $f, f64, usize, $module::$core $(, $arg)*; $index }
+        data_index! { @one $doc, $f32, f32, usize, $module::$core $(, $arg)*; $index }
+    };
+}
+macro_rules! interval {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+) => {
+        interval! { @one $doc, $f, f64, $module::$core, $($arg),+ }
+        interval! { @one $doc, $f32, f32, $module::$core, $($arg),+ }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident, $($arg:ident),+) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `cov` must be aligned and valid for 9 reads in row order through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for two values.
+        /// `detail` is null or aligned and writable for one struct. Storage must not overlap.
+        /// Each call uses its own detail struct; the library does not check overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $t,)+ cov: *const $t, z: $t, out: *mut $t, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&[$(stringify!($arg),)+ "cov", "z", "out"], || {
+                not_null("cov", cov.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected; a 3 by 3 array has scalar alignment and nine readable values.
+                let cov = unsafe { cov.cast::<[[$t; 3]; 3]>().read() };
+                let value = $module::$core($($arg,)+ &cov, z)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { value.put(out); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
 data_l_moments! { "The sample L-moments in data units and unitless L-skewness.", rm_extreme_sample_l_moments, rm_extreme_sample_l_moments_f32, sample::sample_l_moments }
 data_params! { "The PWM GEV fit with location and scale in data units and unitless shape.", rm_extreme_gev_fit_pwm, rm_extreme_gev_fit_pwm_f32, pwm_fit::gev_fit_pwm }
 data_params! { "The PWM GPD fit with threshold and scale in data units and unitless shape.", rm_extreme_gpd_fit_pwm, rm_extreme_gpd_fit_pwm_f32, pwm_fit::gpd_fit_pwm, threshold }
@@ -505,6 +567,19 @@ pub extern "C" fn rm_extreme_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+numbers! { "The gev l kurtosis result.", rm_extreme_gev_l_kurtosis, rm_extreme_gev_l_kurtosis_f32, lmoments::gev_l_kurtosis, shape }
+numbers! { "The gpd l kurtosis result.", rm_extreme_gpd_l_kurtosis, rm_extreme_gpd_l_kurtosis_f32, lmoments::gpd_l_kurtosis, shape }
+numbers! { "The gev return period result.", rm_extreme_gev_return_period, rm_extreme_gev_return_period_f32, return_level::gev_return_period, level, loc, scale, shape }
+numbers! { "The gpd return period result.", rm_extreme_gpd_return_period, rm_extreme_gpd_return_period_f32, return_level::gpd_return_period, level, rate, threshold, scale, shape }
+interval! { "The gev return level interval result.", rm_extreme_gev_return_level_interval, rm_extreme_gev_return_level_interval_f32, return_level::gev_return_level_interval, period, loc, scale, shape }
+interval! { "The gpd return level interval result.", rm_extreme_gpd_return_level_interval, rm_extreme_gpd_return_level_interval_f32, return_level::gpd_return_level_interval, period, rate, threshold, scale, shape }
+data_index_count! { "The runs cluster count result.", rm_extreme_runs_cluster_count, rm_extreme_runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
+data_index! { "The runs extremal index result.", rm_extreme_runs_extremal_index, rm_extreme_runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
+data_number! { "The intervals extremal index result.", rm_extreme_intervals_extremal_index, rm_extreme_intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
+data_index! { "The hill estimator result.", rm_extreme_hill_estimator, rm_extreme_hill_estimator_f32, threshold::hill_estimator ; k }
+data_index! { "The moment estimator result.", rm_extreme_moment_estimator, rm_extreme_moment_estimator_f32, threshold::moment_estimator ; k }
+data_index! { "The pickands estimator result.", rm_extreme_pickands_estimator, rm_extreme_pickands_estimator_f32, threshold::pickands_estimator ; k }
+
 #[cfg(test)]
 mod tests {
     use super::*;
