@@ -286,6 +286,86 @@ macro_rules! data_l_moments {
         data_number! { @one $doc, $f32, f32, RmExtremeLMoments<f32>, l_moments_of, $module::$core $(, $arg)* }
     };
 }
+/// Writes the values of a fixed-size result to consecutive outputs, matrices row by row.
+trait Values<T> {
+    /// Writes every value from `out` onward.
+    ///
+    /// # Safety
+    /// `out` must be aligned and writable for every value.
+    unsafe fn put(&self, out: *mut T);
+}
+impl<T: Copy, const N: usize> Values<T> for [T; N] {
+    unsafe fn put(&self, out: *mut T) {
+        for (i, value) in self.iter().enumerate() {
+            // SAFETY: the caller guarantees writable storage for N values.
+            unsafe { out.add(i).write(*value) };
+        }
+    }
+}
+impl<T: Copy, const N: usize, const M: usize> Values<T> for [[T; N]; M] {
+    unsafe fn put(&self, out: *mut T) {
+        for (i, row) in self.iter().enumerate() {
+            // SAFETY: the caller guarantees writable storage for N * M values.
+            unsafe { row.put(out.add(i * N)) };
+        }
+    }
+}
+macro_rules! data_count {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
+        data_count! { @one $doc, $f, f64, f64, $module::$core $(, $arg)* }
+        data_count! { @one $doc, $f32, f32, f32, $module::$core $(, $arg)* }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $output:ty, $module:ident::$core:ident $(, $arg:ident)*) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for one output.
+        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
+        /// Input and output storage must not overlap. Each call uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, r: usize, $($arg: $t,)* out: *mut $output, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&["data", "data_len", "r", $(stringify!($arg),)* "out"], || {
+                not_null("data", data.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
+                let data = unsafe { sample_slice("data", data, data_len) }?;
+                let value = $module::$core(data, r $(, $arg)*)?;
+                // SAFETY: null was rejected and the caller guarantees separate writable storage.
+                unsafe { out.write(value); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+macro_rules! data_array {
+    ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident $(, $arg:ident)*) => {
+        data_array! { @one $doc, $f, f64, $module::$core $(, $arg)* }
+        data_array! { @one $doc, $f32, f32, $module::$core $(, $arg)* }
+    };
+    (@one $doc:literal, $f:ident, $t:ty, $module:ident::$core:ident $(, $arg:ident)*) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Nonnull `data` must be aligned and valid for `data_len` reads through the call.
+        /// Nonnull `out` must be aligned, writable and exclusively accessible for every output value.
+        /// `detail` is null or aligned and writable for one struct; it does not overlap another argument.
+        /// Input and output storage must not overlap. Each call uses its own detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(data: *const $t, data_len: usize, $($arg: $t,)* out: *mut $t, detail: *mut RmExtremeErrorDetail) -> i32 {
+            finish(run(&["data", "data_len", $(stringify!($arg),)* "out"], || {
+                not_null("data", data.cast_mut())?;
+                not_null("out", out)?;
+                // SAFETY: null was rejected and the caller guarantees data_len readable elements.
+                let data = unsafe { sample_slice("data", data, data_len) }?;
+                let value = $module::$core(data $(, $arg)*)?;
+                // SAFETY: null was rejected and the caller guarantees writable storage for every value.
+                unsafe { value.put(out); }
+                Ok(())
+            }), detail)
+        }
+    };
+}
 macro_rules! gradient {
     ($doc:literal, $f:ident, $f32:ident, $module:ident::$core:ident, $($arg:ident),+; $($out:ident),+) => {
         gradient! { @one $doc, $f, f64, $module::$core, $($arg),+; $($out),+ }
@@ -372,6 +452,14 @@ numbers! { "The GPD mean in data units.", rm_extreme_gpd_mean, rm_extreme_gpd_me
 numbers! { "The GPD variance in squared data units.", rm_extreme_gpd_variance, rm_extreme_gpd_variance_f32, moments::gpd_variance, loc, scale, shape }
 l_moments! { "The GEV L-moments in data units and unitless L-skewness.", rm_extreme_gev_l_moments, rm_extreme_gev_l_moments_f32, lmoments::gev_l_moments, loc, scale, shape }
 l_moments! { "The GPD L-moments in data units and unitless L-skewness.", rm_extreme_gpd_l_moments, rm_extreme_gpd_l_moments_f32, lmoments::gpd_l_moments, loc, scale, shape }
+data_count! { "The GEV r-largest log-likelihood in log inverse data units; data holds blocks of r values.", rm_extreme_gev_r_largest_log_likelihood, rm_extreme_gev_r_largest_log_likelihood_f32, likelihood::gev_r_largest_log_likelihood, loc, scale, shape }
+data_number! { "The point process log-likelihood of exceedances in log inverse data units.", rm_extreme_point_process_log_likelihood, rm_extreme_point_process_log_likelihood_f32, likelihood::point_process_log_likelihood, threshold, blocks, loc, scale, shape }
+data_array! { "The GEV score, 3 values in loc, scale, shape order.", rm_extreme_gev_score, rm_extreme_gev_score_f32, likelihood::gev_score, loc, scale, shape }
+data_array! { "The GEV observed information, 9 values row by row in loc, scale, shape order.", rm_extreme_gev_observed_information, rm_extreme_gev_observed_information_f32, likelihood::gev_observed_information, loc, scale, shape }
+data_array! { "The GPD score, 2 values in scale, shape order.", rm_extreme_gpd_score, rm_extreme_gpd_score_f32, likelihood::gpd_score, threshold, scale, shape }
+data_array! { "The GPD observed information, 4 values row by row in scale, shape order.", rm_extreme_gpd_observed_information, rm_extreme_gpd_observed_information_f32, likelihood::gpd_observed_information, threshold, scale, shape }
+data_array! { "The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood.", rm_extreme_gpd_profile_log_likelihood, rm_extreme_gpd_profile_log_likelihood_f32, gpd_mle::gpd_profile_log_likelihood, threshold, shape }
+data_array! { "The GPD shape profile interval, 2 values: lower and upper shape.", rm_extreme_gpd_shape_profile_interval, rm_extreme_gpd_shape_profile_interval_f32, gpd_mle::gpd_shape_profile_interval, threshold, critical }
 /// Extracts the kind from a full result code.
 #[must_use]
 #[unsafe(no_mangle)]

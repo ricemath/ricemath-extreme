@@ -143,6 +143,30 @@ int32_t rm_extreme_gev_l_moments_f32(float loc, float scale, float shape, rm_ext
 /* The GPD L-moments in data units and unitless L-skewness. */
 int32_t rm_extreme_gpd_l_moments(double loc, double scale, double shape, rm_extreme_l_moments *out, rm_extreme_error_detail *detail);
 int32_t rm_extreme_gpd_l_moments_f32(float loc, float scale, float shape, rm_extreme_l_moments_f32 *out, rm_extreme_error_detail *detail);
+/* The GEV r-largest log-likelihood in log inverse data units; data holds blocks of r values. */
+int32_t rm_extreme_gev_r_largest_log_likelihood(const double *data, size_t data_len, size_t r, double loc, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_r_largest_log_likelihood_f32(const float *data, size_t data_len, size_t r, float loc, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The point process log-likelihood of exceedances in log inverse data units. */
+int32_t rm_extreme_point_process_log_likelihood(const double *data, size_t data_len, double threshold, double blocks, double loc, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_point_process_log_likelihood_f32(const float *data, size_t data_len, float threshold, float blocks, float loc, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GEV score, 3 values in loc, scale, shape order. */
+int32_t rm_extreme_gev_score(const double *data, size_t data_len, double loc, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_score_f32(const float *data, size_t data_len, float loc, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GEV observed information, 9 values row by row in loc, scale, shape order. */
+int32_t rm_extreme_gev_observed_information(const double *data, size_t data_len, double loc, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_observed_information_f32(const float *data, size_t data_len, float loc, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD score, 2 values in scale, shape order. */
+int32_t rm_extreme_gpd_score(const double *data, size_t data_len, double threshold, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_score_f32(const float *data, size_t data_len, float threshold, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD observed information, 4 values row by row in scale, shape order. */
+int32_t rm_extreme_gpd_observed_information(const double *data, size_t data_len, double threshold, double scale, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_observed_information_f32(const float *data, size_t data_len, float threshold, float scale, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood. */
+int32_t rm_extreme_gpd_profile_log_likelihood(const double *data, size_t data_len, double threshold, double shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_profile_log_likelihood_f32(const float *data, size_t data_len, float threshold, float shape, float *out, rm_extreme_error_detail *detail);
+/* The GPD shape profile interval, 2 values: lower and upper shape. */
+int32_t rm_extreme_gpd_shape_profile_interval(const double *data, size_t data_len, double threshold, double critical, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_shape_profile_interval_f32(const float *data, size_t data_len, float threshold, float critical, float *out, rm_extreme_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
