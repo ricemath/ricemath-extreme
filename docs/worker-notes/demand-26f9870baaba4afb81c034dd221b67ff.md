@@ -3,3 +3,5 @@ Read the plan, wrapper API and fixture replay closures before writing the native
 Check types and exact native/WebAssembly bits with Node, including intentional failure trials.
 Run the declared gate and record row counts, timings and any environment limits here.
 Read all fixture layouts and replay closures; added a failing-first type check (missing built artifact), native stream and Node replay. Next run native replay, build Wasm and resolve lint findings.
+Native generation and Wasm replay passed: END 15411, all bits/status/fields equal; type check passed 3 exports and 52 precision members. Fixed three core-versus-std lint findings; preparing intentional failures and gate run.
+Intentional failure: removed Functions.gevPdf; check-types exited 1 in 0.078 s. Restored declarations.
