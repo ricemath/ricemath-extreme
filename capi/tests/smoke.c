@@ -261,7 +261,7 @@ static void run_part3(void)
     float out32[2] = {0};
     size_t count = 0;
 #define PART3(S, DATA, COV, OUT) \
-check(F(gev_l_kurtosis, S)(0, OUT, NULL) == 0, "gev_l_kurtosis"); \
+    check(F(gev_l_kurtosis, S)(0, OUT, NULL) == 0, "gev_l_kurtosis"); \
     check(F(gpd_l_kurtosis, S)(0, OUT, NULL) == 0, "gpd_l_kurtosis"); \
     check(F(gev_return_period, S)(2, 0, 1, 0, OUT, NULL) == 0, "gev_return_period"); \
     check(F(gpd_return_period, S)(2, 0.5, 0, 1, 0, OUT, NULL) == 0, "gpd_return_period"); \
