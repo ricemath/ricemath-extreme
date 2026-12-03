@@ -31,7 +31,7 @@ def test_example_output() -> None:
     assert expected == output_block(c_document, "capi/examples/example.c")
     env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         env=env,
         check=True,

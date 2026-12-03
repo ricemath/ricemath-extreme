@@ -9,12 +9,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
-import pytest
 import ricemath_extreme as rx
 from test_replay import FUNCTIONS, ROOT, Row, call_arguments, flatten, read_rows
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
 
 def outcome(row: Row) -> tuple[object, ...]:
@@ -35,7 +36,7 @@ def test_threads_equal_serial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         # The gate's first Python pass precedes stream emission; use the same emitter.
         emitted = subprocess.run(
             [
-                "nice",
+                "/usr/bin/nice",
                 "-n",
                 "10",
                 "cargo",
