@@ -3,3 +3,4 @@ Read the plan and provenance first; preserve the existing API and generated fixt
 Add focused return-bit and error-detail coverage, adding missing C exports only as authorized.
 Run the Python checks and full project gate; record outcomes and remaining issues here.
 Inspected the ctypes factory and C generator: eleven exports and three argument shapes are missing; the current gate has no Python package step. Added the first failing Python test before implementation.
+The initial sample test failed as expected. Added missing C exports and Python table entries; now checking result conversion and collecting direct Rust core bit patterns for both widths.
