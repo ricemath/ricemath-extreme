@@ -8,6 +8,9 @@ A missed test result alone is not proof of equivalence.
 | --- | --- | --- |
 | `gev_mle.rs:72`, `evaluate` | `||` to `&&` | A nonfinite `u` or nonpositive support produces a nonfinite likelihood, rejected by the final `value.is_finite()` check. |
 | `gpd_mle.rs:141`, `gpd_fit_mle` (original location) | `||` to `&&` | Nonfinite `u` or nonpositive support makes the likelihood nonfinite, rejected by the closure's final `value.is_finite()` check. |
+| `threshold.rs:109`, `intervals_extremal_index` | `+` to `-` | The small-gap branch multiplies two factors containing the sum, so negating that sum cancels, and the large-gap branch does not use it. |
+| `threshold.rs:110`, `intervals_extremal_index` | `*` to `+` | Gaps in the small branch are one or two, so replacing squared gaps by twice the gap still gives an estimate at least one before clamping, while the large-gap branch ignores squares. |
+| `threshold.rs:110`, `intervals_extremal_index` | `*` to `/` | Gaps in the small branch are one or two, so replacing squared gaps by one still gives an estimate at least one before clamping, while the large-gap branch ignores squares. |
 | `threshold.rs:126`, `intervals_extremal_index` | `||` to `&&` | Zero gaps give count and denominator zero together, while a positive gap count gives positive squares or a positive product from at least one gap greater than two. |
 
 The five final-estimate guard mutations remain unclassified: `gev_fit_mle` at
