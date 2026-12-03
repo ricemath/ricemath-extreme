@@ -13,7 +13,8 @@ HEADER = "capi/include/ricemath_extreme.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "f32": "float", "usize": "size_t", "c_char": "char"}
 SHAPES = {"numbers", "l_moments", "data_number", "data_params", "data_l_moments",
-          "gradient", "variance", "data_count", "data_array"}
+          "gradient", "variance", "data_count", "data_array", "interval", "data_index",
+          "data_index_count"}
 FIXED = {"rm_extreme_error_kind": "code: i32) -> i32",
          "rm_extreme_error_kind_name": "code: i32) -> *const c_char",
          "rm_extreme_version": ") -> *const c_char"}
@@ -108,8 +109,9 @@ def export_lines(line: str, number: int) -> list[str]:
         reject(number, line)
     shape, doc, f64, f32, args, outputs = match.groups()
     arguments = args.removeprefix(", ").split(", ") if args else []
-    if (shape == "gradient") != bool(outputs) or (shape == "gradient" and
-                                                     len(outputs[2:].split(", ")) != 3):
+    if ((shape in {"gradient", "data_index", "data_index_count"}) != bool(outputs)
+            or (shape == "gradient" and len(outputs[2:].split(", ")) != 3)
+            or (shape in {"data_index", "data_index_count"} and "," in (outputs or ""))):
         reject(number, line)
     result = [f"/* {str(json.loads(doc)).replace('*/', '* /')} */"]
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
@@ -117,13 +119,17 @@ def export_lines(line: str, number: int) -> list[str]:
         if shape.startswith("data_"):
             count = ["size_t r"] if shape == "data_count" else []
             params = [f"const {kind} *data", "size_t data_len", *count, *params]
-        if shape == "variance":
+        if shape in {"data_index", "data_index_count"}:
+            params.append(f"size_t {outputs[2:]}")
+        if shape in {"variance", "interval"}:
             params.append(f"const {kind} *cov")
-        output = kind
+        if shape == "interval":
+            params.append(f"{kind} z")
+        output = "size_t" if shape == "data_index_count" else kind
         if shape in {"l_moments", "data_l_moments", "data_params"}:
             output = "rm_extreme_" + ("params" if shape == "data_params" else "l_moments")
             output += suffix
-        pointers = outputs[2:].split(", ") if outputs else ["out"]
+        pointers = outputs[2:].split(", ") if shape == "gradient" else ["out"]
         params.extend(f"{output} *{pointer}" for pointer in pointers)
         params.append("rm_extreme_error_detail *detail")
         result.append(f"int32_t {name}({', '.join(params)});")
@@ -147,6 +153,10 @@ def macro_end(lines: list[str], start: int) -> int:
                       "numbers": args + "out: *mut $output, ",
                       "data_number": "data: *const $t, data_len: usize, $($arg: $t,)* "
                                      "out: *mut $output, ",
+                      "data_index": "data: *const $t, data_len: usize, $($arg: $t,)* "
+                                    "$index: usize, out: *mut $output, ",
+                      "data_index_count": "",
+                      "interval": args + "cov: *const $t, z: $t, out: *mut $t, ",
                       "gradient": args + "$($out: *mut $t,)+ ",
                       "variance": args + "cov: *const $t, out: *mut $t, "}
             shape = lines[start].split()[1]
