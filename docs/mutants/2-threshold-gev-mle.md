@@ -1,4 +1,4 @@
-Original missed: 40; verified killed: 26; proved equivalent: 7; unclassified: 7.
+Original missed: 40; verified killed: 28; proved equivalent: 7; unclassified: 5.
 
 Verification is incomplete. The original list predates the profile-likelihood functions
 now in `gpd_mle.rs`. Locations below are from the original list except where stated.
@@ -26,11 +26,16 @@ uses temporary directories under `target/`. Full sweeps were interrupted because
 build throughput did not permit completion within the session. Their unviable
 results caused by resource exhaustion are not counted as kills.
 
-| Additional unclassified survivor | Mutation | Remaining evidence needed |
+The two initialization mutations are now killed:
+
+| Location | Mutation | Regression |
 | --- | --- | --- |
-| `gpd_mle.rs:119:20`, `gpd_fit_mle` (original line 126) | `-` to `+` | The altered centered variance changes the initial fit; a test must distinguish the resulting estimate or status. |
-| `gpd_mle.rs:123:52`, `gpd_fit_mle` (original line 130) | `*` to `/` | Dividing by one half changes the initial shape before clamping; a test must distinguish the resulting estimate or status. |
+| `gpd_mle.rs:119:20` (original line 126) | `-` to `+` | `translated_stationary_samples_keep_exact_parameters` uses nonzero binary thresholds so changing threshold subtraction in the variance cannot hide behind convergence tolerance. |
+| `gpd_mle.rs:123:52` (original line 130) | `*` to `/` | `gpd_initialization_preserves_the_iteration_limit` observes the changed initialization's different convergence status on a four-value sample. |
 
 The supplemental sweep selected all 40 original operators using current locations
 and ran the library, this row's integration tests, and the existing GEV/GPD MLE
 fixture suites: 26 caught, 14 missed, no timeout or unviable result (10 minutes).
+
+Both initialization mutations were retested together: two caught, no missed,
+no timeout or unviable result; the full original-40 repeat is in progress.
