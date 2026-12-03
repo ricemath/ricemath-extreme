@@ -21,8 +21,8 @@ __all__ = [
     "ExtremeError",
     "InvalidInputError",
     "Kind",
-    "LibraryNotFoundError",
     "LMoments",
+    "LibraryNotFoundError",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
@@ -30,5 +30,6 @@ __all__ = [
     "Params",
     "UnknownError",
     "__version__",
-    *PUBLIC.keys(),
 ]
+
+__all__ += list(PUBLIC)
