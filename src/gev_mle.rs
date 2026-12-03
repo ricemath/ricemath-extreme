@@ -63,10 +63,18 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 
 /// Likelihood, analytic score and Hessian in `(loc, ln(scale), shape)`.
 fn evaluate<T: Float>(data: &[T], theta: &[T; 3]) -> Option<(T, [T; 3], [[T; 3]; 3])> {
+    evaluate_values(data.iter().copied(), theta)
+}
+
+/// Evaluate observations supplied in the coordinates used by the optimizer.
+fn evaluate_values<T: Float>(
+    data: impl Iterator<Item = T>,
+    theta: &[T; 3],
+) -> Option<(T, [T; 3], [[T; 3]; 3])> {
     let [m, s, xi] = *theta;
     let q = (-s).exp();
     let (mut value, mut g, mut h) = (T::ZERO, [T::ZERO; 3], [[T::ZERO; 3]; 3]);
-    for &x in data {
+    for x in data {
         let z = (x - m) * q;
         let u = xi * z;
         if !u.is_finite() || T::ONE + u <= T::ZERO {
@@ -162,7 +170,20 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
         start[2] = T::ZERO;
     }
     let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
-    let [loc, s, shape] = newton_max(|p| evaluate(data, p), start, weights)?;
+    let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
+        Ok(fit) => fit,
+        Err(Error::NoConvergence { .. }) => {
+            // Large locations can round away Newton corrections. Retry in units of
+            // the starting scale, subtracting the origin before fitting location.
+            let [a, b, shape] = newton_max(
+                |p| evaluate_values(data.iter().map(|&x| (x - m) / scale), p),
+                [T::ZERO, T::ZERO, start[2]],
+                [T::ONE; 3],
+            )?;
+            [m + scale * a, scale.ln() + b, shape]
+        }
+        Err(error) => return Err(error),
+    };
     let scale = s.exp();
     if !loc.is_finite() || !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
         return Err(no_value("nonfinite estimate"));
