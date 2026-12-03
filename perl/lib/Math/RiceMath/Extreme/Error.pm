@@ -56,11 +56,10 @@ Math::RiceMath::Extreme::Error - caller-owned C error details
 
 =head1 DESCRIPTION
 
-Errors stringify to their reason. Read-only accessors are C<status>, C<kind>,
-C<kind_name>, C<field>, C<reason>, and C<position> (undefined without an argument).
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are undefined
-unless the corresponding C detail bit is set. C<throw> raises an instance.
-Subclasses are C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>,
-C<Panic>, C<UnknownError>, C<Ok> and C<LibraryNotFound> in this namespace.
+Errors stringify to C<reason>; C<throw> raises an instance. Accessors: C<status>, C<kind>,
+C<kind_name>, C<field>, C<reason>, C<position> (undefined without an argument), and
+C<expected>, C<found>, C<index>, C<expected_value>, C<found_value> (undefined unless set).
+Subclasses: InvalidInput, NoValue, NoConvergence, NullPointer, Panic, UnknownError,
+Ok and LibraryNotFound, all in this namespace.
 
 =cut
