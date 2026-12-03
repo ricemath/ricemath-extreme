@@ -15,9 +15,14 @@ uses `c = xi`.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from fractions import Fraction
+from typing import Any
 
 import mpmath as mp
+
+Mpf = Any  # mpmath exposes mpf and matrix as variables, which type checkers reject as types
+Matrix = Any
 
 O_DPS = 60
 S_DPS = 45
@@ -388,7 +393,7 @@ def gpd_ll_terms(data: list, threshold: mp.mpf, scale: mp.mpf, shape: mp.mpf) ->
 # ---------------------------------------------------------------- maximum likelihood
 
 
-def _numeric_hessian(ll: callable, th: list[mp.mpf]) -> mp.matrix:
+def _numeric_hessian(ll: Callable[..., Any], th: list[Mpf]) -> Matrix:
     """Symmetric matrix of second partial derivatives of ll at th."""
     dim = len(th)
     h = mp.matrix(dim, dim)
@@ -401,7 +406,7 @@ def _numeric_hessian(ll: callable, th: list[mp.mpf]) -> mp.matrix:
     return h
 
 
-def _newton_max(ll: callable, start: list[mp.mpf], tol: mp.mpf) -> list[mp.mpf]:
+def _newton_max(ll: Callable[..., Any], start: list[Mpf], tol: Mpf) -> list[Mpf]:
     """Damped Newton on the score with numeric derivatives in mpmath (oracle only)."""
     th = [mp.mpf(v) for v in start]
     dim = len(th)
@@ -458,7 +463,7 @@ def gpd_fit_mle(data: list[float], threshold: float, start: list[float]) -> dict
     return {"loc": u, "scale": th[0], "shape": th[1]}
 
 
-def _summed_hessian(term: callable, theta: list[mp.mpf], data: list[float]) -> mp.matrix:
+def _summed_hessian(term: Callable[..., Any], theta: list[Mpf], data: list[float]) -> Matrix:
     """Second derivatives in theta of the log-likelihood terms, summed over the data."""
     dim = len(theta)
     h = mp.matrix(dim, dim)
@@ -477,12 +482,12 @@ def _summed_hessian(term: callable, theta: list[mp.mpf], data: list[float]) -> m
 
 
 def mle_condition(
-    family: str, data: list[float], theta: list[mp.mpf], threshold: float | None
-) -> list[mp.mpf]:
+    family: str, data: list[float], theta: list[Mpf], threshold: float | None
+) -> list[Mpf]:
     """Sum over the data of |x_i d theta_j / d x_i| (implicit function theorem), per theta_j."""
     dim = len(theta)
 
-    def term(*args: mp.mpf) -> mp.mpf:
+    def term(*args: Mpf) -> Mpf:
         *p, x = args
         if family == "gev":
             return gev_ll_terms([x], p[0], p[1], p[2])[0]
@@ -490,7 +495,7 @@ def mle_condition(
 
     hinv = _summed_hessian(term, theta, data) ** -1
 
-    def cross_gradient(v: float) -> mp.matrix:
+    def cross_gradient(v: float) -> Matrix:
         point = [*theta, mp.mpf(v)]
         return mp.matrix([mp.diff(term, point, tuple([int(i == j) for j in range(dim)] + [1]))
                           for i in range(dim)])

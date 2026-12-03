@@ -182,7 +182,8 @@ async def _run_ruff(executable: str, root: Path) -> tuple[int, bytes, bytes]:
         stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await process.communicate()
-    return process.returncode, stdout, stderr
+    returncode = await process.wait()
+    return returncode, stdout, stderr
 
 
 def check_cargo(root: Path) -> list[str]:
