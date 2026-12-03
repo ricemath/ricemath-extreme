@@ -1,11 +1,11 @@
 """Enforce lint standard v1 and its explicit exception baselines."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 from collections.abc import Iterator
@@ -153,37 +153,37 @@ def rust_attributes(text: str) -> Iterator[str]:
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Collect unsuppressed Python diagnostics, using only the standard config."""
-    paths = [
-        str(path.relative_to(root))
-        for path in files(root)
-        if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
-    ]
     executable = shutil.which("ruff")
     if executable is None:
         return set()
-    # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in {0, 1}:
-        message = f"ruff failed: {result.stderr.strip()}"
+    returncode, stdout, stderr = asyncio.run(_run_ruff(executable, root))
+    if returncode not in {0, 1}:
+        message = f"ruff failed: {stderr.decode().strip()}"
         raise ValueError(message)
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
+        for item in json.loads(stdout)
     }
+
+
+async def _run_ruff(executable: str, root: Path) -> tuple[int, bytes, bytes]:
+    """Run the resolved Ruff binary on the two source folders, without a shell."""
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        "tools",
+        "tests",
+        cwd=root,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+    returncode = await process.wait()
+    return returncode, stdout, stderr
 
 
 def check_cargo(root: Path) -> list[str]:
