@@ -6,7 +6,8 @@ mod abi {
 use core::cell::RefCell;
 use core::cmp::Ordering;
 use core::ffi::CStr;
-use ricemath_extreme::{Error, Float, Params, gev, gpd, gpd_mle, likelihood, moments};
+use ricemath_extreme::{Error, Float, LMoments, Params, gev, gev_mle, gpd, gpd_mle, likelihood, lmoments, moments,
+    pwm_fit, return_level, sample, threshold};
 use ricemath_extreme_capi::{Fault as CoreFault, RmExtremeErrorDetail, fault_of};
 /// Status of a call that the module itself rejects.
 pub const RM_EXTREME_WASM_BAD_CALL: i32 = 100;
@@ -114,6 +115,69 @@ fn call_data<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
     }
     Ok(())
 }
+fn lm<T: Float>(l: LMoments<T>) -> [T; 4] { [l.l1, l.l2, l.l3, l.t3] }
+fn pr<T: Float>(p: Params<T>) -> [T; 3] { [p.loc, p.scale, p.shape] }
+/// The scalar calls of return levels, periods, L-moments and mean excess (numbers 8 to 14, 29, 30, 39 to 44).
+fn call_scalar<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let five = matches!(function, 9 | 13 | 14 | 42 | 44);
+    let k = match function { 39 | 40 => 1, 29 | 30 => 3, 8 | 10 | 11 | 12 | 41 | 43 => 4, _ => 5 };
+    let cov = matches!(function, 12 | 14 | 43 | 44);
+    let total = k + if cov { 9 } else { 0 } + usize::from(matches!(function, 43 | 44));
+    if args.len() != total {
+        return Err(WRONG);
+    }
+    let v: Vec<T> = args.iter().map(|a| T::from_f64(*a)).collect();
+    let c: [[T; 3]; 3] = core::array::from_fn(|i| core::array::from_fn(|j| v.get(k + 3 * i + j).copied().unwrap_or(T::ZERO)));
+    let z = v.get(k + 9).copied().unwrap_or(T::ZERO);
+    let first = if matches!(function, 41 | 42 | 10) { "level" } else { "period" };
+    let tail: &[&str] = if five { &["rate", "threshold", "scale", "shape", "cov", "z"] } else { &["loc", "scale", "shape", "cov", "z"] };
+    let n: Vec<&str> = [first].iter().chain(tail).copied().chain(["out"]).collect();
+    let n = if k == 3 { &M3[..] } else if k == 1 { &["shape", "out"][..] } else if function == 10 { &["level", "threshold", "scale", "shape", "out"][..] } else { &n[..] };
+    match (function, v.as_slice()) {
+        (29, [a, b, d]) => push(out, lm(core(lmoments::gev_l_moments(*a, *b, *d), n)?)),
+        (30, [a, b, d]) => push(out, lm(core(lmoments::gpd_l_moments(*a, *b, *d), n)?)),
+        (39, [a]) => push(out, [core(lmoments::gev_l_kurtosis(*a), n)?]),
+        (40, [a]) => push(out, [core(lmoments::gpd_l_kurtosis(*a), n)?]),
+        (10, [a, b, d, e]) => push(out, [core(threshold::gpd_mean_excess(*a, *b, *d, *e), n)?]),
+        (8, [p, a, b, d]) => push(out, [core(return_level::gev_return_level(*p, *a, *b, *d), n)?]),
+        (11, [p, a, b, d]) => push(out, core(return_level::gev_return_level_gradient(*p, *a, *b, *d), n)?),
+        (12, [p, a, b, d, ..]) => push(out, [core(return_level::gev_return_level_variance(*p, *a, *b, *d, &c), n)?]),
+        (41, [p, a, b, d]) => push(out, [core(return_level::gev_return_period(*p, *a, *b, *d), n)?]),
+        (43, [p, a, b, d, ..]) => push(out, core(return_level::gev_return_level_interval(*p, *a, *b, *d, &c, z), n)?),
+        (9, [p, r, t, b, d]) => push(out, [core(return_level::gpd_return_level(*p, *r, *t, *b, *d), n)?]),
+        (13, [p, r, t, b, d]) => push(out, core(return_level::gpd_return_level_gradient(*p, *r, *t, *b, *d), n)?),
+        (14, [p, r, t, b, d, ..]) => push(out, [core(return_level::gpd_return_level_variance(*p, *r, *t, *b, *d, &c), n)?]),
+        (42, [p, r, t, b, d]) => push(out, [core(return_level::gpd_return_period(*p, *r, *t, *b, *d), n)?]),
+        (44, [p, r, t, b, d, ..]) => push(out, core(return_level::gpd_return_level_interval(*p, *r, *t, *b, *d, &c, z), n)?),
+        _ => return Err(WRONG),
+    }
+    Ok(())
+}
+/// The data calls of sample L-moments, fits and threshold tools (numbers 0 to 3, 7, 45 to 50).
+fn call_stat<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let lead_n = match function { 0 | 1 | 3 => 0, 45 | 46 => 2, _ => 1 };
+    let (sc, d) = args.split_at_checked(lead_n).map(|(h, r)| (h, r.iter().map(|v| T::from_f64(*v)).collect::<Vec<T>>())).ok_or(WRONG)?;
+    let th = sc.first().map_or(T::ZERO, |v| T::from_f64(*v));
+    let whole = |v: Option<&f64>| count_of(v.copied().unwrap_or(f64::NAN)).ok_or(Fault::BadCall("count is not a whole number"));
+    let n = names(&if lead_n == 0 { vec![] } else if function == 7 || function == 2 || function == 47 { vec!["threshold"] } else if function >= 48 { vec!["k"] } else { vec!["threshold", "run"] });
+    match function {
+        0 => push(out, lm(core(sample::sample_l_moments(&d), &n)?)),
+        1 => push(out, pr(core(pwm_fit::gev_fit_pwm(&d), &n)?)),
+        2 => push(out, pr(core(pwm_fit::gpd_fit_pwm(&d, th), &n)?)),
+        3 => push(out, pr(core(gev_mle::gev_fit_mle(&d), &n)?)),
+        7 => push(out, [core(threshold::mean_excess(&d, th), &n)?]),
+        45 => {
+            let c = core(threshold::runs_cluster_count(&d, th, whole(sc.get(1))?), &n)?;
+            out.push(f64::from(u32::try_from(c).unwrap_or(u32::MAX)));
+        }
+        46 => push(out, [core(threshold::runs_extremal_index(&d, th, whole(sc.get(1))?), &n)?]),
+        47 => push(out, [core(threshold::intervals_extremal_index(&d, th), &n)?]),
+        48 => push(out, [core(threshold::hill_estimator(&d, whole(sc.first())?), &n)?]),
+        49 => push(out, [core(threshold::moment_estimator(&d, whole(sc.first())?), &n)?]),
+        _ => push(out, [core(threshold::pickands_estimator(&d, whole(sc.first())?), &n)?]),
+    }
+    Ok(())
+}
 /// Calls function `function`; no formula lives here. Scalars come first, a data slice is the rest.
 ///
 /// # Errors
@@ -151,7 +215,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
             push(out, [core(f(x, y, z), &M3)?]);
         }
         31..=38 => call_data::<T>(function, args, out)?,
-        0..=50 => return Err(Fault::BadCall("function is not available in this part")),
+        0..=3 | 7 | 45..=50 => call_stat::<T>(function, args, out)?,
+        8..=14 | 29 | 30 | 39..=44 => call_scalar::<T>(function, args, out)?,
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     Ok(())
@@ -314,7 +379,7 @@ mod tests {
         }
     }
     #[test] fn a_wrong_call_gives_100_and_an_empty_result() {
-        let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (0, vec![])];
+        let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (51, vec![])];
         for (n, args) in wrong.into_iter().chain([(33, vec![0.5, 0.0, 1.0, 0.2])]) {
             assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
             assert_eq!(exported::<f32>(n, &args), (100, vec![]));
@@ -322,6 +387,65 @@ mod tests {
         let (mut out, big) = (vec![1.0], vec![0.0; MAX_VALUES + 1]);
         assert!(matches!(call::<f64>(15, &big, &mut out), Err(Fault::BadCall(_))) && out.is_empty());
         assert_eq!(rm_extreme_wasm_args(u32::MAX), 0);
+    }
+    fn every_new_function<T: Float>() {
+        let t = T::from_f64;
+        let d: Vec<T> = DATA.iter().map(|x| t(*x)).collect();
+        let sorted = { let mut s = d.clone(); s.sort_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal)); s };
+        let sd: Vec<f64> = { let mut s = DATA.to_vec(); s.sort_by(f64::total_cmp); s };
+        let (a, b, c, p, r, th) = (t(0.5), t(1.5), t(0.2), t(50.0), t(0.1), t(0.3));
+        let cv = [[t(0.1), t(0.0), t(0.0)], [t(0.0), t(0.2), t(0.01)], [t(0.0), t(0.01), t(0.05)]];
+        let cf: Vec<f64> = [0.1, 0.0, 0.0, 0.0, 0.2, 0.01, 0.0, 0.01, 0.05].to_vec();
+        let l3 = [0.5, 1.5, 0.2];
+        let g5 = [50.0, 0.1, 0.3, 1.5, 0.2];
+        let sdw = |lead: &[f64]| [lead, &sd[..]].concat();
+        same::<T>(0, &sd, &lm(ok(sample::sample_l_moments(&sorted))));
+        same::<T>(1, &sd, &pr(ok(pwm_fit::gev_fit_pwm(&sorted))));
+        same::<T>(2, &sdw(&[0.1]), &pr(ok(pwm_fit::gpd_fit_pwm(&sorted, r))));
+        same::<T>(3, &DATA, &pr(ok(gev_mle::gev_fit_mle(&d))));
+        same::<T>(7, &[&[0.1][..], &DATA[..]].concat(), &[ok(threshold::mean_excess(&d, r))]);
+        same::<T>(8, &[50.0, 0.5, 1.5, 0.2], &[ok(return_level::gev_return_level(p, a, b, c))]);
+        same::<T>(9, &g5, &[ok(return_level::gpd_return_level(p, r, th, b, c))]);
+        same::<T>(10, &[1.0, 0.3, 1.5, 0.2], &[ok(threshold::gpd_mean_excess(t(1.0), th, b, c))]);
+        same::<T>(11, &[50.0, 0.5, 1.5, 0.2], &ok(return_level::gev_return_level_gradient(p, a, b, c)));
+        same::<T>(12, &[&[50.0, 0.5, 1.5, 0.2][..], &cf[..]].concat(), &[ok(return_level::gev_return_level_variance(p, a, b, c, &cv))]);
+        same::<T>(13, &g5, &ok(return_level::gpd_return_level_gradient(p, r, th, b, c)));
+        same::<T>(14, &[&g5[..], &cf[..]].concat(), &[ok(return_level::gpd_return_level_variance(p, r, th, b, c, &cv))]);
+        same::<T>(29, &l3, &lm(ok(lmoments::gev_l_moments(a, b, c))));
+        same::<T>(30, &l3, &lm(ok(lmoments::gpd_l_moments(a, b, c))));
+        same::<T>(39, &[0.2], &[ok(lmoments::gev_l_kurtosis(c))]);
+        same::<T>(40, &[0.2], &[ok(lmoments::gpd_l_kurtosis(c))]);
+        same::<T>(41, &[2.0, 0.5, 1.5, 0.2], &[ok(return_level::gev_return_period(t(2.0), a, b, c))]);
+        same::<T>(42, &[2.0, 0.1, 0.3, 1.5, 0.2], &[ok(return_level::gpd_return_period(t(2.0), r, th, b, c))]);
+        same::<T>(43, &[&[50.0, 0.5, 1.5, 0.2][..], &cf[..], &[1.96]].concat(), &ok(return_level::gev_return_level_interval(p, a, b, c, &cv, t(1.96))));
+        same::<T>(44, &[&g5[..], &cf[..], &[1.96]].concat(), &ok(return_level::gpd_return_level_interval(p, r, th, b, c, &cv, t(1.96))));
+        let cl = ok(threshold::runs_cluster_count(&d, t(1.0), 1));
+        same::<T>(45, &[&[1.0, 1.0][..], &DATA[..]].concat(), &[T::from_f64(f64::from(u32::try_from(cl).unwrap_or(0)))]);
+        same::<T>(46, &[&[1.0, 1.0][..], &DATA[..]].concat(), &[ok(threshold::runs_extremal_index(&d, t(1.0), 1))]);
+        same::<T>(47, &[&[1.0][..], &DATA[..]].concat(), &[ok(threshold::intervals_extremal_index(&d, t(1.0)))]);
+        same::<T>(48, &sdw(&[3.0]), &[ok(threshold::hill_estimator(&sorted, 3))]);
+        same::<T>(49, &sdw(&[3.0]), &[ok(threshold::moment_estimator(&sorted, 3))]);
+        same::<T>(50, &sdw(&[2.0]), &[ok(threshold::pickands_estimator(&sorted, 2))]);
+    }
+    #[test] fn each_new_function_gives_the_core_bits() {
+        every_new_function::<f64>(); every_new_function::<f32>();
+    }
+    #[test] fn new_core_errors_give_the_c_code_and_detail() {
+        let (s, r) = exported::<f64>(8, &[0.5, 0.5, 1.5, 0.2]);
+        assert_eq!((s, r.len()), (257, 0));
+        let field = STATE.with(|c| c.borrow().detail.field);
+        assert_eq!(field[..7].iter().map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), b"period\0");
+        assert_eq!(exported::<f64>(29, &[0.5, -1.0, 0.2]).0, 1 + 256 * 2);
+        assert_eq!(exported::<f64>(39, &[2.0]).1.len(), 0);
+        assert_ne!(exported::<f64>(1, &[1.0, 1.0, 1.0]).0, 0);
+        assert_ne!(exported::<f64>(7, &[f64::NAN, 1.0]).0, 0);
+    }
+    #[test] fn a_new_wrong_count_gives_100_and_an_empty_result() {
+        for (n, args) in [(8, vec![1.0; 3]), (12, vec![1.0; 12]), (44, vec![1.0; 14]), (29, vec![]), (39, vec![0.1, 0.2]),
+            (48, vec![]), (45, vec![1.0]), (48, vec![0.5, 1.0, 2.0])] {
+            assert_eq!(exported::<f64>(n, &args), (100, vec![]), "function {n}");
+            assert_eq!(exported::<f32>(n, &args), (100, vec![]));
+        }
     }
     #[test] fn function_names_count_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
