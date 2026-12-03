@@ -8,40 +8,56 @@ use Math::RiceMath::Extreme::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    [ q{gev_pdf}, q{rm_extreme_gev_pdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gev_ln_pdf}, q{rm_extreme_gev_ln_pdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gev_cdf}, q{rm_extreme_gev_cdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gev_sf}, q{rm_extreme_gev_sf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gev_quantile}, q{rm_extreme_gev_quantile}, [qw(p loc scale shape)], q{1} ],
-    [ q{gpd_pdf}, q{rm_extreme_gpd_pdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gpd_ln_pdf}, q{rm_extreme_gpd_ln_pdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gpd_cdf}, q{rm_extreme_gpd_cdf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gpd_sf}, q{rm_extreme_gpd_sf}, [qw(x loc scale shape)], q{1} ],
-    [ q{gpd_quantile}, q{rm_extreme_gpd_quantile}, [qw(p loc scale shape)], q{1} ],
+    [ q{gev_pdf},            q{rm_extreme_gev_pdf},            [qw(x loc scale shape)],    q{1} ],
+    [ q{gev_ln_pdf},         q{rm_extreme_gev_ln_pdf},         [qw(x loc scale shape)],    q{1} ],
+    [ q{gev_cdf},            q{rm_extreme_gev_cdf},            [qw(x loc scale shape)],    q{1} ],
+    [ q{gev_sf},             q{rm_extreme_gev_sf},             [qw(x loc scale shape)],    q{1} ],
+    [ q{gev_quantile},       q{rm_extreme_gev_quantile},       [qw(p loc scale shape)],    q{1} ],
+    [ q{gpd_pdf},            q{rm_extreme_gpd_pdf},            [qw(x loc scale shape)],    q{1} ],
+    [ q{gpd_ln_pdf},         q{rm_extreme_gpd_ln_pdf},         [qw(x loc scale shape)],    q{1} ],
+    [ q{gpd_cdf},            q{rm_extreme_gpd_cdf},            [qw(x loc scale shape)],    q{1} ],
+    [ q{gpd_sf},             q{rm_extreme_gpd_sf},             [qw(x loc scale shape)],    q{1} ],
+    [ q{gpd_quantile},       q{rm_extreme_gpd_quantile},       [qw(p loc scale shape)],    q{1} ],
     [ q{gev_log_likelihood}, q{rm_extreme_gev_log_likelihood}, [qw(data loc scale shape)], q{1} ],
-    [ q{gpd_log_likelihood}, q{rm_extreme_gpd_log_likelihood}, [qw(data threshold scale shape)], q{1} ],
-    [ q{gev_r_largest_log_likelihood}, q{rm_extreme_gev_r_largest_log_likelihood}, [qw(data r loc scale shape)], q{1} ],
-    [ q{point_process_log_likelihood}, q{rm_extreme_point_process_log_likelihood}, [qw(data threshold blocks loc scale shape)], q{1} ],
+    [   q{gpd_log_likelihood},            q{rm_extreme_gpd_log_likelihood},
+        [qw(data threshold scale shape)], q{1}
+    ],
+    [   q{gev_r_largest_log_likelihood}, q{rm_extreme_gev_r_largest_log_likelihood},
+        [qw(data r loc scale shape)],    q{1}
+    ],
+    [   q{point_process_log_likelihood},             q{rm_extreme_point_process_log_likelihood},
+        [qw(data threshold blocks loc scale shape)], q{1}
+    ],
     [ q{gev_score}, q{rm_extreme_gev_score}, [qw(data loc scale shape)], q{3} ],
-    [ q{gev_observed_information}, q{rm_extreme_gev_observed_information}, [qw(data loc scale shape)], q{9} ],
+    [   q{gev_observed_information}, q{rm_extreme_gev_observed_information},
+        [qw(data loc scale shape)],  q{9}
+    ],
     [ q{gpd_score}, q{rm_extreme_gpd_score}, [qw(data threshold scale shape)], q{2} ],
-    [ q{gpd_observed_information}, q{rm_extreme_gpd_observed_information}, [qw(data threshold scale shape)], q{4} ],
+    [   q{gpd_observed_information},      q{rm_extreme_gpd_observed_information},
+        [qw(data threshold scale shape)], q{4}
+    ],
     [ q{gpd_fit_mle}, q{rm_extreme_gpd_fit_mle}, [qw(data threshold)], q{params} ],
-    [ q{gpd_profile_log_likelihood}, q{rm_extreme_gpd_profile_log_likelihood}, [qw(data threshold shape)], q{2} ],
-    [ q{gpd_shape_profile_interval}, q{rm_extreme_gpd_shape_profile_interval}, [qw(data threshold critical)], q{2} ],
-    [ q{gev_mean}, q{rm_extreme_gev_mean}, [qw(loc scale shape)], q{1} ],
+    [   q{gpd_profile_log_likelihood}, q{rm_extreme_gpd_profile_log_likelihood},
+        [qw(data threshold shape)],    q{2}
+    ],
+    [   q{gpd_shape_profile_interval}, q{rm_extreme_gpd_shape_profile_interval},
+        [qw(data threshold critical)], q{2}
+    ],
+    [ q{gev_mean},     q{rm_extreme_gev_mean},     [qw(loc scale shape)], q{1} ],
     [ q{gev_variance}, q{rm_extreme_gev_variance}, [qw(loc scale shape)], q{1} ],
-    [ q{gpd_mean}, q{rm_extreme_gpd_mean}, [qw(loc scale shape)], q{1} ],
+    [ q{gpd_mean},     q{rm_extreme_gpd_mean},     [qw(loc scale shape)], q{1} ],
     [ q{gpd_variance}, q{rm_extreme_gpd_variance}, [qw(loc scale shape)], q{1} ],
 );
+
 for my $row (@functions) {
     my ( $name, $c_name, $args, $output ) = @{$row};
     for my $single ( 0, 1 ) {
         my $suffix = $single ? q{_f32} : q{};
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        no strict q{refs}; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined exports.
-        *{$public} = Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix, $args, $output, $single );
+        no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-defined exports.
+        *{$public}
+            = Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix, $args, $output, $single );
     }
 }
 

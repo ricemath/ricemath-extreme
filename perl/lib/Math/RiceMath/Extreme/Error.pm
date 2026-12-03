@@ -5,13 +5,15 @@ use warnings;
 use overload q{""} => sub { return $_[0]->{message} }, fallback => 1;
 
 my @classes = qw(Ok InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-my @names = qw(ok invalid_input no_value no_convergence null_pointer panic unknown_error);
+my @names   = qw(ok invalid_input no_value no_convergence null_pointer panic unknown_error);
 for my $name ( @classes, q{LibraryNotFound} ) {
-    no strict q{refs}; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install error subclasses.
+    no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install error subclasses.
     @{ __PACKAGE__ . qq{::${name}::ISA} } = (__PACKAGE__);
 }
-for my $field (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
-    no strict q{refs}; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install read-only accessors.
+for my $field (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
+    no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install read-only accessors.
     *{$field} = sub { return $_[0]->{$field} };
 }
 
@@ -24,11 +26,14 @@ sub throw {
 sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
-    my $kind = $status & 255;
+    my $kind   = $status & 255;
     my %fields = (
-        status => $status, kind => $kind, kind_name => $names[$kind] // q{unknown_error},
-        field => $detail->field, reason => $detail->reason,
-        position => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
+        status    => $status,
+        kind      => $kind,
+        kind_name => $names[$kind] // q{unknown_error},
+        field     => $detail->field,
+        reason    => $detail->reason,
+        position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef,
     );
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
