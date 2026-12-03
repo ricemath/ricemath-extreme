@@ -170,9 +170,16 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
         start[2] = T::ZERO;
     }
     let weights = [scale / T::ONE.max(m.abs()), T::ONE, T::ONE];
-    let [loc, s, shape] = match newton_max(|p| evaluate(data, p), start, weights) {
-        Ok(fit) => fit,
-        Err(Error::NoConvergence { .. }) => {
+    let result = newton_max(|p| evaluate(data, p), start, weights);
+    let refine = result.as_ref().is_ok_and(|fit| {
+        evaluate(data, fit).is_some_and(|(value, score, _)| {
+            let bound = T::from_f64(64.0) * T::EPSILON * (T::ONE + value.abs());
+            score[0].abs() * scale > bound || score[1].abs() > bound || score[2].abs() > bound
+        })
+    });
+    let [loc, s, shape] = match result {
+        Ok(fit) if !refine => fit,
+        Ok(_) | Err(Error::NoConvergence { .. }) => {
             // Large locations can round away Newton corrections. Retry in units of
             // the starting scale, subtracting the origin before fitting location.
             let normalized = |p: &[T; 3]| evaluate_values(data.iter().map(|&x| (x - m) / scale), p);
