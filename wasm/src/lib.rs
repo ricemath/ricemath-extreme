@@ -451,8 +451,9 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = source.lines()
             .filter(|l| l.contains("! { \"The ") && l.contains(".\", rm_extreme_")).collect();
-        assert_eq!(lines.len() + 20, FUNCTION_NAMES.len());
-        for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
+        assert_eq!(lines.len() + 12, FUNCTION_NAMES.len());
+        // The last 8 export lines were appended to the C library after the wasm list was fixed.
+        for (line, name) in lines.iter().take(lines.len() - 8).zip(FUNCTION_NAMES) {
             let export = line.split(".\", ").nth(1).and_then(|r| r.split(',').next());
             let want = format!("rm_extreme_{}", name.to_str().unwrap_or(""));
             assert_eq!(export, Some(want.as_str()));

@@ -13,7 +13,7 @@ HEADER = "capi/include/ricemath_extreme.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "f32": "float", "usize": "size_t", "c_char": "char"}
 SHAPES = {"numbers", "l_moments", "data_number", "data_params", "data_l_moments",
-          "gradient", "variance"}
+          "gradient", "variance", "data_count", "data_array"}
 FIXED = {"rm_extreme_error_kind": "code: i32) -> i32",
          "rm_extreme_error_kind_name": "code: i32) -> *const c_char",
          "rm_extreme_version": ") -> *const c_char"}
@@ -115,7 +115,8 @@ def export_lines(line: str, number: int) -> list[str]:
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
         params = [f"{kind} {arg}" for arg in arguments]
         if shape.startswith("data_"):
-            params = [f"const {kind} *data", "size_t data_len", *params]
+            count = ["size_t r"] if shape == "data_count" else []
+            params = [f"const {kind} *data", "size_t data_len", *count, *params]
         if shape == "variance":
             params.append(f"const {kind} *cov")
         output = kind
@@ -139,7 +140,11 @@ def macro_end(lines: list[str], start: int) -> int:
         if line.strip() == "#[unsafe(no_mangle)]":
             signature = lines[index + 1] if index + 1 < len(lines) else ""
             args = "$($arg: $t,)+ "
-            params = {"numbers": args + "out: *mut $output, ",
+            params = {"data_count": "data: *const $t, data_len: usize, r: usize, $($arg: $t,)* "
+                                      "out: *mut $output, ",
+                      "data_array": "data: *const $t, data_len: usize, $($arg: $t,)* "
+                                    "out: *mut $t, ",
+                      "numbers": args + "out: *mut $output, ",
                       "data_number": "data: *const $t, data_len: usize, $($arg: $t,)* "
                                      "out: *mut $output, ",
                       "gradient": args + "$($out: *mut $t,)+ ",
