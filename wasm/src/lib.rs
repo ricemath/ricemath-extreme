@@ -264,6 +264,7 @@ fn run<T: Float>(function: u32) -> i32 {
     })
 }
 // Exports: see docs/wasm.md.
+/// Sizes the argument list to `count` zeros; returns its address, 0 when too large.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
     let Ok(count) = usize::try_from(count) else {
@@ -279,30 +280,42 @@ pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
         address(state.args.as_ptr())
     })
 }
+/// Calls function `function` on the argument list in `f64`; returns the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_call(function: u32) -> i32 {
     run::<f64>(function)
 }
+/// Calls function `function` with each argument rounded to `f32`; returns the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_call_f32(function: u32) -> i32 {
     run::<f32>(function)
 }
+/// Address of the result list.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_result_ptr() -> u32 {
     STATE.with(|cell| address(cell.borrow().result.as_ptr()))
 }
+/// Length of the result list.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_result_len() -> u32 {
     STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
 }
+/// Address of the error record of the last call.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_error_ptr() -> u32 {
     STATE.with(|cell| address(&raw const cell.borrow().detail))
 }
+/// Number of function numbers.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_function_count() -> u32 {
     u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
 }
+/// Address of the NUL-terminated name of a function.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_function_name(function: u32) -> u32 {
     let name = usize::try_from(function)
@@ -310,6 +323,8 @@ pub extern "C" fn rm_extreme_wasm_function_name(function: u32) -> u32 {
         .and_then(|i| FUNCTION_NAMES.get(i));
     address(name.map_or(c"unknown", |n| n).as_ptr())
 }
+/// Address of the NUL-terminated name of a status.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_status_name(status: i32) -> u32 {
     if status == RM_EXTREME_WASM_BAD_CALL {
@@ -317,6 +332,8 @@ pub extern "C" fn rm_extreme_wasm_status_name(status: i32) -> u32 {
     }
     address(ricemath_extreme_capi::rm_extreme_error_kind_name(status))
 }
+/// Address of the NUL-terminated version.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_version() -> u32 {
     address(ricemath_extreme_capi::rm_extreme_version())
