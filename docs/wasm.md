@@ -7,7 +7,8 @@
 | 1 | `wasm/` crate, calls 4-6, 15-28, 31-38 | done |
 | 2 | other calls | done |
 | 3 | JavaScript wrapper and declarations | done |
-| 4-5 | wrapper gate step, example | open |
+| 4 | wrapper gate step and fixture replay | done |
+| 5 | example | open |
 
 ## Module ABI
 
@@ -172,3 +173,50 @@ console.log("102 named calls, memory growth, snapshots, all load forms: PASS");
 JS
 nice -n 10 tools/gate.sh
 ```
+
+## Tests and proof of equal bits
+
+Given Node and `wasm32-unknown-unknown`, `tools/gate.sh` builds the release module,
+copies it to `target/wasm/`, and runs `wasm/tests/check-types.mjs` and
+`wasm/tests/replay.mjs`. Missing Node or the target prints `SKIPPED:`. The final
+successful gate line is `GATE GREEN`.
+
+The native `wasm/examples/fixture_results.rs` includes both precisions of the
+18 fixture files. It consumes all 698 sample values from `samples.tsv`, checks
+sample indices, expands packed cases, and calls the numbered ABI dispatcher.
+Every value row must succeed; every error row must return its stated error kind
+and input field. `BadCall` fails the example. It writes 15,411 `R` records and
+`END 15411`. Sample rows supply call inputs rather than separate function calls.
+
+Each tab-separated record is `R`, precision, function number, case identifier,
+comma-separated argument bits, comma-separated result bits, decimal status,
+and detail field (`-` when absent). Every bit pattern has 16 hexadecimal digits,
+including widened f32 inputs and outputs. An empty list is an empty column.
+This stream is also suitable for other language replays.
+
+Given that stream, `replay.mjs` checks the module has no imports, calls every
+record through `load` and `call`, and compares status, detail field, and exact
+result bits, including NaNs and signed zero. It rejects a missing or incorrect
+`END` count and missing coverage for any function in either precision; it prints
+at most 20 differences. Three named members (scalar, L-moments, gradient) are
+also checked against `call` in each precision. Success prints
+`wasm replay: 15411 fixture rows with equal bits`.
+
+Given the wrapper and declarations, `check-types.mjs` compares declared value
+exports with the imported namespace, and `Functions` with both runtime member
+sets. It rejects export lists and default exports, and checks the package is
+private with no dependencies. It also executes the gate suffix with each missing
+prerequisite simulated, requiring `SKIPPED:` and a final `GATE GREEN`. Success prints
+`types check: 3 value exports, 52 precision members`.
+
+Focused runs after building the module:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-extreme-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/check-types.mjs
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+```
+
+These checks establish equality on the fixture cases, rather than an exhaustive
+proof over all inputs. The existing Rust tests independently check fixture
+accuracy; this replay checks the binding and compilation to WebAssembly.
