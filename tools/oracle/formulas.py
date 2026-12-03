@@ -458,18 +458,9 @@ def gpd_fit_mle(data: list[float], threshold: float, start: list[float]) -> dict
     return {"loc": u, "scale": th[0], "shape": th[1]}
 
 
-def mle_condition(
-    family: str, data: list[float], theta: list[mp.mpf], threshold: float | None
-) -> list[mp.mpf]:
-    """Sum over the data of |x_i d theta_j / d x_i| (implicit function theorem), per theta_j."""
+def _summed_hessian(term: callable, theta: list[mp.mpf], data: list[float]) -> mp.matrix:
+    """Second derivatives in theta of the log-likelihood terms, summed over the data."""
     dim = len(theta)
-
-    def term(*args: mp.mpf) -> mp.mpf:
-        *p, x = args
-        if family == "gev":
-            return gev_ll_terms([x], p[0], p[1], p[2])[0]
-        return gpd_ll_terms([x], f(threshold), p[0], p[1])[0]
-
     h = mp.matrix(dim, dim)
     for v in data:
         point = [*theta, mp.mpf(v)]
@@ -482,7 +473,22 @@ def mle_condition(
                 h[i, j] += d
                 if i != j:
                     h[j, i] += d
-    hinv = h**-1
+    return h
+
+
+def mle_condition(
+    family: str, data: list[float], theta: list[mp.mpf], threshold: float | None
+) -> list[mp.mpf]:
+    """Sum over the data of |x_i d theta_j / d x_i| (implicit function theorem), per theta_j."""
+    dim = len(theta)
+
+    def term(*args: mp.mpf) -> mp.mpf:
+        *p, x = args
+        if family == "gev":
+            return gev_ll_terms([x], p[0], p[1], p[2])[0]
+        return gpd_ll_terms([x], f(threshold), p[0], p[1])[0]
+
+    hinv = _summed_hessian(term, theta, data) ** -1
 
     def cross_gradient(v: float) -> mp.matrix:
         point = [*theta, mp.mpf(v)]
