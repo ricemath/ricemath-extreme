@@ -251,6 +251,41 @@ static void run_kinds(void)
     check(strlen(rm_extreme_version()) > 0, "version not empty");
 }
 
+static void run_part3(void)
+{
+    const double data[] = {1, 2, 3, 4, 6, 9, 15, 25, 40};
+    const float data32[] = {1, 2, 3, 4, 6, 9, 15, 25, 40};
+    const double cov[9] = {0};
+    const float cov32[9] = {0};
+    double out[2] = {0};
+    float out32[2] = {0};
+    size_t count = 0;
+    check(rm_extreme_gev_l_kurtosis(0, out, NULL) == 0, "gev_l_kurtosis");
+    check(rm_extreme_gpd_l_kurtosis(0, out, NULL) == 0, "gpd_l_kurtosis");
+    check(rm_extreme_gev_return_period(2, 0, 1, 0, out, NULL) == 0, "gev_return_period");
+    check(rm_extreme_gpd_return_period(2, 0.5, 0, 1, 0, out, NULL) == 0, "gpd_return_period");
+    check(rm_extreme_gev_return_level_interval(10, 0, 1, 0, cov, 1.96, out, NULL) == 0, "gev_return_level_interval");
+    check(rm_extreme_gpd_return_level_interval(10, 0.5, 0, 1, 0, cov, 1.96, out, NULL) == 0, "gpd_return_level_interval");
+    check(rm_extreme_runs_cluster_count(data, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count");
+    check(rm_extreme_runs_extremal_index(data, 9, 3, 1, out, NULL) == 0, "runs_extremal_index");
+    check(rm_extreme_intervals_extremal_index(data, 9, 3, out, NULL) == 0, "intervals_extremal_index");
+    check(rm_extreme_hill_estimator(data, 9, 4, out, NULL) == 0, "hill_estimator");
+    check(rm_extreme_moment_estimator(data, 9, 4, out, NULL) == 0, "moment_estimator");
+    check(rm_extreme_pickands_estimator(data, 9, 2, out, NULL) == 0, "pickands_estimator");
+    check(rm_extreme_gev_l_kurtosis_f32(0, out32, NULL) == 0, "gev_l_kurtosis_f32");
+    check(rm_extreme_gpd_l_kurtosis_f32(0, out32, NULL) == 0, "gpd_l_kurtosis_f32");
+    check(rm_extreme_gev_return_period_f32(2, 0, 1, 0, out32, NULL) == 0, "gev_return_period_f32");
+    check(rm_extreme_gpd_return_period_f32(2, 0.5, 0, 1, 0, out32, NULL) == 0, "gpd_return_period_f32");
+    check(rm_extreme_gev_return_level_interval_f32(10, 0, 1, 0, cov32, 1.96, out32, NULL) == 0, "gev_return_level_interval_f32");
+    check(rm_extreme_gpd_return_level_interval_f32(10, 0.5, 0, 1, 0, cov32, 1.96, out32, NULL) == 0, "gpd_return_level_interval_f32");
+    check(rm_extreme_runs_cluster_count_f32(data32, 9, 3, 1, &count, NULL) == 0, "runs_cluster_count_f32");
+    check(rm_extreme_runs_extremal_index_f32(data32, 9, 3, 1, out32, NULL) == 0, "runs_extremal_index_f32");
+    check(rm_extreme_intervals_extremal_index_f32(data32, 9, 3, out32, NULL) == 0, "intervals_extremal_index_f32");
+    check(rm_extreme_hill_estimator_f32(data32, 9, 4, out32, NULL) == 0, "hill_estimator_f32");
+    check(rm_extreme_moment_estimator_f32(data32, 9, 4, out32, NULL) == 0, "moment_estimator_f32");
+    check(rm_extreme_pickands_estimator_f32(data32, 9, 2, out32, NULL) == 0, "pickands_estimator_f32");
+}
+
 int main(void)
 {
     exact();
@@ -263,6 +298,7 @@ int main(void)
     errors_f32();
     run_detail();
     run_kinds();
+    run_part3();
     printf("smoke checks: %d, %s\n", g_checks, g_failed ? "FAILED" : "ok");
     return g_failed;
 }

@@ -576,9 +576,9 @@ interval! { "The gpd return level interval result.", rm_extreme_gpd_return_level
 data_index_count! { "The runs cluster count result.", rm_extreme_runs_cluster_count, rm_extreme_runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
 data_index! { "The runs extremal index result.", rm_extreme_runs_extremal_index, rm_extreme_runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
 data_number! { "The intervals extremal index result.", rm_extreme_intervals_extremal_index, rm_extreme_intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
-data_index! { "The hill estimator result.", rm_extreme_hill_estimator, rm_extreme_hill_estimator_f32, threshold::hill_estimator ; k }
-data_index! { "The moment estimator result.", rm_extreme_moment_estimator, rm_extreme_moment_estimator_f32, threshold::moment_estimator ; k }
-data_index! { "The pickands estimator result.", rm_extreme_pickands_estimator, rm_extreme_pickands_estimator_f32, threshold::pickands_estimator ; k }
+data_index! { "The hill estimator result.", rm_extreme_hill_estimator, rm_extreme_hill_estimator_f32, threshold::hill_estimator; k }
+data_index! { "The moment estimator result.", rm_extreme_moment_estimator, rm_extreme_moment_estimator_f32, threshold::moment_estimator; k }
+data_index! { "The pickands estimator result.", rm_extreme_pickands_estimator, rm_extreme_pickands_estimator_f32, threshold::pickands_estimator; k }
 
 #[cfg(test)]
 mod tests {

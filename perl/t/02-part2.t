@@ -30,7 +30,7 @@ sub replay {
         gpd_mean gpd_variance gev_l_moments gpd_l_moments gpd_profile_log_likelihood
         gpd_shape_profile_interval gev_r_largest_log_likelihood point_process_log_likelihood
         gev_score gev_observed_information gpd_score gpd_observed_information);
-    my %exports = map { ($_ => 1, $_ . q{_f32} => 1) } @names[4 .. 6, 15 .. 28, 31 .. 38];
+    my %exports = map { ( $_ => 1, $_ . q{_f32} => 1 ) } @names[ 4 .. 6, 15 .. 28, 31 .. 38 ];
     is( scalar keys %exports, 50, q{25 functions at both precisions} );
     my $path = $ENV{RICEMATH_EXTREME_RESULTS} // croak q{gate must supply RICEMATH_EXTREME_RESULTS};
     open my $fh, q{<}, $path or croak "Rust results: $!";
@@ -97,8 +97,7 @@ replay();
 # Given a missing override, when loading, then the error names both lookup locations.
 {
     local $ENV{RICEMATH_EXTREME_LIB} = q{/nonexistent/ricemath-extreme-library};
-    is( system(
-            $^X,
+    is( system( $^X,
             q{-I},
             ( -d q{perl} ? q{perl/} : q{} ) . q{lib},
             q{-e},
