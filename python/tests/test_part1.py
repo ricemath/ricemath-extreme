@@ -36,6 +36,8 @@ def _rows() -> list[tuple[str, str, list[float], list[float]]]:
         return []
     names, seen, rows = _names(), {}, []
     for line in Path(RESULTS).read_text(encoding="utf-8").splitlines():
+        if line.startswith("END "):
+            continue
         tag, width, index, _, args, values, status, _ = line.split("\t")
         name = names[int(index)]
         if tag != "R" or status != "0" or name not in rx.__all__:
