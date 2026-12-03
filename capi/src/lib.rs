@@ -298,7 +298,9 @@ impl<T: Copy, const N: usize> Values<T> for [T; N] {
     unsafe fn put(&self, out: *mut T) {
         for (i, value) in self.iter().enumerate() {
             // SAFETY: the caller guarantees writable storage for N values.
-            unsafe { out.add(i).write(*value) };
+            let slot = unsafe { out.add(i) };
+            // SAFETY: `slot` is one of those N writable values.
+            unsafe { slot.write(*value) };
         }
     }
 }
@@ -306,7 +308,9 @@ impl<T: Copy, const N: usize, const M: usize> Values<T> for [[T; N]; M] {
     unsafe fn put(&self, out: *mut T) {
         for (i, row) in self.iter().enumerate() {
             // SAFETY: the caller guarantees writable storage for N * M values.
-            unsafe { row.put(out.add(i * N)) };
+            let start = unsafe { out.add(i * N) };
+            // SAFETY: `start` begins a row of N writable values.
+            unsafe { row.put(start) };
         }
     }
 }
