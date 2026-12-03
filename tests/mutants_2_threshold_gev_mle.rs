@@ -192,3 +192,15 @@ fn overflowing_gpd_estimate_is_rejected() {
         })
     );
 }
+
+#[test]
+fn overflowing_gev_estimate_is_rejected() {
+    // Given sorted finite maxima, when the fitted scale overflows, then no fit escapes.
+    let data = [3.0_f64, 22.0, 22.0, 23.0].map(|x| (x / 70.0 * 0.9) * f64::MAX);
+    assert_eq!(
+        gev_fit_mle(&data),
+        Err(Error::NoValue {
+            reason: "nonfinite estimate"
+        })
+    );
+}
