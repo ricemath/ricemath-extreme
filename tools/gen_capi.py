@@ -13,7 +13,8 @@ HEADER = "capi/include/ricemath_extreme.h"
 TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
          "f32": "float", "usize": "size_t", "c_char": "char"}
 SHAPES = {"numbers", "l_moments", "data_number", "data_params", "data_l_moments",
-          "gradient", "variance", "data_count", "data_array", "interval", "data_index", "data_index_count"}
+          "gradient", "variance", "data_count", "data_array", "interval", "data_index",
+          "data_index_count"}
 FIXED = {"rm_extreme_error_kind": "code: i32) -> i32",
          "rm_extreme_error_kind_name": "code: i32) -> *const c_char",
          "rm_extreme_version": ") -> *const c_char"}
@@ -108,8 +109,8 @@ def export_lines(line: str, number: int) -> list[str]:
         reject(number, line)
     shape, doc, f64, f32, args, outputs = match.groups()
     arguments = args.removeprefix(", ").split(", ") if args else []
-    if (shape in {"gradient", "data_index", "data_index_count"}) != bool(outputs) or (shape == "gradient" and
-                                                     len(outputs[2:].split(", ")) != 3):
+    if ((shape in {"gradient", "data_index", "data_index_count"}) != bool(outputs)
+            or (shape == "gradient" and len(outputs[2:].split(", ")) != 3)):
         reject(number, line)
     result = [f"/* {str(json.loads(doc)).replace('*/', '* /')} */"]
     for name, kind, suffix in ((f64, "double", ""), (f32, "float", "_f32")):
@@ -151,7 +152,8 @@ def macro_end(lines: list[str], start: int) -> int:
                       "numbers": args + "out: *mut $output, ",
                       "data_number": "data: *const $t, data_len: usize, $($arg: $t,)* "
                                      "out: *mut $output, ",
-                      "data_index": "data: *const $t, data_len: usize, $($arg: $t,)* $index: usize, out: *mut $output, ",
+                      "data_index": "data: *const $t, data_len: usize, $($arg: $t,)* "
+                                    "$index: usize, out: *mut $output, ",
                       "data_index_count": "",
                       "interval": args + "cov: *const $t, z: $t, out: *mut $t, ",
                       "gradient": args + "$($out: *mut $t,)+ ",
