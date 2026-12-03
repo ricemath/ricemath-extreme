@@ -90,9 +90,7 @@ sub replay {
         is( $error, q{}, "$name $case succeeds" );
         my @values
             = ref $value eq q{HASH}
-            ? @{$value}{ $id == 0
-                || $id == 29
-                || $id == 30 ? qw(l1 l2 l3 t3) : qw(loc scale shape) }
+            ? @{$value}{ exists $value->{l1} ? qw(l1 l2 l3 t3) : qw(loc scale shape) }
             : ref $value eq q{ARRAY} ? @{$value}
             :                          ($value);
         my @want   = map { unpack q{d>}, pack q{H*}, $_ } split /,/xms, $expected;
