@@ -7,3 +7,4 @@ The initial sample test failed as expected. Added missing C exports and Python t
 Implemented L-moment dataclasses, covariance validation, separate gradient pointers, integer counts and matching stubs. Fixed a C wrapper parameter shadowing the boundary runner; recording core results next.
 The first binding tests now pass. The native bit recorder needs the same Rust toolchain as cargo; checking toolchain paths before generating the full parameterized tests.
 Added C smoke checks and documentation for the twelve appended exports, adjusted the wasm export-count assertion, and added Python lint/format/pytest gate steps. Recording bits with a temporary Cargo driver because standalone rustc could not locate Cargo dependencies.
+The full bit-test source is now generated from direct Rust calls, including integer cluster results. Full gate started; reviewing focused failures and gate diagnostics next.
