@@ -11,3 +11,4 @@ Documented focused script passes in 469 ms, including proof that unknown names p
 Gate workspace tests and documentation tests pass; no_std, C, and Go stages remain. No protected implementation files changed.
 Gate Rust, no_std, rustdoc, and C checks pass, including 143 C smoke checks. Go gate checks are running.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun the same gate with XDG_CACHE_HOME in writable temporary storage.
+Rerun with writable cache passes wrapper lint and workspace tests; remaining gate checks continue.
