@@ -108,3 +108,30 @@ fn rejection_reasons_identify_the_failed_check() {
         );
     }
 }
+
+#[test]
+fn unsorted_gev_fit_preserves_units_at_small_scales() {
+    // Given the same maxima in different units, when fit, then location and scale follow those units.
+    let sorted = [0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0];
+    let reference = gev_fit_mle(&sorted).unwrap();
+    for factor in [1e-6, 1e-3, 1.0, 1e3, 1e6] {
+        let moved: Vec<_> = sorted.iter().rev().map(|x| x * factor).collect();
+        let fit = gev_fit_mle(&moved).unwrap();
+        assert!((fit.loc / factor - reference.loc).abs() < 1e-8);
+        assert!((fit.scale / factor - reference.scale).abs() < 1e-8);
+        assert!((fit.shape - reference.shape).abs() < 1e-8);
+    }
+}
+
+#[test]
+fn gpd_fit_preserves_threshold_translation() {
+    let data = [0.0_f64, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0];
+    let reference = gpd_fit_mle(&data, 0.0).unwrap();
+    for shift in [-8.0, 8.0, 1024.0] {
+        let moved: Vec<_> = data.iter().map(|x| x + shift).collect();
+        let fit = gpd_fit_mle(&moved, shift).unwrap();
+        assert_eq!(fit.loc.to_bits(), shift.to_bits());
+        assert!((fit.scale - reference.scale).abs() < 1e-12);
+        assert!((fit.shape - reference.shape).abs() < 1e-12);
+    }
+}
