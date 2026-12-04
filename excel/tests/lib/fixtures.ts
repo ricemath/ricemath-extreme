@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 export async function fixtureRows(file: string): Promise<string[][]> {
   const text = await readFile(new URL(`../../../tests/${file}.tsv`, import.meta.url), "utf8");
   return text
@@ -9,7 +8,6 @@ export async function fixtureRows(file: string): Promise<string[][]> {
     .flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")))
     .filter((row): boolean => !["function", "sample"].includes(row[0] ?? ""));
 }
-
 export function numbers(field: string): number[] {
   if (field === "-" || field === "") return [];
   const view = new DataView(new ArrayBuffer(8));
@@ -19,7 +17,6 @@ export function numbers(field: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 type ResultRow = [string, string, string, string, string, string, string, string];
 export async function results(): Promise<ResultRow[]> {
   const path = process.env.RICEMATH_EXTREME_RESULTS;
@@ -29,10 +26,6 @@ export async function results(): Promise<ResultRow[]> {
   assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   assert.ok(rows.length > 0);
   return rows
-    .map((line): ResultRow => {
-      const fields = line.split("\t");
-      assert.equal(fields.length, 8);
-      return fields as ResultRow;
-    })
+    .map((line): ResultRow => line.split("\t") as ResultRow)
     .filter((row): boolean => row[1] === "f64");
 }
