@@ -9,7 +9,7 @@ function test_replay()
         error('test_replay:unset', 'RICEMATH_EXTREME_RESULTS is not set: name the fixture results file');
     end
     tic;
-    names = ricemath_extreme_mex('functions');
+    names = function_order();
     layouts = cellfun(@wrapper_layout, names, 'UniformOutput', false);
     seen = false(2, numel(names));
     lines = strsplit(strtrim(fileread(path)), "\n");
@@ -45,6 +45,16 @@ function test_replay()
     printf('replayed %d lines in %.1f s; %d differences\n', count, toc, numel(diffs));
     printf('%s\n', diffs{1:min(10, numel(diffs))});
     assert(isempty(diffs), '%d replay differences', numel(diffs));
+end
+
+function names = function_order()
+    % The function numbers of the R lines: the order of FUNCTION_NAMES in the WebAssembly crate.
+    here = fileparts(mfilename('fullpath'));
+    text = fileread(fullfile(here, '..', '..', 'wasm', 'src', 'lib.rs'));
+    block = regexp(text, 'FUNCTION_NAMES: \[[^=]*= *\[(.*?)\];', 'tokens', 'once');
+    names = regexp(block{1}, 'c"(\w+)"', 'tokens');
+    names = cellfun(@(c) c{1}, names, 'UniformOutput', false);
+    assert(numel(names) == 51, 'expected 51 function names, found %d', numel(names));
 end
 
 function names = wrapper_layout(name)
