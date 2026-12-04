@@ -5,6 +5,9 @@ type Grid = number[][];
 function column(values: readonly number[]): Grid {
   return values.map((value): number[] => [value]);
 }
+function matrix(rows: readonly (readonly number[])[]): Grid {
+  return rows.map((row): number[] => [...row]);
+}
 /**
  * The GEV probability density of block maxima at x.
  * @customfunction GEV_PDF
@@ -147,9 +150,7 @@ export function gev_observed_information(
   shape: number,
 ): Grid {
   return call((): Grid =>
-    engine()
-      .f64.gevObservedInformation(loc, scale, shape, data.flat())
-      .map((row): number[] => [...row]),
+    matrix(engine().f64.gevObservedInformation(loc, scale, shape, data.flat())),
   );
 }
 /** Sum of natural log densities for the GPD.
@@ -191,9 +192,7 @@ export function gpd_observed_information(
   shape: number,
 ): Grid {
   return call((): Grid =>
-    engine()
-      .f64.gpdObservedInformation(threshold, scale, shape, data.flat())
-      .map((row): number[] => [...row]),
+    matrix(engine().f64.gpdObservedInformation(threshold, scale, shape, data.flat())),
   );
 }
 /** GEV log-likelihood of descending r-largest blocks.

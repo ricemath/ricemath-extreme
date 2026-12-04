@@ -8,3 +8,4 @@ Installed wasm target in a temporary Rust home; native fixture stream generated.
 Ran the focused Node suite against the temporary wasm build and native result stream; checking replay output and correcting any boundary failures next.
 Replay caught that native error codes include argument-position bits; compare the low status byte for Excel mapping. Corrected the test decoder, not the engine.
 Fixed fixture parsing to remove named headers only: extremal-index files have no header row. Replay now retains their first packed row.
+Focused replay passes: 5,999 bound f64 lines match native bits or mapped errors; unbound functions are counted. Added integer edge cases and multirow range order checks.
