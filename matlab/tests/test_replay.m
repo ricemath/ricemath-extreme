@@ -6,7 +6,8 @@ function test_replay()
     %   Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_EXTREME_RESULTS');
     if isempty(path)
-        error('test_replay:unset', 'RICEMATH_EXTREME_RESULTS is not set: name the fixture results file');
+        error('test_replay:unset', ...
+              'RICEMATH_EXTREME_RESULTS is not set: name the fixture results file');
     end
     tic;
     names = function_order();
@@ -20,7 +21,7 @@ function test_replay()
     for k = 1:numel(lines)
         if strncmp(lines{k}, 'END ', 4)
             endcount = str2double(lines{k}(5:end));
-            continue;
+            continue
         end
         f = strsplit(lines{k}, "\t", 'CollapseDelimiters', false);
         assert(numel(f) == 8 && strcmp(f{1}, 'R'), 'line %d is not an R line', k);
@@ -32,7 +33,7 @@ function test_replay()
         want = {f{6}, str2double(f{7}), f{8}};
         if ~isequal(got, want)
             diffs{end + 1} = sprintf('line %d, %s %s: want %s/%d/%s, got %s/%d/%s', k, ...
-                names{idx}, f{2}, want{:}, got{:});
+                                  names{idx}, f{2}, want{:}, got{:});
         end
     end
     if endcount ~= count
@@ -76,7 +77,7 @@ function got = replay_row(fun, name, layout, single_type, argbits)
     pos = 1;
     for j = 1:numel(layout)
         if strcmp(layout{j}, 'data')
-            continue;
+            continue
         end
         n = 1 + 8 * strcmp(layout{j}, 'cov');
         args{j} = flat(pos:pos + n - 1);
@@ -115,7 +116,7 @@ function text = double_to_hex(v)
     % Encode doubles as comma separated big endian hex words; no result is empty text.
     if isempty(v)
         text = '';
-        return;
+        return
     end
     bytes = flipud(reshape(typecast(double(v(:)'), 'uint8'), 8, []));
     words = reshape(sprintf('%02x', bytes), 16, [])';
