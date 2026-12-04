@@ -115,6 +115,12 @@ GEV_MLE_SAMPLES = {
     "gev_b_dense5": ("gev", 200, 100.0, 15.0, -0.25, 50102, False),
     "gev_b_dense9": ("gev", 200, 100.0, 15.0, -0.25, 90102, False),
 }
+# Explicit GPD moment starts outside support in the density-ten sweep.
+GPD_MLE_SAMPLES = {
+    "gpd_b_dense1": ("gpd", 150, 0.0, 3.0, -0.3, 10202, False),
+    "gpd_b_dense4": ("gpd", 150, 0.0, 3.0, -0.3, 40202, False),
+    "gpd_b_dense9": ("gpd", 150, 0.0, 3.0, -0.3, 90202, False),
+}
 BAD_SAMPLES = {
     "short": [1.0, 2.0],
     "unsorted": [1.0, 3.0, 2.0, 4.0, 5.0],
@@ -136,7 +142,7 @@ def make_sample(name: str) -> list[float]:
     times its value plus 10; then the largest value is set so that the PWM shape is near 0
     (a hard case of the fits: the limit branch at shape 0).
     """
-    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES)[name]
+    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES | GPD_MLE_SAMPLES)[name]
     for s in range(seed, seed + 1000, 7):
         data = _draw(fam, n, (loc, scale, shape), s)
         if not adjust:
@@ -782,6 +788,9 @@ def sample_rows(density: int = 1) -> list[Row]:
     rows += [Row("gev_fit_mle", f"{name}/{field}", [])
              for name in GEV_MLE_SAMPLES if name not in SAMPLES
              for field in ("loc", "scale", "shape")]
+    rows += [Row("gpd_fit_mle", f"{name}/{field}", [spec[2]])
+             for name, spec in GPD_MLE_SAMPLES.items() if name not in SAMPLES
+             for field in ("loc", "scale", "shape")]
     return rows
 
 
@@ -1088,6 +1097,7 @@ def main() -> None:
     SAMPLES.update(sample_specs(args.density))
     data = {name: make_sample(name) for name in SAMPLES}
     data.update({name: make_sample(name) for name in GEV_MLE_SAMPLES if name not in data})
+    data.update({name: make_sample(name) for name in GPD_MLE_SAMPLES if name not in data})
     data.update(BAD_SAMPLES)
     _init(data)
     with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
