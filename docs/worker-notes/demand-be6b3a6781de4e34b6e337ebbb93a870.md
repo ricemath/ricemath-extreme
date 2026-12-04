@@ -16,3 +16,4 @@ Standard Rust tests and doctests passed. The gate is now compiling no_std tests 
 The no_std integration tests passed, including the fixture replays. Waiting for completion of the gate and its required GATE GREEN line.
 Gate passed no_std doctests, documentation, Python bindings, and C smoke checks (191 checks); it has reached the Go steps.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp so static analysis can write its cache.
+Rerunning the full gate with XDG_CACHE_HOME=/tmp/ricemath-matlab-cache; cached builds and standard Rust tests pass again. Waiting for the Go and MATLAB stages.
