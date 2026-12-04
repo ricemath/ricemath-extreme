@@ -67,7 +67,7 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
     static const XLOPER12 *call_##tag(FARPROC address, const double *values, size_t length) { \
         typedef XLOPER12 *(__stdcall *Function) SIG_##tag; Function fn = NULL; \
         memcpy((void *)&fn, (const void *)&address, sizeof fn); \
-        double a[6] = {0}; XLOPER12 x = {0}, v = {0}; (void)x; (void)v; (void)a; size_t scalar_count = lead; \
+        double a[6] = {0}; XLOPER12 x = {0}; XLOPER12 v = {0}; (void)x; (void)v; (void)a; size_t scalar_count = lead; \
         if (length < scalar_count) { return NULL; } \
         for (size_t j = 0; j < scalar_count; ++j) { a[j] = values[j]; } \
         if (strstr(names, "data") != NULL) { x = multi(input_cells, values + lead, length - lead); } \
@@ -113,12 +113,12 @@ static int matches(const XLOPER12 *value, const double *expected, size_t n, long
 static int replay(HMODULE module, const char *path) {
     FILE *stream = fopen(path, "r");
     if (stream == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
-    unsigned differences = 0, total = 0, replayed = 0, skipped = 0, ended = 0, successes[51] = {0};
+    unsigned differences = 0; unsigned total = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned ended = 0; unsigned successes[51] = {0};
     for (size_t i = 0; i < sizeof function_names / sizeof function_names[0]; ++i) {
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", function_names[i]);
         if (GetProcAddress(module, symbol) == NULL) { ++differences; (void)fprintf(stderr, "missing rm_extreme_%s\n", function_names[i]); }
     }
-    char line[262144]; double values[8192], expected[8192];
+    char line[262144]; double values[8192]; double expected[8192];
     while (fgets(line, sizeof line, stream) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { if (ended != 0 || strtoul(line + 4, NULL, 10) != total) { ++differences; } ended = 1; continue; }
         char *fields[8] = {line}; size_t width = 1;
@@ -126,7 +126,7 @@ static int replay(HMODULE module, const char *path) {
         if (width != 8 || strcmp(fields[0], "R") != 0 || ended != 0) { ++differences; continue; }
         ++total;
         if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
-        unsigned long index = strtoul(fields[2], NULL, 10); size_t n = 0, outputs = 0;
+        unsigned long index = strtoul(fields[2], NULL, 10); size_t n = 0; size_t outputs = 0;
         if (index >= 51 || decode(fields[4], values, &n) == 0 || decode(fields[5], expected, &outputs) == 0) { ++differences; continue; }
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", function_names[index]);
         if (GetProcAddress(module, symbol) == NULL) { ++skipped; continue; }
