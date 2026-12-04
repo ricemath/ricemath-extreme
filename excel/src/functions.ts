@@ -59,9 +59,9 @@ export function gev_sf(x: number, loc: number, scale: number, shape: number): nu
 /** The GEV quantile.
  * @customfunction GEV_QUANTILE
  * @param p Finite unitless probability in [0, 1]; endpoints require finite support ends.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
- * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param shape Finite unitless shape; p = 0 requires shape > 0, and p = 1 requires shape < 0.
  * @returns Value in data units; an unbounded endpoint has no value. */
 export function gev_quantile(p: number, loc: number, scale: number, shape: number): number {
   return call((): number => engine().f64.gevQuantile(p, loc, scale, shape));
@@ -69,7 +69,7 @@ export function gev_quantile(p: number, loc: number, scale: number, shape: numbe
 /** The GPD probability density.
  * @customfunction GPD_PDF
  * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Density in inverse data units. */
@@ -79,7 +79,7 @@ export function gpd_pdf(x: number, loc: number, scale: number, shape: number): n
 /** The GPD natural log density.
  * @customfunction GPD_LN_PDF
  * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Log density, with density in inverse data units. */
@@ -89,7 +89,7 @@ export function gpd_ln_pdf(x: number, loc: number, scale: number, shape: number)
 /** The GPD cumulative probability.
  * @customfunction GPD_CDF
  * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Unitless probability in [0, 1]. */
@@ -99,7 +99,7 @@ export function gpd_cdf(x: number, loc: number, scale: number, shape: number): n
 /** The GPD exceedance probability.
  * @customfunction GPD_SF
  * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Unitless probability in [0, 1]. */
@@ -108,10 +108,10 @@ export function gpd_sf(x: number, loc: number, scale: number, shape: number): nu
 }
 /** The GPD quantile.
  * @customfunction GPD_QUANTILE
- * @param p Finite unitless probability in [0, 1]; endpoints require finite support ends.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param p Finite unitless probability in [0, 1]; p = 0 returns loc.
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
- * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param shape Finite unitless shape; p = 1 requires shape < 0 for a finite upper end.
  * @returns Value in data units; an unbounded endpoint has no value. */
 export function gpd_quantile(p: number, loc: number, scale: number, shape: number): number {
   return call((): number => engine().f64.gpdQuantile(p, loc, scale, shape));
@@ -119,7 +119,7 @@ export function gpd_quantile(p: number, loc: number, scale: number, shape: numbe
 /** Sum of natural log densities for the GEV.
  * @customfunction GEV_LOG_LIKELIHOOD
  * @param data Nonempty finite range in data units, read row by row, in any order.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Sum of log densities, with densities in inverse data units. */
@@ -129,7 +129,7 @@ export function gev_log_likelihood(data: Grid, loc: number, scale: number, shape
 /** Log-likelihood gradient for the GEV.
  * @customfunction GEV_SCORE
  * @param data Nonempty finite range in data units, read row by row, in any order.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Column in loc, scale, shape order; derivative units follow these parameters. */
@@ -139,7 +139,7 @@ export function gev_score(data: Grid, loc: number, scale: number, shape: number)
 /** Negative log-likelihood Hessian for the GEV.
  * @customfunction GEV_OBSERVED_INFORMATION
  * @param data Nonempty finite range in data units, read row by row, in any order.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Matrix in loc, scale, shape order; derivative units follow these parameters. */
@@ -199,7 +199,7 @@ export function gpd_observed_information(
  * @customfunction GEV_R_LARGEST_LOG_LIKELIHOOD
  * @param data Finite range in data units, descending within each block; length is a positive multiple of r.
  * @param r Integer number of values per block, from 1 through 4294967295, unitless.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Sum of log densities, with densities in inverse data units. */
@@ -223,7 +223,7 @@ export function gev_r_largest_log_likelihood(
  * @param data Finite exceedances above threshold, in data units, row by row; may be empty.
  * @param threshold Finite known threshold in data units; pass observations in original units.
  * @param blocks Finite positive observation duration in blocks.
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Log-likelihood, with observations in data units. */
@@ -274,7 +274,7 @@ export function gpd_shape_profile_interval(data: Grid, threshold: number, critic
 }
 /** Population mean of the GEV.
  * @customfunction GEV_MEAN
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Mean in data units. */
@@ -283,7 +283,7 @@ export function gev_mean(loc: number, scale: number, shape: number): number {
 }
 /** Population variance of the GEV.
  * @customfunction GEV_VARIANCE
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 0.5.
  * @returns Variance in squared data units. */
@@ -292,7 +292,7 @@ export function gev_variance(loc: number, scale: number, shape: number): number 
 }
 /** Population l-moments of the GEV.
  * @customfunction GEV_L_MOMENTS
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite location in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Row [l1, l2, l3, t3]; first three in data units, t3 unitless. */
@@ -304,7 +304,7 @@ export function gev_l_moments(loc: number, scale: number, shape: number): Grid {
 }
 /** Population mean of the GPD.
  * @customfunction GPD_MEAN
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Mean in data units. */
@@ -313,7 +313,7 @@ export function gpd_mean(loc: number, scale: number, shape: number): number {
 }
 /** Population variance of the GPD.
  * @customfunction GPD_VARIANCE
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 0.5.
  * @returns Variance in squared data units. */
@@ -322,7 +322,7 @@ export function gpd_variance(loc: number, scale: number, shape: number): number 
 }
 /** Population l-moments of the GPD.
  * @customfunction GPD_L_MOMENTS
- * @param loc Finite location in data units (threshold for GPD functions).
+ * @param loc Finite known threshold in data units.
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Row [l1, l2, l3, t3]; first three in data units, t3 unitless. */
