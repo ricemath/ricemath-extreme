@@ -59,31 +59,31 @@ end
 %!                  strcmp(columns{2}, tag), 1);
 %!       assert(~isempty(row));
 %!       f = {[], [], [], [], columns{5}{row}, columns{6}{row}};
-%!         a = decode_bits(f{5}, cls);
-%!         n = counts(j);
-%!         args = num2cell(a(1:n));
-%!         if any(j == [9, 10, 19, 20])
-%!           args{end + 1} = a(n + (1:9));
-%!           if any(j == [19, 20])
-%!             args{end + 1} = a(end);
-%!           end
-%!           bad = args;
-%!           bad{n + 1} = a(1:8);
-%!         else
-%!           args = [{a(n + 1:end)}, args];
-%!           bad = args;
-%!           bad{1} = zeros(2, 2, cls);
+%!       a = decode_bits(f{5}, cls);
+%!       n = counts(j);
+%!       args = num2cell(a(1:n));
+%!       if any(j == [9, 10, 19, 20])
+%!         args{end + 1} = a(n + (1:9));
+%!         if any(j == [19, 20])
+%!           args{end + 1} = a(end);
 %!         end
-%!         got = ricemath.extreme.(names{j})(args{:});
-%!         if isstruct(got)
-%!           got = cell2mat(struct2cell(got));
-%!         else
-%!           assert(size(got, 2), 1);
-%!         end
-%!         assert(class(got), cls);
-%!         assert(raw_bits(got), raw_bits(decode_bits(f{6}, cls)));
-%!         assert_bad(names{j}, bad);
-%!         seen(j, precision) = 1;
+%!         bad = args;
+%!         bad{n + 1} = a(1:8);
+%!       else
+%!         args = [{a(n + 1:end)}, args];
+%!         bad = args;
+%!         bad{1} = zeros(2, 2, cls);
+%!       end
+%!       got = ricemath.extreme.(names{j})(args{:});
+%!       if isstruct(got)
+%!         got = cell2mat(struct2cell(got));
+%!       else
+%!         assert(size(got, 2), 1);
+%!       end
+%!       assert(class(got), cls);
+%!       assert(raw_bits(got), raw_bits(decode_bits(f{6}, cls)));
+%!       assert_bad(names{j}, bad);
+%!       seen(j, precision) = 1;
 %!     end
 %!   end
 %! unwind_protect_cleanup
@@ -92,7 +92,7 @@ end
 %! assert(seen, ones(26, 2));
 
 %!test
-%! assert(ricemath.extreme.runs_cluster_count([], 0, 1), 0);
+%! assert_bad('runs_cluster_count', {[], 0, 1});
 %! r = ricemath.extreme.point_process_log_likelihood([], 0, 1, 0, 1, 0);
 %! assert(isfinite(r));
 %! assert_bad('gev_log_likelihood', {[], 0, 1, 0});

@@ -6,3 +6,4 @@ Read the C header and scalar gateway: all new output buffers have fixed sizes; p
 The new test failed on the scalar-only base as required (missing sample_l_moments); generated all 26 wrappers and added slice, fixed buffer, and checked count handling.
 Focused Octave execution is running; MATLAB style, lint, and metrics passed. Split generator argument classification to meet Python complexity lint.
 C lint required smaller argument-check functions; refactored validation without changing behavior. Switched shape replay to textscan to meet the under-one-minute test limit.
+All 52 valid wrapper/precision cases matched Rust bits. Corrected the empty cluster test to expect the core minimum-length error; the empty point-process call succeeds. Shape tests take about 1.3 seconds.
