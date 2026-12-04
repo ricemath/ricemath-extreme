@@ -9,7 +9,7 @@ use File::Find ();
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 my ($make) = grep { -x $_ } map { File::Spec->catfile( $_, q{make} ) } File::Spec->path;
 if ( !$make ) {
@@ -36,8 +36,8 @@ File::Find::find(
             my $rel = File::Spec->abs2rel( $File::Find::name, $source );
             return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA)}xms;
             my $target = File::Spec->catfile( $copy, $rel );
-            if   ( -d $File::Find::name ) { make_path($target); }
-            else                          { copy( $File::Find::name, $target ) or croak "copy: $!"; }
+            if ( -d $File::Find::name ) { make_path($target); }
+            else                        { copy( $File::Find::name, $target ) or croak "copy: $!"; }
         },
     },
     $source,
