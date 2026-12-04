@@ -120,12 +120,16 @@ def table(bound: list[dict]) -> str:
     max_out = max(len(b["fields"]) for b in bound) or 1
     out += [f"#define RM_MEX_MAX_IN {max_in}", f"#define RM_MEX_MAX_OUT {max_out}"]
     out += [
-        "typedef int32_t (*rm_mex_f64)(const double *in, double *out,"
-        " rm_extreme_error_detail *detail);"
+        (
+            "typedef int32_t (*rm_mex_f64)(const double *in, double *out,"
+            " rm_extreme_error_detail *detail);"
+        )
     ]
     out += [
-        "typedef int32_t (*rm_mex_f32)(const float *in, float *out,"
-        " rm_extreme_error_detail *detail);"
+        (
+            "typedef int32_t (*rm_mex_f32)(const float *in, float *out,"
+            " rm_extreme_error_detail *detail);"
+        )
     ]
     out += ["typedef struct {", "    const char *name;", "    int nin;", "    int nout;"]
     out += [
