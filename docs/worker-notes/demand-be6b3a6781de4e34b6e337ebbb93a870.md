@@ -22,3 +22,4 @@ Go staticcheck and golangci-lint now pass with 0 issues using the writable cache
 Go race tests and benchmarks passed. The gate is building its cross-target Go checks before the remaining bindings; source and focused test results remain unchanged.
 Go cross builds passed; WebAssembly replay matched all 15,429 native rows. The gate has reached Perl, with MATLAB steps next.
 Perl passed all 52,770 checks. MATLAB generator, miss_hit, GCC, clang-tidy and cppcheck stages passed; the final Octave test run is in progress.
+Complete: full gate exited 0 and ended GATE GREEN with writable XDG_CACHE_HOME. Octave passed test_part1 (7/7) and test_shapes (2/2); all 26 new wrappers match native Rust bits in both precisions and vector orientations.
