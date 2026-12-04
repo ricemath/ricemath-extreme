@@ -58,73 +58,105 @@ function failsEarly(options, message) {
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
-for (const name of tools) {
-  test(`missing tool ${name} fails before cargo`, () => {
-    failsEarly({ missingTool: name }, `required tool ${name} is not installed`);
+if (process.argv[2] === '--wasm-types') {
+  await checkWasmTypes();
+} else {
+  for (const name of tools) {
+    test(`missing tool ${name} fails before cargo`, () => {
+      failsEarly({ missingTool: name }, `required tool ${name} is not installed`);
+    });
+  }
+  for (const name of targets) {
+    test(`missing Rust target ${name} fails before cargo`, () => {
+      failsEarly({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`);
+    });
+  }
+  test('rustup failure has a distinct diagnostic', () => {
+    failsEarly({ rustupFails: true }, 'cannot list installed Rust targets');
   });
-}
-for (const name of targets) {
-  test(`missing Rust target ${name} fails before cargo`, () => {
-    failsEarly({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`);
+  for (const [module, message] of [
+    ['FFI::Platypus', 'Perl module FFI::Platypus'],
+    ['Test2::V0', 'Perl module Test2::V0'],
+    ['pytest', 'Python module pytest'],
+  ]) {
+    test(`missing ${module} fails before cargo`, () => {
+      failsEarly({ module }, `required ${message} is missing`);
+    });
+  }
+
+  for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+    test(`missing Rust component ${name} fails`, () => {
+      failsEarly({ component }, `required Rust component ${name} is missing`);
+    });
+  }
+
+  function pins(contents) {
+    const dir = mkdtempSync(join(tmpdir(), 'extreme-pins-'));
+    if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
+    const source = readFileSync(gate, 'utf8');
+    // Exercise the gate's exact helpers without adding a bypass to the gate itself.
+    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+    return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
+      env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
+    });
+  }
+  test('unpinned workflow action fails', () => {
+    const result = pins('steps:\n  - uses: actions/checkout@v4\n');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /uses: must be OWNER\/REPO/);
   });
-}
-test('rustup failure has a distinct diagnostic', () => {
-  failsEarly({ rustupFails: true }, 'cannot list installed Rust targets');
-});
-for (const [module, message] of [
-  ['FFI::Platypus', 'Perl module FFI::Platypus'],
-  ['Test2::V0', 'Perl module Test2::V0'],
-  ['pytest', 'Python module pytest'],
-]) {
-  test(`missing ${module} fails before cargo`, () => {
-    failsEarly({ module }, `required ${message} is missing`);
+  test('full hash and tag pass for step and job actions', () => {
+    const hash = 'a'.repeat(40);
+    assert.equal(pins(`steps:\n  - uses: actions/checkout@${hash} # v4\njobs:\n  reuse:\n    uses: owner/repo/path@${hash} # v1\n`).status, 0);
   });
+  test('no workflows passes', () => {
+    assert.equal(pins().status, 0);
+  });
+  test('only repository-file skip guards remain', () => {
+    const source = readFileSync(gate, 'utf8');
+    const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
+    const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
+    assert.equal(files.length, 5);
+    assert.equal(skips.length, files.length);
+    assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
+  });
+
+  for (const action of [
+    `actions/checkout@${'a'.repeat(39)} # v4`,
+    `actions/checkout@${'a'.repeat(40)}`,
+    `actions/checkout@${'g'.repeat(40)} # v4`,
+    'actions/checkout@v4',
+  ]) {
+    test(`invalid action reference is rejected: ${action}`, () => {
+      assert.equal(pins(`steps:\n  -   uses: ${action}\n`).status, 1);
+    });
+  }
+
 }
 
-for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
-  test(`missing Rust component ${name} fails`, () => {
-    failsEarly({ component }, `required Rust component ${name} is missing`);
-  });
-}
-
-function pins(contents) {
-  const dir = mkdtempSync(join(tmpdir(), 'extreme-pins-'));
-  if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
-  const source = readFileSync(gate, 'utf8');
-  // Exercise the gate's exact helpers without adding a bypass to the gate itself.
-  const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
-  return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
-    env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
-  });
-}
-test('unpinned workflow action fails', () => {
-  const result = pins('steps:\n  - uses: actions/checkout@v4\n');
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /uses: must be OWNER\/REPO/);
-});
-test('full hash and tag pass for step and job actions', () => {
-  const hash = 'a'.repeat(40);
-  assert.equal(pins(`steps:\n  - uses: actions/checkout@${hash} # v4\njobs:\n  reuse:\n    uses: owner/repo/path@${hash} # v1\n`).status, 0);
-});
-test('no workflows passes', () => {
-  assert.equal(pins().status, 0);
-});
-test('only repository-file skip guards remain', () => {
-  const source = readFileSync(gate, 'utf8');
-  const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
-  const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
-  assert.equal(files.length, 5);
-  assert.equal(skips.length, files.length);
-  assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
-});
-
-for (const action of [
-  `actions/checkout@${'a'.repeat(39)} # v4`,
-  `actions/checkout@${'a'.repeat(40)}`,
-  `actions/checkout@${'g'.repeat(40)} # v4`,
-  'actions/checkout@v4',
-]) {
-  test(`invalid action reference is rejected: ${action}`, () => {
-    assert.equal(pins(`steps:\n  -   uses: ${action}\n`).status, 1);
-  });
+// Preserve the declaration checks formerly coupled to obsolete gate skip assertions.
+async function checkWasmTypes() {
+  const base = new URL('../../wasm/js/', import.meta.url);
+  const wrapper = await import(new URL('extreme.js', base));
+  const source = readFileSync(new URL('extreme.js', base), 'utf8');
+  const types = readFileSync(new URL('extreme.d.ts', base), 'utf8');
+  const names = text => [...text.matchAll(/export\s+(?:async\s+)?(?:const|let|var|class|function)\s+(\w+)/g)]
+    .map(match => match[1]).sort();
+  for (const text of [source, types]) {
+    assert.doesNotMatch(text, /export\s*(?:\{|default\b)/);
+  }
+  assert.deepEqual(names(source), Object.keys(wrapper).sort());
+  assert.deepEqual(names(types), names(source));
+  const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/);
+  assert.ok(body, 'Functions declaration missing');
+  const declared = [...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+  const module = await wrapper.load(readFileSync('target/wasm/ricemath_extreme_wasm.wasm'));
+  assert.deepEqual(declared, Object.keys(module.f64).sort());
+  assert.deepEqual(declared, Object.keys(module.f32).sort());
+  const pkg = JSON.parse(readFileSync(new URL('package.json', base), 'utf8'));
+  assert.equal(pkg.private, true);
+  for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
+  }
+  console.log(`types check: ${names(source).length} value exports, ${declared.length} precision members`);
 }

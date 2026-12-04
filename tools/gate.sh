@@ -218,39 +218,23 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-# wasm/tests/check-types.mjs runs this step through the next PATH= line on its own.
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly replay"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly replay"
-else
-  cargo build --offline --locked $J --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs
-  cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
-fi
+cargo build --offline --locked $J --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/
+node .github/workflows/gate-prerequisites.mjs --wasm-types
+cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly example"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
-else
-  node wasm/js/example.mjs target/wasm/ricemath_extreme_wasm.wasm > target/wasm/example.actual
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; marker = 0; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.actual
-fi
-
-# Boundary for wasm/tests/check-types.mjs. Tool folders are already on PATH.
-PATH="$PATH"
+node wasm/js/example.mjs target/wasm/ricemath_extreme_wasm.wasm > target/wasm/example.actual
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.actual
 
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pms=$(find perl -type f -name '*.pm' | sort)
