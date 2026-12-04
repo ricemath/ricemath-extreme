@@ -14,3 +14,4 @@ Final clang-tidy passed without findings in excel-xll; focused XLL steps stop on
 Full gate stopped in existing staticcheck because its default cache is outside writable roots. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; this changes only process environment, not gate steps.
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
+Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
