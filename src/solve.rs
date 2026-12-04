@@ -302,7 +302,7 @@ mod tests {
             for (left, right, expected) in [(1.0, 2.0, lo), (2.0, 1.0, hi), (1.0, 1.0, lo)] {
                 let (seen, result) = trace(
                     |x| {
-                        if x == lo {
+                        if x.to_bits() == lo.to_bits() {
                             target - left
                         } else {
                             target + right
