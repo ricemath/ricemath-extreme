@@ -97,6 +97,6 @@ int main(int argc, char **argv) {
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: %zu UDFs, registration, bits, errors, lifecycle: %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs, registration, bits, errors, lifecycle: %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
