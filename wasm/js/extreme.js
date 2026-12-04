@@ -95,7 +95,7 @@ function result(name, values) {
 
 /**
  * Instantiate caller-supplied bytes or a compiled module, without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @param {BufferSource | WebAssembly.Module} source
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
@@ -141,7 +141,8 @@ export async function load(source) {
       /** @param {...Argument} args */
       functions[member] = (...args) => {
         if (args.length !== argumentsText.split(" ").length) badCall(`wrong argument count: ${name}`);
-        const flat = args.flatMap(arg => typeof arg === "number" ? [arg] : Array.from(arg).flat());
+        const flat = args.flatMap(arg => typeof arg === "number" ? [arg]
+          : Array.from(/** @type {ArrayLike<number | ReadonlyArray<number>>} */ (arg)).flat());
         return result(name, [...call(name, flat)]);
       };
     }
