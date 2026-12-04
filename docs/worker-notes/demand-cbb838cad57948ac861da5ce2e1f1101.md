@@ -6,3 +6,4 @@ Harness-first compile failed as expected on missing xll_abi.h; wrote own ABI, fo
 Added the requested final AGENTS item and all four XLL gate steps; Windows Rust static library build passed. Full gate and focused cross-build/lint are running; shell syntax passes.
 Cross build found the msvcrt printf checker rejects %zu; changed the small row-count summary to checked-width unsigned formatting. Cross build now passes with all requested warning flags; clang-tidy is running.
 Clang-tidy required direct Windows subheaders, explicit memcpy pointer conversions, and uint64_t bit comparisons; corrected without disabling checks. Running Wine separately to expose runtime issues while lint and the full gate continue.
+Wine is blocked before loading the harness: wineserver cannot create /run/user/1000/wine on the read-only filesystem; XDG_RUNTIME_DIR override did not help. One remaining clang-tidy declaration warning was fixed; testing the native wine64 launcher next.
