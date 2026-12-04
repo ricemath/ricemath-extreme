@@ -47,3 +47,9 @@ likelihood summation modes.
 
 The unrestricted command generates 570 mutations; its run was stopped after 19 caught
 and no misses to prioritize the named 36. No claim is made about the other 534 mutations.
+
+Gate verification passed the Rust, C, Go, WebAssembly and Perl checks, then stopped at
+`matlab/src/mex_core.c:132`: clang-tidy reports `clang-analyzer-core.NullDereference`
+for `out[k][i] = res[k]`. That unchanged file is outside this tests-only row's scope;
+the gate has not reached `GATE GREEN`. Staticcheck required a writable cache, supplied
+with `XDG_CACHE_HOME="$PWD/target/cache"` for the gate process only.
