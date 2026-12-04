@@ -12,3 +12,4 @@ First full gate stopped at Go staticcheck: its default cache under /home/kevin/.
 Rerun with a writable XDG cache continues successfully through Rust and no_std checks. The earlier source lint-baseline finding remains cleared; waiting for Go lint and the final language checks.
 Writable-cache rerun passed staticcheck and golangci-lint: 0 issues. Now running Go race tests; retained source failures still have not reproduced.
 - 2026-12-04T06:48:32Z launcher: no commit for 61 s; 424 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/perl.md, docs/python.md, docs/worker-notes/demand-a3b2eb152a8f458491bab55afe3aeaec.md, go/lmoments.go, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, python/examples/example.py, python/tests/test_example.py.
+Go race tests and benchmark smoke runs passed. Cross builds are still running; no source changes have been necessary.
