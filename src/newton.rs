@@ -151,7 +151,7 @@ mod tests {
         let result = newton_max(
             |_| {
                 calls.set(calls.get() + 1);
-                Some((0.0_f64, [0.0], [[-1.0]]))
+                Some((0.0_f64, [0.0], [[1.0]]))
             },
             [-0.0],
             [1.0],
