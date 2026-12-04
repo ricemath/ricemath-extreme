@@ -37,3 +37,7 @@ zero timeouts and zero unviable mutations. Every survivor is classified above.
 The unrestricted six-file scan discovers 856 mutants; it was interrupted after
 its passing baseline because it exceeds the session budget. The targeted run
 verifies the reported 19, rather than claiming coverage of all 856 mutations.
+
+The complete project gate passed with `XDG_CACHE_HOME` directed to `target/cache`;
+it exited zero and ended with `GATE GREEN`. The new tests report runtimes below
+five seconds in both default and no_std runs.
