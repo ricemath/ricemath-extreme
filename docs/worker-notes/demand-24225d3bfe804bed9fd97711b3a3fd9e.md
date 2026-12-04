@@ -12,3 +12,4 @@ No_std fixture and property tests continue passing. The verified skip preserves 
 No_std tests and warning-denying documentation checks pass. The gate is building the installed microcontroller target before binding checks.
 Microcontroller core build, Python bindings and replay tests, C header/export checks, C smoke checks, and host C no_std build pass. The full gate continues through C fixture replay and Go checks.
 The first gate run stopped at staticcheck because its default external cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE directed to temporary writable caches.
+The gate retry is running with writable temporary lint caches; source and baseline remain unchanged under the explicit already-fixed skip.
