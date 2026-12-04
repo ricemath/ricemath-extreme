@@ -7,13 +7,13 @@ use ricemath_extreme::{Error, Float};
 #[test]
 fn replay_f64() {
     let r = common::replay::<f64, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (36, 27));
+    assert_eq!(r.counts(), (36, 18));
 }
 
 #[test]
 fn replay_f32() {
     let r = common::replay::<f32, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (36, 27));
+    assert_eq!(r.counts(), (36, 18));
 }
 
 #[test]
