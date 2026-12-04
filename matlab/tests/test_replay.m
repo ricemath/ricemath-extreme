@@ -33,7 +33,7 @@ function test_replay()
         want = {f{6}, str2double(f{7}), f{8}};
         if ~isequal(got, want)
             diffs{end + 1} = sprintf('line %d, %s %s: want %s/%d/%s, got %s/%d/%s', k, ...
-                                  names{idx}, f{2}, want{:}, got{:});
+                                     names{idx}, f{2}, want{:}, got{:});
         end
     end
     if endcount ~= count
