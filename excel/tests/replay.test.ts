@@ -13,7 +13,16 @@ assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
 const module = await load(await readFile(wasm));
 setEngine(module);
 await test("Given part two, when exports are inspected, then all 28 functions exist", (): void => {
-  assert.equal(Object.keys(functions).length, 28);
+  assert.deepEqual(Object.keys(functions).sort(), [
+    "gev_pdf", "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile",
+    "gpd_pdf", "gpd_ln_pdf", "gpd_cdf", "gpd_sf", "gpd_quantile",
+    "gev_log_likelihood", "gpd_log_likelihood", "gev_r_largest_log_likelihood",
+    "point_process_log_likelihood", "gev_score", "gev_observed_information",
+    "gpd_score", "gpd_observed_information", "gpd_fit_mle",
+    "gpd_profile_log_likelihood", "gpd_shape_profile_interval", "gev_mean",
+    "gev_variance", "gpd_mean", "gpd_variance", "gev_l_moments", "gpd_l_moments",
+    "gev_l_kurtosis",
+  ].sort());
 });
 await test("Given native results, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
   const fixtures = new Map<string, string[][]>();
@@ -74,4 +83,11 @@ await test("Given edge inputs, when called, then mapping and range order hold", 
   ];
   const expected = module.f64.gevLogLikelihood(0, 1, 0, data.flat());
   assert.equal(functions.gev_log_likelihood(data, 0, 1, 0), expected);
+});
+await test("Given structured results, when spilled, then field order and dimensions hold", (): void => {
+  const moments = module.f64.gevLMoments(0, 1, 0);
+  assert.deepEqual(functions.gev_l_moments(0, 1, 0), [[moments.l1, moments.l2, moments.l3, moments.t3]]);
+  const data = [[0, 1], [2, 3]];
+  assert.deepEqual(functions.gev_score(data, 0, 1, 0), module.f64.gevScore(0, 1, 0, data.flat()).map((v): number[] => [v]));
+  assert.deepEqual(functions.gev_observed_information(data, 0, 1, 0), module.f64.gevObservedInformation(0, 1, 0, data.flat()));
 });
