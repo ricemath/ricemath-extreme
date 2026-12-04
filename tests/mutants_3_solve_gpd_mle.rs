@@ -104,9 +104,10 @@ fn fixed_shape_optimum_stays_finite_as_shape_approaches_one() {
 }
 
 #[test]
-fn explore_profile_precision() {
-    for shape in [-0.5_f64, -0.25, 0.125, 0.25, 0.5, 0.75, 0.9375] {
-        let data = [0.0, 1.0, 2.0/(1.0-shape)];
-        println!("precision {shape}: {:?}", profile(&data, 0.0, shape).map(|r| (r[0], (r[0]-1.0)/f64::EPSILON)));
+fn exact_stationary_optima_round_to_one() {
+    // Given exactly representable scale optima, when profiled, then scale rounds to one.
+    for shape in [-0.5_f64, -0.25, 0.5, 0.75, 0.9375] {
+        let data = [0.0, 1.0, 2.0 / (1.0 - shape)];
+        assert_eq!(profile(&data, 0.0, shape).unwrap()[0].to_bits(), 1.0_f64.to_bits());
     }
 }
