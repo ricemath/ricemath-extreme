@@ -22,7 +22,12 @@ for (const key of ["dependencies", "devDependencies", "peerDependencies", "optio
 }
 // Given either prerequisite is missing, the gate suffix must skip and finish green.
 const gate = read(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const suffix = gate.slice(gate.indexOf('step "WebAssembly:'));
+// Keep prerequisite mocks within the Wasm checks; later language checks need the full gate setup.
+const start = gate.indexOf('step "WebAssembly:');
+const end = gate.indexOf('\nPATH=', start);
+const finish = gate.lastIndexOf("\nprintf '\\nGATE GREEN\\n'");
+assert.ok(start >= 0 && end > start && finish > end, "Wasm gate section boundaries missing");
+const suffix = gate.slice(start, end) + gate.slice(finish);
 assert.ok(suffix.startsWith('step "WebAssembly:'));
 for (const mock of [
   'command() { if [ "$1" = -v ] && [ "$2" = node ]; then return 1; fi; builtin command "$@"; }',

@@ -129,6 +129,11 @@ A Perl binding in `perl/` calls the C library through FFI::Platypus; it is not o
 The private JavaScript wrapper calls the WebAssembly module from Node or a browser in f64 and f32.
 It is not published; see [docs/wasm.md](docs/wasm.md) for build steps, usage rules and a gate-checked Node example.
 
+## Python
+
+The local `python/ricemath_extreme` package calls the C library through ctypes.
+It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 The [specs](spec/) and [provenance record](PROVENANCE.md) record these sources.

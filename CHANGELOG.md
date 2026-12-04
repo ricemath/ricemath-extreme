@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Local Python ctypes package with f64 and f32 calls, fixture and thread replay, and a checked example in `docs/python.md` (not published; no wheel).
+
 - Private WebAssembly module and JavaScript wrapper with f64 and f32 calls, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
 
 - C library `capi/` (static and shared library, no_std static library, stateless error codes, error details, generated header `capi/include/ricemath_extreme.h`, 31 functions in f64 and f32, not published).
