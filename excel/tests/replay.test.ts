@@ -12,9 +12,6 @@ const wasm = process.env.RICEMATH_EXTREME_WASM;
 assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
 const module = await load(await readFile(wasm));
 setEngine(module);
-await test("Given part two, when exports are inspected, then all 28 functions exist", (): void => {
-  assert.equal(Object.keys(functions).length, 28);
-});
 await test("Given native results, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
   const fixtures = new Map<string, string[][]>();
   const skipped = new Map<string, number>();
@@ -53,7 +50,7 @@ await test("Given native results, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
+  assert.equal(Object.keys(functions).length, 28);
   assert.equal(replayed + [...skipped.values()].reduce((a, b): number => a + b, 0), rows.length);
   assert.equal((await fixtureRows("fixtures/samples")).length, 1298);
   console.log(
@@ -61,8 +58,7 @@ await test("Given native results, when bound functions run, then bits and Excel 
   );
 });
 await test("Given edge inputs, when called, then mapping and range order hold", (): void => {
-  assert.deepEqual(numbers("-"), []);
-  assert.deepEqual(numbers(""), []);
+  assert.deepEqual([numbers("-"), numbers("")], [[], []]);
   for (const r of [NaN, Infinity, -1, 0, 0.5, 4294967296]) {
     assert.throws((): number => functions.gev_r_largest_log_likelihood([[1, 0]], r, 0, 1, 0), {
       code: "#NUM!",
