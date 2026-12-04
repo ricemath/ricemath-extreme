@@ -12,3 +12,4 @@ Rust/C checks passed; the gate stopped on staticcheck's read-only default cache.
 Clarified quantile endpoint help from the Rust docs and made location/threshold wording specific to each distribution. Excel formatting passes; replay keeps its equal-value/error checks plus spill dimensions within the row's size limit.
 Confirmed the replay test fails (does not skip) when RICEMATH_EXTREME_RESULTS is unset. Full gate rerun is progressing with writable cache locations.
 Review confirms row-major sample flattening, one-row struct fields, score columns, matrix rows, and integer validation before r-largest calls. Waiting for the gate to reach wasm and Excel replay; no additional implementation changes are needed.
+The cache-adjusted gate passed Rust, Python binding checks, and C checks again and has reached Go static analysis. Excel source changes remain limited to documentation corrections and replay shape coverage.
