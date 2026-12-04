@@ -4,57 +4,19 @@
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 static const char *const function_names[] = {
-    "sample_l_moments",
-    "gev_fit_pwm",
-    "gpd_fit_pwm",
-    "gev_fit_mle",
-    "gpd_fit_mle",
-    "gev_log_likelihood",
-    "gpd_log_likelihood",
-    "mean_excess",
-    "gev_return_level",
-    "gpd_return_level",
-    "gpd_mean_excess",
-    "gev_return_level_gradient",
-    "gev_return_level_variance",
-    "gpd_return_level_gradient",
-    "gpd_return_level_variance",
-    "gev_pdf",
-    "gev_ln_pdf",
-    "gev_cdf",
-    "gev_sf",
-    "gev_quantile",
-    "gpd_pdf",
-    "gpd_ln_pdf",
-    "gpd_cdf",
-    "gpd_sf",
-    "gpd_quantile",
-    "gev_mean",
-    "gev_variance",
-    "gpd_mean",
-    "gpd_variance",
-    "gev_l_moments",
-    "gpd_l_moments",
-    "gpd_profile_log_likelihood",
-    "gpd_shape_profile_interval",
-    "gev_r_largest_log_likelihood",
-    "point_process_log_likelihood",
-    "gev_score",
-    "gev_observed_information",
-    "gpd_score",
-    "gpd_observed_information",
-    "gev_l_kurtosis",
-    "gpd_l_kurtosis",
-    "gev_return_period",
-    "gpd_return_period",
-    "gev_return_level_interval",
-    "gpd_return_level_interval",
-    "runs_cluster_count",
-    "runs_extremal_index",
-    "intervals_extremal_index",
-    "hill_estimator",
-    "moment_estimator",
-    "pickands_estimator",
+    "sample_l_moments", "gev_fit_pwm", "gpd_fit_pwm", "gev_fit_mle",
+    "gpd_fit_mle", "gev_log_likelihood", "gpd_log_likelihood", "mean_excess",
+    "gev_return_level", "gpd_return_level", "gpd_mean_excess", "gev_return_level_gradient",
+    "gev_return_level_variance", "gpd_return_level_gradient", "gpd_return_level_variance", "gev_pdf",
+    "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile",
+    "gpd_pdf", "gpd_ln_pdf", "gpd_cdf", "gpd_sf",
+    "gpd_quantile", "gev_mean", "gev_variance", "gpd_mean",
+    "gpd_variance", "gev_l_moments", "gpd_l_moments", "gpd_profile_log_likelihood",
+    "gpd_shape_profile_interval", "gev_r_largest_log_likelihood", "point_process_log_likelihood", "gev_score",
+    "gev_observed_information", "gpd_score", "gpd_observed_information", "gev_l_kurtosis",
+    "gpd_l_kurtosis", "gev_return_period", "gpd_return_period", "gev_return_level_interval",
+    "gpd_return_level_interval", "runs_cluster_count", "runs_extremal_index", "intervals_extremal_index",
+    "hill_estimator", "moment_estimator", "pickands_estimator",
 };
 static XLOPER12 input_cells[8192], cov_cells[9];
 static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
@@ -82,9 +44,14 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
 #include "udf_list.h"
 #undef SHAPE
 static const XLOPER12 *dispatch(HMODULE module, const char *name, const double *values, size_t n) {
-#define UDF(suffix, id, shape, help) if (strcmp(name, #suffix) == 0) { return call_##shape(GetProcAddress(module, "xll_" #suffix), values, n); }
+    const struct { const char *name; const char *symbol; const XLOPER12 *(*call)(FARPROC, const double *, size_t); } entries[] = {
+#define UDF(suffix, id, shape, help) {#suffix, "xll_" #suffix, call_##shape},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
+        if (strcmp(name, entries[i].name) == 0) { return entries[i].call(GetProcAddress(module, entries[i].symbol), values, n); }
+    }
     return NULL;
 }
 static int decode(char *text, double *values, size_t *count) {
@@ -102,42 +69,49 @@ static int decode(char *text, double *values, size_t *count) {
     }
     return 1;
 }
+static int same_bits(double a, double b) {
+    uint64_t x = 0; uint64_t y = 0; memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y); return x == y;
+}
 static int matches(const XLOPER12 *value, const double *expected, size_t n, long status) {
     if (value == NULL) { return 0; }
     if (status != 0) { long kind = status & 255; return value->xltype == xltypeErr && value->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue); }
-    if (n == 1) { return value->xltype == xltypeNum && memcmp(&value->val.num, expected, sizeof(double)) == 0; }
+    if (n == 1) { return value->xltype == xltypeNum && same_bits(value->val.num, expected[0]); }
     if (value->xltype != xltypeMulti || value->val.array.rows != 1 || value->val.array.columns != (int32_t)n) { return 0; }
-    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &value->val.array.lparray[i]; if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[i], sizeof(double)) != 0) { return 0; } }
+    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &value->val.array.lparray[i]; if (cell->xltype != xltypeNum || same_bits(cell->val.num, expected[i]) == 0) { return 0; } }
     return 1;
+}
+typedef struct { unsigned differences; unsigned total; unsigned replayed; unsigned skipped; unsigned ended; unsigned successes[51]; } Replay;
+static void record(HMODULE module, Replay *r, char *line) {
+    char *fields[8] = {line}; size_t width = 1;
+    for (char *c = line; *c != '\0'; ++c) { if (*c == '\t' && width < 8) { *c = '\0'; fields[width++] = c + 1; } }
+    if (width != 8 || strcmp(fields[0], "R") != 0 || r->ended != 0) { ++r->differences; return; }
+    ++r->total;
+    if (strcmp(fields[1], "f64") != 0) { ++r->skipped; return; }
+    unsigned long index = strtoul(fields[2], NULL, 10); size_t n = 0; size_t outputs = 0; double values[8192]; double expected[8192];
+    if (index >= 51 || decode(fields[4], values, &n) == 0 || decode(fields[5], expected, &outputs) == 0) { ++r->differences; return; }
+    char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", function_names[index]);
+    if (GetProcAddress(module, symbol) == NULL) { ++r->skipped; return; }
+    long status = strtol(fields[6], NULL, 10);
+    const XLOPER12 *actual = dispatch(module, function_names[index], values, n); ++r->replayed;
+    if (matches(actual, expected, outputs, status) == 0) { if (r->differences++ < 10) { (void)fprintf(stderr, "%s %s differs\n", fields[3], function_names[index]); } }
+    else if (status == 0) { ++r->successes[index]; }
 }
 static int replay(HMODULE module, const char *path) {
     FILE *stream = fopen(path, "r");
     if (stream == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
-    unsigned differences = 0; unsigned total = 0; unsigned replayed = 0; unsigned skipped = 0; unsigned ended = 0; unsigned successes[51] = {0};
+    Replay r = {0};
     for (size_t i = 0; i < sizeof function_names / sizeof function_names[0]; ++i) {
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", function_names[i]);
-        if (GetProcAddress(module, symbol) == NULL) { ++differences; (void)fprintf(stderr, "missing rm_extreme_%s\n", function_names[i]); }
+        if (GetProcAddress(module, symbol) == NULL) { ++r.differences; (void)fprintf(stderr, "missing rm_extreme_%s\n", function_names[i]); }
     }
-    char line[262144]; double values[8192]; double expected[8192];
+    char line[262144];
     while (fgets(line, sizeof line, stream) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { if (ended != 0 || strtoul(line + 4, NULL, 10) != total) { ++differences; } ended = 1; continue; }
-        char *fields[8] = {line}; size_t width = 1;
-        for (char *c = line; *c != '\0'; ++c) { if (*c == '\t' && width < 8) { *c = '\0'; fields[width++] = c + 1; } }
-        if (width != 8 || strcmp(fields[0], "R") != 0 || ended != 0) { ++differences; continue; }
-        ++total;
-        if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
-        unsigned long index = strtoul(fields[2], NULL, 10); size_t n = 0; size_t outputs = 0;
-        if (index >= 51 || decode(fields[4], values, &n) == 0 || decode(fields[5], expected, &outputs) == 0) { ++differences; continue; }
-        char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", function_names[index]);
-        if (GetProcAddress(module, symbol) == NULL) { ++skipped; continue; }
-        long status = strtol(fields[6], NULL, 10);
-        const XLOPER12 *actual = dispatch(module, function_names[index], values, n); ++replayed;
-        if (matches(actual, expected, outputs, status) == 0) { if (differences++ < 10) { (void)fprintf(stderr, "%s %s differs\n", fields[3], function_names[index]); } }
-        else if (status == 0) { ++successes[index]; }
+        if (strncmp(line, "END ", 4) == 0) { if (r.ended != 0 || strtoul(line + 4, NULL, 10) != r.total) { ++r.differences; } r.ended = 1; }
+        else { record(module, &r, line); }
     }
-    if (ferror(stream) != 0 || ended == 0) { ++differences; }
+    if (ferror(stream) != 0 || r.ended == 0) { ++r.differences; }
     (void)fclose(stream);
-    for (size_t i = 0; i < 51; ++i) { if (successes[i] == 0) { ++differences; (void)fprintf(stderr, "no valid replay for %s\n", function_names[i]); } }
-    (void)printf("XLL replay: %u lines, %u replayed, %u skipped, %u differences\n", total, replayed, skipped, differences);
-    return differences == 0 ? 0 : 1;
+    for (size_t i = 0; i < 51; ++i) { if (r.successes[i] == 0) { ++r.differences; (void)fprintf(stderr, "no valid replay for %s\n", function_names[i]); } }
+    (void)printf("XLL replay: %u lines, %u replayed, %u skipped, %u differences\n", r.total, r.replayed, r.skipped, r.differences);
+    return r.differences == 0 ? 0 : 1;
 }
