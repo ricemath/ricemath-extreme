@@ -6,3 +6,4 @@ Initial reproduction: generator Ruff check and lint baseline now pass; full gate
 Focused MATLAB lint reproduces a gate failure: mh_style and mh_lint reject --ci; mh_metric accepts it. Check supported options and preserve lint enforcement.
 Fixed unsupported --ci on style/lint and formatted help comments; all three focused MISS_HIT checks now pass without suppressions.
 Generator verification passes: --check is clean, a temporary hand edit is rejected with a unified diff, and all bound names have wrappers. Rust workspace tests passed; full gate continues into no_std checks.
+Full gate remains green through the completed workspace tests and ongoing no_std suite; no further implementation changes are needed at this point.
