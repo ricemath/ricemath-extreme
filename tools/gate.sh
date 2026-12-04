@@ -47,10 +47,7 @@ check_workflow_pins() {
       case "$trimmed" in
         '' | \#*) continue ;;
       esac
-      case "$trimmed" in
-        uses:* | -uses:* | '- uses:'*) ;;
-        *) continue ;;
-      esac
+      [[ "$trimmed" =~ ^(-[[:space:]]*)?uses: ]] || continue
       if ! printf '%s\n' "$trimmed" | grep -Eq '^-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+$'; then
         fail "$f:$n: uses: must be OWNER/REPO[/PATH]@<40 hex digits> # TAG"
       fi
@@ -59,12 +56,6 @@ check_workflow_pins() {
 }
 
 step() { printf '\n== %s\n' "$*"; }
-
-# Stops before the prerequisite block so a pin test does not need the tools.
-if [ -n "${GATE_PIN_CHECK_DIR:-}" ]; then
-  check_workflow_pins "$GATE_PIN_CHECK_DIR"
-  exit 0
-fi
 
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
@@ -79,8 +70,8 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null
-cargo clippy --version >/dev/null
+cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -294,6 +285,7 @@ gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Ws
 clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC
 # cppcheck accepts -I, not the compiler option -isystem.
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
+
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
 mkdir -p target/matlab

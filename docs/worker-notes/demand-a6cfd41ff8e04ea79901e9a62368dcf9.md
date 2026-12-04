@@ -6,3 +6,5 @@ Record validation results and any remaining environment limits here.
 Update: added regression tests and reproduced failures for target isolation and remaining tool skips; removing skips and fixing the test sandbox next.
 
 Update: removed every missing-tool skip; regression tests now use real shell utilities instead of PATH wrappers. Full gate remains blocked by the missing Windows Rust target.
+
+Update: 45 focused regression tests pass, including malformed action hashes and tags. Removed the test-only environment bypass from the gate; pin tests exercise its helper directly. The full gate still fails early on the missing x86_64-pc-windows-gnu target.
