@@ -108,6 +108,24 @@ fn exact_stationary_optima_round_to_one() {
     // Given exactly representable scale optima, when profiled, then scale rounds to one.
     for shape in [-0.5_f64, -0.25, 0.5, 0.75, 0.9375] {
         let data = [0.0, 1.0, 2.0 / (1.0 - shape)];
-        assert_eq!(profile(&data, 0.0, shape).unwrap()[0].to_bits(), 1.0_f64.to_bits());
+        assert_eq!(
+            profile(&data, 0.0, shape).unwrap()[0].to_bits(),
+            1.0_f64.to_bits()
+        );
+    }
+}
+
+#[test]
+fn overflowed_estimates_keep_the_final_error() {
+    // Given the existing extreme-range regressions, when estimates overflow, then reject them.
+    let gpd = [12.0_f64, 30.0, 0.0].map(|x| (x / 42.0 * 0.9) * f64::MAX);
+    let gev = [3.0_f64, 22.0, 22.0, 23.0].map(|x| (x / 70.0 * 0.9) * f64::MAX);
+    for result in [gpd_fit_mle(&gpd, 0.0), gev_fit_mle(&gev)] {
+        assert_eq!(
+            result,
+            Err(Error::NoValue {
+                reason: "nonfinite estimate"
+            })
+        );
     }
 }
