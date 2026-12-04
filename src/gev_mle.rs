@@ -278,9 +278,8 @@ mod mutation_tests {
     fn compensated_sum_retains_two_small_contributions() {
         // Given a power of two followed by two unit terms, then compensation retains their sum.
         let big = 9_007_199_254_740_992.0_f64;
-        let result = super::evaluate_values([big, 0.0, 0.0].into_iter(), &[0.0, 0.0, 0.0], true)
-            .unwrap();
+        let result =
+            super::evaluate_values([big, 0.0, 0.0].into_iter(), &[0.0, 0.0, 0.0], true).unwrap();
         assert_eq!(result.0.to_bits(), (-(big + 2.0)).to_bits());
     }
-
 }
