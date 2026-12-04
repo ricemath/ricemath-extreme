@@ -6,8 +6,8 @@ export async function fixtureRows(file: string): Promise<string[][]> {
   return text
     .split(/\r?\n/)
     .filter((line): boolean => !!line && !line.startsWith("#"))
-    .slice(1)
-    .flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")));
+    .flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")))
+    .filter((row): boolean => !["function", "sample"].includes(row[0] ?? ""));
 }
 
 export function numbers(field: string): number[] {

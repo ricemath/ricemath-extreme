@@ -7,3 +7,4 @@ Type checking and strict lint are running; reduced repetitive conversions while 
 Installed wasm target in a temporary Rust home; native fixture stream generated. Fixed lint findings and proceeding to real wasm replay.
 Ran the focused Node suite against the temporary wasm build and native result stream; checking replay output and correcting any boundary failures next.
 Replay caught that native error codes include argument-position bits; compare the low status byte for Excel mapping. Corrected the test decoder, not the engine.
+Fixed fixture parsing to remove named headers only: extremal-index files have no header row. Replay now retains their first packed row.
