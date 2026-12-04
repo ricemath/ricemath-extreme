@@ -49,18 +49,13 @@ await test("Given native results, when bound functions run, then bits and Excel 
       args.unshift(data);
     }
     if (status === "0") {
-      const actual = [fn(...args)].flat(2);
-      const expected = numbers(output);
-      assert.equal(actual.length, expected.length, label);
-      expected.forEach((value, i): void => {
-        assert.ok(Object.is(actual[i], value), `${label}:${String(i)}`);
-      });
+      assert.deepEqual([fn(...args)].flat(2), numbers(output), label);
     } else {
       assert.throws(
         (): unknown => fn(...args),
         {
-          code: status === "1" || status === "2" ? "#NUM!" : "#VALUE!",
-          ...(field === "-" ? {} : { message: new RegExp(`${String(field)}:`) }),
+          code: [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!",
+          ...(field === "-" ? {} : { message: new RegExp(`${field}:`) }),
         },
         label,
       );

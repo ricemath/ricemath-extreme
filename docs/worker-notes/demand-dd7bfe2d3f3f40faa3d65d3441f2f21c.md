@@ -5,3 +5,5 @@ Read wrapper contracts and Rust documentation; wrote the replay first, including
 Implemented the 24 wrappers, range flattening, ordered result shapes, and integer validation; target install failed because the shared Rust home is read-only, investigating a temporary toolchain.
 Type checking and strict lint are running; reduced repetitive conversions while keeping every JSDoc parameter and output field order explicit.
 Installed wasm target in a temporary Rust home; native fixture stream generated. Fixed lint findings and proceeding to real wasm replay.
+Ran the focused Node suite against the temporary wasm build and native result stream; checking replay output and correcting any boundary failures next.
+Replay caught that native error codes include argument-position bits; compare the low status byte for Excel mapping. Corrected the test decoder, not the engine.
