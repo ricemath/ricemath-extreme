@@ -19,3 +19,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 Rerunning the full gate with XDG_CACHE_HOME=/tmp/ricemath-matlab-cache; cached builds and standard Rust tests pass again. Waiting for the Go and MATLAB stages.
 The rerun passed Rust/no_std, documentation, and Python checks. The initial failure was cache permissions only; waiting for remaining language checks with the writable cache.
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache. The gate has moved to Go race tests and benchmarks.
+Go race tests and benchmarks passed. The gate is building its cross-target Go checks before the remaining bindings; source and focused test results remain unchanged.
