@@ -10,7 +10,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "ricemath_extreme.h"
 #include <../tests/replay.c>
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
