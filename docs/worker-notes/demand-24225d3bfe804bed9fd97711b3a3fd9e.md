@@ -15,3 +15,4 @@ The first gate run stopped at staticcheck because its default external cache is 
 The gate retry is running with writable temporary lint caches; source and baseline remain unchanged under the explicit already-fixed skip.
 The gate retry again passes lint checks and workspace replays. It is proceeding through the cached no_std and binding checks before retrying staticcheck with its writable cache.
 The retry passes Rust, no_std, documentation, and microcontroller checks and is completing binding tests; no source changes have been made.
+The retry has reached Go staticcheck and golangci-lint with writable caches; C examples, smoke checks, exports, and no_std builds pass.
