@@ -32,7 +32,7 @@ static int matches(const XLOPER12 *value, const double *expected, size_t n, long
         typedef XLOPER12 *(__stdcall *Function) SIG_##tag; Function fn = NULL; \
         memcpy((void *)&fn, (const void *)&address, sizeof fn); \
         double a[6] = {0}; XLOPER12 x = {0}; XLOPER12 v = {0}; (void)x; (void)v; (void)a; size_t scalar_count = lead; \
-        if (scalar_count > length) { return NULL; } \
+        if ((int64_t)length < (int64_t)scalar_count) { return NULL; } \
         for (size_t j = scalar_count; j != 0; --j) { a[j - 1] = values[j - 1]; } \
         if (strstr(names, "data") != NULL) { x = multi(input_cells, values + (lead), length - (lead)); } \
         if (strstr(names, "cov") != NULL) { \
@@ -67,7 +67,7 @@ static const XLOPER12 *dispatch(HMODULE module, const char *name, const double *
     }
     return NULL;
 }
-static int decode(char *text, double *values, size_t *count) {
+static int decode(const char *text, double *values, size_t *count) {
     *count = 0;
     if (*text == '\0' || strcmp(text, "-") == 0) { return 1; }
     const char *cursor = text;
