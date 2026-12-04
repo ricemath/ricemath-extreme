@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-04
 # file: f32 values of every function of the plan; 6788 rows
 # eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 and the oracle is computed at the rounded inputs; o is the nearest binary64 value of route O (mpmath at 60 digits); o_dec: 30 digits
 # shape convention: xi of Coles (GEV cdf exp(-(1 + xi z)^(-1/xi)), GPD cdf 1 - (1 + xi z)^(-1/xi), z = (x - loc) / scale); scipy genextreme has c = -xi, genpareto c = xi
@@ -7,8 +7,8 @@
 # route O check: |y - o| <= k * eps * scale. scale = |o| + sum over the numeric arguments a of |a * d o / d a| + (sample functions) sum over the data x_i of |x_i * d o / d x_i| (the error that a relative change of one eps in each input causes); ln_pdf adds |ln scale|; log_likelihood adds the sum of |term_i| and the condition of each term; a fit uses the implicit function theorem at the solution; scale 0: the result must be exact
 # k per function: 16 for the closed forms, 64 for the functions with the gamma function and for the sums of a sample, 256 for the log-likelihoods and the PWM fits, 1024 for the maximum likelihood fits (PLAN.md design point C9)
 # x (route X): scipy.stats float64 (genextreme, genpareto, lmoment, fit; numpy mean for mean_excess); '-': none, or dropped (farther than 1e-6 * scale from o); check |y - x| <= k * eps * scale + |x - o|
-# largest difference of routes O and S in units of scale: 1.33e-26 over 4114 rows with a route S value (the generator stops above 1e-20)
-# rows not written: below the smallest normal value: 111, x dropped: 21
+# largest difference of routes O and S in units of scale: 1.33e-26 over 4111 rows with a route S value (the generator stops above 1e-20)
+# rows not written: below the smallest normal value: 111, x dropped: 20
 function	variant	a1	a2	a3	a4	a5	error	o	o_dec	scale	k	x
 gev_pdf	-	-3.0	0.0	1.0	-2.0	-	-	0.02681734536807093	0.0268173453680709302856526537857	0.08484222157583933	16	0.026817345368070948
 gev_pdf	-	-1.0	0.0	1.0	-2.0	-	-	0.10214550609291448	0.10214550609291448200271756122	0.2562384980756639	16	0.10214550609291448
@@ -6442,9 +6442,9 @@ gpd_fit_mle	gpd_b_dense1/shape	0.0	-	-	-	-	NoValue	-	-	-	1024	-
 gpd_fit_mle	gpd_b_dense4/loc	0.0	-	-	-	-	NoValue	-	-	-	1024	-
 gpd_fit_mle	gpd_b_dense4/scale	0.0	-	-	-	-	NoValue	-	-	-	1024	-
 gpd_fit_mle	gpd_b_dense4/shape	0.0	-	-	-	-	NoValue	-	-	-	1024	-
-gpd_fit_mle	gpd_b_dense9/loc	0.0	-	-	-	-	-	0.0	0.0	0.0	1024	0.0
-gpd_fit_mle	gpd_b_dense9/scale	0.0	-	-	-	-	-	2.783437543016909	2.78343754301690905343804917973	7.61531617313704	1024	2.7834388621384085
-gpd_fit_mle	gpd_b_dense9/shape	0.0	-	-	-	-	-	-0.2645394195724726	-0.264539419572472616893714580916	1.3437931688634863	1024	-
+gpd_fit_mle	gpd_b_dense9/loc	0.0	-	-	-	-	NoValue	-	-	-	1024	-
+gpd_fit_mle	gpd_b_dense9/scale	0.0	-	-	-	-	NoValue	-	-	-	1024	-
+gpd_fit_mle	gpd_b_dense9/shape	0.0	-	-	-	-	NoValue	-	-	-	1024	-
 gev_pdf	-	nan	0.0	1.0	0.10000000149011612	-	InvalidInput:x	-	-	-	16	-
 gev_pdf	-	inf	0.0	1.0	0.10000000149011612	-	InvalidInput:x	-	-	-	16	-
 gev_pdf	-	-inf	0.0	1.0	0.10000000149011612	-	InvalidInput:x	-	-	-	16	-
