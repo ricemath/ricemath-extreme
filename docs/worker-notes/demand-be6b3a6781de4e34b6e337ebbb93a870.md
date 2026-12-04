@@ -8,3 +8,4 @@ Focused Octave execution is running; MATLAB style, lint, and metrics passed. Spl
 C lint required smaller argument-check functions; refactored validation without changing behavior. Switched shape replay to textscan to meet the under-one-minute test limit.
 All 52 valid wrapper/precision cases matched Rust bits. Corrected the empty cluster test to expect the core minimum-length error; the empty point-process call succeeds. Shape tests take about 1.3 seconds.
 Focused shape tests pass in 1.18 seconds; full gate is running. Extended each replay case to both row and column vectors and made the size_t upper bound exact on 32-bit and 64-bit hosts.
+Both vector orientations now pass all 52 precision cases in 1.79 seconds. Generator check and empty skipped list pass; full gate has cleared lint and is building the Rust tests.
