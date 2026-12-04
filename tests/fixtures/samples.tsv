@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-01
+# generator: tools/oracle/gen_fixtures.py 1.0; date 2026-12-04
 # the data of each sample, f32 values, in the order of the index (sorted ascending except the sample 'unsorted'); family, n, loc, scale, shape and seed of the numpy PCG64 draw are in tools/oracle/gen_fixtures.py
 sample	index	value
 gev_a	0	7.792603492736816
