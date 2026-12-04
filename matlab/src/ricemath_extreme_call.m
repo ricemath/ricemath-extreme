@@ -14,7 +14,7 @@ function r = ricemath_extreme_call(name, varargin)
     end
     for k = 1:numel(varargin)
         a = varargin{k};
-        if ~(isnumeric(a) || islogical(a)) || ~isreal(a)
+        if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || issparse(a)
             error('ricemath:extreme:invalid_input', 'argument %d must be a real array', k);
         end
         varargin{k} = cast(a, cls);
