@@ -20,12 +20,19 @@ export function numbers(field: string): number[] {
   });
 }
 
-export async function results(): Promise<string[][]> {
+type ResultRow = [string, string, string, string, string, string, string, string];
+export async function results(): Promise<ResultRow[]> {
   const path = process.env.RICEMATH_EXTREME_RESULTS;
   assert.ok(path, "RICEMATH_EXTREME_RESULTS must name the native results file");
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const rows = lines.filter((line): boolean => line.startsWith("R\t"));
   assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   assert.ok(rows.length > 0);
-  return rows.map((line): string[] => line.split("\t")).filter((row): boolean => row[1] === "f64");
+  return rows
+    .map((line): ResultRow => {
+      const fields = line.split("\t");
+      assert.equal(fields.length, 8);
+      return fields as ResultRow;
+    })
+    .filter((row): boolean => row[1] === "f64");
 }
