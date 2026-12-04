@@ -17,3 +17,4 @@ The no_std integration tests passed, including the fixture replays. Waiting for 
 Gate passed no_std doctests, documentation, Python bindings, and C smoke checks (191 checks); it has reached the Go steps.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under /tmp so static analysis can write its cache.
 Rerunning the full gate with XDG_CACHE_HOME=/tmp/ricemath-matlab-cache; cached builds and standard Rust tests pass again. Waiting for the Go and MATLAB stages.
+The rerun passed Rust/no_std, documentation, and Python checks. The initial failure was cache permissions only; waiting for remaining language checks with the writable cache.
