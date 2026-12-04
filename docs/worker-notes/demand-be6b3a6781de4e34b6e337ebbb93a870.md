@@ -11,3 +11,4 @@ Focused shape tests pass in 1.18 seconds; full gate is running. Extended each re
 Both vector orientations now pass all 52 precision cases in 1.79 seconds. Generator check and empty skipped list pass; full gate has cleared lint and is building the Rust tests.
 Reviewed the diff: 251 handwritten implementation/test additions, within the 400-line limit. Only task paths and this required note were edited; other worker notes in branch history were left intact.
 The full gate finished Rust compilation and is passing the Rust integration suites; no binding failures have appeared. Waiting for the remaining gate stages.
+Standard Rust tests and doctests passed. The gate is now compiling no_std tests before the language binding stages; no further source edits are needed.
