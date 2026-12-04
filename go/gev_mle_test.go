@@ -19,7 +19,7 @@ func replayGevMle[T Float](t *testing.T) {
 	t.Helper()
 	r := replayData[T, Params[T]](t, "gev_fit_mle", GevFitMle[T])
 	t.Logf("gev_fit_mle: %+v", r)
-	require(t, r.rows == 33 && r.errorRows == 9 && len(read("samples.tsv", 3).Rows) == 1298, r)
+	require(t, r.rows == 33 && r.errorRows == 9 && len(read("samples.tsv", 3).Rows) == 1748, r)
 	for _, data := range [][]T{nil, {1, 2}, {1, T(math.NaN()), 3}, {1, 2, T(math.Inf(1))}} {
 		_, e := GevFitMle(data)
 		require(t, errorOK("InvalidInput:data", e), data, e)
