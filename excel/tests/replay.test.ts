@@ -23,7 +23,7 @@ await test("Given native results, when bound functions run, then bits and Excel 
   const skipped = new Map<string, number>();
   let replayed = 0;
   for (const row of rows) {
-    const [, , id = "", label = "", input = "", output = "", status = "", field] = row;
+    const [, , id, label, input, output, status, field] = row;
     const name = module.functionNames[Number(id)];
     assert.ok(name);
     const [file = "", index = ""] = label.split(":");
