@@ -11,6 +11,7 @@ function test_replay()
     tic;
     names = function_order();
     layouts = cellfun(@wrapper_layout, names, 'UniformOutput', false);
+    funs = cellfun(@(n) str2func(['ricemath.extreme.' n]), names, 'UniformOutput', false);
     seen = false(2, numel(names));
     lines = strsplit(strtrim(fileread(path)), "\n");
     count = 0;
@@ -27,7 +28,7 @@ function test_replay()
         idx = str2double(f{3}) + 1;
         single_type = strcmp(f{2}, 'f32');
         seen(1 + single_type, idx) = true;
-        got = replay_row(names{idx}, layouts{idx}, single_type, f{5});
+        got = replay_row(funs{idx}, names{idx}, layouts{idx}, single_type, f{5});
         want = {f{6}, str2double(f{7}), f{8}};
         if ~isequal(got, want)
             diffs{end + 1} = sprintf('line %d, %s %s: want %s/%d/%s, got %s/%d/%s', k, ...
@@ -65,7 +66,7 @@ function names = wrapper_layout(name)
     names = strtrim(strsplit(list{1}, ','));
 end
 
-function got = replay_row(name, layout, single_type, argbits)
+function got = replay_row(fun, name, layout, single_type, argbits)
     % Call the wrapper with the argument bits; return {result bits, status, field}.
     flat = hex_to_double(argbits);
     if single_type
@@ -84,7 +85,6 @@ function got = replay_row(name, layout, single_type, argbits)
     for j = find(strcmp(layout, 'data'))
         args{j} = flat(pos:end);
     end
-    fun = str2func(['ricemath.extreme.' name]);
     try
         [r, err] = fun(args{:});
     catch e
