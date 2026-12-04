@@ -16,3 +16,4 @@ Final Excel type, lint and format checks are clean; full gate passed Rust checks
 Excel implementation and Node tests add 399 lines, within the 400-line budget; the separately required worker record is the only change outside excel/.
 Full gate reached Go lint, whose cache write failed in the read-only home. Rerunning with temporary cache directories; project configuration stays unchanged.
 Gate retry uses writable temporary Rust and lint caches. Excel code remains complete and independently verified; waiting for the full gate to reach Excel.
+Gate retry is progressing through the unchanged Rust and binding checks; the temporary-cache configuration has avoided home-directory writes.
