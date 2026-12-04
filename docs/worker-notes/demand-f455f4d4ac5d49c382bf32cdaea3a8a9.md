@@ -11,3 +11,4 @@ Gate passed no_std tests, documentation, Python binding tests and C smoke checks
 Full gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerun with XDG_CACHE_HOME under target; no repository settings changed.
 Sandbox-cache rerun passes Rust workspace and no_std suites again; advancing through C, Go and other binding steps.
 Writable cache resolved staticcheck; full gate is now running Go race tests and benchmarks, with no source failure.
+Go race tests and benchmarks passed; gate is compiling cross-platform Go targets with the fresh writable cache.
