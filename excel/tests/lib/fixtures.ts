@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+export async function fixtureRows(file: string): Promise<string[][]> {
+  const text = await readFile(new URL(`../../../tests/${file}.tsv`, import.meta.url), "utf8");
+  return text.split(/\r?\n/).filter((line): boolean => !!line && !line.startsWith("#"))
+    .slice(1).flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")));
+}
+
+export function numbers(field: string): number[] {
+  if (field === "-" || field === "") return [];
+  const view = new DataView(new ArrayBuffer(8));
+  return field.split(",").map((hex): number => {
+    assert.match(hex, /^[0-9a-f]{16}$/);
+    view.setBigUint64(0, BigInt(`0x${hex}`));
+    return view.getFloat64(0);
+  });
+}
+
+export async function results(): Promise<string[][]> {
+  const path = process.env.RICEMATH_EXTREME_RESULTS;
+  assert.ok(path, "RICEMATH_EXTREME_RESULTS must name the native results file");
+  const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
+  const rows = lines.filter((line): boolean => line.startsWith("R\t"));
+  assert.equal(lines.at(-1), `END ${rows.length}`);
+  assert.ok(rows.length > 0);
+  return rows.map((line): string[] => line.split("\t")).filter((row): boolean => row[1] === "f64");
+}
