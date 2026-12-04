@@ -128,7 +128,7 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
 {
     rm_mex_args args;
     rm_extreme_error_detail detail;
-    mxArray *arrays[RM_MEX_MAX_OUT];
+    mxArray *arrays[RM_MEX_MAX_OUT] = {NULL};
     double *out64[RM_MEX_MAX_OUT];
     float *out32[RM_MEX_MAX_OUT];
     int32_t status;
