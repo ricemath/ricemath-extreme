@@ -68,16 +68,10 @@ await test("Given edge inputs, when called, then mapping and range order hold", 
       code: "#NUM!",
     });
   }
-  assert.equal(
-    functions.gev_log_likelihood(
-      [
-        [0, 1],
-        [2, 3],
-      ],
-      0,
-      1,
-      0,
-    ),
-    module.f64.gevLogLikelihood(0, 1, 0, [0, 1, 2, 3]),
-  );
+  const data = [
+    [0, 1],
+    [2, 3],
+  ];
+  const expected = module.f64.gevLogLikelihood(0, 1, 0, data.flat());
+  assert.equal(functions.gev_log_likelihood(data, 0, 1, 0), expected);
 });
