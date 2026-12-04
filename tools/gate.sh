@@ -284,6 +284,7 @@ else
 fi
 
 MATLAB_START=$SECONDS
+exec 1>&2 #TMPDEBUG
 mhave() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
