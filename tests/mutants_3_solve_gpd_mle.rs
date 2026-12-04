@@ -19,6 +19,20 @@ fn fixed_shape_scale_has_an_exact_stationary_point() {
 }
 
 #[test]
+fn single_precision_profile_preserves_the_exact_scale_optimum() {
+    // Given excesses 0, 1, 4, when profiled at shape 1/2 in f32, then scale is one.
+    // The stationary scale and density product are the same exact values as in f64.
+    for (data, threshold) in [
+        ([0.0_f32, 1.0, 4.0], 0.0),
+        ([-10.0, -9.0, -6.0], -10.0),
+    ] {
+        let result = profile(&data, threshold, 0.5).unwrap();
+        assert!((result[0] - 1.0).abs() <= 8.0 * f32::EPSILON);
+        assert!((result[1] + 3.0 * libm::logf(4.5)).abs() <= 8.0 * f32::EPSILON);
+    }
+}
+
+#[test]
 fn finite_inputs_with_overflowing_spread_are_rejected() {
     // Given finite observations whose spread overflows, when fitted, then no estimate is returned.
     assert!(matches!(
