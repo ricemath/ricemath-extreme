@@ -21,3 +21,4 @@ The rerun passed Rust/no_std, documentation, and Python checks. The initial fail
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache. The gate has moved to Go race tests and benchmarks.
 Go race tests and benchmarks passed. The gate is building its cross-target Go checks before the remaining bindings; source and focused test results remain unchanged.
 Go cross builds passed; WebAssembly replay matched all 15,429 native rows. The gate has reached Perl, with MATLAB steps next.
+Perl passed all 52,770 checks. MATLAB generator, miss_hit, GCC, clang-tidy and cppcheck stages passed; the final Octave test run is in progress.
