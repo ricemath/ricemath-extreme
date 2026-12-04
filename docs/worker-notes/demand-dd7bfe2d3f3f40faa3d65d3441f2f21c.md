@@ -3,3 +3,4 @@ Read the plan, wrapper contracts, and source documentation before writing the re
 Verify the test fails on the base, then implement wrappers and run the project gate.
 Read wrapper contracts and Rust documentation; wrote the replay first, including required results-file failure and the 28-export assertion.
 Implemented the 24 wrappers, range flattening, ordered result shapes, and integer validation; target install failed because the shared Rust home is read-only, investigating a temporary toolchain.
+Type checking and strict lint are running; reduced repetitive conversions while keeping every JSDoc parameter and output field order explicit.
