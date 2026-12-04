@@ -61,7 +61,7 @@ static void test_udf(HMODULE module, size_t i) {
     if (udf == NULL) { return; }
     double expected = 0;
     check(rows[i].core(1, 0, 2, 0.1, &expected, NULL) == RM_EXTREME_OK);
-    XLOPER12 *actual = udf(1, 0, 2, 0.1);
+    const XLOPER12 *actual = udf(1, 0, 2, 0.1);
     check(actual != NULL);
     if (actual == NULL) { return; }
     uint64_t actual_bits = 0;
