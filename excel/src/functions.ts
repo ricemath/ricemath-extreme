@@ -356,7 +356,7 @@ function covariance(cov: Grid): Covariance {
  * @param shape Finite unitless shape below 1.
  * @returns Unitless L-kurtosis. */
 export function gpd_l_kurtosis(shape: number): number {
-  return call(() => engine().f64.gpdLKurtosis(shape));
+  return call((): number => engine().f64.gpdLKurtosis(shape));
 }
 /** GEV return level.
  * @customfunction GEV_RETURN_LEVEL
@@ -371,7 +371,7 @@ export function gev_return_level(
   scale: number,
   shape: number,
 ): number {
-  return call(() => engine().f64.gevReturnLevel(period, loc, scale, shape));
+  return call((): number => engine().f64.gevReturnLevel(period, loc, scale, shape));
 }
 /** GEV return level gradient.
  * @customfunction GEV_RETURN_LEVEL_GRADIENT
@@ -386,7 +386,7 @@ export function gev_return_level_gradient(
   scale: number,
   shape: number,
 ): Grid {
-  return call(() => column(engine().f64.gevReturnLevelGradient(period, loc, scale, shape)));
+  return call((): Grid => column(engine().f64.gevReturnLevelGradient(period, loc, scale, shape)));
 }
 /** GEV return level variance.
  * @customfunction GEV_RETURN_LEVEL_VARIANCE
@@ -403,7 +403,7 @@ export function gev_return_level_variance(
   shape: number,
   cov: Grid,
 ): number {
-  return call(() =>
+  return call((): number =>
     engine().f64.gevReturnLevelVariance(period, loc, scale, shape, covariance(cov)),
   );
 }
@@ -424,7 +424,7 @@ export function gev_return_level_interval(
   cov: Grid,
   z: number,
 ): Grid {
-  return call(() =>
+  return call((): Grid =>
     column(engine().f64.gevReturnLevelInterval(period, loc, scale, shape, covariance(cov), z)),
   );
 }
@@ -441,7 +441,7 @@ export function gev_return_period(
   scale: number,
   shape: number,
 ): number {
-  return call(() => engine().f64.gevReturnPeriod(level, loc, scale, shape));
+  return call((): number => engine().f64.gevReturnPeriod(level, loc, scale, shape));
 }
 /** GPD return level.
  * @customfunction GPD_RETURN_LEVEL
@@ -458,7 +458,7 @@ export function gpd_return_level(
   scale: number,
   shape: number,
 ): number {
-  return call(() => engine().f64.gpdReturnLevel(period, rate, threshold, scale, shape));
+  return call((): number => engine().f64.gpdReturnLevel(period, rate, threshold, scale, shape));
 }
 /** GPD return level gradient.
  * @customfunction GPD_RETURN_LEVEL_GRADIENT
@@ -475,7 +475,7 @@ export function gpd_return_level_gradient(
   scale: number,
   shape: number,
 ): Grid {
-  return call(() =>
+  return call((): Grid =>
     column(engine().f64.gpdReturnLevelGradient(period, rate, threshold, scale, shape)),
   );
 }
@@ -496,7 +496,7 @@ export function gpd_return_level_variance(
   shape: number,
   cov: Grid,
 ): number {
-  return call(() =>
+  return call((): number =>
     engine().f64.gpdReturnLevelVariance(period, rate, threshold, scale, shape, covariance(cov)),
   );
 }
@@ -519,7 +519,7 @@ export function gpd_return_level_interval(
   cov: Grid,
   z: number,
 ): Grid {
-  return call(() =>
+  return call((): Grid =>
     column(
       engine().f64.gpdReturnLevelInterval(
         period,
@@ -548,7 +548,7 @@ export function gpd_return_period(
   scale: number,
   shape: number,
 ): number {
-  return call(() => engine().f64.gpdReturnPeriod(level, rate, threshold, scale, shape));
+  return call((): number => engine().f64.gpdReturnPeriod(level, rate, threshold, scale, shape));
 }
 /** Sample L-moments.
  * @customfunction SAMPLE_L_MOMENTS
@@ -598,7 +598,9 @@ export function gev_fit_mle(data: Grid): Grid {
  * @param run Integer non-exceedance count in [1, 4294967295].
  * @returns Unitless cluster count; zero without exceedances. */
 export function runs_cluster_count(data: Grid, threshold: number, run: number): number {
-  return call(() => engine().f64.runsClusterCount(threshold, integer(run, "run"), data.flat()));
+  return call((): number =>
+    engine().f64.runsClusterCount(threshold, integer(run, "run"), data.flat()),
+  );
 }
 /** Runs extremal index.
  * @customfunction RUNS_EXTREMAL_INDEX
@@ -607,7 +609,9 @@ export function runs_cluster_count(data: Grid, threshold: number, run: number): 
  * @param run Integer non-exceedance count in [1, 4294967295].
  * @returns Unitless index in (0, 1]. */
 export function runs_extremal_index(data: Grid, threshold: number, run: number): number {
-  return call(() => engine().f64.runsExtremalIndex(threshold, integer(run, "run"), data.flat()));
+  return call((): number =>
+    engine().f64.runsExtremalIndex(threshold, integer(run, "run"), data.flat()),
+  );
 }
 /** Intervals extremal index.
  * @customfunction INTERVALS_EXTREMAL_INDEX
@@ -615,7 +619,7 @@ export function runs_extremal_index(data: Grid, threshold: number, run: number):
  * @param threshold Finite threshold in data units.
  * @returns Unitless index at most 1; requires two exceedances. */
 export function intervals_extremal_index(data: Grid, threshold: number): number {
-  return call(() => engine().f64.intervalsExtremalIndex(threshold, data.flat()));
+  return call((): number => engine().f64.intervalsExtremalIndex(threshold, data.flat()));
 }
 /** Mean excess.
  * @customfunction MEAN_EXCESS
@@ -623,7 +627,7 @@ export function intervals_extremal_index(data: Grid, threshold: number): number 
  * @param threshold Finite threshold in data units.
  * @returns Mean strict excess in data units. */
 export function mean_excess(data: Grid, threshold: number): number {
-  return call(() => engine().f64.meanExcess(threshold, data.flat()));
+  return call((): number => engine().f64.meanExcess(threshold, data.flat()));
 }
 /** Hill estimator.
  * @customfunction HILL_ESTIMATOR
@@ -631,7 +635,7 @@ export function mean_excess(data: Grid, threshold: number): number {
  * @param k Integer tail count, 1 <= k < data length; at most 4294967295.
  * @returns Unitless tail index; requires a positive tail threshold. */
 export function hill_estimator(data: Grid, k: number): number {
-  return call(() => engine().f64.hillEstimator(integer(k, "k"), data.flat()));
+  return call((): number => engine().f64.hillEstimator(integer(k, "k"), data.flat()));
 }
 /** Moment estimator.
  * @customfunction MOMENT_ESTIMATOR
@@ -639,7 +643,7 @@ export function hill_estimator(data: Grid, k: number): number {
  * @param k Integer tail count, 1 <= k < data length; at most 4294967295.
  * @returns Unitless tail index; requires positive threshold and nondegenerate log moments. */
 export function moment_estimator(data: Grid, k: number): number {
-  return call(() => engine().f64.momentEstimator(integer(k, "k"), data.flat()));
+  return call((): number => engine().f64.momentEstimator(integer(k, "k"), data.flat()));
 }
 /** Pickands estimator.
  * @customfunction PICKANDS_ESTIMATOR
@@ -647,7 +651,7 @@ export function moment_estimator(data: Grid, k: number): number {
  * @param k Integer tail count >= 1, 4k <= data length; at most 4294967295.
  * @returns Unitless tail index; requires positive adjacent rank gaps. */
 export function pickands_estimator(data: Grid, k: number): number {
-  return call(() => engine().f64.pickandsEstimator(integer(k, "k"), data.flat()));
+  return call((): number => engine().f64.pickandsEstimator(integer(k, "k"), data.flat()));
 }
 /** Theoretical GPD mean excess.
  * @customfunction GPD_MEAN_EXCESS
@@ -662,5 +666,5 @@ export function gpd_mean_excess(
   scale: number,
   shape: number,
 ): number {
-  return call(() => engine().f64.gpdMeanExcess(level, threshold, scale, shape));
+  return call((): number => engine().f64.gpdMeanExcess(level, threshold, scale, shape));
 }
