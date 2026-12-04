@@ -1,4 +1,5 @@
 /* Given native R/END records, replay all f64 UDFs and reject missing coverage. */
+#include "ricemath_extreme.h"
 #include <stdlib.h>
 #include <inttypes.h>
 #define UNPACK(...) __VA_ARGS__
@@ -27,7 +28,7 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
 }
 static int matches(const XLOPER12 *value, const double *expected, size_t n, long status);
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
-    typedef int32_t (*Native_##tag) csig; \
+    typedef int32_t (*Native_##tag)(EXPAND(csig)); \
     static const XLOPER12 *call_##tag(FARPROC address, Native_##tag core, const double *values, size_t length) { \
         typedef XLOPER12 *(__stdcall *Function) SIG_##tag; Function fn = NULL; \
         memcpy((void *)&fn, (const void *)&address, sizeof fn); \
