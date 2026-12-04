@@ -41,7 +41,12 @@ def parse() -> tuple[list[dict], dict[str, list[str]]]:
         if match:
             funcs[match.group(1)] = {"args": match.group(2), "doc": doc}
         doc = ""
-    return [bind(n, f, funcs, structs) for n, f in funcs.items() if not n.endswith("_f32") and n != "error_kind"], structs
+    bound = [
+        bind(n, f, funcs, structs)
+        for n, f in funcs.items()
+        if not n.endswith("_f32") and n != "error_kind"
+    ]
+    return bound, structs
 
 
 def split_args(text: str) -> list[tuple[str, str]]:
@@ -55,15 +60,9 @@ def split_args(text: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
-    """Classify one function: bound, or skipped with a reason."""
-    args = split_args(func["args"])
-    info = {"name": name, "doc": func["doc"], "skip": "", "inputs": [], "outs": [],
-            "kinds": [], "slice": -1, "buffer": 1}
-    if args[-1] != ("rm_extreme_error_detail *", "detail"):
-        info["skip"] = "no detail argument"
-        return info
-    for ctype, arg in args[:-1]:
+def bind_inputs(args: list[tuple[str, str]], info: dict) -> None:
+    """Record scalar, vector, covariance and count arguments in header order."""
+    for ctype, arg in args:
         if arg.startswith("out"):
             info["outs"].append((ctype, arg))
         elif arg == "data_len":
@@ -76,16 +75,41 @@ def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
             info["kinds"].append(kind)
         else:
             info["skip"] = f"unsupported input {arg}"
+
+
+def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
+    """Classify one function: bound, or skipped with a reason."""
+    args = split_args(func["args"])
+    info = {
+        "name": name,
+        "doc": func["doc"],
+        "skip": "",
+        "inputs": [],
+        "outs": [],
+        "kinds": [],
+        "slice": -1,
+        "buffer": 1,
+    }
+    if args[-1] != ("rm_extreme_error_detail *", "detail"):
+        info["skip"] = "no detail argument"
+        return info
+    bind_inputs(args[:-1], info)
     outs = info["outs"]
     if outs and outs[0][0] == "double *" and (len(outs) > 1 or outs[0][1] != "out"):
         info["fields"] = [o[1][4:] for o in outs]
     elif len(outs) == 1 and outs[0][0] in {"double *", "size_t *"}:
         info["fields"] = []
         info["count_out"] = outs[0][0] == "size_t *"
-        lengths = {"gev_score": 3, "gev_observed_information": 9,
-                   "gpd_score": 2, "gpd_observed_information": 4,
-                   "gpd_profile_log_likelihood": 2, "gpd_shape_profile_interval": 2,
-                   "gev_return_level_interval": 2, "gpd_return_level_interval": 2}
+        lengths = {
+            "gev_score": 3,
+            "gev_observed_information": 9,
+            "gpd_score": 2,
+            "gpd_observed_information": 4,
+            "gpd_profile_log_likelihood": 2,
+            "gpd_shape_profile_interval": 2,
+            "gev_return_level_interval": 2,
+            "gpd_return_level_interval": 2,
+        }
         info["buffer"] = lengths.get(name, 1)
     elif len(outs) == 1 and outs[0][0].rstrip(" *") in structs:
         info["struct"] = outs[0][0].rstrip(" *")
@@ -144,19 +168,22 @@ def table(bound: list[dict]) -> str:
     out += [f"#define RM_MEX_MAX_IN {max_in}", f"#define RM_MEX_MAX_OUT {max_out}"]
     out += [
         (
-            "typedef int32_t (*rm_mex_f64)(const double *in, const double *slice, size_t len, double *out,"
+            "typedef int32_t (*rm_mex_f64)(const double *in, const double *slice,"
+            " size_t len, double *out,"
             " rm_extreme_error_detail *detail);"
         )
     ]
     out += [
         (
-            "typedef int32_t (*rm_mex_f32)(const float *in, const float *slice, size_t len, float *out,"
+            "typedef int32_t (*rm_mex_f32)(const float *in, const float *slice,"
+            " size_t len, float *out,"
             " rm_extreme_error_detail *detail);"
         )
     ]
     out += ["typedef struct {", "    const char *name;", "    int nin;", "    int nout;"]
     out += [
-        "    int slice;", "    int kinds[RM_MEX_MAX_IN];",
+        "    int slice;",
+        "    int kinds[RM_MEX_MAX_IN];",
         "    const char *fields[RM_MEX_MAX_OUT];",
         "    rm_mex_f64 f64;",
         "    rm_mex_f32 f32;",
@@ -202,8 +229,11 @@ def wrapper(info: dict) -> str:
     if info["fields"]:
         lines.append("%   Output: struct r with the fields " + ", ".join(info["fields"]) + ".")
     else:
-        lines.append("%   Output: r, a column vector." if info["slice"] >= 0
-                     else "%   Output: r, an array of the broadcast shape.")
+        lines.append(
+            "%   Output: r, a column vector."
+            if info["slice"] >= 0
+            else "%   Output: r, an array of the broadcast shape."
+        )
     lines += [
         "%   Errors: ricemath:extreme:<kind name>, with the error detail text.",
         "%",
