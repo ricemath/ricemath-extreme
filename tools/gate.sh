@@ -10,7 +10,6 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 # Tool caches live in the build tree: a home cache can reject writes.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
-mkdir -p "$XDG_CACHE_HOME"
 export CARGO_NET_OFFLINE=true
 export GOTOOLCHAIN=local
 export GOPROXY=off
@@ -75,6 +74,7 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
+mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -205,7 +205,6 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 (cd go && staticcheck ./...)
 (cd go && GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint" golangci-lint run ./...)
 
