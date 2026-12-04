@@ -16,3 +16,4 @@ The cache-adjusted gate passed Rust, Python binding checks, and C checks again a
 Go static analysis reports zero issues and race tests pass. The gate is doing its configured cross builds before wasm replay; these builds use the writable caches and require no repository configuration changes.
 Configured Go cross builds passed; the gate has reached the wasm build and native/wasm bit replay stage. Next it will run the Excel fixture replay and lint checks.
 Wasm replay passed 15,429 native result rows with equal bits; Perl checks and replay passed. Wasm and results artifacts now exist, so the focused Excel tests are running while the gate checks MATLAB.
+Focused Excel suite passed all 8 tests in 2.26 seconds: 5,999 bound f64 result lines replayed with equal values/bits or mapped errors; unbound functions were counted and printed. Full gate remains at Octave tests.
