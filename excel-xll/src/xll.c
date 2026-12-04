@@ -40,14 +40,14 @@ static int string(XLOPER12 *out, XCHAR *buffer, const char *text) {
     return 1;
 }
 static int register_row(Excel12v excel, XLOPER12 *module, size_t i) {
-    XLOPER12 values[15] = {0};
-    XLOPER12 *args[15];
-    XCHAR buffers[15][256];
-    const char *texts[15] = {"", registrations[i].symbol, "QBBBB$", registrations[i].id,
-        "x,loc,scale,shape", "", "ricemath extreme", "", "", "", registrations[i].help,
+    XLOPER12 values[14] = {0};
+    XLOPER12 *args[14];
+    XCHAR buffers[14][256];
+    const char *texts[14] = {"", registrations[i].symbol, "QBBBB$", registrations[i].id,
+        "x,loc,scale,shape", "", "ricemath extreme", "", "", registrations[i].help,
         "Finite observation, in data units.", "Finite location, in data units.",
         "Finite positive scale, in data units.", "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0."};
-    for (size_t j = 0; j < 15; ++j) {
+    for (size_t j = 0; j < 14; ++j) {
         if (string(&values[j], buffers[j], texts[j]) == 0) { return 0; }
         args[j] = &values[j];
     }
@@ -55,7 +55,7 @@ static int register_row(Excel12v excel, XLOPER12 *module, size_t i) {
     values[5].xltype = xltypeNum;
     values[5].val.num = 1;
     XLOPER12 registered = {0};
-    return excel(xlfRegister, &registered, 15, args) == xlretSuccess && registered.xltype == xltypeNum;
+    return excel(xlfRegister, &registered, 14, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int __stdcall xlAutoOpen(void);
 int __stdcall xlAutoOpen(void) {

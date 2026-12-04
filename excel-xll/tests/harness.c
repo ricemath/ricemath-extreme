@@ -38,7 +38,7 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = path; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
     if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (fn != xlfRegister || count != 15) { ++failures; return 1; }
+    if (fn != xlfRegister || count != 14) { ++failures; return 1; }
     check(equal(args[1], "xll_gev_pdf") || equal(args[1], "xll_gev_ln_pdf") ||
           equal(args[1], "xll_gev_cdf") || equal(args[1], "xll_gev_sf"));
     check(equal(args[2], "QBBBB$"));
