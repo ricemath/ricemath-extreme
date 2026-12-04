@@ -180,6 +180,28 @@ mod tests {
     }
 
     #[test]
+    fn zero_objective_still_has_roundoff_slack() {
+        let calls = core::cell::Cell::new(0);
+        let result = newton_max(
+            |p: &[f64; 1]| {
+                calls.set(calls.get() + 1);
+                // Script the evaluator at the start and at the proposed step:
+                // a decrease of four epsilons is within the eight-epsilon slack.
+                match *p {
+                    [0.0] => Some((0.0, [1.0], [[-1.0]])),
+                    [1.0] => Some((-4.0 * f64::EPSILON, [0.0], [[-1.0]])),
+                    _ => None,
+                }
+            },
+            [0.0],
+            [1.0],
+        )
+        .unwrap();
+        assert_eq!(result.map(f64::to_bits), [1.0_f64.to_bits()]);
+        assert_eq!(calls.get(), 3);
+    }
+
+    #[test]
     fn quadratic_one_step() -> Result<(), Error> {
         let eval = |p: &[f64; 2]| {
             let [x, y] = *p;
