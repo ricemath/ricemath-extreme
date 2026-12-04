@@ -8,7 +8,7 @@ signatures: |
   pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
 summary: "the maximum likelihood fit of a GPD to the exceedances over a known threshold"
 fixture: values.tsv gpd_fit_mle
-formula: "the root of the score of l(ln scale, xi) = sum_i (-ln scale - (1 + xi) z_i log1p_ratio(xi z_i)) by the private Newton maximizer"
+formula: "the root of the score of l(ln scale, xi) = sum_i (-ln scale - (1 + xi) z_i log1p_ratio(xi z_i)) by the private Newton maximizer; unsupported moment starts fall back to shape 0 and scale equal to the mean exceedance"
 range_note: "threshold finite; data at least 3 finite values >= threshold, any order; all exceedances equal: NoValue; fixtures: samples gpd_a to gpd_d"
 citations:
   - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"

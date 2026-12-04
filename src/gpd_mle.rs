@@ -30,7 +30,8 @@
 //! `|u| < 1/8` use their series (`r(u) = sum_k (-1)^k u^k / (k + 1)`, differentiated term by
 //! term, 30 terms) so that `xi = 0` and a tiny `xi` keep their accuracy. Start: the method of
 //! moments of the exceedances, `xi0 = (1 - mean^2 / var) / 2` clamped to `[-0.4, 0.4]`,
-//! `scale0 = mean (1 - xi0)`. Stop weights of `newton_max`: `[1, 1]`. The data set `gpd_c`
+//! `scale0 = mean (1 - xi0)`. If this start is outside support, use the exponential
+//! start `xi0 = 0`, `scale0 = mean`. Stop weights of `newton_max`: `[1, 1]`. The data set `gpd_c`
 //! (shape near 0) and `gpd_b` (`xi < 0`, data near the upper end) are the hard cases.
 //!
 //! The private maximizer (write it in `src/newton.rs`; the module is declared in
@@ -147,6 +148,12 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
         }
         h[1][0] = h[0][1];
         value.is_finite().then_some((value, g, h))
+    };
+    // A negative moment shape can put the largest observation beyond its endpoint.
+    let start = if eval(&start).is_some() {
+        start
+    } else {
+        [mean.ln(), T::ZERO]
     };
     let [s, shape] = newton_max(eval, start, [T::ONE; 2])?;
     let scale = s.exp();
