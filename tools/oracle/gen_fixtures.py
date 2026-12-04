@@ -536,6 +536,16 @@ def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tup
         return _pwm(fun, data, a, field)
     if fun in {"gev_log_likelihood", "gpd_log_likelihood"}:
         return _loglik(fun, data, a)
+    if fun == "gpd_fit_mle":
+        # The specified moment start must support every observation, even if another
+        # oracle start would reach a maximum; no numeric tolerance applies otherwise.
+        excesses = [mp.mpf(v) - mp.mpf(a[0]) for v in data]
+        mean = mp.fsum(excesses) / len(excesses)
+        variance = mp.fsum((v - mean) ** 2 for v in excesses) / len(excesses)
+        shape = max(mp.mpf("-0.4"), min(mp.mpf("0.4"), (1 - mean ** 2 / variance) / 2))
+        scale = mean * (1 - shape)
+        if any(1 + shape * v / scale <= 0 for v in excesses):
+            raise fm.NoValueError
     if fun in {"gev_fit_mle", "gpd_fit_mle"}:
         return _mle(fun, data, a, field)
     if fun == "mean_excess":
