@@ -1,0 +1,5 @@
+# EXTREME-OWNER-FIX-CI-RUNS-THE-GATE-SCRIPT
+
+Will make `tools/gate.sh` fail (not SKIP) when a required tool or Rust target is missing, drop skip fallbacks in the named steps, and add `.github/workflows/gate-prerequisites.mjs` plus a hash-pin check step. No workflow YAML: the next row adds `ci.yml`. Keep `GATE GREEN` on a factory box that already has the tools.
+
+Read AGENTS.md and PLAN.md. Next: read `tools/gate.sh` skip paths and match the pilot helper shape (`fail`, `require_tool`, `require_target`).
