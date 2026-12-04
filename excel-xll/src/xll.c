@@ -3,7 +3,6 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <heapapi.h>
-#include <processthreadsapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -26,6 +25,21 @@ static int integer(double value, size_t *out) {
     return (double)*out == value ? 0 : xlerrNum;
 }
 static void release(Range *r) { if (r->values != NULL) { (void)HeapFree(GetProcessHeap(), 0, r->values); } }
+static int copy_range(const XLOPER12 *value, Range *out) {
+    if ((value->xltype & ~(uint32_t)xlbitXLFree) != xltypeMulti || value->val.array.rows < 0 || value->val.array.columns < 0) { return xlerrValue; }
+    size_t n = (size_t)value->val.array.rows * (size_t)value->val.array.columns;
+    if (n > SIZE_MAX / sizeof(double) || (n != 0 && value->val.array.lparray == NULL)) { return xlerrValue; }
+    out->values = HeapAlloc(GetProcessHeap(), 0, (n == 0 ? 1 : n) * sizeof(double));
+    if (out->values == NULL) { return xlerrValue; }
+    out->length = n;
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &value->val.array.lparray[i];
+        if (cell->xltype == xltypeNum) { out->values[i] = cell->val.num; }
+        else if (cell->xltype == xltypeInt) { out->values[i] = cell->val.w; }
+        else { return xlerrValue; }
+    }
+    return 0;
+}
 static int range(const XLOPER12 *input, Range *out) {
     Excel12v excel = callback();
     if (input == NULL || excel == NULL) { return xlerrValue; }
@@ -33,22 +47,7 @@ static int range(const XLOPER12 *input, Range *out) {
     type.val.w = xltypeMulti;
     XLOPER12 *args[] = {&source, &type};
     if (excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return xlerrValue; }
-    int error = xlerrValue;
-    if ((coerced.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && coerced.val.array.rows >= 0 && coerced.val.array.columns >= 0) {
-        size_t n = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
-        if (n <= SIZE_MAX / sizeof(double) && (n == 0 || coerced.val.array.lparray != NULL)) {
-            out->values = HeapAlloc(GetProcessHeap(), 0, (n == 0 ? 1 : n) * sizeof(double));
-            if (out->values != NULL) {
-                out->length = n; error = 0;
-                for (size_t i = 0; i < n; ++i) {
-                    const XLOPER12 *cell = &coerced.val.array.lparray[i];
-                    if (cell->xltype == xltypeNum) { out->values[i] = cell->val.num; }
-                    else if (cell->xltype == xltypeInt) { out->values[i] = cell->val.w; }
-                    else { error = xlerrValue; break; }
-                }
-            }
-        }
-    }
+    int error = copy_range(&coerced, out);
     if ((coerced.xltype & xlbitXLFree) != 0) { XLOPER12 *free_args[] = {&coerced}; (void)excel(xlFree, NULL, 1, free_args); }
     return error;
 }
@@ -56,7 +55,8 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
     int32_t kind = rm_extreme_error_kind(status);
     if (error != 0 || kind != RM_EXTREME_OK) {
         result.xltype = xltypeErr;
-        result.val.err = error != 0 ? error : ((kind == RM_EXTREME_INVALID_INPUT || kind == RM_EXTREME_NO_VALUE) ? xlerrNum : xlerrValue);
+        result.val.err = (kind == RM_EXTREME_INVALID_INPUT || kind == RM_EXTREME_NO_VALUE) ? xlerrNum : xlerrValue;
+        if (error != 0) { result.val.err = error; }
     } else if (n == 1) { result.xltype = xltypeNum; result.val.num = out[0]; }
     else {
         for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = out[i]; }
@@ -74,12 +74,12 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
         (void)d; (void)v; (void)whole; (void)count; (void)fit; (void)lm; \
         EXPAND(prep); \
         int32_t status = code == 0 ? fn call : RM_EXTREME_OK; \
-        if (kind == 1) { out[0] = fit.loc; out[1] = fit.scale; out[2] = fit.shape; } \
-        if (kind == 2) { out[0] = lm.l1; out[1] = lm.l2; out[2] = lm.l3; out[3] = lm.t3; } \
-        if (kind == 3) { out[0] = (double)count; } \
+        if ((kind) == 1) { out[0] = fit.loc; out[1] = fit.scale; out[2] = fit.shape; } \
+        if ((kind) == 2) { out[0] = lm.l1; out[1] = lm.l2; out[2] = lm.l3; out[3] = lm.t3; } \
+        if ((kind) == 3) { out[0] = (double)count; } \
         release(&d); release(&v); return finish(code, status, out, n); \
     } \
-    static const char types_##tag[] = types; static const char names_##tag[] = names;
+    static const char *const types_##tag = (types); static const char *const names_##tag = (names);
 #include "udf_list.h"
 #undef SHAPE
 #define UDF(name, id, shape, help) \
