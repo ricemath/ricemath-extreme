@@ -126,7 +126,8 @@ await test("Given errors, when mapped, then the factory receives the code and in
       assert.throws(
         (): unknown =>
           call((): never => {
-            throw new ExtremeError(status, "test", "scale", "reason");
+            const kind = status === STATUS.INVALID_INPUT ? "invalid_input" : "no_value";
+            throw new ExtremeError(status, code === "#NUM!" ? kind : "other", "scale", "reason");
           }),
         { name: "TypeError", message: `${code}: scale: reason` },
       );
