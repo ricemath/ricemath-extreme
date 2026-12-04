@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1 Tests of the MEX gateway and the generated wrappers (run by run_tests).
-%   The expected bits come from one Rust run (fixture_results, file RICEMATH_EXTREME_RESULTS);
-%   no value is typed by hand.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Tests of the MEX gateway and the generated wrappers (run by run_tests).
+    %   The expected bits come from one Rust run (fixture_results, file RICEMATH_EXTREME_RESULTS);
+    %   no value is typed by hand.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     printf('The tests of this file are the %%!test blocks below.\n');
 end
 
