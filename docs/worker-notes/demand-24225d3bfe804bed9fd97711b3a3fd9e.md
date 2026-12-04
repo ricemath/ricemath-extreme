@@ -13,3 +13,4 @@ No_std tests and warning-denying documentation checks pass. The gate is building
 Microcontroller core build, Python bindings and replay tests, C header/export checks, C smoke checks, and host C no_std build pass. The full gate continues through C fixture replay and Go checks.
 The first gate run stopped at staticcheck because its default external cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE, and GOLANGCI_LINT_CACHE directed to temporary writable caches.
 The gate retry is running with writable temporary lint caches; source and baseline remain unchanged under the explicit already-fixed skip.
+The gate retry again passes lint checks and workspace replays. It is proceeding through the cached no_std and binding checks before retrying staticcheck with its writable cache.
