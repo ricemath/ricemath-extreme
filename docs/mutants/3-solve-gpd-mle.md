@@ -1,4 +1,4 @@
-Previously uncaught: 36; killed: verification in progress; equivalent: verification in progress.
+Previously uncaught: 36; killed: 28; equivalent: 8.
 
 Locations below use the production line numbers in the work packet; test additions are below production code.
 
@@ -20,3 +20,24 @@ A production issue is intentionally retained: `gpd_profile_log_likelihood` start
 for every shape at least 1, since both candidates in `start` are nonpositive; valid data therefore
 return `NoValue` with reason `start outside parameter space` instead of an interior profile maximum.
 This also prevents a profile interval from reaching the advertised upper boundary of 3.
+
+| Killed locations and mutations | Regression |
+|---|---|
+| `solve.rs:20`, four non-strict sign comparisons | `zero_has_no_opposite_sign` |
+| `solve.rs:32`, both non-strict endpoint comparisons and `&&` to `\|\|`; `:33`, `>` to `>=` | `interpolation_rejects_ends_and_bisects_only_when_slow` |
+| `solve.rs:46`, `*` to `+` and `/` | `repeated_upper_moves_halve_the_weight` |
+| `solve.rs:94`, `<` to `<=` | `exhausted_iteration_budget_has_exact_evaluation_count` |
+| `solve.rs:97`, both residual subtractions to addition/division and `<=` to `>` | `narrow_bracket_selects_smallest_residual_with_lower_ties` |
+| `gev_mle.rs:99:51`, `-` to `+`; `:100:30`, `+` to `*`; `:101:41`, `-` to `/` | The two `compensated_sum_*` unit tests |
+| `gev_mle.rs:171:58`, `/` to `*` | `unsorted_quantile_samples_have_usable_moment_starts` |
+| `gev_mle.rs:200:67`, `\|\|` to `&&`; `gpd_mle.rs:153:47`, `\|\|` to `&&` | `overflowed_estimates_keep_the_final_error` (also covered by existing extreme-range tests) |
+| `gpd_mle.rs:193:27`, `-` to `+` | `fixed_shape_scale_has_an_exact_stationary_point`, with negative threshold |
+| `gpd_mle.rs:196:32`, `*` to `+` and `/`; `:196:42`, `-` to `+` | Exact stationary-scale and near-one profile tests |
+| `gpd_mle.rs:255:44`, `\|\|` to `&&` | `profile_search_rejects_fits_beyond_the_shape_range` |
+| `gpd_mle.rs:268:33`, `>` to `>=` | `exact_deviance_equality_continues_the_search` |
+
+Verification uses cargo-mutants 27.1.0, two workers, and the 36 exact mutation names from
+the packet, with library tests and this row's integration test target; supplemental runs
+cover tests added after the sweep's source snapshot. The unrestricted command generates
+570 mutations; its initial run was stopped to prioritize the named 36 within the session.
+No claim is made about the other 534 mutations.
