@@ -30,3 +30,10 @@ values copied from the implementation.
 The public regressions are in `tests/mutants_4_newton_threshold.rs`; private
 regressions are in the test modules of `newton.rs`, `likelihood.rs`, and
 `return_level.rs`. Production code and fixtures are unchanged.
+
+Verification with cargo-mutants 27.1.0 selected exactly the 19 operators above
+and ran the library tests plus the new integration test: 11 caught, 8 missed,
+zero timeouts and zero unviable mutations. Every survivor is classified above.
+The unrestricted six-file scan discovers 856 mutants; it was interrupted after
+its passing baseline because it exceeds the session budget. The targeted run
+verifies the reported 19, rather than claiming coverage of all 856 mutations.
