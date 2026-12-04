@@ -77,7 +77,12 @@ for (const [module, message] of [
 function pins(contents) {
   const dir = mkdtempSync(join(tmpdir(), 'extreme-pins-'));
   if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
-  return run({ HOME: dir, PATH: '/usr/bin:/bin', GATE_PIN_CHECK_DIR: dir });
+  const source = readFileSync(gate, 'utf8');
+  // Exercise the gate's exact helpers without adding a bypass to the gate itself.
+  const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+  return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
+    env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
+  });
 }
 test('unpinned workflow action fails', () => {
   const result = pins('steps:\n  - uses: actions/checkout@v4\n');
@@ -100,3 +105,14 @@ test('only repository-file skip guards remain', () => {
   }
   assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
 });
+
+for (const action of [
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+  `actions/checkout@${'g'.repeat(40)} # v4`,
+  'actions/checkout@v4',
+]) {
+  test(`invalid action reference is rejected: ${action}`, () => {
+    assert.equal(pins(`steps:\n  -   uses: ${action}\n`).status, 1);
+  });
+}
