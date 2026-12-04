@@ -40,6 +40,7 @@ This also prevents a profile interval from reaching the advertised upper boundar
 Verification with cargo-mutants 27.1.0 used two workers and the 36 exact mutation names
 from the packet, passing `--lib --test mutants_3_solve_gpd_mle` as cargo test arguments.
 The current-source sweep completed: 26 caught, 10 missed, no timeouts or unviable cases.
+An `--iterate` recheck confirmed the same ten misses, with no timeouts or unviable cases.
 Every missed mutation is listed in the equivalence table above. The invalid-support
 regression also checks endpoint, exterior and overflowing support arguments in both
 likelihood summation modes.
