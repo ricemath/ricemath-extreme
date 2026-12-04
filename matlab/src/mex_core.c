@@ -42,7 +42,7 @@ static void fail(int32_t status, const rm_extreme_error_detail *detail)
 /* Build the err struct of the two-output form: status, field, reason and the set numbers. */
 static mxArray *error_struct(int32_t status, const rm_extreme_error_detail *detail)
 {
-    const char *keys[8] = {"status", "field", "reason"};
+    const char *keys[9] = {"status", "field", "reason"};
     int n = 3;
     mxArray *e;
     int k = 3;
@@ -69,7 +69,7 @@ static mxArray *error_struct(int32_t status, const rm_extreme_error_detail *deta
     mxSetFieldByNumber(e, 0, 1, mxCreateString(detail->field));
     mxSetFieldByNumber(e, 0, 2, mxCreateString(detail->reason));
     if (status >= 256) {
-        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)(status / 256 - 1)));
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)((status >> 8) - 1)));
     }
     if ((detail->set & RM_EXTREME_DETAIL_EXPECTED) != 0u) {
         mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)detail->expected));
