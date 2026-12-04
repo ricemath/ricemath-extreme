@@ -31,9 +31,9 @@ static const struct { const char *symbol; const char *id; const char *help; } re
 #undef UDF
 };
 static int string(XLOPER12 *out, XCHAR *buffer, const char *text) {
-    size_t n = 0;
-    while (n < 255) { if (text[n] == '\0') { break; } buffer[n + 1] = (unsigned char)text[n]; ++n; }
-    if (n == 255) { return 0; }
+    size_t n = strlen(text);
+    if (n > 255) { return 0; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)n;
     out->xltype = xltypeStr;
     out->val.str = buffer;
@@ -52,8 +52,8 @@ static int register_row(Excel12v excel, XLOPER12 *module, size_t i) {
         args[j] = &values[j];
     }
     args[0] = module;
-    values[5].xltype = xltypeNum;
-    values[5].val.num = 1;
+    XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum};
+    args[5] = &macro_type;
     XLOPER12 registered = {0};
     return excel(xlfRegister, &registered, 14, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
