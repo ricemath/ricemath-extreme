@@ -66,7 +66,7 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
 }
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
-#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
+#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
     typedef int32_t (*Core_##tag) csig; \
     static XLOPER12 *(tag)(Core_##tag fn, EXPAND(SIG_##tag)) { \
         Range d = {0}; Range v = {0}; size_t whole = 0; size_t count = 0; double out[9] = {0}; \

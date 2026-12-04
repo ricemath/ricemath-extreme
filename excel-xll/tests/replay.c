@@ -25,13 +25,15 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
     value.val.array.lparray = cells; value.val.array.rows = 1; value.val.array.columns = (int32_t)n;
     return value;
 }
-#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
-    static const XLOPER12 *call_##tag(FARPROC address, const double *values, size_t length) { \
+static int matches(const XLOPER12 *value, const double *expected, size_t n, long status);
+#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
+    typedef int32_t (*Native_##tag) csig; \
+    static const XLOPER12 *call_##tag(FARPROC address, Native_##tag core, const double *values, size_t length) { \
         typedef XLOPER12 *(__stdcall *Function) SIG_##tag; Function fn = NULL; \
         memcpy((void *)&fn, (const void *)&address, sizeof fn); \
         double a[6] = {0}; XLOPER12 x = {0}; XLOPER12 v = {0}; (void)x; (void)v; (void)a; size_t scalar_count = lead; \
-        if (length < scalar_count) { return NULL; } \
-        for (size_t j = 0; j < scalar_count; ++j) { a[j] = values[j]; } \
+        if (scalar_count > length) { return NULL; } \
+        for (size_t j = scalar_count; j != 0; --j) { a[j - 1] = values[j - 1]; } \
         if (strstr(names, "data") != NULL) { x = multi(input_cells, values + (lead), length - (lead)); } \
         if (strstr(names, "cov") != NULL) { \
             size_t offset = strstr(names, ",z") != NULL ? (lead) - 1 : (lead); \
@@ -39,13 +41,24 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
             v = multi(cov_cells, values + offset, 9); \
             if (offset != (lead)) { a[offset] = values[offset + 9]; } \
         } \
-        static XLOPER12 snapshot; snapshot = *fn invoke; return &snapshot; \
+        const XLOPER12 *actual = fn invoke; double out[9] = {0}; size_t count = 0; \
+        rm_extreme_params fit = {0}; rm_extreme_l_moments lm = {0}; (void)fit; (void)lm; (void)count; \
+        int32_t status = core native; \
+        if ((kind) == 1) { out[0] = fit.loc; out[1] = fit.scale; out[2] = fit.shape; } \
+        if ((kind) == 2) { out[0] = lm.l1; out[1] = lm.l2; out[2] = lm.l3; out[3] = lm.t3; } \
+        if ((kind) == 3) { out[0] = (double)count; } \
+        if (matches(actual, out, n, status) == 0) { return NULL; } \
+        static XLOPER12 snapshot; snapshot = *actual; return &snapshot; \
     }
 #include "udf_list.h"
 #undef SHAPE
+#define UDF(suffix, id, shape, help) \
+    static const XLOPER12 *test_##suffix(FARPROC address, const double *values, size_t n) { return call_##shape(address, rm_extreme_##suffix, values, n); }
+#include "udf_list.h"
+#undef UDF
 static const XLOPER12 *dispatch(HMODULE module, const char *name, const double *values, size_t n) {
     const struct { const char *name; const char *symbol; const XLOPER12 *(*call)(FARPROC, const double *, size_t); } entries[] = {
-#define UDF(suffix, id, shape, help) {#suffix, "xll_" #suffix, call_##shape},
+#define UDF(suffix, id, shape, help) {#suffix, "xll_" #suffix, test_##suffix},
 #include "udf_list.h"
 #undef UDF
     };
@@ -57,7 +70,7 @@ static const XLOPER12 *dispatch(HMODULE module, const char *name, const double *
 static int decode(char *text, double *values, size_t *count) {
     *count = 0;
     if (*text == '\0' || strcmp(text, "-") == 0) { return 1; }
-    char *cursor = text;
+    const char *cursor = text;
     while (*cursor != '\0') {
         if (*count == 8192 || strspn(cursor, "0123456789abcdef") != 16) { return 0; }
         char *end = NULL; uint64_t bits = strtoull(cursor, &end, 16);
