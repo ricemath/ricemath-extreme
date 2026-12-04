@@ -308,7 +308,7 @@ mod tests {
         data params pwm_fit::gev_fit_pwm rm_extreme_gev_fit_pwm rm_extreme_gev_fit_pwm_f32 [] (27,12,27,12);
         data params pwm_fit::gpd_fit_pwm rm_extreme_gpd_fit_pwm rm_extreme_gpd_fit_pwm_f32 [0] (30,18,30,18);
         data params gev_mle::gev_fit_mle rm_extreme_gev_fit_mle rm_extreme_gev_fit_mle_f32 [] (33,9,33,9);
-        data params gpd_mle::gpd_fit_mle rm_extreme_gpd_fit_mle rm_extreme_gpd_fit_mle_f32 [0] (27,18,27,18);
+        data params gpd_mle::gpd_fit_mle rm_extreme_gpd_fit_mle rm_extreme_gpd_fit_mle_f32 [0] (36,27,36,27);
         data scalar likelihood::gev_log_likelihood rm_extreme_gev_log_likelihood rm_extreme_gev_log_likelihood_f32 [0,1,2] (25,6,25,6);
         data scalar likelihood::gpd_log_likelihood rm_extreme_gpd_log_likelihood rm_extreme_gpd_log_likelihood_f32 [0,1,2] (21,5,21,5);
         data scalar threshold::mean_excess rm_extreme_mean_excess rm_extreme_mean_excess_f32 [0] (39,12,39,12);
@@ -354,7 +354,7 @@ mod tests {
                 .fold((0, 0), |(n, e), (a, b)| (n + a, e + b));
             assert_eq!(
                 sum,
-                [(6842, 924), (6779, 1042), (206, 46), (206, 46)][index]
+                [(6851, 933), (6788, 1051), (206, 46), (206, 46)][index]
             );
             println!("{file}: {} rows ({} error rows)", sum.0, sum.1);
         }
