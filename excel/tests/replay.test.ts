@@ -16,10 +16,11 @@ const wrapperSource = await readFile(new URL("../../wasm/js/extreme.js", import.
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 function checkCoverage(exports: Record<string, ExcelFunction>): void {
   const members = new Map(
-    [...wrapperSource.matchAll(/\["(\w+)", "(\w+)", "[\w ]+"\]/g)].map((m): [string, string] => [
-      m[1] ?? "",
-      m[2] ?? "",
-    ]),
+    [
+      ...wrapperSource
+        .slice(wrapperSource.indexOf("const MEMBERS ="), wrapperSource.indexOf("function badCall"))
+        .matchAll(/\["(\w+)", "(\w+)", "[\w ]+"\]/g),
+    ].map((m): [string, string] => [m[1] ?? "", m[2] ?? ""]),
   );
   for (const member of Object.keys(module.f64).filter((key): boolean => key !== "call")) {
     const name = members.get(member);
