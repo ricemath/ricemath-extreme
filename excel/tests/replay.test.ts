@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/extreme.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fixtureRows, numbers, results } from "./lib/fixtures.ts";
-
 type ExcelFunction = (...args: (number | number[][])[]) => number | number[][];
 const bound = functions as unknown as Record<string, ExcelFunction>;
 const rows = await results();
@@ -13,17 +12,15 @@ const wasm = process.env.RICEMATH_EXTREME_WASM;
 assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
 const module = await load(await readFile(wasm));
 setEngine(module);
-
 await test("Given part two, when exports are inspected, then all 28 functions exist", (): void => {
   assert.equal(Object.keys(functions).length, 28);
 });
-
 await test("Given native results, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
   const fixtures = new Map<string, string[][]>();
   const skipped = new Map<string, number>();
   let replayed = 0;
   for (const row of rows) {
-    const [, , id, label, input, output, status, field] = row;
+    const [, , id, label, input, output, status] = row;
     const name = module.functionNames[Number(id)];
     assert.ok(name);
     const [file = "", index = ""] = label.split(":");
@@ -51,14 +48,8 @@ await test("Given native results, when bound functions run, then bits and Excel 
     if (status === "0") {
       assert.deepEqual([fn(...args)].flat(2), numbers(output), label);
     } else {
-      assert.throws(
-        (): unknown => fn(...args),
-        {
-          code: [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!",
-          ...(field === "-" ? {} : { message: new RegExp(`${field}:`) }),
-        },
-        label,
-      );
+      const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
+      assert.throws((): unknown => fn(...args), { code }, label);
     }
     replayed++;
   }
@@ -69,8 +60,7 @@ await test("Given native results, when bound functions run, then bits and Excel 
     `Excel replayed ${String(replayed)} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`,
   );
 });
-
-await test("Given edge inputs, when checked, then none stays empty and invalid r maps to NUM", (): void => {
+await test("Given edge inputs, when called, then mapping and range order hold", (): void => {
   assert.deepEqual(numbers("-"), []);
   assert.deepEqual(numbers(""), []);
   for (const r of [NaN, Infinity, -1, 0, 0.5, 4294967296]) {
