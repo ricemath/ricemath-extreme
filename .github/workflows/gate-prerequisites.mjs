@@ -135,6 +135,58 @@ if (process.argv[2] === '--wasm-types') {
     assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
   });
 
+  // Replace the Excel tests that ran the old, optional-tool gate fragment.
+  for (const missing of ['eslint', 'prettier', 'typescript-eslint']) {
+    test(`missing Excel dependency ${missing} fails instead of skipping`, () => {
+      const { home, bin } = sandbox();
+      for (const name of ['eslint', 'prettier']) {
+        if (name === missing) continue;
+        const path = join(bin, name);
+        writeFileSync(path, '#!/bin/bash\necho "unexpected lint invocation"; exit 73\n');
+        chmodSync(path, 0o755);
+      }
+      const source = readFileSync(gate, 'utf8');
+      const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+      const checks = source.slice(source.indexOf('require_tool eslint'), source.indexOf('step "Excel: manifest check"'));
+      const result = spawnSync('/bin/bash', ['-c', `set -eu\n${helpers}\n${checks}`], {
+        env: { HOME: home, PATH: bin, JS_TOOLS: join(home, 'js') }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      const message = missing === 'typescript-eslint'
+        ? 'required JavaScript package typescript-eslint is missing'
+        : `required tool ${missing} is not installed`;
+      assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected lint invocation/);
+    });
+  }
+
+  test('Excel lint exceptions require a rule and a reason, with location', () => {
+    const source = readFileSync(gate, 'utf8');
+    const start = source.indexOf('if grep', source.indexOf('step "Excel: eslint'));
+    const checks = source.slice(start, source.indexOf('require_tool eslint'));
+    const marker = 'eslint-' + 'disable';
+    const prelude = `set -eu
+grep() {
+  if [ "$1" = -rnE ]; then printf '%s\\n' "$COMMENT";
+  else command grep "$@"; fi
+}
+`;
+    for (const comment of [
+      `// ${marker}`,
+      `// ${marker}-next-line -- missing rule`,
+      `// ${marker}-next-line no-undef`,
+      `// ${marker}-next-line no-undef --   `,
+      `// ${marker}-next-line no-undef -- A documented exception.`,
+    ]) {
+      const result = spawnSync('/bin/bash', ['-c', prelude + checks], {
+        env: { PATH: '/usr/bin:/bin', COMMENT: `excel/src/functions.ts:7:${comment}` },
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, comment.endsWith('exception.') ? 0 : 1, result.stderr);
+      if (result.status !== 0) assert.match(result.stdout, /excel\/src\/functions\.ts:7:/);
+    }
+  });
+
   for (const action of [
     `actions/checkout@${'a'.repeat(39)} # v4`,
     `actions/checkout@${'a'.repeat(40)}`,
