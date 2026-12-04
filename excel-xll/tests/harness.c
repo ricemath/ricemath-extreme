@@ -16,7 +16,7 @@
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
-    static const char types_##tag[] = types, names_##tag[] = names;
+    static const char types_##tag[] = types; static const char names_##tag[] = names;
 #include "udf_list.h"
 #undef SHAPE
 static struct { const char *symbol; const char *id; const char *types; const char *names; unsigned seen; } rows[] = {

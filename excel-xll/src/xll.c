@@ -10,7 +10,8 @@
 #include "xll_abi.h"
 #include "ricemath_extreme.h"
 typedef int (__stdcall *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
-static _Thread_local XLOPER12 result, cells[9];
+static _Thread_local XLOPER12 result;
+static _Thread_local XLOPER12 cells[9];
 typedef struct { double *values; size_t length; } Range;
 static Excel12v callback(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -28,7 +29,7 @@ static void release(Range *r) { if (r->values != NULL) { (void)HeapFree(GetProce
 static int range(const XLOPER12 *input, Range *out) {
     Excel12v excel = callback();
     if (input == NULL || excel == NULL) { return xlerrValue; }
-    XLOPER12 source = *input, coerced = {0}, type = {.val.num = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 source = *input; XLOPER12 coerced = {0}; XLOPER12 type = {.val.num = xltypeMulti, .xltype = xltypeInt};
     type.val.w = xltypeMulti;
     XLOPER12 *args[] = {&source, &type};
     if (excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return xlerrValue; }
@@ -68,7 +69,7 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
     typedef int32_t (*Core_##tag) csig; \
     static XLOPER12 *tag(Core_##tag fn, EXPAND(SIG_##tag)) { \
-        Range d = {0}, v = {0}; size_t whole = 0, count = 0; double out[9] = {0}; \
+        Range d = {0}; Range v = {0}; size_t whole = 0; size_t count = 0; double out[9] = {0}; \
         rm_extreme_params fit = {0}; rm_extreme_l_moments lm = {0}; int code = 0; \
         (void)d; (void)v; (void)whole; (void)count; (void)fit; (void)lm; \
         EXPAND(prep); \
