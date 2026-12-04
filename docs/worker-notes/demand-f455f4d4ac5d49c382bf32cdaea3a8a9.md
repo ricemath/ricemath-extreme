@@ -12,3 +12,4 @@ Full gate stopped at staticcheck because its default cache is read-only in the s
 Sandbox-cache rerun passes Rust workspace and no_std suites again; advancing through C, Go and other binding steps.
 Writable cache resolved staticcheck; full gate is now running Go race tests and benchmarks, with no source failure.
 Go race tests and benchmarks passed; gate is compiling cross-platform Go targets with the fresh writable cache.
+Go cross-platform builds passed; full gate reached WebAssembly checks. Focused MATLAB lint and generator checks remain clean.
