@@ -14,3 +14,5 @@ Writable cache resolved staticcheck; full gate is now running Go race tests and 
 Go race tests and benchmarks passed; gate is compiling cross-platform Go targets with the fresh writable cache.
 Go cross-platform builds passed; full gate reached WebAssembly checks. Focused MATLAB lint and generator checks remain clean.
 Retained Node check-types failure reproduces: its mocked gate suffix exits 2. Inspect direct subprocess output to locate the actual failing suffix step before deciding scope.
+Protected-path blocker confirmed: perl/examples/example.pl line 1 fails Modules::RequireExplicitPackage. Existing Perl gate steps and perl/ are outside the task scope; wrote NEEDS_OWNER.json with two resolution options.
+Final: MATLAB gate block passed in 1 second through GATE GREEN; MEX C lint/build/runtime tests skipped because mkoctfile and Octave are absent. Full gate remains blocked by protected Perl example lint; awaiting owner scope decision. No protected source or existing gate step was changed.
