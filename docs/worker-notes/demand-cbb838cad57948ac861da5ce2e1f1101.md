@@ -18,3 +18,4 @@ Gate retry remains running with workspace-local caches; no further source change
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
 Full gate exposed an integration regression: existing Excel tests execute the gate tail with a mocked have helper. Changed xll_ready to reuse have for the compiler check, preserving that missing-tools contract; focused Node tests now pass. No existing step or test was edited.
 Final full-gate retry continues after the gate-tail compatibility fix; XLL compilation and lint are already verified, with Wine blocked by host permissions.
+Final full-gate retry continues after the gate-tail compatibility fix; XLL compilation and lint are already verified, with Wine blocked by host permissions.
