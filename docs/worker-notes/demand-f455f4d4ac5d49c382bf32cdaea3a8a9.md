@@ -4,3 +4,4 @@ Resolve generator lint and gate findings with focused checks, then run tools/gat
 Record validation results and any environment limits without changing protected files.
 Initial reproduction: generator Ruff check and lint baseline now pass; full gate is running.
 Focused MATLAB lint reproduces a gate failure: mh_style and mh_lint reject --ci; mh_metric accepts it. Check supported options and preserve lint enforcement.
+Fixed unsupported --ci on style/lint and formatted help comments; all three focused MISS_HIT checks now pass without suppressions.
