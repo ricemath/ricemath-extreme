@@ -15,7 +15,7 @@ func sampleReplay[T Float](t *testing.T) {
 	r := replayData[T, LMoments[T]](t, "sample_l_moments", SampleLMoments[T])
 	t.Logf("sample_l_moments f32=%v: %+v", is32[T](), r)
 	require(t, r.rows == 52 && r.errorRows == 16, r)
-	require(t, len(read("samples.tsv", 3).Rows) == 1298)
+	require(t, len(read("samples.tsv", 3).Rows) == 1748)
 }
 
 func TestSampleLMomentsSymmetry(t *testing.T) {
