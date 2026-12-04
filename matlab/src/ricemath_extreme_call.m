@@ -28,7 +28,7 @@ function [r, err] = ricemath_extreme_call(nout, name, varargin)
     [r, err] = ricemath_extreme_mex(name, varargin{:});
     if isempty(err)
         err = [];
-        return;
+        return
     end
     kinds = {'invalid_input', 'no_value', 'no_convergence', 'null_pointer', 'panic', ...
              'unknown_error'};
@@ -69,7 +69,7 @@ function text = shortest(value)
     for digits = 15:17
         text = sprintf('%.*g', digits, value);
         if str2double(text) == value
-            return;
+            return
         end
     end
 end
