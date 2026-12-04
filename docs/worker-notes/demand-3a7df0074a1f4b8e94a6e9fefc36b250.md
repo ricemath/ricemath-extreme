@@ -15,3 +15,4 @@ Review confirms row-major sample flattening, one-row struct fields, score column
 The cache-adjusted gate passed Rust, Python binding checks, and C checks again and has reached Go static analysis. Excel source changes remain limited to documentation corrections and replay shape coverage.
 Go static analysis reports zero issues and race tests pass. The gate is doing its configured cross builds before wasm replay; these builds use the writable caches and require no repository configuration changes.
 Configured Go cross builds passed; the gate has reached the wasm build and native/wasm bit replay stage. Next it will run the Excel fixture replay and lint checks.
+Wasm replay passed 15,429 native result rows with equal bits; Perl checks and replay passed. Wasm and results artifacts now exist, so the focused Excel tests are running while the gate checks MATLAB.
