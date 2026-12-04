@@ -13,3 +13,4 @@ Final gcc cross build and cppcheck pass. Verified the missing-compiler path prin
 Final clang-tidy passed without findings in excel-xll; focused XLL steps stop only at Wine runtime-directory permissions. Full gate is still progressing through existing Go checks. No SDK files, fixtures, core sources, Cargo files, or existing gate steps were changed.
 Full gate stopped in existing staticcheck because its default cache is outside writable roots. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache; this changes only process environment, not gate steps.
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
+Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
