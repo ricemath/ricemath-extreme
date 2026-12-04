@@ -42,9 +42,8 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
         if (name.includes("interval")) args.push(1.96);
         raw = args;
       } else {
-            : name.includes("estimator")
-              ? [1]
-              : [];
+        const tail = /gpd_fit_pwm|mean_excess|intervals_extremal_index/.test(name)
+          ? [0] : name.includes("runs_") ? [0, 1 + offset] : name.includes("estimator") ? [1] : [];
         args = [data, ...tail];
         raw = [...tail, [flat]];
       }
