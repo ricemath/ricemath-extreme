@@ -268,10 +268,14 @@ mod mutation_tests {
     #[test]
     fn compensated_sum_preserves_exact_origin_likelihood() {
         // Given repeated unit densities at the origin, when compensated, then each contributes -1.
-        for data in [&[0.0_f64][..], &[0.0, 0.0], &[0.0, 0.0, 0.0]] {
-            let ordinary = evaluate(data, &[0.0, 0.0, 1.0]).unwrap();
-            let compensated = super::evaluate_values(data.iter().copied(), &[0.0, 0.0, 1.0], true);
-            assert_eq!(compensated, Some(ordinary));
+        for (data, expected) in [
+            (&[0.0_f64][..], -1.0_f64),
+            (&[0.0, 0.0][..], -2.0),
+            (&[0.0, 0.0, 0.0][..], -3.0),
+        ] {
+            let result =
+                super::evaluate_values(data.iter().copied(), &[0.0, 0.0, 1.0], true).unwrap();
+            assert_eq!(result.0.to_bits(), expected.to_bits());
         }
     }
     #[test]
