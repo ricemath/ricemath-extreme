@@ -53,14 +53,14 @@ await test("Given native results, when bound functions run, then bits and Excel 
       const expected = numbers(output);
       assert.equal(actual.length, expected.length, label);
       expected.forEach((value, i): void => {
-        assert.ok(Object.is(actual[i], value), `${label}:${i}`);
+        assert.ok(Object.is(actual[i], value), `${label}:${String(i)}`);
       });
     } else {
       assert.throws(
         (): unknown => fn(...args),
         {
           code: status === "1" || status === "2" ? "#NUM!" : "#VALUE!",
-          ...(field === "-" ? {} : { message: new RegExp(`${field}:`) }),
+          ...(field === "-" ? {} : { message: new RegExp(`${String(field)}:`) }),
         },
         label,
       );
@@ -71,7 +71,7 @@ await test("Given native results, when bound functions run, then bits and Excel 
   assert.equal(replayed + [...skipped.values()].reduce((a, b): number => a + b, 0), rows.length);
   assert.equal((await fixtureRows("fixtures/samples")).length, 1298);
   console.log(
-    `Excel replayed ${replayed} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`,
+    `Excel replayed ${String(replayed)} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`,
   );
 });
 

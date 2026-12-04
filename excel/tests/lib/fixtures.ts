@@ -25,7 +25,7 @@ export async function results(): Promise<string[][]> {
   assert.ok(path, "RICEMATH_EXTREME_RESULTS must name the native results file");
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const rows = lines.filter((line): boolean => line.startsWith("R\t"));
-  assert.equal(lines.at(-1), `END ${rows.length}`);
+  assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   assert.ok(rows.length > 0);
   return rows.map((line): string[] => line.split("\t")).filter((row): boolean => row[1] === "f64");
 }

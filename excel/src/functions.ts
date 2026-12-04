@@ -248,12 +248,10 @@ export function point_process_log_likelihood(
  * @param threshold Finite known threshold in data units; pass observations in original units.
  * @returns Row [loc, scale, shape]; loc and scale in data units, shape unitless. */
 export function gpd_fit_mle(data: Grid, threshold: number): Grid {
-  return call((): number[][] =>
-    ((): number[][] => {
-      const v = engine().f64.gpdFitMle(threshold, data.flat());
-      return [[v.loc, v.scale, v.shape]];
-    })(),
-  );
+  return call((): Grid => {
+    const v = engine().f64.gpdFitMle(threshold, data.flat());
+    return [[v.loc, v.scale, v.shape]];
+  });
 }
 /** GPD log-likelihood maximized over scale at fixed shape.
  * @customfunction GPD_PROFILE_LOG_LIKELIHOOD
@@ -302,12 +300,10 @@ export function gev_variance(loc: number, scale: number, shape: number): number 
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Row [l1, l2, l3, t3]; first three in data units, t3 unitless. */
 export function gev_l_moments(loc: number, scale: number, shape: number): Grid {
-  return call((): number[][] =>
-    ((): number[][] => {
-      const v = engine().f64.gevLMoments(loc, scale, shape);
-      return [[v.l1, v.l2, v.l3, v.t3]];
-    })(),
-  );
+  return call((): Grid => {
+    const v = engine().f64.gevLMoments(loc, scale, shape);
+    return [[v.l1, v.l2, v.l3, v.t3]];
+  });
 }
 /** Population mean of the GPD.
  * @customfunction GPD_MEAN
@@ -334,12 +330,10 @@ export function gpd_variance(loc: number, scale: number, shape: number): number 
  * @param shape Finite unitless shape; finite results require shape < 1.
  * @returns Row [l1, l2, l3, t3]; first three in data units, t3 unitless. */
 export function gpd_l_moments(loc: number, scale: number, shape: number): Grid {
-  return call((): number[][] =>
-    ((): number[][] => {
-      const v = engine().f64.gpdLMoments(loc, scale, shape);
-      return [[v.l1, v.l2, v.l3, v.t3]];
-    })(),
-  );
+  return call((): Grid => {
+    const v = engine().f64.gpdLMoments(loc, scale, shape);
+    return [[v.l1, v.l2, v.l3, v.t3]];
+  });
 }
 /** Population GEV L-kurtosis.
  * @customfunction GEV_L_KURTOSIS
