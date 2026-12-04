@@ -35,19 +35,14 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
       let args: Arg[], raw: Arg[];
       if (name === "gpd_l_kurtosis") args = raw = [offset / 4];
       else if (name === "gpd_mean_excess") args = raw = [2 + offset, 0, 1, 0];
-      else if (/return_/.test(name)) {
+      else if (retu.includes('return_')n_')n_')n_')n_')n_')n_')n_')n_')n_')) {
         args = name.startsWith("gev")
           ? [10 + offset, 0, 1, offset / 10]
           : [10 + offset, 0.5, 0, 1, offset / 10];
-        if (/variance|interval/.test(name)) args.push(cov);
-        if (/interval/.test(name)) args.push(1.96);
+        if (/variance|interval/.tests('i.includes('interval')terval')terval')terval')terval')terval')terval')terval')terval')terval')) args.push(1.96);
         raw = args;
       } else {
-        const tail = /gpd_fit_pwm|mean_excess|intervals_extremal_index/.test(name)
-          ? [0]
-          : /runs_/.test(name)
-            ? [0, 1 + offset]
-            : /estimator/.test(name)
+        const tail = /gpd_fit_pwm|mean_incl.includes('runs_')des('runs_')des('runs_')des('runs_')des('runsincl.includes('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')
               ? [1]
               : [];
         args = [data, ...tail];
