@@ -1,10 +1,18 @@
 /* Given the XLL, registration and UDF calls must preserve the C ABI and bits. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <winnt.h>
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_extreme.h"
-typedef XLOPER12 *(WINAPI *Udf)(double, double, double, double);
+typedef XLOPER12 *(__stdcall *Udf)(double, double, double, double);
 typedef int32_t (*Core)(double, double, double, double, double *, rm_extreme_error_detail *);
 static struct { const char *symbol; const char *id; Core core; unsigned seen; } rows[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, "EXTREME." #id, rm_extreme_##name, 0},
@@ -24,8 +32,8 @@ static int equal(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+__declspec(dllexport) int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args);
+int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     static XCHAR path[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = path; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
@@ -48,7 +56,7 @@ static void test_udf(HMODULE module, size_t i) {
     FARPROC address = GetProcAddress(module, rows[i].symbol);
     Udf udf = NULL;
     _Static_assert(sizeof udf == sizeof address, "Windows function pointer size");
-    memcpy(&udf, &address, sizeof udf);
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
     check(udf != NULL);
     if (udf == NULL) { return; }
     double expected = 0;
@@ -56,7 +64,10 @@ static void test_udf(HMODULE module, size_t i) {
     XLOPER12 *actual = udf(1, 0, 2, 0.1);
     check(actual != NULL);
     if (actual == NULL) { return; }
-    check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof expected) == 0);
+    uint64_t actual_bits = 0, expected_bits = 0;
+    memcpy(&actual_bits, &actual->val.num, sizeof actual_bits);
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    check(actual->xltype == xltypeNum && actual_bits == expected_bits);
     actual = udf(1, 0, -1, 0.1);
     check(actual->xltype == xltypeErr && actual->val.err == xlerrNum);
     if (strcmp(rows[i].symbol, "xll_gev_ln_pdf") == 0) {
@@ -70,11 +81,11 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
     if (module == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
-    typedef int (WINAPI *Lifecycle)(void);
-    typedef XLOPER12 *(WINAPI *Manager)(const XLOPER12 *);
+    typedef int (__stdcall *Lifecycle)(void);
+    typedef XLOPER12 *(__stdcall *Manager)(const XLOPER12 *);
     FARPROC address = GetProcAddress(module, "xlAutoOpen");
     Lifecycle open = NULL;
-    memcpy(&open, &address, sizeof open);
+    memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); test_udf(module, i); }
@@ -83,7 +94,7 @@ int main(int argc, char **argv) {
     check(frees == 2);
     address = GetProcAddress(module, "xlAddInManagerInfo12");
     Manager manager = NULL;
-    memcpy(&manager, &address, sizeof manager);
+    memcpy((void *)&manager, (const void *)&address, sizeof manager);
     check(manager != NULL);
     if (manager != NULL) {
         XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
@@ -93,7 +104,7 @@ int main(int argc, char **argv) {
     }
     address = GetProcAddress(module, "xlAutoClose");
     Lifecycle close = NULL;
-    memcpy(&close, &address, sizeof close);
+    memcpy((void *)&close, (const void *)&address, sizeof close);
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(module) != 0);

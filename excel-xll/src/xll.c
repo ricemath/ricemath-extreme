@@ -1,9 +1,13 @@
 /* Native Excel entry points; every cell result belongs to its calling thread. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_extreme.h"
-typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
+typedef int (__stdcall *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 typedef int32_t (*Scalar4)(double, double, double, double, double *, rm_extreme_error_detail *);
 static _Thread_local XLOPER12 result;
 static XLOPER12 *scalar4(Scalar4 fn, double x, double loc, double scale, double shape) {
@@ -15,8 +19,8 @@ static XLOPER12 *scalar4(Scalar4 fn, double x, double loc, double scale, double 
     return &result;
 }
 #define UDF(name, id, shape, help) \
-    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double x, double loc, double scale, double xi); \
-    XLOPER12 *WINAPI xll_##name(double x, double loc, double scale, double xi) { \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name(double x, double loc, double scale, double xi); \
+    XLOPER12 *__stdcall xll_##name(double x, double loc, double scale, double xi) { \
         return shape(rm_extreme_##name, x, loc, scale, xi); \
     }
 #include "udf_list.h"
@@ -53,14 +57,14 @@ static int register_row(Excel12v excel, XLOPER12 *module, size_t i) {
     XLOPER12 registered = {0};
     return excel(xlfRegister, &registered, 15, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
-__declspec(dllexport) int WINAPI xlAutoOpen(void);
-int WINAPI xlAutoOpen(void) {
+__declspec(dllexport) int __stdcall xlAutoOpen(void);
+int __stdcall xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     if (host == NULL) { return 0; }
     FARPROC address = GetProcAddress(host, "MdCallBack12");
     Excel12v excel = NULL;
     _Static_assert(sizeof excel == sizeof address, "Windows function pointer size");
-    memcpy(&excel, &address, sizeof excel);
+    memcpy((void *)&excel, (const void *)&address, sizeof excel);
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
@@ -72,10 +76,10 @@ int WINAPI xlAutoOpen(void) {
     if (excel(xlFree, NULL, 1, args) != xlretSuccess) { ok = 0; }
     return ok;
 }
-__declspec(dllexport) int WINAPI xlAutoClose(void);
-int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
+__declspec(dllexport) int __stdcall xlAutoClose(void);
+int __stdcall xlAutoClose(void) { return 1; }
+__declspec(dllexport) XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     result.xltype = xltypeErr;
     result.val.err = xlerrValue;
