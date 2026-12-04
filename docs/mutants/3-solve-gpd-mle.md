@@ -42,3 +42,7 @@ the packet, with library tests and this row's integration test target; supplemen
 cover tests added after the sweep's source snapshot. The unrestricted command generates
 570 mutations; its initial run was stopped to prioritize the named 36 within the session.
 No claim is made about the other 534 mutations.
+
+The selected sweep reported 25 caught and 11 missed; its final `--iterate` run
+reported one additional caught and ten missed, with no timeouts or unviable cases.
+Every final missed mutation is listed in the equivalence table above.
