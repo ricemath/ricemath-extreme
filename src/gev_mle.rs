@@ -209,6 +209,19 @@ mod mutation_tests {
     use crate::special::log1p_ratio;
 
     #[test]
+    fn invalid_support_never_returns_a_likelihood() {
+        // Given an endpoint, an exterior point or overflow, when evaluated, then return None.
+        for (x, shape) in [(1.0_f64, -1.0), (2.0, -1.0), (f64::MAX, 2.0)] {
+            for compensated in [false, true] {
+                assert!(
+                    super::evaluate_values([x].into_iter(), &[0.0, 0.0, shape], compensated)
+                        .is_none()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn switch_boundary_uses_the_supplied_ratio() {
         // Given |u|=1/8, when the cached ratio changes by one ulp, the closed branch observes it.
         for u in [-0.125_f64, 0.125] {

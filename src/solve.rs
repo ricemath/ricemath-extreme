@@ -186,7 +186,7 @@ mod tests {
         let cases: [Case; 4] = [
             (|x| x * x * x, -2.0, 4.0, 8.0, 2.0, 34),
             (|x| -(x * x * x), -2.0, 4.0, -8.0, 2.0, 34),
-            (|x| x.powi(9), 0.0, 2.0, 1.0, 1.0, 24),
+            (|x| Float::powf(x, 9.0), 0.0, 2.0, 1.0, 1.0, 24),
             (|x| -Float::exp(x), 0.5, 2.0, -core::f64::consts::E, 1.0, 30),
         ];
         for (f, lo, hi, target, root, count) in cases {
