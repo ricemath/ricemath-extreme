@@ -2,3 +2,4 @@ Implement the four-function native Excel XLL, its ABI declarations, registration
 Read the project plan and provenance before implementation; preserve existing gate steps and library sources.
 Write the harness first, then validate the failing base and the completed cross build where tools permit.
 Record tool availability, validation results, and limitations here for the launcher commit.
+Harness-first compile failed as expected on missing xll_abi.h; wrote own ABI, four scalar UDFs and registration. All cross tools are installed. Public reference reading is blocked by no-network and provenance/path rules; no SDK file was read.
