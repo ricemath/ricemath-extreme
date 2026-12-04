@@ -32,14 +32,14 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
         double a[6] = {0}; XLOPER12 x = {0}; XLOPER12 v = {0}; (void)x; (void)v; (void)a; size_t scalar_count = lead; \
         if (length < scalar_count) { return NULL; } \
         for (size_t j = 0; j < scalar_count; ++j) { a[j] = values[j]; } \
-        if (strstr(names, "data") != NULL) { x = multi(input_cells, values + lead, length - lead); } \
+        if (strstr(names, "data") != NULL) { x = multi(input_cells, values + (lead), length - (lead)); } \
         if (strstr(names, "cov") != NULL) { \
-            size_t offset = strstr(names, ",z") != NULL ? lead - 1 : lead; \
-            if (length != offset + 9 + (lead - offset)) { return NULL; } \
+            size_t offset = strstr(names, ",z") != NULL ? (lead) - 1 : (lead); \
+            if (length != offset + 9 + ((lead) - offset)) { return NULL; } \
             v = multi(cov_cells, values + offset, 9); \
-            if (offset != lead) { a[offset] = values[offset + 9]; } \
+            if (offset != (lead)) { a[offset] = values[offset + 9]; } \
         } \
-        return fn invoke; \
+        static XLOPER12 snapshot; snapshot = *fn invoke; return &snapshot; \
     }
 #include "udf_list.h"
 #undef SHAPE

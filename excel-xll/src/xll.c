@@ -68,7 +68,7 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
     typedef int32_t (*Core_##tag) csig; \
-    static XLOPER12 *tag(Core_##tag fn, EXPAND(SIG_##tag)) { \
+    static XLOPER12 *(tag)(Core_##tag fn, EXPAND(SIG_##tag)) { \
         Range d = {0}; Range v = {0}; size_t whole = 0; size_t count = 0; double out[9] = {0}; \
         rm_extreme_params fit = {0}; rm_extreme_l_moments lm = {0}; int code = 0; \
         (void)d; (void)v; (void)whole; (void)count; (void)fit; (void)lm; \
