@@ -20,3 +20,4 @@ Rerunning the full gate with XDG_CACHE_HOME=/tmp/ricemath-matlab-cache; cached b
 The rerun passed Rust/no_std, documentation, and Python checks. The initial failure was cache permissions only; waiting for remaining language checks with the writable cache.
 Go staticcheck and golangci-lint now pass with 0 issues using the writable cache. The gate has moved to Go race tests and benchmarks.
 Go race tests and benchmarks passed. The gate is building its cross-target Go checks before the remaining bindings; source and focused test results remain unchanged.
+Go cross builds passed; WebAssembly replay matched all 15,429 native rows. The gate has reached Perl, with MATLAB steps next.
