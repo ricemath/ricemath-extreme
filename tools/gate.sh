@@ -8,6 +8,9 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+# Tool caches live in the build tree: a home cache can reject writes.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
+mkdir -p "$XDG_CACHE_HOME"
 export CARGO_NET_OFFLINE=true
 export GOTOOLCHAIN=local
 export GOPROXY=off
@@ -202,8 +205,9 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
+mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && GOLANGCI_LINT_CACHE="$XDG_CACHE_HOME/golangci-lint" golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
