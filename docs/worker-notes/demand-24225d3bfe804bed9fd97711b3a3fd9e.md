@@ -5,3 +5,4 @@ Inspection: the named Go files have no suppressions, and the Rust baseline conta
 Go vet passes on the base; golangci-lint is running to identify whether either task site still needs a code change. Existing Newton and return-level tests cover the affected callers.
 Confirmed: golangci-lint reports 0 issues, Go vet passes, clippy passes, and check_lints.py passes with the existing single unrelated Rust exception. Both requested sites qualify for the packet’s already-fixed skip; no source or baseline edits are needed.
 Focused Newton and return-level replay tests pass (0.099 s). The requested source files, baseline, and public API files remain identical to the base; the full gate has reached workspace tests.
+The full gate is compiling workspace tests; all completed lint and fixture-integrity checks pass. No implementation changes are warranted for the two already-cleared sites.
