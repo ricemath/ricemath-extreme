@@ -73,8 +73,8 @@ func halve[T Float](eval newtonEval[T], theta, d []T, current T) (next []T, p ne
 		for i := range next {
 			next[i] = theta[i] + d[i]
 		}
-		if p, good := eval(next); good && isFinite(p.v) && p.v >= current-slack {
-			return next, p, halves == 0, true
+		if trial, good := eval(next); good && isFinite(trial.v) && trial.v >= current-slack {
+			return next, trial, halves == 0, true
 		}
 		for i := range d {
 			d[i] *= 0.5
