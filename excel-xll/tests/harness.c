@@ -12,6 +12,7 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_extreme.h"
+#include "replay.c"
 typedef XLOPER12 *(__stdcall *Udf)(double, double, double, double);
 typedef int32_t (*Core)(double, double, double, double, double *, rm_extreme_error_detail *);
 static struct { const char *symbol; const char *id; Core core; unsigned seen; } rows[] = {
@@ -108,6 +109,7 @@ int main(int argc, char **argv) {
     memcpy((void *)&close, (const void *)&address, sizeof close);
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
+    check(argc >= 3 && replay(module, argc >= 3 ? argv[2] : "") == 0);
     check(FreeLibrary(module) != 0);
     (void)printf("XLL: %u UDFs, registration, bits, errors, lifecycle: %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
