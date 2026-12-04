@@ -115,6 +115,7 @@ generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for 31 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 | WASM-1 to -5 | WebAssembly module `wasm/`, private JavaScript wrapper and declarations, fixture replay with native bits, gate-checked Node example, docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python ctypes package, f64 and f32 calls, fixture and thread replay, checked example, docs/python.md | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file (and its own solver file) and spec file and creates its
 own test file, so the seven rows without a dependency run in parallel without conflicts.
