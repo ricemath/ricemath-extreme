@@ -13,7 +13,7 @@ values copied from the implementation.
 | `gev.rs:244`, `gev_quantile` | `<` to `<=` | Killed: zero shape must report the specific missing-upper-end reason. |
 | `gpd.rs:247`, `gpd_quantile` | `<` to `<=` | Killed: zero shape must report the specific missing-upper-end reason. |
 | `likelihood.rs:274`, `ratio_derivatives` | `<` to `<=` | Killed: the exact half-boundary derivative identity distinguishes the rounded series and closed-form results. |
-| `likelihood.rs:311:27`, `derivatives` | `||` to `&&` | Killed: overflowing standardization with zero shape must report the support-validation reason before downstream NaN arithmetic. |
+| `likelihood.rs:311:27`, `derivatives` | `||` to `&&` | Killed: a finite standardized input can have a nonfinite shape product, so that product must independently trigger the support-validation reason. |
 | `likelihood.rs:311:45`, `derivatives` | `||` to `&&` | Killed: finite positive standardized input with overflowing shape product must report the support-validation reason. |
 | `newton.rs:15`, `direction` | `>` to `>=` | Killed: tied positive pivots select different rows and give different signs for an exactly zero solution component. |
 | `newton.rs:20`, `direction` | `||` to `&&` | Killed: a one-dimensional infinite pivot must return `None` rather than a finite zero direction. |
