@@ -116,8 +116,58 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::newton_max;
+    use super::{direction, newton_max};
     use crate::{Error, Float};
+
+    #[test]
+    fn tied_pivot_keeps_first_row() {
+        // Both rows have equal pivot magnitude; the chosen row fixes zero signs.
+        let result = direction([[1.0_f64, 0.0], [1.0, 1.0]], [0.0; 2]).unwrap();
+        assert_eq!(result.map(f64::to_bits), [(-0.0_f64).to_bits(), 0]);
+    }
+
+    #[test]
+    fn nonfinite_pivot_is_rejected() {
+        assert_eq!(direction([[f64::INFINITY]], [1.0]), None);
+    }
+
+    #[test]
+    fn zero_slope_uses_gradient_fallback() {
+        let calls = core::cell::Cell::new(0);
+        let result = newton_max(
+            |_| {
+                calls.set(calls.get() + 1);
+                Some((0.0_f64, [0.0], [[1.0]]))
+            },
+            [-0.0],
+            [1.0],
+        )
+        .unwrap();
+        assert_eq!(result.map(f64::to_bits), [0]);
+        assert_eq!(calls.get(), 2);
+    }
+
+    #[test]
+    fn zero_objective_still_has_roundoff_slack() {
+        let calls = core::cell::Cell::new(0);
+        let result = newton_max(
+            |p: &[f64; 1]| {
+                calls.set(calls.get() + 1);
+                // Script the evaluator at the start and at the proposed step:
+                // a decrease of four epsilons is within the eight-epsilon slack.
+                match *p {
+                    [0.0] => Some((0.0, [1.0], [[-1.0]])),
+                    [1.0] => Some((-4.0 * f64::EPSILON, [0.0], [[-1.0]])),
+                    _ => None,
+                }
+            },
+            [0.0],
+            [1.0],
+        )
+        .unwrap();
+        assert_eq!(result.map(f64::to_bits), [1.0_f64.to_bits()]);
+        assert_eq!(calls.get(), 3);
+    }
 
     #[test]
     fn quadratic_one_step() -> Result<(), Error> {
