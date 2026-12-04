@@ -12,12 +12,12 @@ mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function sandbox({ missingTool, missingTarget, rustupFails, module, component } = {}) {
+function sandbox({ missingTool, missingTarget, rustupFails, module, component, ready } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'extreme-gate-'));
   const bin = join(home, 'bin');
   mkdirSync(bin);
   // These shell utilities support the prerequisite checks, not build steps.
-  for (const name of ['dirname', 'grep']) {
+  for (const name of ['dirname', 'grep', 'mkdir']) {
     symlinkSync(`/usr/bin/${name}`, join(bin, name));
   }
   for (const name of tools) {
@@ -25,7 +25,7 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component } 
     let body = 'exit 0';
     if (name === 'cargo') {
       body = 'echo "unexpected cargo invocation" >&2; exit 73';
-      if (component) body = `case "$*" in
+      if (component || ready) body = `case "$*" in
         '${component} --version') exit 9 ;;
         'fmt --version' | 'clippy --version') exit 0 ;;
         *) echo "unexpected cargo invocation" >&2; exit 73 ;;
@@ -33,6 +33,11 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component } 
     }
     if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter(t => t !== missingTarget).join(' ')}`;
+    }
+    if (name === 'node' && ready) {
+      body = `test "$1" = --test && test -f "$2" || exit 74
+        echo 'prerequisites passed; regression test file exists'
+        exit 73`;
     }
     if ((name === 'perl' || name === 'python3') && module) {
       body = `case "$*" in *${module}*) exit 9 ;; esac\nexit 0`;
@@ -90,6 +95,15 @@ if (process.argv[2] === '--wasm-types') {
     });
   }
 
+  test('complete prerequisites reach the existing regression file before any build', () => {
+    const { home, bin } = sandbox({ ready: true });
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /== gate prerequisite regression tests/);
+    assert.match(result.stdout, /prerequisites passed; regression test file exists/);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+
   function pins(contents) {
     const dir = mkdtempSync(join(tmpdir(), 'extreme-pins-'));
     if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
@@ -124,6 +138,7 @@ if (process.argv[2] === '--wasm-types') {
   for (const action of [
     `actions/checkout@${'a'.repeat(39)} # v4`,
     `actions/checkout@${'a'.repeat(40)}`,
+    `actions/checkout@${'a'.repeat(40)} #v4`,
     `actions/checkout@${'g'.repeat(40)} # v4`,
     'actions/checkout@v4',
   ]) {
