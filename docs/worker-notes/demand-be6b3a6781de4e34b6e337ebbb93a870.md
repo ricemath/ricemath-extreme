@@ -5,3 +5,4 @@ Keep generated output reproducible and preserve the existing C boundary contract
 Read the C header and scalar gateway: all new output buffers have fixed sizes; preserve broadcasting for scalar exports and validate vectors for slice exports.
 The new test failed on the scalar-only base as required (missing sample_l_moments); generated all 26 wrappers and added slice, fixed buffer, and checked count handling.
 Focused Octave execution is running; MATLAB style, lint, and metrics passed. Split generator argument classification to meet Python complexity lint.
+C lint required smaller argument-check functions; refactored validation without changing behavior. Switched shape replay to textscan to meet the under-one-minute test limit.

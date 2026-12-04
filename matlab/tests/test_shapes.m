@@ -46,17 +46,19 @@ end
 %! fid = fopen(getenv('RICEMATH_EXTREME_RESULTS'), 'r');
 %! assert(fid >= 0);
 %! unwind_protect
-%!   line = fgetl(fid);
-%!   while ischar(line)
-%!     f = strsplit(line, "\t", 'CollapseDelimiters', false);
-%!     if numel(f) >= 7 && strcmp(f{1}, 'R') && strcmp(f{7}, '0')
-%!       j = find(ids == str2double(f{3}));
-%!       precision = 1 + strcmp(f{2}, 'f32');
-%!       if ~isempty(j) && seen(j, precision) == 0
-%!         cls = 'double';
-%!         if precision == 2
-%!           cls = 'single';
-%!         end
+%!   columns = textscan(fid, '%s%s%d%s%s%s%d%s', 'Delimiter', "\t");
+%!   for j = 1:26
+%!     for precision = 1:2
+%!       cls = 'double';
+%!       tag = 'f64';
+%!       if precision == 2
+%!         cls = 'single';
+%!         tag = 'f32';
+%!       end
+%!       row = find(columns{3} == ids(j) & columns{7} == 0 & ...
+%!                  strcmp(columns{2}, tag), 1);
+%!       assert(~isempty(row));
+%!       f = {[], [], [], [], columns{5}{row}, columns{6}{row}};
 %!         a = decode_bits(f{5}, cls);
 %!         n = counts(j);
 %!         args = num2cell(a(1:n));
@@ -82,9 +84,7 @@ end
 %!         assert(raw_bits(got), raw_bits(decode_bits(f{6}, cls)));
 %!         assert_bad(names{j}, bad);
 %!         seen(j, precision) = 1;
-%!       end
 %!     end
-%!     line = fgetl(fid);
 %!   end
 %! unwind_protect_cleanup
 %!   fclose(fid);

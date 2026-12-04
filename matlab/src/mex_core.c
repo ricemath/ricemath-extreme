@@ -48,6 +48,24 @@ static int same_dims(const mxArray *a, const mxArray *b)
                   (size_t)mxGetNumberOfDimensions(a) * sizeof(mwSize)) == 0;
 }
 
+static void check_slice_arg(const mxArray *a, int kind, size_t count)
+{
+    if (kind == 1 || kind == 9) {
+        if (mxGetNumberOfDimensions(a) != 2 ||
+            (count != 0 && mxGetM(a) != 1 && mxGetN(a) != 1) ||
+            (kind == 9 && count != 9)) {
+            mexErrMsgIdAndTxt(RM_ID_ARGS, "expected a vector (cov requires 9 elements)");
+        }
+    } else if (count != 1) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "slice calls require scalar parameters");
+    } else if (kind == 2) {
+        double v = mxGetScalar(a);
+        if (!isfinite(v) || v < 0 || v >= (double)SIZE_MAX || floor(v) != v) {
+            mexErrMsgIdAndTxt(RM_ID_ARGS, "count must be a whole size_t value");
+        }
+    }
+}
+
 /* Check the arguments and fill args: class, broadcast shape, data pointers. */
 static void read_args(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[], rm_mex_args *args)
 {
@@ -65,21 +83,7 @@ static void read_args(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[]
         args->count[j] = mxGetNumberOfElements(a);
         args->data[j] = mxGetData(a);
         if (entry->slice >= 0) {
-            int kind = entry->kinds[j];
-            if (kind == 1 || kind == 9) {
-                if (mxGetNumberOfDimensions(a) != 2 ||
-                    (args->count[j] != 0 && mxGetM(a) != 1 && mxGetN(a) != 1) ||
-                    (kind == 9 && args->count[j] != 9)) {
-                    mexErrMsgIdAndTxt(RM_ID_ARGS, "expected a vector (cov requires 9 elements)");
-                }
-            } else if (args->count[j] != 1) {
-                mexErrMsgIdAndTxt(RM_ID_ARGS, "slice calls require scalar parameters");
-            } else if (kind == 2) {
-                double v = mxGetScalar(a);
-                if (!isfinite(v) || v < 0 || v >= (double)SIZE_MAX || floor(v) != v) {
-                    mexErrMsgIdAndTxt(RM_ID_ARGS, "count must be a whole size_t value");
-                }
-            }
+            check_slice_arg(a, entry->kinds[j], args->count[j]);
             continue;
         }
         if (args->count[j] == 1) {
@@ -107,14 +111,14 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, doubl
 {
     double in[RM_MEX_MAX_IN] = {0};
     double res[RM_MEX_MAX_OUT];
+    size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
+    const double *slice = len > 0 ? (const double *)args->data[entry->slice] : in;
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
             if (j == entry->slice) { continue; }
             const double *p = (const double *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
-        size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
-        const double *slice = len > 0 ? (const double *)args->data[entry->slice] : in;
         int32_t st = entry->f64(in, slice, len, res, detail);
         if (st != 0) {
             return st;
@@ -135,14 +139,14 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float
 {
     float in[RM_MEX_MAX_IN] = {0};
     float res[RM_MEX_MAX_OUT];
+    size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
+    const float *slice = len > 0 ? (const float *)args->data[entry->slice] : in;
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
             if (j == entry->slice) { continue; }
             const float *p = (const float *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
-        size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
-        const float *slice = len > 0 ? (const float *)args->data[entry->slice] : in;
         int32_t st = entry->f32(in, slice, len, res, detail);
         if (st != 0) {
             return st;
