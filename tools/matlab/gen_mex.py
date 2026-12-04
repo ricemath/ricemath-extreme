@@ -41,7 +41,7 @@ def parse() -> tuple[list[dict], dict[str, list[str]]]:
         if match:
             funcs[match.group(1)] = {"args": match.group(2), "doc": doc}
         doc = ""
-    return [bind(n, f, funcs, structs) for n, f in funcs.items() if not n.endswith("_f32")], structs
+    return [bind(n, f, funcs, structs) for n, f in funcs.items() if not n.endswith("_f32") and n != "error_kind"], structs
 
 
 def split_args(text: str) -> list[tuple[str, str]]:

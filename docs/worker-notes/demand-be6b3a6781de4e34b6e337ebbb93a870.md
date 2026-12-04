@@ -3,3 +3,4 @@ Read the plan, C API contract, and existing generator before changing the bindin
 Write shape coverage first, then regenerate wrappers and verify focused checks and the gate.
 Keep generated output reproducible and preserve the existing C boundary contract.
 Read the C header and scalar gateway: all new output buffers have fixed sizes; preserve broadcasting for scalar exports and validate vectors for slice exports.
+The new test failed on the scalar-only base as required (missing sample_l_moments); generated all 26 wrappers and added slice, fixed buffer, and checked count handling.

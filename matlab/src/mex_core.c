@@ -1,6 +1,8 @@
 /* The MEX gateway over the ricemath-extreme C library. One translation unit.
  * Call: ricemath_extreme_mex('version'), ricemath_extreme_mex('functions'), or
  * ricemath_extreme_mex(name, a1, a2, ...) with real arrays of one class (double or single). */
+#include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -57,11 +59,29 @@ static void read_args(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[]
     args->nin = entry->nin;
     for (int j = 0; j < entry->nin; j++) {
         const mxArray *a = prhs[j + 1];
-        if (mxIsComplex(a) || !(args->single ? mxIsSingle(a) : mxIsDouble(a))) {
+        if (mxIsSparse(a) || mxIsComplex(a) || !(args->single ? mxIsSingle(a) : mxIsDouble(a))) {
             mexErrMsgIdAndTxt(RM_ID_ARGS, "inputs must be real and all double or all single");
         }
         args->count[j] = mxGetNumberOfElements(a);
         args->data[j] = mxGetData(a);
+        if (entry->slice >= 0) {
+            int kind = entry->kinds[j];
+            if (kind == 1 || kind == 9) {
+                if (mxGetNumberOfDimensions(a) != 2 ||
+                    (args->count[j] != 0 && mxGetM(a) != 1 && mxGetN(a) != 1) ||
+                    (kind == 9 && args->count[j] != 9)) {
+                    mexErrMsgIdAndTxt(RM_ID_ARGS, "expected a vector (cov requires 9 elements)");
+                }
+            } else if (args->count[j] != 1) {
+                mexErrMsgIdAndTxt(RM_ID_ARGS, "slice calls require scalar parameters");
+            } else if (kind == 2) {
+                double v = mxGetScalar(a);
+                if (!isfinite(v) || v < 0 || v >= (double)SIZE_MAX || floor(v) != v) {
+                    mexErrMsgIdAndTxt(RM_ID_ARGS, "count must be a whole size_t value");
+                }
+            }
+            continue;
+        }
         if (args->count[j] == 1) {
             continue;
         }
@@ -73,7 +93,7 @@ static void read_args(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[]
     shape = shape != NULL ? shape : prhs[1];
     args->dims = mxGetDimensions(shape);
     args->ndims = mxGetNumberOfDimensions(shape);
-    args->n = mxGetNumberOfElements(shape);
+    args->n = entry->slice >= 0 ? 1 : mxGetNumberOfElements(shape);
 }
 
 static mxArray *make_array(const rm_mex_args *args)
@@ -85,19 +105,26 @@ static mxArray *make_array(const rm_mex_args *args)
 static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, double *out[],
                        rm_extreme_error_detail *detail)
 {
-    double in[RM_MEX_MAX_IN];
+    double in[RM_MEX_MAX_IN] = {0};
     double res[RM_MEX_MAX_OUT];
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
+            if (j == entry->slice) { continue; }
             const double *p = (const double *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
-        int32_t st = entry->f64(in, res, detail);
+        size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
+        const double *slice = len > 0 ? (const double *)args->data[entry->slice] : in;
+        int32_t st = entry->f64(in, slice, len, res, detail);
         if (st != 0) {
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
-            out[k][i] = res[k];
+            if (entry->slice >= 0 && entry->fields[0] == NULL) {
+                out[0][k] = res[k];
+            } else {
+                out[k][i] = res[k];
+            }
         }
     }
     return 0;
@@ -106,19 +133,26 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, doubl
 static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float *out[],
                        rm_extreme_error_detail *detail)
 {
-    float in[RM_MEX_MAX_IN];
+    float in[RM_MEX_MAX_IN] = {0};
     float res[RM_MEX_MAX_OUT];
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
+            if (j == entry->slice) { continue; }
             const float *p = (const float *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
-        int32_t st = entry->f32(in, res, detail);
+        size_t len = entry->slice >= 0 ? args->count[entry->slice] : 0;
+        const float *slice = len > 0 ? (const float *)args->data[entry->slice] : in;
+        int32_t st = entry->f32(in, slice, len, res, detail);
         if (st != 0) {
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
-            out[k][i] = res[k];
+            if (entry->slice >= 0 && entry->fields[0] == NULL) {
+                out[0][k] = res[k];
+            } else {
+                out[k][i] = res[k];
+            }
         }
     }
     return 0;
@@ -134,8 +168,12 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
     int32_t status;
     read_args(entry, nrhs, prhs, &args);
     memset(&detail, 0, sizeof detail);
-    for (int k = 0; k < entry->nout; k++) {
-        arrays[k] = make_array(&args);
+    int narrays = entry->fields[0] == NULL ? 1 : entry->nout;
+    for (int k = 0; k < narrays; k++) {
+        arrays[k] = entry->slice >= 0
+            ? mxCreateNumericMatrix((mwSize)(narrays == 1 ? entry->nout : 1), 1,
+                                    args.single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL)
+            : make_array(&args);
         out64[k] = (double *)mxGetData(arrays[k]);
         out32[k] = (float *)mxGetData(arrays[k]);
     }
