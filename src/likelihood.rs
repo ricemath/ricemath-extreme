@@ -468,3 +468,16 @@ pub fn gpd_observed_information<T: Float>(
     let [_, [_, ss, sx], [_, xs, xx]] = derivatives(data, threshold, scale, shape, false)?.1;
     Ok([finite_vector([ss, sx])?, finite_vector([xs, xx])?])
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::ratio_derivatives;
+
+    #[test]
+    fn half_boundary_first_derivative() {
+        // At 1/2 the derivative reduces to 4/3 - 4 ln(3/2).
+        let expected = 4.0 / 3.0 - 4.0 * libm::log(1.5);
+        let (first, _) = ratio_derivatives(0.5_f64, 2.0 * libm::log(1.5));
+        assert_eq!(first.to_bits(), expected.to_bits());
+    }
+}

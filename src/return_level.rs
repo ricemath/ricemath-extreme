@@ -506,3 +506,15 @@ pub fn gpd_return_level_interval<T: Float>(
     let width = z * variance.sqrt();
     Ok([value(level - width)?, value(level + width)?])
 }
+
+#[cfg(test)]
+mod mutation_tests {
+    use super::delta_h;
+
+    #[test]
+    fn negative_half_uses_closed_form() {
+        // At -1/2, exact mathematics reduces h to 4 - 6 / sqrt(e).
+        let expected = 4.0 - 6.0 * libm::exp(-0.5);
+        assert_eq!(delta_h(-0.5_f64).to_bits(), expected.to_bits());
+    }
+}
