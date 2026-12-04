@@ -1,4 +1,4 @@
-Previously uncaught: 19; killed by this row: 12; equivalent: 7.
+Previously uncaught: 19; killed by this row: 11; equivalent: 8.
 
 Locations below use the original production line numbers, which are unchanged.
 The tests inspect public error reasons, exact arithmetic and zero signs, and private
@@ -17,7 +17,7 @@ values copied from the implementation.
 | `likelihood.rs:311:45`, `derivatives` | `||` to `&&` | Killed: finite positive standardized input with overflowing shape product must report the support-validation reason. |
 | `newton.rs:15`, `direction` | `>` to `>=` | Killed: tied positive pivots select different rows and give different signs for an exactly zero solution component. |
 | `newton.rs:20`, `direction` | `||` to `&&` | Killed: a one-dimensional infinite pivot must return `None` rather than a finite zero direction. |
-| `newton.rs:40`, `direction` | `+` to `*` | Killed: the exact triangular system with solution `(1, 2, 3)` requires summing both off-diagonal contributions. |
+| `newton.rs:40`, `direction` | `+` to `*` | Equivalent: `skip(i * 1)` includes only one extra term, the finite diagonal multiplied by the still-zero `d[i]`, which adds zero to the initial zero accumulator. |
 | `newton.rs:69`, `newton_max` | `>` to `>=` | Killed: zero slope at negative zero must use the gradient fallback and return positive zero. |
 | `newton.rs:73`, `newton_max` | `+` to `*` | Killed: an objective of zero still permits a decrease of four epsilons under the eight-epsilon slack. |
 | `return_level.rs:162`, `delta_h` | `<` to `<=` | Killed: at negative one half the identity `h = 4 - 6 / sqrt(e)` distinguishes the rounded evaluation paths. |
