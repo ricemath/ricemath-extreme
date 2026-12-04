@@ -75,7 +75,11 @@ function got = replay_row(name, layout, single_type, argbits)
         args{j} = flat(pos:end);
     end
     fun = str2func(['ricemath.extreme.' name]);
-    [r, err] = fun(args{:});
+    try
+        [r, err] = fun(args{:});
+    catch e
+        error('%s: %s (arguments %s)', name, e.message, argbits);
+    end
     if isempty(err)
         if isstruct(r)
             r = cellfun(@(c) r.(c)(:)', fieldnames(r), 'UniformOutput', false);
