@@ -1,3 +1,4 @@
+package main;
 use strict;
 use warnings;
 use Math::RiceMath::Extreme qw(gev_cdf gpd_quantile gev_l_moments mean_excess gev_pdf);

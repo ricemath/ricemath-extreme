@@ -99,7 +99,7 @@ The gate runs these steps for `perl/`:
 
 A policy may be switched off on one line only with a reason:
 
-```perl
+```text
 ## no critic (Policy::Name) -- reason
 ```
 
@@ -112,6 +112,7 @@ temporary copy of `perl/`.
 The script `perl/examples/example.pl`:
 
 ```perl
+package main;
 use strict;
 use warnings;
 use Math::RiceMath::Extreme qw(gev_cdf gpd_quantile gev_l_moments mean_excess gev_pdf);
