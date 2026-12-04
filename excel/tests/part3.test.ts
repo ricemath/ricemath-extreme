@@ -39,6 +39,7 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
         args = name.startsWith("gev")
           ? [10 + offset, 0, 1, offset / 10]
           : [10 + offset, 0.5, 0, 1, offset / 10];
+        if (/variance|interval/.test(name)) args.push(cov);
         if (name.includes("interval")) args.push(1.96);
         raw = args;
       } else {
