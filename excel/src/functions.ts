@@ -131,7 +131,7 @@ export function gev_log_likelihood(data: Grid, loc: number, scale: number, shape
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Column in loc, scale, shape order; derivative units follow these parameters. */
 export function gev_score(data: Grid, loc: number, scale: number, shape: number): Grid {
-  return call((): number[][] => column(engine().f64.gevScore(loc, scale, shape, data.flat())));
+  return call((): Grid => column(engine().f64.gevScore(loc, scale, shape, data.flat())));
 }
 /** Negative log-likelihood Hessian for the GEV.
  * @customfunction GEV_OBSERVED_INFORMATION
@@ -146,7 +146,7 @@ export function gev_observed_information(
   scale: number,
   shape: number,
 ): Grid {
-  return call((): number[][] =>
+  return call((): Grid =>
     engine()
       .f64.gevObservedInformation(loc, scale, shape, data.flat())
       .map((row): number[] => [...row]),
@@ -175,9 +175,7 @@ export function gpd_log_likelihood(
  * @param shape Finite unitless shape; observations must be inside the support for log densities.
  * @returns Column in scale, shape order; derivative units follow these parameters. */
 export function gpd_score(data: Grid, threshold: number, scale: number, shape: number): Grid {
-  return call((): number[][] =>
-    column(engine().f64.gpdScore(threshold, scale, shape, data.flat())),
-  );
+  return call((): Grid => column(engine().f64.gpdScore(threshold, scale, shape, data.flat())));
 }
 /** Negative log-likelihood Hessian for the GPD.
  * @customfunction GPD_OBSERVED_INFORMATION
@@ -192,7 +190,7 @@ export function gpd_observed_information(
   scale: number,
   shape: number,
 ): Grid {
-  return call((): number[][] =>
+  return call((): Grid =>
     engine()
       .f64.gpdObservedInformation(threshold, scale, shape, data.flat())
       .map((row): number[] => [...row]),
@@ -260,7 +258,7 @@ export function gpd_fit_mle(data: Grid, threshold: number): Grid {
  * @param shape Finite unitless shape; a finite profile requires shape > -1.
  * @returns Column [scale_hat, log_likelihood]; scale in data units, log density sum. */
 export function gpd_profile_log_likelihood(data: Grid, threshold: number, shape: number): Grid {
-  return call((): number[][] =>
+  return call((): Grid =>
     column(engine().f64.gpdProfileLogLikelihood(threshold, shape, data.flat())),
   );
 }
@@ -271,7 +269,7 @@ export function gpd_profile_log_likelihood(data: Grid, threshold: number, shape:
  * @param critical Finite positive unitless likelihood-ratio deviance.
  * @returns Column [lower, upper] of unitless shapes within [-0.99, 3]. */
 export function gpd_shape_profile_interval(data: Grid, threshold: number, critical: number): Grid {
-  return call((): number[][] =>
+  return call((): Grid =>
     column(engine().f64.gpdShapeProfileInterval(threshold, critical, data.flat())),
   );
 }
