@@ -227,6 +227,7 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+exec 1>&2 #TMPDEBUG
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pms=$(find perl -type f -name '*.pm' | sort)
@@ -284,7 +285,6 @@ else
 fi
 
 MATLAB_START=$SECONDS
-exec 1>&2 #TMPDEBUG
 mhave() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
