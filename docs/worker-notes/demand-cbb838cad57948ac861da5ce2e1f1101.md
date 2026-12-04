@@ -5,3 +5,4 @@ Record tool availability, validation results, and limitations here for the launc
 Harness-first compile failed as expected on missing xll_abi.h; wrote own ABI, four scalar UDFs and registration. All cross tools are installed. Public reference reading is blocked by no-network and provenance/path rules; no SDK file was read.
 Added the requested final AGENTS item and all four XLL gate steps; Windows Rust static library build passed. Full gate and focused cross-build/lint are running; shell syntax passes.
 Cross build found the msvcrt printf checker rejects %zu; changed the small row-count summary to checked-width unsigned formatting. Cross build now passes with all requested warning flags; clang-tidy is running.
+Clang-tidy required direct Windows subheaders, explicit memcpy pointer conversions, and uint64_t bit comparisons; corrected without disabling checks. Running Wine separately to expose runtime issues while lint and the full gate continue.
