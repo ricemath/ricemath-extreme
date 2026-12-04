@@ -10,10 +10,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
+#include "ricemath_extreme.h"
 #include <../tests/replay.c>
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
-#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
+#define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
     static const char *const types_##tag = (types); static const char *const names_##tag = (names);
 #include "udf_list.h"
 #undef SHAPE
@@ -52,7 +53,7 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     return xlretSuccess;
 }
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -83,7 +84,7 @@ int main(int argc, char **argv) {
     memcpy((void *)&close, (const void *)&address, sizeof close);
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
-    check(argc >= 3 && replay(module, argc >= 3 ? argv[2] : "") == 0);
+    check(replay(module, argv[2]) == 0);
     check(FreeLibrary(module) != 0);
     (void)printf("XLL: %u UDFs, registration, bits, errors, lifecycle: %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
