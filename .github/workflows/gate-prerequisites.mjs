@@ -12,7 +12,7 @@ mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
-function sandbox({ missingTool, missingTarget, rustupFails, module } = {}) {
+function sandbox({ missingTool, missingTarget, rustupFails, module, component } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'extreme-gate-'));
   const bin = join(home, 'bin');
   mkdirSync(bin);
@@ -23,7 +23,14 @@ function sandbox({ missingTool, missingTarget, rustupFails, module } = {}) {
   for (const name of tools) {
     if (name === missingTool) continue;
     let body = 'exit 0';
-    if (name === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+    if (name === 'cargo') {
+      body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (component) body = `case "$*" in
+        '${component} --version') exit 9 ;;
+        'fmt --version' | 'clippy --version') exit 0 ;;
+        *) echo "unexpected cargo invocation" >&2; exit 73 ;;
+      esac`;
+    }
     if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter(t => t !== missingTarget).join(' ')}`;
     }
@@ -71,6 +78,12 @@ for (const [module, message] of [
 ]) {
   test(`missing ${module} fails before cargo`, () => {
     failsEarly({ module }, `required ${message} is missing`);
+  });
+}
+
+for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+  test(`missing Rust component ${name} fails`, () => {
+    failsEarly({ component }, `required Rust component ${name} is missing`);
   });
 }
 
