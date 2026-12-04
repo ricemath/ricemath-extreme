@@ -48,7 +48,7 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
           : name.includes("runs_")
             ? [0, 1 + offset]
             : name.includes("estimator")
-              ? [1]
+              ? [name === "pickands_estimator" ? 1 : 2]
               : [];
         args = [data, ...tail];
         raw = [...tail, [flat]];
