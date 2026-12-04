@@ -39,6 +39,56 @@ static void fail(int32_t status, const rm_extreme_error_detail *detail)
     mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
 }
 
+/* Build the err struct of the two-output form: status, field, reason and the set numbers. */
+static mxArray *error_struct(int32_t status, const rm_extreme_error_detail *detail)
+{
+    const char *keys[8] = {"status", "field", "reason"};
+    int n = 3;
+    mxArray *e;
+    int k = 3;
+    if (status >= 256) {
+        keys[n++] = "position";
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_EXPECTED) != 0u) {
+        keys[n++] = "expected";
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_FOUND) != 0u) {
+        keys[n++] = "found";
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_INDEX) != 0u) {
+        keys[n++] = "index";
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_EXPECTED_VALUE) != 0u) {
+        keys[n++] = "expected_value";
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_FOUND_VALUE) != 0u) {
+        keys[n++] = "found_value";
+    }
+    e = mxCreateStructMatrix(1, 1, n, keys);
+    mxSetFieldByNumber(e, 0, 0, mxCreateDoubleScalar((double)status));
+    mxSetFieldByNumber(e, 0, 1, mxCreateString(detail->field));
+    mxSetFieldByNumber(e, 0, 2, mxCreateString(detail->reason));
+    if (status >= 256) {
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)(status / 256 - 1)));
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_EXPECTED) != 0u) {
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)detail->expected));
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_FOUND) != 0u) {
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)detail->found));
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_INDEX) != 0u) {
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar((double)detail->index));
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_EXPECTED_VALUE) != 0u) {
+        mxSetFieldByNumber(e, 0, k++, mxCreateDoubleScalar(detail->expected_value));
+    }
+    if ((detail->set & RM_EXTREME_DETAIL_FOUND_VALUE) != 0u) {
+        mxSetFieldByNumber(e, 0, k, mxCreateDoubleScalar(detail->found_value));
+    }
+    return e;
+}
+
 static int same_dims(const mxArray *a, const mxArray *b)
 {
     if (mxGetNumberOfDimensions(a) != mxGetNumberOfDimensions(b)) {
@@ -166,7 +216,8 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float
     return 0;
 }
 
-static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[], mxArray *plhs[])
+static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxArray *prhs[],
+                       mxArray *plhs[])
 {
     rm_mex_args args;
     rm_extreme_error_detail detail;
@@ -187,8 +238,16 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
     }
     status = args.single ? run_f32(entry, &args, out32, &detail)
                          : run_f64(entry, &args, out64, &detail);
-    if (status != 0) {
+    if (status != 0 && nlhs < 2) {
         fail(status, &detail);
+    }
+    if (status != 0) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        plhs[1] = error_struct(status, &detail);
+        return;
+    }
+    if (nlhs > 1) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     if (entry->fields[0] == NULL) {
         plhs[0] = arrays[0];
@@ -207,7 +266,7 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt(RM_ID_ARGS, "usage: ricemath_extreme_mex(name, inputs...)");
     }
     if (strcmp(name, "version") == 0) {
@@ -218,7 +277,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rm_mex_table[i].name));
         }
     } else if (find_entry(name) != NULL && nrhs > 1) {
-        call_entry(find_entry(name), nrhs, prhs, plhs);
+        call_entry(find_entry(name), nlhs, nrhs, prhs, plhs);
     } else {
         mexErrMsgIdAndTxt(RM_ID_ARGS, "unknown function or missing inputs: %s", name);
     }
