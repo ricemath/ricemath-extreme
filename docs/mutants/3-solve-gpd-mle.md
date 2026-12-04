@@ -37,12 +37,12 @@ This also prevents a profile interval from reaching the advertised upper boundar
 | `gpd_mle.rs:255:44`, `\|\|` to `&&` | `profile_search_rejects_fits_beyond_the_shape_range` |
 | `gpd_mle.rs:268:33`, `>` to `>=` | `exact_deviance_equality_continues_the_search` |
 
-Verification uses cargo-mutants 27.1.0, two workers, and the 36 exact mutation names from
-the packet, with library tests and this row's integration test target; supplemental runs
-cover tests added after the sweep's source snapshot. The unrestricted command generates
-570 mutations; its initial run was stopped to prioritize the named 36 within the session.
-No claim is made about the other 534 mutations.
+Verification with cargo-mutants 27.1.0 used two workers and the 36 exact mutation names
+from the packet, passing `--lib --test mutants_3_solve_gpd_mle` as cargo test arguments.
+The current-source sweep completed: 26 caught, 10 missed, no timeouts or unviable cases.
+Every missed mutation is listed in the equivalence table above. The invalid-support
+regression also checks endpoint, exterior and overflowing support arguments in both
+likelihood summation modes.
 
-The selected sweep reported 25 caught and 11 missed; its final `--iterate` run
-reported one additional caught and ten missed, with no timeouts or unviable cases.
-Every final missed mutation is listed in the equivalence table above.
+The unrestricted command generates 570 mutations; its run was stopped after 19 caught
+and no misses to prioritize the named 36. No claim is made about the other 534 mutations.
