@@ -1,7 +1,7 @@
 //! Fixture replay and invariants for the GPD maximum likelihood estimator.
 mod common;
 use common::Out;
-use ricemath_extreme::Error;
+use ricemath_extreme::{Error, Float};
 use ricemath_extreme::gpd_mle::gpd_fit_mle;
 
 #[test]
@@ -81,7 +81,7 @@ fn bounded_dense_moment_start_is_repaired() -> Result<(), Error> {
         let fit = gpd_fit_mle(data, 0.0)?;
         let score = ricemath_extreme::likelihood::gpd_score(data, 0.0, fit.scale, fit.shape)?;
         assert!(score.iter().all(|s| s.abs() < 1e-8), "{name}: {score:?}");
-        let data32: Vec<_> = data.iter().map(|&x| x as f32).collect();
+        let data32: Vec<_> = data.iter().map(|&x| f32::from_f64(x)).collect();
         let fit32 = gpd_fit_mle(&data32, 0.0)?;
         assert!(ricemath_extreme::gpd_log_likelihood(&data32, 0.0, fit32.scale, fit32.shape)?.is_finite());
     }
