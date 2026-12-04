@@ -13,3 +13,4 @@ Sandbox-cache rerun passes Rust workspace and no_std suites again; advancing thr
 Writable cache resolved staticcheck; full gate is now running Go race tests and benchmarks, with no source failure.
 Go race tests and benchmarks passed; gate is compiling cross-platform Go targets with the fresh writable cache.
 Go cross-platform builds passed; full gate reached WebAssembly checks. Focused MATLAB lint and generator checks remain clean.
+Retained Node check-types failure reproduces: its mocked gate suffix exits 2. Inspect direct subprocess output to locate the actual failing suffix step before deciding scope.
