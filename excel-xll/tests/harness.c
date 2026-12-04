@@ -11,7 +11,7 @@
 #include <string.h>
 #include "xll_abi.h"
 #define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include REPLAY_SOURCE // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit.
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names) \
