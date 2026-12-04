@@ -10,3 +10,5 @@ Replay caught that native error codes include argument-position bits; compare th
 Fixed fixture parsing to remove named headers only: extremal-index files have no header row. Replay now retains their first packed row.
 Focused replay passes: 5,999 bound f64 lines match native bits or mapped errors; unbound functions are counted. Added integer edge cases and multirow range order checks.
 Verified base regression in an isolated temporary copy; all 24 new functions are absent there. Full gate continues; no protected project files changed.
+Base tests fail on the missing functions as required. Current focused suite passes; trimming redundant test scaffolding to meet the row line budget.
+All 9 focused Node tests pass in roughly 3 seconds. Gate has passed fixture/spec/lint checks and workspace tests and is checking no_std tests.
