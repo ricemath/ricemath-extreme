@@ -30,7 +30,7 @@ fn finite_inputs_with_overflowing_spread_are_rejected() {
 
 #[test]
 fn profile_search_rejects_fits_beyond_the_shape_range() {
-    // Given exact Pareto quantiles with a very heavy tail, when fitted, then inspect range rejection.
+    // Given heavy-tail Pareto quantiles, when searching, then return the outside-range error.
     let data: Vec<_> = (1..100)
         .map(|i| {
             let p = f64::from(i) / 100.0;
@@ -72,6 +72,7 @@ fn exact_deviance_equality_continues_the_search() {
 
 #[test]
 fn unsorted_quantile_samples_have_usable_moment_starts() {
+    // Given unsorted GEV quantiles, when fitted from moments, then the estimator converges.
     for shape in [-0.4_f64, -0.2, 0.1, 0.4, 0.8] {
         for n in [3, 4, 5, 8, 12, 20, 50] {
             let mut data: Vec<_> = (1..=n)
