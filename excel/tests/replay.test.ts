@@ -70,7 +70,24 @@ await test("Given native results, when bound functions run, then bits and Excel 
   );
 });
 
-await test("Given missing output fields, when decoded, then no hexadecimal parse occurs", (): void => {
+await test("Given edge inputs, when checked, then none stays empty and invalid r maps to NUM", (): void => {
   assert.deepEqual(numbers("-"), []);
   assert.deepEqual(numbers(""), []);
+  for (const r of [NaN, Infinity, -1, 0, 0.5, 4294967296]) {
+    assert.throws((): number => functions.gev_r_largest_log_likelihood([[1, 0]], r, 0, 1, 0), {
+      code: "#NUM!",
+    });
+  }
+  assert.equal(
+    functions.gev_log_likelihood(
+      [
+        [0, 1],
+        [2, 3],
+      ],
+      0,
+      1,
+      0,
+    ),
+    module.f64.gevLogLikelihood(0, 1, 0, [0, 1, 2, 3]),
+  );
 });
