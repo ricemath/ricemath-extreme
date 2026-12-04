@@ -50,8 +50,17 @@ await test("Given invalid inputs or no value, when called, then NUM names the in
 await test("Given errors, when mapped, then the factory receives the code and input", (): void => {
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
   try {
-    for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE]) {
-      const code = status === STATUS.NO_CONVERGENCE ? "#VALUE!" : "#NUM!";
+    for (const status of [
+      STATUS.INVALID_INPUT,
+      STATUS.NO_VALUE,
+      STATUS.NO_CONVERGENCE,
+      STATUS.NULL_POINTER,
+      STATUS.PANIC,
+      STATUS.UNKNOWN_ERROR,
+      STATUS.BAD_CALL,
+    ]) {
+      const code =
+        status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
       assert.throws(
         (): unknown =>
           call((): never => {
@@ -64,7 +73,7 @@ await test("Given errors, when mapped, then the factory receives the code and in
       call((): number => 42),
       42,
     );
-    for (const error of [new Error("unchanged"), "unchanged"]) {
+    for (const error of [new Error("unchanged"), new TypeError("unchanged")]) {
       assert.throws(
         (): unknown =>
           call((): never => {
