@@ -116,8 +116,68 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::newton_max;
+    use super::{direction, newton_max};
     use crate::{Error, Float};
+
+    #[test]
+    fn tied_pivot_keeps_first_row() {
+        // Both rows have equal pivot magnitude; the chosen row fixes zero signs.
+        let result = direction([[1.0_f64, 0.0], [1.0, 1.0]], [0.0; 2]).unwrap();
+        assert_eq!(result.map(f64::to_bits), [(-0.0_f64).to_bits(), 0]);
+    }
+
+    #[test]
+    fn nonfinite_pivot_is_rejected() {
+        assert_eq!(direction([[f64::INFINITY]], [1.0]), None);
+    }
+
+    #[test]
+    fn back_substitution_uses_all_off_diagonal_terms() {
+        // The exact solution of this triangular system is (1, 2, 3).
+        let result = direction(
+            [[2.0_f64, 1.0, 1.0], [0.0, 2.0, 1.0], [0.0, 0.0, 2.0]],
+            [-7.0, -7.0, -6.0],
+        )
+        .unwrap();
+        assert_eq!(
+            result.map(f64::to_bits),
+            [1.0_f64, 2.0, 3.0].map(f64::to_bits)
+        );
+    }
+
+    #[test]
+    fn zero_slope_uses_gradient_fallback() {
+        let calls = core::cell::Cell::new(0);
+        let result = newton_max(
+            |_| {
+                calls.set(calls.get() + 1);
+                Some((0.0_f64, [0.0], [[-1.0]]))
+            },
+            [-0.0],
+            [1.0],
+        )
+        .unwrap();
+        assert_eq!(result.map(f64::to_bits), [0]);
+        assert_eq!(calls.get(), 2);
+    }
+
+    #[test]
+    fn singular_gradient_step_has_unit_offset_in_norm() {
+        let calls = core::cell::Cell::new(0);
+        let result = newton_max(
+            |p: &[f64; 1]| {
+                calls.set(calls.get() + 1);
+                let [x] = *p;
+                // A quadratic with an unavailable Hessian exercises the fallback.
+                Some((-(x - 0.5) * (x - 0.5), [1.0 - 2.0 * x], [[0.0]]))
+            },
+            [0.0],
+            [1.0],
+        )
+        .unwrap();
+        assert_eq!(result.map(f64::to_bits), [0.5_f64.to_bits()]);
+        assert_eq!(calls.get(), 3);
+    }
 
     #[test]
     fn quadratic_one_step() -> Result<(), Error> {
