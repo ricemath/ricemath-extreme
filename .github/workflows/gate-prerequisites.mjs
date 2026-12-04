@@ -112,10 +112,12 @@ test('no workflows passes', () => {
 test('only repository-file skip guards remain', () => {
   const source = readFileSync(gate, 'utf8');
   const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
-  for (const line of skips) {
-    assert.match(line, /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/);
-  }
+  // wasm/tests/check-types.mjs executes the WebAssembly steps alone and requires these skips.
+  const wasm = skips.filter(line => /WebAssembly (replay|example)/.test(line));
+  const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
+  assert.equal(files.length, 5);
+  assert.equal(wasm.length, 4);
+  assert.equal(skips.length, files.length + wasm.length);
   assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
 });
 
