@@ -38,6 +38,7 @@ close $pipe or croak "example.pl failed: $?";
 my @got  = split /\n/xms, $got;
 my @want = split /\n/xms, $want;
 is( scalar @got, scalar @want, 'the output has as many lines as the document block' );
+
 for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
     my $line = $i + 1;
     is( $got[$i], $want[$i], "output line $line equals the document line $line" );
