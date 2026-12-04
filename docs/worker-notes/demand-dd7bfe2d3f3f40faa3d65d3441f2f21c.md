@@ -13,3 +13,4 @@ Verified base regression in an isolated temporary copy; all 24 new functions are
 Base tests fail on the missing functions as required. Current focused suite passes; trimming redundant test scaffolding to meet the row line budget.
 All 9 focused Node tests pass in roughly 3 seconds. Gate has passed fixture/spec/lint checks and workspace tests and is checking no_std tests.
 Final Excel type, lint and format checks are clean; full gate passed Rust checks and reached language-binding tests. No dependency or gate changes were needed.
+Excel implementation and Node tests add 399 lines, within the 400-line budget; the separately required worker record is the only change outside excel/.
