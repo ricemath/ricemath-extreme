@@ -34,11 +34,12 @@ function checkCoverage(exports: Record<string, ExcelFunction>): void {
   }
   assert.equal(Object.keys(exports).length, members.size);
 }
-await test("Given wrapper members, when coverage runs, then each has exactly one custom function", (): void => { checkCoverage(bound); }; }; }; }; }; }; }; }; }; });
+await test("Given wrapper members, when coverage runs, then each has exactly one custom function", (): void => {
+  checkCoverage(bound);
+});
 await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
-  const missing = { ...bound };
-  delete missing.gpd_l_kurtosis;
- {  a { se { t. { hr { ws; } { (); } {  v; } { id; } { =>; } { ch; }eckCo; }verag; }e(mis; }sing); }, /gpdLKurtosis/);
+  const missing = { ...bound }; delete missing.gpd_l_kurtosis;
+  assert.throws((): void => { checkCoverage(missing); }, /gpdLKurtosis/);
 });
 await test("Given native results, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
   const fixtures = new Map<string, string[][]>();

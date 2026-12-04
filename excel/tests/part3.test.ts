@@ -35,14 +35,14 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
       let args: Arg[], raw: Arg[];
       if (name === "gpd_l_kurtosis") args = raw = [offset / 4];
       else if (name === "gpd_mean_excess") args = raw = [2 + offset, 0, 1, 0];
-      else if (retu.includes('return_')n_')n_')n_')n_')n_')n_')n_')n_')n_')) {
+      else if (name.includes("return_")) {
         args = name.startsWith("gev")
           ? [10 + offset, 0, 1, offset / 10]
           : [10 + offset, 0.5, 0, 1, offset / 10];
-        if (/variance|interval/.tests('i.includes('interval')terval')terval')terval')terval')terval')terval')terval')terval')terval')) args.push(1.96);
+        if (name.includes("interval")) args.push(1.96);
         raw = args;
       } else {
-        const tail = /gpd_fit_pwm|mean_incl.includes('runs_')des('runs_')des('runs_')des('runs_')des('runsincl.includes('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')des('estimator')
+            : name.includes("estimator")
               ? [1]
               : [];
         args = [data, ...tail];
