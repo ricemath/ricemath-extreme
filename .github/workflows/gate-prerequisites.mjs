@@ -18,9 +18,7 @@ function sandbox({ missingTool, missingTarget, rustupFails, module } = {}) {
   mkdirSync(bin);
   // These shell utilities support the prerequisite checks, not build steps.
   for (const name of ['dirname', 'grep']) {
-    const found = spawnSync('/bin/sh', ['-c', `command -v ${name}`], { encoding: 'utf8' });
-    assert.equal(found.status, 0);
-    symlinkSync(found.stdout.trim(), join(bin, name));
+    symlinkSync(`/usr/bin/${name}`, join(bin, name));
   }
   for (const name of tools) {
     if (name === missingTool) continue;
