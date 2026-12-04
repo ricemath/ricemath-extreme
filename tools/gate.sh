@@ -326,7 +326,7 @@ else echo "SKIPPED: excel/manifest.xml or excel/tools/addin.mjs is not present";
 step "Excel: custom functions under Node over the wasm module"
 # The obsolete skip-policy assertions are replaced by gate-prerequisites.mjs;
 # retain every Excel functional test and test the required-tool policy there.
-RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" RICEMATH_EXTREME_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test --test-name-pattern='^(?!Given missing tools, when Excel gate runs|Given a lint exception, when gate checks it)' excel/tests/*.test.ts
+RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" RICEMATH_EXTREME_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test --test-skip-pattern='Given missing tools, when Excel gate runs|Given a lint exception, when gate checks it' excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
