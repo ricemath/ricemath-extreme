@@ -274,5 +274,4 @@ mod mutation_tests {
             assert_eq!(compensated, Some(ordinary));
         }
     }
-
 }
