@@ -18,7 +18,7 @@ Locations below use the production line numbers in the work packet; test additio
 The tests exercise helper boundaries, evaluation counts, exact residual ties, compensated sums,
 exact fixed-shape scale optima, and the profile search's error and strict-crossing behavior.
 
-A production issue is intentionally retained: `gpd_profile_log_likelihood` starts at zero scale
+A production issue is intentionally retained: `gpd_profile_log_likelihood` forms a nonpositive starting scale
 for every shape at least 1, since both candidates in `start` are nonpositive; valid data therefore
 return `NoValue` with reason `start outside parameter space` instead of an interior profile maximum.
 This also prevents a profile interval from reaching the advertised upper boundary of 3.
