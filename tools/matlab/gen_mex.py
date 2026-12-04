@@ -41,7 +41,12 @@ def parse() -> tuple[list[dict], dict[str, list[str]]]:
         if match:
             funcs[match.group(1)] = {"args": match.group(2), "doc": doc}
         doc = ""
-    return [bind(n, f, funcs, structs) for n, f in funcs.items() if not n.endswith("_f32")], structs
+    bound = [
+        bind(n, f, funcs, structs)
+        for n, f in funcs.items()
+        if not n.endswith("_f32") and n != "error_kind"
+    ]
+    return bound, structs
 
 
 def split_args(text: str) -> list[tuple[str, str]]:
@@ -55,25 +60,57 @@ def split_args(text: str) -> list[tuple[str, str]]:
     return pairs
 
 
+def bind_inputs(args: list[tuple[str, str]], info: dict) -> None:
+    """Record scalar, vector, covariance and count arguments in header order."""
+    for ctype, arg in args:
+        if arg.startswith("out"):
+            info["outs"].append((ctype, arg))
+        elif arg == "data_len":
+            continue
+        elif ctype in {"double", "float", "size_t", "const double *"}:
+            kind = 9 if arg == "cov" else 1 if arg == "data" else 2 if ctype == "size_t" else 0
+            if kind in {1, 9}:
+                info["slice"] = len(info["inputs"])
+            info["inputs"].append(arg)
+            info["kinds"].append(kind)
+        else:
+            info["skip"] = f"unsupported input {arg}"
+
+
 def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
     """Classify one function: bound, or skipped with a reason."""
     args = split_args(func["args"])
-    info = {"name": name, "doc": func["doc"], "skip": "", "inputs": [], "outs": []}
+    info = {
+        "name": name,
+        "doc": func["doc"],
+        "skip": "",
+        "inputs": [],
+        "outs": [],
+        "kinds": [],
+        "slice": -1,
+        "buffer": 1,
+    }
     if args[-1] != ("rm_extreme_error_detail *", "detail"):
         info["skip"] = "no detail argument"
         return info
-    for ctype, arg in args[:-1]:
-        if arg.startswith("out"):
-            info["outs"].append((ctype, arg))
-        elif ctype in {"double", "float"}:
-            info["inputs"].append(arg)
-        else:
-            info["skip"] = f"slice or buffer input {arg}"
+    bind_inputs(args[:-1], info)
     outs = info["outs"]
     if outs and outs[0][0] == "double *" and (len(outs) > 1 or outs[0][1] != "out"):
         info["fields"] = [o[1][4:] for o in outs]
-    elif len(outs) == 1 and outs[0][0] == "double *":
+    elif len(outs) == 1 and outs[0][0] in {"double *", "size_t *"}:
         info["fields"] = []
+        info["count_out"] = outs[0][0] == "size_t *"
+        lengths = {
+            "gev_score": 3,
+            "gev_observed_information": 9,
+            "gpd_score": 2,
+            "gpd_observed_information": 4,
+            "gpd_profile_log_likelihood": 2,
+            "gpd_shape_profile_interval": 2,
+            "gev_return_level_interval": 2,
+            "gpd_return_level_interval": 2,
+        }
+        info["buffer"] = lengths.get(name, 1)
     elif len(outs) == 1 and outs[0][0].rstrip(" *") in structs:
         info["struct"] = outs[0][0].rstrip(" *")
         info["fields"] = structs[info["struct"]]
@@ -87,12 +124,20 @@ def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
 def thunk(info: dict, *, single: bool) -> str:
     """Return the C thunk of one function for double or float."""
     ctype, suffix = ("float", "_f32") if single else ("double", "")
-    sig = f"static int32_t rm_mex_{info['name']}{suffix}(const {ctype} *in, {ctype} *out,"
-    call = [f"in[{i}]" for i in range(len(info["inputs"]))]
-    body = []
+    sig = f"static int32_t rm_mex_{info['name']}{suffix}(const {ctype} *in,"
+    sig += f" const {ctype} *slice, size_t len, {ctype} *out,"
+    call = []
+    for i, kind in enumerate(info["kinds"]):
+        call.append("slice" if kind in {1, 9} else f"(size_t)in[{i}]" if kind == 2 else f"in[{i}]")
+        if kind == 1:
+            call.append("len")
+    body = ["    (void)in;", "    (void)slice;", "    (void)len;"]
     if "struct" in info:
         call.append("&o")
         body.append(f"    {info['struct']}{suffix} o = {{0}};")
+    elif info.get("count_out"):
+        call.append("&o")
+        body.append("    size_t o = 0;")
     elif info["fields"]:
         call += [f"&out[{i}]" for i in range(len(info["fields"]))]
     else:
@@ -104,6 +149,8 @@ def thunk(info: dict, *, single: bool) -> str:
         body.append("    if (st == 0) {")
         body += [f"        out[{i}] = o.{f};" for i, f in enumerate(info["fields"])]
         body.append("    }")
+    if info.get("count_out"):
+        body.append(f"    if (st == 0) {{ out[0] = ({ctype})o; }}")
     body.append("    return st;")
     return "\n".join([sig + " rm_extreme_error_detail *detail)", "{", *body, "}"])
 
@@ -117,22 +164,26 @@ def table(bound: list[dict]) -> str:
     ]
     out.append('#include "ricemath_extreme.h"')
     max_in = max(len(b["inputs"]) for b in bound)
-    max_out = max(len(b["fields"]) for b in bound) or 1
+    max_out = max(max(len(b["fields"]), b["buffer"]) for b in bound)
     out += [f"#define RM_MEX_MAX_IN {max_in}", f"#define RM_MEX_MAX_OUT {max_out}"]
     out += [
         (
-            "typedef int32_t (*rm_mex_f64)(const double *in, double *out,"
+            "typedef int32_t (*rm_mex_f64)(const double *in, const double *slice,"
+            " size_t len, double *out,"
             " rm_extreme_error_detail *detail);"
         )
     ]
     out += [
         (
-            "typedef int32_t (*rm_mex_f32)(const float *in, float *out,"
+            "typedef int32_t (*rm_mex_f32)(const float *in, const float *slice,"
+            " size_t len, float *out,"
             " rm_extreme_error_detail *detail);"
         )
     ]
     out += ["typedef struct {", "    const char *name;", "    int nin;", "    int nout;"]
     out += [
+        "    int slice;",
+        "    int kinds[RM_MEX_MAX_IN];",
         "    const char *fields[RM_MEX_MAX_OUT];",
         "    rm_mex_f64 f64;",
         "    rm_mex_f32 f32;",
@@ -143,8 +194,10 @@ def table(bound: list[dict]) -> str:
     out.append("static const rm_mex_entry rm_mex_table[] = {")
     for info in bound:
         fields = ", ".join(f'"{f}"' for f in info["fields"]) or "NULL"
-        nout = max(1, len(info["fields"]))
-        row = f'    {{"{info["name"]}", {len(info["inputs"])}, {nout}, {{{fields}}}, '
+        nout = max(info["buffer"], len(info["fields"]))
+        kinds = ", ".join(str(k) for k in info["kinds"])
+        row = f'    {{"{info["name"]}", {len(info["inputs"])}, {nout}, {info["slice"]}, '
+        row += f"{{{kinds}}}, {{{fields}}}, "
         out.append(row + f"rm_mex_{info['name']}, rm_mex_{info['name']}_f32}},")
     out += ["};", f"enum {{ RM_MEX_COUNT = {len(bound)} }};", "#endif", ""]
     return "\n".join(out)
@@ -166,13 +219,21 @@ def wrapper(info: dict) -> str:
         f"%   r = ricemath.extreme.{name}({args})",
         "%",
     ]
-    lines.append("%   Inputs: real arrays, broadcast; the shape of the input is kept.")
+    if info["slice"] >= 0:
+        lines.append("%   Inputs: real vectors for data/cov; all other arguments are scalars.")
+        lines.append("%   cov has 9 elements row by row; data may be a row or column vector.")
+    else:
+        lines.append("%   Inputs: real arrays, broadcast; the shape of the input is kept.")
     lines.append("%   A single input calls the single precision export and gives single.")
     lines += [f"%     {a}  ({unit(a)})" for a in info["inputs"]]
     if info["fields"]:
         lines.append("%   Output: struct r with the fields " + ", ".join(info["fields"]) + ".")
     else:
-        lines.append("%   Output: r, an array of the broadcast shape.")
+        lines.append(
+            "%   Output: r, a column vector."
+            if info["slice"] >= 0
+            else "%   Output: r, an array of the broadcast shape."
+        )
     lines += [
         "%   Errors: ricemath:extreme:<kind name>, with the error detail text.",
         "%",
