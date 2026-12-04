@@ -53,13 +53,25 @@ await test("Given errors, when mapped, then the factory receives the code and in
     for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE]) {
       const code = status === STATUS.NO_CONVERGENCE ? "#VALUE!" : "#NUM!";
       assert.throws(
-        (): unknown => call((): never => { throw new ExtremeError(status, "test", "scale", "reason"); }),
+        (): unknown =>
+          call((): never => {
+            throw new ExtremeError(status, "test", "scale", "reason");
+          }),
         { name: "TypeError", message: `${code}: scale: reason` },
       );
     }
-    assert.equal(call((): number => 42), 42);
+    assert.equal(
+      call((): number => 42),
+      42,
+    );
     for (const error of [new Error("unchanged"), "unchanged"]) {
-      assert.throws((): unknown => call((): never => { throw error; }), (caught: unknown): boolean => caught === error);
+      assert.throws(
+        (): unknown =>
+          call((): never => {
+            throw error;
+          }),
+        (caught: unknown): boolean => caught === error,
+      );
     }
   } finally {
     setErrorFactory();
