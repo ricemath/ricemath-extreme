@@ -64,7 +64,8 @@ static void test_udf(HMODULE module, size_t i) {
     XLOPER12 *actual = udf(1, 0, 2, 0.1);
     check(actual != NULL);
     if (actual == NULL) { return; }
-    uint64_t actual_bits = 0, expected_bits = 0;
+    uint64_t actual_bits = 0;
+    uint64_t expected_bits = 0;
     memcpy(&actual_bits, &actual->val.num, sizeof actual_bits);
     memcpy(&expected_bits, &expected, sizeof expected_bits);
     check(actual->xltype == xltypeNum && actual_bits == expected_bits);
