@@ -1,0 +1,3 @@
+Implement the authorized Excel function wrappers and fixture replay in the named Excel files.
+Read the plan, wrapper contracts, and source documentation before writing the replay test.
+Verify the test fails on the base, then implement wrappers and run the project gate.
