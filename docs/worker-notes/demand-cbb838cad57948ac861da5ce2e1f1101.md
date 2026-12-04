@@ -15,3 +15,4 @@ Full gate stopped in existing staticcheck because its default cache is outside w
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
 Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
+Gate retry remains running with workspace-local caches; no further source changes are needed while validation proceeds.
