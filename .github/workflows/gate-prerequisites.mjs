@@ -151,7 +151,7 @@ if (process.argv[2] === '--wasm-types') {
 
 // Preserve the declaration checks formerly coupled to obsolete gate skip assertions.
 async function checkWasmTypes() {
-  const base = new URL('../../wasm/js/', import.meta.url);
+  const base = new URL('../../../wasm/js/', import.meta.url);
   const wrapper = await import(new URL('extreme.js', base));
   const source = readFileSync(new URL('extreme.js', base), 'utf8');
   const types = readFileSync(new URL('extreme.d.ts', base), 'utf8');
