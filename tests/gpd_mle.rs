@@ -7,13 +7,13 @@ use ricemath_extreme::gpd_mle::gpd_fit_mle;
 #[test]
 fn replay_f64() {
     let r = common::replay::<f64, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (27, 18));
+    assert_eq!(r.counts(), (36, 27));
 }
 
 #[test]
 fn replay_f32() {
     let r = common::replay::<f32, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (27, 18));
+    assert_eq!(r.counts(), (36, 27));
 }
 
 #[test]
@@ -65,4 +65,25 @@ fn invalid_and_constant_data() {
         gpd_fit_mle(&[2.0; 4], 1.0),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn bounded_dense_moment_start_is_repaired() -> Result<(), Error> {
+    // Given unsupported moment starts, when fitting, then both precisions reach a supported score root.
+    let samples = common::samples();
+    for name in ["gpd_b_dense1", "gpd_b_dense4", "gpd_b_dense9"] {
+        let data = samples.get(name).expect("generated regression sample");
+        let mean = data.iter().sum::<f64>() / 150.0;
+        let variance = data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / 150.0;
+        let shape = ((1.0 - mean * mean / variance) * 0.5).clamp(-0.4, 0.4);
+        let scale = mean * (1.0 - shape);
+        assert!(data.iter().any(|x| 1.0 + shape * x / scale <= 0.0));
+        let fit = gpd_fit_mle(data, 0.0)?;
+        let score = ricemath_extreme::likelihood::gpd_score(data, 0.0, fit.scale, fit.shape)?;
+        assert!(score.iter().all(|s| s.abs() < 1e-8), "{name}: {score:?}");
+        let data32: Vec<_> = data.iter().map(|&x| x as f32).collect();
+        let fit32 = gpd_fit_mle(&data32, 0.0)?;
+        assert!(ricemath_extreme::gpd_log_likelihood(&data32, 0.0, fit32.scale, fit32.shape)?.is_finite());
+    }
+    Ok(())
 }
