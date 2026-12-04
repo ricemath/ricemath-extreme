@@ -17,3 +17,4 @@ Go static analysis reports zero issues and race tests pass. The gate is doing it
 Configured Go cross builds passed; the gate has reached the wasm build and native/wasm bit replay stage. Next it will run the Excel fixture replay and lint checks.
 Wasm replay passed 15,429 native result rows with equal bits; Perl checks and replay passed. Wasm and results artifacts now exist, so the focused Excel tests are running while the gate checks MATLAB.
 Focused Excel suite passed all 8 tests in 2.26 seconds: 5,999 bound f64 result lines replayed with equal values/bits or mapped errors; unbound functions were counted and printed. Full gate remains at Octave tests.
+Focused verification is complete and diff whitespace checks pass. The full gate is still executing the existing Octave suite, so I am waiting for its result before handoff.
