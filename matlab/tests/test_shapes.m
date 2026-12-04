@@ -40,7 +40,7 @@ end
 %!          'gpd_return_level_interval', 'runs_cluster_count', 'runs_extremal_index', ...
 %!          'intervals_extremal_index', 'hill_estimator', 'moment_estimator', ...
 %!          'pickands_estimator'};
-%! ids = [0:7, 13, 14, 31:38, 43:50];
+%! ids = [0:7, 12, 14, 31:38, 43:50];
 %! counts = [0, 0, 1, 0, 1, 3, 3, 1, 4, 5, 2, 2, 4, 5, 3, 3, 3, 3, 4, 5, 2, 2, 1, 1, 1, 1];
 %! seen = zeros(26, 2);
 %! fid = fopen(getenv('RICEMATH_EXTREME_RESULTS'), 'r');
