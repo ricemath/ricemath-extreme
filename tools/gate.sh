@@ -283,4 +283,39 @@ else
   RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" RICEMATH_EXTREME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+MATLAB_START=$SECONDS
+mhave() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rnE 'mh:ignore_style *($|[^ -])|mh:ignore_style *-- *$|pragma Justify *\([^,)]*(,[^,)]*)?\) *;' matlab --include='*.m'; then
+  echo "a lint exception needs a reason"; exit 1
+fi
+for t in mh_style mh_lint mh_metric; do
+  if mhave "$t"; then
+    # Only mh_metric provides --ci; style and lint already fail on diagnostics.
+    if [ "$t" = mh_metric ]; then "$t" --ci matlab; else "$t" matlab; fi
+  fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if ! mhave mkoctfile; then :; elif mhave gcc; then
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla $M_INC -c matlab/src/mex_core.c -o /dev/null
+  if mhave clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
+  # cppcheck accepts -I, not the compiler option -isystem.
+  if mhave cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! mhave octave || ! mhave mkoctfile; then :; else
+  cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_extreme_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_extreme_mex.mex
+  cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_EXTREME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps took $((SECONDS - MATLAB_START)) seconds"
+
 printf '\nGATE GREEN\n'
