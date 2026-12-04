@@ -5,18 +5,12 @@
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 static const char *const function_names[] = {
-    "sample_l_moments", "gev_fit_pwm", "gpd_fit_pwm", "gev_fit_mle",
-    "gpd_fit_mle", "gev_log_likelihood", "gpd_log_likelihood", "mean_excess",
-    "gev_return_level", "gpd_return_level", "gpd_mean_excess", "gev_return_level_gradient",
-    "gev_return_level_variance", "gpd_return_level_gradient", "gpd_return_level_variance", "gev_pdf",
-    "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile",
-    "gpd_pdf", "gpd_ln_pdf", "gpd_cdf", "gpd_sf",
-    "gpd_quantile", "gev_mean", "gev_variance", "gpd_mean",
-    "gpd_variance", "gev_l_moments", "gpd_l_moments", "gpd_profile_log_likelihood",
-    "gpd_shape_profile_interval", "gev_r_largest_log_likelihood", "point_process_log_likelihood", "gev_score",
-    "gev_observed_information", "gpd_score", "gpd_observed_information", "gev_l_kurtosis",
-    "gpd_l_kurtosis", "gev_return_period", "gpd_return_period", "gev_return_level_interval",
-    "gpd_return_level_interval", "runs_cluster_count", "runs_extremal_index", "intervals_extremal_index",
+    "sample_l_moments", "gev_fit_pwm", "gpd_fit_pwm", "gev_fit_mle", "gpd_fit_mle", "gev_log_likelihood", "gpd_log_likelihood", "mean_excess",
+    "gev_return_level", "gpd_return_level", "gpd_mean_excess", "gev_return_level_gradient", "gev_return_level_variance", "gpd_return_level_gradient", "gpd_return_level_variance", "gev_pdf",
+    "gev_ln_pdf", "gev_cdf", "gev_sf", "gev_quantile", "gpd_pdf", "gpd_ln_pdf", "gpd_cdf", "gpd_sf",
+    "gpd_quantile", "gev_mean", "gev_variance", "gpd_mean", "gpd_variance", "gev_l_moments", "gpd_l_moments", "gpd_profile_log_likelihood",
+    "gpd_shape_profile_interval", "gev_r_largest_log_likelihood", "point_process_log_likelihood", "gev_score", "gev_observed_information", "gpd_score", "gpd_observed_information", "gev_l_kurtosis",
+    "gpd_l_kurtosis", "gev_return_period", "gpd_return_period", "gev_return_level_interval", "gpd_return_level_interval", "runs_cluster_count", "runs_extremal_index", "intervals_extremal_index",
     "hill_estimator", "moment_estimator", "pickands_estimator",
 };
 static XLOPER12 input_cells[8192], cov_cells[9];

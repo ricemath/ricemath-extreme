@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
-#include <../tests/replay.c>
+#include "replay.c"
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
