@@ -124,7 +124,8 @@ def table(bound: list[dict]) -> str:
         " rm_extreme_error_detail *detail);"
     ]
     out += [
-        "typedef int32_t (*rm_mex_f32)(const float *in, float *out, rm_extreme_error_detail *detail);"
+        "typedef int32_t (*rm_mex_f32)(const float *in, float *out,"
+        " rm_extreme_error_detail *detail);"
     ]
     out += ["typedef struct {", "    const char *name;", "    int nin;", "    int nout;"]
     out += [
@@ -207,8 +208,8 @@ def check(want: dict[Path, str]) -> int:
             bad += 1
             sys.stdout.writelines(
                 difflib.unified_diff(
-                    have.splitlines(True),
-                    text.splitlines(True),
+                    have.splitlines(keepends=True),
+                    text.splitlines(keepends=True),
                     f"disk/{path.name}",
                     f"generated/{path.name}",
                 )
