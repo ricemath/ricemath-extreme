@@ -13,3 +13,4 @@ Clarified quantile endpoint help from the Rust docs and made location/threshold 
 Confirmed the replay test fails (does not skip) when RICEMATH_EXTREME_RESULTS is unset. Full gate rerun is progressing with writable cache locations.
 Review confirms row-major sample flattening, one-row struct fields, score columns, matrix rows, and integer validation before r-largest calls. Waiting for the gate to reach wasm and Excel replay; no additional implementation changes are needed.
 The cache-adjusted gate passed Rust, Python binding checks, and C checks again and has reached Go static analysis. Excel source changes remain limited to documentation corrections and replay shape coverage.
+Go static analysis reports zero issues and race tests pass. The gate is doing its configured cross builds before wasm replay; these builds use the writable caches and require no repository configuration changes.
