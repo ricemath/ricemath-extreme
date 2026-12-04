@@ -47,8 +47,8 @@ def parse() -> tuple[list[dict], dict[str, list[str]]]:
 def split_args(text: str) -> list[tuple[str, str]]:
     """Split a C parameter list into (type, name) pairs."""
     pairs = []
-    for part in text.split(","):
-        part = part.strip()
+    for raw in text.split(","):
+        part = raw.strip()
         star = part.rfind("*")
         cut = star + 1 if star >= 0 else part.rfind(" ")
         pairs.append((part[:cut].strip(), part[cut:].strip()))
@@ -84,7 +84,7 @@ def bind(name: str, func: dict, funcs: dict, structs: dict) -> dict:
     return info
 
 
-def thunk(info: dict, single: bool) -> str:
+def thunk(info: dict, *, single: bool) -> str:
     """Return the C thunk of one function for double or float."""
     ctype, suffix = ("float", "_f32") if single else ("double", "")
     sig = f"static int32_t rm_mex_{info['name']}{suffix}(const {ctype} *in, {ctype} *out,"
@@ -97,7 +97,9 @@ def thunk(info: dict, single: bool) -> str:
         call += [f"&out[{i}]" for i in range(len(info["fields"]))]
     else:
         call.append("out")
-    body.append(f"    int32_t st = rm_extreme_{info['name']}{suffix}({', '.join(call + ['detail'])});")
+    body.append(
+        f"    int32_t st = rm_extreme_{info['name']}{suffix}({', '.join([*call, 'detail'])});"
+    )
     if "struct" in info:
         body.append("    if (st == 0) {")
         body += [f"        out[{i}] = o.{f};" for i, f in enumerate(info["fields"])]
@@ -108,17 +110,31 @@ def thunk(info: dict, single: bool) -> str:
 
 def table(bound: list[dict]) -> str:
     """Return the text of the gateway table header."""
-    out = [f"/* {GENERATED} */", "#ifndef RICEMATH_EXTREME_MEX_TABLE_H", "#define RICEMATH_EXTREME_MEX_TABLE_H"]
+    out = [
+        f"/* {GENERATED} */",
+        "#ifndef RICEMATH_EXTREME_MEX_TABLE_H",
+        "#define RICEMATH_EXTREME_MEX_TABLE_H",
+    ]
     out.append('#include "ricemath_extreme.h"')
     max_in = max(len(b["inputs"]) for b in bound)
-    max_out = max(len(b["fields"]) for b in bound)
+    max_out = max(len(b["fields"]) for b in bound) or 1
     out += [f"#define RM_MEX_MAX_IN {max_in}", f"#define RM_MEX_MAX_OUT {max_out}"]
-    out += ["typedef int32_t (*rm_mex_f64)(const double *in, double *out, rm_extreme_error_detail *detail);"]
-    out += ["typedef int32_t (*rm_mex_f32)(const float *in, float *out, rm_extreme_error_detail *detail);"]
+    out += [
+        "typedef int32_t (*rm_mex_f64)(const double *in, double *out,"
+        " rm_extreme_error_detail *detail);"
+    ]
+    out += [
+        "typedef int32_t (*rm_mex_f32)(const float *in, float *out, rm_extreme_error_detail *detail);"
+    ]
     out += ["typedef struct {", "    const char *name;", "    int nin;", "    int nout;"]
-    out += ["    const char *fields[RM_MEX_MAX_OUT];", "    rm_mex_f64 f64;", "    rm_mex_f32 f32;", "} rm_mex_entry;"]
+    out += [
+        "    const char *fields[RM_MEX_MAX_OUT];",
+        "    rm_mex_f64 f64;",
+        "    rm_mex_f32 f32;",
+        "} rm_mex_entry;",
+    ]
     for info in bound:
-        out += [thunk(info, False), thunk(info, True)]
+        out += [thunk(info, single=False), thunk(info, single=True)]
     out.append("static const rm_mex_entry rm_mex_table[] = {")
     for info in bound:
         fields = ", ".join(f'"{f}"' for f in info["fields"]) or "NULL"
@@ -139,7 +155,12 @@ def unit(arg: str) -> str:
 def wrapper(info: dict) -> str:
     """Return the text of one wrapper file."""
     name, args = info["name"], ", ".join(info["inputs"])
-    lines = [f"function r = {name}({args})", f"%{name.upper()} {info['doc']}", f"%   r = ricemath.extreme.{name}({args})", "%"]
+    lines = [
+        f"function r = {name}({args})",
+        f"%{name.upper()} {info['doc']}",
+        f"%   r = ricemath.extreme.{name}({args})",
+        "%",
+    ]
     lines.append("%   Inputs: real arrays, broadcast; the shape of the input is kept.")
     lines.append("%   A single input calls the single precision export and gives single.")
     lines += [f"%     {a}  ({unit(a)})" for a in info["inputs"]]
@@ -147,13 +168,21 @@ def wrapper(info: dict) -> str:
         lines.append("%   Output: struct r with the fields " + ", ".join(info["fields"]) + ".")
     else:
         lines.append("%   Output: r, an array of the broadcast shape.")
-    lines += ["%   Errors: ricemath:extreme:<kind name>, with the error detail text.", "%", f"%   {copyright_line()}"]
+    lines += [
+        "%   Errors: ricemath:extreme:<kind name>, with the error detail text.",
+        "%",
+        f"%   {copyright_line()}",
+    ]
     return "\n".join([*lines, f"    r = ricemath_extreme_call('{name}', {args});", "end", ""])
 
 
 def version_wrapper() -> str:
     """Return the text of the version wrapper."""
-    lines = ["function v = version()", "%VERSION The version string of the C library.", "%   v = ricemath.extreme.version()"]
+    lines = [
+        "function v = version()",
+        "%VERSION The version string of the C library.",
+        "%   v = ricemath.extreme.version()",
+    ]
     lines += ["%   Output: v, a char row vector.", "%", f"%   {copyright_line()}"]
     return "\n".join([*lines, "    v = ricemath_extreme_mex('version');", "end", ""])
 
@@ -176,7 +205,14 @@ def check(want: dict[Path, str]) -> int:
         have = path.read_text() if path.exists() else ""
         if have != text:
             bad += 1
-            sys.stdout.writelines(difflib.unified_diff(have.splitlines(True), text.splitlines(True), f"disk/{path.name}", f"generated/{path.name}"))
+            sys.stdout.writelines(
+                difflib.unified_diff(
+                    have.splitlines(True),
+                    text.splitlines(True),
+                    f"disk/{path.name}",
+                    f"generated/{path.name}",
+                )
+            )
     for path in PKG.glob("*.m") if PKG.exists() else []:
         if path not in want:
             bad += 1
