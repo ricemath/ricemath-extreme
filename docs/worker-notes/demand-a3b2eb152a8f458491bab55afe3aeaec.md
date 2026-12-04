@@ -6,3 +6,4 @@ The retained gateway, generator, wrappers, and gate steps are present. The full 
 Focused checks pass: generated-file comparison; mh_style, mh_lint, and mh_metric on matlab/. An in-memory simulated generated-file edit returns 1 with a unified diff, without touching generated files. Full gate continues through Rust tests.
 No source correction is justified so far: MATLAB generation/lint pass and the retained gate has not reproduced a failure. Waiting for the complete gate, including the formerly failing Node check and actual Octave build/tests.
 The MEX translation unit also builds successfully with mkoctfile and -Wall -Wextra -Werror. The full gate has completed workspace tests and is running the no_std suite; no retained review failure has reproduced.
+Workspace tests, no_std tests, rustdoc, and Python binding tests passed (134 passed, 2 skipped). No source edits made. Continue through remaining gate language checks and actual Octave suite.
