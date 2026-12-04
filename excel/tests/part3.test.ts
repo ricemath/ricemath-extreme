@@ -43,7 +43,12 @@ await test("Given two valid inputs per function, when called, then wrapper bits 
         raw = args;
       } else {
         const tail = /gpd_fit_pwm|mean_excess|intervals_extremal_index/.test(name)
-          ? [0] : name.includes("runs_") ? [0, 1 + offset] : name.includes("estimator") ? [1] : [];
+          ? [0]
+          : name.includes("runs_")
+            ? [0, 1 + offset]
+            : name.includes("estimator")
+              ? [1]
+              : [];
         args = [data, ...tail];
         raw = [...tail, [flat]];
       }
