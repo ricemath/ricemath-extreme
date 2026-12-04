@@ -74,15 +74,25 @@ end
 %!         bad = args;
 %!         bad{1} = zeros(2, 2, cls);
 %!       end
-%!       got = ricemath.extreme.(names{j})(args{:});
-%!       if isstruct(got)
-%!         got = cell2mat(struct2cell(got));
-%!       else
-%!         assert(size(got, 2), 1);
+%!       vector_arg = 1;
+%!       if any(j == [9, 10, 19, 20])
+%!         vector_arg = n + 1;
 %!       end
-%!       assert(class(got), cls);
-%!       assert(raw_bits(got), raw_bits(decode_bits(f{6}, cls)));
-%!       assert_bad(names{j}, bad);
+%!       for orientation = 1:2
+%!         args{vector_arg} = args{vector_arg}(:);
+%!         if orientation == 2
+%!           args{vector_arg} = args{vector_arg}';
+%!         end
+%!         got = ricemath.extreme.(names{j})(args{:});
+%!         if isstruct(got)
+%!           got = cell2mat(struct2cell(got));
+%!         else
+%!           assert(size(got, 2), 1);
+%!         end
+%!         assert(class(got), cls);
+%!         assert(raw_bits(got), raw_bits(decode_bits(f{6}, cls)));
+%!         assert_bad(names{j}, bad);
+%!       end
 %!       seen(j, precision) = 1;
 %!     end
 %!   end

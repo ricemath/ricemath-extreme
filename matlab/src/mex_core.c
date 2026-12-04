@@ -60,7 +60,7 @@ static void check_slice_arg(const mxArray *a, int kind, size_t count)
         mexErrMsgIdAndTxt(RM_ID_ARGS, "slice calls require scalar parameters");
     } else if (kind == 2) {
         double v = mxGetScalar(a);
-        if (!isfinite(v) || v < 0 || v >= (double)SIZE_MAX || floor(v) != v) {
+        if (!isfinite(v) || v < 0 || v >= 2.0 * (double)(SIZE_MAX / 2 + 1) || floor(v) != v) {
             mexErrMsgIdAndTxt(RM_ID_ARGS, "count must be a whole size_t value");
         }
     }
@@ -115,7 +115,9 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, doubl
     const double *slice = len > 0 ? (const double *)args->data[entry->slice] : in;
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
-            if (j == entry->slice) { continue; }
+            if (j == entry->slice) {
+                continue;
+            }
             const double *p = (const double *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
@@ -143,7 +145,9 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float
     const float *slice = len > 0 ? (const float *)args->data[entry->slice] : in;
     for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
-            if (j == entry->slice) { continue; }
+            if (j == entry->slice) {
+                continue;
+            }
             const float *p = (const float *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
         }
