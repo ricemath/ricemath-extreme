@@ -102,3 +102,11 @@ fn fixed_shape_optimum_stays_finite_as_shape_approaches_one() {
         );
     }
 }
+
+#[test]
+fn explore_profile_precision() {
+    for shape in [-0.5_f64, -0.25, 0.125, 0.25, 0.5, 0.75, 0.9375] {
+        let data = [0.0, 1.0, 2.0/(1.0-shape)];
+        println!("precision {shape}: {:?}", profile(&data, 0.0, shape).map(|r| (r[0], (r[0]-1.0)/f64::EPSILON)));
+    }
+}
