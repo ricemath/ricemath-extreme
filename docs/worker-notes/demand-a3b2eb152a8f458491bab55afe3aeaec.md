@@ -4,3 +4,4 @@ Reproduce the retained gate failure, apply the smallest authorized correction, a
 Record verification results and any scope blocker here for the owner.
 The retained gateway, generator, wrappers, and gate steps are present. The full gate has passed the previously reported Python lint-baseline check; next verify MATLAB checks and remaining gate steps.
 Focused checks pass: generated-file comparison; mh_style, mh_lint, and mh_metric on matlab/. An in-memory simulated generated-file edit returns 1 with a unified diff, without touching generated files. Full gate continues through Rust tests.
+No source correction is justified so far: MATLAB generation/lint pass and the retained gate has not reproduced a failure. Waiting for the complete gate, including the formerly failing Node check and actual Octave build/tests.
