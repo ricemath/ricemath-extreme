@@ -7,3 +7,4 @@ The new test failed on the scalar-only base as required (missing sample_l_moment
 Focused Octave execution is running; MATLAB style, lint, and metrics passed. Split generator argument classification to meet Python complexity lint.
 C lint required smaller argument-check functions; refactored validation without changing behavior. Switched shape replay to textscan to meet the under-one-minute test limit.
 All 52 valid wrapper/precision cases matched Rust bits. Corrected the empty cluster test to expect the core minimum-length error; the empty point-process call succeeds. Shape tests take about 1.3 seconds.
+Focused shape tests pass in 1.18 seconds; full gate is running. Extended each replay case to both row and column vectors and made the size_t upper bound exact on 32-bit and 64-bit hosts.
