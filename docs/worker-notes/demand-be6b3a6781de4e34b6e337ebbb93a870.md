@@ -4,3 +4,4 @@ Write shape coverage first, then regenerate wrappers and verify focused checks a
 Keep generated output reproducible and preserve the existing C boundary contract.
 Read the C header and scalar gateway: all new output buffers have fixed sizes; preserve broadcasting for scalar exports and validate vectors for slice exports.
 The new test failed on the scalar-only base as required (missing sample_l_moments); generated all 26 wrappers and added slice, fixed buffer, and checked count handling.
+Focused Octave execution is running; MATLAB style, lint, and metrics passed. Split generator argument classification to meet Python complexity lint.
