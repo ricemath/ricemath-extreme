@@ -21,7 +21,9 @@ function [r, err] = ricemath_extreme_call(nout, name, varargin)
         if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || issparse(a)
             error('ricemath:extreme:invalid_input', 'argument %d must be a real array', k);
         end
-        varargin{k} = cast(a, cls);
+        if ~isa(a, cls)
+            varargin{k} = cast(a, cls);
+        end
     end
     [r, err] = ricemath_extreme_mex(name, varargin{:});
     if isempty(err)
