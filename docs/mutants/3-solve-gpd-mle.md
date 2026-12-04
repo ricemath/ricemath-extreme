@@ -1,4 +1,4 @@
-Previously uncaught: 36; killed: 28; equivalent: 8.
+Previously uncaught: 36; killed: 26; equivalent: 10.
 
 Locations below use the production line numbers in the work packet; test additions are below production code.
 
@@ -11,6 +11,8 @@ Locations below use the production line numbers in the work packet; test additio
 | `gev_mle.rs:82:27` | `\|\|` to `&&` | Invalid or nonfinite support arguments produce a nonfinite likelihood through `log1p_ratio`, so the final finite-value check still returns `None`. |
 | `gpd_mle.rs:134:31` | `\|\|` to `&&` | Invalid or nonfinite support arguments produce a nonfinite likelihood through `log1p_ratio`, so the final finite-value check still returns `None`. |
 | `gpd_mle.rs:208:27` | `\|\|` to `&&` | The immediately preceding successful `eval` calls the public likelihood, which rejects a nonfinite or nonpositive scale. |
+| `gpd_mle.rs:153:47` | `\|\|` to `&&` | Operator precedence retains the nonfinite-scale rejection, while a successful evaluator excludes zero scale and nonfinite shape for nonconstant exceedances. |
+| `gev_mle.rs:200:67` | `\|\|` to `&&` | Operator precedence retains both nonfinite-location and nonfinite-scale rejections, while successful evaluations exclude zero scale and nonfinite shape for nonconstant data. |
 | `gpd_mle.rs:258:37` | `<` to `<=` | Equality between the fitted shape and either boundary has already returned the outside-search-range error. |
 
 The tests exercise helper boundaries, evaluation counts, exact residual ties, compensated sums,
@@ -30,7 +32,6 @@ This also prevents a profile interval from reaching the advertised upper boundar
 | `solve.rs:97`, both residual subtractions to addition/division and `<=` to `>` | `narrow_bracket_selects_smallest_residual_with_lower_ties` |
 | `gev_mle.rs:99:51`, `-` to `+`; `:100:30`, `+` to `*`; `:101:41`, `-` to `/` | The two `compensated_sum_*` unit tests |
 | `gev_mle.rs:171:58`, `/` to `*` | `unsorted_quantile_samples_have_usable_moment_starts` |
-| `gev_mle.rs:200:67`, `\|\|` to `&&`; `gpd_mle.rs:153:47`, `\|\|` to `&&` | `overflowed_estimates_keep_the_final_error` (also covered by existing extreme-range tests) |
 | `gpd_mle.rs:193:27`, `-` to `+` | `fixed_shape_scale_has_an_exact_stationary_point`, with negative threshold |
 | `gpd_mle.rs:196:32`, `*` to `+` and `/`; `:196:42`, `-` to `+` | Exact stationary-scale and near-one profile tests |
 | `gpd_mle.rs:255:44`, `\|\|` to `&&` | `profile_search_rejects_fits_beyond_the_shape_range` |

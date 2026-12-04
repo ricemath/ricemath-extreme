@@ -115,18 +115,3 @@ fn exact_stationary_optima_round_to_one() {
         );
     }
 }
-
-#[test]
-fn overflowed_estimates_keep_the_final_error() {
-    // Given the existing extreme-range regressions, when estimates overflow, then reject them.
-    let gpd = [12.0_f64, 30.0, 0.0].map(|x| (x / 42.0 * 0.9) * f64::MAX);
-    let gev = [3.0_f64, 22.0, 22.0, 23.0].map(|x| (x / 70.0 * 0.9) * f64::MAX);
-    for result in [gpd_fit_mle(&gpd, 0.0), gev_fit_mle(&gev)] {
-        assert_eq!(
-            result,
-            Err(Error::NoValue {
-                reason: "nonfinite estimate"
-            })
-        );
-    }
-}
