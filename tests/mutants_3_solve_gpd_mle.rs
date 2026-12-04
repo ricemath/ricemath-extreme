@@ -89,3 +89,13 @@ fn unsorted_quantile_samples_have_usable_moment_starts() {
         }
     }
 }
+
+#[test]
+fn fixed_shape_optimum_stays_finite_as_shape_approaches_one() {
+    // Given excesses 0, 1, 2/(1-xi), then the fixed-shape scale score vanishes at scale 1.
+    for shape in [0.75_f64, 0.9375, 0.999_999, 1.0 - f64::EPSILON] {
+        let data = [0.0, 1.0, 2.0 / (1.0 - shape)];
+        let result = profile(&data, 0.0, shape).unwrap();
+        assert!((result[0] - 1.0).abs() <= 32.0 * f64::EPSILON, "shape={shape}: {result:?}");
+    }
+}
