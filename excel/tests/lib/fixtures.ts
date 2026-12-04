@@ -3,8 +3,11 @@ import { readFile } from "node:fs/promises";
 
 export async function fixtureRows(file: string): Promise<string[][]> {
   const text = await readFile(new URL(`../../../tests/${file}.tsv`, import.meta.url), "utf8");
-  return text.split(/\r?\n/).filter((line): boolean => !!line && !line.startsWith("#"))
-    .slice(1).flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")));
+  return text
+    .split(/\r?\n/)
+    .filter((line): boolean => !!line && !line.startsWith("#"))
+    .slice(1)
+    .flatMap((line): string[][] => line.split(";").map((row): string[] => row.split("\t")));
 }
 
 export function numbers(field: string): number[] {
