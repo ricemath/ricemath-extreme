@@ -27,7 +27,7 @@ function sandbox({ missingTool, missingTarget, rustupFails, module } = {}) {
     let body = 'exit 0';
     if (name === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
     if (name === 'rustup') {
-      body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter(t => t !== missingTarget).join(' ')}`;
+      body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter(t => t !== missingTarget).join(' ')}`;
     }
     if ((name === 'perl' || name === 'python3') && module) {
       body = `case "$*" in *${module}*) exit 9 ;; esac\nexit 0`;
