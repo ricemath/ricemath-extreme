@@ -50,7 +50,7 @@ check_workflow_pins() {
         '' | \#*) continue ;;
       esac
       [[ "$trimmed" =~ ^(-[[:space:]]*)?uses: ]] || continue
-      if ! printf '%s\n' "$trimmed" | grep -Eq '^-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]*[^[:space:]]+$'; then
+      if ! printf '%s\n' "$trimmed" | grep -Eq '^-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[0-9a-fA-F]{40}[[:space:]]+#[[:space:]]+[^[:space:]]+$'; then
         fail "$f:$n: uses: must be OWNER/REPO[/PATH]@<40 hex digits> # TAG"
       fi
     done < "$f"
