@@ -13,11 +13,11 @@
 typedef struct {
     int single;
     int nin;
-    mwSize n;
+    size_t n;
     const mwSize *dims;
     mwSize ndims;
     const void *data[RM_MEX_MAX_IN];
-    mwSize count[RM_MEX_MAX_IN];
+    size_t count[RM_MEX_MAX_IN];
 } rm_mex_args;
 
 static const rm_mex_entry *find_entry(const char *name)
@@ -43,7 +43,7 @@ static int same_dims(const mxArray *a, const mxArray *b)
         return 0;
     }
     return memcmp(mxGetDimensions(a), mxGetDimensions(b),
-                  mxGetNumberOfDimensions(a) * sizeof(mwSize)) == 0;
+                  (size_t)mxGetNumberOfDimensions(a) * sizeof(mwSize)) == 0;
 }
 
 /* Check the arguments and fill args: class, broadcast shape, data pointers. */
@@ -87,7 +87,7 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, doubl
 {
     double in[RM_MEX_MAX_IN];
     double res[RM_MEX_MAX_OUT];
-    for (mwSize i = 0; i < args->n; i++) {
+    for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
             const double *p = (const double *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
@@ -108,7 +108,7 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float
 {
     float in[RM_MEX_MAX_IN];
     float res[RM_MEX_MAX_OUT];
-    for (mwSize i = 0; i < args->n; i++) {
+    for (size_t i = 0; i < args->n; i++) {
         for (int j = 0; j < args->nin; j++) {
             const float *p = (const float *)args->data[j];
             in[j] = p[args->count[j] == 1 ? 0 : i];
