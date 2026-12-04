@@ -31,13 +31,23 @@ await test("Given native results, when bound functions run, then bits and Excel 
     if (!fixtures.has(file)) fixtures.set(file, await fixtureRows(path));
     assert.equal(fixtures.get(file)?.[Number(index.split("/")[0])]?.[0], name, label);
     const fn = bound[name];
-    if (!fn) { skipped.set(name, (skipped.get(name) ?? 0) + 1); continue; }
+    if (!fn) {
+      skipped.set(name, (skipped.get(name) ?? 0) + 1);
+      continue;
+    }
     const args: (number | number[][])[] = numbers(input);
-    const prefix = name === "gpd_fit_mle" ? 1
-      : /gpd_(profile_log_likelihood|shape_profile_interval)/.test(name) ? 2
-      : name === "point_process_log_likelihood" ? 5
-      : name === "gev_r_largest_log_likelihood" ? 4
-      : /likelihood|score|information/.test(name) ? 3 : 0;
+    const prefix =
+      name === "gpd_fit_mle"
+        ? 1
+        : /gpd_(profile_log_likelihood|shape_profile_interval)/.test(name)
+          ? 2
+          : name === "point_process_log_likelihood"
+            ? 5
+            : name === "gev_r_largest_log_likelihood"
+              ? 4
+              : /likelihood|score|information/.test(name)
+                ? 3
+                : 0;
     if (prefix) {
       const data = (args.splice(prefix) as number[]).map((value): number[] => [value]);
       args.unshift(data);
@@ -46,19 +56,27 @@ await test("Given native results, when bound functions run, then bits and Excel 
       const actual = [fn(...args)].flat(2);
       const expected = numbers(output);
       assert.equal(actual.length, expected.length, label);
-      expected.forEach((value, i): void => { assert.ok(Object.is(actual[i], value), `${label}:${i}`); });
+      expected.forEach((value, i): void => {
+        assert.ok(Object.is(actual[i], value), `${label}:${i}`);
+      });
     } else {
-      assert.throws((): unknown => fn(...args), {
-        code: status === "1" || status === "2" ? "#NUM!" : "#VALUE!",
-        ...(field === "-" ? {} : { message: new RegExp(`${field}:`) }),
-      }, label);
+      assert.throws(
+        (): unknown => fn(...args),
+        {
+          code: status === "1" || status === "2" ? "#NUM!" : "#VALUE!",
+          ...(field === "-" ? {} : { message: new RegExp(`${field}:`) }),
+        },
+        label,
+      );
     }
     replayed++;
   }
   assert.ok(replayed > 0);
   assert.equal(replayed + [...skipped.values()].reduce((a, b): number => a + b, 0), rows.length);
   assert.equal((await fixtureRows("fixtures/samples")).length, 1298);
-  console.log(`Excel replayed ${replayed} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`);
+  console.log(
+    `Excel replayed ${replayed} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`,
+  );
 });
 
 await test("Given missing output fields, when decoded, then no hexadecimal parse occurs", (): void => {
