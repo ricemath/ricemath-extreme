@@ -37,17 +37,13 @@ await test("Given native results, when bound functions run, then bits and Excel 
     }
     const args: (number | number[][])[] = numbers(input);
     const prefix =
-      name === "gpd_fit_mle"
-        ? 1
-        : /gpd_(profile_log_likelihood|shape_profile_interval)/.test(name)
-          ? 2
-          : name === "point_process_log_likelihood"
-            ? 5
-            : name === "gev_r_largest_log_likelihood"
-              ? 4
-              : /likelihood|score|information/.test(name)
-                ? 3
-                : 0;
+      {
+        gpd_fit_mle: 1,
+        gpd_profile_log_likelihood: 2,
+        gpd_shape_profile_interval: 2,
+        point_process_log_likelihood: 5,
+        gev_r_largest_log_likelihood: 4,
+      }[name] ?? (/likelihood|score|information/.test(name) ? 3 : 0);
     if (prefix) {
       const data = (args.splice(prefix) as number[]).map((value): number[] => [value]);
       args.unshift(data);
