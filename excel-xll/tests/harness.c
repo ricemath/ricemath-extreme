@@ -1,8 +1,9 @@
 /* Given the XLL, registration and UDF calls must preserve the C ABI and bits. */
+/* Include the standard size_t provider before the Windows headers. */
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
 #include <basetsd.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
