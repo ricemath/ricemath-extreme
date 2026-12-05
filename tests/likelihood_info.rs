@@ -102,7 +102,10 @@ fn fitted_gpd(data: &[f64], threshold: f64) -> Result<Option<Params<f64>>, Error
             let shape = ((1.0 - mean * mean / variance) * 0.5).clamp(-0.4, 0.4);
             let scale = mean * (1.0 - shape);
             assert!(scale.is_finite() && scale > 0.0 && shape < 0.0);
-            assert!(data.iter().any(|x| 1.0 + shape * (x - threshold) / scale <= 0.0));
+            assert!(
+                data.iter()
+                    .any(|x| 1.0 + shape * (x - threshold) / scale <= 0.0)
+            );
             Ok(None)
         }
         result => result.map(Some),
@@ -120,7 +123,9 @@ fn moment_starts_outside_support_are_not_stationary_fits() -> Result<(), Error> 
     assert!(fitted_gpd(&samples["gpd_a"], 5.0)?.is_some());
     assert!(matches!(
         fitted_gpd(&[2.0; 4], 1.0),
-        Err(Error::NoValue { reason: "constant exceedances" })
+        Err(Error::NoValue {
+            reason: "constant exceedances"
+        })
     ));
     Ok(())
 }
