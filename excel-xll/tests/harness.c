@@ -22,6 +22,7 @@ static struct { const char *symbol; const char *id; const char *types; const cha
 #include "udf_list.h"
 #undef UDF
 };
+#include "docs.c"
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
@@ -51,7 +52,6 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     out->val.num = 1;
     return xlretSuccess;
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit with the document checks.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
