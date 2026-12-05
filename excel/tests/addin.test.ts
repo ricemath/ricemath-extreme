@@ -40,7 +40,11 @@ void test("Given the head, when functions-json --check runs, then it passes with
 
 void test("Given one changed @param, when --check runs, then it fails and names the function", () => {
   const dir = scratch();
-  edit(join(dir, "src", "functions.ts"), "@param loc Finite location, in data units.", "@param loc Changed.");
+  edit(
+    join(dir, "src", "functions.ts"),
+    "@param loc Finite location, in data units.",
+    "@param loc Changed.",
+  );
   const r = run(dir, "functions-json", "--check");
   assert.notEqual(r.status, 0);
   assert.match(r.output, /function GEV_PDF/);
@@ -49,7 +53,11 @@ void test("Given one changed @param, when --check runs, then it fails and names 
 void test("Given a @param without text, when functions-json runs, then it fails and names the function", () => {
   const dir = scratch();
   const file = join(dir, "src", "functions.ts");
-  edit(file, "@param x Finite observation, in data units; density is zero outside the support.", "@param x");
+  edit(
+    file,
+    "@param x Finite observation, in data units; density is zero outside the support.",
+    "@param x",
+  );
   const r = run(dir, "functions-json");
   assert.notEqual(r.status, 0);
   assert.match(r.output, /GEV_PDF: @param x/);
@@ -62,7 +70,11 @@ void test("Given the manifest, when check-manifest runs, then it passes", () => 
 
 void test("Given a wrong namespace, when check-manifest runs, then it fails", () => {
   const dir = scratch();
-  edit(join(dir, "manifest.xml"), 'DefaultValue="EXTREME" />\n      </bt:ShortStrings>', 'DefaultValue="OTHER" />\n      </bt:ShortStrings>');
+  edit(
+    join(dir, "manifest.xml"),
+    'DefaultValue="EXTREME" />\n      </bt:ShortStrings>',
+    'DefaultValue="OTHER" />\n      </bt:ShortStrings>',
+  );
   const r = run(dir, "check-manifest");
   assert.notEqual(r.status, 0);
   assert.match(r.output, /namespace/);
@@ -77,7 +89,9 @@ void test("Given a URL of a file the build does not write, when check-manifest r
 });
 
 void test("Given register.ts, when its map is read, then it holds every id of functions.json and no other", () => {
-  const generated = JSON.parse(readFileSync(join(excel, "generated", "functions.json"), "utf8")) as {
+  const generated = JSON.parse(
+    readFileSync(join(excel, "generated", "functions.json"), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const ids = generated.functions.map((fn) => fn.id).sort();

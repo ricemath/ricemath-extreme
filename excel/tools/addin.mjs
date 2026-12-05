@@ -55,7 +55,7 @@ function parseBlock(block, signature) {
 function readFunctions() {
   const functions = [];
   const re =
-    /\/\*\*((?:(?!\*\/)[\s\S])*?@customfunction(?:(?!\*\/)[\s\S])*?)\*\/\s*export function (\w+)\(([\s\S]*?)\)\s*:\s*(\w+)\s*\{/g;
+    /\/\*\*((?:(?!\*\/)[\s\S])*?@customfunction(?:(?!\*\/)[\s\S])*?)\*\/(?:\s|\/\/[^\n]*)*export function (\w+)\(([\s\S]*?)\)\s*:\s*(\w+)\s*\{/g;
   const dir = join(root, "src");
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith(".ts"))
@@ -88,7 +88,9 @@ function commandFunctionsJson(check) {
     let at = Math.min(i, want.length - 1);
     while (at > 0 && !/^ {6}"id": /.test(want[at])) at -= 1;
     const fn = /"id": "(\w+)"/.exec(want[at])?.[1] ?? "unknown";
-    die(`functions.json differs at line ${i + 1} (function ${fn}): want ${want[i]} have ${have[i]}`);
+    die(
+      `functions.json differs at line ${i + 1} (function ${fn}): want ${want[i]} have ${have[i]}`,
+    );
   }
   console.log(`functions.json is current (${functions.length} functions)`);
 }
@@ -125,9 +127,13 @@ function commandBuild(out) {
   const dist = resolve(out);
   const repo = resolve(root, "..");
   checkManifest();
-  const r = spawnSync("tsc", ["-p", join(root, "tsconfig.json"), "--outDir", dist, "--rootDir", repo], {
-    stdio: "inherit",
-  });
+  const r = spawnSync(
+    "tsc",
+    ["-p", join(root, "tsconfig.json"), "--outDir", dist, "--rootDir", repo],
+    {
+      stdio: "inherit",
+    },
+  );
   if (r.status !== 0) die("tsc failed");
   const copy = (from, to) => {
     mkdirSync(dirname(join(dist, to)), { recursive: true });
