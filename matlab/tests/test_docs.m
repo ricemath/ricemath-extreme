@@ -14,7 +14,7 @@ function test_docs(document)
     assert(numel(start) == 1, 'docs/matlab.md: missing or repeated output marker');
     expected = regexp(document(start:end), '```text\n([^`]+)```', 'tokens', 'once');
     assert(~isempty(expected), 'docs/matlab.md: missing expected output block');
-    actual = evalc('run(script)');
+    actual = evalc(fileread(script));
     want = strsplit(expected{1}, '\n');
     got = strsplit(actual, '\n');
     for k = 1:max(numel(want), numel(got))
