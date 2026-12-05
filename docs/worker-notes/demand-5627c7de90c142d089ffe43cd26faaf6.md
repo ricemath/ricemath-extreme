@@ -6,3 +6,4 @@ All 64 focused Node regression tests passed; the full gate has passed its releas
 The gate passed standard/no_std Rust tests, documentation, Python bindings and C checks; Go checks are running. No source change is needed for the generated-artifact finding.
 Go, WebAssembly and all 52,770 Perl assertions passed; MATLAB lint and MEX checks are underway. Continue the unchanged gate and check that Octave does not recreate the artifact.
 Octave error tests and part 1 tests passed; remaining Octave tests are still running, with octave-workspace absent. No files beyond the requested artifact and session notes have changed.
+Octave replay passed all 15,429 rows with zero differences; Excel lint and all 11 Node tests passed. The gate is finishing XLL checks.
