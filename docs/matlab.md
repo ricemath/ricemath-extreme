@@ -15,25 +15,18 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_extreme_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_extreme_mex.mex
 ```
 
-In Octave, from the same directory:
+In Octave, from the same directory, build and install outside the checkout. The builder stages wrappers,
+the static-linked MEX, an INDEX from `tools/matlab/gen_mex.py --list`, and both licences; staging is cleaned on failure.
 
 ```matlab
 addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
-```
-
-Build and install outside the checkout. The builder stages wrappers, the static-linked MEX, an INDEX from `tools/matlab/gen_mex.py --list`, and both
-licences; staging is cleaned on failure.
-
-```matlab
 addpath('matlab/pkg');
 archive = build_pkg(tempname(), fullfile(pwd, 'target/matlab/ricemath_extreme_mex.mex'));
 pkg('install', '-local', archive);
 pkg('load', 'ricemath-extreme');
 ricemath.extreme.gev_cdf(0, 0, 1, 0)
-pkg('unload', 'ricemath-extreme');
-pkg('uninstall', '-local', 'ricemath-extreme');
 ```
 
 Tests isolate the package prefix and list files in a disposable Octave process. Normal local installation uses the user's package directory. The
@@ -47,13 +40,10 @@ After building the static library above, run from the repository root with a con
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_extreme_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_extreme_mex');
-addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
-        fullfile(pwd, 'target/matlab'));
-run('matlab/examples/example.m');
 ```
 
 This MATLAB command targets Linux; adapt library names and system libraries for other platforms. The gate has no MATLAB licence: the build and
-`checkcode` are owner steps (D54). Build a separate MEX binary for MATLAB; Octave archives are for Octave.
+`checkcode` are owner steps (D54). Build a separate MEX binary for MATLAB, then use the same `addpath` and example calls as above; Octave archives are for Octave.
 
 ## API
 
@@ -147,21 +137,15 @@ coverage, not an exhaustive bound over the input domain.
 
 ## Lint and tests
 
-From the repository root:
+Run all checks from the repository root:
 
 ```sh
-python3 -I tools/matlab/gen_mex.py --check
-mh_style matlab
-mh_lint matlab
-mh_metric --ci matlab
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-extreme-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_EXTREME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 nice -n 10 tools/gate.sh
 ```
 
 Build the MEX first. `run_tests` discovers every `matlab/tests/test_*.m` and runs its `%!test` blocks. `test_docs.m` checks example source, output
 (with line diagnostics), and API coverage. `test_pkg.m` builds, installs, loads and calls installed code, then uninstalls and cleans up. Each
-documentation/package test must finish within one minute. The gate checks generation against the C header, MISS_HIT, gateway C lint (GCC, clang-tidy,
+documentation/package test must finish within one minute. The gate checks `python3 -I tools/matlab/gen_mex.py --check`, `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`, gateway C lint (GCC, clang-tidy,
 cppcheck), MEX compilation and fixture replay; success ends with `GATE GREEN`. Never edit generated wrappers. Lint exceptions use `%| pragma
 Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
