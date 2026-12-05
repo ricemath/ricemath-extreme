@@ -1,15 +1,21 @@
-function test_pkg()
+function test_pkg(work)
     % TEST_PKG Build, install and load the package without using checkout wrappers.
     %   Copyright (c) 2026 Kevin J. Rice
-    root = fileparts(fileparts(fileparts(which('run_tests'))));
-    saved_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    local_list = pkg('local_list');
-    global_list = pkg('global_list');
-    work = tempname();
-    mkdir(work);
-    cleanup = onCleanup(@() restore_package(work, saved_path, prefix, archprefix, ...
-                                           local_list, global_list));
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    if nargin == 0
+        work = tempname();
+        mkdir(work);
+        cleanup = onCleanup(@() rmdir(work, 's'));
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
+                             strrep(fileparts(mfilename('fullpath')), , ''), work);
+        command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+                   shell_quote(expression)];
+        [status, output] = system(command);
+        assert(status == 0, 'package subprocess failed: %s', output);
+        return
+    end
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+            fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_extreme_mex');
     reference = ricemath.extreme.gev_cdf(0, 0, 1, 0);
@@ -32,16 +38,10 @@ function test_pkg()
     assert(isempty(pkg('list')));
 end
 
-function restore_package(work, saved_path, prefix, archprefix, local_list, global_list)
-    % Restore package configuration even if installation or an assertion fails.
-    clear ricemath_extreme_mex ricemath_extreme_call;
-    path(saved_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
-    pkg('global_list', global_list);
-    if exist(work, 'dir')
-        rmdir(work, 's');
-    end
+function quoted = shell_quote(text)
+    % Quote the subprocess expression without expanding shell metacharacters.
+    quoted = [char(39) strrep(text, char(39), [char(39) char(34) char(39) char(34) char(39)]) ...
+              char(39)];
 end
 
 %!test
