@@ -9,17 +9,14 @@ const WASM = "ricemath_extreme_wasm.wasm";
 const BASE_URL = "https://localhost:3000/";
 // Files that `build` writes, relative to the output folder.
 const OUTPUTS = ["functions.html", "functions.json", "manifest.xml", "excel/src/register.js", WASM];
-
 function die(message) {
   console.error(`addin: ${message}`);
   process.exit(1);
 }
-
 function shape(type) {
   if (type !== "number" && type !== "Grid") die(`unsupported type ${type}`);
   return { type: "number", dimensionality: type === "Grid" ? "matrix" : "scalar" };
 }
-
 function parseBlock(block, signature) {
   const lines = block
     .split("\n")
@@ -49,7 +46,6 @@ function parseBlock(block, signature) {
   if (!tags.some((t) => t.startsWith("@returns"))) die(`${id}: no @returns`);
   return { id, name: id, description, parameters, result: shape(signature.result) };
 }
-
 function readFunctions() {
   const functions = [];
   const re =
@@ -69,7 +65,6 @@ function readFunctions() {
   }
   return functions;
 }
-
 function commandFunctionsJson(check) {
   const functions = readFunctions();
   const text = `${JSON.stringify({ functions }, null, 2)}\n`;
@@ -92,7 +87,6 @@ function commandFunctionsJson(check) {
   }
   console.log(`functions.json is current (${functions.length} functions)`);
 }
-
 function checkManifest() {
   const xml = readFileSync(join(root, "manifest.xml"), "utf8");
   const stack = [];
@@ -119,7 +113,6 @@ function checkManifest() {
   }
   console.log("manifest is valid");
 }
-
 function commandBuild(out) {
   if (!out) die("build needs an output folder");
   const dist = resolve(out);
