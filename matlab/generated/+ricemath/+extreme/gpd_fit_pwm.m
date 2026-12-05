@@ -1,6 +1,7 @@
-function r = gpd_fit_pwm(data, threshold)
+function [r, err] = gpd_fit_pwm(data, threshold)
 %GPD_FIT_PWM The PWM GPD fit with threshold and scale in data units and unitless shape.
 %   r = ricemath.extreme.gpd_fit_pwm(data, threshold)
+%   [r, err] = ricemath.extreme.gpd_fit_pwm(data, threshold)
 %
 %   Inputs: real vectors for data/cov; all other arguments are scalars.
 %   cov has 9 elements row by row; data may be a row or column vector.
@@ -8,8 +9,9 @@ function r = gpd_fit_pwm(data, threshold)
 %     data  (see the C header)
 %     threshold  (data units)
 %   Output: struct r with the fields loc, scale, shape.
-%   Errors: ricemath:extreme:<kind name>, with the error detail text.
+%   Errors: one output throws ricemath:extreme:<kind name> with the error detail text.
+%   Two outputs never throw for a C status: r is [] and err holds the detail.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_extreme_call('gpd_fit_pwm', data, threshold);
+    [r, err] = ricemath_extreme_call(nargout, 'gpd_fit_pwm', data, threshold);
 end
