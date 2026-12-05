@@ -1,5 +1,3 @@
-
-
 # ricemath-extreme
 
 <!-- factory-progress:start -->
