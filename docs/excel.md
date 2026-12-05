@@ -9,27 +9,15 @@ functions and shared runtime support. Node checks do not prove host compatibilit
 
 ## Functions
 
-Use the namespace `EXTREME`, for example `=EXTREME.GEV_CDF(0,0,1,0)`.
-Every call uses double precision (`f64`) only. There is no Excel `f32` variant.
-The table gives arguments in Excel order, which can differ from Rust order:
-functions with sample data take the range first. The Rust names are public
-functions exported by `src/lib.rs`; the adapter is
-[excel/src/functions.ts](../excel/src/functions.ts).
-
-All numbers must be finite. `U` means the caller's data unit; the add-in converts
-no units. Location, threshold, level, scale and observations use `U`; scale is
-strictly positive. Shape (`xi`), probabilities and rates are unitless. Positive
-shape means a heavy upper tail. GEV shape zero is Gumbel; GPD shape zero is
-exponential. With `z = (x - loc) / scale`, support requires `1 + shape*z > 0`;
-GPD also requires `x >= loc`. A density is zero outside support, a log density has
-no finite value there, and CDF/SF return the appropriate zero or one. An unbounded
-quantile endpoint has no finite value.
-
-A range is read row by row. The adapter does not sort it or subtract the threshold.
-Pass observations in their original units. Sorted-data functions require ascending
-order after flattening; time-series functions require time order. Tail estimators
-also need positive tail values and nondegenerate tail spacings to have finite
-results. Counts `r`, `run` and `k` are integers with the bounds in the table.
+Use namespace `EXTREME`: `=EXTREME.GEV_CDF(0,0,1,0)`. Only double precision (`f64`)
+is available. The table lists Excel argument order and public Rust names; the
+[adapter](../excel/src/functions.ts) takes sample ranges first, unlike Rust.
+All numbers must be finite. `U` is the caller's data unit; no units are converted.
+Shape (`xi`) is unitless; positive shape means a heavy upper tail. At shape zero,
+GEV is Gumbel and GPD is exponential. An unbounded quantile endpoint has no finite value.
+Ranges flatten row by row, without sorting or subtracting the threshold.
+Sorted-data functions need ascending order; time-series functions need time order.
+Tail estimators need positive tail values and nondegenerate tail spacings.
 
 | Excel name | Arguments, units and ranges (in order) | Rust function |
 | --- | --- | --- |
@@ -121,20 +109,15 @@ Ordinary JavaScript exceptions are rethrown.
 
 ## How it works
 
-The manifest selects the shared runtime page [functions.html](../excel/src/functions.html).
-It loads Office.js and compiled `excel/src/register.js`. After `Office.onReady`,
-registration fetches `ricemath_extreme_wasm.wasm`, loads the wrapper, calls `setEngine`,
-installs the error factory, and associates every function id with its implementation.
-
+The manifest selects [functions.html](../excel/src/functions.html), a shared runtime
+page loading Office.js and compiled `excel/src/register.js`. After `Office.onReady`,
+registration fetches wasm, loads the wrapper, calls `setEngine`, installs the error
+factory and associates every id. Rust runs in wasm using `libm`.
 `excel/tools/addin.mjs` generates [functions.json](../excel/generated/functions.json)
-from `@customfunction`, `@param` and `@returns` JSDoc in `excel/src/functions.ts`.
-Do not hand-edit it. The manifest declares `EXTREME` and references the page, script
-and metadata. The build emits these, compiled TypeScript, the wrapper and the built
-wasm module. There is no runtime npm dependency.
-
-Rust runs in wasm using `libm`. The adapter calls the wrapper's `f64` members,
-flattens ranges and converts results to rows or columns. Node tests replay native
-Rust results through this adapter, including error codes and result layout.
+from `@customfunction`, `@param` and `@returns` JSDoc. Do not hand-edit it.
+The build emits the manifest, page, metadata, compiled TypeScript, wrapper and built
+wasm module. The adapter uses `f64`, flattens ranges and converts result structures.
+There is no runtime npm dependency.
 
 ## Build and sideload
 
@@ -188,31 +171,24 @@ Run the declared project gate from the checkout:
 nice -n 10 tools/gate.sh
 ```
 
-The Excel steps check that generated `functions.json` matches JSDoc, run
-`tsc --strict --noEmit` for sources and tests, run the strict typescript-eslint
-configuration and `prettier --check`, check the manifest, run the Node custom
-function tests over wasm, and build `target/excel/dist`. The gate requires its
-host tools and targets; a successful run ends with `GATE GREEN`.
-
-The Node step runs every `excel/tests/*.test.ts`: coverage, f64 replay, range order,
-spill layouts, errors, metadata, manifest and documentation. Focused checks need
-the built module but no Excel:
+The Excel gate steps check generated metadata, `tsc --strict --noEmit`, strict
+typescript-eslint, `prettier --check`, the manifest, Node tests and the add-in build.
+Required host tools and targets must be installed; success ends with `GATE GREEN`.
+Every `excel/tests/*.test.ts` runs: native f64 replay, ranges, spill layouts, errors,
+metadata, manifest and documentation. Focused checks need wasm but no Excel:
 
 ```sh
 RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-Each documentation test takes less than one minute. Tests compare example output
-and source with the blocks below, mutate output to verify line diagnostics,
-and check missing/extra lines, metadata ids, sections and the README link.
+Documentation tests take less than one minute: they compare output and source,
+verify mismatch line diagnostics, and check metadata ids, sections and the README link.
 
 ## Example
 
-[excel/examples/example.ts](../excel/examples/example.ts) loads the module from
-its first argument and calls `setEngine`. The displayed formulas use Excel's
-comma argument separator and array-constant syntax; a localized Excel setup may
-use different separators. Numeric cells are printed to 12 significant digits.
-Parentheses after an error show its hover message rather than cell text.
+[example.ts](../excel/examples/example.ts) loads its first argument and calls `setEngine`.
+Numbers use 12 significant digits; parentheses show error hover messages.
+Formulas use comma separators and Excel arrays; localized separators may differ.
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_extreme_wasm.wasm
