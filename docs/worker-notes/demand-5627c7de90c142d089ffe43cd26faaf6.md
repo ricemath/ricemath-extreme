@@ -10,3 +10,4 @@ Octave replay passed all 15,429 rows with zero differences; Excel lint and all 1
 The gate reached its final Wine harness but failed because /run/user/1000 is read-only. Rerun with XDG_RUNTIME_DIR in target/gate-runtime; repository code remains unchanged and the root artifact is absent.
 Rerun with the writable runtime directory passed Rust/no_std again and has reached Python bindings; waiting for the final Wine check. The original root artifact remains deleted.
 Rerun passed Python, C, Go and WebAssembly; Perl tests are running. The writable runtime directory is under the ignored target tree and requires no source/configuration change.
+The rerun passed all Perl tests and MATLAB lint; Octave tests are in progress. Awaiting the final binding checks before final artifact verification.
