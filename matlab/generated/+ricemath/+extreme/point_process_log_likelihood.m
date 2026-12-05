@@ -1,6 +1,7 @@
-function r = point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)
+function [r, err] = point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)
 %POINT_PROCESS_LOG_LIKELIHOOD The point process log-likelihood of exceedances in log inverse data units.
 %   r = ricemath.extreme.point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)
+%   [r, err] = ricemath.extreme.point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)
 %
 %   Inputs: real vectors for data/cov; all other arguments are scalars.
 %   cov has 9 elements row by row; data may be a row or column vector.
@@ -12,8 +13,9 @@ function r = point_process_log_likelihood(data, threshold, blocks, loc, scale, s
 %     scale  (data units)
 %     shape  (unitless)
 %   Output: r, a column vector.
-%   Errors: ricemath:extreme:<kind name>, with the error detail text.
+%   Errors: one output throws ricemath:extreme:<kind name> with the error detail text.
+%   Two outputs never throw for a C status: r is [] and err holds the detail.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_extreme_call('point_process_log_likelihood', data, threshold, blocks, loc, scale, shape);
+    [r, err] = ricemath_extreme_call(nargout, 'point_process_log_likelihood', data, threshold, blocks, loc, scale, shape);
 end
