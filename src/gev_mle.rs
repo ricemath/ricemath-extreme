@@ -209,6 +209,19 @@ mod mutation_tests {
     use crate::special::log1p_ratio;
 
     #[test]
+    fn invalid_support_never_returns_a_likelihood() {
+        // Given an endpoint, an exterior point or overflow, when evaluated, then return None.
+        for (x, shape) in [(1.0_f64, -1.0), (2.0, -1.0), (f64::MAX, 2.0)] {
+            for compensated in [false, true] {
+                assert!(
+                    super::evaluate_values([x].into_iter(), &[0.0, 0.0, shape], compensated)
+                        .is_none()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn switch_boundary_uses_the_supplied_ratio() {
         // Given |u|=1/8, when the cached ratio changes by one ulp, the closed branch observes it.
         for u in [-0.125_f64, 0.125] {
@@ -264,5 +277,26 @@ mod mutation_tests {
             assert!(libm::fabs(first - slope) < 1e-6);
             assert!(libm::fabs(second - curvature) < 1e-6);
         }
+    }
+    #[test]
+    fn compensated_sum_preserves_exact_origin_likelihood() {
+        // Given repeated unit densities at the origin, when compensated, then each contributes -1.
+        for (data, expected) in [
+            (&[0.0_f64][..], -1.0_f64),
+            (&[0.0, 0.0][..], -2.0),
+            (&[0.0, 0.0, 0.0][..], -3.0),
+        ] {
+            let result =
+                super::evaluate_values(data.iter().copied(), &[0.0, 0.0, 1.0], true).unwrap();
+            assert_eq!(result.0.to_bits(), expected.to_bits());
+        }
+    }
+    #[test]
+    fn compensated_sum_retains_two_small_contributions() {
+        // Given a power of two followed by two unit terms, then compensation retains their sum.
+        let big = 9_007_199_254_740_992.0_f64;
+        let result =
+            super::evaluate_values([big, 0.0, 0.0].into_iter(), &[0.0, 0.0, 0.0], true).unwrap();
+        assert_eq!(result.0.to_bits(), (-(big + 2.0)).to_bits());
     }
 }
