@@ -214,9 +214,10 @@ def wrapper(info: dict) -> str:
     """Return the text of one wrapper file."""
     name, args = info["name"], ", ".join(info["inputs"])
     lines = [
-        f"function r = {name}({args})",
+        f"function [r, err] = {name}({args})",
         f"%{name.upper()} {info['doc']}",
         f"%   r = ricemath.extreme.{name}({args})",
+        f"%   [r, err] = ricemath.extreme.{name}({args})",
         "%",
     ]
     if info["slice"] >= 0:
@@ -235,11 +236,13 @@ def wrapper(info: dict) -> str:
             else "%   Output: r, an array of the broadcast shape."
         )
     lines += [
-        "%   Errors: ricemath:extreme:<kind name>, with the error detail text.",
+        "%   Errors: one output throws ricemath:extreme:<kind name> with the error detail text.",
+        "%   Two outputs never throw for a C status: r is [] and err holds the detail.",
         "%",
         f"%   {copyright_line()}",
     ]
-    return "\n".join([*lines, f"    r = ricemath_extreme_call('{name}', {args});", "end", ""])
+    call = f"ricemath_extreme_call(nargout, '{name}', {args})"
+    return "\n".join([*lines, f"    [r, err] = {call};", "end", ""])
 
 
 def version_wrapper() -> str:

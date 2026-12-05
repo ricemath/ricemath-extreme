@@ -186,7 +186,7 @@ mod tests {
         let cases: [Case; 4] = [
             (|x| x * x * x, -2.0, 4.0, 8.0, 2.0, 34),
             (|x| -(x * x * x), -2.0, 4.0, -8.0, 2.0, 34),
-            (|x| x.powi(9), 0.0, 2.0, 1.0, 1.0, 24),
+            (|x| Float::powf(x, 9.0), 0.0, 2.0, 1.0, 1.0, 24),
             (|x| -Float::exp(x), 0.5, 2.0, -core::f64::consts::E, 1.0, 30),
         ];
         for (f, lo, hi, target, root, count) in cases {
@@ -232,5 +232,106 @@ mod tests {
         check_roots(Float::exp, 0.5, 2.0, 1.0, 0.1);
         let end = solve_monotone(|x: f32| x * x * x, -2.0, 3.0, -8.0).unwrap();
         assert_eq!(end.to_bits(), (-2.0_f32).to_bits());
+    }
+    #[test]
+    fn zero_has_no_opposite_sign() {
+        // Given either signed zero, when compared with either sign, then neither is opposite.
+        for zero in [0.0_f64, -0.0] {
+            for other in [-1.0, 1.0] {
+                assert!(!super::opposite(zero, other));
+                assert!(!super::opposite(other, zero));
+            }
+        }
+    }
+
+    #[test]
+    fn interpolation_rejects_ends_and_bisects_only_when_slow() {
+        // Given an endpoint interpolation or slow progress, when choosing, then use the midpoint.
+        let mut b = super::Bracket {
+            lo: 2.0_f64,
+            hi: 6.0,
+            flo: 0.0,
+            fhi: 4.0,
+            w_lo: 1.0,
+            w_hi: 1.0,
+            last: None,
+        };
+        for target in [0.0, 4.0, -1.0, 5.0] {
+            assert_eq!(
+                super::candidate(&b, target, 0, 8.0).to_bits(),
+                4.0_f64.to_bits()
+            );
+        }
+        b.fhi = 8.0;
+        // Equality with half the old width still permits the interior Illinois point (3).
+        assert_eq!(
+            super::candidate(&b, 2.0, 2, 8.0).to_bits(),
+            3.0_f64.to_bits()
+        );
+        assert_eq!(
+            super::candidate(&b, 2.0, 2, 7.0).to_bits(),
+            4.0_f64.to_bits()
+        );
+    }
+
+    #[test]
+    fn repeated_upper_moves_halve_the_weight() {
+        // Given repeated upper replacements, when moving the end, then its weight halves each time.
+        let mut b = super::Bracket {
+            lo: 0.0_f64,
+            hi: 8.0,
+            flo: -1.0,
+            fhi: 8.0,
+            w_lo: 1.0,
+            w_hi: 1.0,
+            last: None,
+        };
+        for (x, weight) in [(4.0, 1.0_f64), (2.0, 0.5), (1.0, 0.25)] {
+            super::move_end(&mut b, x, 1.0, 0.0);
+            assert_eq!(b.w_hi.to_bits(), weight.to_bits());
+            assert_eq!(b.hi.to_bits(), x.to_bits());
+        }
+    }
+
+    #[test]
+    fn narrow_bracket_selects_smallest_residual_with_lower_ties() {
+        // Given adjacent ends, when stopping before interpolation, then choose the closer value.
+        let lo = 1.0_f64;
+        let hi = f64::from_bits(lo.to_bits() + 1);
+        for target in [10.0, -10.0, 0.5] {
+            for (left, right, expected) in [(1.0, 2.0, lo), (2.0, 1.0, hi), (1.0, 1.0, lo)] {
+                let (seen, result) = trace(
+                    |x| {
+                        if x.to_bits() == lo.to_bits() {
+                            target - left
+                        } else {
+                            target + right
+                        }
+                    },
+                    lo,
+                    hi,
+                    target,
+                );
+                assert_eq!(result.unwrap().to_bits(), expected.to_bits());
+                assert_eq!(seen.len(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn exhausted_iteration_budget_has_exact_evaluation_count() {
+        // Given a jump without a root across a huge bracket, then stop after 200 trial evaluations.
+        let count = core::cell::Cell::new(0_u16);
+        let result = solve_monotone(
+            |x: f64| {
+                count.set(count.get() + 1);
+                if x < 1.0 { -1.0 } else { 1.0 }
+            },
+            0.0,
+            1e300,
+            0.0,
+        );
+        assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        assert_eq!(count.get(), 202);
     }
 }
