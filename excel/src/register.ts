@@ -4,17 +4,11 @@ import type { ExcelErrorCode } from "./engine.ts";
 import * as f from "./functions.ts";
 
 // Ambient declarations for the few Office.js names used here (no typings package).
-declare namespace CustomFunctions {
-  enum ErrorCode {
-    invalidValue,
-    notAvailable,
-    invalidNumber,
-  }
-  class Error extends globalThis.Error {
-    constructor(code: ErrorCode, message?: string);
-  }
-  function associate(id: string, fn: (...args: never[]) => unknown): void;
-}
+declare const CustomFunctions: {
+  ErrorCode: Record<"invalidValue" | "notAvailable" | "invalidNumber", string>;
+  Error: new (code: string, message?: string) => globalThis.Error;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
+};
 declare const Office: { onReady(): Promise<unknown> };
 
 const WASM_NAME = "ricemath_extreme_wasm.wasm";
@@ -77,7 +71,7 @@ const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
 async function start(): Promise<void> {
   const response = await fetch(new URL(WASM_NAME, location.href));
   setEngine(await load(await response.arrayBuffer()));
-  const codes: Record<ExcelErrorCode, CustomFunctions.ErrorCode> = {
+  const codes: Record<ExcelErrorCode, string> = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
     "#N/A": CustomFunctions.ErrorCode.notAvailable,
     "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
