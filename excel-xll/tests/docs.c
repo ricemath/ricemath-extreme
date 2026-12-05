@@ -37,7 +37,9 @@ static int doc_example(HMODULE module, char lines[4][128]) {
 static int doc_line(FILE *stream, char *line, size_t capacity, unsigned *number) {
     if (fgets(line, (int)capacity, stream) == NULL) { return 0; }
     ++*number;
-    line[strcspn(line, "\r\n")] = 0;
+    size_t end = strcspn(line, "\r\n");
+    if (end >= capacity) { return 0; }
+    line[end] = 0;
     return 1;
 }
 static int doc_block(FILE *stream, unsigned *number, const char *const expected[4]) {

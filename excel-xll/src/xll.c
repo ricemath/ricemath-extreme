@@ -1,9 +1,10 @@
 /* Native Excel entry points; every cell result belongs to its calling thread. */
+/* Include the standard size_t provider before the Windows headers. */
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <heapapi.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include "xll_abi.h"
