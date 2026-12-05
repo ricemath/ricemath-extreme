@@ -2,7 +2,6 @@ import { load } from "../../wasm/js/extreme.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as f from "./functions.ts";
-
 // Ambient declarations for the few Office.js names used here (no typings package).
 declare const CustomFunctions: {
   ErrorCode: Record<"invalidValue" | "notAvailable" | "invalidNumber", string>;
@@ -10,9 +9,7 @@ declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
 };
 declare const Office: { onReady(): Promise<unknown> };
-
 const WASM_NAME = "ricemath_extreme_wasm.wasm";
-
 /** Every custom function id and its implementation. */
 const FUNCTIONS: Readonly<Record<string, (...args: never[]) => unknown>> = {
   GEV_PDF: f.gev_pdf,
