@@ -148,3 +148,4 @@ The formulas were written from mathematical definitions; no source text was read
 - mpmath 1.4.1, numpy 2.5.5, and scipy 1.18.1 (BSD-3-Clause): oracle and comparison values only; source code not read. Specs record scipy/numpy citations as `read: none`, with locator `route X values only; source not read`.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material.
+Development cycle dev-002 starts from main commit 67343da1556b0de3d37c4072d55a870f57030c96.
