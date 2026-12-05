@@ -39,7 +39,7 @@ static int doc_line(FILE *stream, char *line, size_t capacity, unsigned *number)
     line[strcspn(line, "\r\n")] = 0;
     return 1;
 }
-static int doc_block(FILE *stream, unsigned *number, char expected[4][128]) {
+static int doc_block(FILE *stream, unsigned *number, const char *const expected[4]) {
     char line[1024] = "<end of file>";
     for (size_t i = 0; i < 6; ++i) {
         const char *want = "```";
@@ -63,8 +63,9 @@ static int doc_names(const char *line, unsigned *seen) {
     return 1;
 }
 static int check_docs(HMODULE module) {
-    char expected[4][128];
-    if (doc_example(module, expected) != 0) { return 1; }
+    char actual[4][128];
+    if (doc_example(module, actual) != 0) { return 1; }
+    const char *expected[] = {actual[0], actual[1], actual[2], actual[3]};
     FILE *stream = fopen("docs/excel-xll.md", "r");
     if (stream == NULL) { (void)fprintf(stderr, "missing document: docs/excel-xll.md\n"); return 1; }
     unsigned seen[sizeof rows / sizeof rows[0]] = {0};
