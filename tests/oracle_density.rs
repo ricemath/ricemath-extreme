@@ -3,8 +3,7 @@
 use std::process::Command;
 
 #[test]
-fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
-{
+fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>> {
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = SCRIPT;
@@ -80,7 +79,7 @@ for line in Path('tests/fixtures/values.tsv').read_text().splitlines():
     fun, variant, *columns = line.split('\t')
     if columns[5] == '-' and (variant == '-' or '/' not in variant and fun.endswith('l_moments')):
         args = tuple(float(v) for v in columns[:5] if v != '-')
-        assert (fun, variant, args) in base_keys
+        assert (fun, variant, args) in base_keys, (fun, variant, args)
 for args in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
              ['--density', '2'], ['--density', '2', '--out', 'tests/fixtures'],
              ['--density', '2', '--out', 'tests/fixtures/nested']):
