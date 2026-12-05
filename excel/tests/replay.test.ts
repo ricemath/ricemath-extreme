@@ -12,9 +12,38 @@ const wasm = process.env.RICEMATH_EXTREME_WASM;
 assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
 const module = await load(await readFile(wasm));
 setEngine(module);
+const wrapperSource = await readFile(new URL("../../wasm/js/extreme.js", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+function checkCoverage(exports: Record<string, ExcelFunction>): void {
+  const members = new Map(
+    [...wrapperSource.matchAll(/^  \["(\w+)", "(\w+)", "[\w ]+"\]/gm)].map(
+      (m): [string, string] => [m[1] ?? "", m[2] ?? ""],
+    ),
+  );
+  for (const member of Object.keys(module.f64).filter((key): boolean => key !== "call")) {
+    const name = members.get(member);
+    assert.ok(name && exports[name], `missing custom function for wrapper member: ${member}`);
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
+      1,
+      member,
+    );
+  }
+  assert.equal(Object.keys(exports).length, members.size);
+}
+await test("Given wrapper members, when coverage runs, then each has exactly one custom function", (): void => {
+  checkCoverage(bound);
+});
+await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
+  const missing = { ...bound };
+  delete missing.gpd_l_kurtosis;
+  assert.throws((): void => {
+    checkCoverage(missing);
+  }, /gpdLKurtosis/);
+});
 await test("Given native results, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
   const fixtures = new Map<string, string[][]>();
-  const skipped = new Map<string, number>();
+
   let replayed = 0;
   for (const row of rows) {
     const [, , id, label, input, output, status] = row;
@@ -25,22 +54,32 @@ await test("Given native results, when bound functions run, then bits and Excel 
     if (!fixtures.has(file)) fixtures.set(file, await fixtureRows(path));
     assert.equal(fixtures.get(file)?.[Number(index.split("/")[0])]?.[0], name, label);
     const fn = bound[name];
-    if (!fn) {
-      skipped.set(name, (skipped.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function: ${name}`);
     const args: (number | number[][])[] = numbers(input);
     const prefix =
       {
         gpd_fit_mle: 1,
+        gpd_fit_pwm: 1,
+        mean_excess: 1,
+        runs_cluster_count: 2,
+        runs_extremal_index: 2,
+        intervals_extremal_index: 1,
+        hill_estimator: 1,
+        moment_estimator: 1,
+        pickands_estimator: 1,
         gpd_profile_log_likelihood: 2,
         gpd_shape_profile_interval: 2,
         point_process_log_likelihood: 5,
         gev_r_largest_log_likelihood: 4,
       }[name] ?? (/likelihood|score|information/.test(name) ? 3 : 0);
-    if (prefix) {
+    if (prefix || ["sample_l_moments", "gev_fit_pwm", "gev_fit_mle"].includes(name)) {
       const data = (args.splice(prefix) as number[]).map((value): number[] => [value]);
       args.unshift(data);
+    }
+    if (/return_level_(variance|interval)$/.test(name)) {
+      const start = name.startsWith("gev") ? 4 : 5;
+      const cov = args.splice(start, 9) as number[];
+      args.splice(start, 0, [cov.slice(0, 3), cov.slice(3, 6), cov.slice(6, 9)]);
     }
     if (status === "0") {
       assert.deepEqual([fn(...args)].flat(2), numbers(output), label);
@@ -50,11 +89,10 @@ await test("Given native results, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  assert.equal(Object.keys(functions).length, 28);
-  assert.equal(replayed + [...skipped.values()].reduce((a, b): number => a + b, 0), rows.length);
+  assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows("fixtures/samples")).length, 1298);
   console.log(
-    `Excel replayed ${String(replayed)} f64 lines; unbound ${JSON.stringify(Object.fromEntries(skipped))}`,
+    `Excel replayed ${String(replayed)} f64 lines across all ${String(module.functionNames.length)} functions`,
   );
 });
 await test("Given edge inputs, when called, then mapping and range order hold", (): void => {
