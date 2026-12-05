@@ -22,6 +22,8 @@ fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn c
 const SCRIPT: &str = r"
 import argparse
 import ast
+import hashlib
+import importlib.util
 from pathlib import Path
 import tempfile
 
@@ -72,15 +74,13 @@ counts = Counter(r.function for r in base)
 dense_counts = Counter(r.function for r in dense)
 assert counts.keys() == dense_counts.keys()
 assert all(dense_counts[fun] >= 9 * count for fun, count in counts.items())
+# Load the gate checker without importing the optional oracle packages.
+spec = importlib.util.spec_from_file_location('checker', 'tools/check_fixtures.py')
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
 # Given scalar inputs, when checked, then each belongs to its declared grid.
 def check_scalar_inputs(text):
-    density = 1
-    for line in text.splitlines():
-        if not line.startswith('#'):
-            break
-        if line.startswith('# density:'):
-            density = int(line.partition(':')[2])
-            assert density > 0, 'density must be positive'
+    density = checker.fixture_density(text.splitlines())
     expected = base if density == 1 else dense if density == 10 else rows(density)
     expected_keys = set(map(key, expected))
     for line in text.splitlines():
@@ -104,10 +104,26 @@ for invalid in (dense_inputs.partition('\n')[2],
                 dense_inputs.replace('# density: 10', '# density: 0', 1)):
     try:
         check_scalar_inputs(invalid)
-    except AssertionError:
+    except (AssertionError, ValueError):
         pass
     else:
         raise AssertionError('inputs outside the declared grid accepted')
+# Given invalid density metadata with a matching digest, the gate still rejects it.
+with tempfile.TemporaryDirectory() as folder:
+    checker.ROOT = Path(folder)
+    checker.FIX = Path(folder)
+    fixture = Path(folder) / 'values.tsv'
+    for prefix, valid in (('', True), ('# density: 1\n', True),
+                          ('# density: 10\n', True), ('# density: 0\n', False),
+                          ('# density: -1\n', False), ('# density: 1.5\n', False),
+                          ('# density: ten\n', False),
+                          ('# density: 2\n# density: 10\n', False)):
+        text = prefix + checker.HEADER + '1.0\nfunction\tvariant\n'
+        fixture.write_text(text)
+        digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
+        errors = checker.check_file('values.tsv', digest, '0')
+        assert bool(errors) != valid, (prefix, errors)
+        assert all('density' in error for error in errors), errors
 for args in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
              ['--density', '2'], ['--density', '2', '--out', 'tests/fixtures'],
              ['--density', '2', '--out', 'tests/fixtures/nested']):
