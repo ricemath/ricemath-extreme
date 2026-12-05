@@ -1,19 +1,19 @@
 //! Fixture replay and invariants for the GPD maximum likelihood estimator.
 mod common;
 use common::Out;
-use ricemath_extreme::Error;
 use ricemath_extreme::gpd_mle::gpd_fit_mle;
+use ricemath_extreme::{Error, Float};
 
 #[test]
 fn replay_f64() {
     let r = common::replay::<f64, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (27, 18));
+    assert_eq!(r.counts(), (36, 27));
 }
 
 #[test]
 fn replay_f32() {
     let r = common::replay::<f32, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0]).map(Out::from));
-    assert_eq!(r.counts(), (27, 18));
+    assert_eq!(r.counts(), (36, 27));
 }
 
 #[test]
@@ -65,4 +65,37 @@ fn invalid_and_constant_data() {
         gpd_fit_mle(&[2.0; 4], 1.0),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn bounded_dense_moment_start_matches_oracle_domain() {
+    // Given unsupported moment starts, when fitting, then the oracle and both types report NoValue.
+    let samples = common::samples();
+    let rows = common::load::<f64>();
+    for name in ["gpd_b_dense1", "gpd_b_dense4", "gpd_b_dense9"] {
+        let data = samples.get(name).expect("generated regression sample");
+        let mean = data.iter().sum::<f64>() / 150.0;
+        let variance = data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / 150.0;
+        let shape = ((1.0 - mean * mean / variance) * 0.5).clamp(-0.4, 0.4);
+        let scale = mean * (1.0 - shape);
+        assert!(data.iter().any(|x| 1.0 + shape * x / scale <= 0.0));
+        let expected: Vec<_> = rows
+            .iter()
+            .filter(|r| r.function == "gpd_fit_mle" && r.sample == name)
+            .collect();
+        assert_eq!(expected.len(), 3);
+        assert!(expected.iter().all(|r| r.error == "NoValue"), "{name}");
+        for factor in [1.0, 3.0] {
+            let moved: Vec<_> = data.iter().rev().map(|x| factor * x).collect();
+            assert!(matches!(
+                gpd_fit_mle(&moved, 0.0),
+                Err(Error::NoValue { .. })
+            ));
+            let data32: Vec<_> = moved.iter().map(|&x| f32::from_f64(x)).collect();
+            assert!(matches!(
+                gpd_fit_mle(&data32, 0.0),
+                Err(Error::NoValue { .. })
+            ));
+        }
+    }
 }
