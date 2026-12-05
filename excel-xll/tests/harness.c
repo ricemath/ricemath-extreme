@@ -23,7 +23,7 @@ static struct { const char *symbol; const char *id; const char *types; const cha
 #include "udf_list.h"
 #undef UDF
 };
-#include "docs.c"
+#include <../tests/docs.c>
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
