@@ -13,3 +13,4 @@ Go cross builds passed; WebAssembly replay matched all 15,429 fixture rows bit f
 - 2026-12-05T00:37:40Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-5627c7de90c142d089ffe43cd26faaf6.md, tools/gate.sh.
 Perl passed 52,770 assertions. MATLAB generated-file checks, MISS_HIT and MEX lint passed; Octave tests are running. No fixes or scope changes have been needed.
 Octave error tests passed 3/3 and its first functional group passed 7/7. Waiting for the remaining existing Octave groups before Excel and XLL.
+Octave completed all tests and replayed 15,429 rows with zero differences. Excel lint and all 11 functional tests passed; optional absent add-in files used the gate's existing file guards. The XLL build and Wine harness are the final stages.
