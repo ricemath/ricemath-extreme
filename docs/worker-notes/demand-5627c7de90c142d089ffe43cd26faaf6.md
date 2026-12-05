@@ -11,3 +11,4 @@ The gate reached its final Wine harness but failed because /run/user/1000 is rea
 Rerun with the writable runtime directory passed Rust/no_std again and has reached Python bindings; waiting for the final Wine check. The original root artifact remains deleted.
 Rerun passed Python, C, Go and WebAssembly; Perl tests are running. The writable runtime directory is under the ignored target tree and requires no source/configuration change.
 The rerun passed all Perl tests and MATLAB lint; Octave tests are in progress. Awaiting the final binding checks before final artifact verification.
+Octave part 1 passed on the rerun; fixture replay is still running. The only remaining work is gate completion and final workspace verification.
