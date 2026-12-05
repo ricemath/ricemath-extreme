@@ -15,3 +15,4 @@ Perl passed 52,770 assertions. MATLAB generated-file checks, MISS_HIT and MEX li
 Octave error tests passed 3/3 and its first functional group passed 7/7. Waiting for the remaining existing Octave groups before Excel and XLL.
 Octave completed all tests and replayed 15,429 rows with zero differences. Excel lint and all 11 functional tests passed; optional absent add-in files used the gate's existing file guards. The XLL build and Wine harness are the final stages.
 The first full gate reached its final Wine harness, then failed because /run/user/1000 is read-only in the sandbox. Rerunning the unchanged gate with XDG_RUNTIME_DIR in the writable target directory; all preceding checks passed.
+A direct retry confirmed this Wine installation still chooses /run/user/1000 despite XDG_RUNTIME_DIR. Its server cannot create a directory on the read-only sandbox mount; full GATE GREEN remains blocked by that environment restriction, not by a reported source/test failure.
