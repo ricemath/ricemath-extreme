@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = process.env.EXCEL_DIR ? resolve(process.env.EXCEL_DIR) : here;
 const WASM = "ricemath_extreme_wasm.wasm";
@@ -17,9 +16,8 @@ function die(message) {
 }
 
 function shape(type) {
-  if (type === "number") return { type: "number", dimensionality: "scalar" };
-  if (type === "Grid") return { type: "number", dimensionality: "matrix" };
-  return die(`unsupported type ${type}`);
+  if (type !== "number" && type !== "Grid") die(`unsupported type ${type}`);
+  return { type: "number", dimensionality: type === "Grid" ? "matrix" : "scalar" };
 }
 
 function parseBlock(block, signature) {
@@ -127,13 +125,8 @@ function commandBuild(out) {
   const dist = resolve(out);
   const repo = resolve(root, "..");
   checkManifest();
-  const r = spawnSync(
-    "tsc",
-    ["-p", join(root, "tsconfig.json"), "--outDir", dist, "--rootDir", repo],
-    {
-      stdio: "inherit",
-    },
-  );
+  const args = ["-p", join(root, "tsconfig.json"), "--outDir", dist, "--rootDir", repo];
+  const r = spawnSync("tsc", args, { stdio: "inherit" });
   if (r.status !== 0) die("tsc failed");
   const copy = (from, to) => {
     mkdirSync(dirname(join(dist, to)), { recursive: true });

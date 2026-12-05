@@ -5,10 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-
 const excel = fileURLToPath(new URL("..", import.meta.url));
 const script = join(excel, "tools", "addin.mjs");
-
 /** Copy the add-in inputs to a scratch folder so a test can change them. */
 function scratch(): string {
   const dir = mkdtempSync(join(tmpdir(), "addin-"));
