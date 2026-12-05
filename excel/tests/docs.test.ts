@@ -16,8 +16,8 @@ function outputBlock(text: string): { lines: string[]; firstLine: number } {
       text.slice(start),
     );
   assert.ok(match, "text block follows example output marker");
-  const prefix = text.slice(0, start) + match[0].slice(0, match[0].indexOf("\n") + 1);
-  return { lines: match[1]?.split("\n") ?? [], firstLine: prefix.split("\n").length + 1 };
+  const prefix = text.slice(0, start) + match[0].slice(0, match[0].indexOf("```text\n") + 8);
+  return { lines: match[1]?.split("\n") ?? [], firstLine: prefix.split("\n").length };
 }
 
 function checkOutput(text: string, output: string): void {
@@ -51,12 +51,11 @@ await test("Given one changed output line, when compared, then the failure names
     const changed = [...lines];
     changed[i] = `${changed[i] ?? ""} changed`;
     const mutated = doc.replace(lines.join("\n"), changed.join("\n"));
-    assert.throws((): void => checkOutput(mutated, `${lines.join("\n")}\n`), {
-      message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}\\b`),
-    });
-  }
-  assert.throws((): void => checkOutput(doc, `${lines.slice(0, -1).join("\n")}\n`));
-  assert.throws((): void => checkOutput(doc, `${lines.join("\n")}\nextra\n`));
+    assert.throws((): void => { { { { { { { { { { checkOutput(mutated, `${lin; }es; }.j; }oi; }n(; }"\; }n"; })}; }\n; }`); }, {
+      message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}\ { b`), {      { );
+  { }
+   { sser { .thr { ws(( { : vo ; }{ d => ; }{ check; }Output(; } { oc, `$; } { lines.; } { lice(0; } {  -1).j; } { ; }in("\n; } { ; })}\n`); } { ; };
+  asser { ; }.throws(( { ; }: void => { ; }checkOutput(; }doc, `${line; }s.join("\n"); }}\nextra\n`); });
 });
 
 await test("Given the example source, when the ts block is read, then it equals the file", async (): Promise<void> => {
