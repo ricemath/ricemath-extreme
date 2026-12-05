@@ -5,3 +5,4 @@ Confirmed octave-workspace was an untracked empty Octave binary workspace and de
 All 64 focused Node regression tests passed; the full gate has passed its release checks and standard Rust tests and is continuing through no_std and binding checks. The root artifact remains absent.
 The gate passed standard/no_std Rust tests, documentation, Python bindings and C checks; Go checks are running. No source change is needed for the generated-artifact finding.
 Go, WebAssembly and all 52,770 Perl assertions passed; MATLAB lint and MEX checks are underway. Continue the unchanged gate and check that Octave does not recreate the artifact.
+Octave error tests and part 1 tests passed; remaining Octave tests are still running, with octave-workspace absent. No files beyond the requested artifact and session notes have changed.
