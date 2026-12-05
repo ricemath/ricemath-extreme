@@ -227,7 +227,7 @@ static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxAr
     int32_t status;
     read_args(entry, nrhs, prhs, &args);
     memset(&detail, 0, sizeof detail);
-    int narrays = entry->fields[0] == NULL ? 1 : entry->nout;
+    int narrays = entry->slice >= 0 && entry->fields[0] == NULL ? 1 : entry->nout;
     for (int k = 0; k < narrays; k++) {
         arrays[k] = entry->slice >= 0
             ? mxCreateNumericMatrix((mwSize)(narrays == 1 ? entry->nout : 1), 1,
