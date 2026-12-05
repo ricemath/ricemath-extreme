@@ -51,8 +51,8 @@ func levelGradient[T Float](l, scale, shape, a T, e error) ([3]T, error) {
 	u := shape * l
 	b, e1 := value(l * exprel(u))
 	c, e2 := value(scale * l * l * deltaH(u))
-	a, e3 := value(a)
-	return [3]T{a, b, c}, firstError(e3, e1, e2)
+	first, e3 := value(a)
+	return [3]T{first, b, c}, firstError(e3, e1, e2)
 }
 
 // GevReturnLevelGradient returns [1,-ly*exprel(u),scale*ly^2*h(u)], u=-shape*ly. h(u)=(u*exp(u)-expm1(u))/u^2, h(0)=1/2. Units for (loc,scale,shape): (1,1,data). InvalidInputError follows GevReturnLevel; NoValueError reports nonfinite components.
