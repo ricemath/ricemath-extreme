@@ -1,4 +1,10 @@
 /* Given the guide, exported UDF results and registered names must match it. */
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include "xll_abi.h"
 typedef XLOPER12 *(__stdcall *DocFour)(double, double, double, double);
 typedef XLOPER12 *(__stdcall *DocThree)(double, double, double);
 static int doc_example(HMODULE module, char lines[4][128]) {
@@ -36,7 +42,9 @@ static int doc_line(FILE *stream, char *line, size_t capacity, unsigned *number)
 static int doc_block(FILE *stream, unsigned *number, char expected[4][128]) {
     char line[1024] = "<end of file>";
     for (size_t i = 0; i < 6; ++i) {
-        const char *want = i == 0 ? "```text" : (i == 5 ? "```" : expected[i - 1]);
+        const char *want = "```";
+        if (i == 0) { want = "```text"; }
+        else if (i < 5) { want = expected[i - 1]; }
         if (doc_line(stream, line, sizeof line, number) == 0 || strcmp(line, want) != 0) {
             (void)fprintf(stderr, "docs/excel-xll.md:%u: first differing line\nexpected: %s\nfound: %s\n", *number, want, line);
             return 1;
