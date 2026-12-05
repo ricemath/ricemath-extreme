@@ -7,7 +7,7 @@ function test_pkg(work)
         mkdir(work);
         cleanup = onCleanup(@() rmdir(work, 's'));
         expression = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
-                             strrep(fileparts(mfilename('fullpath')), , ''), work);
+                             strrep(fileparts(mfilename('fullpath')), char(39), [char(39) char(39)]), work);
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
                    shell_quote(expression)];
         [status, output] = system(command);
