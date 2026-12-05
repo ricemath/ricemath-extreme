@@ -181,7 +181,8 @@ The gate uses C11 and gcc flags `-O2 -Wall -Wextra -Wpedantic -Wconversion
 -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual
 -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla
 -fanalyzer -Werror`, with `-Icapi/include -Iexcel-xll/src`. It runs clang-tidy
-with `excel-xll/.clang-tidy` and the Windows GNU target, and cppcheck with
+with `excel-xll/.clang-tidy` and the Windows GNU target, placing the MinGW
+headers after clang's standard headers with `-idirafter`. It runs cppcheck with
 `--platform=win64 --enable=warning,style,performance,portability
 --error-exitcode=1 --inline-suppr --std=c11 -D_WIN64`.
 Any narrow lint exception uses `// NOLINT(<check>): <reason>` or
@@ -191,7 +192,8 @@ The harness supplies the Excel callback, checks registration and lifecycle,
 and replays native Rust fixture results through every exported UDF, checking
 bits and errors. It includes `excel-xll/tests/replay.c` for shared replay helpers
 and links `excel-xll/tests/docs.c` as a separate translation unit. Both units
-receive the gcc, clang-tidy and cppcheck checks above. The document check requires exactly one function-table
+receive the gcc, clang-tidy and cppcheck checks above. The document check requires
+exactly one function-table
 row for every registered Excel id, calls three UDFs from different modules and
 one numeric error case, then compares the following example block line by line.
 A difference fails the harness and prints the first differing line.
