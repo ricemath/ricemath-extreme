@@ -12,3 +12,4 @@ Rerun with the writable runtime directory passed Rust/no_std again and has reach
 Rerun passed Python, C, Go and WebAssembly; Perl tests are running. The writable runtime directory is under the ignored target tree and requires no source/configuration change.
 The rerun passed all Perl tests and MATLAB lint; Octave tests are in progress. Awaiting the final binding checks before final artifact verification.
 Octave part 1 passed on the rerun; fixture replay is still running. The only remaining work is gate completion and final workspace verification.
+Final: deleted the untracked root octave-workspace and verified it was not recreated. All 64 focused tests passed. Both full gate attempts passed every preceding check but the final Wine harness cannot write /run/user/1000/wine in this sandbox, even with XDG_RUNTIME_DIR overridden. No source changes remain necessary; full GATE GREEN verification requires a writable Wine runtime environment.
