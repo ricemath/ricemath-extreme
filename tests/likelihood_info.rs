@@ -3,7 +3,7 @@ mod common;
 use ricemath_extreme::likelihood::{
     gev_observed_information, gev_score, gpd_observed_information, gpd_score,
 };
-use ricemath_extreme::{Error, Float};
+use ricemath_extreme::{Error, Float, Params};
 
 fn evaluate<T: Float>(name: &str, data: &[T], p: [T; 3]) -> Result<Vec<T>, Error> {
     match name {
@@ -86,6 +86,50 @@ fn replay_f32() {
     replay::<f32>(include_str!("data/likelihood_info_f32.tsv"));
 }
 
+// A likelihood oracle optimum need not be reachable from the prescribed moment start.
+fn fitted_gpd(data: &[f64], threshold: f64) -> Result<Option<Params<f64>>, Error> {
+    match ricemath_extreme::gpd_mle::gpd_fit_mle(data, threshold) {
+        Err(Error::NoValue {
+            reason: "start outside parameter space",
+        }) => {
+            let count = data.iter().fold(0.0, |n, _| n + 1.0);
+            let mean = data.iter().map(|x| x - threshold).sum::<f64>() / count;
+            let variance = data
+                .iter()
+                .map(|x| (x - threshold - mean).powi(2))
+                .sum::<f64>()
+                / count;
+            let shape = ((1.0 - mean * mean / variance) * 0.5).clamp(-0.4, 0.4);
+            let scale = mean * (1.0 - shape);
+            assert!(scale.is_finite() && scale > 0.0 && shape < 0.0);
+            assert!(
+                data.iter()
+                    .any(|x| 1.0 + shape * (x - threshold) / scale <= 0.0)
+            );
+            Ok(None)
+        }
+        result => result.map(Some),
+    }
+}
+
+#[test]
+fn moment_starts_outside_support_are_not_stationary_fits() -> Result<(), Error> {
+    // Given bounded regression samples, when their moment start is outside support,
+    // then only the corresponding NoValue is accepted instead of testing stationarity.
+    let samples = common::samples();
+    for name in ["gpd_b", "gpd_b_dense1", "gpd_b_dense4", "gpd_b_dense9"] {
+        assert!(fitted_gpd(&samples[name], 0.0)?.is_none(), "{name}");
+    }
+    assert!(fitted_gpd(&samples["gpd_a"], 5.0)?.is_some());
+    assert!(matches!(
+        fitted_gpd(&[2.0; 4], 1.0),
+        Err(Error::NoValue {
+            reason: "constant exceedances"
+        })
+    ));
+    Ok(())
+}
+
 #[test]
 fn fitted_scores_and_symmetric_information() -> Result<(), Error> {
     let samples = common::samples();
@@ -98,7 +142,10 @@ fn fitted_scores_and_symmetric_information() -> Result<(), Error> {
         let p = if gev {
             ricemath_extreme::gev_mle::gev_fit_mle(data)?
         } else {
-            ricemath_extreme::gpd_mle::gpd_fit_mle(data, row.args[0])?
+            let Some(p) = fitted_gpd(data, row.args[0])? else {
+                continue;
+            };
+            p
         };
         let params = [p.loc, p.scale, p.shape];
         let score = evaluate(if gev { "gev_score" } else { "gpd_score" }, data, params)?;
