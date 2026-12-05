@@ -7,3 +7,4 @@ The gate passed standard/no_std Rust tests, documentation, Python bindings and C
 Go, WebAssembly and all 52,770 Perl assertions passed; MATLAB lint and MEX checks are underway. Continue the unchanged gate and check that Octave does not recreate the artifact.
 Octave error tests and part 1 tests passed; remaining Octave tests are still running, with octave-workspace absent. No files beyond the requested artifact and session notes have changed.
 Octave replay passed all 15,429 rows with zero differences; Excel lint and all 11 Node tests passed. The gate is finishing XLL checks.
+The gate reached its final Wine harness but failed because /run/user/1000 is read-only. Rerun with XDG_RUNTIME_DIR in target/gate-runtime; repository code remains unchanged and the root artifact is absent.
