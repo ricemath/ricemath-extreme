@@ -240,15 +240,9 @@ static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxAr
                                     args.single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL)
             : make_array(&args);
     }
-<<<<<<< HEAD
     status = args.single ? run_f32(entry, &args, arrays, &detail)
                          : run_f64(entry, &args, arrays, &detail);
-    if (status != 0) {
-=======
-    status = args.single ? run_f32(entry, &args, out32, &detail)
-                         : run_f64(entry, &args, out64, &detail);
     if (status != 0 && nlhs < 2) {
->>>>>>> origin/dev-001
         fail(status, &detail);
     }
     if (status != 0) {
