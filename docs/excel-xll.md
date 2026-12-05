@@ -189,8 +189,9 @@ Any narrow lint exception uses `// NOLINT(<check>): <reason>` or
 
 The harness supplies the Excel callback, checks registration and lifecycle,
 and replays native Rust fixture results through every exported UDF, checking
-bits and errors. It includes `tests/replay.c` and `tests/docs.c` from `excel-xll/`
-in one translation unit. The document check requires exactly one function-table
+bits and errors. It includes `excel-xll/tests/replay.c` for shared replay helpers
+and links `excel-xll/tests/docs.c` as a separate translation unit. Both units
+receive the gcc, clang-tidy and cppcheck checks above. The document check requires exactly one function-table
 row for every registered Excel id, calls three UDFs from different modules and
 one numeric error case, then compares the following example block line by line.
 A difference fails the harness and prints the first differing line.

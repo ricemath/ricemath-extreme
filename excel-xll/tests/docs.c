@@ -5,6 +5,12 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
+int check_docs(HMODULE module);
+static const char *const doc_ids[] = {
+#define UDF(name, id, shape, help) "EXTREME." #id,
+#include "udf_list.h"
+#undef UDF
+};
 typedef XLOPER12 *(__stdcall *DocFour)(double, double, double, double);
 typedef XLOPER12 *(__stdcall *DocThree)(double, double, double);
 static int doc_example(HMODULE module, char lines[4][128]) {
@@ -54,21 +60,21 @@ static int doc_block(FILE *stream, unsigned *number, const char *const expected[
 }
 static int doc_names(const char *line, unsigned *seen) {
     if (strncmp(line, "| `EXTREME.", 11) != 0) { return 0; }
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    for (size_t i = 0; i < sizeof doc_ids / sizeof doc_ids[0]; ++i) {
         char prefix[160];
-        (void)snprintf(prefix, sizeof prefix, "| `%s` |", rows[i].id);
+        (void)snprintf(prefix, sizeof prefix, "| `%s` |", doc_ids[i]);
         if (strncmp(line, prefix, strlen(prefix)) == 0) { ++seen[i]; return 0; }
     }
     (void)fprintf(stderr, "undocumented registration in function table: %s\n", line);
     return 1;
 }
-static int check_docs(HMODULE module) {
+int check_docs(HMODULE module) {
     char actual[4][128];
     if (doc_example(module, actual) != 0) { return 1; }
     const char *expected[] = {actual[0], actual[1], actual[2], actual[3]};
     FILE *stream = fopen("docs/excel-xll.md", "r");
     if (stream == NULL) { (void)fprintf(stderr, "missing document: docs/excel-xll.md\n"); return 1; }
-    unsigned seen[sizeof rows / sizeof rows[0]] = {0};
+    unsigned seen[sizeof doc_ids / sizeof doc_ids[0]] = {0};
     unsigned number = 0;
     unsigned blocks = 0;
     int different = 0;
@@ -82,9 +88,9 @@ static int check_docs(HMODULE module) {
     }
     if (ferror(stream) != 0 || blocks != 1) { different = 1; }
     (void)fclose(stream);
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        if (seen[i] != 1 || rows[i].seen != 1) {
-            (void)fprintf(stderr, "document/registration count for %s: %u/%u (expected 1/1)\n", rows[i].id, seen[i], rows[i].seen);
+    for (size_t i = 0; i < sizeof doc_ids / sizeof doc_ids[0]; ++i) {
+        if (seen[i] != 1) {
+            (void)fprintf(stderr, "document count for %s: %u (expected 1)\n", doc_ids[i], seen[i]);
             different = 1;
         }
     }
