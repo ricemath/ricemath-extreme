@@ -106,7 +106,7 @@ static mxArray *make_array(const rm_mex_args *args)
                                 args->single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
 }
 
-static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, double *out[],
+static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, mxArray *out[],
                        rm_extreme_error_detail *detail)
 {
     double in[RM_MEX_MAX_IN] = {0};
@@ -126,17 +126,18 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, doubl
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
+            double *dest = (double *)mxGetData(out[entry->fields[0] == NULL ? 0 : k]);
             if (entry->slice >= 0 && entry->fields[0] == NULL) {
-                out[0][k] = res[k];
+                dest[k] = res[k];
             } else {
-                out[k][i] = res[k];
+                dest[i] = res[k];
             }
         }
     }
     return 0;
 }
 
-static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float *out[],
+static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, mxArray *out[],
                        rm_extreme_error_detail *detail)
 {
     float in[RM_MEX_MAX_IN] = {0};
@@ -156,10 +157,11 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, float
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
+            float *dest = (float *)mxGetData(out[entry->fields[0] == NULL ? 0 : k]);
             if (entry->slice >= 0 && entry->fields[0] == NULL) {
-                out[0][k] = res[k];
+                dest[k] = res[k];
             } else {
-                out[k][i] = res[k];
+                dest[i] = res[k];
             }
         }
     }
@@ -171,8 +173,6 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
     rm_mex_args args;
     rm_extreme_error_detail detail;
     mxArray *arrays[RM_MEX_MAX_OUT] = {NULL};
-    double *out64[RM_MEX_MAX_OUT];
-    float *out32[RM_MEX_MAX_OUT];
     int32_t status;
     read_args(entry, nrhs, prhs, &args);
     memset(&detail, 0, sizeof detail);
@@ -182,11 +182,9 @@ static void call_entry(const rm_mex_entry *entry, int nrhs, const mxArray *prhs[
             ? mxCreateNumericMatrix((mwSize)(narrays == 1 ? entry->nout : 1), 1,
                                     args.single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL)
             : make_array(&args);
-        out64[k] = (double *)mxGetData(arrays[k]);
-        out32[k] = (float *)mxGetData(arrays[k]);
     }
-    status = args.single ? run_f32(entry, &args, out32, &detail)
-                         : run_f64(entry, &args, out64, &detail);
+    status = args.single ? run_f32(entry, &args, arrays, &detail)
+                         : run_f64(entry, &args, arrays, &detail);
     if (status != 0) {
         fail(status, &detail);
     }
