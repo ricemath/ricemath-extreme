@@ -2,22 +2,21 @@
 
 ## Status
 
-The add-in is implemented and private; nothing is published to AppSource or npm.
-The native Windows [Excel XLL chain](excel-xll.md) follows this Office.js chain.
-This add-in calls the [WebAssembly wrapper](wasm.md) and requires Excel custom
-functions and shared runtime support. Node checks do not prove host compatibility.
+The add-in is implemented and private; nothing is published to AppSource or npm. The native Windows
+[Excel XLL chain](excel-xll.md) follows this Office.js chain. This add-in calls the [WebAssembly
+wrapper](wasm.md) and requires Excel custom functions and shared runtime support. Node checks do not
+prove host compatibility.
 
 ## Functions
 
-Use namespace `EXTREME`: `=EXTREME.GEV_CDF(0,0,1,0)`. Only double precision (`f64`)
-is available. The table lists Excel argument order and public Rust names; the
-[adapter](../excel/src/functions.ts) takes sample ranges first, unlike Rust.
-All numbers must be finite. `U` is the caller's data unit; no units are converted.
-Shape (`xi`) is unitless; positive shape means a heavy upper tail. At shape zero,
-GEV is Gumbel and GPD is exponential. An unbounded quantile endpoint has no finite value.
-Ranges flatten row by row, without sorting or subtracting the threshold.
-Sorted-data functions need ascending order; time-series functions need time order.
-Tail estimators need positive tail values and nondegenerate tail spacings.
+Use namespace `EXTREME`: `=EXTREME.GEV_CDF(0,0,1,0)`. Only double precision (`f64`) is available.
+The table lists Excel argument order and public Rust names; the [adapter](../excel/src/functions.ts)
+takes sample ranges first, unlike Rust. All numbers must be finite. `U` is the caller's data unit;
+no units are converted. Shape (`xi`) is unitless; positive shape means a heavy upper tail. At shape
+zero, GEV is Gumbel and GPD is exponential. An unbounded quantile endpoint has no finite value.
+Ranges flatten row by row, without sorting or subtracting the threshold. Sorted-data functions need
+ascending order; time-series functions need time order. Tail estimators need positive tail values
+and nondegenerate tail spacings.
 
 | Excel name | Arguments, units and ranges (in order) | Rust function |
 | --- | --- | --- |
@@ -73,25 +72,22 @@ Tail estimators need positive tail values and nondegenerate tail spacings.
 | `EXTREME.PICKANDS_ESTIMATOR` | `data`: At least 4 finite ascending values, in data units, row by row; `k`: Integer tail count >= 1, 4k <= data length; at most 4294967295. | `pickands_estimator` |
 | `EXTREME.GPD_MEAN_EXCESS` | `level`: Finite level >= threshold, below the upper endpoint, in data units; `threshold`: Finite threshold in data units; `scale`: Finite positive scale in data units; `shape`: Finite unitless shape below 1. | `gpd_mean_excess` |
 
-Scalar functions return a single cell. Fits spill a row `[loc, scale, shape]`;
-`loc` and `scale` use `U`, shape is unitless. L-moments spill a row
-`[l1, l2, l3, t3]`; the first three use `U` and `t3` is unitless.
-L-kurtosis is unitless. Densities use `1/U`, means and levels use `U`, variances
-use `U²`, and probabilities are unitless. Log densities and log-likelihoods use
-densities measured in the chosen `1/U`.
+Scalar functions return a single cell. Fits spill a row `[loc, scale, shape]`; `loc` and `scale` use
+`U`, shape is unitless. L-moments spill a row `[l1, l2, l3, t3]`; the first three use `U` and `t3`
+is unitless. L-kurtosis is unitless. Densities use `1/U`, means and levels use `U`, variances use
+`U²`, and probabilities are unitless. Log densities and log-likelihoods use densities measured in
+the chosen `1/U`.
 
-Scores spill columns and observed information spills square matrices: GEV uses
-`loc, scale, shape` order, GPD uses `scale, shape` order with threshold fixed.
-Derivative units follow the parameters. Return-level gradients spill columns in
-`loc, scale, shape` order for GEV (units `1, 1, U`) and `rate, scale, shape` order
-for GPD (units `U, 1, U`). Covariance input is a symmetric 3 by 3 range in that
-same parameter order, with parameter-product units. Return-level intervals spill
-columns `[lower, upper]` in `U`.
-`GPD_PROFILE_LOG_LIKELIHOOD` spills a column `[scale_hat, log_likelihood]`, and
-`GPD_SHAPE_PROFILE_INTERVAL` spills a column `[lower, upper]` of unitless shapes within `[-0.99, 3]`.
-Return periods count blocks for GEV and observations for GPD; rate is the
-probability of exceeding the threshold per observation. A finite return period
-or interval is not guaranteed merely by passing valid inputs.
+Scores spill columns and observed information spills square matrices: GEV uses `loc, scale, shape`
+order, GPD uses `scale, shape` order with threshold fixed. Derivative units follow the parameters.
+Return-level gradients spill columns in `loc, scale, shape` order for GEV (units `1, 1, U`) and
+`rate, scale, shape` order for GPD (units `U, 1, U`). Covariance input is a symmetric 3 by 3 range
+in that same parameter order, with parameter-product units. Return-level intervals spill columns
+`[lower, upper]` in `U`. `GPD_PROFILE_LOG_LIKELIHOOD` spills a column `[scale_hat, log_likelihood]`,
+and `GPD_SHAPE_PROFILE_INTERVAL` spills a column `[lower, upper]` of unitless shapes within `[-0.99,
+3]`. Return periods count blocks for GEV and observations for GPD; rate is the probability of
+exceeding the threshold per observation. A finite return period or interval is not guaranteed merely
+by passing valid inputs.
 
 ## Errors
 
@@ -101,29 +97,27 @@ or interval is not guaranteed merely by passing valid inputs.
 | Core `no_value` (including divergent moments, overflow and unbounded endpoints) | `#NUM!` | Input name when supplied, followed by the core reason. |
 | Other core errors, including `no_convergence` and wrapper `bad_call` | `#VALUE!` | Input name when supplied, followed by the reason. |
 
-The runtime creates `CustomFunctions.Error` with the cell code and hover message.
-A negative scale gives `#NUM!` with `scale: must be finite and greater than 0`;
-a covariance range of the wrong size gives `#VALUE!` with `cov: must be a 3 by 3 range`.
-No current statistical error maps to the adapter's `#N/A` entry.
-Ordinary JavaScript exceptions are rethrown.
+The runtime creates `CustomFunctions.Error` with the cell code and hover message. A negative scale
+gives `#NUM!` with `scale: must be finite and greater than 0`; a covariance range of the wrong size
+gives `#VALUE!` with `cov: must be a 3 by 3 range`. No current statistical error maps to the
+adapter's `#N/A` entry. Ordinary JavaScript exceptions are rethrown.
 
 ## How it works
 
-The manifest selects [functions.html](../excel/src/functions.html), a shared runtime
-page loading Office.js and compiled `excel/src/register.js`. After `Office.onReady`,
-registration fetches wasm, loads the wrapper, calls `setEngine`, installs the error
-factory and associates every id. Rust runs in wasm using `libm`.
-`excel/tools/addin.mjs` generates [functions.json](../excel/generated/functions.json)
-from `@customfunction`, `@param` and `@returns` JSDoc. Do not hand-edit it.
-The build emits the manifest, page, metadata, compiled TypeScript, wrapper and built
-wasm module. The adapter uses `f64`, flattens ranges and converts result structures.
-There is no runtime npm dependency.
+The manifest selects [functions.html](../excel/src/functions.html), a shared runtime page loading
+Office.js and compiled `excel/src/register.js`. After `Office.onReady`, registration fetches wasm,
+loads the wrapper, calls `setEngine`, installs the error factory and associates every id. Rust runs
+in wasm using `libm`. `excel/tools/addin.mjs` generates
+[functions.json](../excel/generated/functions.json) from `@customfunction`, `@param` and `@returns`
+JSDoc. Do not hand-edit it. The build emits the manifest, page, metadata, compiled TypeScript,
+wrapper and built wasm module. The adapter uses `f64`, flattens ranges and converts result
+structures. There is no runtime npm dependency.
 
 ## Build and sideload
 
-These are owner steps, not deployment or installation actions run by the gate.
-Use a supported Excel host, Node 22 or later with TypeScript stripping, the Rust
-wasm target, and the host tools described below. From the repository root:
+These are owner steps, not deployment or installation actions run by the gate. Use a supported Excel
+host, Node 22 or later with TypeScript stripping, the Rust wasm target, and the host tools described
+below. From the repository root:
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -133,13 +127,13 @@ cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/
 node excel/tools/addin.mjs build target/excel/dist
 ```
 
-The owner serves the entire `target/excel/dist` over HTTPS on `localhost:3000`
-with a certificate trusted by Excel. The URLs in [manifest.xml](../excel/manifest.xml)
-are local sideloading placeholders, not deployed addresses.
+The owner serves the entire `target/excel/dist` over HTTPS on `localhost:3000` with a certificate
+trusted by Excel. The URLs in [manifest.xml](../excel/manifest.xml) are local sideloading
+placeholders, not deployed addresses.
 
-In Excel, use **Insert > Add-ins > Upload My Add-in**, select
-`target/excel/dist/manifest.xml`, then enter `=EXTREME.GEV_CDF(0,0,1,0)`.
-Host and account policies may determine whether upload is available.
+In Excel, use **Insert > Add-ins > Upload My Add-in**, select `target/excel/dist/manifest.xml`, then
+enter `=EXTREME.GEV_CDF(0,0,1,0)`. Host and account policies may determine whether upload is
+available.
 
 Online manifest validation is a separate owner check, not a gate step:
 
@@ -166,11 +160,11 @@ Run the declared project gate from the checkout:
 nice -n 10 tools/gate.sh
 ```
 
-The Excel gate steps check generated metadata, `tsc --strict --noEmit`, strict
-typescript-eslint, `prettier --check`, the manifest, Node tests and the add-in build.
-Required host tools and targets must be installed; success ends with `GATE GREEN`.
-Every `excel/tests/*.test.ts` runs: native f64 replay, ranges, spill layouts, errors,
-metadata, manifest and documentation. Focused checks need wasm but no Excel:
+The Excel gate steps check generated metadata, `tsc --strict --noEmit`, strict typescript-eslint,
+`prettier --check`, the manifest, Node tests and the add-in build. Required host tools and targets
+must be installed; success ends with `GATE GREEN`. Every `excel/tests/*.test.ts` runs: native f64
+replay, ranges, spill layouts, errors, metadata, manifest and documentation. Focused checks need
+wasm but no Excel:
 
 ```sh
 RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
@@ -205,21 +199,14 @@ import { load } from "../../wasm/js/extreme.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
 
-const path = process.argv[2];
-if (!path) throw new Error("usage: node excel/examples/example.ts <module.wasm>");
-setEngine(await load(await readFile(path)));
+const path = process.argv[2]; if (!path) throw new Error("usage: node excel/examples/example.ts
+<module.wasm>"); setEngine(await load(await readFile(path)));
 
-function cell(formula: string, calculate: () => number): void {
-  let value: string;
-  try {
-    value = calculate().toPrecision(12);
-  } catch (error: unknown) {
-    if (!(error instanceof Error) || !("code" in error)) throw error;
-    if (error.code !== "#NUM!" && error.code !== "#VALUE!") throw error;
-    value = `${error.code} (${error.message})`;
-  }
-  console.log(`${formula.padEnd(65)} | ${value}`);
-}
+function cell(formula: string, calculate: () => number): void {   let value: string;   try {
+value = calculate().toPrecision(12);   } catch (error: unknown) {     if (!(error instanceof Error)
+|| !("code" in error)) throw error;     if (error.code !== "#NUM!" && error.code !== "#VALUE!")
+throw error;     value = `${error.code} (${error.message})`;   }
+console.log(`${formula.padEnd(65)} | ${value}`); }
 
 console.log(`${"Formula".padEnd(65)} | Value (12 significant digits) or error (hover message)`);
 cell("=EXTREME.GEV_CDF(0,0,1,0)", (): number => f.gev_cdf(0, 0, 1, 0));
