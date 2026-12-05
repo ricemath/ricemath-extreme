@@ -71,15 +71,24 @@ counts = Counter(r.function for r in base)
 dense_counts = Counter(r.function for r in dense)
 assert counts.keys() == dense_counts.keys()
 assert all(dense_counts[fun] >= 9 * count for fun, count in counts.items())
-# Given committed scalar inputs, when density is one, then no input changes.
-base_keys = set(map(key, base))
-for line in Path('tests/fixtures/values.tsv').read_text().splitlines():
-    if line.startswith('#') or line.startswith('function'):
-        continue
-    fun, variant, *columns = line.split('\t')
-    if columns[5] == '-' and (variant == '-' or '/' not in variant and fun.endswith('l_moments')):
-        args = tuple(float(v) for v in columns[:5] if v != '-')
-        assert (fun, variant, args) in base_keys, (fun, variant, args)
+# Given scalar inputs, when checked, then each belongs to its declared grid.
+def check_scalar_inputs(text):
+    base_keys = set(map(key, base))
+    for line in text.splitlines():
+        if line.startswith('#') or line.startswith('function'):
+            continue
+        fun, variant, *columns = line.split('\t')
+        if columns[5] == '-' and (variant == '-' or '/' not in variant and fun.endswith('l_moments')):
+            args = tuple(float(v) for v in columns[:5] if v != '-')
+            assert (fun, variant, args) in base_keys, (fun, variant, args)
+
+check_scalar_inputs(Path('tests/fixtures/values.tsv').read_text())
+# Given density-ten inputs between base points, when checked, then they are accepted.
+# Only input columns are needed: no oracle values or fixture files are created.
+dense_inputs = '# density: 10\n' + '\n'.join(
+    '\t'.join([r.function, r.variant, *map(str, r.args), *(['-'] * (6 - len(r.args)))])
+    for r in dense)
+check_scalar_inputs(dense_inputs)
 for args in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
              ['--density', '2'], ['--density', '2', '--out', 'tests/fixtures'],
              ['--density', '2', '--out', 'tests/fixtures/nested']):
