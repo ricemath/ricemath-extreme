@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: l_kurtosis
+module: lmoments
+status: implemented
+row: EXTREME-L-KURTOSIS-GEV-GPD
+functions: [gev_l_kurtosis, gpd_l_kurtosis]
+signatures: |
+  pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error>
+  pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error>
+summary: "the L-kurtosis t4 of the GEV and GPD distributions"
+fixture: ../data/l_kurtosis.tsv gev_l_kurtosis
+formula: "GEV: t4 = (5 a(4) - 10 a(3) + 6 a(2)) / a(2), a(c) = (c^xi - 1) / xi with its exact limit at zero; GPD: t4 = (1 + xi)(2 + xi) / ((3 - xi)(4 - xi))"
+range_note: "shape finite; shape >= 1: NoValue; invalid input name shape"
+citations:
+  - source: "The definitions of the distributions and the estimators; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60 digit mpmath formula, f64 and f32 rows"
+    test: tests/l_kurtosis.rs
+  - route: X
+    what: "mpmath quantile integration against shifted Legendre polynomials, checked against route O before writing fixtures"
+    test: tests/l_kurtosis.rs
+  - route: P
+    what: "shape-zero limits, continuity, and t4 >= (5 t3^2 - 1)/4 using distribution L-skewness"
+    test: tests/l_kurtosis.rs
+types: [f32, f64]

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: threshold
 module: threshold
-status: planned
+status: implemented
 row: MEAN-EXCESS
 functions: [mean_excess, gpd_mean_excess]
 signatures: |

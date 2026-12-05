@@ -1,0 +1,277 @@
+// Regression tests for the gate's early failures; no build tools are executed.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import test from 'node:test';
+
+const gate = resolve('tools/gate.sh');
+const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint
+mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
+podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function sandbox({ missingTool, missingTarget, rustupFails, module, component, ready } = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'extreme-gate-'));
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  // These shell utilities support the prerequisite checks, not build steps.
+  for (const name of ['dirname', 'grep', 'mkdir']) {
+    symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  }
+  for (const name of tools) {
+    if (name === missingTool) continue;
+    let body = 'exit 0';
+    if (name === 'cargo') {
+      body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (component || ready) body = `case "$*" in
+        '${component} --version') exit 9 ;;
+        'fmt --version' | 'clippy --version') exit 0 ;;
+        *) echo "unexpected cargo invocation" >&2; exit 73 ;;
+      esac`;
+    }
+    if (name === 'rustup') {
+      body = rustupFails ? 'exit 9' : `printf '%s\n' ${targets.filter(t => t !== missingTarget).join(' ')}`;
+    }
+    if (name === 'node' && ready) {
+      body = `test "$1" = --test && test -f "$2" || exit 74
+        echo 'prerequisites passed; regression test file exists'
+        exit 73`;
+    }
+    if ((name === 'perl' || name === 'python3') && module) {
+      body = `case "$*" in *${module}*) exit 9 ;; esac\nexit 0`;
+    }
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  }
+  return { home, bin };
+}
+
+function run(env) {
+  return spawnSync('/bin/bash', [gate], {
+    env, encoding: 'utf8', timeout: 5000,
+  });
+}
+
+function failsEarly(options, message) {
+  const { home, bin } = sandbox(options);
+  const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+if (process.argv[2] === '--wasm-types') {
+  await checkWasmTypes();
+} else {
+  for (const name of tools) {
+    test(`missing tool ${name} fails before cargo`, () => {
+      failsEarly({ missingTool: name }, `required tool ${name} is not installed`);
+    });
+  }
+  for (const name of targets) {
+    test(`missing Rust target ${name} fails before cargo`, () => {
+      failsEarly({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`);
+    });
+  }
+  test('rustup failure has a distinct diagnostic', () => {
+    failsEarly({ rustupFails: true }, 'cannot list installed Rust targets');
+  });
+  for (const [module, message] of [
+    ['FFI::Platypus', 'Perl module FFI::Platypus'],
+    ['Test2::V0', 'Perl module Test2::V0'],
+    ['pytest', 'Python module pytest'],
+  ]) {
+    test(`missing ${module} fails before cargo`, () => {
+      failsEarly({ module }, `required ${message} is missing`);
+    });
+  }
+
+  for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
+    test(`missing Rust component ${name} fails`, () => {
+      failsEarly({ component }, `required Rust component ${name} is missing`);
+    });
+  }
+
+  test('complete prerequisites reach the existing regression file before any build', () => {
+    const { home, bin } = sandbox({ ready: true });
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /== gate prerequisite regression tests/);
+    assert.match(result.stdout, /prerequisites passed; regression test file exists/);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+
+  function pins(contents) {
+    const dir = mkdtempSync(join(tmpdir(), 'extreme-pins-'));
+    if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
+    const source = readFileSync(gate, 'utf8');
+    // Exercise the gate's exact helpers without adding a bypass to the gate itself.
+    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+    return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
+      env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
+    });
+  }
+  test('unpinned workflow action fails', () => {
+    const result = pins('steps:\n  - uses: actions/checkout@v4\n');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /uses: must be OWNER\/REPO/);
+  });
+  test('full hash and tag pass for step and job actions', () => {
+    const hash = 'a'.repeat(40);
+    assert.equal(pins(`steps:\n  - uses: actions/checkout@${hash} # v4\njobs:\n  reuse:\n    uses: owner/repo/path@${hash} # v1\n`).status, 0);
+  });
+  test('no workflows passes', () => {
+    assert.equal(pins().status, 0);
+  });
+  function releaseFiles(citation, zenodo) {
+    const dir = mkdtempSync(join(tmpdir(), 'extreme-release-'));
+    writeFileSync(join(dir, 'CITATION.cff'), citation);
+    writeFileSync(join(dir, '.zenodo.json'), zenodo);
+    const source = readFileSync(gate, 'utf8');
+    const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+    const start = source.indexOf(marker);
+    assert.ok(start >= 0, 'release-file gate step is missing');
+    const end = source.indexOf('\nstep ', start + marker.length);
+    assert.ok(end > start, 'release-file gate step must precede another step');
+    return spawnSync('/bin/bash', ['-c', `set -eu\n${source.slice(start + marker.length, end)}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+  }
+  test('real release files pass the release gate step', () => {
+    const result = releaseFiles(readFileSync('CITATION.cff', 'utf8'), readFileSync('.zenodo.json', 'utf8'));
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+  for (const field of ['doi', 'date-released', 'orcid']) {
+    test(`filled CITATION ${field} fails the release gate step`, () => {
+      const citation = readFileSync('CITATION.cff', 'utf8') + `${field}: "filled"\n`;
+      assert.equal(releaseFiles(citation, readFileSync('.zenodo.json', 'utf8')).status, 1);
+    });
+  }
+  for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+    test(`invalid Zenodo ${field} fails the release gate step`, () => {
+      const zenodo = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+      if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+      else zenodo[field] = 'filled';
+      assert.equal(releaseFiles(readFileSync('CITATION.cff', 'utf8'), JSON.stringify(zenodo)).status, 1);
+    });
+  }
+  test('release metadata accepts explicitly empty CITATION owner fields', () => {
+    const citation = readFileSync('CITATION.cff', 'utf8') + 'doi: ""\ndate-released: ""\norcid: ""\n';
+    const result = releaseFiles(citation, readFileSync('.zenodo.json', 'utf8'));
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('CI runs setup, prerequisites and gate with pinned actions', () => {
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /permissions:\n  contents: read/);
+    assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+    assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.equal(pins(workflow).status, 0);
+  });
+  test('only repository-file skip guards remain', () => {
+    const source = readFileSync(gate, 'utf8');
+    const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
+    const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
+    assert.equal(files.length, 5);
+    assert.equal(skips.length, files.length);
+    assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
+  });
+
+  // Replace the Excel tests that ran the old, optional-tool gate fragment.
+  for (const missing of ['eslint', 'prettier', 'typescript-eslint']) {
+    test(`missing Excel dependency ${missing} fails instead of skipping`, () => {
+      const { home, bin } = sandbox();
+      for (const name of ['eslint', 'prettier']) {
+        if (name === missing) continue;
+        const path = join(bin, name);
+        writeFileSync(path, '#!/bin/bash\necho "unexpected lint invocation"; exit 73\n');
+        chmodSync(path, 0o755);
+      }
+      const source = readFileSync(gate, 'utf8');
+      const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+      const checks = source.slice(source.indexOf('require_tool eslint'), source.indexOf('step "Excel: manifest check"'));
+      const result = spawnSync('/bin/bash', ['-c', `set -eu\n${helpers}\n${checks}`], {
+        env: { HOME: home, PATH: bin, JS_TOOLS: join(home, 'js') }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      const message = missing === 'typescript-eslint'
+        ? 'required JavaScript package typescript-eslint is missing'
+        : `required tool ${missing} is not installed`;
+      assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected lint invocation/);
+    });
+  }
+
+  test('Excel lint exceptions require a rule and a reason, with location', () => {
+    const source = readFileSync(gate, 'utf8');
+    const start = source.indexOf('if grep', source.indexOf('step "Excel: eslint'));
+    const checks = source.slice(start, source.indexOf('require_tool eslint'));
+    const marker = 'eslint-' + 'disable';
+    const prelude = `set -eu
+grep() {
+  if [ "$1" = -rnE ]; then printf '%s\\n' "$COMMENT";
+  else command grep "$@"; fi
+}
+`;
+    for (const comment of [
+      `// ${marker}`,
+      `// ${marker}-next-line -- missing rule`,
+      `// ${marker}-next-line no-undef`,
+      `// ${marker}-next-line no-undef --   `,
+      `// ${marker}-next-line no-undef -- A documented exception.`,
+    ]) {
+      const result = spawnSync('/bin/bash', ['-c', prelude + checks], {
+        env: { PATH: '/usr/bin:/bin', COMMENT: `excel/src/functions.ts:7:${comment}` },
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, comment.endsWith('exception.') ? 0 : 1, result.stderr);
+      if (result.status !== 0) assert.match(result.stdout, /excel\/src\/functions\.ts:7:/);
+    }
+  });
+
+  for (const action of [
+    `actions/checkout@${'a'.repeat(39)} # v4`,
+    `actions/checkout@${'a'.repeat(40)}`,
+    `actions/checkout@${'a'.repeat(40)} #v4`,
+    `actions/checkout@${'g'.repeat(40)} # v4`,
+    'actions/checkout@v4',
+  ]) {
+    test(`invalid action reference is rejected: ${action}`, () => {
+      assert.equal(pins(`steps:\n  -   uses: ${action}\n`).status, 1);
+    });
+  }
+
+}
+
+// Preserve the declaration checks formerly coupled to obsolete gate skip assertions.
+async function checkWasmTypes() {
+  const base = new URL('../../wasm/js/', import.meta.url);
+  const wrapper = await import(new URL('extreme.js', base));
+  const source = readFileSync(new URL('extreme.js', base), 'utf8');
+  const types = readFileSync(new URL('extreme.d.ts', base), 'utf8');
+  const names = text => [...text.matchAll(/export\s+(?:async\s+)?(?:const|let|var|class|function)\s+(\w+)/g)]
+    .map(match => match[1]).sort();
+  for (const text of [source, types]) {
+    assert.doesNotMatch(text, /export\s*(?:\{|default\b)/);
+  }
+  assert.deepEqual(names(source), Object.keys(wrapper).sort());
+  assert.deepEqual(names(types), names(source));
+  const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/);
+  assert.ok(body, 'Functions declaration missing');
+  const declared = [...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+  const module = await wrapper.load(readFileSync('target/wasm/ricemath_extreme_wasm.wasm'));
+  assert.deepEqual(declared, Object.keys(module.f64).sort());
+  assert.deepEqual(declared, Object.keys(module.f32).sort());
+  const pkg = JSON.parse(readFileSync(new URL('package.json', base), 'utf8'));
+  assert.equal(pkg.private, true);
+  for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
+  }
+  console.log(`types check: ${names(source).length} value exports, ${declared.length} precision members`);
+}

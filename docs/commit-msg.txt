@@ -1,0 +1,6 @@
+EXTREME-PERL-5: Perl document, checked example and dist test
+
+Adds docs/perl.md, perl/examples/example.pl, perl/t/20-docs.t and perl/t/21-dist.t,
+updates perl/MANIFEST, and adds one Perl line to README.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

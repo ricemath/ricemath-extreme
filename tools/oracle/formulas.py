@@ -16,8 +16,15 @@ from __future__ import annotations
 
 import math
 from fractions import Fraction
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+Mpf = Any  # mpmath exposes mpf and matrix as variables, which type checkers reject as types
+Matrix = Any
 
 O_DPS = 60
 S_DPS = 45
@@ -388,7 +395,20 @@ def gpd_ll_terms(data: list, threshold: mp.mpf, scale: mp.mpf, shape: mp.mpf) ->
 # ---------------------------------------------------------------- maximum likelihood
 
 
-def _newton_max(ll: callable, start: list[mp.mpf], tol: mp.mpf) -> list[mp.mpf]:
+def _numeric_hessian(ll: Callable[..., Any], th: list[Mpf]) -> Matrix:
+    """Symmetric matrix of second partial derivatives of ll at th."""
+    dim = len(th)
+    h = mp.matrix(dim, dim)
+    for i in range(dim):
+        for j in range(i, dim):
+            order = [0] * dim
+            order[i] += 1
+            order[j] += 1
+            h[i, j] = h[j, i] = mp.diff(ll, th, tuple(order))
+    return h
+
+
+def _newton_max(ll: Callable[..., Any], start: list[Mpf], tol: Mpf) -> list[Mpf]:
     """Damped Newton on the score with numeric derivatives in mpmath (oracle only)."""
     th = [mp.mpf(v) for v in start]
     dim = len(th)
@@ -401,13 +421,7 @@ def _newton_max(ll: callable, start: list[mp.mpf], tol: mp.mpf) -> list[mp.mpf]:
 
     for _ in range(200):
         g = mp.matrix([mp.diff(ll, th, tuple(int(i == j) for j in range(dim))) for i in range(dim)])
-        h = mp.matrix(dim, dim)
-        for i in range(dim):
-            for j in range(i, dim):
-                order = [0] * dim
-                order[i] += 1
-                order[j] += 1
-                h[i, j] = h[j, i] = mp.diff(ll, th, tuple(order))
+        h = _numeric_hessian(ll, th)
         try:
             step = -(h**-1) * g
         except ZeroDivisionError:
@@ -451,18 +465,9 @@ def gpd_fit_mle(data: list[float], threshold: float, start: list[float]) -> dict
     return {"loc": u, "scale": th[0], "shape": th[1]}
 
 
-def mle_condition(
-    family: str, data: list[float], theta: list[mp.mpf], threshold: float | None
-) -> list[mp.mpf]:
-    """Sum over the data of |x_i d theta_j / d x_i| (implicit function theorem), per theta_j."""
+def _summed_hessian(term: Callable[..., Any], theta: list[Mpf], data: list[float]) -> Matrix:
+    """Second derivatives in theta of the log-likelihood terms, summed over the data."""
     dim = len(theta)
-
-    def term(*args: mp.mpf) -> mp.mpf:
-        *p, x = args
-        if family == "gev":
-            return gev_ll_terms([x], p[0], p[1], p[2])[0]
-        return gpd_ll_terms([x], f(threshold), p[0], p[1])[0]
-
     h = mp.matrix(dim, dim)
     for v in data:
         point = [*theta, mp.mpf(v)]
@@ -475,23 +480,38 @@ def mle_condition(
                 h[i, j] += d
                 if i != j:
                     h[j, i] += d
-    hinv = h**-1
+    return h
+
+
+def mle_condition(
+    family: str, data: list[float], theta: list[Mpf], threshold: float | None
+) -> list[Mpf]:
+    """Sum over the data of |x_i d theta_j / d x_i| (implicit function theorem), per theta_j."""
+    dim = len(theta)
+
+    def term(*args: Mpf) -> Mpf:
+        *p, x = args
+        if family == "gev":
+            return gev_ll_terms([x], p[0], p[1], p[2])[0]
+        return gpd_ll_terms([x], f(threshold), p[0], p[1])[0]
+
+    hinv = _summed_hessian(term, theta, data) ** -1
+
+    def cross_gradient(v: float) -> Matrix:
+        point = [*theta, mp.mpf(v)]
+        return mp.matrix([mp.diff(term, point, tuple([int(i == j) for j in range(dim)] + [1]))
+                          for i in range(dim)])
+
     out = [mp.mpf(0)] * dim
     for v in data:
-        point = [*theta, mp.mpf(v)]
-        gx = mp.matrix([mp.diff(term, point, tuple([int(i == j) for j in range(dim)] + [1]))
-                        for i in range(dim)])
-        dth = -(hinv * gx)
+        dth = -(hinv * cross_gradient(v))
         for j in range(dim):
             out[j] += abs(mp.mpf(v) * dth[j])
     if family == "gpd" and threshold:
         # The threshold moves every exceedance: d theta / d u = -sum_i d theta / d x_i.
         tot = mp.matrix(dim, 1)
         for v in data:
-            point = [*theta, mp.mpf(v)]
-            gx = mp.matrix([mp.diff(term, point, tuple([int(i == j) for j in range(dim)] + [1]))
-                            for i in range(dim)])
-            tot += -(hinv * gx)
+            tot += -(hinv * cross_gradient(v))
         for j in range(dim):
             out[j] += abs(f(threshold) * tot[j])
     return out

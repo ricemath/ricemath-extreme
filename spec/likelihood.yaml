@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: likelihood
 module: likelihood
-status: planned
+status: implemented
 row: LOG-LIKELIHOOD
 functions: [gev_log_likelihood, gpd_log_likelihood]
 signatures: |

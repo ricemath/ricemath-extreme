@@ -1,14 +1,14 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gev_mle
 module: gev_mle
-status: planned
+status: implemented
 row: GEV-MLE
 functions: [gev_fit_mle]
 signatures: |
   pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 summary: "the maximum likelihood fit of a GEV distribution to block maxima"
 fixture: values.tsv gev_fit_mle
-formula: "the root of the score of l(loc, ln scale, xi) = sum_i (-ln scale - (1 + xi) L_i - exp(-L_i)) by the private Newton maximizer, started at the PWM fit"
+formula: "the root of the score of l(loc, ln scale, xi) = sum_i (-ln scale - (1 + xi) L_i - exp(-L_i)) by the private Newton maximizer, started at the PWM fit; on nonconvergence retry with compensated likelihood sums in coordinates centered and scaled by the starting fit"
 range_note: "data at least 3 finite values, any order; all values equal: NoValue; fixtures: samples gev_a to gev_far"
 citations:
   - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"

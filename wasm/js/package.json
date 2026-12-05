@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/extreme",
+  "private": true,
+  "type": "module",
+  "main": "./extreme.js",
+  "types": "./extreme.d.ts",
+  "exports": { ".": { "types": "./extreme.d.ts", "import": "./extreme.js" } },
+  "license": "MIT OR Apache-2.0"
+}

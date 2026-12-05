@@ -1,0 +1,21 @@
+Original missed: 40; killed: 31; equivalent: 9.
+
+Locations use the original list unless a current location is specified; equivalents follow.
+| Location | Mutation | Code fact making it equivalent |
+| --- | --- | --- |
+| `src/gev_mle.rs:72:27`, `evaluate` | `||` to `&&` | Nonfinite `u` or nonpositive support still gives a nonfinite likelihood, rejected by `value.is_finite()`. |
+| `src/gev_mle.rs:167:67`, `gev_fit_mle` | `||` to `&&` | `&&` binds more tightly, retaining both nonfinite location/scale checks, while finite accepted support excludes nonfinite shape and zero scale (whose inverse scale would overflow). |
+| `src/gpd_mle.rs:141:31` (current `134:31`), `gpd_fit_mle` | `||` to `&&` | Nonfinite `u` or nonpositive support still makes the likelihood nonfinite, rejected by the closure's `value.is_finite()`. |
+| `src/gpd_mle.rs:160:47` (current `153:47`), `gpd_fit_mle` | `||` to `&&` | `&&` binds more tightly, retaining the nonfinite-scale check, while finite accepted support excludes nonfinite shape and zero scale (whose inverse scale would overflow). |
+| `src/threshold.rs:109:27`, `intervals_extremal_index` | `+` to `-` | Negating the small-gap sum cancels between its two factors, and the large-gap branch ignores that sum. |
+| `src/threshold.rs:110:41`, `intervals_extremal_index` | `*` to `+` | For small gaps (one or two), twice the gap makes the estimate their mean, at least one before clamping; the large-gap branch ignores squares. |
+| `src/threshold.rs:110:41`, `intervals_extremal_index` | `*` to `/` | For small positive gaps, gap/gap is one and the estimate is twice their squared mean, at least two before clamping; the large-gap branch ignores squares. |
+| `src/threshold.rs:111:35`, `intervals_extremal_index` | `+` to `-` | Negating the large-gap shifted sum cancels between its two factors, and the small-gap branch ignores it. |
+| `src/threshold.rs:126:25`, `intervals_extremal_index` | `||` to `&&` | Zero gaps give zero count and denominator together, whereas positive count gives positive squares or a positive product from a gap greater than two. |
+
+`tests/mutants_2_threshold_gev_mle.rs` tests strict thresholds, exact stationary samples, translation, overflow, and convergence status; private modules test derivatives and curvature.
+`translated_stationary_samples_keep_exact_parameters` kills the variance threshold-sign mutation; `gpd_initialization_preserves_the_iteration_limit` kills the initial-shape multiplier mutation.
+`overflowing_gpd_estimate_is_rejected` kills the first GPD final guard; the analogous GEV regression kills its first two final guards.
+Final verification: all 40 original operators tested against the compacted suite; 31 caught, nine equivalent survivors, no timeout or unviable result.
+Two unrestricted-command attempts found 609 current mutants, including later profile functions; temporary-disk exhaustion and build throughput prevented completion.
+Resource-induced unviable builds are not kills; the gate uses task-local Go caches.

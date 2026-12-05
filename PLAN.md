@@ -1,9 +1,9 @@
 # PLAN: ricemath-extreme
 
-Status 2026-12-01: repository seeded (shared API, the shape-near-0 helpers, the GEV distribution
-functions, the moments and the sample L-moments with tests, oracle and fixtures of every planned
-function, stubs and specs, lint standard v1, gate). The rows below are drafted for the SkyBuild project of
-this repository; a row key is written here by its tail (the service adds the project prefix `EXTREME-`).
+Status: 0.1 complete, not published.
+
+All function rows and the validation report are implemented. The release dry run prepares version
+0.1.0 and the owner checklist. Row keys below use their tails (the service adds `EXTREME-`).
 Nothing is published. Plan source: the owner's `ricemathplan` directory (domains/stat-statistics-mc.md
 row STAT-5; 08-owner-decisions.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -45,7 +45,7 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
    process model, declustering and the extremal index, the Gumbel and the reversed Weibull as separate
    functions (they are the shape-0 and the shape < 0 cases), other estimators (Hill, moment, Pickands),
    random variate generation (the crate `ricemath-sampling`, STAT-3), units, the Python package (its own
-   repository), calculator pages, a C ABI and other languages, the platform matrix.
+   repository), calculator pages, other languages, the platform matrix.
 7. Route X has no independent package for the distribution L-moments, the PWM fits and the GPD mean
    excess: those rows hold no `x` value. The route S of the generator (quantile integrals, U-statistic
    L-moments, a second root solver) takes that place.
@@ -100,29 +100,32 @@ generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, helpers, `gev`, `moments`, `sample`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| GPD-DISTRIBUTION | `gpd`: 5 functions | - |
-| RETURN-LEVELS | `return_level`: 2 functions | - |
-| DISTRIBUTION-L-MOMENTS | `lmoments`: 2 functions | - |
-| PWM-FITS | `pwm_fit`: 2 functions, and `solve` | - |
-| LOG-LIKELIHOOD | `likelihood`: 2 functions | - |
-| MEAN-EXCESS | `threshold`: 2 functions | - |
-| GPD-MLE-AND-NEWTON | `gpd_mle`: 1 function, and `newton` | - |
-| GEV-MLE | `gev_mle`: 1 function | PWM fits, GPD maximum likelihood |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, helpers, `gev`, `moments`, `sample`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| GPD-DISTRIBUTION | `gpd`: 5 functions | - | done |
+| RETURN-LEVELS | `return_level`: 2 functions | - | done |
+| DISTRIBUTION-L-MOMENTS | `lmoments`: 2 functions | - | done |
+| PWM-FITS | `pwm_fit`: 2 functions, and `solve` | - | done |
+| LOG-LIKELIHOOD | `likelihood`: 2 functions | - | done |
+| MEAN-EXCESS | `threshold`: 2 functions | - | done |
+| GPD-MLE-AND-NEWTON | `gpd_mle`: 1 function, and `newton` | - | done |
+| GEV-MLE | `gev_mle`: 1 function | PWM fits, GPD maximum likelihood | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for 31 functions in f64 and f32, stateless error codes, error details, generated header, C smoke test, no_std builds, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
+| WASM-1 to -5 | WebAssembly module `wasm/`, private JavaScript wrapper and declarations, fixture replay with native bits, gate-checked Node example, docs/wasm.md | C-LIBRARY-1 to -7 | done |
+| PYTHON-1 to -4 | Python ctypes package, f64 and f32 calls, fixture and thread replay, checked example, docs/python.md | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file (and its own solver file) and spec file and creates its
 own test file, so the seven rows without a dependency run in parallel without conflicts.
 
-## Not measured or not done in the seed
+## Not measured or not done
 
-- The tolerance factors `k` are set by rule (design point C9), not measured by a float mirror of each
-  method. The seed functions meet them; the stub functions are not yet written. The seed tests prove that
-  the oracle values meet the bounds of every function without data and that broken values fail
-  (`tests/replay_guard.rs`).
+- The tolerance factors `k` remain set by rule (design point C9). All 27 implemented functions meet
+  their fixture bounds for f64 and f32; `docs/validation-report.json` records the measured worst errors.
+  The fixture tests and `tests/replay_guard.rs` check replay and rejection of broken values. This is
+  fixture coverage, not an exhaustive error bound over the input domain.
 - The maximum likelihood fixtures come from five GEV and four GPD samples; scipy's `fit` values are a coarse
   route X (most are dropped by the `1e-6 scale` rule: the optimizer of scipy stops earlier).
 - No comparison with Coles' worked examples or with an R package (not read; the R packages of the field

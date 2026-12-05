@@ -14,10 +14,10 @@
 //! unit of the data; probabilities, the shape, a return period (in blocks or in observations)
 //! and a rate of exceedance have no unit.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`gev`], [`moments`] and [`sample`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_extreme::gev::gev_cdf`.
+//! `PLAN.md` in the repository lists the rows that build the crate. Every function module is
+//! written, and each function is re-exported at the crate root: `ricemath_extreme::gev_cdf`
+//! is `ricemath_extreme::gev::gev_cdf`. `docs/validation-report.json` in the repository states
+//! the measured agreement of every function with the fixtures.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -62,8 +62,16 @@ pub use types::{LMoments, Params};
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
 pub use gev::{gev_cdf, gev_ln_pdf, gev_pdf, gev_quantile, gev_sf};
+pub use gev_mle::gev_fit_mle;
+pub use gpd::{gpd_cdf, gpd_ln_pdf, gpd_pdf, gpd_quantile, gpd_sf};
+pub use gpd_mle::gpd_fit_mle;
+pub use likelihood::{gev_log_likelihood, gpd_log_likelihood};
+pub use lmoments::{gev_l_moments, gpd_l_moments};
 pub use moments::{gev_mean, gev_variance, gpd_mean, gpd_variance};
+pub use pwm_fit::{gev_fit_pwm, gpd_fit_pwm};
+pub use return_level::{gev_return_level, gpd_return_level};
 pub use sample::sample_l_moments;
+pub use threshold::{gpd_mean_excess, mean_excess};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

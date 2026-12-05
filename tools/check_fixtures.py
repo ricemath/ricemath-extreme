@@ -5,13 +5,14 @@ constants (src/generated/consts.rs) and of the generator sources (tools/oracle/f
 tools/oracle/gen_fixtures.py), and the number of data rows of each fixture file. A hand edit
 of a fixture or of the method constants, or a change of a generator source without a new run
 of the generator, changes a sha256 and fails this check. Every file in tests/fixtures/ and
-in src/generated/ must be listed, and each fixture file must start with the generator header
-line.
+in src/generated/ must be listed, and each fixture file must include the generator header
+in its leading comment block. Density metadata may precede that header.
 """
 
 import hashlib
 import pathlib
 import sys
+from itertools import takewhile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
@@ -31,8 +32,9 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
-        if not text or not text[0].startswith(HEADER):
-            errors.append(f"{rel}: first line is not the generator header")
+        comments = takewhile(lambda line: line.startswith("#"), text)
+        if not any(line.startswith(HEADER) for line in comments):
+            errors.append(f"{rel}: leading comments lack the generator header")
         body = [t for t in text if not t.startswith("#")]
         if len(body) - 1 != int(rows):
             errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")

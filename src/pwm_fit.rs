@@ -1,47 +1,182 @@
-//! Fits of the GEV and GPD distributions by probability-weighted moments (PWM, the
+//! Fits of the GEV and GPD distributions by probability-weighted moments (the
 //! L-moment method).
 //!
-//! Status: planned. Row `PWM-FITS` writes this module, the private solver of `src/solve.rs`
-//! and the test file `tests/pwm_fit.rs`, and sets `status: implemented` in
-//! `spec/pwm_fit.yaml`. Nothing else is in this file yet.
+//! Spec: `spec/pwm_fit.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions [`gev_fit_pwm`] and [`gpd_fit_pwm`].
 //!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error>
-//! pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names, one row for each field (`variant` `<sample>/loc`, `/scale`, `/shape`; the data of
-//! a sample are in `tests/fixtures/samples.tsv`; `a1` is the threshold of `gpd_fit_pwm`).
-//!
-//! `gev_fit_pwm`: `crate::error::check_data(data, 3)`, `crate::error::check_sorted(data)`;
-//! `[l1, l2, l3] = crate::sample::l_sums(data)`; `l2 <= 0`: `NoValue`; `t3 = l3 / l2`. The
-//! shape is the root `xi` of `tau3(xi) = t3` with `tau3(xi) = 2 a(3) / a(2) - 3`,
-//! `a(c) = ln(c) exprel(xi ln c)` (rising in `xi`), on the bracket `[-20, 0.999]` by
-//! `crate::solve::solve_monotone`; no root in the bracket: `NoValue`. Then
-//! `scale = l2 / (exp(ln_gamma_1p(-xi)) a(2))` and
-//! `loc = l1 - scale * crate::moments::gamma_mean_term(xi)`. The shape-near-0 data set
-//! `gev_c` (PWM shape about 6e-9) rejects the textbook forms with a division by `xi`.
-//!
-//! `gpd_fit_pwm`: `threshold` finite (`InvalidInput "threshold"`), then `check_data(data, 3)`,
-//! `check_sorted(data)`, and every value at least `threshold` (`InvalidInput "data"`). With
-//! the exceedances `y_i = x_i - threshold`: `l1 = sum w1_i y_i`, `l2 = sum w2_i y_i`
-//! (`crate::sample::pwm_weights`); `l2 <= 0`: `NoValue`; `shape = 2 - l1 / l2`;
-//! `shape >= 1`: `NoValue`; `scale = l1 (1 - shape)`; `loc = threshold`.
-//!
-//! The private solver (write it in `src/solve.rs`; the module is declared in `src/lib.rs`):
+//! The sample moments are the unbiased sums `l1`, `l2` and `l3` (`l_sums` of
+//! `src/sample.rs`; design point C6 of `PLAN.md`). With
+//! `a(c) = ln(c) exprel(xi ln c)` (`(c^xi - 1) / xi`, and `ln(c)` at `xi = 0`):
 //!
 //! ```text
-//! pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T, target: T) -> Result<T, Error>
+//! GEV:  t3 = l3 / l2
+//!       tau3(xi) = 2 a(3) / a(2) - 3     (rising; the root is on [-20, 0.999])
+//!       scale = l2 / (exp(ln Gamma(1 - xi)) a(2))
+//!       loc = l1 - scale * gamma_mean_term(xi)
+//! GPD:  y = x - threshold
+//!       shape = 2 - l1 / l2,   scale = l1 (1 - shape),   loc = threshold
 //! ```
 //!
-//! `f` is monotonic on `[lo, hi]`. The target must lie between `f(lo)` and `f(hi)` (ends
-//! included), else `NoValue`. An end with `f = target` is the result. Then at most 200 steps
-//! of the Illinois rule (false position; the weight of an end is halved when the same end
-//! moved two times in a row), with a bisection step when the Illinois point is not strictly
-//! inside the bracket or the bracket is wider than half of its width two steps before. Stop
-//! when `f(x) = target`, or when `hi - lo <= 2 EPSILON max(|lo|, |hi|, 1e-300)`; the result is
-//! the end whose value is nearer to the target. After 200 steps: `NoConvergence`. No
-//! allocation.
+//! `exprel` and `ln Gamma` are the helpers of `src/special.rs`, so a shape near 0
+//! (`gev_c`, about 6e-9) does not divide by `xi`. The GEV shape is the root from
+//! `solve_monotone` (Illinois with bisection, at most 200 steps, no allocation).
+
+use crate::error::{Error, check_data, check_finite, check_sorted, invalid, no_value, value};
+use crate::float::Float;
+use crate::moments::gamma_mean_term;
+use crate::sample::{l_sums, pwm_weights};
+use crate::solve::solve_monotone;
+use crate::special::{exprel, ln_gamma_1p};
+use crate::types::Params;
+/// `a(c) = ln(c) * exprel(xi ln c)`, the shape-0 form of `(c^xi - 1) / xi`.
+fn a_factor<T: Float>(c: T, xi: T) -> T {
+    let ln_c = c.ln();
+    ln_c * exprel(xi * ln_c)
+}
+
+/// `tau3(xi) = 2 a(3) / a(2) - 3`, rising in `xi`.
+fn gev_tau3<T: Float>(xi: T) -> T {
+    let three = T::from_f64(3.0);
+    T::TWO * a_factor(three, xi) / a_factor(T::TWO, xi) - three
+}
+
+/// `[l1, l2]` of the exceedances `x - threshold` (`n >= 3`, checked by the caller).
+fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
+    let mut n = T::ZERO;
+    for _ in data {
+        n = n + T::ONE;
+    }
+    let mut i = T::ZERO;
+    let mut l1 = T::ZERO;
+    let mut l2 = T::ZERO;
+    for &x in data {
+        let y = x - threshold;
+        let [w1, w2, _] = pwm_weights(i, n);
+        l1 = l1 + w1 * y;
+        l2 = l2 + w2 * y;
+        i = i + T::ONE;
+    }
+    [l1, l2]
+}
+
+/// The GEV location, scale and shape fitted by probability-weighted moments.
+///
+/// `data` holds at least 3 finite values, sorted ascending. With the sample L-moments
+/// `l1`, `l2`, `l3` and `t3 = l3 / l2`, the shape `xi` is the root of `tau3(xi) = t3` on
+/// `[-20, 0.999]`, where `tau3(xi) = 2 a(3) / a(2) - 3` and `a(c) = ln(c) exprel(xi ln c)`.
+/// Then `scale = l2 / (Gamma(1 - xi) a(2))` and
+/// `loc = l1 - scale * gamma_mean_term(xi)`, using continuous limits at zero.
+///
+/// # Usage
+///
+/// Use this to fit block maxima by L-moments; use [`crate::gev_fit_mle`] for a likelihood fit.
+/// `data` must contain at least 3 finite values sorted ascending, with positive sample `l2`.
+/// Data and returned `loc` and `scale` share a unit; returned `shape` is dimensionless.
+/// The shape solver searches `[-20, 0.999]`; some sample L-skewness values have no root there.
+/// Sort the data before calling: this function does not sort or change the slice.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"data"` for fewer than 3 values, a value that is not finite,
+/// or data that are not sorted ascending. [`Error::NoValue`] when `l2` is not positive,
+/// when no shape in `[-20, 0.999]` has this L-skewness, or when a result is not finite.
+/// [`Error::NoConvergence`] when the root solve does not stop within 200 steps.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::gev_fit_pwm;
+/// let fit = gev_fit_pwm(&[1.0_f64, 2.0, 3.0, 4.0]).unwrap();
+/// // Symmetric sample, so the shape is below the Gumbel value 0; l1 is 2.5.
+/// assert!((fit.loc - 2.5).abs() < 1.0, "{}", fit.loc);
+/// assert!(fit.scale > 0.0 && fit.scale < 2.0, "{}", fit.scale);
+/// assert!(fit.shape < 0.0 && fit.shape > -1.0, "{}", fit.shape);
+/// ```
+///
+/// # See also
+///
+/// - [`crate::gev_fit_mle`]: maximum likelihood fit.
+/// - [`crate::sample_l_moments`]: sample summaries without a distribution fit.
+/// - [`gpd_fit_pwm`]: fit above a known threshold.
+pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
+    check_data(data, 3)?;
+    check_sorted(data)?;
+    let [l1, l2, l3] = l_sums(data);
+    if l2 <= T::ZERO {
+        return Err(no_value("l2 is not positive"));
+    }
+    let shape = solve_monotone(gev_tau3, T::from_f64(-20.0), T::from_f64(0.999), l3 / l2)?;
+    let gamma = ln_gamma_1p(-shape).exp();
+    let scale = value(l2 / (gamma * a_factor(T::TWO, shape)))?;
+    let loc = value(l1 - scale * gamma_mean_term(shape))?;
+    Ok(Params {
+        loc,
+        scale,
+        shape: value(shape)?,
+    })
+}
+
+/// The GPD location, scale and shape fitted by probability-weighted moments.
+///
+/// `threshold` is finite. `data` holds at least 3 finite values, sorted ascending, and
+/// each value is at least `threshold`. On the exceedances `y = x - threshold`,
+/// `shape = 2 - l1 / l2` and `scale = l1 (1 - shape)`, with `l1` and `l2` the
+/// probability-weighted sums of `y`. `loc` is the threshold.
+///
+/// # Usage
+///
+/// Use this to fit observations above a known threshold by L-moments.
+/// Use [`crate::gpd_fit_mle`] for a likelihood fit with data in any order.
+/// `data` must contain at least 3 finite values sorted ascending, each at least `threshold`.
+/// `threshold` must be finite; use the same unit for data, threshold, and fitted `loc` and `scale`.
+/// Returned `loc` equals `threshold`; dimensionless `shape` must be below 1 and sample `l2` positive.
+/// Pass observations, not already-subtracted excesses, unless the threshold is zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"threshold"` when the threshold is not finite;
+/// [`Error::InvalidInput`] `"data"` for fewer than 3 values, a value that is not finite,
+/// data that are not sorted ascending, or a value below the threshold.
+/// [`Error::NoValue`] when `l2` is not positive, when the shape is not below 1, or when
+/// a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::gpd_fit_pwm;
+/// // Exceedances 0, 1, 2. Exact arithmetic gives shape 1/2 and scale 1/2.
+/// let fit = gpd_fit_pwm(&[0.0_f64, 1.0, 2.0], 0.0).unwrap();
+/// assert_eq!(fit.loc, 0.0);
+/// assert!((fit.scale - 0.5).abs() < 1e-12);
+/// assert!((fit.shape - 0.5).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`crate::gpd_fit_mle`]: maximum likelihood fit.
+/// - [`crate::mean_excess`]: sample diagnostic for threshold choice.
+/// - [`gev_fit_pwm`]: fit of block maxima.
+pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
+    check_finite("threshold", threshold)?;
+    check_data(data, 3)?;
+    check_sorted(data)?;
+    if data.iter().any(|&v| v < threshold) {
+        return Err(invalid(
+            "data",
+            "every value must be at least the threshold",
+        ));
+    }
+    let [l1, l2] = exceedance_l12(data, threshold);
+    if l2 <= T::ZERO {
+        return Err(no_value("l2 is not positive"));
+    }
+    let shape = T::TWO - l1 / l2;
+    if shape >= T::ONE {
+        return Err(no_value("the shape is not below 1"));
+    }
+    Ok(Params {
+        loc: threshold,
+        scale: value(l1 * (T::ONE - shape))?,
+        shape: value(shape)?,
+    })
+}

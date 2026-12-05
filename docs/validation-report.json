@@ -1,0 +1,110 @@
+{
+  "gev_cdf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 431, "worst": 5.18e-1, "x_rows": 431},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 429, "worst": 6.48e-1, "x_rows": 429}
+  },
+  "gev_fit_mle": {
+    "f32": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 24, "worst": 6.56e1, "x_rows": 15},
+    "f64": {"error_rows": 9, "error_rows_ok": 9, "k": 1.02e3, "value_rows": 24, "worst": 7.97e-1, "x_rows": 15}
+  },
+  "gev_fit_pwm": {
+    "f32": {"error_rows": 12, "error_rows_ok": 12, "k": 2.56e2, "value_rows": 15, "worst": 1.48e0, "x_rows": 0},
+    "f64": {"error_rows": 12, "error_rows_ok": 12, "k": 2.56e2, "value_rows": 15, "worst": 1.53e0, "x_rows": 0}
+  },
+  "gev_l_moments": {
+    "f32": {"error_rows": 56, "error_rows_ok": 56, "k": 1.28e2, "value_rows": 288, "worst": 8.51e0, "x_rows": 0},
+    "f64": {"error_rows": 56, "error_rows_ok": 56, "k": 1.28e2, "value_rows": 288, "worst": 3.24e1, "x_rows": 0}
+  },
+  "gev_ln_pdf": {
+    "f32": {"error_rows": 113, "error_rows_ok": 113, "k": 1.60e1, "value_rows": 339, "worst": 8.73e-1, "x_rows": 339},
+    "f64": {"error_rows": 104, "error_rows_ok": 104, "k": 1.60e1, "value_rows": 348, "worst": 6.76e-1, "x_rows": 348}
+  },
+  "gev_log_likelihood": {
+    "f32": {"error_rows": 6, "error_rows_ok": 6, "k": 2.56e2, "value_rows": 19, "worst": 3.11e-1, "x_rows": 19},
+    "f64": {"error_rows": 6, "error_rows_ok": 6, "k": 2.56e2, "value_rows": 19, "worst": 3.47e-1, "x_rows": 19}
+  },
+  "gev_mean": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 6.40e1, "value_rows": 72, "worst": 4.99e-1, "x_rows": 72},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 6.40e1, "value_rows": 72, "worst": 7.76e-1, "x_rows": 72}
+  },
+  "gev_pdf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 415, "worst": 2.08e0, "x_rows": 411},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 429, "worst": 1.78e0, "x_rows": 426}
+  },
+  "gev_quantile": {
+    "f32": {"error_rows": 121, "error_rows_ok": 121, "k": 1.60e1, "value_rows": 363, "worst": 3.54e-1, "x_rows": 363},
+    "f64": {"error_rows": 58, "error_rows_ok": 58, "k": 1.60e1, "value_rows": 426, "worst": 4.89e-1, "x_rows": 426}
+  },
+  "gev_return_level": {
+    "f32": {"error_rows": 7, "error_rows_ok": 7, "k": 1.60e1, "value_rows": 273, "worst": 3.95e-1, "x_rows": 273},
+    "f64": {"error_rows": 7, "error_rows_ok": 7, "k": 1.60e1, "value_rows": 273, "worst": 5.58e-1, "x_rows": 273}
+  },
+  "gev_sf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 421, "worst": 3.47e-1, "x_rows": 421},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 438, "worst": 7.15e-1, "x_rows": 438}
+  },
+  "gev_variance": {
+    "f32": {"error_rows": 23, "error_rows_ok": 23, "k": 6.40e1, "value_rows": 63, "worst": 4.43e-1, "x_rows": 63},
+    "f64": {"error_rows": 23, "error_rows_ok": 23, "k": 6.40e1, "value_rows": 63, "worst": 6.80e-1, "x_rows": 63}
+  },
+  "gpd_cdf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 453, "worst": 3.80e-1, "x_rows": 453},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 453, "worst": 4.59e-1, "x_rows": 453}
+  },
+  "gpd_fit_mle": {
+    "f32": {"error_rows": 27, "error_rows_ok": 27, "k": 1.02e3, "value_rows": 9, "worst": 3.36e-1, "x_rows": 6},
+    "f64": {"error_rows": 27, "error_rows_ok": 27, "k": 1.02e3, "value_rows": 9, "worst": 1.53e-1, "x_rows": 6}
+  },
+  "gpd_fit_pwm": {
+    "f32": {"error_rows": 18, "error_rows_ok": 18, "k": 2.56e2, "value_rows": 12, "worst": 1.28e0, "x_rows": 0},
+    "f64": {"error_rows": 18, "error_rows_ok": 18, "k": 2.56e2, "value_rows": 12, "worst": 2.30e-1, "x_rows": 0}
+  },
+  "gpd_l_moments": {
+    "f32": {"error_rows": 56, "error_rows_ok": 56, "k": 1.60e1, "value_rows": 288, "worst": 4.72e-1, "x_rows": 0},
+    "f64": {"error_rows": 56, "error_rows_ok": 56, "k": 1.60e1, "value_rows": 288, "worst": 9.77e-1, "x_rows": 0}
+  },
+  "gpd_ln_pdf": {
+    "f32": {"error_rows": 132, "error_rows_ok": 132, "k": 1.60e1, "value_rows": 335, "worst": 4.30e-1, "x_rows": 335},
+    "f64": {"error_rows": 128, "error_rows_ok": 128, "k": 1.60e1, "value_rows": 339, "worst": 8.11e-1, "x_rows": 339}
+  },
+  "gpd_log_likelihood": {
+    "f32": {"error_rows": 5, "error_rows_ok": 5, "k": 2.56e2, "value_rows": 16, "worst": 1.19e0, "x_rows": 16},
+    "f64": {"error_rows": 5, "error_rows_ok": 5, "k": 2.56e2, "value_rows": 16, "worst": 6.37e-1, "x_rows": 16}
+  },
+  "gpd_mean": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 72, "worst": 1.83e-1, "x_rows": 72},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 72, "worst": 4.00e-1, "x_rows": 72}
+  },
+  "gpd_mean_excess": {
+    "f32": {"error_rows": 16, "error_rows_ok": 16, "k": 1.60e1, "value_rows": 66, "worst": 1.98e-1, "x_rows": 0},
+    "f64": {"error_rows": 16, "error_rows_ok": 16, "k": 1.60e1, "value_rows": 66, "worst": 5.00e-1, "x_rows": 0}
+  },
+  "gpd_pdf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 421, "worst": 1.27e0, "x_rows": 413},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 438, "worst": 1.22e0, "x_rows": 432}
+  },
+  "gpd_quantile": {
+    "f32": {"error_rows": 79, "error_rows_ok": 79, "k": 1.60e1, "value_rows": 405, "worst": 2.22e-1, "x_rows": 405},
+    "f64": {"error_rows": 37, "error_rows_ok": 37, "k": 1.60e1, "value_rows": 447, "worst": 2.59e-1, "x_rows": 447}
+  },
+  "gpd_return_level": {
+    "f32": {"error_rows": 208, "error_rows_ok": 208, "k": 1.60e1, "value_rows": 390, "worst": 3.44e-1, "x_rows": 390},
+    "f64": {"error_rows": 208, "error_rows_ok": 208, "k": 1.60e1, "value_rows": 390, "worst": 7.84e-1, "x_rows": 390}
+  },
+  "gpd_sf": {
+    "f32": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 421, "worst": 3.14e-1, "x_rows": 421},
+    "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 438, "worst": 4.88e-1, "x_rows": 438}
+  },
+  "gpd_variance": {
+    "f32": {"error_rows": 23, "error_rows_ok": 23, "k": 1.60e1, "value_rows": 63, "worst": 4.72e-1, "x_rows": 63},
+    "f64": {"error_rows": 23, "error_rows_ok": 23, "k": 1.60e1, "value_rows": 63, "worst": 5.65e-1, "x_rows": 63}
+  },
+  "mean_excess": {
+    "f32": {"error_rows": 12, "error_rows_ok": 12, "k": 6.40e1, "value_rows": 27, "worst": 6.80e-1, "x_rows": 27},
+    "f64": {"error_rows": 12, "error_rows_ok": 12, "k": 6.40e1, "value_rows": 27, "worst": 0.00e0, "x_rows": 27}
+  },
+  "sample_l_moments": {
+    "f32": {"error_rows": 16, "error_rows_ok": 16, "k": 6.40e1, "value_rows": 36, "worst": 8.19e-1, "x_rows": 27},
+    "f64": {"error_rows": 16, "error_rows_ok": 16, "k": 6.40e1, "value_rows": 36, "worst": 1.53e0, "x_rows": 27}
+  }
+}

@@ -17,19 +17,43 @@ import multiprocessing
 import platform
 import sys
 import warnings
+from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol, TypeAlias
 
-import mpmath as mp
-import numpy as np
-import scipy
-from scipy import stats
+# Oracle dependencies are optional for the repository gate and have no bundled stubs.
+mp = import_module("mpmath")
+np = import_module("numpy")
+scipy = import_module("scipy")
+stats = import_module("scipy.stats")
+MPFloat: TypeAlias = Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 
-def _load_formulas() -> object:
+class ContinuousDistribution(Protocol):
+    """The continuous distribution operations used by route X."""
+
+    pdf: Callable
+    logpdf: Callable
+    cdf: Callable
+    sf: Callable
+    ppf: Callable
+    isf: Callable
+    mean: Callable
+    var: Callable
+
+
+def _load_formulas() -> ModuleType:
     """Load tools/oracle/formulas.py (python -I does not put this folder on sys.path)."""
     spec = importlib.util.spec_from_file_location(
         "formulas", Path(__file__).resolve().parent / "formulas.py"
     )
+    if spec is None or spec.loader is None:
+        msg = "cannot load oracle formulas"
+        raise ImportError(msg)
     module = importlib.util.module_from_spec(spec)
     sys.modules["formulas"] = module
     spec.loader.exec_module(module)
@@ -85,6 +109,18 @@ SAMPLES = {
     "gpd_c": ("gpd", 50, 2.0, 1.0, 0.0, 203, True),
     "gpd_d": ("gpd", 30, 20.0, 4.0, 0.6, 204, False),
 }
+# Explicit density-sweep regressions for GEV Newton convergence, including affine inputs.
+GEV_MLE_SAMPLES = {
+    "gev_b_dense2": ("gev", 200, 100.0, 15.0, -0.25, 20102, False),
+    "gev_b_dense5": ("gev", 200, 100.0, 15.0, -0.25, 50102, False),
+    "gev_b_dense9": ("gev", 200, 100.0, 15.0, -0.25, 90102, False),
+}
+# Explicit GPD moment starts outside support in the density-ten sweep.
+GPD_MLE_SAMPLES = {
+    "gpd_b_dense1": ("gpd", 150, 0.0, 3.0, -0.3, 10202, False),
+    "gpd_b_dense4": ("gpd", 150, 0.0, 3.0, -0.3, 40202, False),
+    "gpd_b_dense9": ("gpd", 150, 0.0, 3.0, -0.3, 90202, False),
+}
 BAD_SAMPLES = {
     "short": [1.0, 2.0],
     "unsorted": [1.0, 3.0, 2.0, 4.0, 5.0],
@@ -106,9 +142,9 @@ def make_sample(name: str) -> list[float]:
     times its value plus 10; then the largest value is set so that the PWM shape is near 0
     (a hard case of the fits: the limit branch at shape 0).
     """
-    fam, n, loc, scale, shape, seed, adjust = SAMPLES[name]
+    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES | GPD_MLE_SAMPLES)[name]
     for s in range(seed, seed + 1000, 7):
-        data = _draw(fam, n, loc, scale, shape, s)
+        data = _draw(fam, n, (loc, scale, shape), s)
         if not adjust:
             return data
         moved = _adjust(fam, data, loc)
@@ -118,7 +154,8 @@ def make_sample(name: str) -> list[float]:
     raise ArithmeticError(msg)
 
 
-def _draw(fam: str, n: int, loc: float, scale: float, shape: float, seed: int) -> list[float]:
+def _draw(fam: str, n: int, params: tuple[float, float, float], seed: int) -> list[float]:
+    loc, scale, shape = params
     u = np.random.Generator(np.random.PCG64(seed)).uniform(size=n)
     y = -np.log(u)
     if fam == "gev":
@@ -136,7 +173,7 @@ def _adjust(fam: str, data: list[float], loc: float) -> list[float] | None:
     """Move the largest value so that the PWM shape is near 0; None when no move can."""
     mp.mp.dps = 40
 
-    def shape_of(top: float) -> mp.mpf:
+    def shape_of(top: float) -> MPFloat:
         d = [*data[:-1], top]
         if fam == "gev":
             return fm.gev_fit_pwm(d)["shape"]
@@ -161,14 +198,14 @@ def _adjust(fam: str, data: list[float], loc: float) -> list[float] | None:
 
 def fmt(v: float) -> str:
     """Shortest round-trip text of a binary64 value."""
-    return repr(float(v))
+    return repr(v)
 
 
 class RouteError(ArithmeticError):
     """A route other than O (or the condition) found no value: a fault of the generator."""
 
 
-def _not_o(fun: callable) -> callable:
+def _not_o(fun: Callable) -> Callable:
     """Turn a NoValueError of a check route into a RouteError.
 
     Only route O may make an error row.
@@ -186,14 +223,14 @@ def _not_o(fun: callable) -> callable:
 
 
 @_not_o
-def cond(fun: callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf:
+def cond(fun: Callable, args: list[float], skip: tuple[int, ...] = ()) -> MPFloat:
     """Sum over the arguments a of |a d fun / d a| (the condition of the problem)."""
     total = mp.mpf(0)
     for i, a in enumerate(args):
         if a == 0 or i in skip:
             continue
 
-        def g(t: mp.mpf, i: int = i) -> mp.mpf:
+        def g(t: MPFloat, i: int = i) -> MPFloat:
             b = [mp.mpf(v) for v in args]
             b[i] = t
             return fun(*b)
@@ -202,7 +239,7 @@ def cond(fun: callable, args: list[float], skip: tuple[int, ...] = ()) -> mp.mpf
     return total
 
 
-def _diff(g: callable, a: mp.mpf) -> mp.mpf:
+def _diff(g: Callable, a: MPFloat) -> MPFloat:
     """Return g'(a): central, or one-sided at an end of the support (x = loc of the GPD)."""
     for side in (0, 1, -1):
         try:
@@ -219,10 +256,10 @@ class Row:
         """Make a row of `function` at `args` (variant: '-', a sample, a field)."""
         self.function, self.variant, self.args = function, variant, args
         self.error = "-"
-        self.o = None
-        self.scale = None
-        self.s = None
-        self.x = None
+        self.o: MPFloat | None = None
+        self.scale: MPFloat | None = None
+        self.s: MPFloat | None = None
+        self.x: float | None = None
 
 
 def dist_row(row: Row) -> Row:
@@ -237,7 +274,7 @@ def dist_row(row: Row) -> Row:
     return row
 
 
-def _scipy(call: callable) -> float | None:
+def _scipy(call: Callable) -> float | None:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
@@ -269,6 +306,12 @@ def scalar(fun: str, a: list[float], variant: str) -> tuple:
         rl = fm.gev_return_level if fam == "gev" else fm.gpd_return_level
         o = rl(*a)
         return o, _s_return(fam, a, o), _x_return(fam, a), cond(rl, a)
+    return _scalar_rest(fun, a, variant)
+
+
+def _scalar_rest(fun: str, a: list[float], variant: str) -> tuple:
+    """Route O, S, X and the condition of the moment, L-moment and mean-excess rows."""
+    fam, _, name = fun.partition("_")
     if name in {"mean", "variance"}:
         mo = fm.gev_moment if fam == "gev" else fm.gpd_moment
         o = mo(name, *a)
@@ -287,7 +330,7 @@ def scalar(fun: str, a: list[float], variant: str) -> tuple:
 
 
 @_not_o
-def _s_dist(fam: str, name: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_dist(fam: str, name: str, a: list[float], o: MPFloat) -> MPFloat | None:
     """Compute route S of the distribution functions.
 
     pdf and ln_pdf: the derivative of cdf (or of sf in the upper tail); cdf and sf: one Newton
@@ -318,7 +361,7 @@ def _s_dist(fam: str, name: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
 
 
 @_not_o
-def _s_quantile(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_quantile(fam: str, a: list[float], o: MPFloat) -> MPFloat | None:
     if a[0] in (0.0, 1.0):
         return None
     mp.mp.dps = fm.S_DPS + 20
@@ -333,7 +376,7 @@ def _s_quantile(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
 
 
 @_not_o
-def _s_return(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
+def _s_return(fam: str, a: list[float], o: MPFloat) -> MPFloat | None:
     mp.mp.dps = fm.S_DPS + 20
     if fam == "gev":
         target = 1 / mp.mpf(a[0])
@@ -348,14 +391,14 @@ def _s_return(fam: str, a: list[float], o: mp.mpf) -> mp.mpf | None:
     return o - (target - fm.gpd("sf", o, *rest)) / d
 
 
-def _points(lo: mp.mpf) -> list[mp.mpf]:
+def _points(lo: MPFloat) -> list[MPFloat]:
     """Split points of a quantile integral on [lo, 1]: dense toward the singular end 1."""
     pts = [lo]
     pts += [1 - mp.mpf(10) ** -j for j in range(1, 13) if 1 - mp.mpf(10) ** -j > lo]
     return [*pts, mp.mpf(1)]
 
 
-def _inner(fam: str) -> callable:
+def _inner(fam: str) -> Callable:
     """Return the quantile function for a quadrature.
 
     It is 0 at a node that rounds to an end of [0, 1]: the weight of such a node is below
@@ -363,7 +406,7 @@ def _inner(fam: str) -> callable:
     """
     q = fm.gev_quantile if fam == "gev" else fm.gpd_quantile
 
-    def inner(p: mp.mpf, *rest: float) -> mp.mpf:
+    def inner(p: MPFloat, *rest: float) -> MPFloat:
         if p <= 0 or p >= 1:
             return mp.mpf(0)
         return q(p, *rest)
@@ -372,7 +415,7 @@ def _inner(fam: str) -> callable:
 
 
 @_not_o
-def _s_moment(fam: str, name: str, a: list[float]) -> mp.mpf | None:
+def _s_moment(fam: str, name: str, a: list[float]) -> MPFloat | None:
     """Route S: the quantile integrals of the mean and of the variance."""
     mp.mp.dps = fm.S_DPS
     q = _inner(fam)
@@ -388,14 +431,14 @@ def _s_moment(fam: str, name: str, a: list[float]) -> mp.mpf | None:
 
 
 @_not_o
-def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
+def _s_lmom(fam: str, a: list[float], field: str) -> MPFloat | None:
     mp.mp.dps = fm.S_DPS
     if a[2] > 0.5 or a[2] < -3 or a[:2] != [0.0, 1.0]:
         return None
     q = _inner(fam)
     pts = [mp.mpf(0), *_points(mp.mpf(1) / 2)]
 
-    def lm(w: callable) -> mp.mpf:
+    def lm(w: Callable) -> MPFloat:
         return mp.quad(lambda p: q(p, *a) * w(p), pts)
 
     v = {"l1": lambda: lm(lambda _p: 1),
@@ -406,7 +449,7 @@ def _s_lmom(fam: str, a: list[float], field: str) -> mp.mpf | None:
 
 
 @_not_o
-def _s_mean_excess(a: list[float]) -> mp.mpf | None:
+def _s_mean_excess(a: list[float]) -> MPFloat | None:
     """Route S: the mean of Q(p) - v over p in [F(v), 1] (the quantile integral)."""
     mp.mp.dps = fm.S_DPS
     v, u, s, k = (mp.mpf(t) for t in a)
@@ -419,7 +462,7 @@ def _s_mean_excess(a: list[float]) -> mp.mpf | None:
     return mp.quad(lambda p: q(p, u, s, k) - v, _points(1 - sv)) / sv
 
 
-def _frozen(fam: str, loc: float, scale: float, shape: float) -> object:
+def _frozen(fam: str, loc: float, scale: float, shape: float) -> ContinuousDistribution:
     if fam == "gev":
         return stats.genextreme(-shape, loc=loc, scale=scale)
     return stats.genpareto(shape, loc=loc, scale=scale)
@@ -463,7 +506,7 @@ def data_row(row: Row) -> Row:
     return row
 
 
-def _weights(n: int) -> dict[str, list[mp.mpf]]:
+def _weights(n: int) -> dict[str, list[MPFloat]]:
     w0 = [mp.mpf(1) / n] * n
     w1 = [mp.mpf(i) / ((n - 1) * n) for i in range(n)]
     w2 = [mp.mpf(i * (i - 1)) / ((n - 1) * (n - 2) * n) for i in range(n)]
@@ -493,6 +536,16 @@ def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tup
         return _pwm(fun, data, a, field)
     if fun in {"gev_log_likelihood", "gpd_log_likelihood"}:
         return _loglik(fun, data, a)
+    if fun == "gpd_fit_mle":
+        # The specified moment start must support every observation, even if another
+        # oracle start would reach a maximum; no numeric tolerance applies otherwise.
+        excesses = [mp.mpf(v) - mp.mpf(a[0]) for v in data]
+        mean = mp.fsum(excesses) / len(excesses)
+        variance = mp.fsum((v - mean) ** 2 for v in excesses) / len(excesses)
+        shape = max(mp.mpf("-0.4"), min(mp.mpf("0.4"), (1 - mean ** 2 / variance) / 2))
+        scale = mean * (1 - shape)
+        if any(1 + shape * v / scale <= 0 for v in excesses):
+            raise fm.NoValueError
     if fun in {"gev_fit_mle", "gpd_fit_mle"}:
         return _mle(fun, data, a, field)
     if fun == "mean_excess":
@@ -509,27 +562,33 @@ def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tup
 
 
 def _pwm(fun: str, data: list[float], a: list[float], field: str) -> tuple:
-    if fun == "gev_fit_pwm":
-        o_all = fm.gev_fit_pwm(data)
-        lm = fm.sample_l_moments(data)
-        su = fm.sample_l_moments_u(data)
-        s = fm.gev_from_l(
-            {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
-        keys = ["l1", "l2", "t3"]
+    """Compute the PWM oracle, independent route, and condition."""
+    if fun != "gev_fit_pwm":
+        return _gpd_pwm(data, a, field)
+    o_all = fm.gev_fit_pwm(data)
+    lm = fm.sample_l_moments(data)
+    su = fm.sample_l_moments_u(data)
+    s = fm.gev_from_l(
+        {"l1": su["l1"], "l2": su["l2"], "t3": su.get("t3", lm["t3"])}, "anderson")[field]
+    keys = ["l1", "l2", "t3"]
 
-        def g(l1: mp.mpf, l2: mp.mpf, t3: mp.mpf) -> mp.mpf:
-            return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
+    def g(l1: MPFloat, l2: MPFloat, t3: MPFloat) -> MPFloat:
+        return fm.gev_from_l({"l1": l1, "l2": l2, "t3": t3}, "bisect")[field]
 
-        point = [lm[k] for k in keys]
-        w = _weights(len(data))
-        wt3 = [(c - lm["t3"] * b) / lm["l2"] for b, c in zip(w["l2"], w["l3"], strict=True)]
-        wts = [w["l1"], w["l2"], wt3]
-        mp.mp.dps = 40
-        grads = [mp.diff(g, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
-        c = mp.fsum(abs(mp.mpf(v) * mp.fsum(grads[r] * wts[r][i] for r in range(3)))
-                    for i, v in enumerate(data))
-        mp.mp.dps = fm.O_DPS
-        return o_all[field], s, None, c
+    point = [lm[k] for k in keys]
+    w = _weights(len(data))
+    wt3 = [(c - lm["t3"] * b) / lm["l2"] for b, c in zip(w["l2"], w["l3"], strict=True)]
+    wts = [w["l1"], w["l2"], wt3]
+    mp.mp.dps = 40
+    grads = [mp.diff(g, point, tuple(int(i == j) for j in range(3))) for i in range(3)]
+    c = mp.fsum(abs(mp.mpf(v) * mp.fsum(grads[r] * wts[r][i] for r in range(3)))
+                for i, v in enumerate(data))
+    mp.mp.dps = fm.O_DPS
+    return o_all[field], s, None, c
+
+
+def _gpd_pwm(data: list[float], a: list[float], field: str) -> tuple:
+    """Compute the GPD PWM oracle, independent route, and condition."""
     u = a[0]
     o_all = fm.gpd_fit_pwm(data, u)
     if field == "loc":
@@ -542,7 +601,7 @@ def _pwm(fun: str, data: list[float], a: list[float], field: str) -> tuple:
     s = {"scale": l1s * (1 - shape_s), "shape": shape_s}[field]
     w = _weights(n)
 
-    def g(l1: mp.mpf, l2: mp.mpf) -> mp.mpf:
+    def g(l1: MPFloat, l2: MPFloat) -> MPFloat:
         k = 2 - l1 / l2
         return {"scale": l1 * (1 - k), "shape": k}[field]
 
@@ -562,7 +621,7 @@ def _loglik(fun: str, data: list[float], a: list[float]) -> tuple:
     c = mp.mpf(0)
     for v, t in zip(data, terms, strict=True):
 
-        def one(x: mp.mpf, b0: mp.mpf, b1: mp.mpf, b2: mp.mpf) -> mp.mpf:
+        def one(x: MPFloat, b0: MPFloat, b1: MPFloat, b2: MPFloat) -> MPFloat:
             return terms_of([x], b0, b1, b2)[0]
 
         point = [mp.mpf(v), *p]
@@ -609,60 +668,91 @@ def _mle(fun: str, data: list[float], a: list[float], field: str) -> tuple:
         names = ["loc", "scale", "shape"]
     i = names.index(field)
     mp.mp.dps = fm.O_DPS
-    return o_all[field], s_all[field], x_all[field], conds[i]
+    return o_all[field], s_all[field], float(x_all[field]), conds[i]
 
 
 # ---------------------------------------------------------------- the row list
 
 
-def scalar_rows() -> list[Row]:
+def grid(points: list, phase: int, density: int) -> list:
+    """Refine one grid in bounded, paired sweeps without a Cartesian explosion.
+
+    Sweep zero is the original grid, including its ordering. Each other sweep moves
+    each point toward its neighbour; the final point uses the remaining end of the last interval.
+    Float rounding can exhaust a very narrow interval, so repeated points are kept.
+    """
+    if phase == 0 or len(points) < 2:
+        return points
+    out = []
+    for i, point in enumerate(points):
+        neighbour = points[i + 1] if i + 1 < len(points) else points[i - 1]
+        fraction = phase / (density + 1)
+        if i + 1 == len(points):
+            fraction /= density
+        if isinstance(point, tuple):
+            value = tuple(a + (b - a) * fraction
+                          for a, b in zip(point, neighbour, strict=True))
+        else:
+            value = point + (neighbour - point) * fraction
+        out.append(value)
+    return out
+
+
+def scalar_rows(density: int = 1) -> list[Row]:
     """Return every value row of the scalar functions (f64 arguments)."""
     rows = []
-    for fam, zs in (("gev", Z_GEV), ("gpd", Z_GPD)):
-        rows += _dist_rows(fam, zs) + _moment_rows(fam)
-    return rows + _return_rows() + _mean_excess_rows()
-
-
-def _dist_rows(fam: str, zs: list[float]) -> list[Row]:
-    pairs = LOCSCALE if fam == "gev" else GPD_LOCSCALE
-    rows = [Row(f"{fam}_{name}", "-", [loc + scale * z, loc, scale, shape])
-            for name in ("pdf", "ln_pdf", "cdf", "sf")
-            for shape in SHAPES
-            for loc, scale in pairs
-            for z in _z_points(fam, zs, shape)]
-    rows += [Row(f"{fam}_quantile", "-", [p, loc, scale, shape])
-             for shape in SHAPES for loc, scale in pairs for p in P_GRID]
+    for phase in range(density):
+        for fam, zs in (("gev", Z_GEV), ("gpd", Z_GPD)):
+            rows += _dist_rows(fam, zs, phase, density) + _moment_rows(fam, phase, density)
+        rows += _return_rows(phase, density) + _mean_excess_rows(phase, density)
     return rows
 
 
-def _moment_rows(fam: str) -> list[Row]:
+def _dist_rows(fam: str, zs: list[float], phase: int, density: int) -> list[Row]:
+    pairs = grid(LOCSCALE if fam == "gev" else GPD_LOCSCALE, phase, density)
+    rows = [Row(f"{fam}_{name}", "-", [loc + scale * z, loc, scale, shape])
+            for name in ("pdf", "ln_pdf", "cdf", "sf")
+            for shape in grid(SHAPES, phase, density)
+            for loc, scale in pairs
+            for z in grid(_z_points(fam, zs, shape), phase, density)]
+    rows += [Row(f"{fam}_quantile", "-", [p, loc, scale, shape])
+             for shape in grid(SHAPES, phase, density) for loc, scale in pairs
+             for p in grid(P_GRID, phase, density)]
+    return rows
+
+
+def _moment_rows(fam: str, phase: int, density: int) -> list[Row]:
     rows = [Row(f"{fam}_{name}", "-", [loc, scale, shape])
             for name in ("mean", "variance")
-            for shape in M_SHAPES
-            for loc, scale in M_LOCSCALE]
+            for shape in grid(M_SHAPES, phase, density)
+            for loc, scale in grid(M_LOCSCALE, phase, density)]
     rows += [Row(f"{fam}_l_moments", fld, [loc, scale, shape])
-             for shape in M_SHAPES for loc, scale in M_LOCSCALE
+             for shape in grid(M_SHAPES, phase, density)
+             for loc, scale in grid(M_LOCSCALE, phase, density)
              for fld in ("l1", "l2", "l3", "t3")]
     return rows
 
 
-def _return_rows() -> list[Row]:
+def _return_rows(phase: int, density: int) -> list[Row]:
     rows = [Row("gev_return_level", "-", [t, loc, scale, shape])
-            for shape in SHAPES for loc, scale in LOCSCALE for t in PERIODS]
+            for shape in grid(SHAPES, phase, density)
+            for loc, scale in grid(LOCSCALE, phase, density) for t in grid(PERIODS, phase, density)]
     rows += [Row("gpd_return_level", "-", [t, r, u, scale, shape])
-             for shape in SHAPES for u, scale in GPD_LOCSCALE for t in GPD_PERIODS for r in RATES]
+             for shape in grid(SHAPES, phase, density)
+             for u, scale in grid(GPD_LOCSCALE, phase, density)
+             for t in grid(GPD_PERIODS, phase, density) for r in grid(RATES, phase, density)]
     return rows
 
 
-def _mean_excess_rows() -> list[Row]:
+def _mean_excess_rows(phase: int, density: int) -> list[Row]:
     return [Row("gpd_mean_excess", "-", [u + dv * scale, u, scale, shape])
-            for shape in [-0.5, -1e-9, 0.0, 1e-9, 0.3, 0.9]
-            for u, scale in GPD_LOCSCALE
-            for dv in [0.0, 0.5, 3.0, 1e3]]
+            for shape in grid([-0.5, -1e-9, 0.0, 1e-9, 0.3, 0.9], phase, density)
+            for u, scale in grid(GPD_LOCSCALE, phase, density)
+            for dv in grid([0.0, 0.5, 3.0, 1e3], phase, density)]
 
 
 def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
-    out = list(zs)
+    out = zs.copy()
     if abs(shape) >= 0.1:
         end = -1.0 / shape
         if fam == "gev" or shape < 0:
@@ -672,31 +762,45 @@ def _z_points(fam: str, zs: list[float], shape: float) -> list[float]:
     return out
 
 
-def sample_rows() -> list[Row]:
+def sample_specs(density: int) -> dict:
+    """Keep the original samples and add deterministic draws for each paired sweep."""
+    specs = SAMPLES.copy()
+    for phase in range(1, density):
+        for name, spec in SAMPLES.items():
+            fam, n, loc, scale, shape, seed, adjust = spec
+            specs[f"{name}_dense{phase}"] = (
+                fam, n, loc, scale, shape, seed + 10000 * phase, adjust)
+    return specs
+
+
+def sample_rows(density: int = 1) -> list[Row]:
     """Every value row of the sample functions."""
     rows = []
     for name, spec in SAMPLES.items():
+        phase = int(name.partition("_dense")[2] or 0)
         fam, _, loc, scale, shape = spec[:5]
         rows.extend(Row("sample_l_moments", f"{name}/{fld}", [])
                     for fld in ("l1", "l2", "l3", "t3"))
         data = SAMPLE_DATA[name]
+        extra = [loc]
+        parameters = [(loc, scale, shape), (loc, 2 * scale, 0.0),
+                      (loc, scale, 1e-9), (loc, scale * 0.5, 0.3)]
         if fam == "gev":
-            rows += [Row(f"gev_fit_{m}", f"{name}/{fld}", [])
-                     for m in ("pwm", "mle") for fld in ("loc", "scale", "shape")]
-            rows += [Row("gev_log_likelihood", name, [f32(v) for v in p])
-                     for p in ([loc, scale, shape], [loc + scale, 2 * scale, 0.0],
-                               [loc, scale, -1e-9], [loc, scale * 0.5, 0.3])]
-        else:
-            rows.extend(Row("gpd_fit_pwm", f"{name}/{fld}", [loc])
-                        for fld in ("loc", "scale", "shape"))
-            rows.extend(Row("gpd_fit_mle", f"{name}/{fld}", [loc])
-                        for fld in ("loc", "scale", "shape"))
-            rows += [Row("gpd_log_likelihood", name, [f32(v) for v in p])
-                     for p in ([loc, scale, shape], [loc, 2 * scale, 0.0], [loc, scale, 1e-9],
-                               [loc, scale * 0.5, 0.3])]
+            extra = []
+            parameters[1:3] = [(loc + scale, 2 * scale, 0.0), (loc, scale, -1e-9)]
+        rows += [Row(f"{fam}_fit_{method}", f"{name}/{field}", extra)
+                 for method in ("pwm", "mle") for field in ("loc", "scale", "shape")]
+        rows += [Row(f"{fam}_log_likelihood", name, [f32(v) for v in p])
+                 for p in grid(parameters, phase, density)]
         rows += [Row("mean_excess", name, [data[int(q * (len(data) - 1))]])
-                 for q in (0.0, 0.5, 0.9)]
+                 for q in grid([0.0, 0.5, 0.9], phase, density)]
         rows.append(Row("mean_excess", name, [data[-1]]))
+    rows += [Row("gev_fit_mle", f"{name}/{field}", [])
+             for name in GEV_MLE_SAMPLES if name not in SAMPLES
+             for field in ("loc", "scale", "shape")]
+    rows += [Row("gpd_fit_mle", f"{name}/{field}", [spec[2]])
+             for name, spec in GPD_MLE_SAMPLES.items() if name not in SAMPLES
+             for field in ("loc", "scale", "shape")]
     return rows
 
 
@@ -720,7 +824,7 @@ def error_rows() -> list[Row]:
     return out
 
 
-def _dist_errors(bad: callable, fam: str) -> None:
+def _dist_errors(bad: Callable, fam: str) -> None:
     good4 = {"x": 1.0, "p": 0.5, "loc": 0.0, "scale": 1.0, "shape": 0.1}
     for name in ("pdf", "ln_pdf", "cdf", "sf", "quantile"):
         first = "p" if name == "quantile" else "x"
@@ -737,7 +841,7 @@ def _dist_errors(bad: callable, fam: str) -> None:
                 bad(f"{fam}_{name}", "-", args, f"InvalidInput:{arg}")
 
 
-def _moment_errors(bad: callable, fam: str) -> None:
+def _moment_errors(bad: Callable, fam: str) -> None:
     for name in ("mean", "variance", "l_moments"):
         fields = ("l1", "l2", "l3", "t3") if name == "l_moments" else ("-",)
         for i, arg in enumerate(["loc", "scale", "shape"]):
@@ -749,7 +853,7 @@ def _moment_errors(bad: callable, fam: str) -> None:
                     bad(f"{fam}_{name}", fld, args, f"InvalidInput:{arg}")
 
 
-def _level_errors(bad: callable) -> None:
+def _level_errors(bad: Callable) -> None:
     for v, err in ((1.0, "period"), (0.5, "period"), (NAN, "period"), (INF, "period")):
         bad("gev_return_level", "-", [v, 0.0, 1.0, 0.1], f"InvalidInput:{err}")
     for i, arg in enumerate(["loc", "scale", "shape"]):
@@ -773,7 +877,7 @@ def _level_errors(bad: callable) -> None:
     bad("gpd_mean_excess", "-", [10.0, 0.0, 1.0, -0.5], fm.NO_VALUE)
 
 
-def _data_errors(bad: callable) -> None:
+def _data_errors(bad: Callable) -> None:
     sorted_funs = [("sample_l_moments", ("l1", "l2", "l3", "t3"), []),
                    ("gev_fit_pwm", ("loc", "scale", "shape"), []),
                    ("gpd_fit_pwm", ("loc", "scale", "shape"), [0.0])]
@@ -839,6 +943,8 @@ def check_s(rows: list[Row]) -> tuple[float, int]:
         if r.error != "-" or r.s is None:
             continue
         count += 1
+        assert r.o is not None
+        assert r.scale is not None
         diff = abs(r.o - r.s) / max(r.scale, mp.mpf(10) ** -300)
         worst = max(worst, float(diff))
         if diff > S_TOL:
@@ -858,6 +964,8 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
             lines.append("\t".join([r.function, r.variant, *a, r.error, "-", "-", "-", str(k),
                                     "-"]))
             continue
+        assert r.o is not None
+        assert r.scale is not None
         o = float(r.o)
         if abs(r.o) > big:
             lines.append("\t".join([r.function, r.variant, *a, fm.NO_VALUE, "-", "-", "-", str(k),
@@ -867,10 +975,11 @@ def type_rows(rows: list[Row], typ: str) -> tuple[list[str], dict[str, int]]:
             dropped["below the smallest normal value"] += 1
             continue
         x = "-"
-        if r.x is not None and abs(r.x - o) <= X_DROP * float(r.scale):
-            x = fmt(r.x)
-        elif r.x is not None:
-            dropped["x dropped"] += 1
+        if r.x is not None:
+            if abs(r.x - o) <= X_DROP * float(r.scale):
+                x = fmt(r.x)
+            else:
+                dropped["x dropped"] += 1
         bound_scale = float(r.scale)
         lines.append("\t".join([r.function, r.variant, *a, "-", fmt(o), mp.nstr(r.o, 30),
                                 fmt(bound_scale), str(k), x]))
@@ -887,8 +996,9 @@ def f32_args(row: Row) -> Row:
 HEADER_COLUMNS = "function\tvariant\ta1\ta2\ta3\ta4\ta5\terror\to\to_dec\tscale\tk\tx"
 
 
-def header(typ: str, n: int, s_worst: float, s_count: int, dropped: dict, date: str) -> str:
-    """Return the header lines of a value file."""
+def header(typ: str, n: int, s_stats: tuple[float, int], dropped: dict, date: str) -> str:
+    """Return the header lines of a value file (s_stats: worst route O-S difference, row count)."""
+    s_worst, s_count = s_stats
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
          f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -961,57 +1071,94 @@ def consts_rs() -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    """Make every fixture file and the MANIFEST."""
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Validate density and output before any fixture is written."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--procs", type=int, default=8)
-    args = ap.parse_args()
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args(argv)
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.procs < 1:
+        ap.error("--procs must be a positive integer")
+    if args.out is None:
+        if args.density > 1:
+            ap.error("--out is required when --density > 1")
+        args.out = FIX
+    else:
+        args.out = args.out.resolve()
+    if args.density == 1:
+        return args
+    if args.out.is_relative_to(FIX):
+        ap.error("dense output must be outside tests/fixtures/")
+    for name in ("values.tsv", "values_f32.tsv", "samples.tsv", "MANIFEST"):
+        if (args.out / name).is_symlink():
+            ap.error("dense output files must not be symbolic links")
+    return args
+
+
+def main() -> None:
+    """Make every fixture file and the MANIFEST."""
+    args = parse_args()
+    fix = args.out
+    fix.mkdir(parents=True, exist_ok=True)
+    SAMPLES.update(sample_specs(args.density))
     data = {name: make_sample(name) for name in SAMPLES}
+    data.update({name: make_sample(name) for name in GEV_MLE_SAMPLES if name not in data})
+    data.update({name: make_sample(name) for name in GPD_MLE_SAMPLES if name not in data})
     data.update(BAD_SAMPLES)
     _init(data)
-    with (FIX / "samples.tsv").open("w", encoding="utf-8") as out:
+    with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
         out.write(f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {args.date}\n")
         out.write("# the data of each sample, f32 values, in the order of the index (sorted "
                   "ascending except the sample 'unsorted'); family, n, loc, scale, shape and "
                   "seed of the numpy PCG64 draw are in tools/oracle/gen_fixtures.py\n")
+        if args.density > 1:
+            out.write(f"# density: {args.density}\n")
         out.write("sample\tindex\tvalue\n")
         n_samples = 0
         for name, vals in data.items():
             for i, v in enumerate(vals):
                 out.write(f"{name}\t{i}\t{fmt(v)}\n")
                 n_samples += 1
-    base = scalar_rows() + sample_rows()
+    base = scalar_rows(args.density) + sample_rows(args.density)
     errors = error_rows()
-    by_type = {}
     with multiprocessing.Pool(args.procs, initializer=_init, initargs=(data,)) as pool:
         done64 = pool.map(compute, base, chunksize=2)
         scalar32 = [f32_args(r) for r in base if is_scalar(r)]
         done32 = iter(pool.map(compute, scalar32, chunksize=4))
-    by_type["f64"] = done64 + errors
     # The data of a sample are f32 values: its rows are the same in both files.
-    by_type["f32"] = [next(done32) if is_scalar(r) else r for r in done64]
-    by_type["f32"] += [f32_args(r) for r in errors]
+    by_type = {"f64": done64 + errors,
+               "f32": [next(done32) if is_scalar(r) else r for r in done64]
+                      + [f32_args(r) for r in errors]}
     manifest = []
     for typ, name in (("f64", "values.tsv"), ("f32", "values_f32.tsv")):
         rows = by_type[typ]
         s_worst, s_count = check_s(rows)
         lines, dropped = type_rows(rows, typ)
-        text = header(typ, len(lines), s_worst, s_count, dropped, args.date) + "\n".join(lines)
-        (FIX / name).write_text(text + "\n", encoding="utf-8")
-        manifest.append((FIX / name, len(lines)))
-    manifest.append((FIX / "samples.tsv", n_samples))
+        text = header(typ, len(lines), (s_worst, s_count), dropped, args.date) + "\n".join(lines)
+        if args.density > 1:
+            text = f"# density: {args.density}\n" + text
+        (fix / name).write_text(text + "\n", encoding="utf-8")
+        manifest.append((fix / name, len(lines)))
+    manifest.append((fix / "samples.tsv", n_samples))
     consts = ROOT / "src" / "generated" / "consts.rs"
-    consts.write_text(consts_rs(), encoding="utf-8")
+    if fix == FIX:
+        consts.write_text(consts_rs(), encoding="utf-8")
     manifest += [(consts, 0), (ROOT / "tools/oracle/formulas.py", 0),
                  (ROOT / "tools/oracle/gen_fixtures.py", 0)]
     out = [("# sha256 of each fixture file, of the method constants and of the generator "
             "sources; rows = data rows (0 for a source file). Written by "
             "tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.")]
+    if args.density > 1:
+        out.append(f"# density: {args.density}")
     for path, n in manifest:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        out.append(f"{digest}  {n}  {path.relative_to(ROOT).as_posix()}")
-    (FIX / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
+        label = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        out.append(f"{digest}  {n}  {label.as_posix()}")
+    (fix / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
