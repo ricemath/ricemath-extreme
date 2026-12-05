@@ -52,8 +52,8 @@
     "f64": {"error_rows": 14, "error_rows_ok": 14, "k": 1.60e1, "value_rows": 453, "worst": 4.59e-1, "x_rows": 453}
   },
   "gpd_fit_mle": {
-    "f32": {"error_rows": 18, "error_rows_ok": 18, "k": 1.02e3, "value_rows": 9, "worst": 3.36e-1, "x_rows": 6},
-    "f64": {"error_rows": 18, "error_rows_ok": 18, "k": 1.02e3, "value_rows": 9, "worst": 1.53e-1, "x_rows": 6}
+    "f32": {"error_rows": 27, "error_rows_ok": 27, "k": 1.02e3, "value_rows": 9, "worst": 3.36e-1, "x_rows": 6},
+    "f64": {"error_rows": 27, "error_rows_ok": 27, "k": 1.02e3, "value_rows": 9, "worst": 1.53e-1, "x_rows": 6}
   },
   "gpd_fit_pwm": {
     "f32": {"error_rows": 18, "error_rows_ok": 18, "k": 2.56e2, "value_rows": 12, "worst": 1.28e0, "x_rows": 0},

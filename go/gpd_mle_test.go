@@ -17,7 +17,7 @@ func replayFit[T Float](t *testing.T) {
 	t.Helper()
 	r := replayData1[T, Params[T]](t, "gpd_fit_mle", GpdFitMle[T])
 	t.Logf("gpd_fit_mle: %+v", r)
-	require(t, r.rows == 27 && r.errorRows == 18, r)
+	require(t, r.rows == 36 && r.errorRows == 27, r)
 }
 
 func TestGpdProfileLogLikelihoodReplay(t *testing.T) {
