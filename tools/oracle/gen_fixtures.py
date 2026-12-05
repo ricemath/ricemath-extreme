@@ -115,6 +115,12 @@ GEV_MLE_SAMPLES = {
     "gev_b_dense5": ("gev", 200, 100.0, 15.0, -0.25, 50102, False),
     "gev_b_dense9": ("gev", 200, 100.0, 15.0, -0.25, 90102, False),
 }
+# Explicit GPD moment starts outside support in the density-ten sweep.
+GPD_MLE_SAMPLES = {
+    "gpd_b_dense1": ("gpd", 150, 0.0, 3.0, -0.3, 10202, False),
+    "gpd_b_dense4": ("gpd", 150, 0.0, 3.0, -0.3, 40202, False),
+    "gpd_b_dense9": ("gpd", 150, 0.0, 3.0, -0.3, 90202, False),
+}
 BAD_SAMPLES = {
     "short": [1.0, 2.0],
     "unsorted": [1.0, 3.0, 2.0, 4.0, 5.0],
@@ -136,7 +142,7 @@ def make_sample(name: str) -> list[float]:
     times its value plus 10; then the largest value is set so that the PWM shape is near 0
     (a hard case of the fits: the limit branch at shape 0).
     """
-    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES)[name]
+    fam, n, loc, scale, shape, seed, adjust = (SAMPLES | GEV_MLE_SAMPLES | GPD_MLE_SAMPLES)[name]
     for s in range(seed, seed + 1000, 7):
         data = _draw(fam, n, (loc, scale, shape), s)
         if not adjust:
@@ -530,6 +536,16 @@ def sample_value(fun: str, data: list[float], a: list[float], field: str) -> tup
         return _pwm(fun, data, a, field)
     if fun in {"gev_log_likelihood", "gpd_log_likelihood"}:
         return _loglik(fun, data, a)
+    if fun == "gpd_fit_mle":
+        # The specified moment start must support every observation, even if another
+        # oracle start would reach a maximum; no numeric tolerance applies otherwise.
+        excesses = [mp.mpf(v) - mp.mpf(a[0]) for v in data]
+        mean = mp.fsum(excesses) / len(excesses)
+        variance = mp.fsum((v - mean) ** 2 for v in excesses) / len(excesses)
+        shape = max(mp.mpf("-0.4"), min(mp.mpf("0.4"), (1 - mean ** 2 / variance) / 2))
+        scale = mean * (1 - shape)
+        if any(1 + shape * v / scale <= 0 for v in excesses):
+            raise fm.NoValueError
     if fun in {"gev_fit_mle", "gpd_fit_mle"}:
         return _mle(fun, data, a, field)
     if fun == "mean_excess":
@@ -781,6 +797,9 @@ def sample_rows(density: int = 1) -> list[Row]:
         rows.append(Row("mean_excess", name, [data[-1]]))
     rows += [Row("gev_fit_mle", f"{name}/{field}", [])
              for name in GEV_MLE_SAMPLES if name not in SAMPLES
+             for field in ("loc", "scale", "shape")]
+    rows += [Row("gpd_fit_mle", f"{name}/{field}", [spec[2]])
+             for name, spec in GPD_MLE_SAMPLES.items() if name not in SAMPLES
              for field in ("loc", "scale", "shape")]
     return rows
 
@@ -1088,6 +1107,7 @@ def main() -> None:
     SAMPLES.update(sample_specs(args.density))
     data = {name: make_sample(name) for name in SAMPLES}
     data.update({name: make_sample(name) for name in GEV_MLE_SAMPLES if name not in data})
+    data.update({name: make_sample(name) for name in GPD_MLE_SAMPLES if name not in data})
     data.update(BAD_SAMPLES)
     _init(data)
     with (fix / "samples.tsv").open("w", encoding="utf-8") as out:
