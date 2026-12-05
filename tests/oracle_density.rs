@@ -3,7 +3,8 @@
 use std::process::Command;
 
 #[test]
-fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>> {
+fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
+{
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = SCRIPT;
@@ -73,14 +74,22 @@ assert counts.keys() == dense_counts.keys()
 assert all(dense_counts[fun] >= 9 * count for fun, count in counts.items())
 # Given scalar inputs, when checked, then each belongs to its declared grid.
 def check_scalar_inputs(text):
-    base_keys = set(map(key, base))
+    density = 1
+    for line in text.splitlines():
+        if not line.startswith('#'):
+            break
+        if line.startswith('# density:'):
+            density = int(line.partition(':')[2])
+            assert density > 0, 'density must be positive'
+    expected = base if density == 1 else dense if density == 10 else rows(density)
+    expected_keys = set(map(key, expected))
     for line in text.splitlines():
         if line.startswith('#') or line.startswith('function'):
             continue
         fun, variant, *columns = line.split('\t')
         if columns[5] == '-' and (variant == '-' or '/' not in variant and fun.endswith('l_moments')):
             args = tuple(float(v) for v in columns[:5] if v != '-')
-            assert (fun, variant, args) in base_keys, (fun, variant, args)
+            assert (fun, variant, args) in expected_keys, (fun, variant, args)
 
 check_scalar_inputs(Path('tests/fixtures/values.tsv').read_text())
 # Given density-ten inputs between base points, when checked, then they are accepted.
@@ -89,6 +98,16 @@ dense_inputs = '# density: 10\n' + '\n'.join(
     '\t'.join([r.function, r.variant, *map(str, r.args), *(['-'] * (6 - len(r.args)))])
     for r in dense)
 check_scalar_inputs(dense_inputs)
+# Given missing or wrong density metadata, the added inputs must still be rejected.
+for invalid in (dense_inputs.partition('\n')[2],
+                dense_inputs.replace('# density: 10', '# density: 2', 1),
+                dense_inputs.replace('# density: 10', '# density: 0', 1)):
+    try:
+        check_scalar_inputs(invalid)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('inputs outside the declared grid accepted')
 for args in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
              ['--density', '2'], ['--density', '2', '--out', 'tests/fixtures'],
              ['--density', '2', '--out', 'tests/fixtures/nested']):
