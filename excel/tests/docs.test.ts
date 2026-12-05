@@ -47,15 +47,28 @@ await test("Given the head, when the example runs, then its output equals the do
 await test("Given one changed output line, when compared, then the failure names that document line", (): void => {
   const { lines, firstLine } = outputBlock(doc);
   assert.ok(lines.length >= 8, "header, five formulas, and two errors");
+  assert.equal(
+    doc.split("\n")[firstLine - 1],
+    lines[0],
+    "reported line is the actual document line",
+  );
   for (let i = 0; i < lines.length; i++) {
     const changed = [...lines];
     changed[i] = `${changed[i] ?? ""} changed`;
     const mutated = doc.replace(lines.join("\n"), changed.join("\n"));
-    assert.throws((): void => { { { { { { { { { { checkOutput(mutated, `${lin; }es; }.j; }oi; }n(; }"\; }n"; })}; }\n; }`); }, {
-      message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}\ { b`), {      { );
-  { }
-   { sser { .thr { ws(( { : vo ; }{ d => ; }{ check; }Output(; } { oc, `$; } { lines.; } { lice(0; } {  -1).j; } { ; }in("\n; } { ; })}\n`); } { ; };
-  asser { ; }.throws(( { ; }: void => { ; }checkOutput(; }doc, `${line; }s.join("\n"); }}\nextra\n`); });
+    assert.throws(
+      (): void => {
+        checkOutput(mutated, `${lines.join("\n")}\n`);
+      },
+      { message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}\\b`) },
+    );
+  }
+  assert.throws((): void => {
+    checkOutput(doc, `${lines.slice(0, -1).join("\n")}\n`);
+  });
+  assert.throws((): void => {
+    checkOutput(doc, `${lines.join("\n")}\nextra\n`);
+  });
 });
 
 await test("Given the example source, when the ts block is read, then it equals the file", async (): Promise<void> => {
