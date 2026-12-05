@@ -51,6 +51,7 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     out->val.num = 1;
     return xlretSuccess;
 }
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit with the document checks.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -65,6 +66,7 @@ int main(int argc, char **argv) {
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
+    check(check_docs(module) == 0);
     fail_registration = 1;
     if (open != NULL) { check(open() == 0); }
     check(frees == 2);
