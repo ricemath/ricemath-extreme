@@ -14,22 +14,20 @@ end
 
 %!function r = rust_rows(id)
 %!  fid = fopen(getenv('RICEMATH_EXTREME_RESULTS'), 'r');
+%!  assert(fid >= 0);
+%!  cleanup = onCleanup(@() fclose(fid));
+%!  columns = textscan(fid, '%s%s%d%s%s%s%d%s', 'Delimiter', "\t");
+%!  selected = find(columns{3} == id & columns{7} == 0, 20);
 %!  r = {};
-%!  line = fgetl(fid);
-%!  while ischar(line)
-%!    f = strsplit(line, "\t", 'CollapseDelimiters', false);
-%!    if numel(f) >= 7 && strcmp(f{1}, 'R') && strcmp(f{3}, num2str(id)) && ...
-%!       (isempty(f{7}) || strcmp(f{7}, '0')) && numel(r) < 20
-%!      cls = 'double';
-%!      if strcmp(f{2}, 'f32')
-%!        cls = 'single';
-%!      end
-%!      r{end + 1} = {cls, cellfun(@(h) hex_value(h, cls), strsplit(f{5}, ',')), ...
-%!                    cellfun(@(h) hex_value(h, cls), strsplit(f{6}, ','))};
+%!  for row = selected'
+%!    assert(strcmp(columns{1}{row}, 'R'));
+%!    cls = 'double';
+%!    if strcmp(columns{2}{row}, 'f32')
+%!      cls = 'single';
 %!    end
-%!    line = fgetl(fid);
-%!  endwhile
-%!  fclose(fid);
+%!    r{end + 1} = {cls, cellfun(@(h) hex_value(h, cls), strsplit(columns{5}{row}, ',')), ...
+%!                  cellfun(@(h) hex_value(h, cls), strsplit(columns{6}{row}, ','))};
+%!  end
 %!endfunction
 
 %!function bits = to_bits(x)

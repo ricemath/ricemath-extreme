@@ -1,8 +1,10 @@
 /* Given the XLL, registration and UDF calls must preserve the C ABI and bits. */
+/* Include the standard size_t provider before the Windows headers. */
+#include <stddef.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <basetsd.h>
 #include <errhandlingapi.h>
 #include <stringapiset.h>
 #include <winnls.h>
@@ -22,15 +24,16 @@ static struct { const char *symbol; const char *id; const char *types; const cha
 #include "udf_list.h"
 #undef UDF
 };
+int check_docs(HMODULE module, const char *const *ids, unsigned *seen, size_t count);
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
 static void check(int ok) { if (ok == 0) { ++failures; } }
 static int equal(const XLOPER12 *value, const char *text) {
     if (value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
-    size_t length = strlen(text);
+    SIZE_T length = strlen(text);
     if (length != value->val.str[0]) { return 0; }
-    for (size_t i = 0; i < length; ++i) {
+    for (SIZE_T i = 0; i < length; ++i) {
         if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
     }
     return 1;
@@ -44,7 +47,7 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     if (fn != xlfRegister || count != 14) { ++failures; return 1; }
     check(equal(args[6], "ricemath extreme"));
     check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    for (SIZE_T i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (equal(args[3], rows[i].id)) { ++rows[i].seen; check(equal(args[1], rows[i].symbol)); check(equal(args[2], rows[i].types)); check(equal(args[4], rows[i].names)); }
     }
     out->xltype = fail_registration != 0 ? xltypeErr : xltypeNum;
@@ -64,7 +67,13 @@ int main(int argc, char **argv) {
     memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
+    const char *ids[sizeof rows / sizeof rows[0]];
+    unsigned documented[sizeof rows / sizeof rows[0]] = {0};
+    for (SIZE_T i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        check(rows[i].seen == 1);
+        ids[i] = rows[i].id;
+    }
+    check(check_docs(module, ids, documented, sizeof rows / sizeof rows[0]) == 0);
     fail_registration = 1;
     if (open != NULL) { check(open() == 0); }
     check(frees == 2);

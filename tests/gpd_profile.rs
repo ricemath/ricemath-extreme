@@ -65,7 +65,7 @@ fn replay<T: Float>(text: &str) {
         common::replay::<T, _>("gpd_fit_mle", |d, a| gpd_fit_mle(d, a[0])
             .map(common::Out::from))
         .counts(),
-        (27, 18)
+        (36, 27)
     );
 }
 fn properties<T: Float>() -> Result<(), Error> {
