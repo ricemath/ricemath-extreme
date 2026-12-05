@@ -130,8 +130,6 @@ rustup target add wasm32-unknown-unknown
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/ricemath_extreme_wasm.wasm
-node excel/tools/addin.mjs functions-json --check
-node excel/tools/addin.mjs check-manifest
 node excel/tools/addin.mjs build target/excel/dist
 ```
 
@@ -148,9 +146,6 @@ Online manifest validation is a separate owner check, not a gate step:
 ```sh
 office-addin-manifest validate target/excel/dist/manifest.xml
 ```
-
-The owner supplies the validator. The offline checker verifies namespace, version,
-nesting and local URLs; Excel sideloading still needs an owner check.
 
 ## Lint and tests
 
@@ -181,18 +176,13 @@ metadata, manifest and documentation. Focused checks need wasm but no Excel:
 RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-Documentation tests take less than one minute: they compare output and source,
-verify mismatch line diagnostics, and check metadata ids, sections and the README link.
+Documentation tests take less than one minute, including output mismatch diagnostics.
 
 ## Example
 
 [example.ts](../excel/examples/example.ts) loads its first argument and calls `setEngine`.
 Numbers use 12 significant digits; parentheses show error hover messages.
 Formulas use comma separators and Excel arrays; localized separators may differ.
-
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_extreme_wasm.wasm
-```
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
