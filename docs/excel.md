@@ -2,12 +2,10 @@
 
 ## Status
 
-The local add-in is implemented. Nothing is published to AppSource or npm; the
-package is private. The [Excel XLL chain](excel-xll.md) follows this Office.js chain
-and provides the separate native Windows binding. The Office.js add-in calls the
-[WebAssembly wrapper](wasm.md) and needs an Excel host with custom functions and
-shared runtime support. Node checks do not need Excel and do not prove host
-compatibility or successful sideloading.
+The add-in is implemented and private; nothing is published to AppSource or npm.
+The native Windows [Excel XLL chain](excel-xll.md) follows this Office.js chain.
+This add-in calls the [WebAssembly wrapper](wasm.md) and requires Excel custom
+functions and shared runtime support. Node checks do not prove host compatibility.
 
 ## Functions
 
@@ -115,33 +113,28 @@ or interval is not guaranteed merely by passing valid inputs.
 | Core `no_value` (including divergent moments, overflow and unbounded endpoints) | `#NUM!` | Input name when supplied, followed by the core reason. |
 | Other core errors, including `no_convergence` and wrapper `bad_call` | `#VALUE!` | Input name when supplied, followed by the reason. |
 
-The shared runtime creates `CustomFunctions.Error` with the cell code and this
-message. For example, a negative scale gives `#NUM!` with hover message
-`scale: must be finite and greater than 0`. A covariance range of the wrong
-size gives `#VALUE!` with `cov: must be a 3 by 3 range`. `#N/A` has an Office.js
-adapter entry but no current statistical error maps to it. Ordinary JavaScript
-exceptions are rethrown by the adapter. Use the hover message to identify the
-argument or numerical limitation; the cell code alone does not give that detail.
+The runtime creates `CustomFunctions.Error` with the cell code and hover message.
+A negative scale gives `#NUM!` with `scale: must be finite and greater than 0`;
+a covariance range of the wrong size gives `#VALUE!` with `cov: must be a 3 by 3 range`.
+No current statistical error maps to the adapter's `#N/A` entry.
+Ordinary JavaScript exceptions are rethrown.
 
 ## How it works
 
-The manifest selects a long-lived shared runtime page,
-[functions.html](../excel/src/functions.html). It loads Office.js and the compiled
-`excel/src/register.js`. After `Office.onReady`, registration fetches
-`ricemath_extreme_wasm.wasm`, loads the wrapper, calls `setEngine`, installs the
-Office.js error factory, and associates every function id with its implementation.
+The manifest selects the shared runtime page [functions.html](../excel/src/functions.html).
+It loads Office.js and compiled `excel/src/register.js`. After `Office.onReady`,
+registration fetches `ricemath_extreme_wasm.wasm`, loads the wrapper, calls `setEngine`,
+installs the error factory, and associates every function id with its implementation.
 
-[functions.json](../excel/generated/functions.json) is generated from the
-`@customfunction`, `@param` and `@returns` JSDoc in `excel/src/functions.ts` by
-`excel/tools/addin.mjs`. Do not hand-edit it. The manifest declares namespace
-`EXTREME` and points to the page, registration script and metadata. The build
-emits those files, compiled TypeScript, the JavaScript wrapper and the wasm module
-when it has been built. There is no runtime npm dependency.
+`excel/tools/addin.mjs` generates [functions.json](../excel/generated/functions.json)
+from `@customfunction`, `@param` and `@returns` JSDoc in `excel/src/functions.ts`.
+Do not hand-edit it. The manifest declares `EXTREME` and references the page, script
+and metadata. The build emits these, compiled TypeScript, the wrapper and the built
+wasm module. There is no runtime npm dependency.
 
-The Rust statistical code runs in the wasm module using `libm`. The Excel adapter
-calls the wrapper's `f64` members, flattens input ranges, and converts result
-structures to rows or columns as described above. The Node tests replay native
-Rust results through the same adapter, including error codes and result layout.
+Rust runs in wasm using `libm`. The adapter calls the wrapper's `f64` members,
+flattens ranges and converts results to rows or columns. Node tests replay native
+Rust results through this adapter, including error codes and result layout.
 
 ## Build and sideload
 
@@ -159,17 +152,13 @@ node excel/tools/addin.mjs check-manifest
 node excel/tools/addin.mjs build target/excel/dist
 ```
 
-The gate also performs the offline checks and builds. For manual sideloading,
-the owner serves `target/excel/dist` over HTTPS on `localhost:3000` with a
-certificate trusted by the host. Serve the entire output directory so relative
-JavaScript imports and the wasm fetch resolve. The URLs in
-[manifest.xml](../excel/manifest.xml) are placeholders for local sideloading;
-they are not deployed service addresses.
+The owner serves the entire `target/excel/dist` over HTTPS on `localhost:3000`
+with a certificate trusted by Excel. The URLs in [manifest.xml](../excel/manifest.xml)
+are local sideloading placeholders, not deployed addresses.
 
-In Excel, use **Insert > Add-ins > Upload My Add-in**, select the built
-`target/excel/dist/manifest.xml`, then enter a formula such as
-`=EXTREME.GEV_CDF(0,0,1,0)`. The host must allow custom functions and shared
-runtimes. Host and account policies may determine whether upload is available.
+In Excel, use **Insert > Add-ins > Upload My Add-in**, select
+`target/excel/dist/manifest.xml`, then enter `=EXTREME.GEV_CDF(0,0,1,0)`.
+Host and account policies may determine whether upload is available.
 
 Online manifest validation is a separate owner check, not a gate step:
 
@@ -177,9 +166,8 @@ Online manifest validation is a separate owner check, not a gate step:
 office-addin-manifest validate target/excel/dist/manifest.xml
 ```
 
-The owner supplies that validator separately. The local manifest checker verifies
-namespace, version, well-formed nesting and local output URLs; it does not replace
-the online validator or a real Excel sideload check.
+The owner supplies the validator. The offline checker verifies namespace, version,
+nesting and local URLs; Excel sideloading still needs an owner check.
 
 ## Lint and tests
 
@@ -190,11 +178,9 @@ npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescri
 export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 ```
 
-`RICEMATH_JS_TOOLS` can select another host tool prefix. No `npm install` runs in
-the gate. The TypeScript is erasable, with strict types and no runtime dependency.
-The lint exception syntax is
-`// eslint-disable-next-line <rule> -- <reason>`; keep any exception on the smallest
-necessary line. No exception is needed for this example or its documentation test.
+`RICEMATH_JS_TOOLS` selects another host tool prefix. The gate never runs `npm install`.
+TypeScript is erasable and strictly typed. Lint exceptions use
+`// eslint-disable-next-line <rule> -- <reason>` on the smallest necessary line.
 
 Run the declared project gate from the checkout:
 
@@ -208,20 +194,17 @@ configuration and `prettier --check`, check the manifest, run the Node custom
 function tests over wasm, and build `target/excel/dist`. The gate requires its
 host tools and targets; a successful run ends with `GATE GREEN`.
 
-The Node step discovers every `excel/tests/*.test.ts`. It checks function coverage,
-f64 native-result replay, range order, spill layouts, error translation, generated
-metadata, manifest checks and this document. Focused documentation checks need the
-built module but no Excel:
+The Node step runs every `excel/tests/*.test.ts`: coverage, f64 replay, range order,
+spill layouts, errors, metadata, manifest and documentation. Focused checks need
+the built module but no Excel:
 
 ```sh
 RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-Each documentation test runs in less than one minute. `docs.test.ts` runs the
-example and compares every output line with the following text block. It also
-mutates each expected line in memory to prove a mismatch names its document line,
-checks missing and extra lines, compares the `ts` block with the source file, and
-checks every metadata id, required section and the README link.
+Each documentation test takes less than one minute. Tests compare example output
+and source with the blocks below, mutate output to verify line diagnostics,
+and check missing/extra lines, metadata ids, sections and the README link.
 
 ## Example
 
