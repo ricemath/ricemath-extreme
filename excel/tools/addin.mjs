@@ -144,7 +144,6 @@ function commandBuild(out) {
     if (!existsSync(join(dist, file))) die(`build output ${file} is missing`);
   }
 }
-
 const [command, arg] = process.argv.slice(2);
 if (command === "functions-json") commandFunctionsJson(arg === "--check");
 else if (command === "check-manifest") checkManifest();
