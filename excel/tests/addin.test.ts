@@ -29,13 +29,11 @@ function edit(path: string, from: string, to: string): void {
   assert.ok(text.includes(from), `${from} is in ${path}`);
   writeFileSync(path, text.replace(from, to));
 }
-
 void test("Given the head, when functions-json --check runs, then it passes with 51 functions", () => {
   const r = run(scratch(), "functions-json", "--check");
   assert.equal(r.status, 0, r.output);
   assert.match(r.output, /51 functions/);
 });
-
 void test("Given one changed @param, when --check runs, then it fails and names the function", () => {
   const dir = scratch();
   edit(
@@ -47,7 +45,6 @@ void test("Given one changed @param, when --check runs, then it fails and names 
   assert.notEqual(r.status, 0);
   assert.match(r.output, /function GEV_PDF/);
 });
-
 void test("Given a @param without text, when functions-json runs, then it fails and names the function", () => {
   const dir = scratch();
   const file = join(dir, "src", "functions.ts");
@@ -60,12 +57,10 @@ void test("Given a @param without text, when functions-json runs, then it fails 
   assert.notEqual(r.status, 0);
   assert.match(r.output, /GEV_PDF: @param x/);
 });
-
 void test("Given the manifest, when check-manifest runs, then it passes", () => {
   const r = run(scratch(), "check-manifest");
   assert.equal(r.status, 0, r.output);
 });
-
 void test("Given a wrong namespace, when check-manifest runs, then it fails", () => {
   const dir = scratch();
   edit(
@@ -77,7 +72,6 @@ void test("Given a wrong namespace, when check-manifest runs, then it fails", ()
   assert.notEqual(r.status, 0);
   assert.match(r.output, /namespace/);
 });
-
 void test("Given a URL of a file the build does not write, when check-manifest runs, then it fails", () => {
   const dir = scratch();
   edit(join(dir, "manifest.xml"), "localhost:3000/functions.json", "localhost:3000/missing.json");
@@ -85,7 +79,6 @@ void test("Given a URL of a file the build does not write, when check-manifest r
   assert.notEqual(r.status, 0);
   assert.match(r.output, /missing\.json/);
 });
-
 void test("Given register.ts, when its map is read, then it holds every id of functions.json and no other", () => {
   const generated = JSON.parse(
     readFileSync(join(excel, "generated", "functions.json"), "utf8"),
