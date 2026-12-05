@@ -5,3 +5,4 @@ Added failing release/CI regression tests first; both failed on the missing file
 All 64 prerequisite and release regression tests passed in under two seconds; shell syntax and whitespace checks passed. The full offline gate is running; CI setup downloads cannot be exercised under this session's network restriction.
 The gate passed release validation, fixture integrity, specs, formatting and initial lint stages. The dependency head predates other completed work, so scope comparison will use the checkout's initial snapshot rather than that older dependency head.
 Scope and whitespace checks passed against the checkout base: only workflow files, Zenodo metadata, the gate step and the required note changed (159 added lines). Rust tests are passing as the full gate continues.
+Standard and no_std Rust suites, rustdoc, validation-report comparison and the microcontroller build passed. The gate has advanced to Python and the remaining language bindings without a failure.
