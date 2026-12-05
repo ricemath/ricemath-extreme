@@ -10,3 +10,4 @@ Documentation tests pass, including changed-line rejection. Fixed two MISS_HIT s
 All new focused tests and all MATLAB lint checks pass. Full gate passed prerequisites, fixture/spec validation and core lint; now running workspace tests.
 Workspace Rust tests and doctests passed. Reviewing README against the original checkout while the gate continues through cross-language checks.
 Core and no_std tests passed; gate reached language binding tests. Confirmed README diff adds only one bullet; refined scalar-only API result descriptions.
+- 2026-12-05T00:36:34Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-e3a197bab09841a59b65f6deaedac01a.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
