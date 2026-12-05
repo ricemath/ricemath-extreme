@@ -1,0 +1,10 @@
+Name: ricemath-extreme
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Extreme value statistics through the RiceMath C library
+Description: GEV and GPD distributions, return levels, moments, estimators,
+ and threshold diagnostics in double and single precision through a MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
