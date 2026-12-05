@@ -20,7 +20,8 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 In Octave, from the same directory:
 
 ```matlab
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
 ```
 
@@ -53,7 +54,8 @@ and the repository root as the current directory, the Linux MATLAB command is:
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_extreme_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_extreme_mex');
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
 ```
 
@@ -222,5 +224,10 @@ fprintf('error: %.12g %s %s: %s\n', err.status, err.kind_name, err.field, err.re
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-PLACEHOLDER
+gev_return_level: 21.6819524759
+gev_cdf: 0.99
+gpd_l_moments: 2.22222222222 1.16959064327 0.443637830208 0.379310344828
+mean_excess: 3
+gpd_mean (single): 2.22222232819
+error: 769 invalid_input scale: must be finite and greater than 0
 ```
