@@ -12,3 +12,4 @@ Go race tests and benchmarks passed. The existing gate is compiling its cross-pl
 Go cross builds passed; WebAssembly replay matched all 15,429 fixture rows bit for bit. The gate is checking Perl before MATLAB, Excel and XLL.
 - 2026-12-05T00:37:40Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-5627c7de90c142d089ffe43cd26faaf6.md, tools/gate.sh.
 Perl passed 52,770 assertions. MATLAB generated-file checks, MISS_HIT and MEX lint passed; Octave tests are running. No fixes or scope changes have been needed.
+Octave error tests passed 3/3 and its first functional group passed 7/7. Waiting for the remaining existing Octave groups before Excel and XLL.
