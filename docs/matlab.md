@@ -2,9 +2,8 @@
 
 ## Status
 
-The `ricemath.extreme` functions are not published (no File Exchange or Octave Forge release).
-They call the Rust C library through one MEX gateway. Packages require Octave 8 or newer
-and contain a prebuilt MEX binary for the target operating system, architecture and Octave ABI.
+The `ricemath.extreme` functions are not published (no File Exchange or Octave Forge release). They call the Rust C library through one MEX gateway.
+Packages require Octave 8 or newer and contain a prebuilt MEX binary for the target operating system, architecture and Octave ABI.
 
 ## Build with Octave
 
@@ -24,8 +23,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 run('matlab/examples/example.m');
 ```
 
-Build and install outside the checkout. The builder stages wrappers, the static-linked MEX,
-an INDEX from `tools/matlab/gen_mex.py --list`, and both licences; staging is cleaned on failure.
+Build and install outside the checkout. The builder stages wrappers, the static-linked MEX, an INDEX from `tools/matlab/gen_mex.py --list`, and both
+licences; staging is cleaned on failure.
 
 ```matlab
 addpath('matlab/pkg');
@@ -37,8 +36,8 @@ pkg('unload', 'ricemath-extreme');
 pkg('uninstall', '-local', 'ricemath-extreme');
 ```
 
-Tests isolate the package prefix and list files in a disposable Octave process. Normal local
-installation uses the user's package directory. The builder checks the version against `Cargo.toml`.
+Tests isolate the package prefix and list files in a disposable Octave process. Normal local installation uses the user's package directory. The
+builder checks the version against `Cargo.toml`.
 
 ## Build with MATLAB
 
@@ -53,43 +52,33 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 run('matlab/examples/example.m');
 ```
 
-This MATLAB command targets Linux; adapt library names and system libraries for other platforms.
-The gate has no MATLAB licence: the build and `checkcode` are owner steps (D54).
-Build a separate MEX binary for MATLAB; Octave archives are for Octave.
+This MATLAB command targets Linux; adapt library names and system libraries for other platforms. The gate has no MATLAB licence: the build and
+`checkcode` are owner steps (D54). Build a separate MEX binary for MATLAB; Octave archives are for Octave.
 
 ## API
 
-Call `r = ricemath.extreme.<name>(...)` or `[r, err] = ricemath.extreme.<name>(...)`.
-One output raises `ricemath:extreme:<kind_name>` for a C error. Two outputs return
-`r = []` on a C error and an error struct; success returns `err = []`.
-Argument shape, type and count errors can still throw in either form.
-Identifiers use `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`
-or `unknown_error`. `err` contains `status`, `kind_name`, `message`, `field`, `reason`,
-and `position` when present (zero-based **C** argument position, counting sample lengths).
-Optional `expected`, `found`, `index`, `expected_value` and `found_value` appear only
-when set by the C detail. See [the C API](c-api.md) for status encoding and field meanings.
+Call `r = ricemath.extreme.<name>(...)` or `[r, err] = ricemath.extreme.<name>(...)`. One output raises `ricemath:extreme:<kind_name>` for a C error.
+Two outputs return `r = []` on a C error and an error struct; success returns `err = []`. Argument shape, type and count errors can still throw in
+either form. Identifiers use `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic` or `unknown_error`. `err` contains `status`,
+`kind_name`, `message`, `field`, `reason`, and `position` when present (zero-based **C** argument position, counting sample lengths). Optional
+`expected`, `found`, `index`, `expected_value` and `found_value` appear only when set by the C detail. See [the C API](c-api.md) for status encoding
+and field meanings.
 
-Numeric arguments are real, full arrays, cast to `double` unless any input is `single`;
-then all inputs and results use `single` through the `_f32` export. Integer and logical
-inputs are converted; counts must be whole values representable as `size_t`.
-Elementwise calls expand scalars; nonscalar inputs must have identical shapes.
-Sample calls take row or column `data` vectors and scalar parameters; lengths are inferred.
-Covariance inputs are nine-element row-order vectors: `reshape(C.', 1, 9)` flattens a matrix.
-Their order is `loc, scale, shape` for GEV and `rate, scale, shape` for GPD.
+Numeric arguments are real, full arrays, cast to `double` unless any input is `single`; then all inputs and results use `single` through the `_f32`
+export. Integer and logical inputs are converted; counts must be whole values representable as `size_t`. Elementwise calls expand scalars; nonscalar
+inputs must have identical shapes. Sample calls take row or column `data` vectors and scalar parameters; lengths are inferred. Covariance inputs are
+nine-element row-order vectors: `reshape(C.', 1, 9)` flattens a matrix. Their order is `loc, scale, shape` for GEV and `rate, scale, shape` for GPD.
 Buffer outputs (scores, information, intervals) are column vectors; gradients are structs.
 
-Shape is Coles' `xi`: positive means a heavy upper tail. scipy uses `c = -xi` for
-`genextreme`, `c = xi` for `genpareto`. Locations, scales, thresholds and levels share
-data units; shape, rate and probability are dimensionless. GEV periods count blocks;
-GPD periods count observations. Scales must be positive; numeric inputs must be finite.
-PWM, sample L-moments and tail estimators require ascending data; runs and intervals
-estimators require time order. Other sample calls accept any order. GPD fitted `loc`
-is the threshold. See [the guides](guide/index.md) for assumptions and interpretation.
+Shape is Coles' `xi`: positive means a heavy upper tail. scipy uses `c = -xi` for `genextreme`, `c = xi` for `genpareto`. Locations, scales,
+thresholds and levels share data units; shape, rate and probability are dimensionless. GEV periods count blocks; GPD periods count observations.
+Scales must be positive; numeric inputs must be finite. PWM, sample L-moments and tail estimators require ascending data; runs and intervals
+estimators require time order. Other sample calls accept any order. GPD fitted `loc` is the threshold. See [the guides](guide/index.md) for
+assumptions and interpretation.
 
-Every numerical table row names the double C export; its single counterpart appends
-`_f32`. Output pointers, C detail pointers and sample lengths are implicit in MATLAB.
-`Params` means a scalar struct with `loc`, `scale`, `shape`; `LMoments` means a scalar
-struct with `l1`, `l2`, `l3`, `t3` (each field may be an array for elementwise calls).
+Every numerical table row names the double C export; its single counterpart appends `_f32`. Output pointers, C detail pointers and sample lengths are
+implicit in MATLAB. `Params` means a scalar struct with `loc`, `scale`, `shape`; `LMoments` means a scalar struct with `l1`, `l2`, `l3`, `t3` (each
+field may be an array for elementwise calls).
 
 | C export (double) | MATLAB call | Arguments in order | Result / fields |
 |---|---|---|---|
@@ -146,17 +135,15 @@ struct with `l1`, `l2`, `l3`, `t3` (each field may be an array for elementwise c
 | `rm_extreme_sample_l_moments` | `ricemath.extreme.sample_l_moments(data)` | data | LMoments: l1, l2, l3, t3 |
 | `rm_extreme_version` | `ricemath.extreme.version()` | none | char row vector |
 
-Scores and observed information use `loc, scale, shape` order for GEV and `scale, shape`
-for GPD. Return-level intervals are lower and upper levels; the shape-profile interval
-contains lower and upper shapes. `gev_r_largest_log_likelihood` takes flattened blocks
-of `r` values. `point_process_log_likelihood` also takes the observation `exposure`.
+Scores and observed information use `loc, scale, shape` order for GEV and `scale, shape` for GPD. Return-level intervals are lower and upper levels;
+the shape-profile interval contains lower and upper shapes. `gev_r_largest_log_likelihood` takes flattened blocks of `r` values.
+`point_process_log_likelihood` also takes the observation `exposure`.
 
 ## Bits
 
-The gateway calls C exports without statistical formulas and retains Rust result bits;
-transcendentals use `libm`. Single conversion rounds before computation. Fixture replay checks
-raw bits, status codes, details and messages against native Rust in both precisions;
-this validates fixture coverage, not an exhaustive bound over the input domain.
+The gateway calls C exports without statistical formulas and retains Rust result bits; transcendentals use `libm`. Single conversion rounds before
+computation. Fixture replay checks raw bits, status codes, details and messages against native Rust in both precisions; this validates fixture
+coverage, not an exhaustive bound over the input domain.
 
 ## Lint and tests
 
@@ -172,14 +159,11 @@ RICEMATH_EXTREME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gu
 nice -n 10 tools/gate.sh
 ```
 
-Build the MEX first. `run_tests` discovers every `matlab/tests/test_*.m` and runs its `%!test`
-blocks. `test_docs.m` checks example source, output (with line diagnostics), and API coverage.
-`test_pkg.m` builds, installs, loads and calls installed code, then uninstalls and cleans up.
-Each documentation/package test must finish within one minute.
-The gate checks generation against the C header, MISS_HIT, gateway C lint (GCC, clang-tidy,
-cppcheck), MEX compilation and fixture replay; success ends with `GATE GREEN`.
-Never edit generated wrappers. Lint exceptions use
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+Build the MEX first. `run_tests` discovers every `matlab/tests/test_*.m` and runs its `%!test` blocks. `test_docs.m` checks example source, output
+(with line diagnostics), and API coverage. `test_pkg.m` builds, installs, loads and calls installed code, then uninstalls and cleans up. Each
+documentation/package test must finish within one minute. The gate checks generation against the C header, MISS_HIT, gateway C lint (GCC, clang-tidy,
+cppcheck), MEX compilation and fixture replay; success ends with `GATE GREEN`. Never edit generated wrappers. Lint exceptions use `%| pragma
+Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 ## Example
 
