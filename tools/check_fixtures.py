@@ -7,6 +7,8 @@ of a fixture or of the method constants, or a change of a generator source witho
 of the generator, changes a sha256 and fails this check. Every file in tests/fixtures/ and
 in src/generated/ must be listed, and each fixture file must include the generator header
 in its leading comment block. Density metadata may precede that header.
+Absent density metadata means the original grid (density one); an explicit density
+must be a single positive integer, matching the generator's --density option.
 """
 
 import hashlib
@@ -21,6 +23,31 @@ NEEDED = ["src/generated/consts.rs", "tools/oracle/formulas.py", "tools/oracle/g
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
+def fixture_density(lines: list[str]) -> int:
+    """Read the declared grid density from leading comments, defaulting to one.
+
+    Consumers of fixture inputs must select the declared grid rather than require
+    every dense input to belong to the original grid. Reject ambiguous metadata.
+    """
+    values = [line.partition(":")[2].strip()
+              for line in takewhile(lambda line: line.startswith("#"), lines)
+              if line.startswith("# density:")]
+    if not values:
+        return 1
+    if len(values) != 1:
+        msg = "density must be declared once"
+        raise ValueError(msg)
+    try:
+        density = int(values[0])
+    except ValueError as error:
+        msg = "density must be a positive integer"
+        raise ValueError(msg) from error
+    if density < 1:
+        msg = "density must be a positive integer"
+        raise ValueError(msg)
+    return density
+
+
 def check_file(rel: str, digest: str, rows: str) -> list[str]:
     """Return the faults of one MANIFEST line."""
     path = ROOT / rel
@@ -32,6 +59,10 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
+        try:
+            fixture_density(text)
+        except ValueError as error:
+            errors.append(f"{rel}: {error}")
         comments = takewhile(lambda line: line.startswith("#"), text)
         if not any(line.startswith(HEADER) for line in comments):
             errors.append(f"{rel}: leading comments lack the generator header")
