@@ -89,14 +89,8 @@ await test("Given native results, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-<<<<<<< HEAD
-  assert.equal(Object.keys(functions).length, 28);
-  assert.equal(replayed + [...skipped.values()].reduce((a, b): number => a + b, 0), rows.length);
-  assert.equal((await fixtureRows("fixtures/samples")).length, 1748);
-=======
   assert.equal(replayed, rows.length);
-  assert.equal((await fixtureRows("fixtures/samples")).length, 1298);
->>>>>>> origin/dev-001
+  assert.equal((await fixtureRows("fixtures/samples")).length, 1748);
   console.log(
     `Excel replayed ${String(replayed)} f64 lines across all ${String(module.functionNames.length)} functions`,
   );
