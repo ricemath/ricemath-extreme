@@ -23,7 +23,7 @@ static struct { const char *symbol; const char *id; const char *types; const cha
 #include "udf_list.h"
 #undef UDF
 };
-int check_docs(HMODULE module);
+int check_docs(HMODULE module, const char *const *ids, unsigned *seen, size_t count);
 static unsigned failures;
 static unsigned frees;
 static int fail_registration;
@@ -66,8 +66,13 @@ int main(int argc, char **argv) {
     memcpy((void *)&open, (const void *)&address, sizeof open);
     check(open != NULL);
     if (open != NULL) { check(open() == 1); }
-    for (SIZE_T i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
-    check(check_docs(module) == 0);
+    const char *ids[sizeof rows / sizeof rows[0]];
+    unsigned documented[sizeof rows / sizeof rows[0]] = {0};
+    for (SIZE_T i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        check(rows[i].seen == 1);
+        ids[i] = rows[i].id;
+    }
+    check(check_docs(module, ids, documented, sizeof rows / sizeof rows[0]) == 0);
     fail_registration = 1;
     if (open != NULL) { check(open() == 0); }
     check(frees == 2);
