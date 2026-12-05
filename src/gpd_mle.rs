@@ -123,7 +123,7 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
     let shape = ((T::ONE - mean * mean / variance) * T::HALF)
         .max(-bound)
         .min(bound);
-    let mut start = [(mean * (T::ONE - shape)).ln(), shape];
+    let start = [(mean * (T::ONE - shape)).ln(), shape];
     let eval = |theta: &[T; 2]| {
         let [s, xi] = *theta;
         let inverse_scale = (-s).exp();
@@ -148,11 +148,6 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
         h[1][0] = h[0][1];
         value.is_finite().then_some((value, g, h))
     };
-    if eval(&start).is_none() && shape < T::ZERO {
-        // The moment start lies beyond the upper end point: widen the scale until it is inside.
-        let largest = data.iter().fold(T::ZERO, |m, &x| m.max(x - threshold));
-        start[0] = start[0].max((-T::TWO * shape * largest).ln());
-    }
     let [s, shape] = newton_max(eval, start, [T::ONE; 2])?;
     let scale = s.exp();
     if !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
