@@ -2,10 +2,9 @@
 
 ## Status
 
-The local `ricemath.extreme` functions are not published. They call the Rust C library
-through one MEX gateway. No File Exchange upload or Octave Forge release is provided.
-Octave 8 or newer is required for the package. The archive contains a prebuilt MEX binary:
-build it for the target operating system, architecture and Octave ABI.
+The `ricemath.extreme` functions are not published (no File Exchange or Octave Forge release).
+They call the Rust C library through one MEX gateway. Packages require Octave 8 or newer
+and contain a prebuilt MEX binary for the target operating system, architecture and Octave ABI.
 
 ## Build with Octave
 
@@ -25,10 +24,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 run('matlab/examples/example.m');
 ```
 
-To build and install an Octave package, use an output directory outside the checkout.
-The builder stages files there, writes an INDEX from `tools/matlab/gen_mex.py --list`,
-and includes both licences. Temporary staging is removed even on failure.
-The C library is linked statically; the installed package needs no checkout or shared C library.
+Build and install outside the checkout. The builder stages wrappers, the static-linked MEX,
+an INDEX from `tools/matlab/gen_mex.py --list`, and both licences; staging is cleaned on failure.
 
 ```matlab
 addpath('matlab/pkg');
@@ -40,15 +37,12 @@ pkg('unload', 'ricemath-extreme');
 pkg('uninstall', '-local', 'ricemath-extreme');
 ```
 
-The test uses its own temporary package prefix and package list files in a disposable
-Octave process; it cannot change the user's installed packages. A normal local install
-uses the user's Octave package directory. Keep the archive for reinstalling if needed.
-`DESCRIPTION` version must match `Cargo.toml`; the builder rejects a mismatch.
+Tests isolate the package prefix and list files in a disposable Octave process. Normal local
+installation uses the user's package directory. The builder checks the version against `Cargo.toml`.
 
 ## Build with MATLAB
 
-With the release static library built as above, a compatible configured C compiler,
-and the repository root as the current directory, the Linux MATLAB command is:
+After building the static library above, run from the repository root with a configured C compiler:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -59,10 +53,9 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 run('matlab/examples/example.m');
 ```
 
-Use the platform's static library filename and system link libraries on other platforms.
-MATLAB is not run by the gate: no MATLAB licence is available. MATLAB `checkcode` and
-execution of this build are owner validation steps (D54). Octave package archives are
-for Octave; build a separate MEX binary for MATLAB.
+This MATLAB command targets Linux; adapt library names and system libraries for other platforms.
+The gate has no MATLAB licence: the build and `checkcode` are owner steps (D54).
+Build a separate MEX binary for MATLAB; Octave archives are for Octave.
 
 ## API
 
@@ -76,28 +69,22 @@ and `position` when present (zero-based **C** argument position, counting sample
 Optional `expected`, `found`, `index`, `expected_value` and `found_value` appear only
 when set by the C detail. See [the C API](c-api.md) for status encoding and field meanings.
 
-All numeric arguments are real, full arrays. Inputs are cast to `double` unless any
-input is `single`, in which case all inputs are cast to `single` and call the `_f32`
-C export. Result values and struct fields retain that precision. Integer and logical
-inputs are converted too; count inputs must be whole values representable as `size_t`.
+Numeric arguments are real, full arrays, cast to `double` unless any input is `single`;
+then all inputs and results use `single` through the `_f32` export. Integer and logical
+inputs are converted; counts must be whole values representable as `size_t`.
+Elementwise calls expand scalars; nonscalar inputs must have identical shapes.
+Sample calls take row or column `data` vectors and scalar parameters; lengths are inferred.
+Covariance inputs are nine-element row-order vectors: `reshape(C.', 1, 9)` flattens a matrix.
+Their order is `loc, scale, shape` for GEV and `rate, scale, shape` for GPD.
+Buffer outputs (scores, information, intervals) are column vectors; gradients are structs.
 
-Elementwise calls expand scalar inputs; all nonscalar inputs must have exactly the
-same shape. This is scalar expansion, not general implicit dimension expansion.
-Sample calls take row or column vectors for `data`, and scalar parameters; `data_len`
-is inferred. A covariance is a nine-element vector in row order, **not** a 3 by 3
-MATLAB matrix. Use `reshape(C.', 1, 9)` to flatten a symmetric covariance matrix.
-Covariance order is `loc, scale, shape` for GEV and `rate, scale, shape` for GPD.
-Buffer outputs are column vectors, including scores, information and intervals.
-Gradient outputs are structs with fields listed below.
-
-Shape is Coles' `xi`: positive shape gives a heavy upper tail. scipy uses `c = -xi`
-for `genextreme` and `c = xi` for `genpareto`. The API is unit-neutral: data, locations,
-scales, thresholds and levels share data units; shape, rate and probability have no unit.
-GEV periods count blocks, GPD periods count observations. Scale must be positive and
-numeric inputs finite. PWM fits, sample L-moments and tail estimators require ascending
-data. Runs and intervals estimators require time order. Other sample calls accept any order.
-A GPD fitted `loc` is the supplied threshold. See [the guides](guide/index.md) for
-support, estimator assumptions, sample sizes and statistical interpretation.
+Shape is Coles' `xi`: positive means a heavy upper tail. scipy uses `c = -xi` for
+`genextreme`, `c = xi` for `genpareto`. Locations, scales, thresholds and levels share
+data units; shape, rate and probability are dimensionless. GEV periods count blocks;
+GPD periods count observations. Scales must be positive; numeric inputs must be finite.
+PWM, sample L-moments and tail estimators require ascending data; runs and intervals
+estimators require time order. Other sample calls accept any order. GPD fitted `loc`
+is the threshold. See [the guides](guide/index.md) for assumptions and interpretation.
 
 Every numerical table row names the double C export; its single counterpart appends
 `_f32`. Output pointers, C detail pointers and sample lengths are implicit in MATLAB.
@@ -166,12 +153,10 @@ of `r` values. `point_process_log_likelihood` also takes the observation `exposu
 
 ## Bits
 
-The gateway contains no statistical formulas. It calls the C exports and retains the
-bits of the Rust results at the selected precision. Transcendental operations use `libm`.
-Single input conversion rounds before computation; displaying a single as text does
-not turn it into a double computation. Fixture replay checks raw result bits, status
-codes, details and error messages against a native Rust run in both precisions.
-Fixture coverage is measured validation, not an exhaustive bound over the input domain.
+The gateway calls C exports without statistical formulas and retains Rust result bits;
+transcendentals use `libm`. Single conversion rounds before computation. Fixture replay checks
+raw bits, status codes, details and messages against native Rust in both precisions;
+this validates fixture coverage, not an exhaustive bound over the input domain.
 
 ## Lint and tests
 
@@ -187,18 +172,14 @@ RICEMATH_EXTREME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gu
 nice -n 10 tools/gate.sh
 ```
 
-Build the MEX first. `run_tests` discovers every `matlab/tests/test_*.m` and executes
-its `%!test` blocks. `test_docs.m` compares the example source and each output line with
-this document, reports a changed line, and checks all function names from the gateway
-(the same numerical list used by the generator's `--list`). `test_pkg.m` builds,
-installs, loads and calls only installed code, uninstalls, then removes temporary files.
-The package and documentation tests must each finish in under one minute.
-
-The gate checks generated files against the C header and runs all three MISS_HIT tools,
-then gateway C lint with GCC, clang-tidy and cppcheck, the MEX build, and full fixture
-replay. Generated wrappers must not be edited by hand. An exceptional MATLAB lint
-justification uses `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. The final successful gate line is `GATE GREEN`.
+Build the MEX first. `run_tests` discovers every `matlab/tests/test_*.m` and runs its `%!test`
+blocks. `test_docs.m` checks example source, output (with line diagnostics), and API coverage.
+`test_pkg.m` builds, installs, loads and calls installed code, then uninstalls and cleans up.
+Each documentation/package test must finish within one minute.
+The gate checks generation against the C header, MISS_HIT, gateway C lint (GCC, clang-tidy,
+cppcheck), MEX compilation and fixture replay; success ends with `GATE GREEN`.
+Never edit generated wrappers. Lint exceptions use
+`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
 ## Example
 
