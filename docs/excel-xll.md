@@ -215,4 +215,8 @@ digits (`%.12g`), without padding trailing zeros.
 
 <!-- expected output of the XLL harness example -->
 ```text
+EXTREME.GEV_CDF(0,0,1,0): 0.367879441171
+EXTREME.GPD_MEAN(10,2,0.1): 12.2222222222
+EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1): 21.6819524759
+EXTREME.GEV_CDF(0,0,-1,0): #NUM!
 ```
