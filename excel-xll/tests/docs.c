@@ -6,6 +6,8 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 int check_docs(HMODULE module);
+#define UNPACK(...) __VA_ARGS__
+#define EXPAND(tuple) UNPACK tuple
 static const char *const doc_ids[] = {
 #define UDF(name, id, shape, help) "EXTREME." #id,
 #include "udf_list.h"
