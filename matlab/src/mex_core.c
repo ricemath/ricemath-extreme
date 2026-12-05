@@ -106,6 +106,12 @@ static mxArray *make_array(const rm_mex_args *args)
                                 args->single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
 }
 
+/* Unnamed results share one array; named fields each have their own array. */
+static void *output_data(const rm_mex_entry *entry, mxArray *out[], int field)
+{
+    return mxGetData(out[entry->fields[0] == NULL ? 0 : field]);
+}
+
 static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, mxArray *out[],
                        rm_extreme_error_detail *detail)
 {
@@ -126,7 +132,7 @@ static int32_t run_f64(const rm_mex_entry *entry, const rm_mex_args *args, mxArr
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
-            double *dest = (double *)mxGetData(out[entry->fields[0] == NULL ? 0 : k]);
+            double *dest = (double *)output_data(entry, out, k);
             if (entry->slice >= 0 && entry->fields[0] == NULL) {
                 dest[k] = res[k];
             } else {
@@ -157,7 +163,7 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, mxArr
             return st;
         }
         for (int k = 0; k < entry->nout; k++) {
-            float *dest = (float *)mxGetData(out[entry->fields[0] == NULL ? 0 : k]);
+            float *dest = (float *)output_data(entry, out, k);
             if (entry->slice >= 0 && entry->fields[0] == NULL) {
                 dest[k] = res[k];
             } else {
