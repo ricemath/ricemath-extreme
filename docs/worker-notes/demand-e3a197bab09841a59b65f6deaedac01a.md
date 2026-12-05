@@ -14,3 +14,4 @@ Core and no_std tests passed; gate reached language binding tests. Confirmed REA
 Gate passed Rust, no_std, Python, C and Go checks. README diff shows one added bullet and no other changes; waiting for remaining binding checks.
 README exact-byte comparison passed with the native git executable; the launcher git shim compresses blob reads. WebAssembly replay passed 15,429 rows; gate now runs Perl and MATLAB.
 Gate passed Perl (52,770 checks), generated MATLAB checks and all MISS_HIT tools. Documentation tests passed in the gate; package and fixture replay are running.
+- 2026-12-05T00:40:06Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-e3a197bab09841a59b65f6deaedac01a.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
