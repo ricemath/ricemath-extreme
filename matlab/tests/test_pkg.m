@@ -6,8 +6,8 @@ function test_pkg(work)
         work = tempname();
         mkdir(work);
         cleanup = onCleanup(@() rmdir(work, 's'));
-        expression = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
-                             strrep(fileparts(mfilename('fullpath')), char(39), [char(39) char(39)]), work);
+        tests = strrep(fileparts(mfilename('fullpath')), char(39), [char(39) char(39)]);
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'');', tests, work);
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ' ...
                    shell_quote(expression)];
         [status, output] = system(command);
@@ -26,7 +26,7 @@ function test_pkg(work)
     pkg('global_list', fullfile(work, 'global-list'));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_extreme_mex ricemath_extreme_call;
     pkg('load', 'ricemath-extreme');
     assert(strncmp(which('ricemath_extreme_mex'), work, length(work)));

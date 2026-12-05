@@ -6,3 +6,5 @@ Verified checkout index; MATLAB files are not indexed, so reading their source d
 Added tests first; documentation and package tests fail on the base as expected. Package cleanup revealed Octave tries to create its default user list; isolate pkg execution in a disposable subprocess.
 Implemented example and external-only archive staging, including generated INDEX and both licenses. Read installed Octave package documentation; package tests use a disposable interpreter to avoid user package state.
 Focused package tests pass: archive installs and loads from temporary storage in an isolated interpreter; checkout output is rejected. Captured actual example output for the guide.
+Documentation tests pass, including changed-line rejection. Fixed two MISS_HIT style findings; full declared gate is running.
+All new focused tests and all MATLAB lint checks pass. Full gate passed prerequisites, fixture/spec validation and core lint; now running workspace tests.
