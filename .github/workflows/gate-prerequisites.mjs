@@ -126,6 +126,54 @@ if (process.argv[2] === '--wasm-types') {
   test('no workflows passes', () => {
     assert.equal(pins().status, 0);
   });
+  function releaseFiles(citation, zenodo) {
+    const dir = mkdtempSync(join(tmpdir(), 'extreme-release-'));
+    writeFileSync(join(dir, 'CITATION.cff'), citation);
+    writeFileSync(join(dir, '.zenodo.json'), zenodo);
+    const source = readFileSync(gate, 'utf8');
+    const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+    const start = source.indexOf(marker);
+    assert.ok(start >= 0, 'release-file gate step is missing');
+    const end = source.indexOf('\nstep ', start + marker.length);
+    assert.ok(end > start, 'release-file gate step must precede another step');
+    return spawnSync('/bin/bash', ['-c', `set -eu\n${source.slice(start + marker.length, end)}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+  }
+  test('real release files pass the release gate step', () => {
+    const result = releaseFiles(readFileSync('CITATION.cff', 'utf8'), readFileSync('.zenodo.json', 'utf8'));
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+  for (const field of ['doi', 'date-released', 'orcid']) {
+    test(`filled CITATION ${field} fails the release gate step`, () => {
+      const citation = readFileSync('CITATION.cff', 'utf8') + `${field}: "filled"\n`;
+      assert.equal(releaseFiles(citation, readFileSync('.zenodo.json', 'utf8')).status, 1);
+    });
+  }
+  for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+    test(`invalid Zenodo ${field} fails the release gate step`, () => {
+      const zenodo = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+      if (field === 'orcid') zenodo.creators[0].orcid = 'filled';
+      else zenodo[field] = 'filled';
+      assert.equal(releaseFiles(readFileSync('CITATION.cff', 'utf8'), JSON.stringify(zenodo)).status, 1);
+    });
+  }
+  test('release metadata accepts explicitly empty CITATION owner fields', () => {
+    const citation = readFileSync('CITATION.cff', 'utf8') + 'doi: ""\ndate-released: ""\norcid: ""\n';
+    const result = releaseFiles(citation, readFileSync('.zenodo.json', 'utf8'));
+    assert.equal(result.status, 0, result.stderr);
+  });
+  test('CI runs setup, prerequisites and gate with pinned actions', () => {
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /permissions:\n  contents: read/);
+    assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
+    assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.equal(pins(workflow).status, 0);
+  });
   test('only repository-file skip guards remain', () => {
     const source = readFileSync(gate, 'utf8');
     const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
