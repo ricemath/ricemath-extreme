@@ -53,22 +53,32 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 
 /// The GEV probability density at `x`.
 ///
-/// `exp(-(1 + xi) L - t) / scale` with `L` and `t` of the module doc; 0 outside the support.
-/// `x`, `loc` and `shape` are finite, `scale` is finite and greater than 0.
+/// # Usage
+///
+/// Evaluate the density of block maxima; use [`gev_ln_pdf`] for log densities.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `1 + shape * z > 0`.
+/// The density has inverse data units; it is not the probability of a single value.
+/// At and beyond a finite support end the density is zero.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"x"`, `"loc"`, `"scale"` or `"shape"` for an input outside its
-/// domain; [`Error::NoValue`] when the density is above the largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::gev::gev_pdf;
+/// use ricemath_extreme::gev_pdf;
 /// // Gumbel (shape 0) at the mode: exp(-1).
 /// let d = gev_pdf(0.0_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert!((d - 0.367_879_441_171_442_33).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`gev_ln_pdf`] returns the natural log density.
+/// [`gev_cdf`] returns cumulative probability.
 pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Ok(T::ZERO),
@@ -81,21 +91,32 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The natural logarithm of the GEV probability density at `x`.
 ///
-/// `-ln(scale) - (1 + xi) L - t` with `L` and `t` of the module doc. Inputs as
-/// [`gev_pdf`].
+/// # Usage
+///
+/// Evaluate log densities of block maxima; use [`gev_pdf`] for densities.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `1 + shape * z > 0`.
+/// At and beyond a finite support end the log density has no finite value.
+/// Keep all observations and location/scale parameters in the same unit.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_pdf`]; [`Error::NoValue`] outside the support (the
-/// density is 0) or when the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
+/// Also returns [`Error::NoValue`] outside the support, including a finite upper or lower end.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::gev::gev_ln_pdf;
+/// use ricemath_extreme::gev_ln_pdf;
 /// // Gumbel at the mode: -1.
 /// assert_eq!(gev_ln_pdf(0.0_f64, 0.0, 1.0, 0.0).unwrap(), -1.0);
 /// ```
+///
+/// # See also
+///
+/// [`gev_pdf`] returns density.
+/// [`crate::gev_log_likelihood`] sums log densities over a sample.
 pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Err(no_value("x is outside the support: the density is 0")),
@@ -108,20 +129,32 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 
 /// The GEV distribution function `P(X <= x) = exp(-t)`.
 ///
-/// `t = exp(-L)` of the module doc; 0 below and 1 above the support. Inputs as [`gev_pdf`].
+/// # Usage
+///
+/// Find the probability below a value for block maxima; use [`gev_sf`] for the upper tail.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `1 + shape * z > 0`.
+/// The result is a unitless probability; outside the support it is 0 or 1.
+/// Use [`gev_quantile`] when the input is a probability rather than a data value.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_pdf`].
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::gev::gev_cdf;
+/// use ricemath_extreme::gev_cdf;
 /// // Frechet type (shape 0.5) at x = loc: exp(-1).
 /// let p = gev_cdf(3.0_f64, 3.0, 2.0, 0.5).unwrap();
 /// assert!((p - 0.367_879_441_171_442_33).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`gev_sf`] computes the upper tail directly.
+/// [`gev_quantile`] inverts cumulative probability.
 pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ZERO),
@@ -132,21 +165,32 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The GEV survival function `P(X > x) = 1 - exp(-t)`, computed as `-exp_m1(-t)`.
 ///
-/// It keeps its relative accuracy in the upper tail, where `1 - cdf` cancels. 1 below and 0
-/// above the support. Inputs as [`gev_pdf`].
+/// # Usage
+///
+/// Find the exceedance probability for block maxima; prefer this to `1 - cdf` in the upper tail.
+/// `x`, `loc` and positive `scale` are finite and share the data unit; `shape` is finite and unitless.
+/// With `z = (x - loc) / scale`, the support is `1 + shape * z > 0`.
+/// The result is a unitless probability; outside the support it is 0 or 1.
+/// Use [`gev_quantile`] when the input is a probability rather than a data value.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] as [`gev_pdf`].
+/// [`Error::InvalidInput`] for nonfinite `x`, `loc`, `scale` or `shape`, or `scale <= 0`.
+/// [`Error::NoValue`] if standardizing `(x - loc) / scale` or computing the result is nonfinite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::gev::gev_sf;
+/// use ricemath_extreme::gev_sf;
 /// // Gumbel far in the upper tail: about exp(-40).
 /// let q = gev_sf(40.0_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert!((q / 4.248_354_255_291_589e-18 - 1.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// [`gev_cdf`] computes the lower tail.
+/// [`gev_quantile`] maps cumulative probability to a value.
 pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ONE),
@@ -157,24 +201,34 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 
 /// The GEV quantile: the `x` with `cdf(x) = p`.
 ///
-/// `loc + scale * w` with `y = -ln(p)` and `w = -ln(y) * exprel(-xi ln y)` (module doc).
-/// `p` is finite in `[0, 1]`; `p = 0` gives the lower end `loc - scale / xi` (`xi > 0`),
-/// `p = 1` the upper end (`xi < 0`).
+/// # Usage
+///
+/// Convert a cumulative probability to a value for block maxima; use [`gev_cdf`] for the reverse.
+/// `p` is a finite, unitless probability in `[0, 1]`, not a percentage.
+/// `loc` and positive `scale` are finite and in the data unit; `shape` is finite and unitless.
+/// At `p = 0` a finite lower end requires `shape > 0`; at `p = 1` a finite upper end requires `shape < 0`.
+/// Use the Coles shape convention (the opposite sign to scipy genextreme).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"p"`, `"loc"`, `"scale"` or `"shape"` for an input outside its
-/// domain; [`Error::NoValue`] for an infinite end of the support or a result above the
-/// largest value of the type.
+/// [`Error::InvalidInput`] for nonfinite `p`, `loc`, `scale` or `shape`,
+/// for `p` outside `[0, 1]`, or for `scale <= 0`.
+/// [`Error::NoValue`] for an unbounded endpoint or a nonfinite computed result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_extreme::gev::gev_quantile;
+/// use ricemath_extreme::gev_quantile;
 /// // Gumbel median: -ln(ln 2).
 /// let m = gev_quantile(0.5_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert!((m - 0.366_512_920_581_664_35).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// [`gev_cdf`] maps a value to a cumulative probability.
+/// [`gev_sf`] computes an exceedance probability.
+/// [`crate::gev_return_level`] uses a return period instead of a probability.
 pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;

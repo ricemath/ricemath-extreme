@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: return_level_delta
+module: return_level
+status: implemented
+row: RETURN-LEVEL-DELTA-METHOD
+functions: [gev_return_level_gradient, gev_return_level_variance, gpd_return_level_gradient, gpd_return_level_variance]
+signatures: |
+  pub fn gev_return_level_gradient<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<[T; 3], Error>
+  pub fn gev_return_level_variance<T: Float>(period: T, loc: T, scale: T, shape: T, cov: &[[T; 3]; 3]) -> Result<T, Error>
+  pub fn gpd_return_level_gradient<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<[T; 3], Error>
+  pub fn gpd_return_level_variance<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T, cov: &[[T; 3]; 3]) -> Result<T, Error>
+summary: "the gradients of the GEV and GPD return levels and their delta-method variances g' cov g"
+fixture: ../data/rl_delta.tsv gev_return_level_gradient
+formula: "GEV: ly = ln(-ln_1p(-1 / period)), grad = [1, -ly exprel(-xi ly), scale ly^2 h(-xi ly)]; GPD: l = ln(period rate), grad = [scale exp(xi l) / rate, l exprel(xi l), scale l^2 h(xi l)]; h(u) = (1 - e^u + u e^u) / u^2 (series for |u| < 0.5); variance = g' cov g"
+range_note: "arguments as for gev_return_level and gpd_return_level; cov finite and symmetric (else InvalidInput cov); a negative variance is NoValue"
+citations:
+  - source: "The definitions of the distributions and the delta method, written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, rl_delta.tsv and its _f32 twin; the bound and scale of the file header; the error rows"
+    test: tests/rl_delta.rs
+  - route: X
+    what: "numpy float64 central differences of the return level, the x column"
+    test: tests/rl_delta.rs
+  - route: P
+    what: "at shape 0 the gradient is [1, -ly, scale ly^2 / 2] (GEV); a diagonal cov gives sum g_i^2 V_ii"
+    test: tests/rl_delta.rs
+types: [f32, f64]
+tests:

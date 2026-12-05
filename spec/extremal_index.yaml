@@ -1,0 +1,28 @@
+name: extremal_index
+module: threshold
+status: implemented
+row: EXTREMAL-INDEX-RUNS-INTERVALS
+functions: [runs_cluster_count, runs_extremal_index, intervals_extremal_index]
+signatures: |
+  pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Result<usize, Error>
+  pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Result<T, Error>
+  pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T, Error>
+summary: "Runs declustering and runs and Ferro-Segers extremal-index estimates"
+fixture: ../data/extremal_index.tsv intervals_extremal_index
+formula: "clusters/exceedances; intervals: min(1,2 sum(T)^2/(m sum(T^2))) if max(T)<=2, otherwise min(1,2 sum(T-1)^2/(m sum((T-1)(T-2))))"
+range_note: "Time-ordered finite data of length >=2, finite threshold, run>=1. Strict exceedances only. No exceedances: count zero, index NoValue. Intervals requires two exceedances and a nonzero denominator."
+citations:
+  - source: "Mathematical definitions supplied in the task; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated typed samples, when tests/extremal_index.rs::replay_f64_and_f32 runs, then exact rational references meet k=16 eps scale, counts match exactly, and errors match variant and name"
+    test: tests/extremal_index.rs
+  - route: X
+    what: "Given independent direct-loop references, when tests/extremal_index.rs::replay_f64_and_f32 runs, then Rust values agree within each data row's bound"
+    test: tests/extremal_index.rs
+  - route: P
+    what: "Given valid samples, when replay_f64_and_f32 in tests/extremal_index.rs run, then doubling data and threshold preserves estimates, reversal preserves counts, and isolated exceedances give one"
+    test: tests/extremal_index.rs
+types: [f32, f64]

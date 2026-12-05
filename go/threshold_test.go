@@ -1,0 +1,111 @@
+// Threshold references and parity with the Rust public API.
+package extreme
+
+import (
+	"math"
+	"os"
+	"path/filepath"
+	"reflect"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func replayExcess[T Float](t *testing.T) {
+	t.Helper()
+	a := replayData1[T, T](t, "mean_excess", MeanExcess[T])
+	b := replay4[T, T](t, "gpd_mean_excess", GpdMeanExcess[T])
+	t.Logf("mean_excess: %+v; gpd_mean_excess: %+v", a, b)
+	require(t, a.rows == 39 && a.errorRows == 12 && b.rows == 82 && b.errorRows == 16, a, b)
+}
+
+// replayIndices adapts the compact references to the shared O/error checker.
+func replayIndices[T Float](t *testing.T) {
+	t.Helper()
+	functions := map[string]func([]T, []string) (T, error){
+		"hill_estimator":     func(d []T, b []string) (T, error) { return HillEstimator(d, int(num(b[0]))) },
+		"moment_estimator":   func(d []T, b []string) (T, error) { return MomentEstimator(d, int(num(b[0]))) },
+		"pickands_estimator": func(d []T, b []string) (T, error) { return PickandsEstimator(d, int(num(b[0]))) },
+		"runs_cluster_count": func(d []T, b []string) (T, error) {
+			n, e := RunsClusterCount(d, T(num(b[0])), int(num(b[1])))
+			return T(n), e
+		},
+		"runs_extremal_index":      func(d []T, b []string) (T, error) { return RunsExtremalIndex(d, T(num(b[0])), int(num(b[1]))) },
+		"intervals_extremal_index": func(d []T, b []string) (T, error) { return IntervalsExtremalIndex(d, T(num(b[0]))) },
+	}
+	for _, stem := range []string{"extremal_index", "tail_index"} {
+		file := stem + choose(is32[T](), "_f32.tsv", ".tsv")
+		text, e := os.ReadFile(filepath.Clean("../tests/data/" + file))
+		require(t, e == nil, e)
+		counts := map[string][2]int{}
+		text = regexp.MustCompile(`(?m)^#.*$`).ReplaceAll(text, nil)
+		for _, record := range strings.FieldsFunc(string(text), func(r rune) bool { return r == '\n' || r == ';' }) {
+			f, tail := strings.Split(record, "\t"), stem == "tail_index"
+			offset, width := choose(tail, 2, 3), choose(tail, 6, 7)
+			data := profileData[T](f[1])
+			if tail {
+				slices.Sort(data)
+			} else {
+				data = nil
+				for part := range strings.SplitSeq(f[2], ",") {
+					if part != "" {
+						data = append(data, T(num(part)))
+					}
+				}
+			}
+			require(t, len(f) > offset && (len(f)-offset)%width == 0, f)
+			for i := offset; i < len(f); i += width {
+				b := f[i : i+width]
+				y, e := functions[f[0]](data, b)
+				block := b[width-5:]
+				c := counts[f[0]]
+				c[0]++
+				valid := errorOK(block[0], e)
+				if block[0] != "-" {
+					c[1]++
+				} else {
+					r := []string{"", "", "", "", "", "", "", "-", block[1], "", block[2], block[3], choose(tail, "-", block[4])}
+					valid = checkValue[T](r, "", y, e, &report{})
+					if tail {
+						valid = valid && math.Abs(num(block[4])-num(block[1])) <= 1e-6*num(block[2])
+					}
+				}
+				require(t, valid, f[0], b, y, e)
+				counts[f[0]] = c
+			}
+		}
+		want := choose(stem == "tail_index",
+			map[string][2]int{"hill_estimator": {35, 6}, "moment_estimator": {35, 12}, "pickands_estimator": {34, 6}},
+			map[string][2]int{"runs_cluster_count": {38, 6}, "runs_extremal_index": {38, 7}, "intervals_extremal_index": {38, 8}})
+		require(t, reflect.DeepEqual(counts, want), counts)
+		t.Logf("%s: %+v", file, counts)
+	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"gev_pdf": GevPdf[float64], "gev_ln_pdf": GevLnPdf[float64], "gev_cdf": GevCdf[float64], "gev_sf": GevSf[float64], "gev_quantile": GevQuantile[float64],
+		"gev_fit_mle": GevFitMle[float64], "gpd_pdf": GpdPdf[float64], "gpd_ln_pdf": GpdLnPdf[float64], "gpd_cdf": GpdCdf[float64], "gpd_sf": GpdSf[float64],
+		"gpd_quantile": GpdQuantile[float64], "gpd_fit_mle": GpdFitMle[float64], "gpd_profile_log_likelihood": GpdProfileLogLikelihood[float64], "gpd_shape_profile_interval": GpdShapeProfileInterval[float64], "gev_log_likelihood": GevLogLikelihood[float64],
+		"gpd_log_likelihood": GpdLogLikelihood[float64], "gev_r_largest_log_likelihood": GevRLargestLogLikelihood[float64], "point_process_log_likelihood": PointProcessLogLikelihood[float64], "gev_score": GevScore[float64], "gev_observed_information": GevObservedInformation[float64],
+		"gpd_score": GpdScore[float64], "gpd_observed_information": GpdObservedInformation[float64], "gev_l_moments": GevLMoments[float64], "gpd_l_moments": GpdLMoments[float64], "gev_l_kurtosis": GevLKurtosis[float64],
+		"gpd_l_kurtosis": GpdLKurtosis[float64], "gev_mean": GevMean[float64], "gev_variance": GevVariance[float64], "gpd_mean": GpdMean[float64], "gpd_variance": GpdVariance[float64],
+		"gev_fit_pwm": GevFitPwm[float64], "gpd_fit_pwm": GpdFitPwm[float64], "gev_return_level": GevReturnLevel[float64], "gpd_return_level": GpdReturnLevel[float64], "gev_return_level_gradient": GevReturnLevelGradient[float64],
+		"gev_return_level_variance": GevReturnLevelVariance[float64], "gpd_return_level_gradient": GpdReturnLevelGradient[float64], "gpd_return_level_variance": GpdReturnLevelVariance[float64], "gev_return_period": GevReturnPeriod[float64], "gpd_return_period": GpdReturnPeriod[float64],
+		"gev_return_level_interval": GevReturnLevelInterval[float64], "gpd_return_level_interval": GpdReturnLevelInterval[float64], "sample_l_moments": SampleLMoments[float64], "runs_cluster_count": RunsClusterCount[float64], "runs_extremal_index": RunsExtremalIndex[float64],
+		"intervals_extremal_index": IntervalsExtremalIndex[float64], "mean_excess": MeanExcess[float64], "gpd_mean_excess": GpdMeanExcess[float64], "hill_estimator": HillEstimator[float64], "moment_estimator": MomentEstimator[float64],
+		"pickands_estimator": PickandsEstimator[float64],
+	}
+	names, pattern := map[string]bool{}, regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	for _, module := range []string{"gev", "gev_mle", "gpd", "gpd_mle", "likelihood", "lmoments", "moments", "pwm_fit", "return_level", "sample", "threshold"} {
+		text, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
+		require(t, e == nil, e)
+		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(text), "#[cfg(test)]", 2)[0], -1) {
+			names[match[1]] = true
+			require(t, ports[match[1]] != nil, "missing Go port", match[1])
+		}
+	}
+
+	require(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
+}

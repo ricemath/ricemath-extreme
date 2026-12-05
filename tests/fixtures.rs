@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
+use std::process::Command;
 
 const FUNCTIONS: [&str; 27] = [
     "gev_pdf",
@@ -42,8 +43,14 @@ fn lines(name: &str) -> Vec<Vec<String>> {
         .iter()
         .collect();
     let text = fs::read_to_string(&path).unwrap_or_default();
+    parse_lines(name, &text)
+}
+
+fn parse_lines(name: &str, text: &str) -> Vec<Vec<String>> {
     assert!(
-        text.starts_with("# generator: tools/oracle/gen_fixtures.py "),
+        text.lines()
+            .take_while(|line| line.starts_with('#'))
+            .any(|line| line.starts_with("# generator: tools/oracle/gen_fixtures.py ")),
         "{name}: header"
     );
     text.lines()
@@ -136,4 +143,87 @@ fn hard_cases_are_there() {
         rows.iter()
             .any(|r| field(r, 0) == "gev_fit_pwm" && field(r, 1) == "gev_c/shape")
     );
+}
+
+#[test]
+fn density_comment_preserves_fixture_rows() {
+    // Given the generator's density prefix, parsing must preserve every original row.
+    for name in ["values.tsv", "values_f32.tsv"] {
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+            .iter()
+            .collect();
+        let text = fs::read_to_string(path).unwrap_or_default();
+        let dense = format!("# density: 10\n{text}");
+        assert_eq!(parse_lines(name, &dense), parse_lines(name, &text));
+    }
+}
+
+#[test]
+#[should_panic(expected = "missing.tsv: header")]
+fn density_comment_requires_generator_header() {
+    // Given density metadata alone, parsing must reject the missing provenance header.
+    parse_lines("missing.tsv", "# density: 10\nfunction\tvariant\n");
+}
+
+#[test]
+#[should_panic(expected = "misplaced.tsv: header")]
+fn generator_header_must_precede_columns() {
+    // Given a generator marker after the columns, parsing must reject it as data.
+    parse_lines(
+        "misplaced.tsv",
+        "# density: 10\nfunction\tvariant\n# generator: tools/oracle/gen_fixtures.py 1.0\n",
+    );
+}
+
+#[test]
+fn fixture_checker_accepts_density_metadata_and_keeps_integrity_checks() {
+    // Given density metadata, the gate must accept provenance only before the columns.
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let scratch = root
+        .join("target")
+        .join(format!("fixture-header-{}", std::process::id()));
+    for folder in ["tools/oracle", "tests/fixtures", "src/generated"] {
+        fs::create_dir_all(scratch.join(folder)).unwrap();
+    }
+    for name in [
+        "tools/check_fixtures.py",
+        "tools/oracle/formulas.py",
+        "tools/oracle/gen_fixtures.py",
+        "src/generated/consts.rs",
+        "tests/fixtures/MANIFEST",
+        "tests/fixtures/samples.tsv",
+        "tests/fixtures/values.tsv",
+        "tests/fixtures/values_f32.tsv",
+    ] {
+        fs::copy(root.join(name), scratch.join(name)).unwrap();
+    }
+    let path = scratch.join("tests/fixtures/values.tsv");
+    let original = fs::read_to_string(&path).unwrap();
+    let (_, body) = original.split_once('\n').unwrap();
+    let cases = [
+        (format!("# density: 10\n{original}"), false),
+        (format!("# density: 10\n{body}"), true),
+        (
+            format!("# density: 10\n{body}\n# generator: tools/oracle/gen_fixtures.py 1.0\n"),
+            true,
+        ),
+    ];
+    for (text, header_error) in cases {
+        fs::write(&path, text).unwrap();
+        let output = Command::new("python3")
+            .arg("-I")
+            .arg(scratch.join("tools/check_fixtures.py"))
+            .output()
+            .unwrap();
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(1), "{errors}");
+        // Header flexibility must never bypass the MANIFEST digest check.
+        assert!(errors.contains("sha256 differs from MANIFEST"), "{errors}");
+        assert_eq!(
+            errors.contains("generator header"),
+            header_error,
+            "{errors}"
+        );
+    }
+    fs::remove_dir_all(scratch).unwrap();
 }

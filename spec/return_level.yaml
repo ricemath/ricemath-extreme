@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: return_level
 module: return_level
-status: planned
+status: implemented
 row: RETURN-LEVELS
 functions: [gev_return_level, gpd_return_level]
 signatures: |

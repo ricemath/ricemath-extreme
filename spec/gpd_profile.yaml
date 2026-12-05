@@ -1,0 +1,27 @@
+name: gpd_profile
+module: gpd_mle
+status: implemented
+row: GPD-SHAPE-PROFILE-INTERVAL
+functions: [gpd_profile_log_likelihood, gpd_shape_profile_interval]
+signatures: |
+  pub fn gpd_profile_log_likelihood<T: Float>(data: &[T], threshold: T, shape: T) -> Result<[T; 2], Error>
+  pub fn gpd_shape_profile_interval<T: Float>(data: &[T], threshold: T, critical: T) -> Result<[T; 2], Error>
+summary: "GPD scale profile at fixed shape and shape likelihood-ratio interval"
+fixture: ../data/gpd_profile.tsv gpd_profile_log_likelihood
+formula: "Maximize sum(-s-(1+xi) y exp(-s) log1p_ratio(xi y exp(-s))) over log scale; solve 2(l_max-l_p)=critical on each side of the MLE"
+range_note: "Same threshold and data checks as gpd_fit_mle, then finite shape or finite positive critical. NoValue for constant data or shape <= -1 (no interior maximum). Interval steps by 0.1 within [-0.99,3]; NoValue if either crossing or the MLE is unavailable. Numerical solver errors propagate."
+citations:
+  - source: "Distribution and likelihood definitions; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, scale score root and deviance roots; k=1024, C9 implicit and envelope sensitivities; replay_f64 and replay_f32 in tests/gpd_profile.rs"
+    test: tests/gpd_profile.rs
+  - route: X
+    what: "scipy.stats.genpareto.fit with fixed shape and location zero; scale and log likelihood within 1e-4 relative; replay_f64 and replay_f32"
+    test: tests/gpd_profile.rs
+  - route: P
+    what: "Profile equals fitted likelihood, interval contains fit, endpoints have critical deviance, larger critical widens interval; replay_f64 and replay_f32"
+    test: tests/gpd_profile.rs
+types: [f32, f64]

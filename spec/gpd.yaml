@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gpd
 module: gpd
-status: planned
+status: implemented
 row: GPD-DISTRIBUTION
 functions: [gpd_pdf, gpd_ln_pdf, gpd_cdf, gpd_sf, gpd_quantile]
 signatures: |

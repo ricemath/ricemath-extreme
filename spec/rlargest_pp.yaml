@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rlargest_pp
+module: likelihood
+status: implemented
+row: EXTREME-R-LARGEST-AND-POINT-PROCESS-LIKELIHOOD
+functions: [gev_r_largest_log_likelihood, point_process_log_likelihood]
+signatures: |
+  pub fn gev_r_largest_log_likelihood<T: Float>(data: &[T], r: usize, loc: T, scale: T, shape: T) -> Result<T, Error>
+  pub fn point_process_log_likelihood<T: Float>(data: &[T], threshold: T, blocks: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+summary: "the log-likelihood of the r-largest order statistics model and of the point process model"
+fixture: ../data/rlargest_pp.tsv point_process_log_likelihood
+formula: "r-largest: per block sum_j (-ln scale - (1 + xi) L_j) - exp(-L_r); point process: -blocks exp(-L_u) + sum_i (-ln scale - (1 + xi) L_i); L = z log1p_ratio(xi z)"
+range_note: "r >= 1 and the length a nonzero multiple of r (InvalidInput r); blocks descending and finite (InvalidInput data); point process values above the threshold, blocks finite and above 0; outside the support: NoValue"
+citations:
+  - source: "The definitions of the models, written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy.stats genextreme.logpdf and genextreme.logcdf summed with numpy"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, rlargest_pp.tsv and its _f32 twin; the bound k eps scale of the header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rlargest_pp.rs
+  - route: X
+    what: "scipy genextreme logpdf and logcdf in float64, the x column"
+    test: tests/rlargest_pp.rs
+  - route: P
+    what: "r = 1 equals gev_log_likelihood bit for bit; shifting data, loc and threshold by one constant keeps the value"
+    test: tests/rlargest_pp.rs
+types: [f32, f64]
