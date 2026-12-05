@@ -1,0 +1,1639 @@
+{
+  "functions": [
+    {
+      "id": "GEV_PDF",
+      "name": "GEV_PDF",
+      "description": "The GEV probability density of block maxima at x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; density is zero outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_LN_PDF",
+      "name": "GEV_LN_PDF",
+      "description": "The natural logarithm of the GEV probability density at x.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; requires x inside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_CDF",
+      "name": "GEV_CDF",
+      "description": "The GEV cumulative probability P(X <= x) for block maxima.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; probability is zero or one outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_SF",
+      "name": "GEV_SF",
+      "description": "The GEV exceedance probability P(X > x), computed directly for upper tails.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; probability is zero or one outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_QUANTILE",
+      "name": "GEV_QUANTILE",
+      "description": "The GEV quantile.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability in [0, 1]; endpoints require finite support ends.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; p = 0 requires shape > 0, and p = 1 requires shape < 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_PDF",
+      "name": "GPD_PDF",
+      "description": "The GPD probability density.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_LN_PDF",
+      "name": "GPD_LN_PDF",
+      "description": "The GPD natural log density.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_CDF",
+      "name": "GPD_CDF",
+      "description": "The GPD cumulative probability.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_SF",
+      "name": "GPD_SF",
+      "description": "The GPD exceedance probability.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_QUANTILE",
+      "name": "GPD_QUANTILE",
+      "description": "The GPD quantile.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability in [0, 1]; p = 0 returns loc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; p = 1 requires shape < 0 for a finite upper end.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_LOG_LIKELIHOOD",
+      "name": "GEV_LOG_LIKELIHOOD",
+      "description": "Sum of natural log densities for the GEV.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_SCORE",
+      "name": "GEV_SCORE",
+      "description": "Log-likelihood gradient for the GEV.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_OBSERVED_INFORMATION",
+      "name": "GEV_OBSERVED_INFORMATION",
+      "description": "Negative log-likelihood Hessian for the GEV.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_LOG_LIKELIHOOD",
+      "name": "GPD_LOG_LIKELIHOOD",
+      "description": "Sum of natural log densities for the GPD.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_SCORE",
+      "name": "GPD_SCORE",
+      "description": "Log-likelihood gradient for the GPD.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_OBSERVED_INFORMATION",
+      "name": "GPD_OBSERVED_INFORMATION",
+      "description": "Negative log-likelihood Hessian for the GPD.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite range in data units, read row by row, in any order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_R_LARGEST_LOG_LIKELIHOOD",
+      "name": "GEV_R_LARGEST_LOG_LIKELIHOOD",
+      "description": "GEV log-likelihood of descending r-largest blocks.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite range in data units, descending within each block; length is a positive multiple of r.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Integer number of values per block, from 1 through 4294967295, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POINT_PROCESS_LOG_LIKELIHOOD",
+      "name": "POINT_PROCESS_LOG_LIKELIHOOD",
+      "description": "Point process log-likelihood of threshold exceedances.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite exceedances above threshold, in data units, row by row; may be empty.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "blocks",
+          "description": "Finite positive observation duration in blocks.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_FIT_MLE",
+      "name": "GPD_FIT_MLE",
+      "description": "Maximum likelihood GPD fit at a known threshold.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least three finite, nonconstant observations >= threshold, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_PROFILE_LOG_LIKELIHOOD",
+      "name": "GPD_PROFILE_LOG_LIKELIHOOD",
+      "description": "GPD log-likelihood maximized over scale at fixed shape.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least three finite, nonconstant observations >= threshold, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; a finite profile requires shape > -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_SHAPE_PROFILE_INTERVAL",
+      "name": "GPD_SHAPE_PROFILE_INTERVAL",
+      "description": "Shape endpoints at a profile likelihood-ratio deviance.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least three finite, nonconstant observations >= threshold, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite known threshold in data units; pass observations in original units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "critical",
+          "description": "Finite positive unitless likelihood-ratio deviance.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_MEAN",
+      "name": "GEV_MEAN",
+      "description": "Population mean of the GEV.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_VARIANCE",
+      "name": "GEV_VARIANCE",
+      "description": "Population variance of the GEV.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_L_MOMENTS",
+      "name": "GEV_L_MOMENTS",
+      "description": "Population l-moments of the GEV.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_MEAN",
+      "name": "GPD_MEAN",
+      "description": "Population mean of the GPD.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_VARIANCE",
+      "name": "GPD_VARIANCE",
+      "description": "Population variance of the GPD.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_L_MOMENTS",
+      "name": "GPD_L_MOMENTS",
+      "description": "Population l-moments of the GPD.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_L_KURTOSIS",
+      "name": "GEV_L_KURTOSIS",
+      "description": "Population GEV L-kurtosis.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_L_KURTOSIS",
+      "name": "GPD_L_KURTOSIS",
+      "description": "Population GPD L-kurtosis.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Finite unitless shape below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL",
+      "name": "GEV_RETURN_LEVEL",
+      "description": "GEV return level.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL_GRADIENT",
+      "name": "GEV_RETURN_LEVEL_GRADIENT",
+      "description": "GEV return level gradient.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL_VARIANCE",
+      "name": "GEV_RETURN_LEVEL_VARIANCE",
+      "description": "GEV return level variance.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cov",
+          "description": "Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL_INTERVAL",
+      "name": "GEV_RETURN_LEVEL_INTERVAL",
+      "description": "GEV return level interval.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cov",
+          "description": "Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Finite positive unitless normal critical value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_RETURN_PERIOD",
+      "name": "GEV_RETURN_PERIOD",
+      "description": "GEV return period.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL",
+      "name": "GPD_RETURN_LEVEL",
+      "description": "GPD return level.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL_GRADIENT",
+      "name": "GPD_RETURN_LEVEL_GRADIENT",
+      "description": "GPD return level gradient.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL_VARIANCE",
+      "name": "GPD_RETURN_LEVEL_VARIANCE",
+      "description": "GPD return level variance.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cov",
+          "description": "Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL_INTERVAL",
+      "name": "GPD_RETURN_LEVEL_INTERVAL",
+      "description": "GPD return level interval.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cov",
+          "description": "Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Finite positive unitless normal critical value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_RETURN_PERIOD",
+      "name": "GPD_RETURN_PERIOD",
+      "description": "GPD return period.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level in data units; at least threshold.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAMPLE_L_MOMENTS",
+      "name": "SAMPLE_L_MOMENTS",
+      "description": "Sample L-moments.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 3 finite ascending values with positive L2, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_FIT_PWM",
+      "name": "GEV_FIT_PWM",
+      "description": "Fit GEV parameters by PWM.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 3 finite ascending values with positive L2, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_FIT_PWM",
+      "name": "GPD_FIT_PWM",
+      "description": "Fit GPD parameters by PWM.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 3 finite ascending values >= threshold with positive L2, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_FIT_MLE",
+      "name": "GEV_FIT_MLE",
+      "description": "Fit GEV parameters by maximum likelihood.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 3 finite nonconstant values in any order, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RUNS_CLUSTER_COUNT",
+      "name": "RUNS_CLUSTER_COUNT",
+      "description": "Runs cluster count.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 2 finite values in time order, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run",
+          "description": "Integer non-exceedance count in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RUNS_EXTREMAL_INDEX",
+      "name": "RUNS_EXTREMAL_INDEX",
+      "description": "Runs extremal index.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 2 finite values in time order, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run",
+          "description": "Integer non-exceedance count in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INTERVALS_EXTREMAL_INDEX",
+      "name": "INTERVALS_EXTREMAL_INDEX",
+      "description": "Intervals extremal index.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 2 finite values in time order, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_EXCESS",
+      "name": "MEAN_EXCESS",
+      "description": "Mean excess.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 1 finite value in any order, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HILL_ESTIMATOR",
+      "name": "HILL_ESTIMATOR",
+      "description": "Hill estimator.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 2 finite ascending values, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Integer tail count, 1 <= k < data length; at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOMENT_ESTIMATOR",
+      "name": "MOMENT_ESTIMATOR",
+      "description": "Moment estimator.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 2 finite ascending values, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Integer tail count, 1 <= k < data length; at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PICKANDS_ESTIMATOR",
+      "name": "PICKANDS_ESTIMATOR",
+      "description": "Pickands estimator.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least 4 finite ascending values, in data units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Integer tail count >= 1, 4k <= data length; at most 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GPD_MEAN_EXCESS",
+      "name": "GPD_MEAN_EXCESS",
+      "description": "Theoretical GPD mean excess.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level >= threshold, below the upper endpoint, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
