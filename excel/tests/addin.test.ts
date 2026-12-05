@@ -48,8 +48,8 @@ void test("Given one changed @param, when --check runs, then it fails and names 
 
 void test("Given a @param without text, when functions-json runs, then it fails and names the function", () => {
   const dir = scratch();
-  edit(join(dir, "src", "functions.ts"), "@param shape Finite shape, unitless; support", "@param shape\n * support");
-  edit(join(dir, "src", "functions.ts"), "@param x Finite observation, in data units; density", "@param x\n * density");
+  const file = join(dir, "src", "functions.ts");
+  edit(file, "@param x Finite observation, in data units; density is zero outside the support.", "@param x");
   const r = run(dir, "functions-json");
   assert.notEqual(r.status, 0);
   assert.match(r.output, /GEV_PDF: @param x/);
