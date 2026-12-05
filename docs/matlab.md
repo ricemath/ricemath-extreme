@@ -112,16 +112,16 @@ struct with `l1`, `l2`, `l3`, `t3` (each field may be an array for elementwise c
 | `rm_extreme_gev_l_kurtosis` | `ricemath.extreme.gev_l_kurtosis(shape)` | shape | scalar / elementwise array |
 | `rm_extreme_gev_l_moments` | `ricemath.extreme.gev_l_moments(loc, scale, shape)` | loc, scale, shape | LMoments: l1, l2, l3, t3 |
 | `rm_extreme_gev_ln_pdf` | `ricemath.extreme.gev_ln_pdf(x, loc, scale, shape)` | x, loc, scale, shape | scalar / elementwise array |
-| `rm_extreme_gev_log_likelihood` | `ricemath.extreme.gev_log_likelihood(data, loc, scale, shape)` | data, loc, scale, shape | scalar / elementwise array |
+| `rm_extreme_gev_log_likelihood` | `ricemath.extreme.gev_log_likelihood(data, loc, scale, shape)` | data, loc, scale, shape | scalar |
 | `rm_extreme_gev_mean` | `ricemath.extreme.gev_mean(loc, scale, shape)` | loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gev_observed_information` | `ricemath.extreme.gev_observed_information(data, loc, scale, shape)` | data, loc, scale, shape | 9-element column, matrix in row order |
 | `rm_extreme_gev_pdf` | `ricemath.extreme.gev_pdf(x, loc, scale, shape)` | x, loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gev_quantile` | `ricemath.extreme.gev_quantile(p, loc, scale, shape)` | p, loc, scale, shape | scalar / elementwise array |
-| `rm_extreme_gev_r_largest_log_likelihood` | `ricemath.extreme.gev_r_largest_log_likelihood(data, r, loc, scale, shape)` | data, r, loc, scale, shape | scalar / elementwise array |
+| `rm_extreme_gev_r_largest_log_likelihood` | `ricemath.extreme.gev_r_largest_log_likelihood(data, r, loc, scale, shape)` | data, r, loc, scale, shape | scalar |
 | `rm_extreme_gev_return_level` | `ricemath.extreme.gev_return_level(period, loc, scale, shape)` | period, loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gev_return_level_gradient` | `ricemath.extreme.gev_return_level_gradient(period, loc, scale, shape)` | period, loc, scale, shape | struct: loc, scale, shape |
 | `rm_extreme_gev_return_level_interval` | `ricemath.extreme.gev_return_level_interval(period, loc, scale, shape, cov, z)` | period, loc, scale, shape, cov, z | column: lower, upper |
-| `rm_extreme_gev_return_level_variance` | `ricemath.extreme.gev_return_level_variance(period, loc, scale, shape, cov)` | period, loc, scale, shape, cov | scalar / elementwise array |
+| `rm_extreme_gev_return_level_variance` | `ricemath.extreme.gev_return_level_variance(period, loc, scale, shape, cov)` | period, loc, scale, shape, cov | scalar |
 | `rm_extreme_gev_return_period` | `ricemath.extreme.gev_return_period(level, loc, scale, shape)` | level, loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gev_score` | `ricemath.extreme.gev_score(data, loc, scale, shape)` | data, loc, scale, shape | column: loc, scale, shape |
 | `rm_extreme_gev_sf` | `ricemath.extreme.gev_sf(x, loc, scale, shape)` | x, loc, scale, shape | scalar / elementwise array |
@@ -132,7 +132,7 @@ struct with `l1`, `l2`, `l3`, `t3` (each field may be an array for elementwise c
 | `rm_extreme_gpd_l_kurtosis` | `ricemath.extreme.gpd_l_kurtosis(shape)` | shape | scalar / elementwise array |
 | `rm_extreme_gpd_l_moments` | `ricemath.extreme.gpd_l_moments(loc, scale, shape)` | loc, scale, shape | LMoments: l1, l2, l3, t3 |
 | `rm_extreme_gpd_ln_pdf` | `ricemath.extreme.gpd_ln_pdf(x, loc, scale, shape)` | x, loc, scale, shape | scalar / elementwise array |
-| `rm_extreme_gpd_log_likelihood` | `ricemath.extreme.gpd_log_likelihood(data, threshold, scale, shape)` | data, threshold, scale, shape | scalar / elementwise array |
+| `rm_extreme_gpd_log_likelihood` | `ricemath.extreme.gpd_log_likelihood(data, threshold, scale, shape)` | data, threshold, scale, shape | scalar |
 | `rm_extreme_gpd_mean` | `ricemath.extreme.gpd_mean(loc, scale, shape)` | loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gpd_mean_excess` | `ricemath.extreme.gpd_mean_excess(level, threshold, scale, shape)` | level, threshold, scale, shape | scalar / elementwise array |
 | `rm_extreme_gpd_observed_information` | `ricemath.extreme.gpd_observed_information(data, threshold, scale, shape)` | data, threshold, scale, shape | 4-element column, matrix in row order |
@@ -142,20 +142,20 @@ struct with `l1`, `l2`, `l3`, `t3` (each field may be an array for elementwise c
 | `rm_extreme_gpd_return_level` | `ricemath.extreme.gpd_return_level(period, rate, threshold, scale, shape)` | period, rate, threshold, scale, shape | scalar / elementwise array |
 | `rm_extreme_gpd_return_level_gradient` | `ricemath.extreme.gpd_return_level_gradient(period, rate, threshold, scale, shape)` | period, rate, threshold, scale, shape | struct: rate, scale, shape |
 | `rm_extreme_gpd_return_level_interval` | `ricemath.extreme.gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z)` | period, rate, threshold, scale, shape, cov, z | column: lower, upper |
-| `rm_extreme_gpd_return_level_variance` | `ricemath.extreme.gpd_return_level_variance(period, rate, threshold, scale, shape, cov)` | period, rate, threshold, scale, shape, cov | scalar / elementwise array |
+| `rm_extreme_gpd_return_level_variance` | `ricemath.extreme.gpd_return_level_variance(period, rate, threshold, scale, shape, cov)` | period, rate, threshold, scale, shape, cov | scalar |
 | `rm_extreme_gpd_return_period` | `ricemath.extreme.gpd_return_period(level, rate, threshold, scale, shape)` | level, rate, threshold, scale, shape | scalar / elementwise array |
 | `rm_extreme_gpd_score` | `ricemath.extreme.gpd_score(data, threshold, scale, shape)` | data, threshold, scale, shape | column: scale, shape |
 | `rm_extreme_gpd_sf` | `ricemath.extreme.gpd_sf(x, loc, scale, shape)` | x, loc, scale, shape | scalar / elementwise array |
 | `rm_extreme_gpd_shape_profile_interval` | `ricemath.extreme.gpd_shape_profile_interval(data, threshold, critical)` | data, threshold, critical | column: lower, upper |
 | `rm_extreme_gpd_variance` | `ricemath.extreme.gpd_variance(loc, scale, shape)` | loc, scale, shape | scalar / elementwise array |
-| `rm_extreme_hill_estimator` | `ricemath.extreme.hill_estimator(data, k)` | data, k | scalar / elementwise array |
-| `rm_extreme_intervals_extremal_index` | `ricemath.extreme.intervals_extremal_index(data, threshold)` | data, threshold | scalar / elementwise array |
-| `rm_extreme_mean_excess` | `ricemath.extreme.mean_excess(data, threshold)` | data, threshold | scalar / elementwise array |
-| `rm_extreme_moment_estimator` | `ricemath.extreme.moment_estimator(data, k)` | data, k | scalar / elementwise array |
-| `rm_extreme_pickands_estimator` | `ricemath.extreme.pickands_estimator(data, k)` | data, k | scalar / elementwise array |
-| `rm_extreme_point_process_log_likelihood` | `ricemath.extreme.point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)` | data, threshold, blocks, loc, scale, shape | scalar / elementwise array |
+| `rm_extreme_hill_estimator` | `ricemath.extreme.hill_estimator(data, k)` | data, k | scalar |
+| `rm_extreme_intervals_extremal_index` | `ricemath.extreme.intervals_extremal_index(data, threshold)` | data, threshold | scalar |
+| `rm_extreme_mean_excess` | `ricemath.extreme.mean_excess(data, threshold)` | data, threshold | scalar |
+| `rm_extreme_moment_estimator` | `ricemath.extreme.moment_estimator(data, k)` | data, k | scalar |
+| `rm_extreme_pickands_estimator` | `ricemath.extreme.pickands_estimator(data, k)` | data, k | scalar |
+| `rm_extreme_point_process_log_likelihood` | `ricemath.extreme.point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)` | data, threshold, blocks, loc, scale, shape | scalar |
 | `rm_extreme_runs_cluster_count` | `ricemath.extreme.runs_cluster_count(data, threshold, run)` | data, threshold, run | scalar count in selected precision |
-| `rm_extreme_runs_extremal_index` | `ricemath.extreme.runs_extremal_index(data, threshold, run)` | data, threshold, run | scalar / elementwise array |
+| `rm_extreme_runs_extremal_index` | `ricemath.extreme.runs_extremal_index(data, threshold, run)` | data, threshold, run | scalar |
 | `rm_extreme_sample_l_moments` | `ricemath.extreme.sample_l_moments(data)` | data | LMoments: l1, l2, l3, t3 |
 | `rm_extreme_version` | `ricemath.extreme.version()` | none | char row vector |
 

@@ -9,3 +9,4 @@ Focused package tests pass: archive installs and loads from temporary storage in
 Documentation tests pass, including changed-line rejection. Fixed two MISS_HIT style findings; full declared gate is running.
 All new focused tests and all MATLAB lint checks pass. Full gate passed prerequisites, fixture/spec validation and core lint; now running workspace tests.
 Workspace Rust tests and doctests passed. Reviewing README against the original checkout while the gate continues through cross-language checks.
+Core and no_std tests passed; gate reached language binding tests. Confirmed README diff adds only one bullet; refined scalar-only API result descriptions.
