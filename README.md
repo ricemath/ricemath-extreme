@@ -124,6 +124,7 @@ The C library is not published.
 A pure Go port of every function is in `go/` (package `extreme`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 A Perl binding in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
 
+- [Excel XLL](docs/excel-xll.md)
 ## JavaScript and WebAssembly
 
 The private JavaScript wrapper calls the WebAssembly module from Node or a browser in f64 and f32.
