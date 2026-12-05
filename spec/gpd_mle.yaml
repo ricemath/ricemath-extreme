@@ -8,8 +8,8 @@ signatures: |
   pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
 summary: "the maximum likelihood fit of a GPD to the exceedances over a known threshold"
 fixture: values.tsv gpd_fit_mle
-formula: "the root of the score of l(ln scale, xi) = sum_i (-ln scale - (1 + xi) z_i log1p_ratio(xi z_i)) by the private Newton maximizer"
-range_note: "threshold finite; data at least 3 finite values >= threshold, any order; all exceedances equal: NoValue; fixtures: samples gpd_a to gpd_d"
+formula: "the root of the score of l(ln scale, xi) = sum_i (-ln scale - (1 + xi) z_i log1p_ratio(xi z_i)) by the private Newton maximizer; an unsupported moment start is NoValue, so no numeric tolerance applies"
+range_note: "threshold finite; data at least 3 finite values >= threshold, any order; all exceedances equal or moment start outside support: NoValue; fixtures: samples gpd_a to gpd_d and bounded dense regressions"
 citations:
   - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
     locator: "missing"
@@ -28,6 +28,6 @@ validation:
     what: "scipy.stats.genpareto.fit with floc = threshold, the x column (a coarse check; a value farther than 1e-6 scale is dropped)"
     test: tests/gpd_mle.rs
   - route: P
-    what: "the score is near 0 at the result; the result does not depend on the order of the data; a scale of the data scales the scale"
+    what: "the score is near 0 at the result; the result does not depend on the order of the data; a scale of the data scales the scale; unsupported moment starts remain NoValue under reversal and scaling in both precisions"
     test: tests/gpd_mle.rs
 types: [f32, f64]

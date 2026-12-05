@@ -65,9 +65,9 @@ func TestFixtureTables(t *testing.T) {
 		name, columns string
 		rows          int
 	}{
-		{"samples.tsv", "sample index value", 1298},
-		{"values.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6842},
-		{"values_f32.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6779},
+		{"samples.tsv", "sample index value", 1748},
+		{"values.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6851},
+		{"values_f32.tsv", "function variant a1 a2 a3 a4 a5 error o o_dec scale k x", 6788},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			table, err := fixture.Read("../tests/fixtures/" + tc.name)
