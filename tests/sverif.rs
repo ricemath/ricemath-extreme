@@ -8,21 +8,19 @@ use ricemath_extreme::{
 trait Components<T> {
     fn components(self) -> Vec<T>;
 }
-impl<T> Components<T> for T {
-    fn components(self) -> Vec<T> {
-        vec![self]
-    }
+macro_rules! components {
+    ($target:ty, $v:ident => $out:expr) => {
+        impl<T> Components<T> for $target {
+            fn components(self) -> Vec<T> {
+                let $v = self;
+                $out
+            }
+        }
+    };
 }
-impl<T> Components<T> for Params<T> {
-    fn components(self) -> Vec<T> {
-        vec![self.loc, self.scale, self.shape]
-    }
-}
-impl<T> Components<T> for LMoments<T> {
-    fn components(self) -> Vec<T> {
-        vec![self.l1, self.l2, self.l3, self.t3]
-    }
-}
+components!(T, v => vec![v]);
+components!(Params<T>, v => vec![v.loc,v.scale,v.shape]);
+components!(LMoments<T>, v => vec![v.l1,v.l2,v.l3,v.t3]);
 impl<T, const N: usize> Components<T> for [T; N] {
     fn components(self) -> Vec<T> {
         Vec::from(self)

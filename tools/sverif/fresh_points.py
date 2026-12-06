@@ -17,21 +17,10 @@ def load(name: str) -> ModuleType:
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
-fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(
-    load,
-    (
-        "formulas",
-        "gen_fixtures",
-        "gen_extremal_index",
-        "gen_gpd_profile",
-        "gen_l_kurtosis",
-        "gen_likelihood_info",
-        "gen_rl_delta",
-        "gen_return_period",
-        "gen_rlargest_pp",
-        "gen_tail_index",
-    ),
-)
+fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(load, (
+    "formulas", "gen_fixtures", "gen_extremal_index", "gen_gpd_profile", "gen_l_kurtosis",
+    "gen_likelihood_info", "gen_rl_delta", "gen_return_period", "gen_rlargest_pp",
+    "gen_tail_index"))
 COV = [[0.01, 0, 0], [0, 0.02, 0], [0, 0, 0.001]]
 @cache
 def mle(name: str, data: tuple, a: tuple) -> tuple:
@@ -52,11 +41,8 @@ def evaluate(name: str, data: list, a: list) -> tuple:
     if name in gf.K:
         if name.endswith("fit_mle"):
             return mle(name, tuple(data), tuple(a))
-        fields = (
-            ("l1", "l2", "l3", "t3")
-            if "l_moments" in name
-            else (("loc", "scale", "shape") if "fit_" in name else ("-",))
-        )
+        fields = (("l1", "l2", "l3", "t3") if "l_moments" in name else
+                  (("loc", "scale", "shape") if "fit_" in name else ("-",)))
         rows = [
             gf.sample_value(name, data, a, f) if data else gf.scalar(name, a, f) for f in fields
         ]
@@ -167,13 +153,8 @@ def main() -> None:
         parser.error(
             "upstream source reading is forbidden by PROVENANCE.md; use installed value calls"
         )
-    names = sorted(
-        {
-            n
-            for p in (ROOT / "src").glob("*.rs")
-            for n in __import__("re").findall(r"pub fn (\w+)<", p.read_text())
-        }
-    )
+    names = sorted({n for p in (ROOT / "src").glob("*.rs")
+                    for n in __import__("re").findall(r"pub fn (\w+)<", p.read_text())})
     header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mp.__version__} upstream {scipy.__version__}")
     lines = [header, "type\tfunction\tdata\ta1\ta2\ta3\ta4\ta5\to\tscale\tk\tx"]
@@ -191,20 +172,9 @@ def main() -> None:
                         ",".join("-" if v is None else format(float(v), ".17g") for v in seq)
                         for seq in (values, scales, external)
                     ]
-                    lines.append(
-                        "\t".join(
-                            [
-                                dtype.__name__,
-                                name,
-                                ",".join(map(repr, data)) or "-",
-                                *map(repr, a),
-                                *["-"] * (5 - len(a)),
-                                *vectors[:2],
-                                str(k),
-                                vectors[2],
-                            ]
-                        )
-                    )
+                    fields = [dtype.__name__, name, ",".join(map(repr, data)) or "-",
+                              *map(repr, a), *["-"] * (5-len(a)), *vectors[:2], str(k), vectors[2]]
+                    lines.append("\t".join(fields))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
 if __name__ == "__main__":
     main()
