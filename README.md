@@ -1,5 +1,27 @@
 # ricemath-extreme
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-05 01:42:55 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 79
+Commits to the 500 close: 421
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 79 | 3 | 2 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `EXTREME-MATLAB-4-DOCUMENT-OCTAVE-PACKAGE-AND-README`
+- `EXTREME-OWNER-FIX-ROOT-RELEASE-FILES`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Extreme value statistics in Rust for engineers and scientists: generalized extreme value (GEV) block maxima and generalized Pareto (GPD) threshold exceedances, return levels in data units, Hosking probability-weighted moments (PWM, the L-moment method), and maximum likelihood fits.
 
 ## What you can compute
