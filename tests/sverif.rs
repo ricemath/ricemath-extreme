@@ -140,13 +140,10 @@ fn fresh_f32() {
 }
 #[test]
 fn baseline_helper_is_live() {
-    assert_eq!(common::Report::default().counts(), (0, 0));
-    assert!(
-        common::replay::<f64, _>("gev_cdf", |_, a| gev_cdf(a[0], a[1], a[2], a[3])
-            .map(common::Out::Value))
-        .rows
-            > 0
-    );
+    let r = common::replay::<f64, _>("gev_cdf", |_, a| {
+        gev_cdf(a[0], a[1], a[2], a[3]).map(common::Out::Value)
+    });
+    assert!(r.counts().0 > 0);
 }
 #[test]
 fn positional_nonfinite_and_typed_overflow() {

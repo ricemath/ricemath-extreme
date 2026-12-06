@@ -1,22 +1,17 @@
 """Generate fresh independent typed SVERIF references; never calls the crate."""
 import argparse
 import datetime as dt
-import importlib.util
-import sys
+import runpy
 from functools import cache
 from importlib import import_module
 from pathlib import Path
-from types import ModuleType
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
-def load(name: str) -> ModuleType:
-    """Import a repository oracle without executing its command-line entry point."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+def load(name: str) -> SimpleNamespace:
+    """Load a repository oracle without its command-line entry point."""
+    return SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle" / f"{name}.py")))
 fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(load, (
     "formulas", "gen_fixtures", "gen_extremal_index", "gen_gpd_profile", "gen_l_kurtosis",
     "gen_likelihood_info", "gen_rl_delta", "gen_return_period", "gen_rlargest_pp",
