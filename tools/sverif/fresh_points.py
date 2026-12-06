@@ -62,7 +62,7 @@ def evaluate(name: str, data: list, a: list) -> tuple:
     return extended(name, data, a)
 def extended(name: str, data: list, a: list) -> tuple:
     """Evaluate profiles, likelihood extensions and return uncertainty."""
-    family, _, tail = name.partition("_")
+    _family, _, tail = name.partition("_")
     if tail == "l_kurtosis":
         o = lk.oracle(name, mp.mpf(a[0]))
         return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
