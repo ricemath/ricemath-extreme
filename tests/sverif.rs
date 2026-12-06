@@ -75,7 +75,6 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
     let fixtures = common::load::<T>();
     let samples = common::samples();
     let mut seen = std::collections::BTreeMap::new();
-    let mut failures = Vec::new();
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         if f[0] != kind {
@@ -121,28 +120,27 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
         let expected: Vec<_> = f[8].split(',').map(num).collect();
         let scales: Vec<_> = f[9].split(',').map(num).collect();
         let external: Vec<_> = f[11].split(',').collect();
-        match call(f[1], &d, a) {
-            Ok(values) => {
-                assert_eq!(values.len(), expected.len());
-                for (i, y) in values.iter().enumerate() {
-                    let bound = num(f[10]) * T::EPSILON.to_f64() * scales[i];
-                    if (y.to_f64() - expected[i]).abs() > bound
-                        || (external[i] != "-"
-                            && (y.to_f64() - num(external[i])).abs()
-                                > bound + (num(external[i]) - expected[i]).abs())
-                    {
-                        failures.push(format!("{line}: component {i}, got {y}, bound {bound}"));
-                    }
-                }
+        let values = call(f[1], &d, a).unwrap();
+        assert_eq!(values.len(), expected.len());
+        for (i, y) in values.iter().enumerate() {
+            let bound = num(f[10]) * T::EPSILON.to_f64() * scales[i];
+            assert!(
+                (y.to_f64() - expected[i]).abs() <= bound,
+                "{line}: got {y}, bound {bound}"
+            );
+            if external[i] != "-" {
+                let x = num(external[i]);
+                assert!(
+                    (y.to_f64() - x).abs() <= bound + (x - expected[i]).abs(),
+                    "X: {line}"
+                );
             }
-            Err(e) => failures.push(format!("{}: {e:?}", f[1])),
         }
     }
     if !diagnostic {
         assert_eq!(seen.len(), 51);
         assert!(seen.values().all(|&n| (3..=6).contains(&n)));
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 #[test]
 fn fresh_f64() {
