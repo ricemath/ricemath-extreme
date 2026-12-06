@@ -75,14 +75,8 @@ def profiles(name: str, data: list, a: list) -> tuple:
     if name == gp.PROFILE:
         values = gp.profile(y, mp.mpf(a[1]))
     else:
-        initial = gf.stats.genpareto.fit(np.array(y, dtype=float), floc=0)
-        b, xi = mp.findroot(
-            lambda b, xi: (
-                mp.diff(lambda q: sum(fm.gpd_ll_terms(y, 0, q, xi)), b),
-                mp.diff(lambda q: sum(fm.gpd_ll_terms(y, 0, b, q)), xi),
-            ),
-            (initial[2], initial[0]),
-        )
+        fitted, _, _ = mle("gpd_fit_mle", tuple(data), (a[0],))
+        _, b, xi = fitted
         maximum = sum(fm.gpd_ll_terms(y, 0, b, xi))
         def crossing(x: object) -> object:
             return 2 * (maximum - gp.profile(y, x)[1]) - a[1]
@@ -184,6 +178,10 @@ def main() -> None:
                     mp.mp.dps = 60
                     values, scales, external = evaluate(name, data, a)
                     k = gf.K.get(name, 1024 if "profile" in name else 16)
+                    if name.endswith("l_kurtosis"):
+                        mirror = float(lk.typed_formula(name, dtype(a[0])))
+                        error = 4*abs(mp.mpf(mirror)-values[0])/(np.finfo(dtype).eps*scales[0])
+                        k = 2**max(4, int(mp.ceil(mp.log(max(1,error),2))))
                     vectors = [
                         ",".join("-" if v is None else format(float(v), ".17g") for v in seq)
                         for seq in (values, scales, external)
