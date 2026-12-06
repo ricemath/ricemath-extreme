@@ -1,0 +1,25 @@
+# Draft (proposed): return levels for a slice of periods.
+name: return_level_batch
+module: return_level
+status: proposed
+row: EXTREME-RETURN-LEVEL-BATCH
+functions: [gev_return_levels, gpd_return_levels]
+signatures: |
+  pub fn gev_return_levels<T: Float>(periods: &[T], loc: T, scale: T, shape: T, out: &mut [T]) -> Result<(), Error>
+  pub fn gpd_return_levels<T: Float>(periods: &[T], rate: T, threshold: T, scale: T, shape: T, out: &mut [T]) -> Result<(), Error>
+summary: "Return levels for many periods in one call, written into a caller slice (no allocation)"
+fixture: none (reuses the rows of return_level; no new generator)
+formula: "out[i] = scalar return level of periods[i]; the parameters are checked once"
+range_note: "out.len() == periods.len() else InvalidInput out. The first bad period gives the error of the scalar function. Every period follows the scalar rules."
+citations:
+  - source: "Coles (2001), return level chapter, as published"
+    locator: missing
+    read: none
+validation:
+  - route: P
+    what: "Given the fixture rows of return_level, when replayed as one slice, then each element equals the scalar result bit for bit"
+    test: tests/return_level_batch.rs
+  - route: P
+    what: "Given a short out slice or a bad period, when called, then the first error names match the scalar order"
+    test: tests/return_level_batch.rs
+types: [f32, f64]

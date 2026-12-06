@@ -1,0 +1,27 @@
+# Draft (proposed): Gumbel (shape 0) functions as separate names.
+name: gumbel
+module: gev
+status: proposed
+row: EXTREME-GUMBEL-FUNCTIONS
+functions: [gumbel_pdf, gumbel_cdf, gumbel_sf, gumbel_quantile]
+signatures: |
+  pub fn gumbel_pdf<T: Float>(x: T, loc: T, scale: T) -> Result<T, Error>
+  pub fn gumbel_cdf<T: Float>(x: T, loc: T, scale: T) -> Result<T, Error>
+  pub fn gumbel_sf<T: Float>(x: T, loc: T, scale: T) -> Result<T, Error>
+  pub fn gumbel_quantile<T: Float>(p: T, loc: T, scale: T) -> Result<T, Error>
+summary: "Gumbel density, distribution, survival and quantile without a shape argument"
+fixture: none (the shape-0 rows of gev serve as the first oracle check; new rows from tools/oracle)
+formula: "z = (x - loc)/scale; cdf = exp(-exp(-z)); pdf = exp(-z - exp(-z))/scale; quantile = loc - scale ln(-ln p)"
+range_note: "Finite inputs; scale > 0; p in [0, 1]; the support is the whole real line."
+citations:
+  - source: "Coles (2001), Gumbel as the shape 0 case of the GEV, as published"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 rows from the mpmath oracle, when replayed, then each result is within its C9 bound"
+    test: tests/gumbel.rs
+  - route: P
+    what: "Given the same arguments, when compared with the gev functions at shape 0, then the results agree"
+    test: tests/gumbel.rs
+types: [f32, f64]
