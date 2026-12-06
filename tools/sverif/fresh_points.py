@@ -7,6 +7,7 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
+
 ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
 def load(name: str) -> ModuleType:
@@ -61,9 +62,6 @@ def evaluate(name: str, data: list, a: list) -> tuple:
             gf.sample_value(name, data, a, f) if data else gf.scalar(name, a, f) for f in fields
         ]
         return [r[0] for r in rows], [abs(r[0]) + r[3] for r in rows], [r[2] for r in rows]
-    if tail == "l_kurtosis":
-        o = lk.oracle(name, mp.mpf(a[0]))
-        return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
     if tail in ("score", "observed_information"):
         values, scales = li.oracle(li.Case(family, "fresh", a), data)
         n = 3 if family == "gev" else 2
@@ -81,6 +79,9 @@ def evaluate(name: str, data: list, a: list) -> tuple:
 def extended(name: str, data: list, a: list) -> tuple:
     """Evaluate profiles, likelihood extensions and return uncertainty."""
     family, _, tail = name.partition("_")
+    if tail == "l_kurtosis":
+        o = lk.oracle(name, mp.mpf(a[0]))
+        return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
     if name in (gp.PROFILE, gp.INTERVAL):
         y = [mp.mpf(v) - a[0] for v in data]
         if name == gp.PROFILE:
@@ -152,6 +153,9 @@ def scalar_inputs(name: str, data: list, shape: float) -> tuple:
         return [], [shape]
     if tail in ("mean", "variance", "l_moments"):
         return [], [1.37, 2.71, shape]
+    if tail == "return_period":
+        return [], ([2.73, 1.37, 2.71, shape] if family == "gev" else
+                    [2.73, 0.37, 1.37, 2.71, shape])
     if tail.startswith("return_"):
         return [], (
             [17.3, 1.37, 2.71, shape] if family == "gev" else [17.3, 0.37, 1.37, 2.71, shape]
@@ -178,7 +182,7 @@ def main() -> None:
     lines = [header, "type\tfunction\tdata\ta1\ta2\ta3\ta4\ta5\to\tscale\tk\tx"]
     with mp.workdps(60):
         for dtype in (np.float64, np.float32):
-            for name in names:
+            for name in sorted(names, key=lambda n: ("fit_mle" in n or "profile" in n, n)):
                 print(dtype.__name__, name, flush=True)
                 for case in range(3):
                     data, a = inputs(name, case)
