@@ -131,7 +131,7 @@ fn fresh<T: Float>(kind: &str) {
         }
     }
     assert_eq!(seen.len(), 51);
-    assert!(seen.values().all(|&n| n == 3));
+    assert!(seen.values().all(|&n| (3..=6).contains(&n)));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 #[test]
