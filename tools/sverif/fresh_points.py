@@ -127,7 +127,7 @@ def inputs(name: str, case: int) -> tuple:
     """Select new interior, small-shape and switch-adjacent inputs and new samples."""
     family, _, tail = name.partition("_")
     shape = [-0.250013, 0.0, 0.250017][case]
-    data = gf._draw("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
+    data = vars(gf)["_draw"]("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
     if name in (*ei.FUNCTIONS, *ti.FUNCTIONS):
         return data, [0.73 + case * 0.1, 2] if name in ei.FUNCTIONS else [3 + case]
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
@@ -173,11 +173,13 @@ def main() -> None:
             for n in __import__("re").findall(r"pub fn (\w+)<", p.read_text())
         }
     )
-    header = f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} upstream {scipy.__version__}"
+    header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+              f"mpmath {mp.__version__} upstream {scipy.__version__}")
     lines = [header, "type\tfunction\tdata\ta1\ta2\ta3\ta4\ta5\to\tscale\tk\tx"]
     with mp.workdps(60):
         for dtype in (np.float64, np.float32):
             for name in names:
+                print(dtype.__name__, name, flush=True)
                 for case in range(3):
                     data, a = inputs(name, case)
                     data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
