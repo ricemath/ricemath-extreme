@@ -136,8 +136,8 @@ func GpdReturnPeriod[T Float](level, rate, threshold, scale, shape T) (T, error)
 }
 
 func levelInterval[T Float](variance T, e error, z T, level func() (T, error)) ([2]T, error) {
-	if e = firstError(e, checkPositive("z", z)); e != nil {
-		return [2]T{}, e
+	if e2 := firstError(e, checkPositive("z", z)); e2 != nil {
+		return [2]T{}, e2
 	}
 	l, e := level()
 	if e != nil {
