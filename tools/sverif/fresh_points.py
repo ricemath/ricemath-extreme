@@ -4,6 +4,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import sys
+from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
@@ -39,9 +40,27 @@ fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(
 COV = [[0.01, 0, 0], [0, 0.02, 0], [0, 0, 0.001]]
 
 
+@cache
+def mle(name: str, data: tuple, a: tuple) -> tuple:
+    """Solve once per sample and reuse its componentwise implicit conditions."""
+    family = name[:3]
+    pw = getattr(fm, family + "_fit_pwm")(list(data), *a)
+    start = [pw[k] for k in (("loc", "scale", "shape") if family == "gev" else
+                             ("scale", "shape"))]
+    result = getattr(fm, name)(list(data), *a, start)
+    values = [result[k] for k in ("loc", "scale", "shape")]
+    conditions = fm.mle_condition(family, list(data), values if family == "gev" else values[1:],
+                                  None if family == "gev" else a[0])
+    if family == "gpd":
+        conditions = [0, *conditions]
+    return values, [abs(v) + c for v, c in zip(values, conditions, strict=True)], [None]*3
+
+
 def evaluate(name: str, data: list, a: list) -> tuple:
     """Return component vectors, condition scales, and permitted upstream values."""
     family, _, tail = name.partition("_")
+    if name.endswith("fit_mle"):
+        return mle(name, tuple(data), tuple(a))
     if name in gf.K:
         fields = (
             ("l1", "l2", "l3", "t3")
@@ -131,7 +150,7 @@ def inputs(name: str, case: int) -> tuple:
     if name in (*ei.FUNCTIONS, *ti.FUNCTIONS):
         return data, [0.73 + case * 0.1, 2] if name in ei.FUNCTIONS else [3 + case]
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
-        return sorted(data, reverse=True), [1 if family == "gev" else 0.0, 2.3, 0.0, 2.7, shape]
+        return sorted(data, reverse=True), [1 if family == "gev" else 0.0, 2.3, 0.0, max(data), shape]
     if tail in ("score", "observed_information", "log_likelihood"):
         return data, [0.0, 8.7, shape]
     if name in (gp.PROFILE, gp.INTERVAL):
