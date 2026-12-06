@@ -7,7 +7,8 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
- ROOT = Path(__file__).resolve().parents[2]
+
+ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
 def load(name: str) -> ModuleType:
     """Import a repository oracle without executing its command-line entry point."""
