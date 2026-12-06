@@ -81,31 +81,25 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
             continue;
         }
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let mut a = [T::NAN; 5];
-        let args: Vec<_> = f[3..8]
-            .iter()
-            .filter_map(|s| s.parse::<f64>().ok())
-            .collect();
+        let args: Vec<f64> = f[3..8].iter().filter_map(|s| s.parse().ok()).collect();
+        let a = core::array::from_fn(|i| T::from_f64(args.get(i).copied().unwrap_or(f64::NAN)));
+        let witness = if kind == "float32" {
+            0.250_017
+        } else {
+            0.249_987
+        };
         let known = f[1] == "gev_l_kurtosis"
-            && args.first().is_some_and(|&v| {
-                v == T::from_f64(if kind == "float32" {
-                    0.250_017
-                } else {
-                    0.249_987
-                })
-                .to_f64()
-            });
+            && args
+                .first()
+                .is_some_and(|v| v.to_bits() == T::from_f64(witness).to_f64().to_bits());
         if known != diagnostic {
             continue;
         }
-        for (slot, &v) in a.iter_mut().zip(&args) {
-            *slot = T::from_f64(v);
-        }
-        let d: Vec<T> = if f[2] == "-" {
-            vec![]
-        } else {
-            f[2].split(',').map(|s| T::from_f64(num(s))).collect()
-        };
+        let d: Vec<T> = f[2]
+            .split(',')
+            .filter_map(|s| s.parse().ok())
+            .map(T::from_f64)
+            .collect();
         assert!(
             !fixtures.iter().any(|r| r.function == f[1]
                 && r.args == args
@@ -142,13 +136,16 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
         assert!(seen.values().all(|&n| (3..=6).contains(&n)));
     }
 }
-#[test]
-fn fresh_f64() {
-    fresh::<f64>("float64", false);
+macro_rules! cases {
+    ($($name:ident($ty:ty,$kind:literal,$mode:expr) $(#[$meta:meta])*;)*) => {
+        $(#[test] $(#[$meta])* fn $name() {fresh::<$ty>($kind,$mode);})*
+    };
 }
-#[test]
-fn fresh_f32() {
-    fresh::<f32>("float32", false);
+cases! {
+    fresh_f64(f64,"float64",false);
+    fresh_f32(f32,"float32",false);
+    f3_l_kurtosis_f64(f64,"float64",true) #[ignore = "SVERIF F3: GEV L-kurtosis f64 exceeds the independent bound"];
+    f3_l_kurtosis_f32(f32,"float32",true) #[ignore = "SVERIF F3: GEV L-kurtosis f32 exceeds the independent bound"];
 }
 #[test]
 fn baseline_helper_is_live() {
@@ -179,14 +176,4 @@ fn positional_nonfinite_and_typed_overflow() {
         Err(Error::NoValue { .. })
     ));
     assert_eq!(gpd_cdf(0.0_f32, 0.0, f32::from_bits(1), 0.0), Ok(0.0));
-}
-#[test]
-#[ignore = "SVERIF F3: GEV L-kurtosis f64 exceeds the independent bound"]
-fn f3_l_kurtosis_f64() {
-    fresh::<f64>("float64", true);
-}
-#[test]
-#[ignore = "SVERIF F3: GEV L-kurtosis f32 exceeds the independent bound"]
-fn f3_l_kurtosis_f32() {
-    fresh::<f32>("float32", true);
 }
