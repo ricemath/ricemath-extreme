@@ -5,27 +5,34 @@ use ricemath_extreme::{
     gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
     return_level::*, sample::*, threshold::*,
 };
-trait Components<T> {
-    fn components(self) -> Vec<T>;
-}
-macro_rules! components {
-    ($target:ty, $v:ident => $out:expr) => {
-        impl<T> Components<T> for $target {
+macro_rules! component_types {
+    () => {
+        trait Components<T> {
+            fn components(self) -> Vec<T>;
+        }
+        impl<T> Components<T> for T {
             fn components(self) -> Vec<T> {
-                let $v = self;
-                $out
+                vec![self]
+            }
+        }
+        impl<T> Components<T> for Params<T> {
+            fn components(self) -> Vec<T> {
+                vec![self.loc, self.scale, self.shape]
+            }
+        }
+        impl<T> Components<T> for LMoments<T> {
+            fn components(self) -> Vec<T> {
+                vec![self.l1, self.l2, self.l3, self.t3]
+            }
+        }
+        impl<T, const N: usize> Components<T> for [T; N] {
+            fn components(self) -> Vec<T> {
+                Vec::from(self)
             }
         }
     };
 }
-components!(T, v => vec![v]);
-components!(Params<T>, v => vec![v.loc,v.scale,v.shape]);
-components!(LMoments<T>, v => vec![v.l1,v.l2,v.l3,v.t3]);
-impl<T, const N: usize> Components<T> for [T; N] {
-    fn components(self) -> Vec<T> {
-        Vec::from(self)
-    }
-}
+component_types!();
 macro_rules! dispatch {
     ($name:expr, $data:ident, $a:ident, $cov:ident, $($f:ident($($arg:expr),*));* $(;)?) => {
         match $name { $(stringify!($f) => $f($($arg),*).map(Components::components),)*
