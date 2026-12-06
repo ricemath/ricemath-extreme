@@ -153,12 +153,10 @@ def scalar_inputs(name: str, data: list, shape: float) -> tuple:
         return [], [shape]
     if tail in ("mean", "variance", "l_moments"):
         return [], [1.37, 2.71, shape]
-    if tail == "return_period":
-        return [], ([2.73, 1.37, 2.71, shape] if family == "gev" else
-                    [2.73, 0.37, 1.37, 2.71, shape])
     if tail.startswith("return_"):
+        first = 2.73 if tail == "return_period" else 17.3
         return [], (
-            [17.3, 1.37, 2.71, shape] if family == "gev" else [17.3, 0.37, 1.37, 2.71, shape]
+            [first, 1.37, 2.71, shape] if family == "gev" else [first, 0.37, 1.37, 2.71, shape]
         )
     return [], [0.73 if tail == "quantile" else 2.73, 1.37, 2.71, shape]
 def main() -> None:
