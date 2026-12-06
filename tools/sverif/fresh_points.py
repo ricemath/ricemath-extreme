@@ -1,5 +1,4 @@
 """Generate fresh independent typed SVERIF references; never calls the crate."""
-
 import argparse
 import datetime as dt
 import importlib.util
@@ -8,11 +7,8 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
-
 ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
-
-
 def load(name: str) -> ModuleType:
     """Import a repository oracle without executing its command-line entry point."""
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools/oracle" / f"{name}.py")
@@ -20,8 +16,6 @@ def load(name: str) -> ModuleType:
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
-
-
 fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(
     load,
     (
@@ -38,8 +32,6 @@ fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(
     ),
 )
 COV = [[0.01, 0, 0], [0, 0.02, 0], [0, 0, 0.001]]
-
-
 @cache
 def mle(name: str, data: tuple, a: tuple) -> tuple:
     """Solve once per sample and reuse its componentwise implicit conditions."""
@@ -54,14 +46,12 @@ def mle(name: str, data: tuple, a: tuple) -> tuple:
     if family == "gpd":
         conditions = [0, *conditions]
     return values, [abs(v) + c for v, c in zip(values, conditions, strict=True)], [None]*3
-
-
 def evaluate(name: str, data: list, a: list) -> tuple:
     """Return component vectors, condition scales, and permitted upstream values."""
     family, _, tail = name.partition("_")
-    if name.endswith("fit_mle"):
-        return mle(name, tuple(data), tuple(a))
     if name in gf.K:
+        if name.endswith("fit_mle"):
+            return mle(name, tuple(data), tuple(a))
         fields = (
             ("l1", "l2", "l3", "t3")
             if "l_moments" in name
@@ -88,8 +78,6 @@ def evaluate(name: str, data: list, a: list) -> tuple:
         x, _ = ti.evaluate(data, int(a[0]), name, np)
         return [o], [abs(o) + sum(map(abs, terms)) / a[0]], [x]
     return extended(name, data, a)
-
-
 def extended(name: str, data: list, a: list) -> tuple:
     """Evaluate profiles, likelihood extensions and return uncertainty."""
     family, _, tail = name.partition("_")
@@ -107,10 +95,8 @@ def extended(name: str, data: list, a: list) -> tuple:
                 (initial[2], initial[0]),
             )
             maximum = sum(fm.gpd_ll_terms(y, 0, b, xi))
-
             def crossing(x: object) -> object:
                 return 2 * (maximum - gp.profile(y, x)[1]) - a[1]
-
             values = [
                 mp.findroot(crossing, (xi - 0.2, xi - 0.1)),
                 mp.findroot(crossing, (xi + 0.1, xi + 0.2)),
@@ -140,8 +126,6 @@ def extended(name: str, data: list, a: list) -> tuple:
         for i, v in enumerate(values)
     ]
     return values, scales, [None] * len(values)
-
-
 def inputs(name: str, case: int) -> tuple:
     """Select new interior, small-shape and switch-adjacent inputs and new samples."""
     family, _, tail = name.partition("_")
@@ -150,14 +134,13 @@ def inputs(name: str, case: int) -> tuple:
     if name in (*ei.FUNCTIONS, *ti.FUNCTIONS):
         return data, [0.73 + case * 0.1, 2] if name in ei.FUNCTIONS else [3 + case]
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
-        return sorted(data, reverse=True), [1 if family == "gev" else 0.0, 2.3, 0.0, max(data), shape]
+        return sorted(data, reverse=True), [
+            1 if family == "gev" else 0.0, 2.3, 0.0, max(data), shape]
     if tail in ("score", "observed_information", "log_likelihood"):
         return data, [0.0, 8.7, shape]
     if name in (gp.PROFILE, gp.INTERVAL):
         return data, [0.0, shape if name == gp.PROFILE else 1.3 + case * 0.2]
     return scalar_inputs(name, data, shape)
-
-
 def scalar_inputs(name: str, data: list, shape: float) -> tuple:
     """Select parameters for scalar and original estimator definitions."""
     family, _, tail = name.partition("_")
@@ -174,8 +157,6 @@ def scalar_inputs(name: str, data: list, shape: float) -> tuple:
             [17.3, 1.37, 2.71, shape] if family == "gev" else [17.3, 0.37, 1.37, 2.71, shape]
         )
     return [], [0.73 if tail == "quantile" else 2.73, 1.37, 2.71, shape]
-
-
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -223,7 +204,5 @@ def main() -> None:
                         )
                     )
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
-
-
 if __name__ == "__main__":
     main()
