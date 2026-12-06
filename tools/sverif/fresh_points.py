@@ -84,7 +84,20 @@ def extended(name: str, data: list, a: list) -> tuple:
                 return 2 * (maximum - gp.profile(y, x)[1]) - a[1]
             values = [mp.findroot(crossing, (xi - 0.2, xi - 0.1)),
                       mp.findroot(crossing, (xi + 0.1, xi + 0.2))]
-        return values, [max(1, abs(v)) * len(data) for v in values], [None, None]
+        scales = []
+        for i, o in enumerate(values):
+            b1, xi1 = (o, mp.mpf(a[1])) if name == gp.PROFILE else (gp.profile(y, o)[0], o)
+            lx = mp.diff(lambda q: sum(fm.gpd_ll_terms(y, 0, b1, q)), xi1)
+            fb = -sum((1+xi1)*v/(b1+xi1*v)**2 for v in y)
+            db = [-(1+xi1)*b1/((b1+xi1*v)**2*fb) for v in y]
+            grad = (db if i == 0 else [-(1+xi1)/(b1+xi1*v) for v in y])
+            extra = abs(xi1*sum(v*(b1-v)/(b1+xi1*v)**2 for v in y)/fb) if i == 0 else abs(xi1*lx)
+            if name == gp.INTERVAL:
+                grad = [(-(1+xi)/(b+xi*v)+(1+xi1)/(b1+xi1*v))/lx for v in y]
+                extra = abs(a[1]/(2*lx))
+            scales.append(abs(o)+abs(a[0]*sum(grad))+extra+
+                          sum(abs(v*g) for v,g in zip(data,grad,strict=True)))
+        return values, scales, [None, None]
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
         case = rl.Case(name, data, a[0], a[1], a[2:])
         terms = rl.terms(case)
@@ -97,16 +110,21 @@ def extended(name: str, data: list, a: list) -> tuple:
               [rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)])
     if tail.endswith("interval"):
         values = [rp.oracle(family, list(map(mp.mpf, a)), COV, 1.7, i) for i in (0, 1)]
-    scales = [
-        max(1, abs(v))
-        + rd.condition(family, min(i, 2), a, None if tail.endswith("gradient") else COV)
-        for i, v in enumerate(values)
-    ]
+    scales = [rd.scale_of(family, i, a, None if tail.endswith("gradient") else COV, v)
+              for i, v in enumerate(values)]
+    if tail.endswith("interval"):
+        variance = rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)
+        width = mp.mpf(1.7)*mp.sqrt(variance)
+        scales = [abs(v)+gf.cond(lambda *q: rp.oracle(family,list(q),COV,1.7,i),a)
+                  + width*(1+sum(map(abs,rd.quad_terms(rd.grad_mp(family,a),COV)))/(2*variance))
+                  for i,v in enumerate(values)]
     return values, scales, [None] * len(values)
 def inputs(name: str, case: int) -> tuple:
     """Select new interior, small-shape and switch-adjacent inputs and new samples."""
     family, _, tail = name.partition("_")
-    shape = [-0.250013, 0.0, 0.250017][case]
+    shape = [-0.250013, 0.0, 0.250017, -0.249987, 0.249987, 1e-8][case]
+    if case == 5 and tail in ("mean", "variance", "l_moments", "l_kurtosis"):
+        shape = (0.5 if tail == "variance" else 1) - 2**-12
     data = vars(gf)["_draw"]("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
     if name in (*ei.FUNCTIONS, *ti.FUNCTIONS):
         return data, [0.73 + case * 0.1, 2] if name in ei.FUNCTIONS else [3 + case]
@@ -152,7 +170,8 @@ def main() -> None:
         for dtype in (np.float64, np.float32):
             for name in sorted(names, key=lambda n: ("fit_mle" in n or "profile" in n, n)):
                 print(dtype.__name__, name, flush=True)
-                for case in range(3):
+                for case in range(3 if any(w in name for w in ("fit_", "profile", "likelihood",
+                                                                "score", "information")) else 6):
                     data, a = inputs(name, case)
                     data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
                     mp.mp.dps = 60
