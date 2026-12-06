@@ -7,8 +7,7 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType
-
-ROOT = Path(__file__).resolve().parents[2]
+ ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
 def load(name: str) -> ModuleType:
     """Import a repository oracle without executing its command-line entry point."""
@@ -38,8 +37,7 @@ def mle(name: str, data: tuple, a: tuple) -> tuple:
     """Solve once per sample and reuse its componentwise implicit conditions."""
     family = name[:3]
     pw = getattr(fm, family + "_fit_pwm")(list(data), *a)
-    start = [pw[k] for k in (("loc", "scale", "shape") if family == "gev" else
-                             ("scale", "shape"))]
+    start = [pw[k] for k in (("loc", "scale", "shape") if family == "gev" else ("scale", "shape"))]
     result = getattr(fm, name)(list(data), *a, start)
     values = [result[k] for k in ("loc", "scale", "shape")]
     conditions = fm.mle_condition(family, list(data), values if family == "gev" else values[1:],
@@ -185,6 +183,7 @@ def main() -> None:
                 for case in range(3):
                     data, a = inputs(name, case)
                     data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
+                    mp.mp.dps = 60
                     values, scales, external = evaluate(name, data, a)
                     k = gf.K.get(name, 1024 if "profile" in name else 64)
                     vectors = [
