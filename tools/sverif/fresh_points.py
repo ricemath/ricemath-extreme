@@ -43,9 +43,8 @@ def evaluate(name: str, data: list, a: list) -> tuple:
             return mle(name, tuple(data), tuple(a))
         fields = (("l1", "l2", "l3", "t3") if "l_moments" in name else
                   (("loc", "scale", "shape") if "fit_" in name else ("-",)))
-        rows = [
-            gf.sample_value(name, data, a, f) if data else gf.scalar(name, a, f) for f in fields
-        ]
+        rows = [gf.sample_value(name, data, a, f) if data else gf.scalar(name, a, f)
+                for f in fields]
         return [r[0] for r in rows], [abs(r[0]) + r[3] for r in rows], [r[2] for r in rows]
     if tail in ("score", "observed_information"):
         values, scales = li.oracle(li.Case(family, "fresh", a), data)
@@ -83,10 +82,8 @@ def extended(name: str, data: list, a: list) -> tuple:
             maximum = sum(fm.gpd_ll_terms(y, 0, b, xi))
             def crossing(x: object) -> object:
                 return 2 * (maximum - gp.profile(y, x)[1]) - a[1]
-            values = [
-                mp.findroot(crossing, (xi - 0.2, xi - 0.1)),
-                mp.findroot(crossing, (xi + 0.1, xi + 0.2)),
-            ]
+            values = [mp.findroot(crossing, (xi - 0.2, xi - 0.1)),
+                      mp.findroot(crossing, (xi + 0.1, xi + 0.2))]
         return values, [max(1, abs(v)) * len(data) for v in values], [None, None]
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
         case = rl.Case(name, data, a[0], a[1], a[2:])
@@ -94,16 +91,10 @@ def extended(name: str, data: list, a: list) -> tuple:
         return [sum(terms)], [sum(map(abs, terms))], [rl.external(case)]
     if tail == "return_period":
         value = rp.oracle(family, list(map(mp.mpf, a)), None, None, 0)
-        return (
-            [value],
-            [abs(value) + gf.cond(lambda *b: rp.oracle(family, list(b), None, None, 0), a)],
-            [None],
-        )
-    values = (
-        rd.grad_mp(family, list(map(mp.mpf, a)))
-        if tail.endswith("gradient")
-        else [rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)]
-    )
+        condition = gf.cond(lambda *b: rp.oracle(family, list(b), None, None, 0), a)
+        return [value], [abs(value) + condition], [None]
+    values = (rd.grad_mp(family, list(map(mp.mpf, a))) if tail.endswith("gradient") else
+              [rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)])
     if tail.endswith("interval"):
         values = [rp.oracle(family, list(map(mp.mpf, a)), COV, 1.7, i) for i in (0, 1)]
     scales = [
@@ -140,9 +131,8 @@ def scalar_inputs(name: str, data: list, shape: float) -> tuple:
         return [], [1.37, 2.71, shape]
     if tail.startswith("return_"):
         first = 2.73 if tail == "return_period" else 17.3
-        return [], (
-            [first, 1.37, 2.71, shape] if family == "gev" else [first, 0.37, 1.37, 2.71, shape]
-        )
+        return [], ([first, 1.37, 2.71, shape] if family == "gev" else
+                    [first, 0.37, 1.37, 2.71, shape])
     return [], [0.73 if tail == "quantile" else 2.73, 1.37, 2.71, shape]
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
