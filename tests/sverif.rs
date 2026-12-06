@@ -85,8 +85,7 @@ fn fresh<T: Float>(kind: &str) {
         let mut a = [T::NAN; 5];
         let args: Vec<_> = f[3..8]
             .iter()
-            .filter(|s| **s != "-")
-            .map(|s| num(s))
+            .filter_map(|s| s.parse::<f64>().ok())
             .collect();
         for (slot, &v) in a.iter_mut().zip(&args) {
             *slot = T::from_f64(v);
@@ -141,11 +140,12 @@ fn fresh_f32() {
 }
 #[test]
 fn baseline_helper_is_live() {
+    assert_eq!(common::Report::default().counts(), (0, 0));
     assert!(
         common::replay::<f64, _>("gev_cdf", |_, a| gev_cdf(a[0], a[1], a[2], a[3])
             .map(common::Out::Value))
-        .counts()
-        .0 > 0
+        .rows
+            > 0
     );
 }
 #[test]
