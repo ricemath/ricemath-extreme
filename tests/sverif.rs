@@ -120,10 +120,7 @@ fn fresh<T: Float>(kind: &str) {
                             && (y.to_f64() - num(external[i])).abs()
                                 > bound + (num(external[i]) - expected[i]).abs())
                     {
-                        failures.push(format!(
-                            "{} component {i}: got {y}, O {}, bound {bound}",
-                            f[1], expected[i]
-                        ));
+                        failures.push(format!("{line}: component {i}, got {y}, bound {bound}"));
                     }
                 }
             }
@@ -153,26 +150,18 @@ fn baseline_helper_is_live() {
 }
 #[test]
 fn positional_nonfinite_and_typed_overflow() {
-    for name in [
-        "gev_pdf",
-        "gev_ln_pdf",
-        "gev_cdf",
-        "gev_sf",
-        "gpd_pdf",
-        "gpd_ln_pdf",
-        "gpd_cdf",
-        "gpd_sf",
-    ] {
+    for name in
+        "gev_pdf gev_ln_pdf gev_cdf gev_sf gpd_pdf gpd_ln_pdf gpd_cdf gpd_sf".split_whitespace()
+    {
         for (i, field) in ["x", "loc", "scale", "shape"].into_iter().enumerate() {
             for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut a = [2.73, 1.37, 2.71, 0.13, 0.0];
                 a[i] = bad;
-                assert!(
-                    matches!(call(name,&[],a),Err(Error::InvalidInput { name:n,.. }) if n == field)
-                );
-                assert!(
-                    matches!(call(name,&[],a.map(f32::from_f64)),Err(Error::InvalidInput { name:n,.. }) if n == field)
-                );
+                let invalid = |r| matches!(r,Err(Error::InvalidInput {name:n,..}) if n == field);
+                assert!(invalid(call(name, &[], a)));
+                assert!(invalid(
+                    call(name, &[], a.map(f32::from_f64)).map(|_| vec![])
+                ));
             }
         }
     }
