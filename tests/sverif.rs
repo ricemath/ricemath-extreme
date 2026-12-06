@@ -68,6 +68,7 @@ fn fresh<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let fixtures = common::load::<T>();
+    let samples = common::samples();
     let mut seen = std::collections::BTreeMap::new();
     let mut failures = Vec::new();
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -93,19 +94,27 @@ fn fresh<T: Float>(kind: &str) {
         assert!(
             !fixtures.iter().any(|r| r.function == f[1]
                 && r.args == args
-                && d.is_empty()
-                && r.sample.is_empty()),
+                && (d.is_empty() && r.sample.is_empty()
+                    || samples
+                        .get(&r.sample)
+                        .is_some_and(|old| old.len() == d.len()
+                            && old.iter().zip(&d).all(|(&x, &y)| T::from_f64(x) == y)))),
             "fixture input reused: {line}"
         );
         *seen.entry(f[1].to_string()).or_insert(0) += 1;
         let expected: Vec<_> = f[8].split(',').map(num).collect();
         let scales: Vec<_> = f[9].split(',').map(num).collect();
+        let external: Vec<_> = f[11].split(',').collect();
         match call(f[1], &d, a) {
             Ok(values) => {
                 assert_eq!(values.len(), expected.len());
                 for (i, y) in values.iter().enumerate() {
                     let bound = num(f[10]) * T::EPSILON.to_f64() * scales[i];
-                    if (y.to_f64() - expected[i]).abs() > bound {
+                    if (y.to_f64() - expected[i]).abs() > bound
+                        || (external[i] != "-"
+                            && (y.to_f64() - num(external[i])).abs()
+                                > bound + (num(external[i]) - expected[i]).abs())
+                    {
                         failures.push(format!(
                             "{} component {i}: got {y}, O {}, bound {bound}",
                             f[1], expected[i]
@@ -136,4 +145,35 @@ fn baseline_helper_is_live() {
         .counts()
         .0 > 0
     );
+}
+#[test]
+fn positional_nonfinite_and_typed_overflow() {
+    for name in [
+        "gev_pdf",
+        "gev_ln_pdf",
+        "gev_cdf",
+        "gev_sf",
+        "gpd_pdf",
+        "gpd_ln_pdf",
+        "gpd_cdf",
+        "gpd_sf",
+    ] {
+        for (i, field) in ["x", "loc", "scale", "shape"].into_iter().enumerate() {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut a = [2.73, 1.37, 2.71, 0.13, 0.0];
+                a[i] = bad;
+                assert!(
+                    matches!(call(name,&[],a),Err(Error::InvalidInput { name:n,.. }) if n == field)
+                );
+                assert!(
+                    matches!(call(name,&[],a.map(f32::from_f64)),Err(Error::InvalidInput { name:n,.. }) if n == field)
+                );
+            }
+        }
+    }
+    assert!(matches!(
+        gpd_pdf(0.0_f32, 0.0, f32::from_bits(1), 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert_eq!(gpd_cdf(0.0_f32, 0.0, f32::from_bits(1), 0.0), Ok(0.0));
 }
