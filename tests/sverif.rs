@@ -1,12 +1,33 @@
 //! Independent fresh-point replay and verification evidence guards.
 mod common;
 use ricemath_extreme::{Error, Float, LMoments, Params};
-use ricemath_extreme::{gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*, return_level::*, sample::*, threshold::*};
-trait Components<T> { fn components(self) -> Vec<T>; }
-impl<T> Components<T> for T { fn components(self) -> Vec<T> { vec![self] } }
-impl<T> Components<T> for Params<T> { fn components(self) -> Vec<T> { vec![self.loc,self.scale,self.shape] } }
-impl<T> Components<T> for LMoments<T> { fn components(self) -> Vec<T> { vec![self.l1,self.l2,self.l3,self.t3] } }
-impl<T, const N: usize> Components<T> for [T;N] { fn components(self) -> Vec<T> { Vec::from(self) } }
+use ricemath_extreme::{
+    gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
+    return_level::*, sample::*, threshold::*,
+};
+trait Components<T> {
+    fn components(self) -> Vec<T>;
+}
+impl<T> Components<T> for T {
+    fn components(self) -> Vec<T> {
+        vec![self]
+    }
+}
+impl<T> Components<T> for Params<T> {
+    fn components(self) -> Vec<T> {
+        vec![self.loc, self.scale, self.shape]
+    }
+}
+impl<T> Components<T> for LMoments<T> {
+    fn components(self) -> Vec<T> {
+        vec![self.l1, self.l2, self.l3, self.t3]
+    }
+}
+impl<T, const N: usize> Components<T> for [T; N] {
+    fn components(self) -> Vec<T> {
+        Vec::from(self)
+    }
+}
 macro_rules! dispatch {
     ($name:expr, $data:ident, $a:ident, $cov:ident, $($f:ident($($arg:expr),*));* $(;)?) => {
         match $name { $(stringify!($f) => $f($($arg),*).map(Components::components),)*
@@ -16,8 +37,8 @@ macro_rules! dispatch {
             _ => panic!("unknown function {}",$name), }
     };
 }
-fn call<T: Float>(name: &str, d: &[T], a: [T;5]) -> Result<Vec<T>,Error> {
-    let c = [[0.01,0.0,0.0],[0.0,0.02,0.0],[0.0,0.0,0.001]].map(|r| r.map(T::from_f64));
+fn call<T: Float>(name: &str, d: &[T], a: [T; 5]) -> Result<Vec<T>, Error> {
+    let c = [[0.01, 0.0, 0.0], [0.0, 0.02, 0.0], [0.0, 0.0, 0.001]].map(|r| r.map(T::from_f64));
     let rank = a[0].to_f64().to_string().parse::<usize>().unwrap_or(0);
     dispatch!(name,d,a,c,
         gev_pdf(a[0],a[1],a[2],a[3]); gev_ln_pdf(a[0],a[1],a[2],a[3]);
@@ -51,31 +72,68 @@ fn fresh<T: Float>(kind: &str) {
     let mut failures = Vec::new();
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[0] != kind { continue; }
+        if f[0] != kind {
+            continue;
+        }
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let mut a = [T::NAN;5];
-        let args: Vec<_> = f[3..8].iter().filter(|s| **s != "-").map(|s| num(s)).collect();
-        for (slot, &v) in a.iter_mut().zip(&args) { *slot = T::from_f64(v); }
-        let d: Vec<T> = if f[2] == "-" {vec![]} else {f[2].split(',').map(|s| T::from_f64(num(s))).collect()};
-        assert!(!fixtures.iter().any(|r| r.function == f[1] && r.args == args && d.is_empty() && r.sample.is_empty()),"fixture input reused: {line}");
+        let mut a = [T::NAN; 5];
+        let args: Vec<_> = f[3..8]
+            .iter()
+            .filter(|s| **s != "-")
+            .map(|s| num(s))
+            .collect();
+        for (slot, &v) in a.iter_mut().zip(&args) {
+            *slot = T::from_f64(v);
+        }
+        let d: Vec<T> = if f[2] == "-" {
+            vec![]
+        } else {
+            f[2].split(',').map(|s| T::from_f64(num(s))).collect()
+        };
+        assert!(
+            !fixtures.iter().any(|r| r.function == f[1]
+                && r.args == args
+                && d.is_empty()
+                && r.sample.is_empty()),
+            "fixture input reused: {line}"
+        );
         *seen.entry(f[1].to_string()).or_insert(0) += 1;
         let expected: Vec<_> = f[8].split(',').map(num).collect();
         let scales: Vec<_> = f[9].split(',').map(num).collect();
-        match call(f[1],&d,a) {
-            Ok(values) => { assert_eq!(values.len(),expected.len());
-                for (i,y) in values.iter().enumerate() {
-                    let bound = num(f[10])*T::EPSILON.to_f64()*scales[i];
-                    if (y.to_f64()-expected[i]).abs() > bound { failures.push(format!("{} component {i}: got {y}, O {}, bound {bound}",f[1],expected[i])); }
+        match call(f[1], &d, a) {
+            Ok(values) => {
+                assert_eq!(values.len(), expected.len());
+                for (i, y) in values.iter().enumerate() {
+                    let bound = num(f[10]) * T::EPSILON.to_f64() * scales[i];
+                    if (y.to_f64() - expected[i]).abs() > bound {
+                        failures.push(format!(
+                            "{} component {i}: got {y}, O {}, bound {bound}",
+                            f[1], expected[i]
+                        ));
+                    }
                 }
-            },
-            Err(e) => failures.push(format!("{}: {e:?}",f[1])),
+            }
+            Err(e) => failures.push(format!("{}: {e:?}", f[1])),
         }
     }
-    assert_eq!(seen.len(),51); assert!(seen.values().all(|&n| n == 3));
-    assert!(failures.is_empty(),"{}",failures.join("\n"));
+    assert_eq!(seen.len(), 51);
+    assert!(seen.values().all(|&n| n == 3));
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
-#[test] fn fresh_f64() {fresh::<f64>("float64");}
-#[test] fn fresh_f32() {fresh::<f32>("float32");}
-#[test] fn baseline_helper_is_live() {
-    assert!(common::replay::<f64,_>("gev_cdf",|_,a| gev_cdf(a[0],a[1],a[2],a[3]).map(common::Out::Value)).counts().0 > 0);
+#[test]
+fn fresh_f64() {
+    fresh::<f64>("float64");
+}
+#[test]
+fn fresh_f32() {
+    fresh::<f32>("float32");
+}
+#[test]
+fn baseline_helper_is_live() {
+    assert!(
+        common::replay::<f64, _>("gev_cdf", |_, a| gev_cdf(a[0], a[1], a[2], a[3])
+            .map(common::Out::Value))
+        .counts()
+        .0 > 0
+    );
 }
