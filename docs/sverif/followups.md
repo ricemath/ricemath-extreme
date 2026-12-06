@@ -20,3 +20,14 @@ CRITERIA:
 1. Given unresolved scalar and solver cases, when new Rust tests run, then both widths assert independent expected values or exact errors within one minute per test (tests/sverif.rs).
 2. Given each present binding, when replay tests run, then all declared functions and reachable errors have independent parity evidence and unresolved additions remain explicitly deferred (binding replay tests).
 3. Given each SKIPPED report entry, when evidence is updated, then it names a completed check or the exact unavailable tool/source and no skip is counted as success (tests/sverif.rs).
+
+KEY_TAIL: SVERIF-FIX-3-L-KURTOSIS
+TITLE: Restore GEV L-kurtosis accuracy at fresh interior shapes
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve F3 (D2.7, D7.2). Turn on f3_l_kurtosis_f64 and f3_l_kurtosis_f32 in tests/sverif.rs. Allowed files: src/lmoments.rs, tests/l_kurtosis.rs, tests/sverif.rs, spec/l_kurtosis.yaml. Improve numerical evaluation without changing independent oracle values, generator bounds, or other modules.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given the two F3 fresh inputs, when both ignored regressions are enabled, then both meet the original generated condition bounds (tests/sverif.rs).
+2. Given zero, small positive/negative shapes and existence-boundary cases, when L-kurtosis tests run, then both numeric types retain their oracle bounds and error variants (tests/l_kurtosis.rs).
