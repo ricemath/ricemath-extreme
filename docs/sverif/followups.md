@@ -9,7 +9,6 @@ CRITERIA:
 1. Given each of the 51 public functions, when its documentation is inspected and examples compile, then both supported numeric widths and its evaluation rule are documented (tests/doc_examples.rs).
 2. Given the implemented spec inventory, when the scope ledger is compared, then implemented additions are distinguished from remaining exclusions (tests/doc_examples.rs).
 3. Given unresolved core and binding cases, when project-language replay tests run, then each declared component and reachable error has independent evidence within the time limits (tests/sverif.rs and binding replay tests).
-
 KEY_TAIL: SVERIF-FIX-2-L-KURTOSIS
 TITLE: Restore GEV L-kurtosis accuracy at fresh interior shapes
 SIZE: m
