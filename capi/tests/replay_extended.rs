@@ -343,8 +343,6 @@ mod tests {
                             }),
                             wide(likelihood::gpd_score(&d, a[0], a[1], a[2])),
                         )),
-                                                    ),
-                        )),
                         "gev_return_period" => Some((
                             c_call::<$t, 1>(|o, e| {
                                 // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
@@ -399,6 +397,8 @@ mod tests {
                             wide(
                                 likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
                                     .map(|m| m.concat()),
+                            ),
+                        )),
                         "gpd_profile_log_likelihood" => Some((
                             c_call::<$t, 2>(|o, e| {
                                 // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
@@ -542,7 +542,7 @@ mod tests {
                     let (o, scale, k) = (at(&c.o), at(&c.scale), at(&c.k));
                     let bound = k * eps * scale;
                     let within = (y - o).abs() <= bound;
- if !within {
+                    if !within {
                         bad.push(format!("component {i}: {y} vs {o}, bound {bound}"));
                     }
                 }
