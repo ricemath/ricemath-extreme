@@ -215,7 +215,10 @@ fn route_map_names_each_component() {
     // component names S.
     for name in SECOND_SOLVER {
         assert!(s_route.contains(name), "{name}");
-        let n = map.iter().filter(|((f, _), r)| *f == name && r.contains('S')).count();
+        let n = map
+            .iter()
+            .filter(|((f, _), r)| *f == name && r.contains('S'))
+            .count();
         assert_eq!(n, external[name].len(), "{name}");
     }
     let components: usize = external.values().map(Vec::len).sum();
