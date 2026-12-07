@@ -101,7 +101,7 @@ fn make_class<'py>(
 
 /// The class that the ctypes layer raises for a full result code: the class of its kind, else
 /// `UnknownError`.
-fn class_of(module: &Bound<'_, PyModule>, status: i32) -> PyResult<Bound<'_, PyAny>> {
+fn class_of<'py>(module: &Bound<'py, PyModule>, status: i32) -> PyResult<Bound<'py, PyAny>> {
     let kind = rm_extreme_error_kind(status);
     let name = SUBCLASSES
         .iter()
@@ -140,15 +140,15 @@ fn error_of(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 }
 
 /// Raises the class of a full C result code with the given field name and reason.
-#[pyfunction]
-fn _raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+#[pyfunction(name = "_raise_status")]
+fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
     Err(error_of_status(py, status, name, reason)?)
 }
 
 /// Raises the Python error of a core error of the given kind (1, 2 or 3) of a function with the
 /// C parameters `loc`, `scale`, `shape`; the invalid input is `scale`.
-#[pyfunction]
-fn _raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
+#[pyfunction(name = "_raise_core")]
+fn raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
     let e = match kind {
         RM_EXTREME_INVALID_INPUT => Error::InvalidInput {
             name: "scale",
@@ -166,8 +166,8 @@ fn _raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
 }
 
 /// The module `pyrmextreme._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base = make_class(
         py,
@@ -186,7 +186,7 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module.add(name, class)?;
     }
     module.add("CLASSES", classes)?;
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_core, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_core, module)?)?;
     Ok(())
 }
