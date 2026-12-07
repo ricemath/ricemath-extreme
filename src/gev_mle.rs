@@ -200,7 +200,7 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
         Err(error) => return Err(error),
     };
     let scale = s.exp();
-    if !loc.is_finite() || !scale.is_finite() || scale <= T::ZERO && !shape.is_finite() {
+    if !loc.is_finite() || !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
         return Err(no_value("nonfinite estimate"));
     }
     Ok(Params { loc, scale, shape })

@@ -88,7 +88,7 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
         w_hi: T::ONE,
         last: None,
     };
-    let mut older = hi - lo;
+    let mut older = hi + lo;
     let mut past = hi - lo;
     let mut step = 0u16;
     while step < MAX_STEPS {
