@@ -3,14 +3,14 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 05:57:12 UTC
+Updated: 2026-12-07 12:07:44 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 16
-Commits to the 500 close: 484
+Commits main..dev-002: 27
+Commits to the 500 close: 473
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 101 | 0 | 0 | 0 |
+| 112 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
