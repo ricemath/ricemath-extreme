@@ -138,14 +138,79 @@ def inputs(name: str, case: int) -> tuple:
         (tail.startswith("return_"), [], [first,*p] if family == "gev" else [first,.37,*p]),
         (True, [], [.73 if tail == "quantile" else 2.73,*p])]
     return next((data,a) for condition,data,a in rules if condition)
+RULES_PATH = ROOT / "tests/sverif/generated/eval_rule_points.tsv"
+def coefficient_rows() -> list:
+    """f32 points of the gev_l_kurtosis series where its f64 coefficient is rounded once."""
+    f = np.float32
+    c64 = 6.0 * mp.log(2.0).__float__() - 10.0 * mp.log(1.5).__float__()
+    ln2 = f(np.log(f(2)))
+    rows = []
+    for shape in (0.0, 1e-30, -1e-30, 2.0**-60, -(2.0**-60)):
+        xi = f(shape)
+        # The series terms after the coefficient are below a quarter ulp of the coefficient.
+        if abs(xi) * 2 > np.finfo(f).eps * abs(c64) / 4:
+            message = f"shape {shape} is not below the series threshold"
+            raise ArithmeticError(message)
+        rule = f(c64) / ln2
+        caller = (f(6) * f(np.log(f(2))) - f(10) * f(np.log(f(1.5)))) / ln2
+        if rule == caller:
+            message = f"shape {shape} does not discriminate the coefficient rule"
+            raise ArithmeticError(message)
+        o = lk.oracle("gev_l_kurtosis", mp.mpf(float(xi)))
+        rows.append(["gev_l_kurtosis", "coefficient", repr(float(xi)), format(float(o), ".17g"),
+                     "-", "-", repr(float(rule)), repr(float(caller))])
+    return rows
+def caller_rows(name: str, grid: list) -> list:
+    """f32 points where caller-type arithmetic and one final f64 rounding differ."""
+    f = np.float32
+    eps = mp.mpf(float(np.finfo(f).eps))
+    rows = []
+    for shape in grid:
+        xi = f(shape)
+        x = mp.mpf(float(xi))
+        o = lk.oracle(name, x)
+        mirror = f(lk.typed_formula(name, xi))
+        once = f(float(o))
+        if mirror == once or len(rows) == 4:
+            continue
+        scale = abs(o) + abs(x * mp.diff(lambda v: lk.oracle(name, v), x))
+        error = abs(mp.mpf(float(mirror)) - o) / (eps * scale)
+        k = 2 ** max(4, int(mp.ceil(mp.log(max(1, 4 * error), 2))))
+        rows.append([name, "caller", repr(float(xi)), format(float(o), ".17g"),
+                     format(float(scale), ".17g"), str(k), repr(float(mirror)),
+                     repr(float(once))])
+    if len(rows) != 4:
+        message = f"{name}: fewer than four discriminating f32 points"
+        raise ArithmeticError(message)
+    return rows
+@mp.workdps(60)
+def rule_text() -> str:
+    """Return the evaluation-rule witness rows; the text has no date, so a rerun is identical."""
+    header = (f"# generator: tools/sverif/fresh_points.py --rules mpmath {mp.__version__} "
+              f"numpy {np.__version__}")
+    rows = [*coefficient_rows(),
+            *caller_rows("gpd_l_kurtosis", [-0.9 + i / 64 for i in range(120)]),
+            *caller_rows("gev_l_kurtosis", [-1.5 - i / 16 for i in range(64)])]
+    lines = [header, "function\trule\tshape\to\tscale\tk\trule_value\tother_value"]
+    return "\n".join([*lines, *("\t".join(r) for r in rows)]) + "\n"
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
-    if parser.parse_args().upstream_src:
+    parser.add_argument("--rules", action="store_true", help="write only the rule witnesses")
+    parser.add_argument("--stdout", action="store_true", help="print the rule witnesses")
+    options = parser.parse_args()
+    if options.upstream_src:
         parser.error(
             "upstream source reading is forbidden by PROVENANCE.md; use installed value calls"
         )
+    if options.rules:
+        text = rule_text()
+        if options.stdout:
+            print(text, end="")
+        else:
+            RULES_PATH.write_text(text)
+        return
     names = sorted({n for p in (ROOT / "src").glob("*.rs")
                     for n in __import__("re").findall(r"pub fn (\w+)<", p.read_text())})
     header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
