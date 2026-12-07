@@ -6,9 +6,7 @@ F2: all 51 functions now link the shared caller-type/coefficient rule and give u
 
 | Evidence route | Replay location and limit |
 |---|---|
-| O/X original scalar, sample, fits | Module tests through `tests/common/`; generated values.tsv twins; bounds unchanged. |
-| S replacing X | Distribution L-moments, PWM and GPD mean excess: original generator checks recorded in fixture headers; runtime replay proves O, not a fresh independent S run. |
-| O/X extended components | `tests/likelihood_info.rs`, `tests/rl_delta.rs`, `tests/gpd_profile.rs`, `tests/rlargest_pp.rs`, `tests/extremal_index.rs`, `tests/tail_index.rs`, `tests/l_kurtosis.rs` replay their generated component references. |
+| O/X and substitute S | Module fixture tests use generated references via `tests/common/`; extended modules replay component references. L-moments, PWM and GPD mean excess use generator route S instead of X; runtime replay is O, not a new S run. |
 | Fresh O and available X | `tests/sverif.rs::fresh_f32` and `fresh_f64`; all 51 functions, complete returned components; F3 witnesses remain separate. |
 | P | Each spec's named module test checks properties; `tests/replay_guard.rs` checks that broken replay values are rejected. |
 | Public errors | `all_public_positions_f32/f64` checks NaN and both infinities in scalar fields and first/middle/last data entries for all 51 functions. Integer controls, covariance and interval critical values retain their module tests. |

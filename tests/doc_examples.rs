@@ -466,14 +466,9 @@ fn scope_ledger_separates_implemented_additions_from_exclusions() {
         assert!(std::fs::read_to_string(path).expect("spec exists").contains("status: implemented"), "{spec}");
         assert!(implemented.contains(&format!("`spec/{spec}.yaml`")), "{spec}");
     }
-    for remaining in [
-        "Covariates",
-        "non-stationary",
-        "random variate",
-        "Gumbel",
-        "declustering",
-        "GEV profile",
-    ] {
+    for remaining in
+        "Covariates|non-stationary|random variate|Gumbel|declustering|GEV profile".split('|')
+    {
         assert!(exclusions.contains(remaining), "{remaining}");
     }
 }
