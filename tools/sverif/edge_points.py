@@ -48,8 +48,8 @@ def grid_rows(dtype: type) -> list[str]:
         points = [[0.73 if name.endswith("quantile") else 2.73, 1.37, 2.71, k] for k in shapes]
         if not name.endswith("quantile"):
             points += [[x, 0.0, 1.0, k] for x in sub for k in (0.0, 0.13, -0.13)]
-        for a in points:
-            a = [float(dtype(v)) for v in a]
+        for point in points:
+            a = [float(dtype(v)) for v in point]
             values, scales, _ = FP["evaluate"](name, [], a, dtype)
             if not mp.isfinite(values[0]) or abs(values[0]) > info.max:
                 continue
