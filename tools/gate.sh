@@ -246,6 +246,33 @@ mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+  cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+  wheel_root="$PWD"
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  wheels=(target/wheels/pyrmextreme-0.1.0-py3-none-*.whl)
+  if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
+    fail "expected exactly one pyrmextreme-0.1.0-py3-none-*.whl in target/wheels"
+  fi
+  case "${wheels[0]}" in *-any.whl) fail "the wheel ${wheels[0]} is pure (-any), not a platform wheel" ;; esac
+  python3 -m zipfile -l "${wheels[0]}" | grep -Eq '^pyrmextreme/_lib/(lib)?ricemath_extreme_capi\.' \
+    || fail "the wheel ${wheels[0]} holds no pyrmextreme/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
+      "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
+    "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, pyrmextreme; assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__'
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
 printf '#include "ricemath_extreme.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
