@@ -1661,3 +1661,21 @@ smoke checks: 191, ok
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-extreme-rust/go	8.200s
+ok  	github.com/ricemath/ricemath-extreme-rust/go/cgo	4.862s
+?   	github.com/ricemath/ricemath-extreme-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-extreme-rust/go	0.007s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-extreme-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGevFitMleGo-88     	       1	    223154 ns/op
+BenchmarkGevFitMleCgo-88    	       1	    115231 ns/op
+BenchmarkGevPdfGo-88        	       1	     48627 ns/op
+BenchmarkGevPdfCgo-88       	       1	     13544 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-extreme-rust/go/cgo	0.041s
+?   	github.com/ricemath/ricemath-extreme-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
