@@ -284,6 +284,8 @@ assert pyrmextreme.gev_cdf is native.gev_cdf'
     RICEMATH_EXTREME_BACKEND=pyo3 RICEMATH_EXTREME_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
     "$wheel_root/python/tests/test_replay.py" "$wheel_root/python/tests/test_import_switch.py"
+  # Information only: call time of the ctypes layer and the pyo3 module (docs/python.md).
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -I "$wheel_root/tools/bench_python_overhead.py"
 )
 
 step "Python pyo3: fmt, clippy, build into the wheel venv, error class and parity tests (python/pyo3)"

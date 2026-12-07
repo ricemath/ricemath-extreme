@@ -53,6 +53,12 @@ def _probe(*, block: bool) -> dict[str, object]:
         sys.modules.update(saved)
 
 
+def _shape(function: object) -> list[tuple[str, object, object]]:
+    """Return name, kind and default of each parameter (a built-in has no annotations)."""
+    parameters = inspect.signature(function).parameters.values()
+    return [(p.name, p.kind, p.default) for p in parameters]
+
+
 def _pyo3_present() -> bool:
     return MODULE in sys.modules or importlib.util.find_spec(MODULE) is not None
 
@@ -87,7 +93,7 @@ def test_same_signatures_and_error_classes() -> None:
     errors = importlib.import_module("pyrmextreme._errors")
     native = importlib.import_module(MODULE)
     for name, function in PUBLIC.items():
-        assert inspect.signature(getattr(native, name)) == inspect.signature(function), name
+        assert _shape(getattr(native, name)) == _shape(function), name
     for name in ERRORS:
         ctypes_mro = [c.__name__ for c in getattr(errors, name).__mro__]
         assert [c.__name__ for c in getattr(native, name).__mro__] == ctypes_mro, name

@@ -23,7 +23,7 @@ def main() -> None:
     native = importlib.import_module("pyrmextreme._native_pyo3")
     print("| function | ctypes (us/call) | pyo3 (us/call) | ratio |")
     print("| --- | ---: | ---: | ---: |")
-    number = 200_000
+    number = 20_000
     for name, args in CASES:
         times = []
         for function in (public[name], getattr(native, name)):
