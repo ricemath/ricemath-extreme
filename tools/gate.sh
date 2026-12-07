@@ -123,6 +123,58 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that a packed test or build reads.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def stop(message):
+    raise SystemExit("crates.io package: " + message)
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    stop("cargo package --list failed (exit " + str(result.returncode) + "): " + result.stderr.strip())
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    extra = any(path == e or path.startswith(e.rstrip("/") + "/") for e in EXTRA)
+    if path not in ALLOWED and not path.startswith(FOLDERS) and not extra:
+        stop("path not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        stop("required path missing from the package: " + path)
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    stop("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
