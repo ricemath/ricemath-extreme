@@ -83,6 +83,7 @@ def profiles(name: str, data: list, a: list) -> tuple:
         grad = (db if i == 0 else [-(1+xi1)/(b1+xi1*v) for v in y])
         extra = abs(xi1*sum(v*(b1-v)/(b1+xi1*v)**2 for v in y)/fb) if i == 0 else abs(xi1*lx)
         if name == gp.INTERVAL:
+            _, b, xi = mle("gpd_fit_mle", tuple(data), (a[0],))[0]
             grad = [(-(1+xi)/(b+xi*v)+(1+xi1)/(b1+xi1*v))/lx for v in y]
             extra = abs(a[1]/(2*lx))
         scales.append(abs(o)+abs(a[0]*sum(grad))+extra+
@@ -120,7 +121,7 @@ def inputs(name: str, case: int) -> tuple:
     if case == 5 and tail in ("mean", "variance", "l_moments", "l_kurtosis"):
         shape = (0.5 if tail == "variance" else 1) - 2**-12
     d = vars(gf)["_draw"]("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
-    p = [1.37, 2.71, shape]
+    p = [1.37, 271 / 100, shape]
     first = 2.73 if tail == "return_period" else 17.3
     rules = [
         (name in ei.FUNCTIONS, d, [0.73+case*0.1,2]),
@@ -136,6 +137,7 @@ def inputs(name: str, case: int) -> tuple:
         (tail.startswith("return_"), [], [first,*p] if family == "gev" else [first,.37,*p]),
         (True, [], [.73 if tail == "quantile" else 2.73,*p])]
     return next((data,a) for condition,data,a in rules if condition)
+@mp.workdps(60)
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -155,7 +157,6 @@ def main() -> None:
                                                             "score", "information")) else 6):
                 data, a = inputs(name, case)
                 data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
-                mp.mp.dps = 60
                 values, scales, external = evaluate(name, data, a, dtype)
                 k = gf.K.get(name, 1024 if "profile" in name else 16)
                 if name.endswith("l_kurtosis"):
