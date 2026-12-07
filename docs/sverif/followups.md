@@ -1,40 +1,42 @@
-KEY_TAIL: SVERIF-FIX-R3-1-BINDING-EDGE-AND-NOCONVERGENCE
-TITLE: Extend Go, wasm and ctypes error parity to infinities, ranges and NoConvergence
+KEY_TAIL: SVERIF-FIX-R4-1-SCORE-SWITCH-SECOND-ROUTE
+TITLE: Replay score, information and gradient switches against an independent derivative
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the binding part of F1 that remains open (SKIPPED D5.1, D5.2, D5.7, D5.9, D5.11, D5.12). No ignored test in tests/sverif.rs belongs to this row. The Go, wasm and ctypes edge tests check NaN only. Add both infinities and the out-of-range values that capi/tests/replay_extended.rs uses, and add one public NoConvergence witness through each binding. Preserve formulas, signatures and fixture bounds.
-Files it may change: go/edge_parity_test.go, wasm/tests/edge_parity.mjs, python/tests/test_edge_parity.py, capi/tests/.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given positive or negative infinity in each float argument of the 20 extended functions, when Go, wasm and ctypes call the function, then each returns the same error kind as the Rust call (binding test folders).
-2. Given the out-of-range values -1 and 0 and an empty data slice, when each binding calls the function, then the error kind equals the Rust error kind (binding test folders).
-3. Given the GEV and GPD MLE inputs of the Rust iteration-limit witness, when each binding calls the fit, then it returns the NoConvergence kind (binding test folders and capi/tests/).
-4. Given the binding test suites, when they run, then each new test finishes in under 5 seconds.
-KEY_TAIL: SVERIF-FIX-R3-2-CORE-SECOND-SOLVER-AND-PROTOCOLS
-TITLE: Add MLE and profile second-solver routes and full fresh protocols
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve the core part of F1 that remains open (SKIPPED D2.21, D3.8, D4.3, D4.8, D4.10, D4.12, D4.14). No ignored test in tests/sverif.rs belongs to this row. Add a second independent mpmath route S for the GEV/GPD MLE and profile functions, the likelihood and return-gradient switch points, and the full fresh integral, fit and interval protocol. D1.24 (pinned upstream documentation) stays SKIPPED unless the owner authorizes a source.
+Resolve the F1 part D3.8, D4.10 and D4.12 (SKIPPED in recheck 3). No ignored test in tests/sverif.rs belongs to this row. Add a route S for gev_score, gpd_score, gev_observed_information and gpd_observed_information (numeric first and second derivatives of an own mpmath log-likelihood), and add switch rows at abs(shape*z)=0.5 for the derivative series and abs(u)=0.5 for the return-level gradient h, on both sides of each switch, in both widths. Check that observed information is symmetric and that a diagonal covariance gives sum(g_i^2*V_ii). Preserve formulas, signatures and fixture bounds.
 Files it may change: tests/sverif.rs, tests/sverif/, tools/sverif/, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the GEV/GPD MLE and profile functions, when the fresh replay runs, then O and the second solver S agree within the generated bound in both widths (tests/sverif.rs).
-2. Given the switch points of the likelihood and return-level gradient, when they are replayed in both widths, then each result meets its generated bound (tests/sverif.rs).
-3. Given the route map in docs/sverif/report.md, when it is compared with the 51 functions, then each MLE and profile component names S (tests/sverif.rs).
-KEY_TAIL: SVERIF-FIX-R3-3-RULE-GENERATOR-PORTABLE
-TITLE: Make the f32 evaluation-rule witness rows the same on every machine
+1. Given points on both sides of abs(shape*z)=0.5, when gev_score, gpd_score and both observed_information functions are replayed in both widths, then O and the numeric-derivative route S agree within the generated bound (tests/sverif.rs).
+2. Given points on both sides of abs(u)=0.5, when both return-level gradients are replayed in both widths, then each component meets its generated bound against S (tests/sverif.rs).
+3. Given the route map in docs/sverif/report.md, when route_map_names_each_component runs, then each score and observed-information component names S (tests/sverif.rs).
+4. Given the new tests, when `cargo test --offline --test sverif` runs, then each finishes in under 5 seconds.
+KEY_TAIL: SVERIF-FIX-R4-2-FRESH-DENSITY-AND-FIT-PROTOCOL
+TITLE: Add the fresh density-integral and MLE-fit protocols
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F4. No ignored test in tests/sverif.rs belongs to this row. tools/sverif/fresh_points.py --rules uses numpy float32 log/expm1 for the mirror, and numpy selects a CPU-specific code path for these. As a result, k, rule_value and other_value differ between machines with the same tool versions. Compute the mirror in fresh_points.py with correctly rounded f32 elementary values (the mpmath value rounded once to f32), regenerate tests/sverif/generated/eval_rule_points.tsv, and make rule_generator_is_reproducible compare all columns again.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/eval_rule_points.tsv, tests/sverif.rs.
+Resolve the F1 part D4.3 and D4.8 (SKIPPED in recheck 3). No ignored test in tests/sverif.rs belongs to this row. Generate with mpmath the integral of each GEV/GPD density over its support and the numeric derivatives of cdf and sf on open support, and for fresh samples the MLE score at the fit, the PWM-start likelihood, and the fits after a location/scale transformation and a data permutation. Replay them in both widths. Preserve formulas, signatures and fixture bounds.
+Files it may change: tests/sverif.rs, tests/sverif/, tools/sverif/, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the generator, when it runs on two machines with the same mpmath and numpy versions, then the rows are identical (tests/sverif.rs rule_generator_is_reproducible).
-2. Given the regenerated rows, when f32_caller_type_arithmetic_witness and f32_coefficient_rounded_once_witness run, then they pass (tests/sverif.rs).
-3. Given rule_generator_is_reproducible, when the header matches the committed file, then it compares every column (tests/sverif.rs).
+1. Given fresh GEV and GPD parameters, when the density integral and the cdf/sf derivatives are compared with the crate pdf, cdf and sf in both widths, then each meets its generated bound (tests/sverif.rs).
+2. Given fresh samples, when gev_fit_mle and gpd_fit_mle succeed, then the score at the fit is within the generated bound of zero, the scale is positive and the GEV likelihood is not lower than at the PWM start (tests/sverif.rs).
+3. Given a location/scale transformation or a permutation of a fresh sample, when it is fitted, then the fit maps to the original fit within the generated bound (tests/sverif.rs).
+4. Given the new tests, when `cargo test --offline --test sverif` runs, then each finishes in under 5 seconds.
+KEY_TAIL: SVERIF-FIX-R4-3-ERROR-ORDER-AND-EXTREME-POSITIONS
+TITLE: Check error order and extreme finite values in every float position
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve the F1 part D3.1, D3.2 and D3.22 (SKIPPED in recheck 3). No ignored test in tests/sverif.rs belongs to this row. Add a witness that two invalid inputs report the first in signature order for each of the 51 functions; put +-0, a negative finite value, the smallest and largest subnormal, MIN_POSITIVE and MAX in every scalar float position and in first/middle/last data and covariance entries of the 41 functions outside the distribution grid; classify each f32 overflow case with a valid f64 result as NoValue without f64 inputs. Expected kinds and values come from the generators in tools/sverif/.
+Files it may change: tests/sverif.rs, tests/sverif/, tools/sverif/, docs/sverif/report.md.
+Limits: tests only.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given two invalid float arguments, when each of the 51 functions is called in both widths, then the InvalidInput error names the first argument in signature order (tests/sverif.rs).
+2. Given each extreme finite value in each scalar float position and first/middle/last data and covariance entry, when the 41 functions are called in both widths, then each returns the generated value within its bound or the generated error kind (tests/sverif.rs).
+3. Given f32 inputs whose exact result exceeds f32 MAX but not f64 MAX, when the f32 function is called, then it returns NoValue (tests/sverif.rs).
+4. Given the new tests, when `cargo test --offline --test sverif` runs, then each finishes in under 5 seconds.
