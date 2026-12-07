@@ -16,7 +16,7 @@ DATA = [1 + 0.37 * (i + 1) + 0.05 * ((i * 7) % 5) for i in range(20)]
 # Descending blocks for the r-largest likelihood; exponential quantiles over 1 for the profile.
 DOWN = sorted(DATA, reverse=True)
 EXP = [1 - math.log(1 - (i + 0.5) / 20) for i in range(20)]
-COV =[[0.1, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.01]]
+COV = [[0.1, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.01]]
 NAN = math.nan
 
 # Each row: name, data or None, floats, a function that builds the call arguments.
