@@ -389,6 +389,16 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// use ricemath_extreme::threshold::pickands_estimator;
 /// assert!(pickands_estimator(&[1.0_f64, 2.0, 4.0, 8.0], 1).is_ok());
 /// ```
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data in U; k counts order statistics; result dimensionless.
+/// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::threshold::pickands_estimator;
+/// assert!(pickands_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
+/// assert!(pickands_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
+/// ```
 pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
