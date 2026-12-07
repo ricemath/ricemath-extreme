@@ -78,7 +78,7 @@ def test_nan_is_invalid_input(
     function = getattr(rx, name + suffix)
     function(*build(data, args))
     for i in range(len(args)):
-        edited = list(args)
+        edited = args.copy()
         edited[i] = NAN
         with pytest.raises(rx.InvalidInputError):
             function(*build(data, edited))
