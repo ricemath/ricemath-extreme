@@ -366,7 +366,12 @@ export function gpd_l_kurtosis(shape: number): number {
  * @param shape Finite unitless shape.
  * @returns Level in data units. */
 // prettier-ignore
-export function gev_return_level(period: number, loc: number, scale: number, shape: number): number {
+export function gev_return_level(
+  period: number,
+  loc: number,
+  scale: number,
+  shape: number,
+): number {
   return call((): number => engine().f64.gevReturnLevel(period, loc, scale, shape));
 }
 /** GEV return level gradient.
@@ -377,7 +382,12 @@ export function gev_return_level(period: number, loc: number, scale: number, sha
  * @param shape Finite unitless shape.
  * @returns Column in loc, scale, shape order; derivative units are 1, 1, data. */
 // prettier-ignore
-export function gev_return_level_gradient(period: number, loc: number, scale: number, shape: number): Grid {
+export function gev_return_level_gradient(
+  period: number,
+  loc: number,
+  scale: number,
+  shape: number,
+): Grid {
   return call((): Grid => column(engine().f64.gevReturnLevelGradient(period, loc, scale, shape)));
 }
 /** GEV return level variance.
@@ -389,7 +399,13 @@ export function gev_return_level_gradient(period: number, loc: number, scale: nu
  * @param cov Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.
  * @returns Variance in squared data units. */
 // prettier-ignore
-export function gev_return_level_variance(period: number, loc: number, scale: number, shape: number, cov: Grid): number {
+export function gev_return_level_variance(
+  period: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  cov: Grid,
+): number {
   return call((): number =>
     engine().f64.gevReturnLevelVariance(period, loc, scale, shape, covariance(cov)),
   );
