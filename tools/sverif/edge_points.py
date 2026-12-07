@@ -17,6 +17,8 @@ def os_rows(dtype: type) -> list[str]:
             continue
         for case in range(3):
             data, a = FP["inputs"](name, case)
+            if name.endswith(("mean", "variance", "l_moments")):
+                a = [0.0, 1.0, a[2]]  # route S integrates the standard quantile only
             data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
             fields = (("l1", "l2", "l3", "t3") if "l_moments" in name else
                       (("loc", "scale", "shape") if "fit_" in name else ("-",)))
