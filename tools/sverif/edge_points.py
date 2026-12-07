@@ -63,14 +63,19 @@ def own_ll(family: str, data: list, p: tuple) -> object:
 def s_scale(y: list, xi: object) -> object:
     """Route S profile scale: numeric scale score of own_ll, Illinois bracket solver."""
     lower = max(mp.mpf(0), -xi * max(y))
-    def score(b: object) -> object:
-        return mp.diff(lambda q: own_ll("gpd", y, (q, xi)), b)
-    lo, hi = lower * (1 + mp.mpf("1e-30")) + mp.mpf("1e-30"), max(mp.fsum(y), 4 * lower)
+    # The score is taken in t = log(b), so the numeric step never leaves the support.
+    def score(t: object) -> object:
+        return mp.diff(lambda q: own_ll("gpd", y, (mp.exp(q), xi)), t)
+    lo = mp.log(lower * (1 + mp.mpf("1e-8")) if lower > 0 else mp.fsum(y) * mp.mpf("1e-5"))
+    hi = mp.log(max(mp.fsum(y), 4 * lower))
     while score(hi) > 0:
-        hi *= 2
+        hi += 1
     while score(lo) < 0:
-        lo = (lo + lower) / 2
-    return mp.findroot(score, (lo, hi), solver="illinois")
+        lo = mp.log((mp.exp(lo) + lower) / 2) if lower > 0 else lo - 1
+    return mp.exp(mp.findroot(score, (lo, hi), solver="illinois", tol=TOL))
+
+
+TOL = mp.mpf(10) ** -40  # squared residual of a numeric score at 45 digits
 
 
 def s_gpd_shape(y: list, start: object) -> object:
@@ -78,7 +83,7 @@ def s_gpd_shape(y: list, start: object) -> object:
     def score(x: object) -> object:
         b = s_scale(y, x)
         return mp.diff(lambda q: own_ll("gpd", y, (b, q)), x)
-    return mp.findroot(score, (start - mp.mpf("0.05"), start + mp.mpf("0.05")))
+    return mp.findroot(score, (start - mp.mpf("0.05"), start + mp.mpf("0.05")), tol=TOL)
 
 
 def second(name: str, data: list, a: list) -> list:
@@ -90,7 +95,7 @@ def second(name: str, data: list, a: list) -> list:
             def grad(*p: object) -> list:
                 return [mp.diff(lambda *q: own_ll("gev", data, q), p,
                                 tuple(int(i == j) for j in range(3))) for i in range(3)]
-            sol = mp.findroot(grad, [pw["loc"], pw["scale"], pw["shape"]])
+            sol = mp.findroot(grad, [pw["loc"], pw["scale"], pw["shape"]], tol=TOL)
             return [sol[0], sol[1], sol[2]]
         y = [mp.mpf(v) - mp.mpf(a[0]) for v in data]
         if name == "gpd_profile_log_likelihood":
@@ -107,7 +112,7 @@ def second(name: str, data: list, a: list) -> list:
             near, far = xi, xi + step
             while crossing(far) < 0:
                 near, far = far, far + step
-            roots.append(mp.findroot(crossing, (near, far), solver="illinois"))
+            roots.append(mp.findroot(crossing, (near, far), solver="illinois", tol=TOL))
         return roots
 
 
