@@ -1628,4 +1628,29 @@ All checks passed!
 ...ss................................................................... [ 52%]
 ................................................................         [100%]
 134 passed, 2 skipped in 11.47s
-.
+...                                                                      [100%]
+3 passed in 1.72s
+
+== C library: the header is generated and valid C99
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+smoke checks: 191, ok
+
+== C library: the header names equal the exported symbols
+
+== C library: no_std code on the host
+   Compiling ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.38s
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
+   Compiling ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.92s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
