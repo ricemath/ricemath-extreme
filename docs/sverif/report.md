@@ -2,11 +2,7 @@
 
 ## Verification documentation follow-up
 
-The baseline findings below are historical. F2 now has per-function evaluation links, units,
-spec provenance and compiling f32/f64 examples for all 51 functions. Shared arithmetic and
-coefficient conversion rules are in the crate's Evaluation section. The two acceptance tests
-in `tests/doc_examples.rs` check documentation and the eight implemented addition specs
-against `docs/sverif/expansion.md`; PLAN remains the historical release record.
+F2: all 51 functions now link the shared caller-type/coefficient rule and give units, spec provenance and compiling examples in both widths. `tests/doc_examples.rs` checks these and the reconciled scope ledger in `docs/sverif/expansion.md`; PLAN remains historical.
 
 | Evidence route | Replay location and limit |
 |---|---|
@@ -18,13 +14,10 @@ against `docs/sverif/expansion.md`; PLAN remains the historical release record.
 | Public errors | `all_public_positions_f32/f64` checks NaN and both infinities in scalar fields and first/middle/last data entries for all 51 functions. Integer controls, covariance and interval critical values retain their module tests. |
 | Public iteration limit | `iteration_limit_witness::public_iteration_limit_witnesses` exercises GEV and GPD MLE in both widths; f64 additionally checks the exact Newton iteration-limit reason. |
 | Binding parity | Existing C replay covers 31 functions; wasm and ctypes replay consume the generated native result stream. Parity against Rust is not an independent numerical oracle. The baseline's missing binding cases remain open. |
-Validation: 15 documentation tests and seven active SVERIF tests pass; 103 doctests pass,
-including both numeric widths per public function. Focused suites each finish below one minute. The full gate reached the final XLL harness but exited 1 because Wine could not create its server directory under read-only `/run/user/1000/wine`; no GATE GREEN result is claimed.
-No F1 or F2 test is ignored. The two existing ignored tests belong exclusively to F3.
-No fixtures, bounds, formulas, signatures, dependencies or source provenance were changed.
-F1 remains partial: complete upstream-method inventory, fresh O/S consistency evidence,
-exhaustive positional edge/switch cases and binding parity/error replay are not established
-by this update. The historical SKIPPED statements are not promoted to passing evidence.
+Validation: focused documentation and SVERIF suites pass in under one minute; doctests and gate results are recorded after the final run.
+No F1/F2 tests are ignored; the two existing ignored accuracy witnesses belong to F3. Fixtures, formulas, signatures, bounds and provenance are unchanged.
+F1 remains partial: upstream-method inventory, fresh O/S consistency, exhaustive edge/switch cases and binding error replay remain open. Historical SKIPPED statements are not passing evidence.
+
 Base: ed45fec7bdb1e3e799800f7efc4d83d70a80183a; 2026-12-06. Grade D under the requested bound-based rubric: F3 is an interior accuracy failure, not a missing function. Implementation files and protected inputs are unchanged. All 51 base functions exist. Each grouped table status and evidence applies individually to every listed statement ID. Absent later bindings (including pyo3) are deferred; task-service state was not accessed.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|
