@@ -268,7 +268,7 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 /// # Evaluation
 /// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data, threshold, loc, scale in U; exposure counts blocks; log likelihood depends on U.
+/// Units: data, threshold, loc, scale in U; blocks counts exposure in blocks; log likelihood depends on U.
 /// Provenance: definitions in `spec/rlargest_pp.yaml`; source text read status is recorded there.
 /// ```
 /// use ricemath_extreme::likelihood::point_process_log_likelihood;
