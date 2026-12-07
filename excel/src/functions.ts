@@ -365,7 +365,6 @@ export function gpd_l_kurtosis(shape: number): number {
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Level in data units. */
-// prettier-ignore
 export function gev_return_level(
   period: number,
   loc: number,
@@ -373,7 +372,7 @@ export function gev_return_level(
   shape: number,
 ): number {
   return call((): number => engine().f64.gevReturnLevel(period, loc, scale, shape));
-};
+}
 /** GEV return level gradient.
  * @customfunction GEV_RETURN_LEVEL_GRADIENT
  * @param period Finite blocks > 1.
@@ -381,7 +380,6 @@ export function gev_return_level(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Column in loc, scale, shape order; derivative units are 1, 1, data. */
-// prettier-ignore
 export function gev_return_level_gradient(
   period: number,
   loc: number,
@@ -389,7 +387,7 @@ export function gev_return_level_gradient(
   shape: number,
 ): Grid {
   return call((): Grid => column(engine().f64.gevReturnLevelGradient(period, loc, scale, shape)));
-};
+}
 /** GEV return level variance.
  * @customfunction GEV_RETURN_LEVEL_VARIANCE
  * @param period Finite blocks > 1.
@@ -398,7 +396,6 @@ export function gev_return_level_gradient(
  * @param shape Finite unitless shape.
  * @param cov Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.
  * @returns Variance in squared data units. */
-// prettier-ignore
 export function gev_return_level_variance(
   period: number,
   loc: number,
@@ -409,7 +406,7 @@ export function gev_return_level_variance(
   return call((): number =>
     engine().f64.gevReturnLevelVariance(period, loc, scale, shape, covariance(cov)),
   );
-};
+}
 /** GEV return level interval.
  * @customfunction GEV_RETURN_LEVEL_INTERVAL
  * @param period Finite blocks > 1.
@@ -419,7 +416,6 @@ export function gev_return_level_variance(
  * @param cov Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.
  * @param z Finite positive unitless normal critical value.
  * @returns Column [lower, upper], in data units. */
-// prettier-ignore
 export function gev_return_level_interval(
   period: number,
   loc: number,
@@ -431,7 +427,7 @@ export function gev_return_level_interval(
   return call((): Grid =>
     column(engine().f64.gevReturnLevelInterval(period, loc, scale, shape, covariance(cov), z)),
   );
-};
+}
 /** GEV return period.
  * @customfunction GEV_RETURN_PERIOD
  * @param level Finite level in data units.
@@ -439,7 +435,6 @@ export function gev_return_level_interval(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Return period in blocks. */
-// prettier-ignore
 export function gev_return_period(
   level: number,
   loc: number,
@@ -447,7 +442,7 @@ export function gev_return_period(
   shape: number,
 ): number {
   return call((): number => engine().f64.gevReturnPeriod(level, loc, scale, shape));
-};
+}
 /** GPD return level.
  * @customfunction GPD_RETURN_LEVEL
  * @param period Finite observations > 0; period * rate >= 1.
@@ -456,7 +451,6 @@ export function gev_return_period(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Level in data units. */
-// prettier-ignore
 export function gpd_return_level(
   period: number,
   rate: number,
@@ -465,7 +459,7 @@ export function gpd_return_level(
   shape: number,
 ): number {
   return call((): number => engine().f64.gpdReturnLevel(period, rate, threshold, scale, shape));
-};
+}
 /** GPD return level gradient.
  * @customfunction GPD_RETURN_LEVEL_GRADIENT
  * @param period Finite observations > 0; period * rate >= 1.
@@ -474,7 +468,6 @@ export function gpd_return_level(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Column in rate, scale, shape order; derivative units are data, 1, data. */
-// prettier-ignore
 export function gpd_return_level_gradient(
   period: number,
   rate: number,
@@ -485,7 +478,7 @@ export function gpd_return_level_gradient(
   return call((): Grid =>
     column(engine().f64.gpdReturnLevelGradient(period, rate, threshold, scale, shape)),
   );
-};
+}
 /** GPD return level variance.
  * @customfunction GPD_RETURN_LEVEL_VARIANCE
  * @param period Finite observations > 0; period * rate >= 1.
@@ -495,7 +488,6 @@ export function gpd_return_level_gradient(
  * @param shape Finite unitless shape.
  * @param cov Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.
  * @returns Variance in squared data units. */
-// prettier-ignore
 export function gpd_return_level_variance(
   period: number,
   rate: number,
@@ -507,7 +499,7 @@ export function gpd_return_level_variance(
   return call((): number =>
     engine().f64.gpdReturnLevelVariance(period, rate, threshold, scale, shape, covariance(cov)),
   );
-};
+}
 /** GPD return level interval.
  * @customfunction GPD_RETURN_LEVEL_INTERVAL
  * @param period Finite observations > 0; period * rate >= 1.
@@ -518,7 +510,6 @@ export function gpd_return_level_variance(
  * @param cov Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.
  * @param z Finite positive unitless normal critical value.
  * @returns Column [lower, upper], in data units. */
-// prettier-ignore
 export function gpd_return_level_interval(
   period: number,
   rate: number,
@@ -528,8 +519,20 @@ export function gpd_return_level_interval(
   cov: Grid,
   z: number,
 ): Grid {
-  return call((): Grid => column(engine().f64.gpdReturnLevelInterval(period, rate, threshold, scale, shape, covariance(cov), z)));
-};
+  return call((): Grid =>
+    column(
+      engine().f64.gpdReturnLevelInterval(
+        period,
+        rate,
+        threshold,
+        scale,
+        shape,
+        covariance(cov),
+        z,
+      ),
+    ),
+  );
+}
 /** GPD return period.
  * @customfunction GPD_RETURN_PERIOD
  * @param level Finite level in data units; at least threshold.
@@ -538,7 +541,6 @@ export function gpd_return_level_interval(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Return period in observations. */
-// prettier-ignore
 export function gpd_return_period(
   level: number,
   rate: number,
@@ -547,7 +549,7 @@ export function gpd_return_period(
   shape: number,
 ): number {
   return call((): number => engine().f64.gpdReturnPeriod(level, rate, threshold, scale, shape));
-};
+}
 /** Sample L-moments.
  * @customfunction SAMPLE_L_MOMENTS
  * @param data At least 3 finite ascending values with positive L2, in data units, row by row.
@@ -658,7 +660,6 @@ export function pickands_estimator(data: Grid, k: number): number {
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape below 1.
  * @returns Mean excess in data units. */
-// prettier-ignore
 export function gpd_mean_excess(
   level: number,
   threshold: number,
@@ -666,4 +667,4 @@ export function gpd_mean_excess(
   shape: number,
 ): number {
   return call((): number => engine().f64.gpdMeanExcess(level, threshold, scale, shape));
-};
+}

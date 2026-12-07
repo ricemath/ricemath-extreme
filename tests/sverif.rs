@@ -1,5 +1,7 @@
 //! Independent fresh-point replay and verification evidence guards.
 mod common;
+#[path = "sverif/iteration_limit_witness.rs"]
+mod iteration_limit_witness;
 use ricemath_extreme::{Error, Float, LMoments, Params};
 use ricemath_extreme::{
     gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
@@ -180,4 +182,91 @@ fn positional_nonfinite_and_typed_overflow() {
         Err(Error::NoValue { .. })
     ));
     assert_eq!(gpd_cdf(0.0_f32, 0.0, f32::from_bits(1), 0.0), Ok(0.0));
+}
+
+fn positional_replay<T: Float>(kind: &str) {
+    // Given independent valid inputs, when one position is nonfinite, then its field is reported.
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let mut seen = std::collections::BTreeSet::new();
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[0] != kind || !seen.insert(f[1]) {
+            continue;
+        }
+        let d: Vec<T> = f[2]
+            .split(',')
+            .filter_map(|s| s.parse::<f64>().ok())
+            .map(T::from_f64)
+            .collect();
+        let a = core::array::from_fn(|i| T::from_f64(f[i + 3].parse().unwrap_or(f64::NAN)));
+        let fields = match f[1] {
+            "gev_quantile" | "gpd_quantile" => "p loc scale shape",
+            "gev_l_kurtosis" | "gpd_l_kurtosis" => "shape",
+            "gev_fit_pwm" | "gev_fit_mle" | "sample_l_moments" | "hill_estimator"
+            | "moment_estimator" | "pickands_estimator" => "",
+            "gpd_fit_pwm"
+            | "gpd_fit_mle"
+            | "mean_excess"
+            | "runs_cluster_count"
+            | "runs_extremal_index"
+            | "intervals_extremal_index" => "threshold",
+            "gpd_profile_log_likelihood" => "threshold shape",
+            "gpd_shape_profile_interval" => "threshold critical",
+            "gev_r_largest_log_likelihood" => "- - loc scale shape",
+            "point_process_log_likelihood" => "threshold blocks loc scale shape",
+            "gpd_mean_excess" => "level threshold scale shape",
+            name if name.contains("return") => {
+                match (name.starts_with("gpd"), name.ends_with("period")) {
+                    (true, true) => "level rate threshold scale shape",
+                    (false, true) => "level loc scale shape",
+                    (true, false) => "period rate threshold scale shape",
+                    (false, false) => "period loc scale shape",
+                }
+            }
+            name if name.ends_with("pdf") || name.ends_with("cdf") || name.ends_with("sf") => {
+                "x loc scale shape"
+            }
+            name if name.starts_with("gpd") && !d.is_empty() => "threshold scale shape",
+            _ => "loc scale shape",
+        };
+        for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+            for (i, field) in fields
+                .split_whitespace()
+                .enumerate()
+                .filter(|(_, f)| *f != "-")
+            {
+                let mut changed = a;
+                changed[i] = bad;
+                assert!(
+                    matches!(call(f[1], &d, changed), Err(Error::InvalidInput { name, .. }) if name == field),
+                    "{}: {field}",
+                    f[1]
+                );
+            }
+            if !d.is_empty() {
+                for index in [0, d.len() / 2, d.len() - 1] {
+                    let mut changed = d.clone();
+                    changed[index] = bad;
+                    assert!(
+                        matches!(
+                            call(f[1], &changed, a),
+                            Err(Error::InvalidInput { name: "data", .. })
+                        ),
+                        "{}: data[{index}]",
+                        f[1]
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 51);
+}
+
+#[test]
+fn all_public_positions_f64() {
+    positional_replay::<f64>("float64");
+}
+#[test]
+fn all_public_positions_f32() {
+    positional_replay::<f32>("float32");
 }

@@ -2,6 +2,9 @@
 //! generalized Pareto (GPD) distributions, return levels, moments and L-moments, and fits by
 //! probability-weighted moments and by maximum likelihood.
 //!
+//! Evaluation rule: each function takes the caller's float type (`f32` or `f64`) and computes
+//! in that type; coefficients are converted from the stored `f64` constants to that type.
+//!
 //! The shape `xi` follows Coles: the GEV distribution function is
 //! `exp(-(1 + xi z)^(-1/xi))` and the GPD distribution function is `1 - (1 + xi z)^(-1/xi)`,
 //! with `z = (x - loc) / scale`; `xi = 0` is the Gumbel and the exponential limit. scipy's
@@ -13,6 +16,13 @@
 //! The crate is unit-neutral: `x`, `loc`, `scale`, a threshold and a return level are in the
 //! unit of the data; probabilities, the shape, a return period (in blocks or in observations)
 //! and a rate of exceedance have no unit.
+//!
+//! # Evaluation
+//!
+//! Floating arithmetic runs in the caller type (`f32` or `f64`), including series and solvers.
+//! Transcendental calls use matching `libm` widths. Stored f64 method coefficients are converted
+//! to the caller type before arithmetic; the algorithm is not evaluated in f64 and rounded once.
+//! Per-function documentation gives units and the defining spec's provenance/read status.
 //!
 //! `PLAN.md` in the repository lists the rows that build the crate. Every function module is
 //! written, and each function is re-exported at the crate root: `ricemath_extreme::gev_cdf`

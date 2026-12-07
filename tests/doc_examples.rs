@@ -411,3 +411,64 @@ fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme:
     ));
     Ok(())
 }
+
+#[test]
+fn every_public_function_documents_rule_unit_and_examples() {
+    // Given every public function, when docs compile, then both widths and evaluation rules are explicit.
+    let mut count = 0;
+    for entry in std::fs::read_dir("src").expect("src directory") {
+        let path = entry.expect("source entry").path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("source text");
+        let mut doc = String::new();
+        for line in text.lines() {
+            if line.starts_with("///") {
+                doc.push_str(line);
+                doc.push('\n');
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split('<').next().expect("function name");
+                for required in [
+                    "Evaluation:",
+                    "caller type and coefficients](crate#evaluation)",
+                    "Units:",
+                    "Provenance:",
+                    &format!("{name}::<f32>"),
+                    &format!("{name}::<f64>"),
+                ] {
+                    assert!(doc.contains(required), "{name}: missing {required}");
+                }
+                count += 1;
+                doc.clear();
+            } else if !line.starts_with("#[") {
+                doc.clear();
+            }
+        }
+    }
+    assert_eq!(count, 51);
+    let shared = include_str!("../src/lib.rs");
+    assert!(shared.contains("# Evaluation") && shared.contains("before arithmetic"));
+}
+
+#[test]
+fn scope_ledger_separates_implemented_additions_from_exclusions() {
+    // Given implemented specs, when compared with the ledger, then additions and exclusions are distinct.
+    let ledger = include_str!("../docs/sverif/expansion.md");
+    let (implemented, exclusions) = ledger
+        .split_once("## Implemented additions")
+        .expect("implemented ledger")
+        .1
+        .split_once("## Remaining exclusions")
+        .expect("exclusions ledger");
+    for spec in "extremal_index gpd_profile l_kurtosis likelihood_info return_level_delta return_period rlargest_pp tail_index".split_whitespace() {
+        let path = format!("{}/spec/{spec}.yaml", env!("CARGO_MANIFEST_DIR"));
+        assert!(std::fs::read_to_string(path).expect("spec exists").contains("status: implemented"), "{spec}");
+        assert!(implemented.contains(&format!("`spec/{spec}.yaml`")), "{spec}");
+    }
+    for remaining in
+        "Covariates|non-stationary|random variate|Gumbel|declustering|GEV profile".split('|')
+    {
+        assert!(exclusions.contains(remaining), "{remaining}");
+    }
+}
