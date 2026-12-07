@@ -1,0 +1,5 @@
+Wrap long function signatures in excel/src/functions.ts to Prettier style
+
+Prettier is not installed here, so the 11 signatures over 100 columns were wrapped by hand, one parameter per line with trailing comma.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
