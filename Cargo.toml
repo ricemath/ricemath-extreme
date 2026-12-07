@@ -9,11 +9,6 @@ readme = "README.md"
 keywords = ["extreme-value", "gev", "gpd", "l-moments", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-extreme-rust"
-include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
-    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
-]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 # Oracle generation and worker records are not needed to build or test the crate archive.
