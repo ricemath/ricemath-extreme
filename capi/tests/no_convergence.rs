@@ -37,7 +37,10 @@ mod tests {
         let start = std::time::Instant::now();
         let gev = [0.5_f64, 0.5, 0.5, 100.0, 100.0];
         let gpd = [1.0_f64, 2.0, 3.0, 4.0, 1000.0, 1e6];
-        assert!(matches!(gev_fit_mle(&gev), Err(Error::NoConvergence { .. })));
+        assert!(matches!(
+            gev_fit_mle(&gev),
+            Err(Error::NoConvergence { .. })
+        ));
         assert!(matches!(
             gpd_fit_mle(&gpd, 0.0),
             Err(Error::NoConvergence { .. })
