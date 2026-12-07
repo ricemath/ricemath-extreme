@@ -276,7 +276,11 @@ mod tests {
         let mut out = 12_345_usize;
         let mut detail = blank();
         let code = f(&raw mut out, &raw mut detail);
-        let value = if code == 0 { out as f64 } else { MARKER };
+        let value = if code == 0 {
+            f64::from(u32::try_from(out).unwrap())
+        } else {
+            MARKER
+        };
         assert!(code == 0 || out == 12_345, "the C call wrote out on error");
         COut {
             code,
@@ -289,131 +293,205 @@ mod tests {
     }
 
     macro_rules! runner {
-        ($run:ident, $t:ty, $glk:ident $plk:ident $gs:ident $goi:ident $ps:ident $poi:ident
+        ($m:ident, $run:ident, $t:ty, $glk:ident $plk:ident $gs:ident $goi:ident $ps:ident $poi:ident
          $grp:ident $prp:ident $grli:ident $prli:ident $pll:ident $spi:ident $rl:ident $pp:ident
          $rcc:ident $rei:ident $iei:ident $hill:ident $mom:ident $pick:ident) => {
-            fn $run(c: &Case) -> (COut, Result<Vec<f64>, Error>) {
-                let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
-                let a = c.a.map(<$t>::from_f64);
-                let cov = c.cov.map(|r| r.map(<$t>::from_f64));
-                let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
-                let cp: *const $t = cov.as_ptr().cast();
-                // SAFETY (all calls below): the data, covariance, output and detail storage is live,
-                // aligned and valid for the lengths that each C function reads or writes.
-                match c.function.as_str() {
-                    "gev_l_kurtosis" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $glk(a[0], o, e) }),
-                        wide(lmoments::gev_l_kurtosis(a[0]).map(|v| [v])),
-                    ),
-                    "gpd_l_kurtosis" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $plk(a[0], o, e) }),
-                        wide(lmoments::gpd_l_kurtosis(a[0]).map(|v| [v])),
-                    ),
-                    "gev_score" => (
-                        c_call::<$t, 3>(|o, e| unsafe { $gs(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(likelihood::gev_score(&d, a[0], a[1], a[2])),
-                    ),
-                    "gev_observed_information" => (
-                        c_call::<$t, 9>(|o, e| unsafe { $goi(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(
-                            likelihood::gev_observed_information(&d, a[0], a[1], a[2])
-                                .map(|m| m.concat()),
-                        ),
-                    ),
-                    "gpd_score" => (
-                        c_call::<$t, 2>(|o, e| unsafe { $ps(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(likelihood::gpd_score(&d, a[0], a[1], a[2])),
-                    ),
-                    "gpd_observed_information" => (
-                        c_call::<$t, 4>(|o, e| unsafe { $poi(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(
-                            likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
-                                .map(|m| m.concat()),
-                        ),
-                    ),
-                    "gev_return_period" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $grp(a[0], a[1], a[2], a[3], o, e) }),
-                        wide(return_level::gev_return_period(a[0], a[1], a[2], a[3]).map(|v| [v])),
-                    ),
-                    "gpd_return_period" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $prp(a[0], a[1], a[2], a[3], a[4], o, e) }),
-                        wide(
-                            return_level::gpd_return_period(a[0], a[1], a[2], a[3], a[4])
-                                .map(|v| [v]),
-                        ),
-                    ),
-                    "gev_return_level_interval" => (
-                        c_call::<$t, 2>(|o, e| unsafe {
-                            $grli(a[0], a[1], a[2], a[3], cp, a[5], o, e)
-                        }),
-                        wide(return_level::gev_return_level_interval(
-                            a[0], a[1], a[2], a[3], &cov, a[5],
+            mod $m {
+                use super::*;
+                pub(super) fn first(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
+                    let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
+                    let a = c.a.map(<$t>::from_f64);
+                    let cov = c.cov.map(|r| r.map(<$t>::from_f64));
+                    let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
+                    let cp: *const $t = cov.as_ptr().cast();
+                    match c.function.as_str() {
+                        "gev_l_kurtosis" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $glk(a[0], o, e) }
+                            }),
+                            wide(lmoments::gev_l_kurtosis(a[0]).map(|v| [v])),
                         )),
-                    ),
-                    "gpd_return_level_interval" => (
-                        c_call::<$t, 2>(|o, e| unsafe {
-                            $prli(a[0], a[1], a[2], a[3], a[4], cp, a[5], o, e)
-                        }),
-                        wide(return_level::gpd_return_level_interval(
-                            a[0], a[1], a[2], a[3], a[4], &cov, a[5],
+                        "gpd_l_kurtosis" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $plk(a[0], o, e) }
+                            }),
+                            wide(lmoments::gpd_l_kurtosis(a[0]).map(|v| [v])),
                         )),
-                    ),
-                    "gpd_profile_log_likelihood" => (
-                        c_call::<$t, 2>(|o, e| unsafe { $pll(dp, dl, a[0], a[1], o, e) }),
-                        wide(gpd_mle::gpd_profile_log_likelihood(&d, a[0], a[1])),
-                    ),
-                    "gpd_shape_profile_interval" => (
-                        c_call::<$t, 2>(|o, e| unsafe { $spi(dp, dl, a[0], a[1], o, e) }),
-                        wide(gpd_mle::gpd_shape_profile_interval(&d, a[0], a[1])),
-                    ),
-                    "gev_r_largest_log_likelihood" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $rl(dp, dl, n, a[0], a[1], a[2], o, e) }),
-                        wide(
-                            likelihood::gev_r_largest_log_likelihood(&d, n, a[0], a[1], a[2])
-                                .map(|v| [v]),
-                        ),
-                    ),
-                    "point_process_log_likelihood" => (
-                        c_call::<$t, 1>(|o, e| unsafe {
-                            $pp(dp, dl, a[0], a[1], a[2], a[3], a[4], o, e)
-                        }),
-                        wide(
-                            likelihood::point_process_log_likelihood(
-                                &d, a[0], a[1], a[2], a[3], a[4],
-                            )
-                            .map(|v| [v]),
-                        ),
-                    ),
-                    "runs_cluster_count" => (
-                        c_count(|o, e| unsafe { $rcc(dp, dl, a[0], n, o, e) }),
-                        threshold::runs_cluster_count(&d, a[0], n).map(|v| vec![v as f64]),
-                    ),
-                    "runs_extremal_index" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $rei(dp, dl, a[0], n, o, e) }),
-                        wide(threshold::runs_extremal_index(&d, a[0], n).map(|v| [v])),
-                    ),
-                    "intervals_extremal_index" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $iei(dp, dl, a[0], o, e) }),
-                        wide(threshold::intervals_extremal_index(&d, a[0]).map(|v| [v])),
-                    ),
-                    "hill_estimator" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $hill(dp, dl, n, o, e) }),
-                        wide(threshold::hill_estimator(&d, n).map(|v| [v])),
-                    ),
-                    "moment_estimator" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $mom(dp, dl, n, o, e) }),
-                        wide(threshold::moment_estimator(&d, n).map(|v| [v])),
-                    ),
-                    "pickands_estimator" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $pick(dp, dl, n, o, e) }),
-                        wide(threshold::pickands_estimator(&d, n).map(|v| [v])),
-                    ),
-                    other => panic!("uncovered function {other}"),
+                        "gev_score" => Some((
+                            c_call::<$t, 3>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $gs(dp, dl, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(likelihood::gev_score(&d, a[0], a[1], a[2])),
+                        )),
+                        "gev_observed_information" => Some((
+                            c_call::<$t, 9>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $goi(dp, dl, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(
+                                likelihood::gev_observed_information(&d, a[0], a[1], a[2])
+                                    .map(|m| m.concat()),
+                            ),
+                        )),
+                        "gpd_score" => Some((
+                            c_call::<$t, 2>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $ps(dp, dl, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(likelihood::gpd_score(&d, a[0], a[1], a[2])),
+                        )),
+                        "gpd_observed_information" => Some((
+                            c_call::<$t, 4>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $poi(dp, dl, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(
+                                likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
+                                    .map(|m| m.concat()),
+                            ),
+                        )),
+                        "gev_return_period" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $grp(a[0], a[1], a[2], a[3], o, e) }
+                            }),
+                            wide(
+                                return_level::gev_return_period(a[0], a[1], a[2], a[3])
+                                    .map(|v| [v]),
+                            ),
+                        )),
+                        "gpd_return_period" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $prp(a[0], a[1], a[2], a[3], a[4], o, e) }
+                            }),
+                            wide(
+                                return_level::gpd_return_period(a[0], a[1], a[2], a[3], a[4])
+                                    .map(|v| [v]),
+                            ),
+                        )),
+                        "gev_return_level_interval" => Some((
+                            c_call::<$t, 2>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $grli(a[0], a[1], a[2], a[3], cp, a[5], o, e) }
+                            }),
+                            wide(return_level::gev_return_level_interval(
+                                a[0], a[1], a[2], a[3], &cov, a[5],
+                            )),
+                        )),
+                        "gpd_return_level_interval" => Some((
+                            c_call::<$t, 2>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $prli(a[0], a[1], a[2], a[3], a[4], cp, a[5], o, e) }
+                            }),
+                            wide(return_level::gpd_return_level_interval(
+                                a[0], a[1], a[2], a[3], a[4], &cov, a[5],
+                            )),
+                        )),
+                        _ => None,
+                    }
                 }
+                pub(super) fn second(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
+                    let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
+                    let a = c.a.map(<$t>::from_f64);
+                    let cov = c.cov.map(|r| r.map(<$t>::from_f64));
+                    let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
+                    let cp: *const $t = cov.as_ptr().cast();
+                    match c.function.as_str() {
+                        "gpd_profile_log_likelihood" => Some((
+                            c_call::<$t, 2>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $pll(dp, dl, a[0], a[1], o, e) }
+                            }),
+                            wide(gpd_mle::gpd_profile_log_likelihood(&d, a[0], a[1])),
+                        )),
+                        "gpd_shape_profile_interval" => Some((
+                            c_call::<$t, 2>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $spi(dp, dl, a[0], a[1], o, e) }
+                            }),
+                            wide(gpd_mle::gpd_shape_profile_interval(&d, a[0], a[1])),
+                        )),
+                        "gev_r_largest_log_likelihood" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $rl(dp, dl, n, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(
+                                likelihood::gev_r_largest_log_likelihood(&d, n, a[0], a[1], a[2])
+                                    .map(|v| [v]),
+                            ),
+                        )),
+                        "point_process_log_likelihood" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $pp(dp, dl, a[0], a[1], a[2], a[3], a[4], o, e) }
+                            }),
+                            wide(
+                                likelihood::point_process_log_likelihood(
+                                    &d, a[0], a[1], a[2], a[3], a[4],
+                                )
+                                .map(|v| [v]),
+                            ),
+                        )),
+                        "runs_cluster_count" => Some((
+                            c_count(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $rcc(dp, dl, a[0], n, o, e) }
+                            }),
+                            threshold::runs_cluster_count(&d, a[0], n)
+                                .map(|v| vec![f64::from(u32::try_from(v).unwrap())]),
+                        )),
+                        "runs_extremal_index" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $rei(dp, dl, a[0], n, o, e) }
+                            }),
+                            wide(threshold::runs_extremal_index(&d, a[0], n).map(|v| [v])),
+                        )),
+                        "intervals_extremal_index" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $iei(dp, dl, a[0], o, e) }
+                            }),
+                            wide(threshold::intervals_extremal_index(&d, a[0]).map(|v| [v])),
+                        )),
+                        "hill_estimator" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $hill(dp, dl, n, o, e) }
+                            }),
+                            wide(threshold::hill_estimator(&d, n).map(|v| [v])),
+                        )),
+                        "moment_estimator" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $mom(dp, dl, n, o, e) }
+                            }),
+                            wide(threshold::moment_estimator(&d, n).map(|v| [v])),
+                        )),
+                        "pickands_estimator" => Some((
+                            c_call::<$t, 1>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $pick(dp, dl, n, o, e) }
+                            }),
+                            wide(threshold::pickands_estimator(&d, n).map(|v| [v])),
+                        )),
+                        _ => None,
+                    }
+                }
+            }
+            fn $run(c: &Case) -> (COut, Result<Vec<f64>, Error>) {
+                $m::first(c)
+                    .or_else(|| $m::second(c))
+                    .unwrap_or_else(|| panic!("uncovered function {}", c.function))
             }
         };
     }
-    runner!(run64, f64,
+    runner!(m64, run64, f64,
         rm_extreme_gev_l_kurtosis rm_extreme_gpd_l_kurtosis rm_extreme_gev_score
         rm_extreme_gev_observed_information rm_extreme_gpd_score rm_extreme_gpd_observed_information
         rm_extreme_gev_return_period rm_extreme_gpd_return_period rm_extreme_gev_return_level_interval
@@ -422,7 +500,7 @@ mod tests {
         rm_extreme_point_process_log_likelihood rm_extreme_runs_cluster_count
         rm_extreme_runs_extremal_index rm_extreme_intervals_extremal_index rm_extreme_hill_estimator
         rm_extreme_moment_estimator rm_extreme_pickands_estimator);
-    runner!(run32, f32,
+    runner!(m32, run32, f32,
         rm_extreme_gev_l_kurtosis_f32 rm_extreme_gpd_l_kurtosis_f32 rm_extreme_gev_score_f32
         rm_extreme_gev_observed_information_f32 rm_extreme_gpd_score_f32
         rm_extreme_gpd_observed_information_f32 rm_extreme_gev_return_period_f32
