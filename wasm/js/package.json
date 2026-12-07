@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/extreme",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Extreme value statistics (GEV, GPD, L-moments, PWM and maximum likelihood fits) as a WebAssembly module with a thin JavaScript wrapper.",
   "type": "module",
   "main": "./extreme.js",
   "types": "./extreme.d.ts",
   "exports": { ".": { "types": "./extreme.d.ts", "import": "./extreme.js" } },
+  "files": [
+    "extreme.js",
+    "extreme.d.ts",
+    "ricemath_extreme.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-extreme-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

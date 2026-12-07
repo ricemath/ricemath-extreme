@@ -93,12 +93,32 @@ function result(name, values) {
   return values.length === 1 ? values[0] : Object.freeze(values);
 }
 
+/** File name of the module that the npm package ships next to this file. */
+const PACKAGED_WASM = "ricemath_extreme.wasm";
+
+/** Read the packaged module: node:fs for a file: URL (Node), fetch otherwise (browser). */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === "file:") {
+    // Non-literal specifiers keep the wrapper free of Node type declarations.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const {readFile} = await import(fsName);
+    const {fileURLToPath} = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) badCall(`cannot fetch ${url.href}: ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /**
- * Instantiate caller-supplied bytes or a compiled module, without imports or network access.
- * @param {BufferSource | WebAssembly.Module} source
+ * Instantiate caller-supplied bytes or a compiled module, without imports. With no argument,
+ * load the module packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source]
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const bytes = source === undefined ? await packagedBytes() : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, {});
   const exports = /** @type {ABI} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();

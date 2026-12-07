@@ -78,4 +78,5 @@ export interface ExtremeModule {
   readonly f64: Readonly<Functions>;
   readonly f32: Readonly<Functions>;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ExtremeModule>;
+/** With no argument, loads ricemath_extreme.wasm packaged next to extreme.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ExtremeModule>;
