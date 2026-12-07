@@ -1,9 +1,9 @@
 //! Independent fresh-point replay and verification evidence guards.
 mod common;
-#[path = "sverif/iteration_limit_witness.rs"]
-mod iteration_limit_witness;
 #[path = "sverif/edge_grid.rs"]
 mod edge_grid;
+#[path = "sverif/iteration_limit_witness.rs"]
+mod iteration_limit_witness;
 use ricemath_extreme::{Error, Float, LMoments, Params};
 use ricemath_extreme::{
     gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
