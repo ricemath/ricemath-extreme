@@ -365,7 +365,6 @@ export function gpd_l_kurtosis(shape: number): number {
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Level in data units. */
-// prettier-ignore
 export function gev_return_level(
   period: number,
   loc: number,
@@ -381,7 +380,6 @@ export function gev_return_level(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Column in loc, scale, shape order; derivative units are 1, 1, data. */
-// prettier-ignore
 export function gev_return_level_gradient(
   period: number,
   loc: number,
@@ -398,7 +396,6 @@ export function gev_return_level_gradient(
  * @param shape Finite unitless shape.
  * @param cov Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.
  * @returns Variance in squared data units. */
-// prettier-ignore
 export function gev_return_level_variance(
   period: number,
   loc: number,
@@ -419,7 +416,6 @@ export function gev_return_level_variance(
  * @param cov Finite symmetric 3 by 3 covariance in loc, scale, shape order; parameter-product units.
  * @param z Finite positive unitless normal critical value.
  * @returns Column [lower, upper], in data units. */
-// prettier-ignore
 export function gev_return_level_interval(
   period: number,
   loc: number,
@@ -439,7 +435,6 @@ export function gev_return_level_interval(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Return period in blocks. */
-// prettier-ignore
 export function gev_return_period(
   level: number,
   loc: number,
@@ -456,7 +451,6 @@ export function gev_return_period(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Level in data units. */
-// prettier-ignore
 export function gpd_return_level(
   period: number,
   rate: number,
@@ -474,7 +468,6 @@ export function gpd_return_level(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Column in rate, scale, shape order; derivative units are data, 1, data. */
-// prettier-ignore
 export function gpd_return_level_gradient(
   period: number,
   rate: number,
@@ -495,7 +488,6 @@ export function gpd_return_level_gradient(
  * @param shape Finite unitless shape.
  * @param cov Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.
  * @returns Variance in squared data units. */
-// prettier-ignore
 export function gpd_return_level_variance(
   period: number,
   rate: number,
@@ -518,7 +510,6 @@ export function gpd_return_level_variance(
  * @param cov Finite symmetric 3 by 3 covariance in rate, scale, shape order; parameter-product units.
  * @param z Finite positive unitless normal critical value.
  * @returns Column [lower, upper], in data units. */
-// prettier-ignore
 export function gpd_return_level_interval(
   period: number,
   rate: number,
@@ -528,7 +519,19 @@ export function gpd_return_level_interval(
   cov: Grid,
   z: number,
 ): Grid {
-  return call((): Grid => column(engine().f64.gpdReturnLevelInterval(period, rate, threshold, scale, shape, covariance(cov), z)));
+  return call((): Grid =>
+    column(
+      engine().f64.gpdReturnLevelInterval(
+        period,
+        rate,
+        threshold,
+        scale,
+        shape,
+        covariance(cov),
+        z,
+      ),
+    ),
+  );
 }
 /** GPD return period.
  * @customfunction GPD_RETURN_PERIOD
@@ -538,7 +541,6 @@ export function gpd_return_level_interval(
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape.
  * @returns Return period in observations. */
-// prettier-ignore
 export function gpd_return_period(
   level: number,
   rate: number,
@@ -658,7 +660,6 @@ export function pickands_estimator(data: Grid, k: number): number {
  * @param scale Finite positive scale in data units.
  * @param shape Finite unitless shape below 1.
  * @returns Mean excess in data units. */
-// prettier-ignore
 export function gpd_mean_excess(
   level: number,
   threshold: number,

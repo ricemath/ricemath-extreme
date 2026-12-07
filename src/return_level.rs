@@ -81,6 +81,10 @@ use crate::special::{exprel, log1p_ratio};
 ///
 /// - [`crate::gev_quantile`]: level from a non-exceedance probability.
 /// - [`gpd_return_level`]: level from an observation period and exceedance rate.
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gev_return_level; assert!(gev_return_level::<f32>(10.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_level::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     if !period.is_finite() || period <= T::ONE {
         return Err(invalid("period", "must be finite and greater than 1"));
@@ -132,6 +136,10 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 ///
 /// - [`crate::gpd_quantile`]: level from a conditional non-exceedance probability.
 /// - [`gev_return_level`]: level for block maxima.
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gpd_return_level; assert!(gpd_return_level::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_level::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_return_level<T: Float>(
     period: T,
     rate: T,
@@ -211,6 +219,10 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 /// let g = gev_return_level_gradient(100.0_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(g[0], 1.0);
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U per parameter unit, ordered (loc, scale, shape); period and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gev_return_level_gradient; assert!(gev_return_level_gradient::<f32>(10.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_level_gradient::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_return_level_gradient<T: Float>(
     period: T,
     loc: T,
@@ -273,6 +285,10 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 /// let cov = [[1.0_f64, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 /// assert_eq!(gev_return_level_variance(100.0_f64, 0.0, 1.0, 0.0, &cov).unwrap(), 1.0);
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U squared; covariance entry (i,j) in `unit_i unit_j`, ordered (loc, scale, shape). Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gev_return_level_variance; assert!(gev_return_level_variance::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok()); assert!(gev_return_level_variance::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
 pub fn gev_return_level_variance<T: Float>(
     period: T,
     loc: T,
@@ -310,6 +326,10 @@ pub fn gev_return_level_variance<T: Float>(
 /// let g = gpd_return_level_gradient(100.0_f64, 0.5, 0.0, 2.0, 0.0).unwrap();
 /// assert_eq!(g[0], 4.0);
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U per parameter unit, ordered (rate, scale, shape); period and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gpd_return_level_gradient; assert!(gpd_return_level_gradient::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_level_gradient::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_return_level_gradient<T: Float>(
     period: T,
     rate: T,
@@ -365,6 +385,10 @@ pub fn gpd_return_level_gradient<T: Float>(
 /// let cov = [[0.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]];
 /// assert_eq!(gpd_return_level_variance(100.0_f64, 0.5, 0.0, 2.0, 0.0, &cov).unwrap().is_finite(), true);
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U squared; covariance in product units of (rate, scale, shape). Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gpd_return_level_variance; assert!(gpd_return_level_variance::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok()); assert!(gpd_return_level_variance::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
 pub fn gpd_return_level_variance<T: Float>(
     period: T,
     rate: T,
@@ -392,6 +416,9 @@ pub fn gpd_return_level_variance<T: Float>(
 /// ```
 /// # See also
 /// [`crate::gev_sf`] computes the survival probability directly with `exp_m1`.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, loc, scale in U; result counts blocks; shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gev_return_period; assert!(gev_return_period::<f32>(1.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_period::<f64>(1.0, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_params(loc, scale, shape)?;
@@ -414,6 +441,9 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 /// ```
 /// # See also
 /// [`gpd_return_level`] inverts this function.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale in U; result counts observations; rate and shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gpd_return_period; assert!(gpd_return_period::<f32>(1.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_period::<f64>(1.0, 0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_return_period<T: Float>(
     level: T,
     rate: T,
@@ -459,6 +489,9 @@ pub fn gpd_return_period<T: Float>(
 /// ```
 /// # See also
 /// [`gev_return_level`] gives the midpoint.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (loc, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gev_return_level_interval; assert!(gev_return_level_interval::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok()); assert!(gev_return_level_interval::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
 pub fn gev_return_level_interval<T: Float>(
     period: T,
     loc: T,
@@ -491,6 +524,9 @@ pub fn gev_return_level_interval<T: Float>(
 /// ```
 /// # See also
 /// [`gpd_return_level`] gives the midpoint.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (rate, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+///
+///     use ricemath_extreme::return_level::gpd_return_level_interval; assert!(gpd_return_level_interval::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok()); assert!(gpd_return_level_interval::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
 pub fn gpd_return_level_interval<T: Float>(
     period: T,
     rate: T,

@@ -62,6 +62,9 @@ use crate::special::log1p_ratio;
 ///
 /// [`crate::gev_ln_pdf`] evaluates one log density.
 /// [`crate::gev_fit_mle`] estimates parameters from the sample.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and location/threshold and scale in U; log likelihood depends on U. Provenance: `spec/likelihood.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gev_log_likelihood; assert!(gev_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_params(loc, scale, shape)?;
@@ -109,6 +112,9 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 ///
 /// [`crate::gpd_ln_pdf`] evaluates one log density.
 /// [`crate::gpd_fit_mle`] estimates parameters from the sample.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and location/threshold and scale in U; log likelihood depends on U. Provenance: `spec/likelihood.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gpd_log_likelihood; assert!(gpd_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -165,6 +171,9 @@ pub fn gpd_log_likelihood<T: Float>(
 ///
 /// [`gev_log_likelihood`] is the case `r = 1`.
 /// [`point_process_log_likelihood`] is the model for exceedances.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, loc and scale in U; r counts values; log likelihood depends on U. Provenance: `spec/rlargest_pp.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gev_r_largest_log_likelihood; assert!(gev_r_largest_log_likelihood::<f32>(&[1.0, 0.0], 2, 0.0, 1.0, 0.0).is_ok()); assert!(gev_r_largest_log_likelihood::<f64>(&[1.0, 0.0], 2, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_r_largest_log_likelihood<T: Float>(
     data: &[T],
     r: usize,
@@ -235,6 +244,9 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 ///
 /// [`gev_r_largest_log_likelihood`] is the model for the largest values of each block.
 /// [`gpd_log_likelihood`] ignores the rate of exceedances.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold, loc, scale in U; blocks counts exposure in blocks; log likelihood depends on U. Provenance: `spec/rlargest_pp.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::point_process_log_likelihood; assert!(point_process_log_likelihood::<f32>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).is_ok()); assert!(point_process_log_likelihood::<f64>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).is_ok());
 pub fn point_process_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -380,6 +392,9 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
 /// use ricemath_extreme::likelihood::gev_score;
 /// assert_eq!(gev_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [0.0, -1.0, 0.0]);
 /// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: score components in inverse parameter units; order (loc, scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gev_score; assert!(gev_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T; 3], Error> {
     finite_vector(derivatives(data, loc, scale, shape, true)?.0)
 }
@@ -404,6 +419,9 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 /// let info = gev_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(info[0][0], 1.0);
 /// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: information entries in inverse parameter product units; order (loc, scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gev_observed_information; assert!(gev_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gev_observed_information<T: Float>(
     data: &[T],
     loc: T,
@@ -435,6 +453,9 @@ pub fn gev_observed_information<T: Float>(
 /// use ricemath_extreme::likelihood::gpd_score;
 /// assert_eq!(gpd_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [-1.0, 0.0]);
 /// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: score components in inverse parameter units; order (scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gpd_score; assert!(gpd_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<[T; 2], Error> {
     let [_, s, x] = derivatives(data, threshold, scale, shape, false)?.0;
     finite_vector([s, x])
@@ -459,6 +480,9 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 /// let info = gpd_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(info[0][0], -1.0);
 /// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: information entries in inverse parameter product units; order (scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
+///
+///     use ricemath_extreme::likelihood::gpd_observed_information; assert!(gpd_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_observed_information<T: Float>(
     data: &[T],
     threshold: T,

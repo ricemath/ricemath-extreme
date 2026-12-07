@@ -150,6 +150,9 @@ fn evaluate_values<T: Float>(
 /// [`crate::gev_fit_pwm`] fits sorted data by L-moments.
 /// [`crate::gev_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gpd_fit_mle`] fits threshold exceedances.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gev_mle.yaml` (read status there).
+///
+///     use ricemath_extreme::gev_mle::gev_fit_mle; assert!(gev_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok()); assert!(gev_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     if data.iter().all(|x| Some(x) == data.first()) {
