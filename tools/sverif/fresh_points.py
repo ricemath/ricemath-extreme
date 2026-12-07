@@ -61,9 +61,7 @@ def extended(name: str, data: list, a: list) -> tuple:
     if tail == "l_kurtosis":
         o = lk.oracle(name, mp.mpf(a[0]))
         return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
-    if name in (gp.PROFILE, gp.INTERVAL):
-        return profiles(name, data, a)
-    return analytic(name, data, a)
+    return profiles(name,data,a) if name in (gp.PROFILE,gp.INTERVAL) else analytic(name,data,a)
 def profiles(name: str, data: list, a: list) -> tuple:
     """Evaluate independent roots and their implicit/envelope condition scales."""
     y = [mp.mpf(v) - a[0] for v in data]
@@ -116,38 +114,28 @@ def analytic(name: str, data: list, a: list) -> tuple:
                   for i,v in enumerate(values)]
     return values, scales, [None] * len(values)
 def inputs(name: str, case: int) -> tuple:
-    """Select new interior, small-shape and switch-adjacent inputs and new samples."""
+    """Select fresh interior, switch-adjacent and moment-existence cases."""
     family, _, tail = name.partition("_")
     shape = [-0.250013, 0.0, 0.250017, -0.249987, 0.249987, 1e-8][case]
     if case == 5 and tail in ("mean", "variance", "l_moments", "l_kurtosis"):
         shape = (0.5 if tail == "variance" else 1) - 2**-12
-    data = vars(gf)["_draw"]("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
-    if name in (*ei.FUNCTIONS, *ti.FUNCTIONS):
-        return data, [0.73 + case * 0.1, 2] if name in ei.FUNCTIONS else [3 + case]
-    if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
-        return sorted(data, reverse=True), [
-            1 if family == "gev" else 0.0, 2.3, 0.0, max(data), shape]
-    if tail in ("score", "observed_information", "log_likelihood"):
-        return data, [0.0, 8.7, shape]
-    if name in (gp.PROFILE, gp.INTERVAL):
-        return data, [0.0, shape if name == gp.PROFILE else 1.3 + case * 0.2]
-    return scalar_inputs(name, data, shape)
-def scalar_inputs(name: str, data: list, shape: float) -> tuple:
-    """Select parameters for scalar and original estimator definitions."""
-    family, _, tail = name.partition("_")
-    if "fit_" in tail or name == "sample_l_moments":
-        return data, [0.0] if family == "gpd" else []
-    if name == "mean_excess":
-        return data, [0.73]
-    if tail == "l_kurtosis":
-        return [], [shape]
-    if tail in ("mean", "variance", "l_moments"):
-        return [], [1.37, 2.71, shape]
-    if tail.startswith("return_"):
-        first = 2.73 if tail == "return_period" else 17.3
-        return [], ([first, 1.37, 2.71, shape] if family == "gev" else
-                    [first, 0.37, 1.37, 2.71, shape])
-    return [], [0.73 if tail == "quantile" else 2.73, 1.37, 2.71, shape]
+    d = vars(gf)["_draw"]("gpd", 36, (0.0, 1.7, 0.13), 7231 + case)
+    p = [1.37, 2.71, shape]
+    first = 2.73 if tail == "return_period" else 17.3
+    rules = [
+        (name in ei.FUNCTIONS, d, [0.73+case*0.1,2]),
+        (name in ti.FUNCTIONS, d, [3+case]),
+        (tail in ("r_largest_log_likelihood","process_log_likelihood"),
+         sorted(d,reverse=True), [1 if family == "gev" else 0,2.3,0,max(d),shape]),
+        (tail in ("score","observed_information","log_likelihood"), d, [0,8.7,shape]),
+        (name in (gp.PROFILE,gp.INTERVAL), d, [0,shape if name == gp.PROFILE else 1.3+case*.2]),
+        ("fit_" in tail or name == "sample_l_moments", d, [0] if family == "gpd" else []),
+        (name == "mean_excess", d, [.73]),
+        (tail == "l_kurtosis", [], [shape]),
+        (tail in ("mean","variance","l_moments"), [], p),
+        (tail.startswith("return_"), [], [first,*p] if family == "gev" else [first,.37,*p]),
+        (True, [], [.73 if tail == "quantile" else 2.73,*p])]
+    return next((data,a) for condition,data,a in rules if condition)
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
