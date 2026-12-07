@@ -8,3 +8,4 @@ update the gate wheel step (build wheel, fresh venv, check import + replay), doc
 - read the package, pyproject, gate wheel step, wheels.yml.
 - wrote maturin pyproject (C lib copied into pyrmextreme/_lib before build), __init__ switch (BACKEND), test_import_switch.py, replay backend test, gate wheel step, wheels.yml with maturin-action; removed setup.py.
 - gate run 1 failed: lint standard forbids noqa; ruff S603 on subprocess -> probe in-process via sys.modules. Gate run 2 in progress.
+- gate run 2 failed: test_example needs section "## Why ctypes" -> kept that title. Run 3 failed on a transient B023 in the new tools/bench_python_overhead.py (fixed). Gate run 4 in progress; then measure overhead and fill docs table.
