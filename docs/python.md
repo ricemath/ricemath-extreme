@@ -3,13 +3,38 @@
 ## Status
 
 The package `python/pyrmextreme` is named `pyrmextreme` on PyPI. It is not published yet:
-`.github/workflows/wheels.yml` builds the platform wheels as workflow artifacts only.
-It calls the C library and uses only the Python standard library at runtime. Tests use pytest.
+`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts only.
+It uses only the Python standard library at runtime. Tests use pytest.
 
-## Why ctypes
+## The wheel uses the compiled pyo3 module
+
+The wheel holds two layers with the same public names, signatures and error classes:
+
+- `pyrmextreme._native_pyo3`, the compiled pyo3 module (`python/pyo3`, abi3 for Python 3.11 and
+  later), which calls the Rust core directly;
+- the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which calls the C library in
+  `pyrmextreme/_lib/`.
+
+`import pyrmextreme` uses `pyrmextreme._native_pyo3` when it can import it, so an installed wheel
+uses the compiled module. If the module cannot be imported (for example a checkout on
+`PYTHONPATH=python` with no pyo3 build), the package uses the ctypes layer. `pyrmextreme.BACKEND`
+is `"pyo3"` or `"ctypes"`. Both layers give equal bits: `tools/gate.sh` replays the native
+fixture stream through the ctypes layer from the checkout and through the pyo3 module of the
+installed wheel, for f64 and f32.
+
+### Call overhead: ctypes vs pyo3
+
+The Rust core performs all statistical calculations through `libm`; the layers differ only in
+the call path. A ctypes call converts each argument in Python, fills a detail struct and checks
+the status in Python; a pyo3 call converts the arguments in Rust. The overhead per call is
+therefore smaller with pyo3, and the difference matters most for cheap scalar functions:
+
+OVERHEAD_TABLE
+
+## Why ctypes is kept
 
 `ctypes` ships with Python and loads the shared C library directly, without an extension build.
-The Rust core performs all statistical calculations through `libm`.
+It is the fallback when the compiled module is absent.
 
 ## Install
 
