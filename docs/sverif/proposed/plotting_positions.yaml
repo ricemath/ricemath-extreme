@@ -1,0 +1,25 @@
+# Draft (proposed): plotting positions for return level plots.
+name: plotting_positions
+module: sample
+status: proposed
+row: EXTREME-PLOTTING-POSITIONS
+functions: [plotting_positions, empirical_return_period]
+signatures: |
+  pub fn plotting_positions<T: Float>(sorted: &[T], a: T, out: &mut [T]) -> Result<(), Error>
+  pub fn empirical_return_period<T: Float>(sorted: &[T], a: T, out: &mut [T]) -> Result<(), Error>
+summary: "Empirical non-exceedance probabilities and return periods of sorted block maxima"
+fixture: none (new rows from tools/oracle in exact rational arithmetic)
+formula: "p_i = (i - a)/(n + 1 - 2a) for i = 1..n; period_i = 1/(1 - p_i). a = 0 is Weibull; a = 0.44 is Gringorten."
+range_note: "sorted ascending (checked, as in the PWM fits); a finite in [0, 1); out.len() == sorted.len(); no allocation."
+citations:
+  - source: "Coles (2001), return level plot, as published"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated rows in exact rational arithmetic, when replayed, then each value is within its C9 bound"
+    test: tests/plotting_positions.rs
+  - route: P
+    what: "Given sorted data, when called, then the positions increase and stay inside (0, 1)"
+    test: tests/plotting_positions.rs
+types: [f32, f64]
