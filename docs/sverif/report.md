@@ -20,7 +20,7 @@ PLAN exclusions are preserved; the ledger distinguishes their implemented subset
 | Public iteration limit | `iteration_limit_witness::public_iteration_limit_witnesses` exercises GEV and GPD MLE in both widths; f64 additionally checks the exact Newton iteration-limit reason. |
 | Binding parity | Existing C replay covers 31 functions; wasm and ctypes replay consume the generated native result stream. Parity against Rust is not an independent numerical oracle. The baseline's missing binding cases remain open. |
 Validation: 15 documentation tests and seven active SVERIF tests pass; 103 doctests pass,
-including both numeric widths per public function. Focused suites each finish below one minute.
+including both numeric widths per public function. Focused suites each finish below one minute. The full gate reached the final XLL harness but exited 1 because Wine could not create its server directory under read-only `/run/user/1000/wine`; no GATE GREEN result is claimed.
 No F1 or F2 test is ignored. The two existing ignored tests belong exclusively to F3.
 No fixtures, bounds, formulas, signatures, dependencies or source provenance were changed.
 F1 remains partial: complete upstream-method inventory, fresh O/S consistency evidence,
