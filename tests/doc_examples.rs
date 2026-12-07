@@ -429,9 +429,7 @@ fn documented_public_functions() -> Vec<(String, String)> {
             if let Some(d) = t.strip_prefix("///") {
                 doc.push_str(d);
                 doc.push('\n');
-            } else if t.starts_with("#[") {
-                continue;
-            } else {
+            } else if !t.starts_with("#[") {
                 if let Some(rest) = line.strip_prefix("pub fn ") {
                     let name: String = rest
                         .chars()
