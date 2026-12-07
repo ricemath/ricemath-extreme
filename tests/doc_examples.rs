@@ -487,9 +487,7 @@ fn constants<T: ricemath_extreme::Float>() -> bool {
 
 #[test]
 fn public_types_fields_and_constants_example() -> Result<(), ricemath_extreme::Error> {
-    use ricemath_extreme::{
-        Error, Float, LMoments, Params, VERSION, gev_fit_pwm, sample_l_moments,
-    };
+    use ricemath_extreme::{Error, LMoments, Params, VERSION, gev_fit_pwm, sample_l_moments};
     // Given the public types, fields and constants, when used, then each compiles and holds its range.
     let data = [8.1_f64, 9.0, 9.4, 10.2, 10.9, 11.5, 12.3, 13.8];
     let fit: Params<f64> = gev_fit_pwm(&data)?;
@@ -638,7 +636,7 @@ fn check_map_row(item: &str, cells: &[&str], tests: &str, example_sources: &[Str
             "{item}: no test {test}"
         );
     }
-    for (cell, text) in cells[2..].iter().zip(&example_sources) {
+    for (cell, text) in cells[2..].iter().zip(example_sources) {
         if *cell != "-" {
             assert!(
                 text.contains(cell.trim_matches('`')),
