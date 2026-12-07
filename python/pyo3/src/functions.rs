@@ -5,7 +5,6 @@
 //! function, else item by item as the ctypes layer reads it. The math runs with the GIL released.
 //! A core error raises the class that the ctypes layer raises for the same C result code.
 
-use pyo3::BoundObject;
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -299,11 +298,12 @@ fn number<'py, T: Number>(py: Python<'py>, value: &T) -> PyResult<Bound<'py, PyA
 }
 
 /// A Python int of a count result.
-fn count<'py, T: Copy + IntoPyObject<'py>>(
-    py: Python<'py>,
-    value: &T,
-) -> PyResult<Bound<'py, PyAny>> {
-    Ok((*value).into_pyobject(py).map_err(Into::into)?.into_any())
+fn count<'py, T>(py: Python<'py>, value: &T) -> PyResult<Bound<'py, PyAny>>
+where
+    T: Copy + IntoPyObject<'py, Output = Bound<'py, PyInt>>,
+    PyErr: From<T::Error>,
+{
+    Ok((*value).into_pyobject(py)?.into_any())
 }
 
 /// A tuple of a vector result.
