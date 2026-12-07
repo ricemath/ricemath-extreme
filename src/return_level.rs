@@ -306,7 +306,7 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 /// # Evaluation
 /// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: result in U squared; covariance entry (i,j) in unit_i unit_j, ordered (loc, scale, shape).
+/// Units: result in U squared; covariance entry (i,j) in `unit_i unit_j`, ordered (loc, scale, shape).
 /// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
 /// ```
 /// use ricemath_extreme::return_level::gev_return_level_variance;
