@@ -9,13 +9,11 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
-def load(name: str) -> SimpleNamespace:
-    """Load a repository oracle without its command-line entry point."""
-    return SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle" / f"{name}.py")))
-fm, gf, ei, gp, lk, li, rd, rp, rl, ti = map(load, (
-    "formulas", "gen_fixtures", "gen_extremal_index", "gen_gpd_profile", "gen_l_kurtosis",
-    "gen_likelihood_info", "gen_rl_delta", "gen_return_period", "gen_rlargest_pp",
-    "gen_tail_index"))
+fm, gf, ei, gp, lk, li, rd, rp, rl, ti = (
+    SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle" / f"{name}.py"))) for name in (
+        "formulas", "gen_fixtures", "gen_extremal_index", "gen_gpd_profile", "gen_l_kurtosis",
+        "gen_likelihood_info", "gen_rl_delta", "gen_return_period", "gen_rlargest_pp",
+        "gen_tail_index"))
 COV = [[0.01, 0, 0], [0, 0.02, 0], [0, 0, 0.001]]
 @cache
 def mle(name: str, data: tuple, a: tuple) -> tuple:
@@ -140,8 +138,7 @@ def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream-src", type=Path)
-    args = parser.parse_args()
-    if args.upstream_src:
+    if parser.parse_args().upstream_src:
         parser.error(
             "upstream source reading is forbidden by PROVENANCE.md; use installed value calls"
         )
@@ -150,28 +147,26 @@ def main() -> None:
     header = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
               f"mpmath {mp.__version__} upstream {scipy.__version__}")
     lines = [header, "type\tfunction\tdata\ta1\ta2\ta3\ta4\ta5\to\tscale\tk\tx"]
-    with mp.workdps(60):
-        for dtype in (np.float64, np.float32):
-            for name in sorted(names, key=lambda n: ("fit_mle" in n or "profile" in n, n)):
-                print(dtype.__name__, name, flush=True)
-                for case in range(3 if any(w in name for w in ("fit_", "profile", "likelihood",
-                                                                "score", "information")) else 6):
-                    data, a = inputs(name, case)
-                    data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
-                    mp.mp.dps = 60
-                    values, scales, external = evaluate(name, data, a)
-                    k = gf.K.get(name, 1024 if "profile" in name else 16)
-                    if name.endswith("l_kurtosis"):
-                        mirror = float(lk.typed_formula(name, dtype(a[0])))
-                        error = 4*abs(mp.mpf(mirror)-values[0])/(np.finfo(dtype).eps*scales[0])
-                        k = 2**max(4, int(mp.ceil(mp.log(max(1,error),2))))
-                    vectors = [
-                        ",".join("-" if v is None else format(float(v), ".17g") for v in seq)
-                        for seq in (values, scales, external)
-                    ]
-                    fields = [dtype.__name__, name, ",".join(map(repr, data)) or "-",
-                              *map(repr, a), *["-"] * (5-len(a)), *vectors[:2], str(k), vectors[2]]
-                    lines.append("\t".join(fields))
+    for dtype in (np.float64, np.float32):
+        for name in sorted(names, key=lambda n: ("fit_mle" in n or "profile" in n, n)):
+            for case in range(3 if any(w in name for w in ("fit_", "profile", "likelihood",
+                                                            "score", "information")) else 6):
+                data, a = inputs(name, case)
+                data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
+                mp.mp.dps = 60
+                values, scales, external = evaluate(name, data, a)
+                k = gf.K.get(name, 1024 if "profile" in name else 16)
+                if name.endswith("l_kurtosis"):
+                    mirror = float(lk.typed_formula(name, dtype(a[0])))
+                    error = 4*abs(mp.mpf(mirror)-values[0])/(np.finfo(dtype).eps*scales[0])
+                    k = 2**max(4, int(mp.ceil(mp.log(max(1,error),2))))
+                vectors = [
+                    ",".join("-" if v is None else format(float(v), ".17g") for v in seq)
+                    for seq in (values, scales, external)
+                ]
+                fields = [dtype.__name__, name, ",".join(map(repr, data)) or "-",
+                          *map(repr, a), *["-"] * (5-len(a)), *vectors[:2], str(k), vectors[2]]
+                lines.append("\t".join(fields))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
 if __name__ == "__main__":
     main()
