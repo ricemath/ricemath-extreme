@@ -270,7 +270,7 @@ mkdir -p target/wheel-run
   env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, pyrmextreme; assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__'
 )
 
-step "Python pyo3: fmt, clippy, build into the wheel venv, error class tests (python/pyo3)"
+step "Python pyo3: fmt, clippy, build into the wheel venv, error class and parity tests (python/pyo3)"
 PYO3_MANIFEST=python/pyo3/Cargo.toml
 PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path "$PYO3_MANIFEST" --check
@@ -281,7 +281,7 @@ cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$pyo3_dir/_native_pyo3.abi3.so"
 (
   cd target/wheel-run
   env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_PYO3=1 \
-    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_pyo3_errors.py"
+    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_pyo3_errors.py" "$wheel_root/python/tests/test_pyo3_parity.py"
 )
 
 step "C library: the header is generated and valid C99"
