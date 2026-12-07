@@ -28,7 +28,7 @@ def mle(name: str, data: tuple, a: tuple) -> tuple:
     if family == "gpd":
         conditions = [0, *conditions]
     return values, [abs(v) + c for v, c in zip(values, conditions, strict=True)], [None]*3
-def evaluate(name: str, data: list, a: list) -> tuple:
+def evaluate(name: str, data: list, a: list, dtype: type) -> tuple:
     """Return component vectors, condition scales, and permitted upstream values."""
     family, _, tail = name.partition("_")
     if name in gf.K:
@@ -52,14 +52,14 @@ def evaluate(name: str, data: list, a: list) -> tuple:
         o, terms = ti.evaluate(list(map(mp.mpf, data)), int(a[0]), name, mp)
         x, _ = ti.evaluate(data, int(a[0]), name, np)
         return [o], [abs(o) + sum(map(abs, terms)) / a[0]], [x]
-    return extended(name, data, a)
-def extended(name: str, data: list, a: list) -> tuple:
+    return extended(name, data, a, dtype)
+def extended(name: str, data: list, a: list, dtype: type) -> tuple:
     """Evaluate profiles, likelihood extensions and return uncertainty."""
     _family, _, tail = name.partition("_")
     if tail == "l_kurtosis":
         o = lk.oracle(name, mp.mpf(a[0]))
         return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
-    return profiles(name,data,a) if name in (gp.PROFILE,gp.INTERVAL) else analytic(name,data,a)
+    return profiles(name,data,a) if name in (gp.PROFILE,gp.INTERVAL) else analytic(name,data,a,dtype)
 def profiles(name: str, data: list, a: list) -> tuple:
     """Evaluate independent roots and their implicit/envelope condition scales."""
     y = [mp.mpf(v) - a[0] for v in data]
@@ -87,8 +87,9 @@ def profiles(name: str, data: list, a: list) -> tuple:
         scales.append(abs(o)+abs(a[0]*sum(grad))+extra+
                       sum(abs(v*g) for v,g in zip(data,grad,strict=True)))
     return values, scales, [None, None]
-def analytic(name: str, data: list, a: list) -> tuple:
+def analytic(name: str, data: list, a: list, dtype: type) -> tuple:
     """Evaluate model likelihood and return uncertainty definitions."""
+    c, z = [[float(dtype(v)) for v in r] for r in COV], float(dtype(1.7))
     family, _, tail = name.partition("_")
     if tail in ("r_largest_log_likelihood", "process_log_likelihood"):
         case = rl.Case(name, data, a[0], a[1], a[2:])
@@ -99,16 +100,16 @@ def analytic(name: str, data: list, a: list) -> tuple:
         condition = gf.cond(lambda *b: rp.oracle(family, list(b), None, None, 0), a)
         return [value], [abs(value) + condition], [None]
     values = (rd.grad_mp(family, list(map(mp.mpf, a))) if tail.endswith("gradient") else
-              [rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)])
+              [rd.value_mp(family, 0, list(map(mp.mpf, a)), c)])
     if tail.endswith("interval"):
-        values = [rp.oracle(family, list(map(mp.mpf, a)), COV, 1.7, i) for i in (0, 1)]
-    scales = [rd.scale_of(family, i, a, None if tail.endswith("gradient") else COV, v)
+        values = [rp.oracle(family, list(map(mp.mpf, a)), c, z, i) for i in (0, 1)]
+    scales = [rd.scale_of(family, i, a, None if tail.endswith("gradient") else c, v)
               for i, v in enumerate(values)]
     if tail.endswith("interval"):
-        variance = rd.value_mp(family, 0, list(map(mp.mpf, a)), COV)
-        width = mp.mpf(1.7)*mp.sqrt(variance)
-        scales = [abs(v)+gf.cond(lambda *q, i=i: rp.oracle(family,list(q),COV,1.7,i),a)
-                  + width*(1+sum(map(abs,rd.quad_terms(rd.grad_mp(family,a),COV)))/(2*variance))
+        variance = rd.value_mp(family, 0, list(map(mp.mpf, a)), c)
+        width = mp.mpf(z)*mp.sqrt(variance)
+        scales = [abs(v)+gf.cond(lambda *q, i=i: rp.oracle(family,list(q),c,z,i),a)
+                  + width*(1+sum(map(abs,rd.quad_terms(rd.grad_mp(family,a),c)))/(2*variance))
                   for i,v in enumerate(values)]
     return values, scales, [None] * len(values)
 def inputs(name: str, case: int) -> tuple:
@@ -154,7 +155,7 @@ def main() -> None:
                 data, a = inputs(name, case)
                 data, a = ([float(dtype(v)) for v in seq] for seq in (data, a))
                 mp.mp.dps = 60
-                values, scales, external = evaluate(name, data, a)
+                values, scales, external = evaluate(name, data, a, dtype)
                 k = gf.K.get(name, 1024 if "profile" in name else 16)
                 if name.endswith("l_kurtosis"):
                     mirror = float(lk.typed_formula(name, dtype(a[0])))
