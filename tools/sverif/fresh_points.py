@@ -6,6 +6,7 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
+from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 mp, np, scipy = (import_module(n) for n in ("mpmath", "numpy", "scipy"))
@@ -139,11 +140,31 @@ def inputs(name: str, case: int) -> tuple:
         (True, [], [.73 if tail == "quantile" else 2.73,*p])]
     return next((data,a) for condition,data,a in rules if condition)
 RULES_PATH = ROOT / "tests/sverif/generated/eval_rule_points.tsv"
+def f32_once(value: object) -> float:
+    """Round an mpmath value once to f32 (24-bit significand, ties to even); portable."""
+    with mp.workprec(24):
+        rounded = mp.mpf(value)
+    return np.float32(float(rounded))
+def f32_log(x: SupportsFloat) -> float:
+    """Correctly rounded f32 log; numpy float32 log takes a CPU-specific path (finding F4)."""
+    return f32_once(mp.log(mp.mpf(float(x))))
+def f32_expm1(x: SupportsFloat) -> float:
+    """Correctly rounded f32 expm1; numpy float32 expm1 takes a CPU-specific path (finding F4)."""
+    return f32_once(mp.expm1(mp.mpf(float(x))))
+def f32_mirror(name: str, xi: float) -> float:
+    """Caller-type f32 mirror: IEEE f32 + - * / and correctly rounded f32 log and expm1."""
+    f = np.float32
+    if name == "gpd_l_kurtosis":
+        return (f(1)+xi)*(f(2)+xi)/((f(3)-xi)*(f(4)-xi))
+    def a(c: int) -> float:
+        lc = f32_log(f(c))
+        return lc if xi == 0 else f32_expm1(xi*lc)/xi
+    return (f(5)*a(4)-f(10)*a(3)+f(6)*a(2))/a(2)
 def coefficient_rows() -> list:
     """f32 points of the gev_l_kurtosis series where its f64 coefficient is rounded once."""
     f = np.float32
     c64 = 6.0 * mp.log(2.0).__float__() - 10.0 * mp.log(1.5).__float__()
-    ln2 = f(np.log(f(2)))
+    ln2 = f32_log(f(2))
     rows = []
     for shape in (0.0, 1e-30, -1e-30, 2.0**-60, -(2.0**-60)):
         xi = f(shape)
@@ -152,7 +173,7 @@ def coefficient_rows() -> list:
             message = f"shape {shape} is not below the series threshold"
             raise ArithmeticError(message)
         rule = f(c64) / ln2
-        caller = (f(6) * f(np.log(f(2))) - f(10) * f(np.log(f(1.5)))) / ln2
+        caller = (f(6) * f32_log(f(2)) - f(10) * f32_log(f(1.5))) / ln2
         if rule == caller:
             message = f"shape {shape} does not discriminate the coefficient rule"
             raise ArithmeticError(message)
@@ -169,7 +190,7 @@ def caller_rows(name: str, grid: list) -> list:
         xi = f(shape)
         x = mp.mpf(float(xi))
         o = lk.oracle(name, x)
-        mirror = f(lk.typed_formula(name, xi))
+        mirror = f(f32_mirror(name, xi))
         once = f(float(o))
         if mirror == once or len(rows) == 4:
             continue

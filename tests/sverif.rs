@@ -340,7 +340,7 @@ fn f32_caller_type_arithmetic_witness() {
 #[test]
 fn rule_generator_is_reproducible() {
     // Given the generator, when it runs twice with the same tool versions, then the rows are
-    // identical (and equal to the committed rows).
+    // identical on every machine (and equal to the committed rows in every column).
     let committed = include_str!("sverif/generated/eval_rule_points.tsv");
     let run = || {
         std::process::Command::new("python3")
@@ -360,14 +360,9 @@ fn rule_generator_is_reproducible() {
     let second = run().expect("second run of the rule generator failed");
     assert_eq!(first, second);
     if first.lines().next() == committed.lines().next() {
-        // Columns 0-4 (function, rule, shape, 60-digit value, scale) come from mpmath only.
-        // k, rule_value and other_value use numpy float32 log/expm1, whose result depends on
-        // the CPU code path numpy selects (finding F4 of docs/sverif/report.md).
-        let head = |t: &str| -> Vec<String> {
-            t.lines()
-                .map(|l| l.split('\t').take(5).collect::<Vec<_>>().join("\t"))
-                .collect()
-        };
-        assert_eq!(head(&first), head(committed));
+        // Every column is compared: the f32 mirror uses IEEE f32 + - * / and the mpmath
+        // log/expm1 value rounded once to f32, so no CPU-specific numpy path enters the rows
+        // (finding F4 of docs/sverif/report.md is resolved).
+        assert_eq!(first, committed);
     }
 }
