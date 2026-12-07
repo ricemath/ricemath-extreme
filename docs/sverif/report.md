@@ -11,7 +11,7 @@ F2: all 51 functions now link the shared caller-type/coefficient rule and give u
 | Public errors | `all_public_positions_f32/f64` checks NaN and both infinities in scalar fields and first/middle/last data entries for all 51 functions. Integer controls, covariance and interval critical values retain their module tests. |
 | Public iteration limit | `iteration_limit_witness::public_iteration_limit_witnesses` exercises GEV and GPD MLE in both widths; f64 additionally checks the exact Newton iteration-limit reason. |
 | Binding parity | Existing C replay covers 31 functions; wasm and ctypes replay consume the generated native result stream. Parity against Rust is not an independent numerical oracle. The baseline's missing binding cases remain open. |
-Validation: focused documentation and SVERIF suites pass in under one minute; doctests and gate results are recorded after the final run.
+Validation: 15 documentation tests, seven active SVERIF tests and all 103 doctests pass; focused suites finish below one minute. The gate passes through XLL build/lints but exits 1 at Wine: server-directory creation under read-only `/run/user/1000/wine` fails, including with a writable XDG_RUNTIME_DIR. No GATE GREEN result.
 No F1/F2 tests are ignored; the two existing ignored accuracy witnesses belong to F3. Fixtures, formulas, signatures, bounds and provenance are unchanged.
 F1 remains partial: upstream-method inventory, fresh O/S consistency, exhaustive edge/switch cases and binding error replay remain open. Historical SKIPPED statements are not passing evidence.
 
