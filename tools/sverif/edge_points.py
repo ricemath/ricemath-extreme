@@ -41,6 +41,9 @@ def grid_rows(dtype: type) -> list[str]:
     sub = [tiny, float(info.tiny) - tiny, float(info.tiny)]
     shapes = [0.0, *sub, *[-v for v in sub], *[s * 2.0**-e for e in (12, 24, 40) for s in (1, -1)]]
     lines = []
+    # A subnormal shape needs about 330 digits before the shape term leaves the rounding of 1.
+    saved = gf.fm.O_DPS, gf.fm.S_DPS
+    gf.fm.O_DPS = gf.fm.S_DPS = 700
     for name in DIST:
         points = [[0.73 if name.endswith("quantile") else 2.73, 1.37, 2.71, k] for k in shapes]
         if not name.endswith("quantile"):
@@ -53,6 +56,7 @@ def grid_rows(dtype: type) -> list[str]:
             lines.append("\t".join([dtype.__name__, "grid", name, "-", *map(repr, a), "-",
                                     format(float(values[0]), ".17g"),
                                     format(float(scales[0]), ".17g"), str(gf.K[name]), "-"]))
+    gf.fm.O_DPS, gf.fm.S_DPS = saved
     return lines
 
 
