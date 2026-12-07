@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 __version__: str
+BACKEND: str
 
 class LibraryNotFoundError(OSError): ...
 
