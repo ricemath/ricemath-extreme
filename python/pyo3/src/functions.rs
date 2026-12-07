@@ -17,7 +17,7 @@ use ricemath_extreme::{
 use crate::error_of;
 
 /// A float type of the library: f64 or f32.
-trait Number: Element + Copy + Send + Sync {
+trait Number: Element + Copy + Default + Send + Sync {
     /// Reads one item as the ctypes layer reads it with `float(item)`.
     fn read(item: &Bound<'_, PyAny>) -> PyResult<Self>;
     /// The value as a Python float.
@@ -65,7 +65,7 @@ fn cov_of<T: Number>(cov: &Bound<'_, PyAny>) -> PyResult<[[T; 3]; 3]> {
         .collect::<PyResult<_>>()?;
     let shape_error = || PyValueError::new_err("cov must be a 3 by 3 matrix");
     let [a, b, c] = <[Vec<Bound<'_, PyAny>>; 3]>::try_from(rows).map_err(|_| shape_error())?;
-    let mut out = [[T::from_zero(); 3]; 3];
+    let mut out = [[T::default(); 3]; 3];
     for (dst, row) in out.iter_mut().zip([a, b, c]) {
         let row = <[Bound<'_, PyAny>; 3]>::try_from(row).map_err(|_| shape_error())?;
         for (slot, item) in dst.iter_mut().zip(row.iter()) {
@@ -73,24 +73,6 @@ fn cov_of<T: Number>(cov: &Bound<'_, PyAny>) -> PyResult<[[T; 3]; 3]> {
         }
     }
     Ok(out)
-}
-
-/// A zero of the float type.
-trait Zero {
-    /// Zero.
-    fn from_zero() -> Self;
-}
-
-impl Zero for f64 {
-    fn from_zero() -> Self {
-        0.0
-    }
-}
-
-impl Zero for f32 {
-    fn from_zero() -> Self {
-        0.0
-    }
 }
 
 /// Runs the math with the GIL released and maps a core error to its Python class.
@@ -200,9 +182,9 @@ macro_rules! variance {
         #[doc = concat!("`", stringify!($m), "::", stringify!($core), "` at ", stringify!($t), ".")]
         #[pyfunction]
         #[pyo3(signature = ($($arg,)+ cov))]
-        fn $f($($arg: $t,)+ cov: &Bound<'_, PyAny>) -> PyResult<f64> {
+        fn $f(py: Python<'_>, $($arg: $t,)+ cov: &Bound<'_, PyAny>) -> PyResult<f64> {
             let cov = cov_of::<$t>(cov)?;
-            run(cov_py(), &[$(stringify!($arg),)+ "cov", "out"], || {
+            run(py,&[$(stringify!($arg),)+ "cov", "out"], || {
                 $m::$core($($arg,)+ &cov)
             })
             .map(Number::wide)
@@ -306,11 +288,7 @@ fn number<T: Number>(_: Python<'_>, value: &T) -> PyResult<f64> {
 }
 
 /// A Python int of a count result.
-#[expect(
-    clippy::trivially_copy_pass_by_ref,
-    reason = "every result converter takes the result by reference"
-)]
-fn count(_: Python<'_>, value: &usize) -> PyResult<usize> {
+fn count<T: Copy>(_: Python<'_>, value: &T) -> PyResult<T> {
     Ok(*value)
 }
 
