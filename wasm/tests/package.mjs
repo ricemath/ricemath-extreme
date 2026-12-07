@@ -1,0 +1,81 @@
+// Given the npm package built by wasm/build-npm.sh, when it is packed and installed offline,
+// then load() with no argument and load(bytes) both give the recorded fixture bits.
+// Run: node --test wasm/tests/package.mjs [fixture_results.tsv]
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join, resolve} from "node:path";
+import {after, before, test} from "node:test";
+import {fileURLToPath} from "node:url";
+
+const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+const packageDir = join(root, "wasm/js");
+const manifest = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"));
+const wasmName = "ricemath_extreme.wasm";
+const work = mkdtempSync(join(tmpdir(), "rm-extreme-npm-"));
+const env = {...process.env, npm_config_cache: join(work, "cache"), npm_config_update_notifier: "false"};
+/** @param {string} command @param {string[]} args @param {string} cwd */
+const run = (command, args, cwd) => execFileSync(command, args, {cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"]});
+
+let packed;
+before(() => {
+  run("bash", [join(root, "wasm/build-npm.sh")], root);
+  packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], packageDir))[0];
+  const project = join(work, "project");
+  run("mkdir", ["-p", project], work);
+  writeFileSync(join(project, "package.json"), '{"name":"consumer","private":true,"type":"module"}\n');
+  run("npm", ["install", "--offline", "--no-audit", "--no-fund", "--no-package-lock", join(work, packed.filename)], project);
+});
+after(() => rmSync(work, {recursive: true, force: true}));
+
+test("Given build-npm.sh ran, then the wasm and licence files are staged in wasm/js", () => {
+  for (const file of [wasmName, "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.ok(existsSync(join(packageDir, file)), `${file} missing in wasm/js`);
+  }
+  assert.ok(WebAssembly.validate(readFileSync(join(packageDir, wasmName))));
+});
+
+test("Given package.json, then it is publishable with the root crate version", () => {
+  assert.equal(manifest.private, undefined);
+  assert.equal(manifest.name, "@ricemath/extreme");
+  const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+  assert.equal(manifest.version, /^version = "([^"]+)"/m.exec(cargo)?.[1]);
+  assert.deepEqual([...manifest.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md",
+    "extreme.d.ts", "extreme.js", wasmName].sort());
+});
+
+test("Given the npm pack tarball, then it lists the wasm file and nothing outside files", () => {
+  const listed = packed.files.map(/** @param {{path: string}} f */ f => f.path).sort();
+  assert.ok(listed.includes(wasmName));
+  assert.deepEqual(listed, [...manifest.files, "package.json"].sort());
+});
+
+test("Given the installed tarball, when load() runs with no argument, then values equal the fixture bits", () => {
+  const results = process.argv.find(arg => arg.endsWith(".tsv")) ?? join(root, "target/wasm/fixture_results.tsv");
+  let text;
+  if (existsSync(results)) text = readFileSync(results, "utf8");
+  else text = run("cargo", ["run", "--locked", "--quiet", "-p", "ricemath-extreme-wasm", "--example", "fixture_results"], root);
+  const script = join(work, "project", "check.mjs");
+  writeFileSync(script, `import {load} from "@ricemath/extreme";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+const fromDefault = await load();
+const wasm = createRequire(import.meta.url).resolve("@ricemath/extreme/package.json").replace(/package\\.json$/, "${wasmName}");
+const fromBytes = await load(readFileSync(wasm));
+const index = fromDefault.functionNames.indexOf("gev_cdf");
+const bits = v => { const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v); return d.getBigUint64(0).toString(16).padStart(16, "0"); };
+const fromHex = h => { const d = new DataView(new ArrayBuffer(8)); d.setBigUint64(0, BigInt("0x" + h)); return d.getFloat64(0); };
+const rows = process.argv[2].split("\\n").map(l => l.split("\\t"))
+  .filter(f => f[0] === "R" && f[1] === "f64" && Number(f[2]) === index && f[6] === "0");
+const [row] = rows;
+const args = row[4].split(",").map(fromHex);
+console.log(JSON.stringify({expected: row[5], noArgument: fromDefault.f64.call("gev_cdf", args).map(bits).join(","),
+  bytes: fromBytes.f64.call("gev_cdf", args).map(bits).join(","), version: fromDefault.version}));
+`);
+  const out = JSON.parse(run("node", [script, text], join(work, "project")));
+  assert.match(out.expected, /^[0-9a-f]{16}$/);
+  assert.equal(out.noArgument, out.expected);
+  assert.equal(out.bytes, out.expected);
+  assert.equal(out.version, manifest.version);
+});
