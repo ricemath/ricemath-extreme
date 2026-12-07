@@ -148,10 +148,11 @@ def second_gradient(family: str, a: list) -> list:
         if family == "gev":
             period, loc, scale, k = b
             g = -mp.log1p(-1 / period)
-            return loc + scale * (-mp.log(g) if k == 0 else (g ** (-k) - 1) / k)
+            # expm1 keeps the numeric step in the shape free of cancellation near shape 0.
+            return loc + scale * (-mp.log(g) if k == 0 else mp.expm1(-k * mp.log(g)) / k)
         period, rate, thr, scale, k = b
         m = period * rate
-        return thr + scale * (mp.log(m) if k == 0 else (m**k - 1) / k)
+        return thr + scale * (mp.log(m) if k == 0 else mp.expm1(k * mp.log(m)) / k)
     out = []
     for i in (1, 2, 3) if family == "gev" else (1, 3, 4):
         def level(t: object, i: int = i) -> object:
