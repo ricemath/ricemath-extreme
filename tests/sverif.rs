@@ -297,7 +297,6 @@ fn f32_coefficient_rounded_once_witness() {
     let rows = rule_rows("coefficient");
     assert!(rows.len() >= 3);
     for f in rows {
-        let num = |s: &str| s.parse::<f64>().unwrap();
         let shape = f[2].parse::<f32>().unwrap();
         let (rule, caller) = (f[6].parse::<f32>().unwrap(), f[7].parse::<f32>().unwrap());
         assert_ne!(
