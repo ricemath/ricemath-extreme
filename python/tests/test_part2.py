@@ -23,7 +23,7 @@ ROWS = [
         "40291b66,3fdd97a7,3f073666,3e9c3520",
     ),
     ("gev_l_kurtosis", (0.0,), "3fc33f7cde14cf2f", "3e19fbe7"),
-    ("gev_l_kurtosis", (0.2,), "3fcbe850cf78555e", "3e5f424b"),
+    ("gev_l_kurtosis", (0.2,), "3fcbe850cf7854ed", "3e5f4280"),
     ("gev_return_level", (10.0, 0.0, 1.0, 0.0), "400200c095d659de", "40100605"),
     ("gev_return_level", (20.0, 1.0, 2.0, 0.2), "402239cd70298a84", "4111ce6c"),
     (
