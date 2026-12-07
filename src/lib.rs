@@ -84,6 +84,9 @@ pub use sample::sample_l_moments;
 pub use threshold::{gpd_mean_excess, mean_excess};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// Range: a semantic version text such as `0.1.0`. Unit: not applicable.
+/// Provenance: the `version` key of `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
