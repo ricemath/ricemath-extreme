@@ -2,13 +2,12 @@
 
 ## Verification documentation follow-up
 
-The baseline findings below are historical. The F2 documentation gap is now addressed by the
-per-function Evaluation sections in `src/*.rs`: caller arithmetic, coefficient conversion,
-units, spec provenance, and running f32/f64 examples for all 51 public numeric functions.
-`tests/doc_examples.rs::every_public_function_documents_rule_unit_and_examples` enforces this;
-`scope_ledger_separates_implemented_additions_from_exclusions` checks the eight implemented
-addition specs against the reconciled ledger in `docs/sverif/expansion.md`. The historical
-PLAN exclusions are preserved; the ledger distinguishes their implemented subsets.
+The baseline findings below are historical. F2 now has per-function evaluation links, units,
+spec provenance and compiling f32/f64 examples for all 51 functions. Shared arithmetic and
+coefficient conversion rules are in the crate's Evaluation section. The two acceptance tests
+in `tests/doc_examples.rs` check documentation and the eight implemented addition specs
+against `docs/sverif/expansion.md`; PLAN remains the historical release record.
+
 | Evidence route | Replay location and limit |
 |---|---|
 | O/X original scalar, sample, fits | Module tests through `tests/common/`; generated values.tsv twins; bounds unchanged. |
