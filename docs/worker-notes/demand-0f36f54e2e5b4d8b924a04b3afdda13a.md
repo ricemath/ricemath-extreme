@@ -5,3 +5,4 @@ Preserve oracle values and bounds; validate focused Rust tests and the full proj
 Enabled the two F3 regressions; inspecting their original bounds and the canceling exponential numerator before selecting a stable series evaluation.
 Confirmed both original F3 failures. Extended the numerator Taylor expansion through degree 23 across |shape| <= 1; added continuity and existence-boundary properties for both numeric types.
 All 12 focused L-kurtosis and fresh-verification tests pass, including both enabled F3 regressions with unchanged bounds; full gate started.
+- 2026-12-07T01:58:11Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-0f36f54e2e5b4d8b924a04b3afdda13a.md, spec/l_kurtosis.yaml, src/lmoments.rs, tests/l_kurtosis.rs, tests/sverif.rs.
