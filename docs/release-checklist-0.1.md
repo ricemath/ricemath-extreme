@@ -132,3 +132,42 @@ tools/lint/ruff-baseline.toml
 tools/lint/ruff.toml
 tools/lint/tsconfig.lint.json
 ```
+
+## crates.io package
+
+The `include` key of `Cargo.toml` holds the crate, the tests of its functions and the release files. The
+gate step `crates.io package: file list and size` keeps the list closed. Its output line on this tree:
+
+```text
+crates.io package: 82 files, archive 527816 bytes
+```
+
+Extra paths (tuple `EXTRA` of the gate step): none. The data files of the packed tests are under
+`tests/` (`tests/data/`, `tests/fixtures/`, `tests/sverif/generated/`).
+
+Test files left out of the package with a `!` entry (owner decision 2026-12-07: they check the
+repository, not the crate's functions):
+
+| File | Reason |
+| --- | --- |
+| `tests/doc_examples.rs` | reads `docs/`, `spec/`, `tools/gate.sh` and `python/` |
+| `tests/fixtures.rs` | reads and runs `tools/oracle/` and `tools/check_fixtures.py` |
+| `tests/fn_docs.rs` | runs `tools/lint/check_fn_docs.py`, reads `tools/gate.sh` |
+| `tests/lint_standard.rs` | runs `tools/lint/check_lints.py`, reads `tools/gate.sh` |
+| `tests/oracle_density.rs` | runs `tools/oracle/gen_fixtures.py` and `tools/check_fixtures.py` |
+| `tests/reexports.rs` | reads `docs/validation-report.json` and `tools/gate.sh` |
+| `tests/sverif.rs` | runs `tools/sverif/`, reads `docs/sverif/report.md` |
+
+Trusted publishing, owner steps after the first publish by hand (remove `publish = false` for it):
+
+1. crates.io, crate `ricemath-extreme`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-extreme-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: create `crates-io` with required reviewers.
+3. A later version: set the version in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
+   not on crates.io. It stores no token.
+
+Packed-crate proof (step 7: `cargo package --allow-dirty --offline`, then `cargo test --offline` in a
+copy of `package/ricemath-extreme-0.1.0/` outside the repository): not run yet. The worker session could
+not run a direct `cargo package` command (the permission was refused). Last lines: to be written by the
+run that does it.
