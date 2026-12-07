@@ -439,3 +439,146 @@ All checks passed!
    Compiling ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
    Compiling ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
    Compiling ricemath-extreme-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.13s
+     Running unittests src/lib.rs (target/debug/build/ricemath-extreme/c009d40b74bc97d7/out/ricemath_extreme-c009d40b74bc97d7)
+
+running 48 tests
+test error::tests::data_checks ... ok
+test error::tests::errors_display ... ok
+test error::tests::parameter_checks ... ok
+test error::tests::scalar_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test gev::tests::a_tiny_shape_is_the_gumbel_limit ... ok
+test gev::tests::input_errors_in_argument_order ... ok
+test gev::tests::support_ends ... ok
+test gev_mle::mutation_tests::compensated_sum_preserves_exact_origin_likelihood ... ok
+test gev_mle::mutation_tests::compensated_sum_retains_two_small_contributions ... ok
+test gev_mle::mutation_tests::derivatives_at_zero_and_tiny_arguments ... ok
+test gev_mle::mutation_tests::interior_derivatives_match_independent_differences ... ok
+test gev_mle::mutation_tests::invalid_support_never_returns_a_likelihood ... ok
+test gev_mle::mutation_tests::nonzero_shape_origin_has_exact_curvature ... ok
+test gev_mle::mutation_tests::single_precision_zero_derivatives_are_exact ... ok
+test gev_mle::mutation_tests::switch_boundary_uses_the_supplied_ratio ... ok
+test gpd_mle::mutation_tests::derivatives_at_zero_and_tiny_arguments ... ok
+test gpd_mle::mutation_tests::interior_derivatives_match_independent_differences ... ok
+test gpd_mle::mutation_tests::single_precision_zero_derivatives_are_exact ... ok
+test gpd_mle::mutation_tests::switch_boundary_uses_the_supplied_ratio ... ok
+test likelihood::mutation_tests::half_boundary_first_derivative ... ok
+test moments::tests::infinite_moments ... ok
+test moments::tests::the_two_methods_meet_at_the_switch ... ok
+test newton::tests::flat_quartic ... ok
+test newton::tests::nonfinite_pivot_is_rejected ... ok
+test newton::tests::outside_start ... ok
+test newton::tests::quadratic_one_step ... ok
+test newton::tests::tied_pivot_keeps_first_row ... ok
+test newton::tests::singular_hessian_and_iteration_limit ... ok
+test newton::tests::zero_objective_still_has_roundoff_slack ... ok
+test newton::tests::zero_slope_uses_gradient_fallback ... ok
+test return_level::mutation_tests::negative_half_uses_closed_form ... ok
+test sample::tests::errors_and_a_symmetric_sample ... ok
+test sample::tests::weights_sum_to_one_zero_zero ... ok
+test solve::tests::evaluation_counts_and_exact_roots_of_curved_functions ... ok
+test solve::tests::exhausted_iteration_budget_has_exact_evaluation_count ... ok
+test solve::tests::interpolation_rejects_ends_and_bisects_only_when_slow ... ok
+test solve::tests::linear_function_lands_on_the_root_at_the_first_step ... ok
+test solve::tests::narrow_bracket_selects_smallest_residual_with_lower_ties ... ok
+test solve::tests::repeated_upper_moves_halve_the_weight ... ok
+test solve::tests::right_end_decreasing_and_outside_targets ... ok
+test solve::tests::root_end_and_no_root_on_cube_and_exp ... ok
+test solve::tests::stop_width_follows_the_size_of_the_ends ... ok
+test solve::tests::zero_has_no_opposite_sign ... ok
+test special::tests::log_gamma_series_and_libm_agree ... ok
+test special::tests::ratios_at_and_near_zero ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-extreme/d7277d5aa6083815/out/doc_examples-d7277d5aa6083815)
+
+running 15 tests
+test fit_gev_gpd_parameters_block_1 ... ok
+test gev_gpd_probabilities_and_quantiles_block_1 ... ok
+test guide_accuracy_rows_match_the_validation_report ... ok
+test guide_index_covers_readme_groups_and_questions ... ok
+test guide_pages_have_sections_links_and_tested_blocks ... ok
+test mean_excess_for_threshold_selection_block_1 ... ok
+test moments_and_l_moments_block_1 ... ok
+test package_and_repository_search_metadata ... ok
+test every_public_function_documents_rule_unit_and_examples ... ok
+test readme_block_1 ... ok
+test readme_and_all_guide_links_resolve_and_rust_blocks_run ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test return_levels_from_return_periods_block_1 ... ok
+test readme_sections_and_complete_root_function_index ... ok
+test scope_ledger_separates_implemented_additions_from_exclusions ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/extremal_index.rs (target/debug/build/ricemath-extreme/9b951b8ed5c0af1e/out/extremal_index-9b951b8ed5c0af1e)
+
+running 1 test
+test replay_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-extreme/3bc3ff32bc24b2bc/out/fixtures-3bc3ff32bc24b2bc)
+
+running 7 tests
+test density_comment_requires_generator_header - should panic ... ok
+test every_function_has_value_and_error_rows_in_both_files ... ok
+test density_comment_preserves_fixture_rows ... ok
+test generator_header_must_precede_columns - should panic ... ok
+test hard_cases_are_there ... ok
+test samples_are_f32_values_and_sorted ... ok
+test fixture_checker_accepts_density_metadata_and_keeps_integrity_checks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-extreme/1aa42992f84a430b/out/fn_docs-1aa42992f84a430b)
+
+running 7 tests
+test a_heading_in_a_code_fence_or_of_another_item_does_not_count ... ok
+test a_result_needs_errors_also_with_a_long_signature ... ok
+test a_tree_without_public_functions_fails ... ok
+test each_missing_section_is_reported_with_file_and_line ... ok
+test only_the_return_type_asks_for_errors ... ok
+test the_gate_runs_the_check_and_cargo_doc ... ok
+test the_crate_passes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/gev.rs (target/debug/build/ricemath-extreme/3e93a7892e926d31/out/gev-3e93a7892e926d31)
+
+running 5 tests
+test cdf_and_sf_sum_to_one_and_quantile_inverts_cdf ... ok
+test pdf_is_exp_of_ln_pdf_and_cdf_rises ... ok
+test replay_f32 ... ok
+test shape_zero_is_continuous_and_f32_agrees ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/gev_mle.rs (target/debug/build/ricemath-extreme/5872e5e2fac05005/out/gev_mle-5872e5e2fac05005)
+
+running 5 tests
+test invalid_and_constant_data ... ok
+test bounded_dense_samples_converge_after_affine_changes ... ok
+test order_affine_and_likelihood ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.46s
+
+     Running tests/gpd.rs (target/debug/build/ricemath-extreme/661f8563f8d3e73d/out/gpd-661f8563f8d3e73d)
+
+running 16 tests
+test nan_x_is_invalid_input ... ok
+test cdf_plus_sf_is_one_and_quantile_inverts_cdf ... ok
+test pdf_at_the_threshold_is_one_over_scale ... ok
+test quantile_at_one_is_the_upper_end_only_when_the_shape_is_negative ... ok
+test pdf_matches_exp_ln_pdf_and_ln_pdf_below_threshold_is_no_value ... ok
+test replay_gpd_cdf_f64 ... ok
+test replay_gpd_cdf_f32 ... ok
+test replay_gpd_ln_pdf_f32 ... ok
+test replay_gpd_ln_pdf_f64 ... ok
