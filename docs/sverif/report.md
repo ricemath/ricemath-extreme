@@ -1,4 +1,34 @@
 # Release verification
+
+## Verification documentation follow-up
+
+The baseline findings below are historical. The F2 documentation gap is now addressed by the
+per-function Evaluation sections in `src/*.rs`: caller arithmetic, coefficient conversion,
+units, spec provenance, and running f32/f64 examples for all 51 public numeric functions.
+`tests/doc_examples.rs::every_public_function_documents_rule_unit_and_examples` enforces this;
+`scope_ledger_separates_implemented_additions_from_exclusions` checks the eight implemented
+addition specs against the reconciled ledger in `docs/sverif/expansion.md`. The historical
+PLAN exclusions are preserved; the ledger distinguishes their implemented subsets.
+
+| Evidence route | Replay location and limit |
+|---|---|
+| O/X original scalar, sample, fits | Module tests through `tests/common/`; generated values.tsv twins; bounds unchanged. |
+| S replacing X | Distribution L-moments, PWM and GPD mean excess: original generator checks recorded in fixture headers; runtime replay proves O, not a fresh independent S run. |
+| O/X extended components | `tests/likelihood_info.rs`, `tests/rl_delta.rs`, `tests/gpd_profile.rs`, `tests/rlargest_pp.rs`, `tests/extremal_index.rs`, `tests/tail_index.rs`, `tests/l_kurtosis.rs` replay their generated component references. |
+| Fresh O and available X | `tests/sverif.rs::fresh_f32` and `fresh_f64`; all 51 functions, complete returned components; F3 witnesses remain separate. |
+| P | Each spec's named module test checks properties; `tests/replay_guard.rs` checks that broken replay values are rejected. |
+| Public errors | `all_public_positions_f32/f64` checks NaN and both infinities in scalar fields and first/middle/last data entries for all 51 functions. Integer controls, covariance and interval critical values retain their module tests. |
+| Public iteration limit | `iteration_limit_witness::public_iteration_limit_witnesses` exercises GEV and GPD MLE in both widths; f64 additionally checks the exact Newton iteration-limit reason. |
+| Binding parity | Existing C replay covers 31 functions; wasm and ctypes replay consume the generated native result stream. Parity against Rust is not an independent numerical oracle. The baseline's missing binding cases remain open. |
+
+Validation: 15 documentation tests and seven active SVERIF tests pass; 103 doctests pass,
+including both numeric widths per public function. Focused suites each finish below one minute.
+No F1 or F2 test is ignored. The two existing ignored tests belong exclusively to F3.
+No fixtures, bounds, formulas, signatures, dependencies or source provenance were changed.
+F1 remains partial: complete upstream-method inventory, fresh O/S consistency evidence,
+exhaustive positional edge/switch cases and binding parity/error replay are not established
+by this update. The historical SKIPPED statements are not promoted to passing evidence.
+
 Base: ed45fec7bdb1e3e799800f7efc4d83d70a80183a; 2026-12-06. Grade D under the requested bound-based rubric: F3 is an interior accuracy failure, not a missing function. Implementation files and protected inputs are unchanged. All 51 base functions exist. Each grouped table status and evidence applies individually to every listed statement ID. Absent later bindings (including pyo3) are deferred; task-service state was not accessed.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|

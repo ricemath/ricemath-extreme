@@ -172,3 +172,6 @@ The formulas were written from mathematical definitions; no source text was read
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material.
 Development cycle dev-002 starts from main commit 67343da1556b0de3d37c4072d55a870f57030c96.
+
+Per-function rustdoc Evaluation sections describe f32/f64 arithmetic, units and provenance.
+The [scope ledger](docs/sverif/expansion.md) separates implemented additions from remaining exclusions.
