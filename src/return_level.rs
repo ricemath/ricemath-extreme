@@ -82,7 +82,7 @@ use crate::special::{exprel, log1p_ratio};
 /// - [`crate::gev_quantile`]: level from a non-exceedance probability.
 /// - [`gpd_return_level`]: level from an observation period and exceedance rate.
 ///
-/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_level; assert!(gev_return_level::<f32>(10.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_level::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
@@ -137,7 +137,7 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 /// - [`crate::gpd_quantile`]: level from a conditional non-exceedance probability.
 /// - [`gev_return_level`]: level for block maxima.
 ///
-/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_level; assert!(gpd_return_level::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_level::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gpd_return_level<T: Float>(

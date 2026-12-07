@@ -109,7 +109,7 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// [`crate::gpd_fit_pwm`] fits sorted data by L-moments.
 /// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gev_fit_mle`] fits block maxima.
-/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gpd_profile.yaml` (read status there).
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gpd_mle.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd_mle::gpd_fit_mle; assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok()); assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
