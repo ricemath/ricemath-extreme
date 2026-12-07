@@ -46,3 +46,31 @@ fn extremal_index_small_gaps_and_errors() {
         Err(Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn support_endpoints_are_exact_in_single_precision() {
+    // Given an exact endpoint, when evaluated, then return exact tail probabilities.
+    for (x, shape, cdf, sf) in [(-2.0_f32, 0.5, 0.0, 1.0), (2.0, -0.5, 1.0, 0.0)] {
+        assert_eq!(
+            gev_cdf(x, 0.0, 1.0, shape).unwrap().to_bits(),
+            f32::to_bits(cdf)
+        );
+        assert_eq!(
+            gev_sf(x, 0.0, 1.0, shape).unwrap().to_bits(),
+            f32::to_bits(sf)
+        );
+    }
+}
+
+#[test]
+fn no_strict_exceedances_have_no_interval_estimate() {
+    // Given values equal to the threshold, when evaluated, then report no estimate.
+    assert!(matches!(
+        intervals_extremal_index(&[0.5_f64; 4], 0.5),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        intervals_extremal_index(&[0.5_f32; 4], 0.5),
+        Err(Error::NoValue { .. })
+    ));
+}
