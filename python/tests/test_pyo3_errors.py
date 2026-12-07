@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import importlib
 import os
-from collections.abc import Callable
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pytest
 from pyrmextreme import _errors
 from pyrmextreme._native import Detail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 MODULE = "pyrmextreme._native_pyo3"
 # The pyo3 gate step sets this: there the module must import. Other runs skip without it.
@@ -44,9 +47,9 @@ def _ctypes_error(status: int, field: bytes = b"", reason: bytes = b"") -> Excep
     return info.value
 
 
-def _pyo3_error(call: Callable[..., object], *args: object) -> Exception:
+def _pyo3_error(native: ModuleType, call: Callable[..., object], *args: object) -> Exception:
     """Return the error that a pyo3 function raises."""
-    with pytest.raises(Exception)  # noqa: PT011 (any class; the test compares it) as info:
+    with pytest.raises(native.ExtremeError) as info:
         call(*args)
     return info.value
 
@@ -58,7 +61,9 @@ def test_given_the_built_module_when_imported_then_import_succeeds(native: Modul
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_given_an_errors_class_when_pyo3_class_inspected_then_bases_equal(native: ModuleType, name: str) -> None:
+def test_given_an_errors_class_when_pyo3_class_inspected_then_bases_equal(
+    native: ModuleType, name: str
+) -> None:
     """Given an _errors.py class, when the pyo3 class is inspected, then bases and doc equal."""
     ours, theirs = getattr(native, name), getattr(_errors, name)
     assert _bases(ours) == _bases(theirs)
@@ -66,7 +71,9 @@ def test_given_an_errors_class_when_pyo3_class_inspected_then_bases_equal(native
     assert ours.__module__ == MODULE
 
 
-def test_given_the_classes_table_when_compared_then_status_numbers_equal(native: ModuleType) -> None:
+def test_given_the_classes_table_when_compared_then_status_numbers_equal(
+    native: ModuleType,
+) -> None:
     """Given CLASSES of _errors.py, when pyo3 CLASSES is read, then status numbers equal."""
     theirs = {int(kind): cls.__name__ for kind, cls in _errors.CLASSES.items()}
     assert {kind: cls.__name__ for kind, cls in native.CLASSES.items()} == theirs
@@ -75,10 +82,12 @@ def test_given_the_classes_table_when_compared_then_status_numbers_equal(native:
 
 
 @pytest.mark.parametrize("status", STATUSES)
-def test_given_a_c_status_when_pyo3_raises_it_then_class_and_fields_equal(native: ModuleType, status: int) -> None:
+def test_given_a_c_status_when_pyo3_raises_it_then_class_and_fields_equal(
+    native: ModuleType, status: int
+) -> None:
     """Given a C status, when pyo3 raises it, then class, fields and message are the ctypes ones."""
     theirs = _ctypes_error(status, b"scale", b"must be positive")
-    ours = _pyo3_error(native.raise_status, status, "scale", "must be positive")
+    ours = _pyo3_error(native, native.raise_status, status, "scale", "must be positive")
     assert type(ours).__name__ == type(theirs).__name__
     assert isinstance(ours, native.ExtremeError)
     assert vars(ours) == vars(theirs)
@@ -97,7 +106,7 @@ def test_given_a_core_error_when_pyo3_raises_it_then_ctypes_class_of_its_status(
     native: ModuleType, kind: int, field: bytes, reason: bytes
 ) -> None:
     """Given a core error, when pyo3 raises it, then class and fields are the ctypes ones."""
-    ours = _pyo3_error(native.raise_core, kind)
+    ours = _pyo3_error(native, native.raise_core, kind)
     theirs = _ctypes_error(ours.status, field, reason)
     assert _errors.Kind(ours.kind) == kind
     assert type(ours).__name__ == type(theirs).__name__
