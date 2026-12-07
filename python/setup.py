@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -37,6 +37,20 @@ def release_dir() -> Path:
     return (target / triple if triple else target) / "release"
 
 
+async def _run_cargo(cargo: str) -> int:
+    """Run the resolved cargo binary on the C library crate, without a shell."""
+    process = await asyncio.create_subprocess_exec(
+        cargo,
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        CRATE,
+        cwd=ROOT,
+    )
+    return await process.wait()
+
+
 class BuildWithLibrary(build_py):
     """Build the C library with cargo and copy it into pyrmextreme/_lib/ of the build."""
 
@@ -46,11 +60,10 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH; install Rust to build pyrmextreme"
             raise RuntimeError(msg)
-        subprocess.run(  # noqa: S603 - fixed arguments, cargo found on PATH
-            [cargo, "build", "--release", "--locked", "-p", CRATE],
-            cwd=ROOT,
-            check=True,
-        )
+        returncode = asyncio.run(_run_cargo(cargo))
+        if returncode != 0:
+            msg = f"cargo build of {CRATE} failed with exit code {returncode}"
+            raise RuntimeError(msg)
         super().run()
         source = release_dir() / library_name()
         if not source.is_file():
