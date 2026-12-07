@@ -1,4 +1,4 @@
-Not caught before this row: 18; killed by this row: 0; listed as equivalent: 18 (equivalence arguments below; verification details at the end).
+Not caught before this row: 18; killed by this row: 0; listed as equivalent: 18.
 
 | Location | Mutation | Why no test can tell it from the real code |
 |---|---|---|
@@ -27,3 +27,9 @@ CPU limit. The unfiltered six-module command selected 901 mutants and passed its
 (50 seconds build, 41 seconds tests); that sweep was stopped to focus on the 18 requested
 cases. A second run uses the same six files with `--re` selecting exactly the locations
 and operators in this table. This is a targeted verification, not a completed 901-case sweep.
+
+The targeted run completed: **18 mutants tested, 18 missed, no timeouts** (18 minutes).
+All 18 remain classified as equivalent for the code facts above; none was killed by this
+row. Cargo-mutants returns exit status 2 when mutants are missed. The six boundary tests
+pass in standard and no_std modes (0.00 seconds total per focused run), and Clippy passes
+with warnings denied.
