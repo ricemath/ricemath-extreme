@@ -13,12 +13,7 @@ fn public_iteration_limit_witnesses() {
     assert_eq!(gev_fit_mle(&gev), limit);
     let g32 = gpd.map(<f32 as ricemath_extreme::Float>::from_f64);
     let e32 = gev.map(<f32 as ricemath_extreme::Float>::from_f64);
-    assert!(matches!(
-        gpd_fit_mle(&g32, 0.0),
-        Err(Error::NoConvergence { .. })
-    ));
-    assert!(matches!(
-        gev_fit_mle(&e32),
-        Err(Error::NoConvergence { .. })
-    ));
+    for result in [gpd_fit_mle(&g32, 0.0), gev_fit_mle(&e32)] {
+        assert!(matches!(result, Err(Error::NoConvergence { .. })));
+    }
 }
