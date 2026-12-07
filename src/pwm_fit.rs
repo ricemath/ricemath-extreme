@@ -98,6 +98,16 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// - [`crate::gev_fit_mle`]: maximum likelihood fit.
 /// - [`crate::sample_l_moments`]: sample summaries without a distribution fit.
 /// - [`gpd_fit_pwm`]: fit above a known threshold.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
+/// Provenance: definitions in `spec/pwm_fit.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::pwm_fit::gev_fit_pwm;
+/// assert!(gev_fit_pwm::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// assert!(gev_fit_pwm::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// ```
 pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;
@@ -156,6 +166,16 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// - [`crate::gpd_fit_mle`]: maximum likelihood fit.
 /// - [`crate::mean_excess`]: sample diagnostic for threshold choice.
 /// - [`gev_fit_pwm`]: fit of block maxima.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
+/// Provenance: definitions in `spec/pwm_fit.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::pwm_fit::gpd_fit_pwm;
+/// assert!(gpd_fit_pwm::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+/// assert!(gpd_fit_pwm::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+/// ```
 pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     check_finite("threshold", threshold)?;
     check_data(data, 3)?;

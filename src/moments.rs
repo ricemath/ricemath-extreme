@@ -73,6 +73,16 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 /// - [`gev_variance`]: spread of block maxima.
 /// - [`gpd_mean`]: mean for threshold exceedances.
 /// - [`crate::gev_return_level`]: level for a chosen return period.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: loc, scale and result in U; shape dimensionless.
+/// Provenance: definitions in `spec/moments.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::moments::gev_mean;
+/// assert!(gev_mean::<f32>(0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_mean::<f64>(0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -112,6 +122,16 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// - [`gev_mean`]: expected block maximum.
 /// - [`gpd_variance`]: variance for threshold exceedances.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: loc and scale in U; result in U squared; shape dimensionless.
+/// Provenance: definitions in `spec/moments.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::moments::gev_variance;
+/// assert!(gev_variance::<f32>(0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_variance::<f64>(0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {
@@ -157,6 +177,16 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// - [`gpd_variance`]: spread above the threshold.
 /// - [`crate::gpd_mean_excess`]: mean excess above a specified level.
 /// - [`gev_mean`]: mean for block maxima.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: loc, scale and result in U; shape dimensionless.
+/// Provenance: definitions in `spec/moments.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::moments::gpd_mean;
+/// assert!(gpd_mean::<f32>(0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_mean::<f64>(0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -194,6 +224,16 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// - [`gpd_mean`]: expected observation above the threshold.
 /// - [`gev_variance`]: variance for block maxima.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: loc and scale in U; result in U squared; shape dimensionless.
+/// Provenance: definitions in `spec/moments.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::moments::gpd_variance;
+/// assert!(gpd_variance::<f32>(0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_variance::<f64>(0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {

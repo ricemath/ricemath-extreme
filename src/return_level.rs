@@ -7,8 +7,28 @@
 //! Public signatures:
 //!
 //! ```text
-//! pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error>
-//! pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+//! /// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: location/threshold, scale and result in U; period, rate and shape dimensionless.
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level;
+/// assert!(gev_return_level::<f32>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_return_level::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// ```
+pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+//! /// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: location/threshold, scale and result in U; period, rate and shape dimensionless.
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level;
+/// assert!(gpd_return_level::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_return_level::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
+pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
@@ -211,6 +231,16 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 /// let g = gev_return_level_gradient(100.0_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(g[0], 1.0);
 /// ```
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: result in U per parameter unit, ordered (loc, scale, shape); period and shape dimensionless.
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_gradient;
+/// assert!(gev_return_level_gradient::<f32>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_return_level_gradient::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gev_return_level_gradient<T: Float>(
     period: T,
     loc: T,
@@ -273,6 +303,16 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 /// let cov = [[1.0_f64, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 /// assert_eq!(gev_return_level_variance(100.0_f64, 0.0, 1.0, 0.0, &cov).unwrap(), 1.0);
 /// ```
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: result in U squared; covariance entry (i,j) in unit_i unit_j, ordered (loc, scale, shape).
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_variance;
+/// assert!(gev_return_level_variance::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+/// assert!(gev_return_level_variance::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+/// ```
 pub fn gev_return_level_variance<T: Float>(
     period: T,
     loc: T,
@@ -309,6 +349,16 @@ pub fn gev_return_level_variance<T: Float>(
 /// use ricemath_extreme::return_level::gpd_return_level_gradient;
 /// let g = gpd_return_level_gradient(100.0_f64, 0.5, 0.0, 2.0, 0.0).unwrap();
 /// assert_eq!(g[0], 4.0);
+/// ```
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: result in U per parameter unit, ordered (rate, scale, shape); period and shape dimensionless.
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_gradient;
+/// assert!(gpd_return_level_gradient::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_return_level_gradient::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
 /// ```
 pub fn gpd_return_level_gradient<T: Float>(
     period: T,
@@ -365,6 +415,16 @@ pub fn gpd_return_level_gradient<T: Float>(
 /// let cov = [[0.0_f64, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]];
 /// assert_eq!(gpd_return_level_variance(100.0_f64, 0.5, 0.0, 2.0, 0.0, &cov).unwrap().is_finite(), true);
 /// ```
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: result in U squared; covariance entry (i,j) in unit_i unit_j, ordered (rate, scale, shape).
+/// Provenance: definitions in `spec/return_level_delta.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_variance;
+/// assert!(gpd_return_level_variance::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+/// assert!(gpd_return_level_variance::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+/// ```
 pub fn gpd_return_level_variance<T: Float>(
     period: T,
     rate: T,
@@ -392,6 +452,16 @@ pub fn gpd_return_level_variance<T: Float>(
 /// ```
 /// # See also
 /// [`crate::gev_sf`] computes the survival probability directly with `exp_m1`.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: level, location/threshold and scale in U; result counts blocks/observations.
+/// Provenance: definitions in `spec/return_period.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gev_return_period;
+/// assert!(gev_return_period::<f32>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_return_period::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_params(loc, scale, shape)?;
@@ -414,6 +484,16 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 /// ```
 /// # See also
 /// [`gpd_return_level`] inverts this function.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: level, location/threshold and scale in U; result counts blocks/observations.
+/// Provenance: definitions in `spec/return_period.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_period;
+/// assert!(gpd_return_period::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_return_period::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_return_period<T: Float>(
     level: T,
     rate: T,
@@ -459,6 +539,16 @@ pub fn gpd_return_period<T: Float>(
 /// ```
 /// # See also
 /// [`gev_return_level`] gives the midpoint.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: bounds in U; covariance in parameter product units, ordered (loc, scale, shape); z dimensionless.
+/// Provenance: definitions in `spec/return_period.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gev_return_level_interval;
+/// assert!(gev_return_level_interval::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+/// assert!(gev_return_level_interval::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+/// ```
 pub fn gev_return_level_interval<T: Float>(
     period: T,
     loc: T,
@@ -491,6 +581,16 @@ pub fn gev_return_level_interval<T: Float>(
 /// ```
 /// # See also
 /// [`gpd_return_level`] gives the midpoint.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: bounds in U; covariance in parameter product units, ordered (rate, scale, shape); z dimensionless.
+/// Provenance: definitions in `spec/return_period.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::return_level::gpd_return_level_interval;
+/// assert!(gpd_return_level_interval::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+/// assert!(gpd_return_level_interval::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+/// ```
 pub fn gpd_return_level_interval<T: Float>(
     period: T,
     rate: T,
