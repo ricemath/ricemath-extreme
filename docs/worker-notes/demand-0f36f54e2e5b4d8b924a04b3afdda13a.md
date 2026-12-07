@@ -8,3 +8,4 @@ All 12 focused L-kurtosis and fresh-verification tests pass, including both enab
 - 2026-12-07T01:58:11Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-0f36f54e2e5b4d8b924a04b3afdda13a.md, spec/l_kurtosis.yaml, src/lmoments.rs, tests/l_kurtosis.rs, tests/sverif.rs.
 Gate prerequisite, provenance, spec, formatting, clippy, and language lint checks passed; workspace test builds are in progress.
 Workspace tests and unchanged validation-report comparison passed, including core, C, and WebAssembly wrappers; gate continues through no_std and platform checks.
+Full gate passed core/no_std/platform checks but failed two Python binding tests freezing old L-kurtosis bits at shape 0.2. Their expected bits are outside the authorized paths; investigating the reference generation before deciding whether owner scope is required.
