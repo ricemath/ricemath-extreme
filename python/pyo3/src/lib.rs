@@ -4,9 +4,7 @@
 //! A core error goes to the C result code of the C library (`error_code` of the capi crate), and
 //! the code goes to the class that the ctypes layer raises for that code.
 
-use pyo3::exceptions::{
-    PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError,
-};
+use pyo3::exceptions::{PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_extreme::Error;
@@ -23,16 +21,46 @@ const MODULE: &str = "pyrmextreme._native_pyo3";
 const BASE: &str = "ExtremeError";
 
 /// The fields of an error instance that come from the detail struct of the C library.
-const DETAIL_FIELDS: [&str; 5] = ["expected", "found", "index", "expected_value", "found_value"];
+const DETAIL_FIELDS: [&str; 5] = [
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+];
 
 /// The class name, the kind and the doc line of each subclass, in the order of `_errors.py`.
 const SUBCLASSES: [(&str, i32, &str); 6] = [
-    ("InvalidInputError", RM_EXTREME_INVALID_INPUT, "An input is not valid."),
-    ("NoValueError", RM_EXTREME_NO_VALUE, "The result has no finite value."),
-    ("NoConvergenceError", RM_EXTREME_NO_CONVERGENCE, "The iteration did not converge."),
-    ("NullPointerError", RM_EXTREME_NULL_POINTER, "A pointer was null."),
-    ("PanicError", RM_EXTREME_PANIC, "The library caught an internal error."),
-    ("UnknownError", RM_EXTREME_UNKNOWN_ERROR, "The error is unknown to this version."),
+    (
+        "InvalidInputError",
+        RM_EXTREME_INVALID_INPUT,
+        "An input is not valid.",
+    ),
+    (
+        "NoValueError",
+        RM_EXTREME_NO_VALUE,
+        "The result has no finite value.",
+    ),
+    (
+        "NoConvergenceError",
+        RM_EXTREME_NO_CONVERGENCE,
+        "The iteration did not converge.",
+    ),
+    (
+        "NullPointerError",
+        RM_EXTREME_NULL_POINTER,
+        "A pointer was null.",
+    ),
+    (
+        "PanicError",
+        RM_EXTREME_PANIC,
+        "The library caught an internal error.",
+    ),
+    (
+        "UnknownError",
+        RM_EXTREME_UNKNOWN_ERROR,
+        "The error is unknown to this version.",
+    ),
 ];
 
 /// The name of the kind of a full result code, as `rm_extreme_error_kind_name` gives it.
