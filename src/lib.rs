@@ -2,6 +2,9 @@
 //! generalized Pareto (GPD) distributions, return levels, moments and L-moments, and fits by
 //! probability-weighted moments and by maximum likelihood.
 //!
+//! Evaluation rule: each function takes the caller's float type (`f32` or `f64`) and computes
+//! in that type; coefficients are converted from the stored `f64` constants to that type.
+//!
 //! The shape `xi` follows Coles: the GEV distribution function is
 //! `exp(-(1 + xi z)^(-1/xi))` and the GPD distribution function is `1 - (1 + xi z)^(-1/xi)`,
 //! with `z = (x - loc) / scale`; `xi = 0` is the Gumbel and the exponential limit. scipy's
