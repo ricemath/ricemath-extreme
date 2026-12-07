@@ -473,7 +473,7 @@ fn every_public_function_documents_rule_unit_and_examples() {
 
 #[test]
 fn scope_ledger_separates_implemented_additions_from_exclusions() {
-    // Given the exports, when PLAN.md is compared, then implemented additions are marked apart from exclusions.
+    // Given the implemented specs, when the scope ledger is compared, then implemented additions are marked apart from exclusions.
     let ledger = include_str!("../docs/sverif/expansion.md");
     let implemented = ledger
         .split_once("## Implemented additions")

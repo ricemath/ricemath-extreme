@@ -198,18 +198,18 @@ fn positional_replay<T: Float>(kind: &str) {
         let fields = match f[1] {
             "gev_quantile" | "gpd_quantile" => "p loc scale shape",
             "gev_l_kurtosis" | "gpd_l_kurtosis" => "shape",
-            "gev_fit_pwm" | "gev_fit_mle" | "sample_l_moments" => "",
+            "gev_fit_pwm" | "gev_fit_mle" | "sample_l_moments" | "hill_estimator"
+            | "moment_estimator" | "pickands_estimator" => "",
             "gpd_fit_pwm"
             | "gpd_fit_mle"
             | "mean_excess"
             | "runs_cluster_count"
             | "runs_extremal_index"
             | "intervals_extremal_index" => "threshold",
-            "hill_estimator" | "moment_estimator" | "pickands_estimator" => "",
             "gpd_profile_log_likelihood" => "threshold shape",
             "gpd_shape_profile_interval" => "threshold critical",
             "gev_r_largest_log_likelihood" => "- - loc scale shape",
-            "point_process_log_likelihood" => "threshold exposure loc scale shape",
+            "point_process_log_likelihood" => "threshold blocks loc scale shape",
             "gpd_mean_excess" => "level threshold scale shape",
             name if name.contains("return") => {
                 match (name.starts_with("gpd"), name.ends_with("period")) {
