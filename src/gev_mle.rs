@@ -6,7 +6,17 @@
 //! Function to write (keep the signature exactly):
 //!
 //! ```text
-//! pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+//! /// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
+/// Provenance: definitions in `spec/gev_mle.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gev_mle::gev_fit_mle;
+/// assert!(gev_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// assert!(gev_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// ```
+pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `gev_fit_mle`,

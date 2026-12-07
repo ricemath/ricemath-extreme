@@ -454,7 +454,10 @@ fn every_public_function_documents_rule_unit_and_examples() {
         assert!(doc.contains("# Usage"), "{name}: no Usage");
         assert!(doc.contains("# Examples"), "{name}: no Examples");
         assert!(doc.contains("# Evaluation"), "{name}: no evaluation rule");
-        assert!(doc.contains("caller type"), "{name}: no caller arithmetic rule");
+        assert!(
+            doc.contains("caller type"),
+            "{name}: no caller arithmetic rule"
+        );
         assert!(doc.contains("coefficient"), "{name}: no coefficient rule");
         assert!(doc.contains("Units:"), "{name}: no units");
         assert!(doc.contains("Provenance:"), "{name}: no provenance");
@@ -472,17 +475,43 @@ fn every_public_function_documents_rule_unit_and_examples() {
 fn scope_ledger_separates_implemented_additions_from_exclusions() {
     // Given the exports, when PLAN.md is compared, then implemented additions are marked apart from exclusions.
     let ledger = include_str!("../docs/sverif/expansion.md");
-    let implemented = ledger.split_once("## Implemented additions").expect("implemented ledger")
-        .1.split_once("## Remaining exclusions").expect("exclusions ledger").0;
-    for spec in ["extremal_index", "gpd_profile", "l_kurtosis", "likelihood_info",
-        "return_level_delta", "return_period", "rlargest_pp", "tail_index"] {
+    let implemented = ledger
+        .split_once("## Implemented additions")
+        .expect("implemented ledger")
+        .1
+        .split_once("## Remaining exclusions")
+        .expect("exclusions ledger")
+        .0;
+    for spec in [
+        "extremal_index",
+        "gpd_profile",
+        "l_kurtosis",
+        "likelihood_info",
+        "return_level_delta",
+        "return_period",
+        "rlargest_pp",
+        "tail_index",
+    ] {
         let path = format!("{}/spec/{spec}.yaml", env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(path).expect("spec exists");
         assert!(text.contains("status: implemented"), "{spec}");
-        assert!(implemented.contains(&format!("`spec/{spec}.yaml`")), "{spec}");
+        assert!(
+            implemented.contains(&format!("`spec/{spec}.yaml`")),
+            "{spec}"
+        );
     }
-    let exclusions = ledger.split_once("## Remaining exclusions").expect("exclusions").1;
-    for remaining in ["covariates", "non-stationary", "random variate", "Gumbel", "declustering", "GEV profile"] {
+    let exclusions = ledger
+        .split_once("## Remaining exclusions")
+        .expect("exclusions")
+        .1;
+    for remaining in [
+        "covariates",
+        "non-stationary",
+        "random variate",
+        "Gumbel",
+        "declustering",
+        "GEV profile",
+    ] {
         assert!(exclusions.contains(remaining), "{remaining}");
     }
 }

@@ -90,6 +90,16 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// - [`crate::gpd_l_moments`]: theoretical GPD L-moments.
 /// - [`crate::gev_fit_pwm`]: GEV fit from sample L-moments.
 /// - [`crate::gpd_fit_pwm`]: GPD fit with a known threshold.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, l1, l2, l3 in U; t3 dimensionless.
+/// Provenance: definitions in `spec/sample.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::sample::sample_l_moments;
+/// assert!(sample_l_moments::<f32>(&[1.0, 2.0, 3.0, 4.0]).is_ok());
+/// assert!(sample_l_moments::<f64>(&[1.0, 2.0, 3.0, 4.0]).is_ok());
+/// ```
 pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;

@@ -90,6 +90,16 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 ///
 /// [`gpd_ln_pdf`] returns the natural log density.
 /// [`gpd_cdf`] returns cumulative probability.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: inputs x, loc, scale in U; result in 1/U.
+/// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd::gpd_pdf;
+/// assert!(gpd_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value((-(T::ONE + shape) * l).exp() / scale),
@@ -127,6 +137,16 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gpd_pdf`] returns density.
 /// [`crate::gpd_log_likelihood`] sums log densities over a sample.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: inputs x, loc, scale in U; log density depends on the chosen U.
+/// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd::gpd_ln_pdf;
+/// assert!(gpd_ln_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_ln_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value(-scale.ln() - (T::ONE + shape) * l),
@@ -165,6 +185,16 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// [`gpd_sf`] computes the upper tail directly.
 /// [`gpd_quantile`] inverts cumulative probability.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: inputs x, loc, scale in U; result dimensionless.
+/// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd::gpd_cdf;
+/// assert!(gpd_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ZERO),
@@ -202,6 +232,16 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gpd_cdf`] computes the lower tail.
 /// [`gpd_quantile`] maps cumulative probability to a value.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: inputs x, loc, scale in U; result dimensionless.
+/// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd::gpd_sf;
+/// assert!(gpd_sf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_sf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ONE),
@@ -240,6 +280,16 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// [`gpd_cdf`] maps a value to a cumulative probability.
 /// [`gpd_sf`] computes an exceedance probability.
 /// [`crate::gpd_return_level`] uses a return period instead of a probability.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: p and shape dimensionless; loc, scale and result in U.
+/// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd::gpd_quantile;
+/// assert!(gpd_quantile::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_quantile::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;
