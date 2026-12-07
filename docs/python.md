@@ -68,6 +68,12 @@ cp target/release/libricemath_extreme_capi.so python/pyrmextreme/_lib/
 python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
+The wheel step of `tools/gate.sh` uses maturin when it is installed. The gate runs offline, so on
+a machine without maturin it builds the pyo3 module with `cargo build --offline --locked` and
+packs the same wheel layout with `tools/build_wheel_offline.py`. The step is never SKIPPED: it
+installs the wheel in a fresh virtual environment, checks that `import pyrmextreme` uses the
+compiled `pyrmextreme._native_pyo3`, and runs the fixture replay through it.
+
 ## Setup
 
 From the repository root, build the C shared library and run the example:
