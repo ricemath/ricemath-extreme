@@ -41,7 +41,7 @@ fn a_term<T: Float>(xi: T, c: T) -> T {
 ///
 /// Expand each `a(c)` before subtracting, so the small numerator is never
 /// formed from three full exponential terms. With `|shape ln(4)| <= ln(4)`,
-/// the omitted terms after degree 23 contribute less than 2e-21 to the ratio.
+/// the omitted terms after degree 23 contribute less than 3e-21 to the ratio.
 fn gev_l_kurtosis_series<T: Float>(shape: T) -> T {
     let ln2 = T::TWO.ln();
     let ln3 = T::from_f64(3.0).ln();
