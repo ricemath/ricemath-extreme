@@ -1774,3 +1774,173 @@ MATLAB steps took 56 seconds
 functions.json is current (51 functions)
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+manifest is valid
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the head, when functions-json --check runs, then it passes with 51 functions
+ok 1 - Given the head, when functions-json --check runs, then it passes with 51 functions
+  ---
+  duration_ms: 72.265656
+  type: 'test'
+  ...
+# Subtest: Given one changed @param, when --check runs, then it fails and names the function
+ok 2 - Given one changed @param, when --check runs, then it fails and names the function
+  ---
+  duration_ms: 72.848665
+  type: 'test'
+  ...
+# Subtest: Given a @param without text, when functions-json runs, then it fails and names the function
+ok 3 - Given a @param without text, when functions-json runs, then it fails and names the function
+  ---
+  duration_ms: 92.138725
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when check-manifest runs, then it passes
+ok 4 - Given the manifest, when check-manifest runs, then it passes
+  ---
+  duration_ms: 59.803795
+  type: 'test'
+  ...
+# Subtest: Given a wrong namespace, when check-manifest runs, then it fails
+ok 5 - Given a wrong namespace, when check-manifest runs, then it fails
+  ---
+  duration_ms: 61.886949
+  type: 'test'
+  ...
+# Subtest: Given a URL of a file the build does not write, when check-manifest runs, then it fails
+ok 6 - Given a URL of a file the build does not write, when check-manifest runs, then it fails
+  ---
+  duration_ms: 80.565167
+  type: 'test'
+  ...
+# Subtest: Given register.ts, when its map is read, then it holds every id of functions.json and no other
+ok 7 - Given register.ts, when its map is read, then it holds every id of functions.json and no other
+  ---
+  duration_ms: 2.754686
+  type: 'test'
+  ...
+# Subtest: Given no engine, when engine is read, then it throws
+ok 8 - Given no engine, when engine is read, then it throws
+  ---
+  duration_ms: 1.937146
+  type: 'test'
+  ...
+# Subtest: Given wasm, when GEV functions run, then f64 bits match
+ok 9 - Given wasm, when GEV functions run, then f64 bits match
+  ---
+  duration_ms: 5.207154
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs or no value, when called, then NUM names the input
+ok 10 - Given invalid inputs or no value, when called, then NUM names the input
+  ---
+  duration_ms: 1.492006
+  type: 'test'
+  ...
+# Subtest: Given errors, when mapped, then the factory receives the code and input
+ok 11 - Given errors, when mapped, then the factory receives the code and input
+  ---
+  duration_ms: 1.289013
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the documented table
+ok 12 - Given the head, when the example runs, then its output equals the documented table
+  ---
+  duration_ms: 189.788671
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the failure names that document line
+ok 13 - Given one changed output line, when compared, then the failure names that document line
+  ---
+  duration_ms: 11.749487
+  type: 'test'
+  ...
+# Subtest: Given the example source, when the ts block is read, then it equals the file
+ok 14 - Given the example source, when the ts block is read, then it equals the file
+  ---
+  duration_ms: 12.231158
+  type: 'test'
+  ...
+# Subtest: Given the guide, when checked, then every function id and required section is documented
+ok 15 - Given the guide, when checked, then every function id and required section is documented
+  ---
+  duration_ms: 8.729639
+  type: 'test'
+  ...
+# Subtest: Given the README, when read, then the Excel binding bullet occurs once
+ok 16 - Given the README, when read, then the Excel binding bullet occurs once
+  ---
+  duration_ms: 3.172415
+  type: 'test'
+  ...
+# Subtest: Given part 3, when exports are read, then all 23 functions exist
+ok 17 - Given part 3, when exports are read, then all 23 functions exist
+  ---
+  duration_ms: 1.529512
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per function, when called, then wrapper bits and layouts match
+ok 18 - Given two valid inputs per function, when called, then wrapper bits and layouts match
+  ---
+  duration_ms: 11.907953
+  type: 'test'
+  ...
+# Subtest: Given invalid input in each module, when called, then Excel reports NUM
+ok 19 - Given invalid input in each module, when called, then Excel reports NUM
+  ---
+  duration_ms: 2.542041
+  type: 'test'
+  ...
+# Subtest: Given wrapper members, when coverage runs, then each has exactly one custom function
+ok 20 - Given wrapper members, when coverage runs, then each has exactly one custom function
+  ---
+  duration_ms: 4.598345
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the member
+ok 21 - Given a missing custom function, when coverage runs, then it names the member
+  ---
+  duration_ms: 2.746882
+  type: 'test'
+  ...
+# Excel replayed 7755 f64 lines across all 51 functions
+# Subtest: Given native results, when bound functions run, then bits and Excel errors match
+ok 22 - Given native results, when bound functions run, then bits and Excel errors match
+  ---
+  duration_ms: 741.562653
+  type: 'test'
+  ...
+# Subtest: Given edge inputs, when called, then mapping and range order hold
+ok 23 - Given edge inputs, when called, then mapping and range order hold
+  ---
+  duration_ms: 0.892156
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2498.138397
+
+== Excel: add-in build
+manifest is valid
+Excel steps took 23 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
+   Compiling ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.26s
+
+== XLL: cross build with -Werror
