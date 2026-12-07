@@ -37,11 +37,15 @@ fn a_term<T: Float>(xi: T, c: T) -> T {
     ln_c * exprel(xi * ln_c)
 }
 
-/// The GEV L-kurtosis numerator divided by `a(2)`, expanded near zero.
-fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
+/// The GEV L-kurtosis numerator divided by `a(2)`, expanded for `|shape| <= 1`.
+///
+/// Expand each `a(c)` before subtracting, so the small numerator is never
+/// formed from three full exponential terms. With `|shape ln(4)| <= ln(4)`,
+/// the omitted terms after degree 23 contribute less than 2e-21 to the ratio.
+fn gev_l_kurtosis_series<T: Float>(shape: T) -> T {
     let ln2 = T::TWO.ln();
     let ln3 = T::from_f64(3.0).ln();
-    let ln4 = T::from_f64(4.0).ln();
+    let ln4 = T::TWO * ln2;
     let first_coefficient = T::from_f64(6.0 * libm::log(2.0) - 10.0 * libm::log(1.5));
     let mut numerator = first_coefficient;
     let mut shape_power = T::ONE;
@@ -50,7 +54,7 @@ fn gev_l_kurtosis_near_zero<T: Float>(shape: T) -> T {
     let mut ln3_power = ln3;
     let mut ln4_power = ln4;
     let mut n = T::TWO;
-    for _ in 2..=6 {
+    for _ in 2..=24 {
         shape_power = shape_power * shape;
         factorial = factorial * n;
         ln2_power = ln2_power * ln2;
@@ -192,8 +196,8 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     if shape >= T::ONE {
         return Err(no_value("the L-kurtosis is undefined for shape >= 1"));
     }
-    if shape.abs() <= T::from_f64(0.001) {
-        return value(gev_l_kurtosis_near_zero(shape));
+    if shape.abs() <= T::ONE {
+        return value(gev_l_kurtosis_series(shape));
     }
     let a2 = a_term(shape, T::TWO);
     let a3 = a_term(shape, T::from_f64(3.0));
