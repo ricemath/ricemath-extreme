@@ -343,15 +343,7 @@ mod tests {
                             }),
                             wide(likelihood::gpd_score(&d, a[0], a[1], a[2])),
                         )),
-                        "gpd_observed_information" => Some((
-                            c_call::<$t, 4>(|o, e| {
-                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
-                                unsafe { $poi(dp, dl, a[0], a[1], a[2], o, e) }
-                            }),
-                            wide(
-                                likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
-                                    .map(|m| m.concat()),
-                            ),
+                                                    ),
                         )),
                         "gev_return_period" => Some((
                             c_call::<$t, 1>(|o, e| {
@@ -399,6 +391,14 @@ mod tests {
                     let a = c.a.map(<$t>::from_f64);
                     let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
                     match c.function.as_str() {
+                        "gpd_observed_information" => Some((
+                            c_call::<$t, 4>(|o, e| {
+                                // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
+                                unsafe { $poi(dp, dl, a[0], a[1], a[2], o, e) }
+                            }),
+                            wide(
+                                likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
+                                    .map(|m| m.concat()),
                         "gpd_profile_log_likelihood" => Some((
                             c_call::<$t, 2>(|o, e| {
                                 // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
@@ -541,7 +541,8 @@ mod tests {
                     let at = |v: &Vec<f64>| v.get(i).or(v.first()).copied().unwrap_or(f64::NAN);
                     let (o, scale, k) = (at(&c.o), at(&c.scale), at(&c.k));
                     let bound = k * eps * scale;
-                    if !((y - o).abs() <= bound) {
+                    let within = (y - o).abs() <= bound;
+ if !within {
                         bad.push(format!("component {i}: {y} vs {o}, bound {bound}"));
                     }
                 }
@@ -748,7 +749,7 @@ mod tests {
                 // Only parity is tested here: edited rows have no fixture bound.
                 c.k = vec![f64::INFINITY];
                 c.scale = vec![1.0];
-                c.o = rust.as_ref().map(|v| v.clone()).unwrap_or_default();
+                c.o = rust.as_ref().map(Clone::clone).unwrap_or_default();
                 for d in check(&c, &out, &rust, f64::EPSILON) {
                     if !d.starts_with("component") {
                         differences.push(format!("{function} {:?} n={}: {d}", c.a, c.n));
