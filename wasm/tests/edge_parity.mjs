@@ -49,5 +49,55 @@ for (const [type, f] of [["f64", m.f64], ["f32", m.f32]]) {
       invalid(`${type} ${name} NaN data`, () => call(f, args, [NaN, ...d.slice(1)])); checks++;    }
   }
 }
+// The Rust error kind of each edit, as capi/tests/replay_extended.rs checks for C: per float
+// argument the kinds for Infinity, -Infinity, -1 and 0, then for the data the kinds of an
+// infinite first value and of an empty array. I is InvalidInput (1), V NoValue (2),
+// C NoConvergence (3), and - is no error. go/edge_parity_test.go checks the same table.
+const kinds = {
+  gevLKurtosis: ["II--", ""],
+  gpdLKurtosis: ["II--", ""],
+  gevScore: ["II-- IIII IIV-", "II"],
+  gevObservedInformation: ["II-- IIII IIV-", "II"],
+  gpdScore: ["II-- IIII IIV-", "II"],
+  gpdObservedInformation: ["II-- IIII IIV-", "II"],
+  gevReturnPeriod: ["II-- II-- IIII IIV-", ""],
+  gpdReturnPeriod: ["IIII IIII II-- IIII IIV-", ""],
+  gevReturnLevelInterval: ["IIII II-- IIII II-- IIII", ""],
+  gpdReturnLevelInterval: ["IIII IIII II-- IIII II-- IIII", ""],
+  gpdProfileLogLikelihood: ["II-- IIV-", "II"],
+  gpdShapeProfileInterval: ["IICV IIII", "II"],
+  gevRLargestLogLikelihood: ["II-- IIII IIV-", "II"],
+  pointProcessLogLikelihood: ["II-- IIII II-- IIII IIV-", "I-"],
+  runsClusterCount: ["II--", "II"],
+  runsExtremalIndex: ["II--", "II"],
+  intervalsExtremalIndex: ["II--", "II"],
+  hillEstimator: ["", "II"],
+  momentEstimator: ["", "II"],
+  pickandsEstimator: ["", "II"],
+};
+function kind(thunk) {
+  try {
+    thunk();
+    return "-";
+  } catch (error) {
+    if (!(error instanceof ExtremeError)) throw error;
+    return {1: "I", 2: "V", 3: "C"}[error.status & 0xff] ?? "?";
+  }
+}
+let ranged = 0;
+for (const [type, f] of [["f64", m.f64], ["f32", m.f32]]) {
+  for (const [name, args, call, d] of calls) {
+    const cols = args.map((_, i) => [Infinity, -Infinity, -1, 0].map(v => {
+      const edited = args.slice(); edited[i] = v; ranged++;
+      return kind(() => call(f, edited, d));
+    }).join(""));
+    assert.equal(cols.join(" "), kinds[name][0], `${type} ${name} argument kinds`);
+    const data = d === null ? "" : kind(() => call(f, args, [Infinity, ...d.slice(1)])) + kind(() => call(f, args, []));
+    assert.equal(data, kinds[name][1], `${type} ${name} data kinds`);
+  }
+  // The inputs of the Rust iteration-limit witness (tests/sverif/iteration_limit_witness.rs).
+  assert.equal(kind(() => f.gevFitMle([0.5, 0.5, 0.5, 100, 100])), "C", `${type} gevFitMle`);
+  assert.equal(kind(() => f.gpdFitMle(0, [1, 2, 3, 4, 1000, 1e6])), "C", `${type} gpdFitMle`);
+}
 assert.ok(Date.now() - start < 5000, "edge parity took 5 s or more");
-console.log(`wasm edge parity: ${checks} invalid-input calls`);
+console.log(`wasm edge parity: ${checks} invalid-input calls, ${ranged} range calls`);
