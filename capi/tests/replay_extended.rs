@@ -302,7 +302,7 @@ mod tests {
                     let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
                     let a = c.a.map(<$t>::from_f64);
                     let cov = c.cov.map(|r| r.map(<$t>::from_f64));
-                    let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
+                    let (dp, dl) = (d.as_ptr(), d.len());
                     let cp: *const $t = cov.as_ptr().cast();
                     match c.function.as_str() {
                         "gev_l_kurtosis" => Some((
@@ -397,9 +397,7 @@ mod tests {
                 pub(super) fn second(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
                     let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
                     let a = c.a.map(<$t>::from_f64);
-                    let cov = c.cov.map(|r| r.map(<$t>::from_f64));
                     let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
-                    let cp: *const $t = cov.as_ptr().cast();
                     match c.function.as_str() {
                         "gpd_profile_log_likelihood" => Some((
                             c_call::<$t, 2>(|o, e| {
