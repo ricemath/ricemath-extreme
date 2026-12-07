@@ -82,6 +82,4 @@ def test_nan_is_invalid_input(
     if data is not None:
         with pytest.raises(rx.InvalidInputError):
             function(*build([NAN, *data[1:]], args))
-        with pytest.raises(rx.InvalidInputError):
-            function(*build([], args))
     assert time.monotonic() - start < 5

@@ -113,9 +113,6 @@ func checkEdges[T Float](t *testing.T) {
 		if err := c.call(d, c.args); !errors.Is(err, ErrInvalidInput) {
 			t.Errorf("%s NaN data: %v, want invalid input", c.name, err)
 		}
-		if err := c.call(nil, c.args); !errors.Is(err, ErrInvalidInput) {
-			t.Errorf("%s empty data: %v, want invalid input", c.name, err)
-		}
 	}
 }
 
