@@ -582,3 +582,477 @@ test replay_gpd_cdf_f64 ... ok
 test replay_gpd_cdf_f32 ... ok
 test replay_gpd_ln_pdf_f32 ... ok
 test replay_gpd_ln_pdf_f64 ... ok
+test replay_gpd_pdf_f64 ... ok
+test replay_gpd_pdf_f32 ... ok
+test replay_gpd_quantile_f32 ... ok
+test replay_gpd_quantile_f64 ... ok
+test replay_gpd_sf_f32 ... ok
+test shape_zero_is_exponential_and_near_zero_cdf_is_continuous ... ok
+test replay_gpd_sf_f64 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/gpd_mle.rs (target/debug/build/ricemath-extreme/e0a225c9617f3a5b/out/gpd_mle-e0a225c9617f3a5b)
+
+running 5 tests
+test invalid_and_constant_data ... ok
+test bounded_dense_moment_start_matches_oracle_domain ... ok
+test order_scale_location_and_score ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/gpd_profile.rs (target/debug/build/ricemath-extreme/b3e28173d3cd03ec/out/gpd_profile-b3e28173d3cd03ec)
+
+running 2 tests
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s
+
+     Running tests/l_kurtosis.rs (target/debug/build/ricemath-extreme/5987df03b16e65fb/out/l_kurtosis-5987df03b16e65fb)
+
+running 6 tests
+test route_o_x_f64 ... ok
+test route_o_x_f32 ... ok
+test route_p_boundaries_f32 ... ok
+test route_p_boundaries_f64 ... ok
+test route_p_properties_f32 ... ok
+test route_p_properties_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/likelihood.rs (target/debug/build/ricemath-extreme/c45e9f6f4ae52625/out/likelihood-c45e9f6f4ae52625)
+
+running 9 tests
+test continuous_at_shape_zero ... ok
+test empty_and_nonfinite_data_checked_before_parameters ... ok
+test gev_matches_sum_of_log_densities ... ok
+test gev_replay_f64 ... ok
+test gev_replay_f32 ... ok
+test gpd_replay_f32 ... ok
+test outside_and_at_support_ends ... ok
+test reversing_data_preserves_likelihood ... ok
+test gpd_replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/likelihood_info.rs (target/debug/build/ricemath-extreme/90dc15598adacb56/out/likelihood_info-90dc15598adacb56)
+
+running 4 tests
+test moment_starts_outside_support_are_not_stationary_fits ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test fitted_scores_and_symmetric_information ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-extreme/45c757b0c9898267/out/lint_standard-45c757b0c9898267)
+
+running 5 tests
+test given_gate_when_inspected_then_every_required_lint_step_is_wired ... ok
+test given_lint_attributes_when_scanned_then_count_lints_and_require_reasons ... ok
+test given_attribute_strings_when_scanned_then_only_lint_syntax_counts ... ok
+test given_repository_when_checked_then_configs_and_baselines_match ... ok
+test given_valid_copy_when_mutated_then_lint_regressions_fail ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running tests/lmoments.rs (target/debug/build/ricemath-extreme/81a1b07de8c0def2/out/lmoments-81a1b07de8c0def2)
+
+running 10 tests
+test gev_gumbel_limit_within_8_eps_and_nearby_shapes ... ok
+test l1_matches_the_mean_f32 ... ok
+test l1_matches_the_mean_f64 ... ok
+test l2_positive_and_l3_equals_t3_times_l2 ... ok
+test replay_gev_l_moments_f32 ... ok
+test replay_gev_l_moments_f64 ... ok
+test replay_gpd_l_moments_f64 ... ok
+test shape_at_least_one_and_scale_zero_are_errors ... ok
+test t3_rises_with_the_shape ... ok
+test replay_gpd_l_moments_f32 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/moments.rs (target/debug/build/ricemath-extreme/106586aee73ac307/out/moments-106586aee73ac307)
+
+running 4 tests
+test continuous_at_shape_zero ... ok
+test location_and_scale_rules ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/mutants_2_threshold_gev_mle.rs (target/debug/build/ricemath-extreme/a05edffac72d696f/out/mutants_2_threshold_gev_mle-a05edffac72d696f)
+
+running 15 tests
+test constant_intervals_have_unit_extremal_index ... ok
+test equality_is_not_an_exceedance ... ok
+test gpd_fit_preserves_threshold_translation ... ok
+test hill_handles_overflowing_ratios ... ok
+test intervals_with_one_long_gap_are_not_clamped ... ok
+test gpd_initialization_preserves_the_iteration_limit ... ok
+test location_stopping_rule_rejects_an_unfinished_fit ... ok
+test overflowing_gpd_estimate_is_rejected ... ok
+test pickands_handles_overflowing_rank_gaps ... ok
+test rejection_reasons_identify_the_failed_check ... ok
+test strict_exceedance_boundaries_agree_for_both_precisions ... ok
+test translated_stationary_samples_keep_exact_parameters ... ok
+test unsorted_gev_fit_preserves_units_at_small_scales ... ok
+test zero_log_moments_keep_the_degeneracy_reason ... ok
+test overflowing_gev_estimate_is_rejected ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_solve_gpd_mle.rs (target/debug/build/ricemath-extreme/15515ec1adecde38/out/mutants_3_solve_gpd_mle-15515ec1adecde38)
+
+running 8 tests
+test exact_stationary_optima_round_to_one ... ok
+test finite_inputs_with_overflowing_spread_are_rejected ... ok
+test fixed_shape_optimum_stays_finite_as_shape_approaches_one ... ok
+test fixed_shape_scale_has_an_exact_stationary_point ... ok
+test profile_search_rejects_fits_beyond_the_shape_range ... ok
+test single_precision_profile_preserves_the_exact_scale_optimum ... ok
+test unsorted_quantile_samples_have_usable_moment_starts ... ok
+test exact_deviance_equality_continues_the_search ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/mutants_4_newton_threshold.rs (target/debug/build/ricemath-extreme/c2de7a737e986791/out/mutants_4_newton_threshold-c2de7a737e986791)
+
+running 3 tests
+test intervals_small_gaps_and_no_exceedance ... ok
+test overflow_is_rejected_before_derivative_arithmetic ... ok
+test unbounded_endpoints_keep_the_specific_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_threshold_gpd_mle.rs (target/debug/build/ricemath-extreme/c376e62647261bba/out/mutants_5_threshold_gpd_mle-c376e62647261bba)
+
+running 6 tests
+test extremal_index_large_gaps_exact ... ok
+test extremal_index_small_gaps_and_errors ... ok
+test no_strict_exceedances_have_no_interval_estimate ... ok
+test outside_a_finite_support_end ... ok
+test support_endpoints_are_exact_in_single_precision ... ok
+test zero_shape_has_no_support_end ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-extreme/d2ec1587ba586e63/out/oracle_density-d2ec1587ba586e63)
+
+running 1 test
+test density_preserves_base_points_and_protects_fixtures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests/pwm_fit.rs (target/debug/build/ricemath-extreme/aea427c201664cef/out/pwm_fit-aea427c201664cef)
+
+running 8 tests
+test gpd_rejects_a_value_below_the_threshold_and_loc_is_the_threshold ... ok
+test fitted_tau3_matches_sample_t3 ... ok
+test rejects_unsorted_short_and_flat_samples ... ok
+test replay_gev_f32 ... ok
+test replay_gev_f64 ... ok
+test replay_gpd_f64 ... ok
+test shift_and_scale_move_location_and_scale ... ok
+test replay_gpd_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/reexports.rs (target/debug/build/ricemath-extreme/40735aebf9eed51b/out/reexports-40735aebf9eed51b)
+
+running 3 tests
+test gate_compares_the_report_after_cargo_test ... ok
+test all_functions_are_called_through_the_crate_root ... ok
+test report_has_every_function_and_type_with_the_fixture_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-extreme/4a25db9d20534c48/out/replay_guard-4a25db9d20534c48)
+
+running 7 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_field - should panic ... ok
+test replay_rejects_the_textbook_gev_cdf - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_textbook_gev_mean - should panic ... ok
+test the_oracle_passes_its_own_bounds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.71s
+
+     Running tests/return_level.rs (target/debug/build/ricemath-extreme/4944e0a654d3d142/out/return_level-4944e0a654d3d142)
+
+running 10 tests
+test continuous_at_zero_shape ... ok
+test gev_agrees_with_exact_probability_quantile ... ok
+test gev_replay_f64 ... ok
+test gev_replay_f32 ... ok
+test gpd_replay_f32 ... ok
+test invalid_inputs_are_checked_in_argument_order ... ok
+test invalid_period_rate_and_level_below_threshold ... ok
+test levels_rise_with_period ... ok
+test one_expected_exceedance_returns_threshold ... ok
+test gpd_replay_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/return_period.rs (target/debug/build/ricemath-extreme/ce4534747bfe32a1/out/return_period-ce4534747bfe32a1)
+
+running 1 test
+test routes_o_x_p_both_float_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rl_delta.rs (target/debug/build/ricemath-extreme/ea58c25eff3f9faf/out/rl_delta-ea58c25eff3f9faf)
+
+running 6 tests
+test gev_gradient_rows ... ok
+test gev_variance_rows ... ok
+test gpd_variance_rows ... ok
+test gpd_gradient_rows ... ok
+test route_p_diagonal_covariance ... ok
+test route_p_zero_shape_gradients ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/rlargest_pp.rs (target/debug/build/ricemath-extreme/78f7b9cd7710192f/out/rlargest_pp-78f7b9cd7710192f)
+
+running 6 tests
+test input_boundaries ... ok
+test point_process_is_shift_invariant ... ok
+test r_largest_is_sum_of_density_terms ... ok
+test r_one_equals_gev_bit_for_bit ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sample.rs (target/debug/build/ricemath-extreme/f4d531ca6fc1e574/out/sample-f4d531ca6fc1e574)
+
+running 3 tests
+test replay_f64 ... ok
+test shift_scale_and_reflection ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-extreme/3394ffc1cf01501e/out/sverif-3394ffc1cf01501e)
+
+running 12 tests
+test all_public_positions_f32 ... ok
+test all_public_positions_f64 ... ok
+test f32_caller_type_arithmetic_witness ... ok
+test f32_coefficient_rounded_once_witness ... ok
+test f3_l_kurtosis_f32 ... ok
+test baseline_helper_is_live ... ok
+test f3_l_kurtosis_f64 ... ok
+test fresh_f32 ... ok
+test iteration_limit_witness::public_iteration_limit_witnesses ... ok
+test positional_nonfinite_and_typed_overflow ... ok
+test fresh_f64 ... ok
+test rule_generator_is_reproducible ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s
+
+     Running tests/tail_index.rs (target/debug/build/ricemath-extreme/d38ec1ded4897464/out/tail_index-d38ec1ded4897464)
+
+running 2 tests
+test rank_boundaries_and_extreme_finite_values ... ok
+test replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/threshold.rs (target/debug/build/ricemath-extreme/2c90a9a430485317/out/threshold-2c90a9a430485317)
+
+running 6 tests
+test errors_for_no_exceedance_a_low_level_and_the_upper_end ... ok
+test gpd_mean_excess_at_the_threshold_is_the_mean_minus_the_threshold ... ok
+test gpd_mean_excess_rises_or_falls_with_the_level ... ok
+test replay_f64 ... ok
+test sample_mean_excess_is_exact_and_ignores_order ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-extreme-capi/b4b4b487718a40d0/out/ricemath_extreme_capi-b4b4b487718a40d0)
+
+running 22 tests
+test tests::absent_f32 ... ok
+test tests::absent_f64 ... ok
+test tests::codes_and_text ... ok
+test tests::catches_panic ... ok
+test tests::detail_layout_and_bits ... ok
+test tests::details_f32 ... ok
+test tests::details_f64 ... ok
+test tests::fault_mapping_and_text_boundaries ... ok
+test tests::fits_f32::errors_preserve_outputs_and_details ... ok
+test tests::fits_f32::core_bits_and_examples ... ok
+test tests::fits_f64::errors_preserve_outputs_and_details ... ok
+test tests::gev_moments_f32 ... ok
+test tests::gev_moments_f64 ... ok
+test tests::gpd_moments_f32 ... ok
+test tests::gpd_moments_f64 ... ok
+test tests::independent_thread_details ... ok
+test tests::invalid_f32 ... ok
+test tests::invalid_f64 ... ok
+test tests::layouts_and_conversion ... ok
+test tests::scalar_f32 ... ok
+test tests::scalar_f64 ... ok
+test tests::fits_f64::core_bits_and_examples ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay.rs (target/debug/build/ricemath-extreme-capi/0d601ce2eed6d0b9/out/replay-0d601ce2eed6d0b9)
+
+running 2 tests
+test tests::threads ... ok
+test tests::replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.20s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-extreme-wasm/672d76cb7701b10a/out/ricemath_extreme_wasm-672d76cb7701b10a)
+
+running 7 tests
+test abi::tests::a_new_wrong_count_gives_100_and_an_empty_result ... ok
+test abi::tests::a_wrong_call_gives_100_and_an_empty_result ... ok
+test abi::tests::core_errors_give_the_c_code_and_field ... ok
+test abi::tests::each_new_function_gives_the_core_bits ... ok
+test abi::tests::function_names_count_the_c_exports ... ok
+test abi::tests::new_core_errors_give_the_c_code_and_detail ... ok
+test abi::tests::each_function_gives_the_core_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+   Doc-tests ricemath_extreme
+
+running 103 tests
+test src/gev.rs - gev::gev_cdf (line 153) ... ok
+test src/gev.rs - gev::gev_cdf (line 166) ... ok
+test src/gev.rs - gev::gev_ln_pdf (line 113) ... ok
+test src/gev.rs - gev::gev_ln_pdf (line 125) ... ok
+test src/gev.rs - gev::gev_pdf (line 71) ... ok
+test src/gev.rs - gev::gev_pdf (line 84) ... ok
+test src/gev.rs - gev::gev_quantile (line 232) ... ok
+test src/gev.rs - gev::gev_quantile (line 246) ... ok
+test src/gev.rs - gev::gev_sf (line 192) ... ok
+test src/gev.rs - gev::gev_sf (line 205) ... ok
+test src/gev_mle.rs - gev_mle::gev_fit_mle (line 141) ... ok
+test src/gpd.rs - gpd::gpd_cdf (line 163) ... ok
+test src/gev_mle.rs - gev_mle::gev_fit_mle (line 155) ... ok
+test src/gpd.rs - gpd::gpd_cdf (line 176) ... ok
+test src/gpd.rs - gpd::gpd_ln_pdf (line 122) ... ok
+test src/gpd.rs - gpd::gpd_ln_pdf (line 135) ... ok
+test src/gpd.rs - gpd::gpd_pdf (line 82) ... ok
+test src/gpd.rs - gpd::gpd_quantile (line 243) ... ok
+test src/gpd.rs - gpd::gpd_pdf (line 95) ... ok
+test src/gpd.rs - gpd::gpd_quantile (line 257) ... ok
+test src/gpd.rs - gpd::gpd_sf (line 203) ... ok
+test src/gpd.rs - gpd::gpd_sf (line 216) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_fit_mle (line 114) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_profile_log_likelihood (line 175) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_profile_log_likelihood (line 185) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_fit_mle (line 99) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_shape_profile_interval (line 250) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_shape_profile_interval (line 242) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/likelihood.rs - likelihood::gev_log_likelihood (line 55) ... ok
+test src/likelihood.rs - likelihood::gev_log_likelihood (line 67) ... ok
+test src/likelihood.rs - likelihood::gev_observed_information (line 417) ... ok
+test src/likelihood.rs - likelihood::gev_observed_information (line 424) ... ok
+test src/likelihood.rs - likelihood::gev_r_largest_log_likelihood (line 163) ... ok
+test src/likelihood.rs - likelihood::gev_r_largest_log_likelihood (line 176) ... ok
+test src/likelihood.rs - likelihood::gev_score (line 391) ... ok
+test src/likelihood.rs - likelihood::gev_score (line 397) ... ok
+test src/likelihood.rs - likelihood::gpd_log_likelihood (line 105) ... ok
+test src/likelihood.rs - likelihood::gpd_log_likelihood (line 117) ... ok
+test src/likelihood.rs - likelihood::gpd_observed_information (line 478) ... ok
+test src/likelihood.rs - likelihood::gpd_observed_information (line 485) ... ok
+test src/likelihood.rs - likelihood::gpd_score (line 452) ... ok
+test src/likelihood.rs - likelihood::point_process_log_likelihood (line 236) ... ok
+test src/likelihood.rs - likelihood::gpd_score (line 458) ... ok
+test src/likelihood.rs - likelihood::point_process_log_likelihood (line 249) ... ok
+test src/lmoments.rs - lmoments::gev_l_kurtosis (line 191) ... ok
+test src/lmoments.rs - lmoments::gev_l_kurtosis (line 202) ... ok
+test src/lmoments.rs - lmoments::gev_l_moments (line 100) ... ok
+test src/lmoments.rs - lmoments::gpd_l_kurtosis (line 231) ... ok
+test src/lmoments.rs - lmoments::gev_l_moments (line 115) ... ok
+test src/lmoments.rs - lmoments::gpd_l_kurtosis (line 242) ... ok
+test src/lmoments.rs - lmoments::gpd_l_moments (line 147) ... ok
+test src/moments.rs - moments::gev_mean (line 64) ... ok
+test src/lmoments.rs - lmoments::gpd_l_moments (line 164) ... ok
+test src/moments.rs - moments::gev_mean (line 79) ... ok
+test src/moments.rs - moments::gev_variance (line 108) ... ok
+test src/moments.rs - moments::gev_variance (line 122) ... ok
+test src/moments.rs - moments::gpd_mean (line 158) ... ok
+test src/moments.rs - moments::gpd_mean (line 171) ... ok
+test src/moments.rs - moments::gpd_variance (line 199) ... ok
+test src/moments.rs - moments::gpd_variance (line 212) ... ok
+test src/pwm_fit.rs - pwm_fit::gev_fit_pwm (line 104) ... ok
+test src/pwm_fit.rs - pwm_fit::gev_fit_pwm (line 87) ... ok
+test src/pwm_fit.rs - pwm_fit::gpd_fit_pwm (line 149) ... ok
+test src/pwm_fit.rs - pwm_fit::gpd_fit_pwm (line 166) ... ok
+test src/return_level.rs - return_level::gev_return_level (line 73) ... ok
+test src/return_level.rs - return_level::gev_return_level (line 87) ... ok
+test src/return_level.rs - return_level::gev_return_level_gradient (line 225) ... ok
+test src/return_level.rs - return_level::gev_return_level_gradient (line 217) ... ok
+test src/return_level.rs - return_level::gev_return_level_interval (line 494) ... ok
+test src/return_level.rs - return_level::gev_return_level_interval (line 484) ... ok
+test src/return_level.rs - return_level::gev_return_level_variance (line 283) ... ok
+test src/return_level.rs - return_level::gev_return_level_variance (line 291) ... ok
+test src/return_level.rs - return_level::gev_return_period (line 413) ... ok
+test src/return_level.rs - return_level::gev_return_period (line 421) ... ok
+test src/return_level.rs - return_level::gpd_return_level (line 128) ... ok
+test src/return_level.rs - return_level::gpd_return_level (line 142) ... ok
+test src/return_level.rs - return_level::gpd_return_level_gradient (line 324) ... ok
+test src/return_level.rs - return_level::gpd_return_level_gradient (line 332) ... ok
+test src/return_level.rs - return_level::gpd_return_level_interval (line 519) ... ok
+test src/return_level.rs - return_level::gpd_return_level_interval (line 529) ... ok
+test src/return_level.rs - return_level::gpd_return_level_variance (line 383) ... ok
+test src/return_level.rs - return_level::gpd_return_period (line 438) ... ok
+test src/return_level.rs - return_level::gpd_return_level_variance (line 391) ... ok
+test src/return_level.rs - return_level::gpd_return_period (line 446) ... ok
+test src/sample.rs - sample::sample_l_moments (line 79) ... ok
+test src/sample.rs - sample::sample_l_moments (line 96) ... ok
+test src/threshold.rs - threshold::gpd_mean_excess (line 217) ... ok
+test src/threshold.rs - threshold::gpd_mean_excess (line 231) ... ok
+test src/threshold.rs - threshold::hill_estimator (line 259) ... ok
+test src/threshold.rs - threshold::intervals_extremal_index (line 106) ... ok
+test src/threshold.rs - threshold::intervals_extremal_index (line 98) ... ok
+test src/threshold.rs - threshold::mean_excess (line 163) ... ok
+test src/threshold.rs - threshold::hill_estimator (line 265) ... ok
+test src/threshold.rs - threshold::mean_excess (line 175) ... ok
+test src/threshold.rs - threshold::moment_estimator (line 301) ... ok
+test src/threshold.rs - threshold::pickands_estimator (line 341) ... ok
+test src/threshold.rs - threshold::moment_estimator (line 307) ... ok
+test src/threshold.rs - threshold::pickands_estimator (line 347) ... ok
+test src/threshold.rs - threshold::runs_cluster_count (line 26) ... ok
+test src/threshold.rs - threshold::runs_cluster_count (line 34) ... ok
+test src/threshold.rs - threshold::runs_extremal_index (line 70) ... ok
+test src/threshold.rs - threshold::runs_extremal_index (line 62) ... ok
+
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+all doctests ran in 1.27s; merged doctests compilation took 1.16s
+   Doc-tests ricemath_extreme_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_extreme_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== docs/validation-report.json is what examples/validation_report.rs writes
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report /home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
