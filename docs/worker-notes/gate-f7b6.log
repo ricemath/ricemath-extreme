@@ -1765,3 +1765,12 @@ warning: called from
     test_pkg at line 27 column 5
 
 test_pkg.m: 2 of 2 passed
+replayed 15447 lines in 33.6 s; 0 differences
+test_replay.m: 2 of 2 passed
+test_shapes.m: 2 of 2 passed
+MATLAB steps took 56 seconds
+
+== Excel: functions.json matches the JSDoc
+functions.json is current (51 functions)
+
+== Excel: tsc --strict --noEmit
