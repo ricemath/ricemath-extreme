@@ -3,7 +3,7 @@
 // Run: node --test wasm/tests/package.mjs [fixture_results.tsv]
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {after, before, test} from "node:test";
@@ -23,7 +23,7 @@ before(() => {
   run("bash", [join(root, "wasm/build-npm.sh")], root);
   packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], packageDir))[0];
   const project = join(work, "project");
-  run("mkdir", ["-p", project], work);
+  mkdirSync(project);
   writeFileSync(join(project, "package.json"), '{"name":"consumer","private":true,"type":"module"}\n');
   run("npm", ["install", "--offline", "--no-audit", "--no-fund", "--no-package-lock", join(work, packed.filename)], project);
 });
@@ -53,9 +53,8 @@ test("Given the npm pack tarball, then it lists the wasm file and nothing outsid
 
 test("Given the installed tarball, when load() runs with no argument, then values equal the fixture bits", () => {
   const results = process.argv.find(arg => arg.endsWith(".tsv")) ?? join(root, "target/wasm/fixture_results.tsv");
-  let text;
-  if (existsSync(results)) text = readFileSync(results, "utf8");
-  else text = run("cargo", ["run", "--locked", "--quiet", "-p", "ricemath-extreme-wasm", "--example", "fixture_results"], root);
+  let path = results;
+  if (!existsSync(results)) path = join(work, "fixture_results.tsv"), writeFileSync(path, run("cargo", ["run", "--locked", "--quiet", "-p", "ricemath-extreme-wasm", "--example", "fixture_results"], root));
   const script = join(work, "project", "check.mjs");
   writeFileSync(script, `import {load} from "@ricemath/extreme";
 import {readFileSync} from "node:fs";
@@ -66,14 +65,14 @@ const fromBytes = await load(readFileSync(wasm));
 const index = fromDefault.functionNames.indexOf("gev_cdf");
 const bits = v => { const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v); return d.getBigUint64(0).toString(16).padStart(16, "0"); };
 const fromHex = h => { const d = new DataView(new ArrayBuffer(8)); d.setBigUint64(0, BigInt("0x" + h)); return d.getFloat64(0); };
-const rows = process.argv[2].split("\\n").map(l => l.split("\\t"))
+const rows = readFileSync(process.argv[2], "utf8").split("\\n").map(l => l.split("\\t"))
   .filter(f => f[0] === "R" && f[1] === "f64" && Number(f[2]) === index && f[6] === "0");
 const [row] = rows;
 const args = row[4].split(",").map(fromHex);
 console.log(JSON.stringify({expected: row[5], noArgument: fromDefault.f64.call("gev_cdf", args).map(bits).join(","),
   bytes: fromBytes.f64.call("gev_cdf", args).map(bits).join(","), version: fromDefault.version}));
 `);
-  const out = JSON.parse(run("node", [script, text], join(work, "project")));
+  const out = JSON.parse(run("node", [script, path], join(work, "project")));
   assert.match(out.expected, /^[0-9a-f]{16}$/);
   assert.equal(out.noArgument, out.expected);
   assert.equal(out.bytes, out.expected);
