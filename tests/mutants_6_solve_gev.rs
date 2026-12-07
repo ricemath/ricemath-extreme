@@ -1,4 +1,4 @@
-//! Boundary regressions for the sixth mutation-test group (solve, gev, gev_mle, newton).
+//! Boundary regressions for the sixth mutation-test group (`solve`, `gev`, `gev_mle`, `newton`).
 //!
 //! The one mutant of this group that a test can kill is in the private `direction` of
 //! `src/newton.rs`; its test is in the `#[cfg(test)]` module of that file. The tests here pin
