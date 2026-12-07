@@ -250,14 +250,21 @@ RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=pyt
 step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
-python3 -c 'import maturin' >/dev/null 2>&1 || fail "required Python module maturin is missing (wheel step)"
 wheel_root="$PWD"
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmextreme/_lib
 # The ctypes layer of the wheel: the C library built above, copied in for the build only.
 mkdir -p python/pyrmextreme/_lib
 cp "target/release/libricemath_extreme_capi.so" python/pyrmextreme/_lib/
-CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+if python3 -c 'import maturin' >/dev/null 2>&1; then
+  echo "wheel builder: maturin (python/pyproject.toml)"
+  CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
+    python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+else
+  # No maturin on this machine (the gate is offline): build the same wheel layout from
+  # [tool.maturin] with cargo and zipfile. CI builds with maturin (.github/workflows/wheels.yml).
+  echo "wheel builder: tools/build_wheel_offline.py (maturin is not installed)"
+  CARGO_TARGET_DIR="$wheel_root/target/pyo3" python3 -I tools/build_wheel_offline.py "$wheel_root" target/wheels
+fi
 rm -rf python/pyrmextreme/_lib
 wheels=(target/wheels/pyrmextreme-0.1.0-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
