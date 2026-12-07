@@ -7,12 +7,13 @@ import importlib.util
 import inspect
 import os
 import sys
-from collections.abc import Callable
-from types import ModuleType
-from typing import cast
+from typing import TYPE_CHECKING
 
 import pytest
 from pyrmextreme._functions import PUBLIC
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 PACKAGE = "pyrmextreme"
 MODULE = "pyrmextreme._native_pyo3"
@@ -40,7 +41,8 @@ def _probe(*, block: bool) -> dict[str, object]:
             del sys.modules[name]
     if block:
         # A None entry makes the import raise ImportError, as a missing module does.
-        sys.modules[MODULE] = cast("ModuleType", None)
+        # vars(sys) gives the untyped dict view, so the None entry needs no cast.
+        vars(sys)["modules"][MODULE] = None
     try:
         rx = importlib.import_module(PACKAGE)
         return {
@@ -56,7 +58,7 @@ def _probe(*, block: bool) -> dict[str, object]:
         sys.modules.update(saved)
 
 
-def _shape(function: Callable[..., object]) ->list[tuple[str, object, object]]:
+def _shape(function: Callable[..., object]) -> list[tuple[str, object, object]]:
     """Return name, kind and default of each parameter (a built-in has no annotations)."""
     parameters = inspect.signature(function).parameters.values()
     return [(p.name, p.kind, p.default) for p in parameters]
