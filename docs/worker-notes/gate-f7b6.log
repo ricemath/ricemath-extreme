@@ -1,0 +1,455 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 19.541125
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 15.338842
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 12.957191
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 12.324888
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 13.488578
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 10.941743
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 10.4476
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 10.28214
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 11.722463
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 17.37987
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 11.526642
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 12 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 14.209469
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 13 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 14.835386
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 14 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 13.87644
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 15 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 12.674801
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before cargo
+ok 16 - missing tool nm fails before cargo
+  ---
+  duration_ms: 12.611708
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 17 - missing tool node fails before cargo
+  ---
+  duration_ms: 13.874474
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 18 - missing tool octave fails before cargo
+  ---
+  duration_ms: 11.718255
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 19 - missing tool perl fails before cargo
+  ---
+  duration_ms: 12.108275
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 20 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 10.663351
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 21 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 18.980243
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before cargo
+ok 22 - missing tool podchecker fails before cargo
+  ---
+  duration_ms: 15.425377
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 23 - missing tool prove fails before cargo
+  ---
+  duration_ms: 14.004101
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 24 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 13.255706
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 25 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 13.162957
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 26 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 14.084199
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 27 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 13.68302
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 28 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 12.952926
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 29 - missing tool wine fails before cargo
+  ---
+  duration_ms: 15.459682
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 30 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 15.671518
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before cargo
+ok 31 - missing Rust target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 24.930754
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before cargo
+ok 32 - missing Rust target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 26.708894
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu fails before cargo
+ok 33 - missing Rust target x86_64-pc-windows-gnu fails before cargo
+  ---
+  duration_ms: 32.797472
+  type: 'test'
+  ...
+# Subtest: rustup failure has a distinct diagnostic
+ok 34 - rustup failure has a distinct diagnostic
+  ---
+  duration_ms: 17.788332
+  type: 'test'
+  ...
+# Subtest: missing FFI::Platypus fails before cargo
+ok 35 - missing FFI::Platypus fails before cargo
+  ---
+  duration_ms: 32.572968
+  type: 'test'
+  ...
+# Subtest: missing Test2::V0 fails before cargo
+ok 36 - missing Test2::V0 fails before cargo
+  ---
+  duration_ms: 36.776126
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before cargo
+ok 37 - missing pytest fails before cargo
+  ---
+  duration_ms: 38.208644
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt fails
+ok 38 - missing Rust component rustfmt fails
+  ---
+  duration_ms: 43.82416
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails
+ok 39 - missing Rust component clippy fails
+  ---
+  duration_ms: 47.639134
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the existing regression file before any build
+ok 40 - complete prerequisites reach the existing regression file before any build
+  ---
+  duration_ms: 50.978668
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 41 - unpinned workflow action fails
+  ---
+  duration_ms: 9.653407
+  type: 'test'
+  ...
+# Subtest: full hash and tag pass for step and job actions
+ok 42 - full hash and tag pass for step and job actions
+  ---
+  duration_ms: 11.31515
+  type: 'test'
+  ...
+# Subtest: no workflows passes
+ok 43 - no workflows passes
+  ---
+  duration_ms: 5.422514
+  type: 'test'
+  ...
+# Subtest: real release files pass the release gate step
+ok 44 - real release files pass the release gate step
+  ---
+  duration_ms: 47.351329
+  type: 'test'
+  ...
+# Subtest: filled CITATION doi fails the release gate step
+ok 45 - filled CITATION doi fails the release gate step
+  ---
+  duration_ms: 49.10166
+  type: 'test'
+  ...
+# Subtest: filled CITATION date-released fails the release gate step
+ok 46 - filled CITATION date-released fails the release gate step
+  ---
+  duration_ms: 59.589415
+  type: 'test'
+  ...
+# Subtest: filled CITATION orcid fails the release gate step
+ok 47 - filled CITATION orcid fails the release gate step
+  ---
+  duration_ms: 50.040508
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo doi fails the release gate step
+ok 48 - invalid Zenodo doi fails the release gate step
+  ---
+  duration_ms: 70.290787
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo publication_date fails the release gate step
+ok 49 - invalid Zenodo publication_date fails the release gate step
+  ---
+  duration_ms: 50.462231
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo orcid fails the release gate step
+ok 50 - invalid Zenodo orcid fails the release gate step
+  ---
+  duration_ms: 53.831167
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo title fails the release gate step
+ok 51 - invalid Zenodo title fails the release gate step
+  ---
+  duration_ms: 70.380639
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo license fails the release gate step
+ok 52 - invalid Zenodo license fails the release gate step
+  ---
+  duration_ms: 63.105524
+  type: 'test'
+  ...
+# Subtest: release metadata accepts explicitly empty CITATION owner fields
+ok 53 - release metadata accepts explicitly empty CITATION owner fields
+  ---
+  duration_ms: 62.682316
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisites and gate with pinned actions
+ok 54 - CI runs setup, prerequisites and gate with pinned actions
+  ---
+  duration_ms: 12.775148
+  type: 'test'
+  ...
+# Subtest: only repository-file skip guards remain
+ok 55 - only repository-file skip guards remain
+  ---
+  duration_ms: 1.063045
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency eslint fails instead of skipping
+ok 56 - missing Excel dependency eslint fails instead of skipping
+  ---
+  duration_ms: 5.762224
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency prettier fails instead of skipping
+ok 57 - missing Excel dependency prettier fails instead of skipping
+  ---
+  duration_ms: 6.088757
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency typescript-eslint fails instead of skipping
+ok 58 - missing Excel dependency typescript-eslint fails instead of skipping
+  ---
+  duration_ms: 10.089965
+  type: 'test'
+  ...
+# Subtest: Excel lint exceptions require a rule and a reason, with location
+ok 59 - Excel lint exceptions require a rule and a reason, with location
+  ---
+  duration_ms: 41.941
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+ok 60 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+  ---
+  duration_ms: 10.543226
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ok 61 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  ---
+  duration_ms: 7.802282
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
+ok 62 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
+  ---
+  duration_ms: 7.146655
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+ok 63 - invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+  ---
+  duration_ms: 8.224563
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@v4
+ok 64 - invalid action reference is rejected: actions/checkout@v4
+  ---
+  duration_ms: 6.795416
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1710.370384
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 51 functions, 51 implemented, all consistent
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 51 public functions have their sections
+
+== cargo fmt --check
+Diff in /home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/tests/sverif.rs:300:
+         let num = |s: &str| s.parse::<f64>().unwrap();
+         let shape = num(f[2]) as f32;
+         let (rule, caller) = (num(f[6]) as f32, num(f[7]) as f32);
+-        assert_ne!(rule.to_bits(), caller.to_bits(), "not discriminating: {f:?}");
++        assert_ne!(
++            rule.to_bits(),
++            caller.to_bits(),
++            "not discriminating: {f:?}"
++        );
+         let y = l_kurtosis_f32(f[0], shape);
+         assert_eq!(y.to_bits(), rule.to_bits(), "{f:?}: got {y}");
+     }
+Diff in /home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/tests/sverif.rs:316:
+         let num = |s: &str| s.parse::<f64>().unwrap();
+         let shape = num(f[2]) as f32;
+         let (mirror, once) = (num(f[6]) as f32, num(f[7]) as f32);
+-        assert_ne!(mirror.to_bits(), once.to_bits(), "not discriminating: {f:?}");
++        assert_ne!(
++            mirror.to_bits(),
++            once.to_bits(),
++            "not discriminating: {f:?}"
++        );
+         let y = f64::from(l_kurtosis_f32(f[0], shape));
+         let bound = num(f[5]) * f64::from(f32::EPSILON) * num(f[4]);
+-        assert!((y - num(f[3])).abs() <= bound, "{f:?}: got {y}, bound {bound}");
++        assert!(
++            (y - num(f[3])).abs() <= bound,
++            "{f:?}: got {y}, bound {bound}"
++        );
+         functions.insert(f[0]);
+     }
+     assert_eq!(functions.len(), 2);
+Diff in /home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/tests/sverif.rs:339:
+             .map(|o| String::from_utf8(o.stdout).unwrap())
+     };
+     let Some(first) = run() else {
+-        eprintln!("rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only");
++        eprintln!(
++            "rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only"
++        );
+         assert!(committed.lines().count() > 2);
+         return;
+     };
