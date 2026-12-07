@@ -72,7 +72,10 @@ def s_scale(y: list, xi: object) -> object:
         hi += 1
     while score(lo) < 0:
         lo = mp.log((mp.exp(lo) + lower) / 2) if lower > 0 else lo - 1
-    return mp.exp(mp.findroot(score, (lo, hi), solver="illinois", tol=TOL))
+    for _ in range(170):  # plain bisection on the sign of the score: 2^-170 of the bracket
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if score(mid) > 0 else (lo, mid)
+    return mp.exp((lo + hi) / 2)
 
 
 TOL = mp.mpf(10) ** -40  # squared residual of a numeric score at 45 digits
