@@ -1,0 +1,4 @@
+# demand-b71d6a0cde3d4c9ba85ad311c53650e7 (EXTREME-PYTHON-PYO3-PYRMEXTREME-3, rev 7)
+Review finding: gate exits 1 because the wheel step needs the Python module maturin, which is not installed.
+Plan: read the wheel step in tools/gate.sh, find how maturin can be made available offline
+(maturin binary on PATH, cargo-installed, or a venv), fix the step so it is not SKIPPED and the gate is green.
