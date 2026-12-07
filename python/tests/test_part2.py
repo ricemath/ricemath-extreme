@@ -2,8 +2,8 @@
 
 import struct
 
+import pyrmextreme as rx
 import pytest
-import ricemath_extreme as rx
 
 DATA = ([float(i) for i in range(1, 11)], [float(i * i) for i in range(1, 11)])
 COV = [[0.1, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.01]]
