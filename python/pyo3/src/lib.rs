@@ -140,14 +140,14 @@ fn error_of(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 }
 
 /// Raises the class of a full C result code with the given field name and reason.
-#[pyfunction(name = "_raise_status")]
+#[pyfunction]
 fn raise_status(py: Python<'_>, status: i32, name: &str, reason: &str) -> PyResult<()> {
     Err(error_of_status(py, status, name, reason)?)
 }
 
 /// Raises the Python error of a core error of the given kind (1, 2 or 3) of a function with the
 /// C parameters `loc`, `scale`, `shape`; the invalid input is `scale`.
-#[pyfunction(name = "_raise_core")]
+#[pyfunction]
 fn raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
     let e = match kind {
         RM_EXTREME_INVALID_INPUT => Error::InvalidInput {
