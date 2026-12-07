@@ -263,7 +263,8 @@ else
   # No maturin on this machine (the gate is offline): build the same wheel layout from
   # [tool.maturin] with cargo and zipfile. CI builds with maturin (.github/workflows/wheels.yml).
   echo "wheel builder: tools/build_wheel_offline.py (maturin is not installed)"
-  CARGO_TARGET_DIR="$wheel_root/target/pyo3" python3 -I tools/build_wheel_offline.py "$wheel_root" target/wheels
+  cargo build --offline --locked ${J:-} --release --manifest-path python/pyo3/Cargo.toml --target-dir "$wheel_root/target/pyo3"
+  python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
 rm -rf python/pyrmextreme/_lib
 wheels=(target/wheels/pyrmextreme-0.1.0-cp311-abi3-*.whl)
