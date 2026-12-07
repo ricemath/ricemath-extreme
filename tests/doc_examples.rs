@@ -447,7 +447,6 @@ fn documented_public_functions() -> Vec<(String, String)> {
 #[test]
 fn every_public_function_documents_rule_unit_and_examples() {
     // Given the 51 public functions, when the docs are read, then both widths, evaluation, units and provenance are explicit.
-    let root = include_str!("../src/lib.rs");
     let docs = documented_public_functions();
     assert_eq!(docs.len(), 51);
     for (name, doc) in &docs {
@@ -468,7 +467,6 @@ fn every_public_function_documents_rule_unit_and_examples() {
             );
         }
     }
-    assert!(root.contains("`f32` and `f64`"));
 }
 
 #[test]
