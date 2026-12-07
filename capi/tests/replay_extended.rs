@@ -384,7 +384,6 @@ mod tests {
                         _ => None,
                     }
                 }
-                #[expect(clippy::too_many_lines, reason = "one match arm per C function")]
                 pub(super) fn second(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
                     let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
                     let a = c.a.map(<$t>::from_f64);
@@ -458,6 +457,13 @@ mod tests {
                             }),
                             wide(threshold::intervals_extremal_index(&d, a[0]).map(|v| [v])),
                         )),
+                        _ => None,
+                    }
+                }
+                pub(super) fn third(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
+                    let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
+                    let (dp, dl, n) = (d.as_ptr(), d.len(), c.n);
+                    match c.function.as_str() {
                         "hill_estimator" => Some((
                             c_call::<$t, 1>(|o, e| {
                                 // SAFETY: the data, covariance, output and detail storage is live and valid for the call.
@@ -486,6 +492,7 @@ mod tests {
             fn $run(c: &Case) -> (COut, Result<Vec<f64>, Error>) {
                 $m::first(c)
                     .or_else(|| $m::second(c))
+                    .or_else(|| $m::third(c))
                     .unwrap_or_else(|| panic!("uncovered function {}", c.function))
             }
         };
