@@ -411,3 +411,85 @@ fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme:
     ));
     Ok(())
 }
+
+/// Public functions with their rustdoc text, read from `src/*.rs`.
+fn documented_public_functions() -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut files: Vec<_> = std::fs::read_dir("src")
+        .expect("src dir")
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
+        .collect();
+    files.sort();
+    for path in files {
+        let text = std::fs::read_to_string(&path).expect("read source");
+        let mut doc = String::new();
+        for line in text.lines() {
+            let t = line.trim_start();
+            if let Some(d) = t.strip_prefix("///") {
+                doc.push_str(d);
+                doc.push('\n');
+            } else if t.starts_with("#[") {
+                continue;
+            } else {
+                if let Some(rest) = line.strip_prefix("pub fn ") {
+                    let name: String = rest
+                        .chars()
+                        .take_while(|c| c.is_alphanumeric() || *c == '_')
+                        .collect();
+                    out.push((name, doc.clone()));
+                }
+                doc.clear();
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn every_public_function_documents_rule_unit_and_examples() {
+    // Given the 51 public functions, when the docs are read, then usage, unit rule and an example exist.
+    let root = include_str!("../src/lib.rs");
+    let docs = documented_public_functions();
+    let exported: Vec<_> = docs
+        .iter()
+        .filter(|(n, _)| root.contains(n.as_str()))
+        .collect();
+    assert_eq!(exported.len(), 51);
+    for (name, doc) in exported {
+        assert!(doc.contains("# Usage"), "{name}: no Usage");
+        assert!(doc.contains("# Examples"), "{name}: no Examples");
+        assert!(doc.contains("```"), "{name}: no example block");
+        assert!(
+            doc.contains("unit") || doc.contains("dimensionless") || doc.contains("count"),
+            "{name}: no unit statement"
+        );
+    }
+    assert!(root.contains("`f32` and `f64`"));
+}
+
+#[test]
+fn scope_ledger_separates_implemented_additions_from_exclusions() {
+    // Given the exports, when PLAN.md is compared, then implemented additions are marked apart from exclusions.
+    let plan = include_str!("../PLAN.md");
+    let root = include_str!("../src/lib.rs");
+    let excl = plan
+        .split("6. Not in 0.1")
+        .nth(1)
+        .and_then(|s| s.split("\n7.").next())
+        .expect("exclusion list");
+    for (word, export) in [
+        ("Hill", "hill_estimator"),
+        ("extremal index", "runs_extremal_index"),
+        ("point", "point_process_log_likelihood"),
+        ("r-largest", "gev_r_largest_log_likelihood"),
+        ("confidence intervals", "gev_return_level_interval"),
+    ] {
+        assert!(root.contains(export), "{export} not exported");
+        assert!(excl.contains(word), "{word} missing from exclusions");
+    }
+    assert!(
+        plan.contains("Implemented additions"),
+        "no ledger section for implemented additions"
+    );
+}
