@@ -1,52 +1,40 @@
-KEY_TAIL: SVERIF-FIX-R2-1-C-BINDING-REPLAY-AND-ERRORS
-TITLE: Complete C replay and binding error parity for the extended functions
+KEY_TAIL: SVERIF-FIX-R3-1-BINDING-EDGE-AND-NOCONVERGENCE
+TITLE: Extend Go, wasm and ctypes error parity to infinities, ranges and NoConvergence
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the binding part of F1 (SKIPPED D5.1, D5.2, D5.7, D5.9, D5.11, D5.12). No ignored test in tests/sverif.rs belongs to this row. Add C replay for the 20 functions that capi/tests omits (GEV/GPD L-kurtosis, score, observed information, return period, return-level interval, GPD profile and shape-profile interval, r-largest and point-process likelihood, runs and intervals index, Hill, moment, Pickands) and binding-edge error parity against Rust for C, wasm, Go and ctypes. Preserve formulas, signatures and fixture bounds.
-Files it may change: capi/tests/, wasm/ test files, go/*_test.go, python/tests/.
+Resolve the binding part of F1 that remains open (SKIPPED D5.1, D5.2, D5.7, D5.9, D5.11, D5.12). No ignored test in tests/sverif.rs belongs to this row. The Go, wasm and ctypes edge tests check NaN only. Add both infinities and the out-of-range values that capi/tests/replay_extended.rs uses, and add one public NoConvergence witness through each binding. Preserve formulas, signatures and fixture bounds.
+Files it may change: go/edge_parity_test.go, wasm/tests/edge_parity.mjs, python/tests/test_edge_parity.py, capi/tests/.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the 20 functions without C replay, when the C replay test runs, then each function replays its generated fixture rows within the fixture bounds (capi/tests/).
-2. Given a nonfinite or out-of-range argument, when each binding calls a function, then it returns the same error kind as the Rust call (binding test folders).
-3. Given the binding test suites, when they run, then each new test finishes in under 5 seconds.
-KEY_TAIL: SVERIF-FIX-R2-2-CORE-EDGE-GRID-AND-ROUTE-MAP
-TITLE: Add core edge, switch and route-map evidence to SVERIF tests
+1. Given positive or negative infinity in each float argument of the 20 extended functions, when Go, wasm and ctypes call the function, then each returns the same error kind as the Rust call (binding test folders).
+2. Given the out-of-range values -1 and 0 and an empty data slice, when each binding calls the function, then the error kind equals the Rust error kind (binding test folders).
+3. Given the GEV and GPD MLE inputs of the Rust iteration-limit witness, when each binding calls the fit, then it returns the NoConvergence kind (binding test folders and capi/tests/).
+4. Given the binding test suites, when they run, then each new test finishes in under 5 seconds.
+KEY_TAIL: SVERIF-FIX-R3-2-CORE-SECOND-SOLVER-AND-PROTOCOLS
+TITLE: Add MLE and profile second-solver routes and full fresh protocols
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the core part of F1 (SKIPPED D1.24, D2.21, D3.1, D3.2, D3.8, D3.22, D3.23, D4.3, D4.8, D4.10, D4.12, D4.14, D7.3, D7.7). No ignored test in tests/sverif.rs belongs to this row. Add fresh O/S agreement for quantile-integral and second-solver routes, nonfinite checks for covariance and integer-control slots, the switch and subnormal grid, and a per-component O/X/S/P route map. Pinned upstream documentation stays SKIPPED unless the owner authorizes a source.
+Resolve the core part of F1 that remains open (SKIPPED D2.21, D3.8, D4.3, D4.8, D4.10, D4.12, D4.14). No ignored test in tests/sverif.rs belongs to this row. Add a second independent mpmath route S for the GEV/GPD MLE and profile functions, the likelihood and return-gradient switch points, and the full fresh integral, fit and interval protocol. D1.24 (pinned upstream documentation) stays SKIPPED unless the owner authorizes a source.
 Files it may change: tests/sverif.rs, tests/sverif/, tools/sverif/, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given each quantile-integral or second-solver route, when the fresh replay runs, then O and S agree within the generated bound (tests/sverif.rs).
-2. Given NaN and both infinities in each covariance and integer-control slot, when each public function is called in both widths, then it returns the declared error (tests/sverif.rs).
-3. Given the switch and subnormal grid points of each function, when they are replayed in both widths, then each result meets its generated bound (tests/sverif.rs).
-4. Given the route map in docs/sverif/report.md, when it is compared with the 51 functions, then each returned component names its O, X, S or P route (tests/sverif.rs).
-KEY_TAIL: SVERIF-FIX-R2-3-PUBLIC-ITEM-DOCS-EXAMPLE-MAP
-TITLE: Document public types and map examples to every public item
+1. Given the GEV/GPD MLE and profile functions, when the fresh replay runs, then O and the second solver S agree within the generated bound in both widths (tests/sverif.rs).
+2. Given the switch points of the likelihood and return-level gradient, when they are replayed in both widths, then each result meets its generated bound (tests/sverif.rs).
+3. Given the route map in docs/sverif/report.md, when it is compared with the 51 functions, then each MLE and profile component names S (tests/sverif.rs).
+KEY_TAIL: SVERIF-FIX-R3-3-RULE-GENERATOR-PORTABLE
+TITLE: Make the f32 evaluation-rule witness rows the same on every machine
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F2 for D6.1 and D6.2. No ignored test in tests/sverif.rs belongs to this row. Document range, error meaning, unit and provenance for public types, fields and constants, and add an example-to-item map that includes checked C, Node, Go and ctypes examples. Do not change formulas or signatures.
-Files it may change: src/*.rs documentation comments, tests/doc_examples.rs, docs/sverif/, binding example files.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given every public type, field and constant, when its documentation is read, then it states range or not applicable, unit and provenance (tests/doc_examples.rs).
-2. Given the example-to-item map, when it is compared with the public items, then each item has at least one compiling example (tests/doc_examples.rs).
-3. Given the binding examples, when they are compiled or run, then each runs without error (tests/doc_examples.rs and binding test folders).
-KEY_TAIL: SVERIF-FIX-R2-4-F32-EVALUATION-RULE-WITNESS
-TITLE: Prove each documented f32 evaluation rule with discriminating points
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve F2 for D6.3. No ignored test in tests/sverif.rs belongs to this row. For each function, generate f32 points where caller-type arithmetic and one final rounding of f64 coefficients give different results, and check that the result matches the documented rule. Do not impose f64 promotion on general algorithms.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/.
+Resolve F4. No ignored test in tests/sverif.rs belongs to this row. tools/sverif/fresh_points.py --rules uses numpy float32 log/expm1 for the mirror, and numpy selects a CPU-specific code path for these. As a result, k, rule_value and other_value differ between machines with the same tool versions. Compute the mirror in fresh_points.py with correctly rounded f32 elementary values (the mpmath value rounded once to f32), regenerate tests/sverif/generated/eval_rule_points.tsv, and make rule_generator_is_reproducible compare all columns again.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/eval_rule_points.tsv, tests/sverif.rs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given a function that states f64 coefficients rounded once, when a discriminating f32 point is evaluated, then the result equals the once-rounded f64 value (tests/sverif.rs).
-2. Given a function that states caller-type arithmetic, when a discriminating f32 point is evaluated, then the result meets the caller-type bound (tests/sverif.rs).
-3. Given the generator, when it runs twice with the same tool versions, then the generated rows are identical (tests/sverif.rs).
+1. Given the generator, when it runs on two machines with the same mpmath and numpy versions, then the rows are identical (tests/sverif.rs rule_generator_is_reproducible).
+2. Given the regenerated rows, when f32_caller_type_arithmetic_witness and f32_coefficient_rounded_once_witness run, then they pass (tests/sverif.rs).
+3. Given rule_generator_is_reproducible, when the header matches the committed file, then it compares every column (tests/sverif.rs).
