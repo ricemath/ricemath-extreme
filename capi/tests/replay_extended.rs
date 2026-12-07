@@ -67,10 +67,12 @@ mod tests {
         }
         out
     }
-    fn sample(samples: &BTreeMap<String, Vec<f64>>, name: &str) -> Vec<f64> {
+    /// `nonfinite` is the length of the all-NaN sample, as each generator writes it.
+    fn sample(samples: &BTreeMap<String, Vec<f64>>, name: &str, nonfinite: usize) -> Vec<f64> {
         match name {
             "empty" => Vec::new(),
-            "nonfinite" => vec![f64::NAN; 3],
+            "unit" => vec![1.0],
+            "nonfinite" => vec![f64::NAN; nonfinite],
             "constant" => vec![1.0; 3],
             _ => samples
                 .get(name)
@@ -93,7 +95,7 @@ mod tests {
         rows(text)
             .map(|f| {
                 let mut c = Case::new(file, f[0], f[5]);
-                c.data = sample(s, f[1]);
+                c.data = sample(s, f[1], 1);
                 c.a[..3].copy_from_slice(&[num(f[2]), num(f[3]), num(f[4])]);
                 (c.o, c.scale, c.k) = (list(f[6]), list(f[7]), list(f[8]));
                 c
@@ -104,7 +106,7 @@ mod tests {
         rows(text)
             .map(|f| {
                 let mut c = Case::new(file, f[0], f[4]);
-                c.data = sample(s, f[1]);
+                c.data = sample(s, f[1], 3);
                 c.a[..2].copy_from_slice(&[num(f[2]), num(f[3])]);
                 (c.o, c.scale, c.k) = (list(f[5]), list(f[6]), list(f[7]));
                 c
@@ -152,7 +154,7 @@ mod tests {
     fn tail_index(file: &'static str, text: &str, s: &BTreeMap<String, Vec<f64>>) -> Vec<Case> {
         let mut out = Vec::new();
         for f in rows(text) {
-            let mut data = sample(s, f[1]);
+            let mut data = sample(s, f[1], 3);
             data.sort_by(f64::total_cmp);
             assert_eq!((f.len() - 2) % 6, 0);
             for b in f[2..].chunks(6) {
