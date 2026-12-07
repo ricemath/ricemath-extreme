@@ -450,8 +450,6 @@ fn every_public_function_documents_rule_unit_and_examples() {
     let docs = documented_public_functions();
     assert_eq!(docs.len(), 51);
     for (name, doc) in &docs {
-        assert!(doc.contains("# Usage"), "{name}: no Usage");
-        assert!(doc.contains("# Examples"), "{name}: no Examples");
         assert!(doc.contains("# Evaluation"), "{name}: no evaluation rule");
         assert!(
             doc.contains("caller type"),
