@@ -1,6 +1,5 @@
 # Release verification
 
-## Verification documentation follow-up
 F2: all 51 functions now link the shared caller-type/coefficient rule and give units, spec provenance and compiling examples in both widths. `tests/doc_examples.rs` checks these and the reconciled scope ledger in `docs/sverif/expansion.md`; PLAN remains historical.
 
 | Evidence route | Replay location and limit |
@@ -14,7 +13,6 @@ F2: all 51 functions now link the shared caller-type/coefficient rule and give u
 Validation: 15 documentation tests, seven active SVERIF tests and all 103 doctests pass; focused suites finish below one minute. The gate passes through XLL build/lints but exits 1 at Wine: server-directory creation under read-only `/run/user/1000/wine` fails, including with a writable XDG_RUNTIME_DIR. No GATE GREEN result.
 No F1/F2 tests are ignored; the two existing ignored accuracy witnesses belong to F3. Fixtures, formulas, signatures, bounds and provenance are unchanged.
 F1 remains partial: upstream-method inventory, fresh O/S consistency, exhaustive edge/switch cases and binding error replay remain open. Historical SKIPPED statements are not passing evidence.
-
 Base: ed45fec7bdb1e3e799800f7efc4d83d70a80183a; 2026-12-06. Grade D under the requested bound-based rubric: F3 is an interior accuracy failure, not a missing function. Implementation files and protected inputs are unchanged. All 51 base functions exist. Each grouped table status and evidence applies individually to every listed statement ID. Absent later bindings (including pyo3) are deferred; task-service state was not accessed.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|
