@@ -74,7 +74,7 @@ def _outcome(function: Callable[..., object], kwargs: dict[str, object]) -> tupl
     """Return the class name of the raised error, or the repr of the result."""
     try:
         return ("value", repr(function(**kwargs)))
-    except Exception as error:  # noqa: BLE001 - the class is the compared outcome
+    except (ArithmeticError, BufferError, RuntimeError, TypeError, ValueError) as error:
         return ("error", type(error).__name__)
 
 
