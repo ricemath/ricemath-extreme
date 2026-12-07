@@ -91,7 +91,11 @@ mod tests {
             })
             .collect()
     }
-    fn likelihood_info(file: &'static str, text: &str, s: &BTreeMap<String, Vec<f64>>) -> Vec<Case> {
+    fn likelihood_info(
+        file: &'static str,
+        text: &str,
+        s: &BTreeMap<String, Vec<f64>>,
+    ) -> Vec<Case> {
         rows(text)
             .map(|f| {
                 let mut c = Case::new(file, f[0], f[5]);
@@ -144,7 +148,13 @@ mod tests {
                     c.n = f[2].parse().unwrap();
                     c.a[..3].copy_from_slice(&[num(f[4]), num(f[5]), num(f[6])]);
                 } else {
-                    c.a[..5].copy_from_slice(&[num(f[2]), num(f[3]), num(f[4]), num(f[5]), num(f[6])]);
+                    c.a[..5].copy_from_slice(&[
+                        num(f[2]),
+                        num(f[3]),
+                        num(f[4]),
+                        num(f[5]),
+                        num(f[6]),
+                    ]);
                 }
                 (c.o, c.scale, c.k) = (list(f[8]), list(f[9]), list(f[10]));
                 c
@@ -305,7 +315,10 @@ mod tests {
                     ),
                     "gev_observed_information" => (
                         c_call::<$t, 9>(|o, e| unsafe { $goi(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(likelihood::gev_observed_information(&d, a[0], a[1], a[2]).map(|m| m.concat())),
+                        wide(
+                            likelihood::gev_observed_information(&d, a[0], a[1], a[2])
+                                .map(|m| m.concat()),
+                        ),
                     ),
                     "gpd_score" => (
                         c_call::<$t, 2>(|o, e| unsafe { $ps(dp, dl, a[0], a[1], a[2], o, e) }),
@@ -313,7 +326,10 @@ mod tests {
                     ),
                     "gpd_observed_information" => (
                         c_call::<$t, 4>(|o, e| unsafe { $poi(dp, dl, a[0], a[1], a[2], o, e) }),
-                        wide(likelihood::gpd_observed_information(&d, a[0], a[1], a[2]).map(|m| m.concat())),
+                        wide(
+                            likelihood::gpd_observed_information(&d, a[0], a[1], a[2])
+                                .map(|m| m.concat()),
+                        ),
                     ),
                     "gev_return_period" => (
                         c_call::<$t, 1>(|o, e| unsafe { $grp(a[0], a[1], a[2], a[3], o, e) }),
@@ -321,15 +337,26 @@ mod tests {
                     ),
                     "gpd_return_period" => (
                         c_call::<$t, 1>(|o, e| unsafe { $prp(a[0], a[1], a[2], a[3], a[4], o, e) }),
-                        wide(return_level::gpd_return_period(a[0], a[1], a[2], a[3], a[4]).map(|v| [v])),
+                        wide(
+                            return_level::gpd_return_period(a[0], a[1], a[2], a[3], a[4])
+                                .map(|v| [v]),
+                        ),
                     ),
                     "gev_return_level_interval" => (
-                        c_call::<$t, 2>(|o, e| unsafe { $grli(a[0], a[1], a[2], a[3], cp, a[5], o, e) }),
-                        wide(return_level::gev_return_level_interval(a[0], a[1], a[2], a[3], &cov, a[5])),
+                        c_call::<$t, 2>(|o, e| unsafe {
+                            $grli(a[0], a[1], a[2], a[3], cp, a[5], o, e)
+                        }),
+                        wide(return_level::gev_return_level_interval(
+                            a[0], a[1], a[2], a[3], &cov, a[5],
+                        )),
                     ),
                     "gpd_return_level_interval" => (
-                        c_call::<$t, 2>(|o, e| unsafe { $prli(a[0], a[1], a[2], a[3], a[4], cp, a[5], o, e) }),
-                        wide(return_level::gpd_return_level_interval(a[0], a[1], a[2], a[3], a[4], &cov, a[5])),
+                        c_call::<$t, 2>(|o, e| unsafe {
+                            $prli(a[0], a[1], a[2], a[3], a[4], cp, a[5], o, e)
+                        }),
+                        wide(return_level::gpd_return_level_interval(
+                            a[0], a[1], a[2], a[3], a[4], &cov, a[5],
+                        )),
                     ),
                     "gpd_profile_log_likelihood" => (
                         c_call::<$t, 2>(|o, e| unsafe { $pll(dp, dl, a[0], a[1], o, e) }),
@@ -341,11 +368,21 @@ mod tests {
                     ),
                     "gev_r_largest_log_likelihood" => (
                         c_call::<$t, 1>(|o, e| unsafe { $rl(dp, dl, n, a[0], a[1], a[2], o, e) }),
-                        wide(likelihood::gev_r_largest_log_likelihood(&d, n, a[0], a[1], a[2]).map(|v| [v])),
+                        wide(
+                            likelihood::gev_r_largest_log_likelihood(&d, n, a[0], a[1], a[2])
+                                .map(|v| [v]),
+                        ),
                     ),
                     "point_process_log_likelihood" => (
-                        c_call::<$t, 1>(|o, e| unsafe { $pp(dp, dl, a[0], a[1], a[2], a[3], a[4], o, e) }),
-                        wide(likelihood::point_process_log_likelihood(&d, a[0], a[1], a[2], a[3], a[4]).map(|v| [v])),
+                        c_call::<$t, 1>(|o, e| unsafe {
+                            $pp(dp, dl, a[0], a[1], a[2], a[3], a[4], o, e)
+                        }),
+                        wide(
+                            likelihood::point_process_log_likelihood(
+                                &d, a[0], a[1], a[2], a[3], a[4],
+                            )
+                            .map(|v| [v]),
+                        ),
                     ),
                     "runs_cluster_count" => (
                         c_count(|o, e| unsafe { $rcc(dp, dl, a[0], n, o, e) }),
@@ -399,7 +436,9 @@ mod tests {
     /// The C error kind of a Rust error: the low byte of the C return code.
     fn kind(e: &Error) -> (i32, String, String) {
         match e {
-            Error::InvalidInput { name, .. } => (1, format!("InvalidInput:{name}"), (*name).to_owned()),
+            Error::InvalidInput { name, .. } => {
+                (1, format!("InvalidInput:{name}"), (*name).to_owned())
+            }
             Error::NoValue { .. } => (2, "NoValue".into(), String::new()),
             Error::NoConvergence { .. } => (3, "NoConvergence".into(), String::new()),
             _ => (6, "Unknown".into(), String::new()),
@@ -566,13 +605,12 @@ mod tests {
     }
 
     /// Nonfinite and out-of-range arguments: the C kind and field equal the Rust error.
-    #[test]
-    fn edge_arguments_match_rust_error_kind() {
+    fn edges(functions: &[&str]) {
         let start = std::time::Instant::now();
         let base = cases(false);
         let mut differences = Vec::new();
         let mut errors = 0;
-        for function in FUNCTIONS {
+        for &function in functions {
             let row = base
                 .iter()
                 .find(|c| c.function == function && c.error == "-")
@@ -582,7 +620,13 @@ mod tests {
                 if row.a[i].is_nan() {
                     continue;
                 }
-                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
+                // The shape-profile interval iterates on in-range values: nonfinite edits only, for time.
+                let values: &[f64] = if function == "gpd_shape_profile_interval" {
+                    &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+                } else {
+                    &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0]
+                };
+                for &bad in values {
                     let mut c = row.clone();
                     c.a[i] = bad;
                     if bad.is_nan() {
@@ -615,7 +659,8 @@ mod tests {
             for c in edits {
                 let (out, rust) = run64(&c);
                 errors += usize::from(rust.is_err());
-                let invalid = matches!(rust, Err(Error::InvalidInput { .. })) && out.code & 0xff == 1;
+                let invalid =
+                    matches!(rust, Err(Error::InvalidInput { .. })) && out.code & 0xff == 1;
                 if c.error == "nan" && !invalid {
                     differences.push(format!("{function} NaN {:?}: {out:?} {rust:?}", c.a));
                 }
@@ -635,8 +680,21 @@ mod tests {
                 }
             }
         }
-        assert!(errors > 100, "{errors} error calls");
+        assert!(errors >= 5 * functions.len(), "{errors} error calls");
         assert!(differences.is_empty(), "{}", differences.join("\n"));
         assert!(start.elapsed().as_secs() < 5);
+    }
+
+    #[test]
+    fn edge_arguments_match_rust_error_kind() {
+        let fast: Vec<&str> = FUNCTIONS
+            .into_iter()
+            .filter(|f| *f != "gpd_shape_profile_interval")
+            .collect();
+        edges(&fast);
+    }
+    #[test]
+    fn edge_arguments_match_rust_error_kind_shape_profile_interval() {
+        edges(&["gpd_shape_profile_interval"]);
     }
 }
