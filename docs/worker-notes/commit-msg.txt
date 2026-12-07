@@ -1,0 +1,3 @@
+Worker notes: prettier unavailable, functions.ts not reformatted
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
