@@ -222,7 +222,8 @@ def test_backend_in_use() -> None:
     expected = os.environ.get("RICEMATH_EXTREME_BACKEND")
     if not expected:
         pytest.skip("RICEMATH_EXTREME_BACKEND is not set")
-    assert rx.BACKEND == expected
+    backend = rx.BACKEND
+    assert backend == expected
     if expected == "pyo3":
         native = importlib.import_module("pyrmextreme._native_pyo3")
         for name in FUNCTIONS:

@@ -5,15 +5,13 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import inspect
-import json
 import os
-import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 from pyrmextreme._functions import PUBLIC
 
+PACKAGE = "pyrmextreme"
 MODULE = "pyrmextreme._native_pyo3"
 # The gate sets this where the module must import (wheel venv). Other runs skip without it.
 REQUIRED = os.environ.get("RICEMATH_EXTREME_PYO3") == "1"
@@ -26,44 +24,42 @@ ERRORS = (
     "PanicError",
     "UnknownError",
 )
-# Prints the layer in use and the public names; argv[1] == "block" hides the pyo3 module.
-PROBE = """
-import json, sys
-if sys.argv[1] == "block":
-    sys.modules["pyrmextreme._native_pyo3"] = None
-import pyrmextreme as rx
-print(json.dumps({
-    "backend": rx.BACKEND,
-    "all": sorted(rx.__all__),
-    "error_module": rx.ExtremeError.__module__,
-    "missing": [n for n in rx.__all__ if not hasattr(rx, n)],
-}))
-"""
 
 
-def _probe(mode: str) -> dict[str, object]:
-    """Import pyrmextreme in a fresh interpreter with this process's sys.path."""
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
-    result = subprocess.run(
-        [sys.executable, "-c", PROBE, mode],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-        cwd=Path(__file__).resolve().parent,
-        timeout=60,
-    )
-    return json.loads(result.stdout)
+def _probe(*, block: bool) -> dict[str, object]:
+    """Import pyrmextreme again, with the pyo3 module hidden if `block`; then restore sys.modules.
+
+    A pyo3 module initialises once per process, so a loaded pyo3 module stays in sys.modules.
+    """
+    saved = {k: v for k, v in sys.modules.items() if k == PACKAGE or k.startswith(PACKAGE + ".")}
+    for name in saved:
+        if name != MODULE:
+            del sys.modules[name]
+    if block:
+        # A None entry makes the import raise ImportError, as a missing module does.
+        sys.modules[MODULE] = None
+    try:
+        rx = importlib.import_module(PACKAGE)
+        return {
+            "backend": rx.BACKEND,
+            "all": sorted(rx.__all__),
+            "error_module": rx.ExtremeError.__module__,
+            "missing": [n for n in rx.__all__ if not hasattr(rx, n)],
+        }
+    finally:
+        for name in [k for k in sys.modules if k == PACKAGE or k.startswith(PACKAGE + ".")]:
+            if name not in saved or name == MODULE:
+                sys.modules.pop(name)
+        sys.modules.update(saved)
 
 
 def _pyo3_present() -> bool:
-    return importlib.util.find_spec(MODULE) is not None
+    return MODULE in sys.modules or importlib.util.find_spec(MODULE) is not None
 
 
 def test_fallback_to_ctypes_keeps_public_names() -> None:
     """Given the pyo3 module cannot be imported, when pyrmextreme imports, then it uses ctypes."""
-    blocked = _probe("block")
+    blocked = _probe(block=True)
     assert blocked["backend"] == "ctypes"
     assert blocked["error_module"] == "pyrmextreme._errors"
     assert blocked["missing"] == []
@@ -77,22 +73,21 @@ def test_pyo3_in_use_when_present() -> None:
     """Given the pyo3 module is importable, when pyrmextreme imports, then it uses that module."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
-    found = _probe("open")
+    found = _probe(block=False)
     assert found["backend"] == "pyo3"
     assert found["error_module"] == MODULE
     assert found["missing"] == []
-    assert found["all"] == _probe("block")["all"]
+    assert found["all"] == _probe(block=True)["all"]
 
 
 def test_same_signatures_and_error_classes() -> None:
     """Given both layers, when their public names are compared, then signatures and errors match."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
-    _errors = importlib.import_module("pyrmextreme._errors")
-    _native_pyo3 = importlib.import_module(MODULE)
+    errors = importlib.import_module("pyrmextreme._errors")
+    native = importlib.import_module(MODULE)
     for name, function in PUBLIC.items():
-        native = getattr(_native_pyo3, name)
-        assert inspect.signature(native) == inspect.signature(function), name
+        assert inspect.signature(getattr(native, name)) == inspect.signature(function), name
     for name in ERRORS:
-        ctypes_class, pyo3_class = getattr(_errors, name), getattr(_native_pyo3, name)
-        assert [c.__name__ for c in pyo3_class.__mro__] == [c.__name__ for c in ctypes_class.__mro__]
+        ctypes_mro = [c.__name__ for c in getattr(errors, name).__mro__]
+        assert [c.__name__ for c in getattr(native, name).__mro__] == ctypes_mro, name
