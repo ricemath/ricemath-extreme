@@ -182,12 +182,17 @@ if (process.argv[2] === '--wasm-types') {
     });
   }
   function repositoryList() {
+    // Same cargo folder as the gate's PATH; the list is cached for the four tests.
+    if (packageList) return packageList;
     const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
       encoding: 'utf8', timeout: 30000,
+      env: { ...process.env, PATH: `${process.env.HOME}/.cargo/bin:${process.env.PATH}` },
     });
-    assert.equal(result.status, 0, result.stderr);
-    return result.stdout.split('\n').filter(Boolean);
+    assert.equal(result.status, 0, String(result.error ?? '') + result.stderr);
+    packageList = result.stdout.split('\n').filter(Boolean);
+    return packageList;
   }
+  let packageList;
   test('the package list of this repository passes the crates.io step', () => {
     const result = packageStep(repositoryList());
     assert.equal(result.status, 0, result.stdout + result.stderr);
