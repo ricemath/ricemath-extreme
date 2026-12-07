@@ -109,12 +109,16 @@ fn record<'py>(py: Python<'py>, class: &str, values: &[f64]) -> PyResult<Bound<'
 }
 
 /// The `Params` of the ctypes layer.
-fn params_of<T: Number>(py: Python<'_>, p: &Params<T>) -> PyResult<Bound<'_, PyAny>> {
-    record(py, "Params", &[p.loc.wide(), p.scale.wide(), p.shape.wide()])
+fn params_of<'py, T: Number>(py: Python<'py>, p: &Params<T>) -> PyResult<Bound<'py, PyAny>> {
+    record(
+        py,
+        "Params",
+        &[p.loc.wide(), p.scale.wide(), p.shape.wide()],
+    )
 }
 
 /// The `LMoments` of the ctypes layer.
-fn l_moments_of<T: Number>(py: Python<'_>, m: &LMoments<T>) -> PyResult<Bound<'_, PyAny>> {
+fn l_moments_of<'py, T: Number>(py: Python<'py>, m: &LMoments<T>) -> PyResult<Bound<'py, PyAny>> {
     record(
         py,
         "LMoments",
@@ -215,15 +219,15 @@ macro_rules! interval {
 
 /// Functions of `data` and numbers; `$conv` makes the Python result.
 macro_rules! data {
-    ($conv:ident, $r:ty, $f:ident, $f32:ident, $m:ident::$core:ident $(, $arg:ident)*) => {
-        data! { @one $conv, $r, $f, f64, $m::$core $(, $arg)* }
-        data! { @one $conv, $r, $f32, f32, $m::$core $(, $arg)* }
+    ($conv:ident, $f:ident, $f32:ident, $m:ident::$core:ident $(, $arg:ident)*) => {
+        data! { @one $conv, $f, f64, $m::$core $(, $arg)* }
+        data! { @one $conv, $f32, f32, $m::$core $(, $arg)* }
     };
-    (@one $conv:ident, $r:ty, $f:ident, $t:ty, $m:ident::$core:ident $(, $arg:ident)*) => {
+    (@one $conv:ident, $f:ident, $t:ty, $m:ident::$core:ident $(, $arg:ident)*) => {
         #[doc = concat!("`", stringify!($m), "::", stringify!($core), "` at ", stringify!($t), ".")]
         #[pyfunction]
         #[pyo3(signature = (data $(, $arg)*))]
-        fn $f<'py>(data: &Bound<'py, PyAny> $(, $arg: $t)*) -> PyResult<$r> {
+        fn $f<'py>(data: &Bound<'py, PyAny> $(, $arg: $t)*) -> PyResult<Bound<'py, PyAny>> {
             let py = data.py();
             let data = slice_of::<$t>(data)?;
             let value = run(py, &["data", "data_len", $(stringify!($arg),)* "out"], || {
@@ -236,11 +240,11 @@ macro_rules! data {
 
 /// Functions of `data`, numbers and a trailing count `$index`.
 macro_rules! data_index {
-    ($conv:ident, $r:ty, $f:ident, $f32:ident, $m:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
-        data_index! { @one $conv, $r, $f, f64, $m::$core $(, $arg)*; $index }
-        data_index! { @one $conv, $r, $f32, f32, $m::$core $(, $arg)*; $index }
+    ($conv:ident, $f:ident, $f32:ident, $m:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+        data_index! { @one $conv, $f, f64, $m::$core $(, $arg)*; $index }
+        data_index! { @one $conv, $f32, f32, $m::$core $(, $arg)*; $index }
     };
-    (@one $conv:ident, $r:ty, $f:ident, $t:ty, $m:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
+    (@one $conv:ident, $f:ident, $t:ty, $m:ident::$core:ident $(, $arg:ident)*; $index:ident) => {
         #[doc = concat!("`", stringify!($m), "::", stringify!($core), "` at ", stringify!($t), ".")]
         #[pyfunction]
         #[pyo3(signature = (data, $($arg,)* $index))]
@@ -248,7 +252,7 @@ macro_rules! data_index {
             data: &Bound<'py, PyAny>,
             $($arg: $t,)*
             $index: &Bound<'py, PyAny>,
-        ) -> PyResult<$r> {
+        ) -> PyResult<Bound<'py, PyAny>> {
             let py = data.py();
             let data = slice_of::<$t>(data)?;
             let $index = count_of($index)?;
@@ -268,7 +272,13 @@ macro_rules! data_count {
         #[doc = concat!("`likelihood::gev_r_largest_log_likelihood` at ", stringify!($t), ".")]
         #[pyfunction]
         #[pyo3(signature = (data, r, loc, scale, shape))]
-        fn $f(data: &Bound<'_, PyAny>, r: &Bound<'_, PyAny>, loc: $t, scale: $t, shape: $t) -> PyResult<f64> {
+        fn $f(
+            data: &Bound<'_, PyAny>,
+            r: &Bound<'_, PyAny>,
+            loc: $t,
+            scale: $t,
+            shape: $t,
+        ) -> PyResult<f64> {
             let py = data.py();
             let data = slice_of::<$t>(data)?;
             let r = count_of(r)?;
@@ -283,29 +293,29 @@ macro_rules! data_count {
 }
 
 /// A Python float of a number result.
-fn number<T: Number>(_: Python<'_>, value: &T) -> PyResult<f64> {
-    Ok(value.wide())
+fn number<'py, T: Number>(py: Python<'py>, value: &T) -> PyResult<Bound<'py, PyAny>> {
+    Ok(value.wide().into_pyobject(py)?.into_any())
 }
 
 /// A Python int of a count result.
-fn count<T: Copy>(_: Python<'_>, value: &T) -> PyResult<T> {
-    Ok(*value)
+fn count<'py, T: Copy + IntoPyObject<'py>>(py: Python<'py>, value: &T) -> PyResult<Bound<'py, PyAny>> {
+    value.into_pyobject(py).map(BoundObject::into_any).map_err(Into::into)
 }
 
 /// A tuple of a vector result.
 fn vector<'py, T: Number, const N: usize>(
     py: Python<'py>,
     value: &[T; N],
-) -> PyResult<Bound<'py, PyTuple>> {
-    tuple_of(py, value)
+) -> PyResult<Bound<'py, PyAny>> {
+    Ok(tuple_of(py, value)?.into_any())
 }
 
 /// A tuple of tuples of a matrix result.
 fn matrix<'py, T: Number, const N: usize, const M: usize>(
     py: Python<'py>,
     value: &[[T; N]; M],
-) -> PyResult<Bound<'py, PyTuple>> {
-    matrix_of(py, value)
+) -> PyResult<Bound<'py, PyAny>> {
+    Ok(matrix_of(py, value)?.into_any())
 }
 
 numbers! { gev_pdf, gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
@@ -337,29 +347,29 @@ variance! { gev_return_level_variance, gev_return_level_variance_f32, return_lev
 variance! { gpd_return_level_variance, gpd_return_level_variance_f32, return_level::gpd_return_level_variance, period, rate, threshold, scale, shape }
 interval! { gev_return_level_interval, gev_return_level_interval_f32, return_level::gev_return_level_interval, period, loc, scale, shape }
 interval! { gpd_return_level_interval, gpd_return_level_interval_f32, return_level::gpd_return_level_interval, period, rate, threshold, scale, shape }
-data! { l_moments_of, Bound<'py, PyAny>, sample_l_moments, sample_l_moments_f32, sample::sample_l_moments }
-data! { params_of, Bound<'py, PyAny>, gev_fit_pwm, gev_fit_pwm_f32, pwm_fit::gev_fit_pwm }
-data! { params_of, Bound<'py, PyAny>, gpd_fit_pwm, gpd_fit_pwm_f32, pwm_fit::gpd_fit_pwm, threshold }
-data! { params_of, Bound<'py, PyAny>, gev_fit_mle, gev_fit_mle_f32, gev_mle::gev_fit_mle }
-data! { params_of, Bound<'py, PyAny>, gpd_fit_mle, gpd_fit_mle_f32, gpd_mle::gpd_fit_mle, threshold }
-data! { number, f64, gev_log_likelihood, gev_log_likelihood_f32, likelihood::gev_log_likelihood, loc, scale, shape }
-data! { number, f64, gpd_log_likelihood, gpd_log_likelihood_f32, likelihood::gpd_log_likelihood, threshold, scale, shape }
-data! { number, f64, point_process_log_likelihood, point_process_log_likelihood_f32, likelihood::point_process_log_likelihood, threshold, blocks, loc, scale, shape }
-data! { number, f64, mean_excess, mean_excess_f32, threshold::mean_excess, threshold }
-data! { number, f64, intervals_extremal_index, intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
-data! { vector, Bound<'py, PyTuple>, gev_score, gev_score_f32, likelihood::gev_score, loc, scale, shape }
-data! { matrix, Bound<'py, PyTuple>, gev_observed_information, gev_observed_information_f32, likelihood::gev_observed_information, loc, scale, shape }
-data! { vector, Bound<'py, PyTuple>, gpd_score, gpd_score_f32, likelihood::gpd_score, threshold, scale, shape }
-data! { matrix, Bound<'py, PyTuple>, gpd_observed_information, gpd_observed_information_f32, likelihood::gpd_observed_information, threshold, scale, shape }
-data! { vector, Bound<'py, PyTuple>, gpd_profile_log_likelihood, gpd_profile_log_likelihood_f32, gpd_mle::gpd_profile_log_likelihood, threshold, shape }
-data! { vector, Bound<'py, PyTuple>, gpd_shape_profile_interval, gpd_shape_profile_interval_f32, gpd_mle::gpd_shape_profile_interval, threshold, critical }
+data! { l_moments_of, sample_l_moments, sample_l_moments_f32, sample::sample_l_moments }
+data! { params_of, gev_fit_pwm, gev_fit_pwm_f32, pwm_fit::gev_fit_pwm }
+data! { params_of, gpd_fit_pwm, gpd_fit_pwm_f32, pwm_fit::gpd_fit_pwm, threshold }
+data! { params_of, gev_fit_mle, gev_fit_mle_f32, gev_mle::gev_fit_mle }
+data! { params_of, gpd_fit_mle, gpd_fit_mle_f32, gpd_mle::gpd_fit_mle, threshold }
+data! { number, gev_log_likelihood, gev_log_likelihood_f32, likelihood::gev_log_likelihood, loc, scale, shape }
+data! { number, gpd_log_likelihood, gpd_log_likelihood_f32, likelihood::gpd_log_likelihood, threshold, scale, shape }
+data! { number, point_process_log_likelihood, point_process_log_likelihood_f32, likelihood::point_process_log_likelihood, threshold, blocks, loc, scale, shape }
+data! { number, mean_excess, mean_excess_f32, threshold::mean_excess, threshold }
+data! { number, intervals_extremal_index, intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
+data! { vector, gev_score, gev_score_f32, likelihood::gev_score, loc, scale, shape }
+data! { matrix, gev_observed_information, gev_observed_information_f32, likelihood::gev_observed_information, loc, scale, shape }
+data! { vector, gpd_score, gpd_score_f32, likelihood::gpd_score, threshold, scale, shape }
+data! { matrix, gpd_observed_information, gpd_observed_information_f32, likelihood::gpd_observed_information, threshold, scale, shape }
+data! { vector, gpd_profile_log_likelihood, gpd_profile_log_likelihood_f32, gpd_mle::gpd_profile_log_likelihood, threshold, shape }
+data! { vector, gpd_shape_profile_interval, gpd_shape_profile_interval_f32, gpd_mle::gpd_shape_profile_interval, threshold, critical }
 data_count! { gev_r_largest_log_likelihood, f64 }
 data_count! { gev_r_largest_log_likelihood_f32, f32 }
-data_index! { count, usize, runs_cluster_count, runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
-data_index! { number, f64, runs_extremal_index, runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
-data_index! { number, f64, hill_estimator, hill_estimator_f32, threshold::hill_estimator; k }
-data_index! { number, f64, moment_estimator, moment_estimator_f32, threshold::moment_estimator; k }
-data_index! { number, f64, pickands_estimator, pickands_estimator_f32, threshold::pickands_estimator; k }
+data_index! { count, runs_cluster_count, runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
+data_index! { number, runs_extremal_index, runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
+data_index! { number, hill_estimator, hill_estimator_f32, threshold::hill_estimator; k }
+data_index! { number, moment_estimator, moment_estimator_f32, threshold::moment_estimator; k }
+data_index! { number, pickands_estimator, pickands_estimator_f32, threshold::pickands_estimator; k }
 
 /// Adds the functions to the module.
 macro_rules! add_all {
