@@ -750,7 +750,7 @@ mod tests {
                 // Only parity is tested here: edited rows have no fixture bound.
                 c.k = vec![f64::INFINITY];
                 c.scale = vec![1.0];
-                c.o = rust.as_ref().map(Clone::clone).unwrap_or_default();
+                c.o = rust.clone().unwrap_or_default();
                 for d in check(&c, &out, &rust, f64::EPSILON) {
                     if !d.starts_with("component") {
                         differences.push(format!("{function} {:?} n={}: {d}", c.a, c.n));
