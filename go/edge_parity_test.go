@@ -49,25 +49,19 @@ func edgeCalls[T Float]() []edgeCall[T] {
 		}},
 		{"gpd_shape_profile_interval", []T{1, 3.84}, func(d, a []T) error {
 			// Exponential quantiles over the threshold keep the fitted shape in range.
-			e := make([]T, len(d))
+			e := make([]T, 20)
 			for i := range e {
-				e[i] = T(1 - math.Log(1-(float64(i)+0.5)/float64(len(d))))
+				e[i] = T(1 - math.Log(1-(float64(i)+0.5)/20))
 			}
-			if math.IsNaN(float64(d[0])) {
-				e[0] = d[0]
-			}
-			return edgeErr(GpdShapeProfileInterval(e, a[0], a[1]))
+			return edgeErr(GpdShapeProfileInterval(edgeSample(e, d), a[0], a[1]))
 		}},
 		{"gev_r_largest_log_likelihood", []T{0, 1, 0.1}, func(d, a []T) error {
 			// Each block of r values must be in descending order.
-			r := make([]T, len(d))
-			for i := range r {
-				r[i] = d[len(d)-1-i]
+			r := edgeData[T]()
+			for i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {
+				r[i], r[j] = r[j], r[i]
 			}
-			if math.IsNaN(float64(d[0])) {
-				r[0] = d[0]
-			}
-			return edgeErr(GevRLargestLogLikelihood(r, 2, a[0], a[1], a[2]))
+			return edgeErr(GevRLargestLogLikelihood(edgeSample(r, d), 2, a[0], a[1], a[2]))
 		}},
 		{"point_process_log_likelihood", []T{1, 2, 3, 1, 0.1}, func(d, a []T) error {
 			return edgeErr(PointProcessLogLikelihood(d, a[0], a[1], a[2], a[3], a[4]))
@@ -81,6 +75,19 @@ func edgeCalls[T Float]() []edgeCall[T] {
 		{"moment_estimator", nil, func(d, _ []T) error { return edgeErr(MomentEstimator(d, 5)) }},
 		{"pickands_estimator", nil, func(d, _ []T) error { return edgeErr(PickandsEstimator(d, 4)) }},
 	}
+}
+
+// edgeSample gives base with the edit of d: empty when d is empty, and the first value of d
+// when that value is not finite, as the wasm and ctypes tests edit their samples.
+func edgeSample[T Float](base, d []T) []T {
+	if len(d) == 0 {
+		return nil
+	}
+	v := float64(d[0])
+	if math.IsNaN(v) || math.IsInf(v, 0) {
+		base[0] = d[0]
+	}
+	return base
 }
 
 func edgeData[T Float]() []T {
