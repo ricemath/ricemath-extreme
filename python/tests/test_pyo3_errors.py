@@ -107,8 +107,9 @@ def test_given_a_core_error_when_pyo3_raises_it_then_ctypes_class_of_its_status(
 ) -> None:
     """Given a core error, when pyo3 raises it, then class and fields are the ctypes ones."""
     ours = _pyo3_error(native, native.raise_core, kind)
-    theirs = _ctypes_error(ours.status, field, reason)
-    assert _errors.Kind(ours.kind) == kind
+    fields = vars(ours)
+    theirs = _ctypes_error(fields["status"], field, reason)
+    assert _errors.Kind(fields["kind"]) == kind
     assert type(ours).__name__ == type(theirs).__name__
     assert vars(ours) == vars(theirs)
 
