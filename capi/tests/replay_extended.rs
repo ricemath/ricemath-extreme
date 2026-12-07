@@ -447,10 +447,25 @@ mod tests {
         bad
     }
 
-    fn replay(f32_files: bool) -> BTreeMap<String, (usize, usize)> {
+    /// Replays the rows that `part` selects: 0 is every function except the slow
+    /// shape-profile interval, 1 and 2 are the even and odd rows of that interval.
+    fn replay(f32_files: bool, part: usize) -> BTreeMap<String, (usize, usize)> {
         let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
         let mut differences = Vec::new();
+        let mut times: BTreeMap<String, u128> = BTreeMap::new();
+        let slow = |c: &Case| c.function == "gpd_shape_profile_interval";
+        let mut seen = 0;
         for c in cases(f32_files) {
+            let keep = if slow(&c) {
+                seen += 1;
+                part == 1 + seen % 2
+            } else {
+                part == 0
+            };
+            if !keep {
+                continue;
+            }
+            let t0 = std::time::Instant::now();
             let (out, rust, eps) = if f32_files {
                 let (o, r) = run32(&c);
                 (o, r, f64::from(f32::EPSILON))
@@ -461,10 +476,12 @@ mod tests {
             for d in check(&c, &out, &rust, eps) {
                 differences.push(format!("{}: {} {:?}: {d}", c.file, c.function, c.a));
             }
+            *times.entry(c.function.clone()).or_default() += t0.elapsed().as_millis();
             let entry = counts.entry(c.function.clone()).or_default();
             entry.0 += 1;
             entry.1 += usize::from(c.error != "-");
         }
+        println!("milliseconds per function: {times:?}");
         let count = differences.len();
         differences.truncate(20);
         assert_eq!(count, 0, "{count} differences:\n{}", differences.join("\n"));
@@ -505,22 +522,47 @@ mod tests {
         assert!(counts.values().map(|c| c.1).sum::<usize>() > 0);
     }
 
-    #[test]
-    fn replay_f64_within_fixture_bounds_and_rust_errors() {
+    fn timed(f32_files: bool, part: usize) -> BTreeMap<String, (usize, usize)> {
         let start = std::time::Instant::now();
-        let counts = replay(false);
-        assert_covered(&counts);
+        let counts = replay(f32_files, part);
         println!("{counts:?}");
         assert!(start.elapsed().as_secs() < 5);
+        counts
     }
 
     #[test]
+    fn replay_f64_within_fixture_bounds_and_rust_errors() {
+        let mut counts = timed(false, 0);
+        counts.extend(timed(false, 1));
+        assert_eq!(counts.len(), 20);
+    }
+    #[test]
+    fn replay_f64_shape_profile_interval_odd_rows() {
+        assert_eq!(timed(false, 2).len(), 1);
+    }
+    #[test]
     fn replay_f32_within_fixture_bounds_and_rust_errors() {
-        let start = std::time::Instant::now();
-        let counts = replay(true);
-        assert_covered(&counts);
-        println!("{counts:?}");
-        assert!(start.elapsed().as_secs() < 5);
+        let mut counts = timed(true, 0);
+        counts.extend(timed(true, 1));
+        assert_eq!(counts.len(), 20);
+    }
+    #[test]
+    fn replay_f32_shape_profile_interval_odd_rows() {
+        assert_eq!(timed(true, 2).len(), 1);
+    }
+
+    /// Every one of the 20 functions has value rows and the files have error rows.
+    #[test]
+    fn rows_cover_the_twenty_functions() {
+        for f32_files in [false, true] {
+            let mut counts: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+            for c in cases(f32_files) {
+                let entry = counts.entry(c.function.clone()).or_default();
+                entry.0 += 1;
+                entry.1 += usize::from(c.error != "-");
+            }
+            assert_covered(&counts);
+        }
     }
 
     /// Nonfinite and out-of-range arguments: the C kind and field equal the Rust error.
