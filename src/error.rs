@@ -9,30 +9,48 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// Range: one of the variants below (the enum is `non_exhaustive`). Unit: not applicable.
+/// Errors: each variant states its meaning; C, Go, Node and Python map it to a kind code.
+/// Provenance: design point C3 of `PLAN.md`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
     /// An input is not valid: NaN, infinite, or outside its domain (for example a scale that
     /// is not positive, a probability outside `[0, 1]`, or data that are not sorted).
+    ///
+    /// Range: not applicable. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
     InvalidInput {
         /// The name of the argument (`"x"`, `"p"`, `"loc"`, `"scale"`, `"shape"`,
         /// `"period"`, `"rate"`, `"threshold"`, `"level"`, `"data"`).
+        ///
+        /// Range: an argument name of the function. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
         name: &'static str,
         /// What is wrong.
+        ///
+        /// Range: a fixed English text. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
         reason: &'static str,
     },
     /// The inputs are valid, but the quantity has no finite value there (for example the
     /// mean of a distribution with `shape >= 1`, a quantile at the end of an unbounded
     /// support, a log density outside the support, or a result above the largest value of
     /// the type).
+    ///
+    /// Range: not applicable. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
     NoValue {
         /// Why.
+        ///
+        /// Range: a fixed English text. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
         reason: &'static str,
     },
     /// An iteration (a root or a maximum likelihood solve) did not meet its stop rule within
     /// its step limit.
+    ///
+    /// Range: not applicable. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
     NoConvergence {
         /// Which iteration.
+        ///
+        /// Range: a fixed English text. Unit: not applicable. Provenance: design point C3 of `PLAN.md`.
         reason: &'static str,
     },
 }
