@@ -373,5 +373,45 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     if m2 <= T::ZERO || denominator <= T::ZERO {
         return Err(no_value("the log moments are degenerate"));
     }
-    value(h + T::ONE 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1594 bytes)
+    value(h + T::ONE - T::HALF / denominator)
+}
+/// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
+/// Requires ascending data and positive adjacent rank gaps.
+/// # Usage
+/// Use this for a tail index of any sign when the data need not be positive.
+/// # See also
+/// [`hill_estimator`] and [`moment_estimator`] use log ratios above a positive threshold.
+/// # Errors
+/// [`Error::InvalidInput`]: nonfinite/unsorted `"data"`, or `"k"` unless `k >= 1` and `4k <= data.len()`. [`Error::NoValue`] means a zero
+/// rank gap or a nonfinite result.
+/// # Examples
+/// ```
+/// use ricemath_extreme::threshold::pickands_estimator;
+/// assert!(pickands_estimator(&[1.0_f64, 2.0, 4.0, 8.0], 1).is_ok());
+/// ```
+pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
+    check_data(data, 0)?;
+    crate::error::check_sorted(data)?;
+    if k == 0 || k > data.len() / 4 {
+        return Err(invalid("k", "requires 1 <= k <= n/4"));
+    }
+    let at = |rank| {
+        data.get(data.len() - rank)
+            .copied()
+            .ok_or_else(|| invalid("k", "rank"))
+    };
+    let (a, b, c) = (at(k)?, at(2 * k)?, at(4 * k)?);
+    if a <= b || b <= c {
+        return Err(no_value("the rank gaps must be positive"));
+    }
+    // Take logs before dividing gaps; halve both endpoints if subtraction overflows.
+    let log_gap = |a: T, b: T| {
+        let gap = a - b;
+        if gap.is_finite() {
+            gap.ln()
+        } else {
+            (a * T::HALF - b * T::HALF).ln() + T::TWO.ln()
+        }
+    };
+    value((log_gap(a, b) - log_gap(b, c)) / T::TWO.ln())
+}
