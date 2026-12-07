@@ -450,14 +450,14 @@ fn every_public_function_documents_rule_unit_and_examples() {
     let docs = documented_public_functions();
     assert_eq!(docs.len(), 51);
     for (name, doc) in &docs {
-        assert!(doc.contains("# Evaluation"), "{name}: no evaluation rule");
-        assert!(
-            doc.contains("caller type"),
-            "{name}: no caller arithmetic rule"
-        );
-        assert!(doc.contains("coefficient"), "{name}: no coefficient rule");
-        assert!(doc.contains("Units:"), "{name}: no units");
-        assert!(doc.contains("Provenance:"), "{name}: no provenance");
+        for required in [
+            "Evaluation:",
+            "caller type and coefficients](crate#evaluation)",
+            "Units:",
+            "Provenance:",
+        ] {
+            assert!(doc.contains(required), "{name}: missing {required}");
+        }
         for width in ["f32", "f64"] {
             assert!(
                 doc.contains(&format!("{name}::<{width}>")),

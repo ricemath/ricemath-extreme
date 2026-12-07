@@ -106,16 +106,9 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 /// [`crate::gev_mean`] returns only the mean, equal to l1.
 /// [`crate::sample_l_moments`] estimates L-moments from sorted data.
 /// [`crate::gev_fit_pwm`] fits parameters using sample L-moments.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless.
-/// Provenance: definitions in `spec/lmoments.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::lmoments::gev_l_moments;
-/// assert!(gev_l_moments::<f32>(0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless. Provenance: `spec/lmoments.yaml` (read status there).
+///
+///     use ricemath_extreme::lmoments::gev_l_moments; assert!(gev_l_moments::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gev_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
 pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -162,16 +155,9 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// [`crate::gpd_mean`] returns only the mean, equal to l1.
 /// [`crate::sample_l_moments`] estimates L-moments from sorted data.
 /// [`crate::gpd_fit_pwm`] fits parameters using sample L-moments.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless.
-/// Provenance: definitions in `spec/lmoments.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::lmoments::gpd_l_moments;
-/// assert!(gpd_l_moments::<f32>(0.0, 1.0, 0.0).is_ok());
-/// assert!(gpd_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless. Provenance: `spec/lmoments.yaml` (read status there).
+///
+///     use ricemath_extreme::lmoments::gpd_l_moments; assert!(gpd_l_moments::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gpd_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
 pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -207,16 +193,9 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 ///
 /// [`gev_l_moments`] returns the first three L-moments and L-skewness.
 /// The GPD counterpart is [`gpd_l_kurtosis`].
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// The leading near-zero coefficient is formed in f64 then rounded; later terms use the caller type.
-/// Units: shape and result dimensionless.
-/// Provenance: definitions in `spec/l_kurtosis.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::lmoments::gev_l_kurtosis;
-/// assert!(gev_l_kurtosis::<f32>(0.0).is_ok());
-/// assert!(gev_l_kurtosis::<f64>(0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: shape and result dimensionless. Provenance: `spec/l_kurtosis.yaml` (read status there).
+///
+///     use ricemath_extreme::lmoments::gev_l_kurtosis; assert!(gev_l_kurtosis::<f32>(0.0).is_ok()); assert!(gev_l_kurtosis::<f64>(0.0).is_ok());
 pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
@@ -254,16 +233,9 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 ///
 /// [`gpd_l_moments`] returns the first three L-moments and L-skewness.
 /// The GEV counterpart is [`gev_l_kurtosis`].
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: shape and result dimensionless.
-/// Provenance: definitions in `spec/l_kurtosis.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::lmoments::gpd_l_kurtosis;
-/// assert!(gpd_l_kurtosis::<f32>(0.0).is_ok());
-/// assert!(gpd_l_kurtosis::<f64>(0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: shape and result dimensionless. Provenance: `spec/l_kurtosis.yaml` (read status there).
+///
+///     use ricemath_extreme::lmoments::gpd_l_kurtosis; assert!(gpd_l_kurtosis::<f32>(0.0).is_ok()); assert!(gpd_l_kurtosis::<f64>(0.0).is_ok());
 pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
