@@ -472,3 +472,230 @@ fn scope_ledger_separates_implemented_additions_from_exclusions() {
         assert!(exclusions.contains(remaining), "{remaining}");
     }
 }
+
+/// Whether the constants of `T` hold their documented ranges.
+fn constants<T: ricemath_extreme::Float>() -> bool {
+    T::ZERO < T::HALF
+        && T::HALF < T::ONE
+        && T::ONE < T::TWO
+        && T::NAN.is_nan()
+        && T::INFINITY > T::MAX
+        && T::EPSILON > T::ZERO
+        && T::MIN_POSITIVE > T::ZERO
+        && (T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53)
+}
+
+#[test]
+fn public_types_fields_and_constants_example() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::{Error, LMoments, Params, VERSION, gev_fit_pwm, sample_l_moments};
+    // Given the public types, fields and constants, when used, then each compiles and holds its range.
+    let data = [8.1_f64, 9.0, 9.4, 10.2, 10.9, 11.5, 12.3, 13.8];
+    let fit: Params<f64> = gev_fit_pwm(&data)?;
+    assert!(fit.loc.is_finite() && fit.scale > 0.0 && fit.shape.is_finite());
+    let lm: LMoments<f64> = sample_l_moments(&data)?;
+    assert!(lm.l1.is_finite() && lm.l2 > 0.0 && lm.l3.is_finite() && lm.t3.abs() < 1.0);
+    let single: LMoments<f32> = sample_l_moments(&[1.0_f32, 2.0, 4.0])?;
+    assert!(single.l2 > 0.0);
+    let errors = [
+        Error::InvalidInput {
+            name: "scale",
+            reason: "must be finite and greater than 0",
+        },
+        Error::NoValue {
+            reason: "mean is infinite",
+        },
+        Error::NoConvergence {
+            reason: "maximum likelihood",
+        },
+    ];
+    for error in errors {
+        let text = error.to_string();
+        let shown = match error {
+            Error::InvalidInput { name, reason } => text.contains(name) && text.contains(reason),
+            Error::NoValue { reason } | Error::NoConvergence { reason } => text.contains(reason),
+            _ => false,
+        };
+        assert!(shown, "{text}");
+    }
+    assert!(constants::<f32>() && constants::<f64>());
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+    Ok(())
+}
+
+/// The public non-function items of `path` (types, fields, variants, constants) and their docs.
+fn documented_items(path: &str) -> Vec<(String, String)> {
+    let text = std::fs::read_to_string(path).expect("source text");
+    let (mut items, mut doc, mut container, mut variant) =
+        (Vec::new(), String::new(), String::new(), String::new());
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("///") {
+            doc.push_str(trimmed);
+            doc.push('\n');
+            continue;
+        }
+        if trimmed.starts_with("#[") {
+            continue;
+        }
+        let indent = line.len() - trimmed.len();
+        let first_word = |s: &str| {
+            s.split(|c: char| !c.is_alphanumeric() && c != '_')
+                .next()
+                .unwrap_or_default()
+                .to_owned()
+        };
+        let name = if indent == 0 {
+            ["pub struct ", "pub enum ", "pub trait ", "pub const "]
+                .iter()
+                .find_map(|kw| trimmed.strip_prefix(kw))
+                .map(|rest| {
+                    if !trimmed.starts_with("pub const ") {
+                        container = first_word(rest);
+                    }
+                    first_word(rest)
+                })
+        } else if doc.is_empty() || trimmed.contains("fn ") {
+            None
+        } else if indent == 4
+            && let Some(rest) = trimmed.strip_prefix("pub ")
+        {
+            Some(format!("{container}.{}", first_word(rest)))
+        } else if indent == 4
+            && let Some(rest) = trimmed.strip_prefix("const ")
+        {
+            Some(format!("{container}::{}", first_word(rest)))
+        } else if indent == 4 && trimmed.ends_with('{') {
+            variant = format!("{container}::{}", first_word(trimmed));
+            Some(variant.clone())
+        } else if indent == 8 {
+            Some(format!("{variant}.{}", first_word(trimmed)))
+        } else {
+            None
+        };
+        if let Some(name) = name.filter(|_| !doc.is_empty()) {
+            items.push((name, doc.clone()));
+        }
+        doc.clear();
+    }
+    items
+}
+
+fn public_non_function_items() -> Vec<(String, String)> {
+    ["src/types.rs", "src/error.rs", "src/float.rs", "src/lib.rs"]
+        .iter()
+        .flat_map(|path| documented_items(path))
+        .collect()
+}
+
+#[test]
+fn public_items_document_range_unit_and_provenance() {
+    // Given every public type, field and constant, when its documentation is read, then it states range, unit and provenance.
+    let items = public_non_function_items();
+    let required = "Params Params.scale LMoments.t3 Error Error::InvalidInput.name \
+        Error::NoConvergence.reason Float Float::MANTISSA_DIGITS VERSION";
+    for required in required.split(' ') {
+        assert!(
+            items.iter().any(|(name, _)| name == required),
+            "not found: {required}"
+        );
+    }
+    assert_eq!(items.len(), 29);
+    for (name, doc) in &items {
+        for tag in ["Range:", "Unit:", "Provenance:"] {
+            assert!(doc.contains(tag), "{name}: missing {tag}");
+        }
+    }
+}
+
+/// Checks one row of the example map: its Rust example exists and each binding text occurs.
+fn check_map_row(item: &str, cells: &[&str], tests: &str, example_sources: &[String]) {
+    let rust = cells[1];
+    if let Some(module) = rust
+        .strip_prefix("doctest `")
+        .and_then(|m| m.strip_suffix('`'))
+    {
+        let source = std::fs::read_to_string(module).expect("module of doctest");
+        for width in ["f32", "f64"] {
+            assert!(
+                source.contains(&format!("{item}::<{width}>")),
+                "{item}: no {width} doctest"
+            );
+        }
+    } else {
+        let test = rust.trim_matches('`');
+        assert!(
+            tests.contains(&format!("fn {test}()")),
+            "{item}: no test {test}"
+        );
+    }
+    for (cell, text) in cells[2..].iter().zip(example_sources) {
+        if *cell != "-" {
+            assert!(
+                text.contains(cell.trim_matches('`')),
+                "{item}: {cell} not in example"
+            );
+        }
+    }
+}
+
+#[test]
+fn example_map_covers_every_public_item() {
+    // Given the example-to-item map, when compared with the public items, then each item has a compiling example.
+    let map = include_str!("../docs/sverif/example-map.md");
+    let tests = include_str!("doc_examples.rs");
+    let gate = include_str!("../tools/gate.sh");
+    let files = [
+        "capi/examples/example.c",
+        "wasm/js/example.mjs",
+        "go/example_test.go",
+        "python/examples/example.py",
+    ];
+    let example_sources: Vec<String> = files
+        .iter()
+        .map(|f| std::fs::read_to_string(f).expect("binding example"))
+        .collect();
+    assert!(
+        gate.contains(files[0])
+            && gate.contains(files[1])
+            && gate.contains("go test -race -count=1 ./...")
+    );
+    assert!(include_str!("../python/tests/test_example.py").contains("example.py"));
+    assert!(example_sources[2].contains("// Output:"));
+    let mut rows = std::collections::BTreeMap::new();
+    for row in map.lines().filter(|line| line.starts_with("| `")) {
+        let cells: Vec<&str> = row.trim_matches('|').split(" | ").map(str::trim).collect();
+        if cells.len() != 6 {
+            continue;
+        }
+        let item = cells[0].trim_matches('`');
+        check_map_row(item, &cells, tests, &example_sources);
+        assert!(
+            rows.insert(item.to_owned(), cells[1..].join("|")).is_none(),
+            "duplicate {item}"
+        );
+    }
+    let mut public: Vec<String> = public_non_function_items()
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect();
+    for entry in std::fs::read_dir("src").expect("src directory") {
+        let text = std::fs::read_to_string(entry.expect("entry").path()).unwrap_or_default();
+        public.extend(
+            text.lines()
+                .filter_map(|l| l.strip_prefix("pub fn "))
+                .map(|s| s.split('<').next().unwrap_or_default().to_owned()),
+        );
+    }
+    assert_eq!(public.len(), 80);
+    for item in &public {
+        assert!(rows.contains_key(item), "no example row for {item}");
+    }
+    assert_eq!(rows.len(), public.len());
+    for (column, binding) in ["C", "Node", "Go", "ctypes"].iter().enumerate() {
+        assert!(
+            rows.values()
+                .any(|r| r.split('|').nth(column + 1) != Some("-")),
+            "{binding} column empty"
+        );
+    }
+}

@@ -16,6 +16,9 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Range: `f32` or `f64` only. Unit: not applicable (the unit is that of each argument).
+/// Errors: not applicable. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
 pub trait Float:
     Copy
     + Debug
@@ -29,24 +32,44 @@ pub trait Float:
     + private::Sealed
 {
     /// 0.
+    ///
+    /// Range: exactly 0. Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const ZERO: Self;
     /// 1.
+    ///
+    /// Range: exactly 1. Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const ONE: Self;
     /// 2.
+    ///
+    /// Range: exactly 2. Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const TWO: Self;
     /// 1/2.
+    ///
+    /// Range: exactly 0.5. Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const HALF: Self;
     /// A quiet NaN.
+    ///
+    /// Range: not applicable (NaN). Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const NAN: Self;
     /// Positive infinity.
+    ///
+    /// Range: not applicable (positive infinity). Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const INFINITY: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
+    ///
+    /// Range: `2^-23` (`f32`) or `2^-52` (`f64`). Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const EPSILON: Self;
     /// The largest finite value.
+    ///
+    /// Range: the largest finite value of the type. Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const MAX: Self;
     /// The smallest positive normal value.
+    ///
+    /// Range: `2^-126` (`f32`) or `2^-1022` (`f64`). Unit: dimensionless. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
+    ///
+    /// Range: 24 (`f32`) or 53 (`f64`). Unit: bits. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
