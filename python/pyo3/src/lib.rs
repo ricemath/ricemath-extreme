@@ -8,6 +8,8 @@ use pyo3::exceptions::{PyArithmeticError, PyException, PyRuntimeError, PyTypeErr
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_extreme::Error;
+
+mod functions;
 use ricemath_extreme_capi::{
     RM_EXTREME_INVALID_INPUT, RM_EXTREME_NO_CONVERGENCE, RM_EXTREME_NO_VALUE,
     RM_EXTREME_NULL_POINTER, RM_EXTREME_PANIC, RM_EXTREME_UNKNOWN_ERROR, error_code,
@@ -188,5 +190,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("CLASSES", classes)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
+    functions::add_functions(module)?;
     Ok(())
 }
