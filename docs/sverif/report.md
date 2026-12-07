@@ -1,7 +1,6 @@
 # Release verification
 
 ## Verification documentation follow-up
-
 F2: all 51 functions now link the shared caller-type/coefficient rule and give units, spec provenance and compiling examples in both widths. `tests/doc_examples.rs` checks these and the reconciled scope ledger in `docs/sverif/expansion.md`; PLAN remains historical.
 
 | Evidence route | Replay location and limit |
