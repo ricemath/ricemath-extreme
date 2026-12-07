@@ -1679,3 +1679,11 @@ ok  	github.com/ricemath/ricemath-extreme-rust/go/cgo	0.041s
 ?   	github.com/ricemath/ricemath-extreme-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
+   Compiling ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
+   Compiling ricemath-extreme-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.12s
+types check: 3 value exports, 52 precision members
