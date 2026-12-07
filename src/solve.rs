@@ -89,7 +89,7 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> T>(
         last: None,
     };
     let mut older = hi + lo;
-    let mut past = hi - lo;
+    let mut past = hi / lo;
     let mut step = 0u16;
     while step < MAX_STEPS {
         if width_met(bracket.lo, bracket.hi) {
