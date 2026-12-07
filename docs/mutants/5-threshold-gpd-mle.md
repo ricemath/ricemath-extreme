@@ -33,3 +33,10 @@ All 18 remain classified as equivalent for the code facts above; none was killed
 row. Cargo-mutants returns exit status 2 when mutants are missed. The six boundary tests
 pass in standard and no_std modes (0.00 seconds total per focused run), and Clippy passes
 with warnings denied.
+
+The final `tools/gate.sh` run passed the Rust, C, Python, Go, WebAssembly, Perl,
+MATLAB/Octave and Excel stages, including the previously reported Prettier check.
+It stopped at the final XLL Wine harness before executing that harness because Wine
+could not create `/run/user/1000/wine/server-fc02-1410124c` on the read-only filesystem.
+Setting `XDG_RUNTIME_DIR` to a writable build directory did not change that failure;
+the gate therefore did not reach `GATE GREEN` in this environment.
