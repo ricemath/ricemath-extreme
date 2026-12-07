@@ -73,7 +73,9 @@ def package_files(python_dir: Path) -> list[tuple[str, bytes]]:
     package_dir = python_dir / PACKAGE
     files: list[tuple[str, bytes]] = []
     for path in sorted(package_dir.iterdir()):
-        if path.is_file() and (path.suffix in PACKAGE_SUFFIXES or path.name == "py.typed"):
+        if path.is_file() and (
+            path.suffix in PACKAGE_SUFFIXES or path.name == "py.typed"
+        ):
             files.append((f"{PACKAGE}/{path.name}", path.read_bytes()))
     lib_dir = package_dir / "_lib"
     if lib_dir.is_dir():
@@ -93,11 +95,18 @@ def main(argv: list[str]) -> int:
     root = Path(argv[1]).resolve()
     out_dir = Path(argv[2]).resolve()
     python_dir = root / "python"
-    pyproject = tomllib.loads((python_dir / "pyproject.toml").read_text(encoding="utf-8"))
+    pyproject = tomllib.loads(
+        (python_dir / "pyproject.toml").read_text(encoding="utf-8")
+    )
     project = pyproject["project"]
     maturin = pyproject["tool"]["maturin"]
-    if maturin["module-name"] != f"{PACKAGE}._native_pyo3" or maturin["bindings"] != "pyo3":
-        sys.stderr.write("python/pyproject.toml [tool.maturin] does not name the pyo3 module\n")
+    if (
+        maturin["module-name"] != f"{PACKAGE}._native_pyo3"
+        or maturin["bindings"] != "pyo3"
+    ):
+        sys.stderr.write(
+            "python/pyproject.toml [tool.maturin] does not name the pyo3 module\n"
+        )
         return 1
     name, version = project["name"], project["version"]
     platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
@@ -108,10 +117,15 @@ def main(argv: list[str]) -> int:
     files = package_files(python_dir)
     files.append((f"{PACKAGE}/{MODULE_FILE}", build_module(root)))
     files += [
-        (f"{dist_info}/licenses/{license_name}", (python_dir / license_name).read_bytes())
+        (
+            f"{dist_info}/licenses/{license_name}",
+            (python_dir / license_name).read_bytes(),
+        )
         for license_name in project.get("license-files", [])
     ]
-    files.append((f"{dist_info}/METADATA", metadata_text(project, readme).encode("utf-8")))
+    files.append(
+        (f"{dist_info}/METADATA", metadata_text(project, readme).encode("utf-8"))
+    )
     wheel_text = (
         "Wheel-Version: 1.0\n"
         "Generator: tools/build_wheel_offline.py\n"
@@ -119,7 +133,9 @@ def main(argv: list[str]) -> int:
         f"Tag: {tag}\n"
     )
     files.append((f"{dist_info}/WHEEL", wheel_text.encode("utf-8")))
-    record = "".join(f"{path},{record_hash(data)},{len(data)}\n" for path, data in files)
+    record = "".join(
+        f"{path},{record_hash(data)},{len(data)}\n" for path, data in files
+    )
     record += f"{dist_info}/RECORD,,\n"
     files.append((f"{dist_info}/RECORD", record.encode("utf-8")))
 

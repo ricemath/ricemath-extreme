@@ -2,3 +2,4 @@
 Review finding: gate exits 1 because the wheel step needs the Python module maturin, which is not installed.
 Plan: read the wheel step in tools/gate.sh, find how maturin can be made available offline
 (maturin binary on PATH, cargo-installed, or a venv), fix the step so it is not SKIPPED and the gate is green.
+- built tools/build_wheel_offline.py as fallback wheel builder; gate uses it when maturin is missing; running full gate next
