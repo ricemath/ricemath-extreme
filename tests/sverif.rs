@@ -298,8 +298,8 @@ fn f32_coefficient_rounded_once_witness() {
     assert!(rows.len() >= 3);
     for f in rows {
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let shape = num(f[2]) as f32;
-        let (rule, caller) = (num(f[6]) as f32, num(f[7]) as f32);
+        let shape = f[2].parse::<f32>().unwrap();
+        let (rule, caller) = (f[6].parse::<f32>().unwrap(), f[7].parse::<f32>().unwrap());
         assert_ne!(
             rule.to_bits(),
             caller.to_bits(),
@@ -318,8 +318,8 @@ fn f32_caller_type_arithmetic_witness() {
     let mut functions = std::collections::BTreeSet::new();
     for f in rows {
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let shape = num(f[2]) as f32;
-        let (mirror, once) = (num(f[6]) as f32, num(f[7]) as f32);
+        let shape = f[2].parse::<f32>().unwrap();
+        let (mirror, once) = (f[6].parse::<f32>().unwrap(), f[7].parse::<f32>().unwrap());
         assert_ne!(
             mirror.to_bits(),
             once.to_bits(),
