@@ -1,6 +1,6 @@
 //! Fresh O/S agreement, covariance and integer-control slots, switch grid and route map.
 use super::call;
-use ricemath_extreme::{likelihood::*, moments::*, return_level::*, threshold::*, Error, Float};
+use ricemath_extreme::{Error, Float, likelihood::*, moments::*, return_level::*, threshold::*};
 use std::collections::{BTreeMap, BTreeSet};
 
 const EDGE: &str = include_str!("generated/edge_points.tsv");
@@ -30,9 +30,15 @@ fn edge<T: Float>(kind: &str, mode: &str) -> BTreeSet<&'static str> {
                 let s = nums(f[12])[i];
                 // Given a quantile-integral or second-solver route, then O and S agree first.
                 assert!((o[i] - s).abs() <= k * f64::EPSILON * scale[i], "O/S {f:?}");
-                assert!((y.to_f64() - s).abs() <= bound + (o[i] - s).abs(), "S {f:?}: {y}");
+                assert!(
+                    (y.to_f64() - s).abs() <= bound + (o[i] - s).abs(),
+                    "S {f:?}: {y}"
+                );
             }
-            assert!((y.to_f64() - o[i]).abs() <= bound, "{f:?}: got {y}, bound {bound}");
+            assert!(
+                (y.to_f64() - o[i]).abs() <= bound,
+                "{f:?}: got {y}, bound {bound}"
+            );
         }
         seen.insert(f[2]);
     }
@@ -40,7 +46,13 @@ fn edge<T: Float>(kind: &str, mode: &str) -> BTreeSet<&'static str> {
 }
 fn os_routes<T: Float>(kind: &str) {
     let seen = edge::<T>(kind, "os");
-    for name in ["gev_fit_pwm", "gpd_fit_pwm", "gev_mean", "gpd_variance", "gev_l_moments"] {
+    for name in [
+        "gev_fit_pwm",
+        "gpd_fit_pwm",
+        "gev_mean",
+        "gpd_variance",
+        "gev_l_moments",
+    ] {
         assert!(seen.contains(name), "{name}");
     }
     assert_eq!(seen.len(), 13);
@@ -77,9 +89,18 @@ fn covariance_and_controls<T: Float>() {
         for (i, j) in (0..3).flat_map(|i| (0..3).map(move |j| (i, j))) {
             let mut c = base;
             c[i][j] = bad;
-            assert!(invalid(gev_return_level_variance(p, loc, scale, shape, &c), "cov"));
-            assert!(invalid(gpd_return_level_variance(p, rate, loc, scale, shape, &c), "cov"));
-            assert!(invalid(gev_return_level_interval(p, loc, scale, shape, &c, z), "cov"));
+            assert!(invalid(
+                gev_return_level_variance(p, loc, scale, shape, &c),
+                "cov"
+            ));
+            assert!(invalid(
+                gpd_return_level_variance(p, rate, loc, scale, shape, &c),
+                "cov"
+            ));
+            assert!(invalid(
+                gev_return_level_interval(p, loc, scale, shape, &c, z),
+                "cov"
+            ));
             let r = gpd_return_level_interval(p, rate, loc, scale, shape, &c, z);
             assert!(invalid(r, "cov"), "({i},{j})");
         }
@@ -102,7 +123,10 @@ fn covariance_and_controls<T: Float>() {
     assert!(invalid(r, "r"));
     let r = gev_r_largest_log_likelihood(&sample, n + 1, loc, scale, shape);
     assert!(invalid(r, "r"));
-    assert!(matches!(gev_mean(v(0.0), v(1.0), v(1.5)), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        gev_mean(v(0.0), v(1.0), v(1.5)),
+        Err(Error::NoValue { .. })
+    ));
 }
 #[test]
 fn covariance_and_integer_controls_f64() {
@@ -119,12 +143,17 @@ fn route_map_names_each_component() {
     let mut map = BTreeMap::new();
     for line in report.lines().filter(|s| s.starts_with("| route | ")) {
         let f: Vec<_> = line.split('|').map(str::trim).collect();
-        assert!(map.insert((f[2], f[3].parse::<usize>().unwrap()), f[4]).is_none());
+        assert!(
+            map.insert((f[2], f[3].parse::<usize>().unwrap()), f[4])
+                .is_none()
+        );
     }
     let mut external: BTreeMap<_, Vec<bool>> = BTreeMap::new();
     for f in rows(FRESH) {
         let xs: Vec<_> = f[11].split(',').map(|x| x != "-").collect();
-        let seen = external.entry(f[1]).or_insert_with(|| vec![false; xs.len()]);
+        let seen = external
+            .entry(f[1])
+            .or_insert_with(|| vec![false; xs.len()]);
         assert_eq!(seen.len(), xs.len(), "{}", f[1]);
         seen.iter_mut().zip(xs).for_each(|(s, x)| *s |= x);
     }
@@ -138,7 +167,11 @@ fn route_map_names_each_component() {
             assert!(routes.chars().all(|c| "OXSP".contains(c)), "{name}");
             assert!(routes.starts_with('O') && routes.ends_with('P'), "{name}");
             assert_eq!(routes.contains('X'), x, "X claim {name} {i}");
-            assert_eq!(routes.contains('S'), s_route.contains(name), "S claim {name}");
+            assert_eq!(
+                routes.contains('S'),
+                s_route.contains(name),
+                "S claim {name}"
+            );
         }
     }
 }
