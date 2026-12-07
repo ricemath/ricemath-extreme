@@ -149,11 +149,13 @@ def coefficient_rows() -> list:
         xi = f(shape)
         # The series terms after the coefficient are below a quarter ulp of the coefficient.
         if abs(xi) * 2 > np.finfo(f).eps * abs(c64) / 4:
-            raise ArithmeticError(f"shape {shape} is not below the series threshold")
+            message = f"shape {shape} is not below the series threshold"
+            raise ArithmeticError(message)
         rule = f(c64) / ln2
         caller = (f(6) * f(np.log(f(2))) - f(10) * f(np.log(f(1.5)))) / ln2
         if rule == caller:
-            raise ArithmeticError(f"shape {shape} does not discriminate the coefficient rule")
+            message = f"shape {shape} does not discriminate the coefficient rule"
+            raise ArithmeticError(message)
         o = lk.oracle("gev_l_kurtosis", mp.mpf(float(xi)))
         rows.append(["gev_l_kurtosis", "coefficient", repr(float(xi)), format(float(o), ".17g"),
                      "-", "-", repr(float(rule)), repr(float(caller))])
@@ -178,7 +180,8 @@ def caller_rows(name: str, grid: list) -> list:
                      format(float(scale), ".17g"), str(k), repr(float(mirror)),
                      repr(float(once))])
     if len(rows) != 4:
-        raise ArithmeticError(f"{name}: fewer than four discriminating f32 points")
+        message = f"{name}: fewer than four discriminating f32 points"
+        raise ArithmeticError(message)
     return rows
 @mp.workdps(60)
 def rule_text() -> str:
