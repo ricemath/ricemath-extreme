@@ -91,7 +91,7 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// - [`crate::gev_fit_pwm`]: GEV fit from sample L-moments.
 /// - [`crate::gpd_fit_pwm`]: GPD fit with a known threshold.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, l1, l2, l3 in U; t3 dimensionless.
 /// Provenance: definitions in `spec/sample.yaml`; source text read status is recorded there.

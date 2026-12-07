@@ -63,7 +63,7 @@ use crate::special::log1p_ratio;
 /// [`crate::gev_ln_pdf`] evaluates one log density.
 /// [`crate::gev_fit_mle`] estimates parameters from the sample.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and location/threshold and scale in U; log likelihood depends on U.
 /// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
@@ -120,7 +120,7 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 /// [`crate::gpd_ln_pdf`] evaluates one log density.
 /// [`crate::gpd_fit_mle`] estimates parameters from the sample.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and location/threshold and scale in U; log likelihood depends on U.
 /// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
@@ -186,7 +186,7 @@ pub fn gpd_log_likelihood<T: Float>(
 /// [`gev_log_likelihood`] is the case `r = 1`.
 /// [`point_process_log_likelihood`] is the model for exceedances.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, loc and scale in U; r counts values; log likelihood depends on U.
 /// Provenance: definitions in `spec/rlargest_pp.yaml`; source text read status is recorded there.
@@ -266,7 +266,7 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 /// [`gev_r_largest_log_likelihood`] is the model for the largest values of each block.
 /// [`gpd_log_likelihood`] ignores the rate of exceedances.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold, loc, scale in U; blocks counts exposure in blocks; log likelihood depends on U.
 /// Provenance: definitions in `spec/rlargest_pp.yaml`; source text read status is recorded there.
@@ -421,7 +421,7 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
 /// assert_eq!(gev_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [0.0, -1.0, 0.0]);
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: score components in inverse parameter units; order (loc, scale, shape); data and scale in U.
 /// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
@@ -455,7 +455,7 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 /// assert_eq!(info[0][0], 1.0);
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: information entries in inverse parameter product units; order (loc, scale, shape); data and scale in U.
 /// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
@@ -496,7 +496,7 @@ pub fn gev_observed_information<T: Float>(
 /// assert_eq!(gpd_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [-1.0, 0.0]);
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: score components in inverse parameter units; order (scale, shape); data and scale in U.
 /// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
@@ -530,7 +530,7 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 /// assert_eq!(info[0][0], -1.0);
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: information entries in inverse parameter product units; order (scale, shape); data and scale in U.
 /// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.

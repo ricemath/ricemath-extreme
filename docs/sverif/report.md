@@ -9,7 +9,6 @@ units, spec provenance, and running f32/f64 examples for all 51 public numeric f
 `scope_ledger_separates_implemented_additions_from_exclusions` checks the eight implemented
 addition specs against the reconciled ledger in `docs/sverif/expansion.md`. The historical
 PLAN exclusions are preserved; the ledger distinguishes their implemented subsets.
-
 | Evidence route | Replay location and limit |
 |---|---|
 | O/X original scalar, sample, fits | Module tests through `tests/common/`; generated values.tsv twins; bounds unchanged. |
@@ -20,7 +19,6 @@ PLAN exclusions are preserved; the ledger distinguishes their implemented subset
 | Public errors | `all_public_positions_f32/f64` checks NaN and both infinities in scalar fields and first/middle/last data entries for all 51 functions. Integer controls, covariance and interval critical values retain their module tests. |
 | Public iteration limit | `iteration_limit_witness::public_iteration_limit_witnesses` exercises GEV and GPD MLE in both widths; f64 additionally checks the exact Newton iteration-limit reason. |
 | Binding parity | Existing C replay covers 31 functions; wasm and ctypes replay consume the generated native result stream. Parity against Rust is not an independent numerical oracle. The baseline's missing binding cases remain open. |
-
 Validation: 15 documentation tests and seven active SVERIF tests pass; 103 doctests pass,
 including both numeric widths per public function. Focused suites each finish below one minute.
 No F1 or F2 test is ignored. The two existing ignored tests belong exclusively to F3.

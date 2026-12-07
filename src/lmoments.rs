@@ -107,7 +107,7 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 /// [`crate::sample_l_moments`] estimates L-moments from sorted data.
 /// [`crate::gev_fit_pwm`] fits parameters using sample L-moments.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless.
 /// Provenance: definitions in `spec/lmoments.yaml`; source text read status is recorded there.
@@ -163,7 +163,7 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// [`crate::sample_l_moments`] estimates L-moments from sorted data.
 /// [`crate::gpd_fit_pwm`] fits parameters using sample L-moments.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless.
 /// Provenance: definitions in `spec/lmoments.yaml`; source text read status is recorded there.
@@ -208,7 +208,7 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// [`gev_l_moments`] returns the first three L-moments and L-skewness.
 /// The GPD counterpart is [`gpd_l_kurtosis`].
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// The leading near-zero coefficient is formed in f64 then rounded; later terms use the caller type.
 /// Units: shape and result dimensionless.
 /// Provenance: definitions in `spec/l_kurtosis.yaml`; source text read status is recorded there.
@@ -255,7 +255,7 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 /// [`gpd_l_moments`] returns the first three L-moments and L-skewness.
 /// The GEV counterpart is [`gev_l_kurtosis`].
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: shape and result dimensionless.
 /// Provenance: definitions in `spec/l_kurtosis.yaml`; source text read status is recorded there.

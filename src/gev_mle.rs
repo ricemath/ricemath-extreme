@@ -151,7 +151,7 @@ fn evaluate_values<T: Float>(
 /// [`crate::gev_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gpd_fit_mle`] fits threshold exceedances.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
 /// Provenance: definitions in `spec/gev_mle.yaml`; source text read status is recorded there.
