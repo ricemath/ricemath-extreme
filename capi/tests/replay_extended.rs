@@ -384,6 +384,7 @@ mod tests {
                         _ => None,
                     }
                 }
+                #[expect(clippy::too_many_lines, reason = "one match arm per C function")]
                 pub(super) fn second(c: &Case) -> Option<(COut, Result<Vec<f64>, Error>)> {
                     let d: Vec<$t> = c.data.iter().map(|&v| <$t>::from_f64(v)).collect();
                     let a = c.a.map(<$t>::from_f64);
