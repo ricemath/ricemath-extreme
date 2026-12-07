@@ -29,7 +29,16 @@ the call path. A ctypes call converts each argument in Python, fills a detail st
 the status in Python; a pyo3 call converts the arguments in Rust. The overhead per call is
 therefore smaller with pyo3, and the difference matters most for cheap scalar functions:
 
-OVERHEAD_TABLE
+| function | ctypes (us/call) | pyo3 (us/call) | ratio |
+| --- | ---: | ---: | ---: |
+| `gev_cdf` | 5.71 | 0.16 | 36.1x |
+| `gev_cdf_f32` | 5.52 | 0.14 | 38.7x |
+| `gev_fit_pwm` (10 values) | 6.99 | 3.21 | 2.2x |
+
+Measured on 2026-12-07 on Linux x86_64 with Python 3.14, best of five runs of 20 000 calls,
+by `tools/bench_python_overhead.py` (the wheel step of `tools/gate.sh` prints the table). A
+scalar call is about 5.5 us through ctypes and about 0.15 us through pyo3. For a fit, the work
+in Rust is a larger part of the time, so the gain is smaller.
 
 ## Why ctypes
 
