@@ -48,10 +48,26 @@ func edgeCalls[T Float]() []edgeCall[T] {
 			return edgeErr(GpdProfileLogLikelihood(d, a[0], a[1]))
 		}},
 		{"gpd_shape_profile_interval", []T{1, 3.84}, func(d, a []T) error {
-			return edgeErr(GpdShapeProfileInterval(d, a[0], a[1]))
+			// Exponential quantiles over the threshold keep the fitted shape in range.
+			e := make([]T, len(d))
+			for i := range e {
+				e[i] = T(1 - math.Log(1-(float64(i)+0.5)/float64(len(d))))
+			}
+			if math.IsNaN(float64(d[0])) {
+				e[0] = d[0]
+			}
+			return edgeErr(GpdShapeProfileInterval(e, a[0], a[1]))
 		}},
 		{"gev_r_largest_log_likelihood", []T{0, 1, 0.1}, func(d, a []T) error {
-			return edgeErr(GevRLargestLogLikelihood(d, 2, a[0], a[1], a[2]))
+			// Each block of r values must be in descending order.
+			r := make([]T, len(d))
+			for i := range r {
+				r[i] = d[len(d)-1-i]
+			}
+			if math.IsNaN(float64(d[0])) {
+				r[0] = d[0]
+			}
+			return edgeErr(GevRLargestLogLikelihood(r, 2, a[0], a[1], a[2]))
 		}},
 		{"point_process_log_likelihood", []T{1, 2, 3, 1, 0.1}, func(d, a []T) error {
 			return edgeErr(PointProcessLogLikelihood(d, a[0], a[1], a[2], a[3], a[4]))
