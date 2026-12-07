@@ -117,3 +117,43 @@ fn route_p_properties_f64() {
 fn route_p_properties_f32() {
     properties::<f32>();
 }
+
+fn boundaries<T: Float>() {
+    // Given shapes on either side of the series switch at -1, the result
+    // approaches the reversed exponential's L-kurtosis, equal to 1/6.
+    let tolerance = T::from_f64(64.0) * T::EPSILON;
+    for shape in [-T::ONE - T::EPSILON, -T::ONE, -T::ONE + T::EPSILON] {
+        let actual = gev_l_kurtosis(shape).unwrap();
+        assert!((actual - T::ONE / T::from_f64(6.0)).abs() <= tolerance);
+    }
+    for function in [gev_l_kurtosis::<T>, gpd_l_kurtosis::<T>] {
+        // Given small shapes of both signs, retain continuity at zero.
+        let zero = function(T::ZERO).unwrap();
+        for shape in [-T::EPSILON, T::EPSILON] {
+            assert!((function(shape).unwrap() - zero).abs() <= tolerance);
+        }
+        // Given a shape just inside the existence boundary, return a finite
+        // ratio tending to one; at and above it, preserve NoValue.
+        let inside = T::ONE - T::EPSILON;
+        assert!((function(inside).unwrap() - T::ONE).abs() <= tolerance);
+        for shape in [T::ONE, T::ONE + T::EPSILON] {
+            assert!(matches!(function(shape), Err(Error::NoValue { .. })));
+        }
+        for shape in [T::NAN, T::INFINITY, -T::INFINITY] {
+            assert!(matches!(
+                function(shape),
+                Err(Error::InvalidInput { name: "shape", .. })
+            ));
+        }
+    }
+}
+
+#[test]
+fn route_p_boundaries_f64() {
+    boundaries::<f64>();
+}
+
+#[test]
+fn route_p_boundaries_f32() {
+    boundaries::<f32>();
+}

@@ -133,7 +133,11 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
             }
         }
     }
-    if !diagnostic {
+    if diagnostic {
+        // Given an F3 regression, when replayed, then its generated witness is checked exactly once.
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen.get("gev_l_kurtosis"), Some(&1));
+    } else {
         assert_eq!(seen.len(), 51);
         assert!(seen.values().all(|&n| (3..=6).contains(&n)));
     }
@@ -146,8 +150,8 @@ macro_rules! cases {
 cases! {
     fresh_f64(f64,"float64",false);
     fresh_f32(f32,"float32",false);
-    f3_l_kurtosis_f64(f64,"float64",true) #[ignore = "SVERIF F3: GEV L-kurtosis f64 exceeds the independent bound"];
-    f3_l_kurtosis_f32(f32,"float32",true) #[ignore = "SVERIF F3: GEV L-kurtosis f32 exceeds the independent bound"];
+    f3_l_kurtosis_f64(f64,"float64",true);
+    f3_l_kurtosis_f32(f32,"float32",true);
 }
 #[test]
 fn baseline_helper_is_live() {
