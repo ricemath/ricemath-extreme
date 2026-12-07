@@ -7,17 +7,20 @@ wheel holds it). If it cannot be imported, the package uses the ctypes layer ove
 
 from __future__ import annotations
 
+import importlib
+
 from . import _errors
 from ._errors import Kind
 from ._functions import PUBLIC, LMoments, Params
 from ._native import LIB, LibraryNotFoundError
 
 try:
-    from . import _native_pyo3 as _backend
+    # The compiled module has a stub but no source, so it is imported by name.
+    _backend = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _backend = _errors
     BACKEND: str = "ctypes"
-    _public = dict(PUBLIC)
+    _public = PUBLIC.copy()
 else:
     BACKEND = "pyo3"
     _public = {name: getattr(_backend, name) for name in PUBLIC}
