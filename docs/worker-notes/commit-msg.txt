@@ -1,3 +1,0 @@
-test(python): use args.copy() in edge parity test (FURB123)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
