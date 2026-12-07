@@ -46,11 +46,16 @@ pip install pyrmextreme
 import pyrmextreme
 ```
 
-Each wheel is a platform wheel (`pyrmextreme-0.1.0-py3-none-<platform>.whl`) for Linux x86_64 and
-aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64. It holds the C library
-in `pyrmextreme/_lib/`. To build a wheel from this checkout (needs cargo, setuptools and wheel):
+Each wheel is an abi3 platform wheel (`pyrmextreme-0.1.0-cp311-abi3-<platform>.whl`) for Linux
+x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64. It holds the pyo3 module
+`pyrmextreme/_native_pyo3` and the ctypes layer with the C library in `pyrmextreme/_lib/`. To
+build a wheel from this checkout (needs cargo and maturin), copy the C library into
+`python/pyrmextreme/_lib/` first (as `tools/gate.sh` does), then:
 
 ```sh
+cargo build --offline --locked --release -p ricemath-extreme-capi
+mkdir -p python/pyrmextreme/_lib
+cp target/release/libricemath_extreme_capi.so python/pyrmextreme/_lib/
 python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
