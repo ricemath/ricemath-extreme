@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
-import ricemath_extreme as rx
+import pyrmextreme as rx
 
 ROOT = Path(__file__).resolve().parents[2]
 # Native scalar order, then D for the remaining sample; c consumes nine covariance

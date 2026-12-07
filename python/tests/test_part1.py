@@ -12,10 +12,10 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_extreme as rx
+import pyrmextreme as rx
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "ricemath_extreme"
+PACKAGE = ROOT / "python" / "pyrmextreme"
 RESULTS = os.environ.get("RICEMATH_EXTREME_RESULTS", "")
 ROW_FUNCTIONS = [n for n in rx.__all__ if n.startswith(("gev_", "gpd_", "point_"))]
 
@@ -139,7 +139,7 @@ def test_missing_library_fails_the_import() -> None:
     env = {**os.environ, "RICEMATH_EXTREME_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_extreme"],
+        [sys.executable, "-c", "import pyrmextreme"],
         env=env,
         capture_output=True,
         text=True,

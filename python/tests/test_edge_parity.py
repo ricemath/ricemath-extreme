@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable
 
 import pytest
-import ricemath_extreme as rx
+import pyrmextreme as rx
 
 DATA = [1 + 0.37 * (i + 1) + 0.05 * ((i * 7) % 5) for i in range(20)]
 # Descending blocks for the r-largest likelihood; exponential quantiles over 1 for the profile.
