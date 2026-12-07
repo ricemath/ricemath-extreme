@@ -77,8 +77,8 @@ fn switch_and_subnormal_grid_f32() {
     grid::<f32>("float32");
 }
 
-fn invalid<V>(r: Result<V, Error>, field: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, .. }) if name == field)
+fn invalid<V>(r: &Result<V, Error>, field: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == field)
 }
 fn covariance_and_controls<T: Float>() {
     let v = |x: f64| T::from_f64(x);
@@ -90,19 +90,19 @@ fn covariance_and_controls<T: Float>() {
             let mut c = base;
             c[i][j] = bad;
             assert!(invalid(
-                gev_return_level_variance(p, loc, scale, shape, &c),
+                &gev_return_level_variance(p, loc, scale, shape, &c),
                 "cov"
             ));
             assert!(invalid(
-                gpd_return_level_variance(p, rate, loc, scale, shape, &c),
+                &gpd_return_level_variance(p, rate, loc, scale, shape, &c),
                 "cov"
             ));
             assert!(invalid(
-                gev_return_level_interval(p, loc, scale, shape, &c, z),
+                &gev_return_level_interval(p, loc, scale, shape, &c, z),
                 "cov"
             ));
             let r = gpd_return_level_interval(p, rate, loc, scale, shape, &c, z);
-            assert!(invalid(r, "cov"), "({i},{j})");
+            assert!(invalid(&r, "cov"), "({i},{j})");
         }
     }
     // Integer controls cannot hold NaN or infinity; their out-of-range values are the edge.
@@ -112,17 +112,20 @@ fn covariance_and_controls<T: Float>() {
         .unwrap();
     let n = sample.len();
     let th = v(0.73);
-    assert!(invalid(runs_cluster_count(&sample, th, 0), "run"));
-    assert!(invalid(runs_extremal_index(&sample, th, 0), "run"));
+    assert!(invalid(&runs_cluster_count(&sample, th, 0), "run"));
+    assert!(invalid(&runs_extremal_index(&sample, th, 0), "run"));
     for k in [0, n, usize::MAX] {
-        assert!(invalid(hill_estimator(&sample, k), "k"), "hill {k}");
-        assert!(invalid(moment_estimator(&sample, k), "k"), "moment {k}");
-        assert!(invalid(pickands_estimator(&sample, k), "k"), "pickands {k}");
+        assert!(invalid(&hill_estimator(&sample, k), "k"), "hill {k}");
+        assert!(invalid(&moment_estimator(&sample, k), "k"), "moment {k}");
+        assert!(
+            invalid(&pickands_estimator(&sample, k), "k"),
+            "pickands {k}"
+        );
     }
     let r = gev_r_largest_log_likelihood(&sample, 0, loc, scale, shape);
-    assert!(invalid(r, "r"));
+    assert!(invalid(&r, "r"));
     let r = gev_r_largest_log_likelihood(&sample, n + 1, loc, scale, shape);
-    assert!(invalid(r, "r"));
+    assert!(invalid(&r, "r"));
     assert!(matches!(
         gev_mean(v(0.0), v(1.0), v(1.5)),
         Err(Error::NoValue { .. })
