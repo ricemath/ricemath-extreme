@@ -31,10 +31,10 @@ therefore smaller with pyo3, and the difference matters most for cheap scalar fu
 
 OVERHEAD_TABLE
 
-## Why ctypes is kept
+## Why ctypes
 
 `ctypes` ships with Python and loads the shared C library directly, without an extension build.
-It is the fallback when the compiled module is absent.
+It is kept as the fallback when the compiled module is absent.
 
 ## Install
 
