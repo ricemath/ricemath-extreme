@@ -2,13 +2,32 @@
 
 ## Status
 
-The local package `python/ricemath_extreme` is not published. No wheel is provided.
+The package `python/pyrmextreme` is named `pyrmextreme` on PyPI. It is not published yet:
+`.github/workflows/wheels.yml` builds the platform wheels as workflow artifacts only.
 It calls the C library and uses only the Python standard library at runtime. Tests use pytest.
 
 ## Why ctypes
 
 `ctypes` ships with Python and loads the shared C library directly, without an extension build.
 The Rust core performs all statistical calculations through `libm`.
+
+## Install
+
+```sh
+pip install pyrmextreme
+```
+
+```python
+import pyrmextreme
+```
+
+Each wheel is a platform wheel (`pyrmextreme-0.1.0-py3-none-<platform>.whl`) for Linux x86_64 and
+aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64. It holds the C library
+in `pyrmextreme/_lib/`. To build a wheel from this checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Setup
 
@@ -19,7 +38,9 @@ cargo build --offline --locked --release -j 2 -p ricemath-extreme-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to `target/release/libricemath_extreme_capi.so` on Linux,
+The loader tries, in this order, the file named by `RICEMATH_EXTREME_LIB`, then
+`_lib/<library name>` next to `_native.py` (an installed wheel), then
+`target/release/libricemath_extreme_capi.so` on Linux,
 `target/release/libricemath_extreme_capi.dylib` on macOS, and
 `target/release/ricemath_extreme_capi.dll` on Windows, relative to this checkout.
 To use a shared library at another location, set `RICEMATH_EXTREME_LIB` to its
@@ -29,7 +50,7 @@ during import. `__version__` reports the loaded C library's version.
 
 ## API
 
-Import as `import ricemath_extreme as rx`. Every numerical function has an f64
+Import as `import pyrmextreme as rx`. Every numerical function has an f64
 name and an `_f32` name; the latter rounds inputs and computes in f32, then widens
 results to Python floats without changing their f32 value. Both accept positional
 or keyword arguments, with the signatures listed below. Sequences are copied into
