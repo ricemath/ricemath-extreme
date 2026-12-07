@@ -13,7 +13,10 @@ import pytest
 import ricemath_extreme as rx
 
 DATA = [1 + 0.37 * (i + 1) + 0.05 * ((i * 7) % 5) for i in range(20)]
-COV = [[0.1, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.01]]
+# Descending blocks for the r-largest likelihood; exponential quantiles over 1 for the profile.
+DOWN = sorted(DATA, reverse=True)
+EXP = [1 - math.log(1 - (i + 0.5) / 20) for i in range(20)]
+COV =[[0.1, 0.0, 0.0], [0.0, 0.2, 0.0], [0.0, 0.0, 0.01]]
 NAN = math.nan
 
 # Each row: name, data or None, floats, a function that builds the call arguments.
@@ -39,8 +42,8 @@ CALLS = [
         lambda _d, a: (*a[:5], COV, a[5]),
     ),
     ("gpd_profile_log_likelihood", DATA, [1.0, 0.1], lambda d, a: (d, *a)),
-    ("gpd_shape_profile_interval", DATA, [1.0, 3.84], lambda d, a: (d, *a)),
-    ("gev_r_largest_log_likelihood", DATA, [0.0, 1.0, 0.1], lambda d, a: (d, 2, *a)),
+    ("gpd_shape_profile_interval", EXP, [1.0, 3.84], lambda d, a: (d, *a)),
+    ("gev_r_largest_log_likelihood", DOWN, [0.0, 1.0, 0.1], lambda d, a: (d, 2, *a)),
     (
         "point_process_log_likelihood",
         DATA,

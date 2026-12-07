@@ -6,7 +6,10 @@ import {load, ExtremeError} from "../js/extreme.js";
 const start = Date.now();
 const m = await load(await WebAssembly.compile(read(process.argv[2] ?? "target/wasm/ricemath_extreme_wasm.wasm")));
 const data = Array.from({length: 20}, (_, i) => 1 + 0.37 * (i + 1) + 0.05 * ((i * 7) % 5));
-const cov = [[0.1, 0, 0], [0, 0.2, 0], [0, 0, 0.01]];
+// Descending blocks for the r-largest likelihood; exponential quantiles over 1 for the profile.
+const down = data.slice().sort((x, y) => y - x);
+const exp = Array.from({length: 20}, (_, i) => 1 - Math.log(1 - (i + 0.5) / 20));
+const cov =[[0.1, 0, 0], [0, 0.2, 0], [0, 0, 0.01]];
 // name, float arguments, call(f, args, data); data null means the function takes no data.
 const calls = [
   ["gevLKurtosis", [0.1], (f, a) => f.gevLKurtosis(...a), null],
@@ -20,8 +23,8 @@ const calls = [
   ["gevReturnLevelInterval", [10, 0, 1, 0.1, 1.96], (f, a) => f.gevReturnLevelInterval(...a.slice(0, 4), cov, a[4]), null],
   ["gpdReturnLevelInterval", [10, 0.1, 1, 1, 0.1, 1.96], (f, a) => f.gpdReturnLevelInterval(...a.slice(0, 5), cov, a[5]), null],
   ["gpdProfileLogLikelihood", [1, 0.1], (f, a, d) => f.gpdProfileLogLikelihood(...a, d), data],
-  ["gpdShapeProfileInterval", [1, 3.84], (f, a, d) => f.gpdShapeProfileInterval(...a, d), data],
-  ["gevRLargestLogLikelihood", [0, 1, 0.1], (f, a, d) => f.gevRLargestLogLikelihood(2, ...a, d), data],
+  ["gpdShapeProfileInterval", [1, 3.84], (f, a, d) => f.gpdShapeProfileInterval(...a, d), exp],
+  ["gevRLargestLogLikelihood", [0, 1, 0.1], (f, a, d) => f.gevRLargestLogLikelihood(2, ...a, d), down],
   ["pointProcessLogLikelihood", [1, 2, 3, 1, 0.1], (f, a, d) => f.pointProcessLogLikelihood(...a, d), data],
   ["runsClusterCount", [5], (f, a, d) => f.runsClusterCount(a[0], 2, d), data],
   ["runsExtremalIndex", [5], (f, a, d) => f.runsExtremalIndex(a[0], 2, d), data],
