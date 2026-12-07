@@ -9,4 +9,3 @@ requires-python = ">=3.11"
 
 [tool.maturin]
 module-name = "pyrmextreme._native_pyo3"
-manifest-path = "Cargo.toml"
