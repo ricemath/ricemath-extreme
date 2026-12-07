@@ -143,7 +143,15 @@ def second_rows(dtype: type) -> list[str]:
 
 def second_gradient(family: str, a: list) -> list:
     """Route S return-level gradient: numeric derivative of the return level."""
-    fun = gf.fm.gev_return_level if family == "gev" else gf.fm.gpd_return_level
+    # Written out here: the formulas module rounds its arguments to float, which hides the step.
+    def fun(*b: object) -> object:
+        if family == "gev":
+            period, loc, scale, k = b
+            g = -mp.log1p(-1 / period)
+            return loc + scale * (-mp.log(g) if k == 0 else (g ** (-k) - 1) / k)
+        period, rate, thr, scale, k = b
+        m = period * rate
+        return thr + scale * (mp.log(m) if k == 0 else (m**k - 1) / k)
     out = []
     for i in (1, 2, 3) if family == "gev" else (1, 3, 4):
         def level(t: object, i: int = i) -> object:
