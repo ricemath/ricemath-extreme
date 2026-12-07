@@ -473,6 +473,18 @@ fn scope_ledger_separates_implemented_additions_from_exclusions() {
     }
 }
 
+/// Whether the constants of `T` hold their documented ranges.
+fn constants<T: ricemath_extreme::Float>() -> bool {
+    T::ZERO < T::HALF
+        && T::HALF < T::ONE
+        && T::ONE < T::TWO
+        && T::NAN.is_nan()
+        && T::INFINITY > T::MAX
+        && T::EPSILON > T::ZERO
+        && T::MIN_POSITIVE > T::ZERO
+        && (T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53)
+}
+
 #[test]
 fn public_types_fields_and_constants_example() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{
@@ -500,25 +512,12 @@ fn public_types_fields_and_constants_example() -> Result<(), ricemath_extreme::E
     ];
     for error in errors {
         let text = error.to_string();
-        match error {
-            Error::InvalidInput { name, reason } => {
-                assert!(text.contains(name) && text.contains(reason))
-            }
-            Error::NoValue { reason } | Error::NoConvergence { reason } => {
-                assert!(text.contains(reason))
-            }
-            _ => unreachable!("only the three variants above are built"),
-        }
-    }
-    fn constants<T: Float>() -> bool {
-        T::ZERO < T::HALF
-            && T::HALF < T::ONE
-            && T::ONE < T::TWO
-            && T::NAN.is_nan()
-            && T::INFINITY > T::MAX
-            && T::EPSILON > T::ZERO
-            && T::MIN_POSITIVE > T::ZERO
-            && (T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53)
+        let shown = match error {
+            Error::InvalidInput { name, reason } => text.contains(name) && text.contains(reason),
+            Error::NoValue { reason } | Error::NoConvergence { reason } => text.contains(reason),
+            _ => false,
+        };
+        assert!(shown, "{text}");
     }
     assert!(constants::<f32>() && constants::<f64>());
     assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
@@ -541,7 +540,7 @@ fn documented_items(path: &str) -> Vec<(String, String)> {
             continue;
         }
         let indent = line.len() - trimmed.len();
-        let ident = |s: &str| {
+        let first_word = |s: &str| {
             s.split(|c: char| !c.is_alphanumeric() && c != '_')
                 .next()
                 .unwrap_or_default()
@@ -553,25 +552,25 @@ fn documented_items(path: &str) -> Vec<(String, String)> {
                 .find_map(|kw| trimmed.strip_prefix(kw))
                 .map(|rest| {
                     if !trimmed.starts_with("pub const ") {
-                        container = ident(rest);
+                        container = first_word(rest);
                     }
-                    ident(rest)
+                    first_word(rest)
                 })
         } else if doc.is_empty() || trimmed.contains("fn ") {
             None
         } else if indent == 4
             && let Some(rest) = trimmed.strip_prefix("pub ")
         {
-            Some(format!("{container}.{}", ident(rest)))
+            Some(format!("{container}.{}", first_word(rest)))
         } else if indent == 4
             && let Some(rest) = trimmed.strip_prefix("const ")
         {
-            Some(format!("{container}::{}", ident(rest)))
+            Some(format!("{container}::{}", first_word(rest)))
         } else if indent == 4 && trimmed.ends_with('{') {
-            variant = format!("{container}::{}", ident(trimmed));
+            variant = format!("{container}::{}", first_word(trimmed));
             Some(variant.clone())
         } else if indent == 8 {
-            Some(format!("{variant}.{}", ident(trimmed)))
+            Some(format!("{variant}.{}", first_word(trimmed)))
         } else {
             None
         };
@@ -618,6 +617,37 @@ fn public_items_document_range_unit_and_provenance() {
     }
 }
 
+/// Checks one row of the example map: its Rust example exists and each binding text occurs.
+fn check_map_row(item: &str, cells: &[&str], tests: &str, example_sources: &[String]) {
+    let rust = cells[1];
+    if let Some(module) = rust
+        .strip_prefix("doctest `")
+        .and_then(|m| m.strip_suffix('`'))
+    {
+        let source = std::fs::read_to_string(module).expect("module of doctest");
+        for width in ["f32", "f64"] {
+            assert!(
+                source.contains(&format!("{item}::<{width}>")),
+                "{item}: no {width} doctest"
+            );
+        }
+    } else {
+        let test = rust.trim_matches('`');
+        assert!(
+            tests.contains(&format!("fn {test}()")),
+            "{item}: no test {test}"
+        );
+    }
+    for (cell, text) in cells[2..].iter().zip(&example_sources) {
+        if *cell != "-" {
+            assert!(
+                text.contains(cell.trim_matches('`')),
+                "{item}: {cell} not in example"
+            );
+        }
+    }
+}
+
 #[test]
 fn example_map_covers_every_public_item() {
     // Given the example-to-item map, when compared with the public items, then each item has a compiling example.
@@ -630,7 +660,7 @@ fn example_map_covers_every_public_item() {
         "go/example_test.go",
         "python/examples/example.py",
     ];
-    let texts: Vec<String> = files
+    let example_sources: Vec<String> = files
         .iter()
         .map(|f| std::fs::read_to_string(f).expect("binding example"))
         .collect();
@@ -640,7 +670,7 @@ fn example_map_covers_every_public_item() {
             && gate.contains("go test -race -count=1 ./...")
     );
     assert!(include_str!("../python/tests/test_example.py").contains("example.py"));
-    assert!(texts[2].contains("// Output:"));
+    assert!(example_sources[2].contains("// Output:"));
     let mut rows = std::collections::BTreeMap::new();
     for row in map.lines().filter(|line| line.starts_with("| `")) {
         let cells: Vec<&str> = row.trim_matches('|').split(" | ").map(str::trim).collect();
@@ -648,33 +678,7 @@ fn example_map_covers_every_public_item() {
             continue;
         }
         let item = cells[0].trim_matches('`');
-        let rust = cells[1];
-        if let Some(module) = rust
-            .strip_prefix("doctest `")
-            .and_then(|m| m.strip_suffix('`'))
-        {
-            let source = std::fs::read_to_string(module).expect("module of doctest");
-            for width in ["f32", "f64"] {
-                assert!(
-                    source.contains(&format!("{item}::<{width}>")),
-                    "{item}: no {width} doctest"
-                );
-            }
-        } else {
-            let test = rust.trim_matches('`');
-            assert!(
-                tests.contains(&format!("fn {test}()")),
-                "{item}: no test {test}"
-            );
-        }
-        for (cell, text) in cells[2..].iter().zip(&texts) {
-            if *cell != "-" {
-                assert!(
-                    text.contains(cell.trim_matches('`')),
-                    "{item}: {cell} not in example"
-                );
-            }
-        }
+        check_map_row(item, &cells, tests, &example_sources);
         assert!(
             rows.insert(item.to_owned(), cells[1..].join("|")).is_none(),
             "duplicate {item}"
