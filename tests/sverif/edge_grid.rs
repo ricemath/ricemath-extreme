@@ -26,7 +26,7 @@ fn edge<T: Float>(kind: &str, mode: &str) -> BTreeSet<&'static str> {
         assert_eq!(values.len(), o.len(), "{f:?}");
         for (i, y) in values.iter().enumerate() {
             let bound = k * T::EPSILON.to_f64() * scale[i];
-            if mode == "os" {
+            if mode == "os" || mode == "switch" {
                 let s = nums(f[12])[i];
                 // Given a quantile-integral or second-solver route, then O and S agree first.
                 assert!((o[i] - s).abs() <= k * f64::EPSILON * scale[i], "O/S {f:?}");
@@ -55,7 +55,56 @@ fn os_routes<T: Float>(kind: &str) {
     ] {
         assert!(seen.contains(name), "{name}");
     }
-    assert_eq!(seen.len(), 13);
+    assert_eq!(seen.len(), 17);
+}
+/// Names the MLE and profile functions whose route S is a second solver.
+const SECOND_SOLVER: [&str; 4] = [
+    "gev_fit_mle",
+    "gpd_fit_mle",
+    "gpd_profile_log_likelihood",
+    "gpd_shape_profile_interval",
+];
+fn second_solver<T: Float>(kind: &str) {
+    // Given the GEV/GPD MLE and profile functions, when the fresh replay runs, then O and the
+    // second solver S agree within the generated bound, and the result meets it.
+    let seen = edge::<T>(kind, "os");
+    for name in SECOND_SOLVER {
+        assert!(seen.contains(name), "{name}");
+        let n = rows(EDGE)
+            .filter(|f| f[0] == kind && f[1] == "os" && f[2] == name)
+            .count();
+        assert_eq!(n, 3, "{name}");
+    }
+}
+#[test]
+fn mle_and_profile_second_solver_f64() {
+    second_solver::<f64>("float64");
+}
+#[test]
+fn mle_and_profile_second_solver_f32() {
+    second_solver::<f32>("float32");
+}
+fn switch<T: Float>(kind: &str) {
+    // Given the switch points of the likelihood and return-level gradient, when they are
+    // replayed, then each result meets its generated bound around O, and O agrees with S.
+    let seen = edge::<T>(kind, "switch");
+    assert_eq!(seen.len(), 4);
+    for name in seen {
+        let shapes: BTreeSet<u64> = rows(EDGE)
+            .filter(|f| f[0] == kind && f[1] == "switch" && f[2] == name)
+            .map(|f| nums(&f[4..9].join(",")).last().unwrap().to_bits())
+            .collect();
+        assert!(shapes.contains(&0), "{name}: shape 0");
+        assert!(shapes.len() >= 9, "{name}: {}", shapes.len());
+    }
+}
+#[test]
+fn likelihood_and_gradient_switch_f64() {
+    switch::<f64>("float64");
+}
+#[test]
+fn likelihood_and_gradient_switch_f32() {
+    switch::<f32>("float32");
 }
 fn grid<T: Float>(kind: &str) {
     assert_eq!(edge::<T>(kind, "grid").len(), 10);
@@ -162,6 +211,13 @@ fn route_map_names_each_component() {
     }
     assert_eq!(external.len(), 51);
     let s_route: BTreeSet<_> = rows(EDGE).filter(|f| f[1] == "os").map(|f| f[2]).collect();
+    // Given the route map, when compared with the 51 functions, then each MLE and profile
+    // component names S.
+    for name in SECOND_SOLVER {
+        assert!(s_route.contains(name), "{name}");
+        let n = map.iter().filter(|((f, _), r)| *f == name && r.contains('S')).count();
+        assert_eq!(n, external[name].len(), "{name}");
+    }
     let components: usize = external.values().map(Vec::len).sum();
     assert_eq!(map.len(), components);
     for (name, xs) in &external {
