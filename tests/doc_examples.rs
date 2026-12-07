@@ -591,17 +591,9 @@ fn public_non_function_items() -> Vec<(String, String)> {
 fn public_items_document_range_unit_and_provenance() {
     // Given every public type, field and constant, when its documentation is read, then it states range, unit and provenance.
     let items = public_non_function_items();
-    for required in [
-        "Params",
-        "Params.scale",
-        "LMoments.t3",
-        "Error",
-        "Error::InvalidInput.name",
-        "Error::NoConvergence.reason",
-        "Float",
-        "Float::MANTISSA_DIGITS",
-        "VERSION",
-    ] {
+    let required = "Params Params.scale LMoments.t3 Error Error::InvalidInput.name \
+        Error::NoConvergence.reason Float Float::MANTISSA_DIGITS VERSION";
+    for required in required.split(' ') {
         assert!(
             items.iter().any(|(name, _)| name == required),
             "not found: {required}"
