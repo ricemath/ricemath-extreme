@@ -51,16 +51,18 @@ jobs:
             && . "$HOME/.cargo/env" && cd {project} && rustup toolchain install
           CIBW_BEFORE_ALL_MACOS: rustup toolchain install && rustup target add x86_64-apple-darwin aarch64-apple-darwin
           CIBW_BEFORE_ALL_WINDOWS: rustup toolchain install
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          # The Linux build runs in a container with the checkout at /project.
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH"
+            RICEMATH_EXTREME_RESULTS=/project/target/python/fixture_results.tsv
           CIBW_ENVIRONMENT_MACOS: >-
             CARGO_BUILD_TARGET=${{ matrix.archs == 'arm64' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
+            RICEMATH_EXTREME_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_EXTREME_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
           CIBW_TEST_REQUIRES: pytest
           # The replay test with the installed wheel; RICEMATH_EXTREME_LIB is not set.
-          CIBW_TEST_COMMAND: >-
-            python -c "import os; os.environ.pop('RICEMATH_EXTREME_LIB', None)"
-            && python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-          CIBW_ENVIRONMENT_PASS_LINUX: RICEMATH_EXTREME_RESULTS
-          RICEMATH_EXTREME_RESULTS: ${{ github.workspace }}/target/python/fixture_results.tsv
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.archs }}
