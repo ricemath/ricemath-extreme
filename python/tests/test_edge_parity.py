@@ -86,3 +86,84 @@ def test_nan_is_invalid_input(
         with pytest.raises(rx.InvalidInputError):
             function(*build([NAN, *data[1:]], args))
     assert time.monotonic() - start < 5
+
+
+# The Rust error kind of each edit, as capi/tests/replay_extended.rs checks for C: per
+# float argument the kinds for inf, -inf, -1 and 0, then for the data the kinds of an
+# infinite first value and of an empty list. I is InvalidInputError, V NoValueError,
+# C NoConvergenceError, and - is no error. Go and wasm check the same table.
+KINDS = {
+    "gev_l_kurtosis": ("II--", ""),
+    "gpd_l_kurtosis": ("II--", ""),
+    "gev_score": ("II-- IIII IIV-", "II"),
+    "gev_observed_information": ("II-- IIII IIV-", "II"),
+    "gpd_score": ("II-- IIII IIV-", "II"),
+    "gpd_observed_information": ("II-- IIII IIV-", "II"),
+    "gev_return_period": ("II-- II-- IIII IIV-", ""),
+    "gpd_return_period": ("IIII IIII II-- IIII IIV-", ""),
+    "gev_return_level_interval": ("IIII II-- IIII II-- IIII", ""),
+    "gpd_return_level_interval": ("IIII IIII II-- IIII II-- IIII", ""),
+    "gpd_profile_log_likelihood": ("II-- IIV-", "II"),
+    "gpd_shape_profile_interval": ("IICV IIII", "II"),
+    "gev_r_largest_log_likelihood": ("II-- IIII IIV-", "II"),
+    "point_process_log_likelihood": ("II-- IIII II-- IIII IIV-", "I-"),
+    "runs_cluster_count": ("II--", "II"),
+    "runs_extremal_index": ("II--", "II"),
+    "intervals_extremal_index": ("II--", "II"),
+    "hill_estimator": ("", "II"),
+    "moment_estimator": ("", "II"),
+    "pickands_estimator": ("", "II"),
+}
+
+
+def kind(function: Callable[..., object], *args: object) -> str:
+    """Return the letter of the error kind that the call raises, or - for no error."""
+    try:
+        function(*args)
+    except rx.InvalidInputError:
+        return "I"
+    except rx.NoValueError:
+        return "V"
+    except rx.NoConvergenceError:
+        return "C"
+    return "-"
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(("name", "data", "args", "build"), CALLS, ids=[r[0] for r in CALLS])
+def test_infinity_and_range_match_rust_kind(
+    name: str,
+    data: list[float] | None,
+    args: list[float],
+    build: Callable[[list[float] | None, list[float]], tuple],
+    suffix: str,
+) -> None:
+    """Given inf, -inf, -1, 0 or empty data, when the binding calls, then the kind is Rust's."""
+    start = time.monotonic()
+    function = getattr(rx, name + suffix)
+    columns = []
+    for i in range(len(args)):
+        column = ""
+        for value in (math.inf, -math.inf, -1.0, 0.0):
+            edited = args.copy()
+            edited[i] = value
+            column += kind(function, *build(data, edited))
+        columns.append(column)
+    assert " ".join(columns) == KINDS[name][0]
+    kinds = ""
+    if data is not None:
+        kinds = kind(function, *build([math.inf, *data[1:]], args))
+        kinds += kind(function, *build([], args))
+    assert kinds == KINDS[name][1]
+    assert time.monotonic() - start < 5
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_mle_iteration_limit_is_no_convergence(suffix: str) -> None:
+    """Given the Rust iteration-limit witness inputs, when fit, then NoConvergenceError."""
+    start = time.monotonic()
+    with pytest.raises(rx.NoConvergenceError):
+        getattr(rx, "gev_fit_mle" + suffix)([0.5, 0.5, 0.5, 100.0, 100.0])
+    with pytest.raises(rx.NoConvergenceError):
+        getattr(rx, "gpd_fit_mle" + suffix)([1.0, 2.0, 3.0, 4.0, 1000.0, 1e6], 0.0)
+    assert time.monotonic() - start < 5
