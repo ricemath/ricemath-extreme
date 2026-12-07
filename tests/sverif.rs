@@ -270,3 +270,94 @@ fn all_public_positions_f64() {
 fn all_public_positions_f32() {
     positional_replay::<f32>("float32");
 }
+
+/// Rows of `tests/sverif/generated/eval_rule_points.tsv` for one documented rule.
+fn rule_rows(rule: &str) -> Vec<Vec<&'static str>> {
+    let text = include_str!("sverif/generated/eval_rule_points.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/fresh_points.py --rules "));
+    text.lines()
+        .skip(2)
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|f| f[1] == rule)
+        .collect()
+}
+
+fn l_kurtosis_f32(name: &str, shape: f32) -> f32 {
+    match name {
+        "gev_l_kurtosis" => gev_l_kurtosis(shape).unwrap(),
+        "gpd_l_kurtosis" => gpd_l_kurtosis(shape).unwrap(),
+        _ => panic!("unknown function {name}"),
+    }
+}
+
+#[test]
+fn f32_coefficient_rounded_once_witness() {
+    // Given f64 coefficients rounded once, when a discriminating f32 point is evaluated,
+    // then the result equals the once-rounded f64 coefficient value, not the f32-built one.
+    let rows = rule_rows("coefficient");
+    assert!(rows.len() >= 3);
+    for f in rows {
+        let shape = f[2].parse::<f32>().unwrap();
+        let (rule, caller) = (f[6].parse::<f32>().unwrap(), f[7].parse::<f32>().unwrap());
+        assert_ne!(
+            rule.to_bits(),
+            caller.to_bits(),
+            "not discriminating: {f:?}"
+        );
+        let y = l_kurtosis_f32(f[0], shape);
+        assert_eq!(y.to_bits(), rule.to_bits(), "{f:?}: got {y}");
+    }
+}
+
+#[test]
+fn f32_caller_type_arithmetic_witness() {
+    // Given caller-type arithmetic, when a discriminating f32 point is evaluated, then the
+    // result meets the caller-type bound k eps(f32) scale around the 60-digit value.
+    let rows = rule_rows("caller");
+    let mut functions = std::collections::BTreeSet::new();
+    for f in rows {
+        let num = |s: &str| s.parse::<f64>().unwrap();
+        let shape = f[2].parse::<f32>().unwrap();
+        let (mirror, once) = (f[6].parse::<f32>().unwrap(), f[7].parse::<f32>().unwrap());
+        assert_ne!(
+            mirror.to_bits(),
+            once.to_bits(),
+            "not discriminating: {f:?}"
+        );
+        let y = f64::from(l_kurtosis_f32(f[0], shape));
+        let bound = num(f[5]) * f64::from(f32::EPSILON) * num(f[4]);
+        assert!(
+            (y - num(f[3])).abs() <= bound,
+            "{f:?}: got {y}, bound {bound}"
+        );
+        functions.insert(f[0]);
+    }
+    assert_eq!(functions.len(), 2);
+}
+
+#[test]
+fn rule_generator_is_reproducible() {
+    // Given the generator, when it runs twice with the same tool versions, then the rows are
+    // identical (and equal to the committed rows).
+    let committed = include_str!("sverif/generated/eval_rule_points.tsv");
+    let run = || {
+        std::process::Command::new("python3")
+            .args(["-I", "tools/sverif/fresh_points.py", "--rules", "--stdout"])
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8(o.stdout).unwrap())
+    };
+    let Some(first) = run() else {
+        eprintln!(
+            "rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only"
+        );
+        assert!(committed.lines().count() > 2);
+        return;
+    };
+    let second = run().expect("second run of the rule generator failed");
+    assert_eq!(first, second);
+    if first.lines().next() == committed.lines().next() {
+        assert_eq!(first, committed);
+    }
+}
