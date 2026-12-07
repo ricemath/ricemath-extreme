@@ -1,6 +1,6 @@
 //! Fresh O/S agreement, covariance and integer-control slots, switch grid and route map.
 use super::call;
-use ricemath_extreme::{gev::*, likelihood::*, return_level::*, threshold::*, Error, Float};
+use ricemath_extreme::{likelihood::*, moments::*, return_level::*, threshold::*, Error, Float};
 use std::collections::{BTreeMap, BTreeSet};
 
 const EDGE: &str = include_str!("generated/edge_points.tsv");
