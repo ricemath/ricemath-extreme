@@ -169,6 +169,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 ///
 /// - [`gpd_mean_excess`]: theoretical mean excess.
 /// - [`crate::gpd_fit_pwm`]: fit above a chosen threshold.
+///
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold and result in U. Provenance: `spec/threshold.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::mean_excess; assert!(mean_excess::<f32>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok()); assert!(mean_excess::<f64>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok());
@@ -224,6 +225,7 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// - [`mean_excess`]: sample estimate.
 /// - [`crate::gpd_mean`]: mean observation including the threshold.
 /// - [`crate::gpd_return_level`]: level for a specified observation period.
+///
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale and result in U; shape dimensionless. Provenance: `spec/threshold.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::gpd_mean_excess; assert!(gpd_mean_excess::<f32>(5.0, 1.0, 2.0, 0.0).is_ok()); assert!(gpd_mean_excess::<f64>(5.0, 1.0, 2.0, 0.0).is_ok());

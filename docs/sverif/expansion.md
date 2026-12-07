@@ -13,9 +13,7 @@ published); the crate licence applies.
 
 ## Implemented additions
 
-This ledger supersedes the historical release-0.1 exclusions for the implemented subset below.
-The original release plan remains a historical record. There are 51 public numeric functions;
-27 are re-exported at the root and the additions are available through their public modules.
+This ledger supersedes historical release-0.1 exclusions for the implemented subset below: 51 public numeric functions, 27 re-exported at the root; additions use public modules.
 
 | Implemented spec | Addition and remaining boundary |
 |---|---|
@@ -30,12 +28,8 @@ The original release plan remains a historical record. There are 51 public numer
 
 ## Remaining exclusions
 
-Covariates and non-stationary models, GEV profile intervals, declustering output, separate
-Gumbel/reversed-Weibull functions, random variate generation, unit-typed quantities and
-calculator pages remain outside the implemented numeric API. Unit documentation does not add
-unit types. Existing C, wasm, Go, ctypes, Perl, MATLAB and Excel surfaces supersede the old
-blanket exclusion of other languages; absent pyo3 remains deferred. The platform matrix is not
-an exhaustive portability proof. The candidates below are proposals, not implemented functions.
+Covariates and non-stationary models, GEV profile intervals, declustering output, separate Gumbel/reversed-Weibull functions, random variate generation, unit-typed quantities and calculator pages remain excluded.
+Existing C, wasm, Go, ctypes, Perl, MATLAB and Excel surfaces supersede the old language exclusion; pyo3 remains deferred. The platform matrix is not exhaustive. Candidates below remain proposals.
 
 ## Candidates
 
