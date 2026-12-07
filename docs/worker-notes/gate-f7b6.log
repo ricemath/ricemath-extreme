@@ -4,385 +4,385 @@ TAP version 13
 # Subtest: missing tool c++ fails before cargo
 ok 1 - missing tool c++ fails before cargo
   ---
-  duration_ms: 23.308533
+  duration_ms: 16.490947
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before cargo
 ok 2 - missing tool cargo fails before cargo
   ---
-  duration_ms: 11.134706
+  duration_ms: 10.794665
   type: 'test'
   ...
 # Subtest: missing tool cc fails before cargo
 ok 3 - missing tool cc fails before cargo
   ---
-  duration_ms: 11.593003
+  duration_ms: 12.302168
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before cargo
 ok 4 - missing tool clang-tidy fails before cargo
   ---
-  duration_ms: 11.535034
+  duration_ms: 9.201174
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before cargo
 ok 5 - missing tool cppcheck fails before cargo
   ---
-  duration_ms: 12.562693
+  duration_ms: 9.770121
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before cargo
 ok 6 - missing tool g++ fails before cargo
   ---
-  duration_ms: 16.101695
+  duration_ms: 11.181219
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before cargo
 ok 7 - missing tool gcc fails before cargo
   ---
-  duration_ms: 17.452886
+  duration_ms: 12.038926
   type: 'test'
   ...
 # Subtest: missing tool go fails before cargo
 ok 8 - missing tool go fails before cargo
   ---
-  duration_ms: 14.567413
+  duration_ms: 11.391522
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before cargo
 ok 9 - missing tool gofumpt fails before cargo
   ---
-  duration_ms: 13.637956
+  duration_ms: 13.40135
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before cargo
 ok 10 - missing tool goimports fails before cargo
   ---
-  duration_ms: 14.608728
+  duration_ms: 13.172156
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before cargo
 ok 11 - missing tool golangci-lint fails before cargo
   ---
-  duration_ms: 15.721423
+  duration_ms: 10.41315
   type: 'test'
   ...
 # Subtest: missing tool mh_lint fails before cargo
 ok 12 - missing tool mh_lint fails before cargo
   ---
-  duration_ms: 12.076914
+  duration_ms: 10.735642
   type: 'test'
   ...
 # Subtest: missing tool mh_metric fails before cargo
 ok 13 - missing tool mh_metric fails before cargo
   ---
-  duration_ms: 11.620323
+  duration_ms: 19.275798
   type: 'test'
   ...
 # Subtest: missing tool mh_style fails before cargo
 ok 14 - missing tool mh_style fails before cargo
   ---
-  duration_ms: 16.60747
+  duration_ms: 15.164589
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile fails before cargo
 ok 15 - missing tool mkoctfile fails before cargo
   ---
-  duration_ms: 11.801598
+  duration_ms: 11.661526
   type: 'test'
   ...
 # Subtest: missing tool nm fails before cargo
 ok 16 - missing tool nm fails before cargo
   ---
-  duration_ms: 14.689428
+  duration_ms: 11.442054
   type: 'test'
   ...
 # Subtest: missing tool node fails before cargo
 ok 17 - missing tool node fails before cargo
   ---
-  duration_ms: 13.209174
+  duration_ms: 13.895754
   type: 'test'
   ...
 # Subtest: missing tool octave fails before cargo
 ok 18 - missing tool octave fails before cargo
   ---
-  duration_ms: 13.952717
+  duration_ms: 15.004549
   type: 'test'
   ...
 # Subtest: missing tool perl fails before cargo
 ok 19 - missing tool perl fails before cargo
   ---
-  duration_ms: 13.824311
+  duration_ms: 10.257116
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before cargo
 ok 20 - missing tool perlcritic fails before cargo
   ---
-  duration_ms: 12.786519
+  duration_ms: 9.954921
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before cargo
 ok 21 - missing tool perltidy fails before cargo
   ---
-  duration_ms: 12.707801
+  duration_ms: 10.743255
   type: 'test'
   ...
 # Subtest: missing tool podchecker fails before cargo
 ok 22 - missing tool podchecker fails before cargo
   ---
-  duration_ms: 11.97436
+  duration_ms: 13.644702
   type: 'test'
   ...
 # Subtest: missing tool prove fails before cargo
 ok 23 - missing tool prove fails before cargo
   ---
-  duration_ms: 13.922357
+  duration_ms: 19.377113
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before cargo
 ok 24 - missing tool python3 fails before cargo
   ---
-  duration_ms: 17.350796
+  duration_ms: 14.503289
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before cargo
 ok 25 - missing tool ruff fails before cargo
   ---
-  duration_ms: 12.810011
+  duration_ms: 11.604901
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before cargo
 ok 26 - missing tool rustup fails before cargo
   ---
-  duration_ms: 14.239221
+  duration_ms: 11.540198
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before cargo
 ok 27 - missing tool staticcheck fails before cargo
   ---
-  duration_ms: 11.78574
+  duration_ms: 10.897353
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before cargo
 ok 28 - missing tool tsc fails before cargo
   ---
-  duration_ms: 11.448571
+  duration_ms: 10.658082
   type: 'test'
   ...
 # Subtest: missing tool wine fails before cargo
 ok 29 - missing tool wine fails before cargo
   ---
-  duration_ms: 14.09687
+  duration_ms: 10.998771
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
 ok 30 - missing tool x86_64-w64-mingw32-gcc fails before cargo
   ---
-  duration_ms: 12.217695
+  duration_ms: 10.49771
   type: 'test'
   ...
 # Subtest: missing Rust target thumbv7em-none-eabihf fails before cargo
 ok 31 - missing Rust target thumbv7em-none-eabihf fails before cargo
   ---
-  duration_ms: 22.041084
+  duration_ms: 18.828285
   type: 'test'
   ...
 # Subtest: missing Rust target wasm32-unknown-unknown fails before cargo
 ok 32 - missing Rust target wasm32-unknown-unknown fails before cargo
   ---
-  duration_ms: 28.494604
+  duration_ms: 49.649086
   type: 'test'
   ...
 # Subtest: missing Rust target x86_64-pc-windows-gnu fails before cargo
 ok 33 - missing Rust target x86_64-pc-windows-gnu fails before cargo
   ---
-  duration_ms: 36.443327
+  duration_ms: 24.671477
   type: 'test'
   ...
 # Subtest: rustup failure has a distinct diagnostic
 ok 34 - rustup failure has a distinct diagnostic
   ---
-  duration_ms: 18.358601
+  duration_ms: 13.731636
   type: 'test'
   ...
 # Subtest: missing FFI::Platypus fails before cargo
 ok 35 - missing FFI::Platypus fails before cargo
   ---
-  duration_ms: 33.245607
+  duration_ms: 28.208872
   type: 'test'
   ...
 # Subtest: missing Test2::V0 fails before cargo
 ok 36 - missing Test2::V0 fails before cargo
   ---
-  duration_ms: 37.555402
+  duration_ms: 38.818991
   type: 'test'
   ...
 # Subtest: missing pytest fails before cargo
 ok 37 - missing pytest fails before cargo
   ---
-  duration_ms: 45.09367
+  duration_ms: 40.002755
   type: 'test'
   ...
 # Subtest: missing Rust component rustfmt fails
 ok 38 - missing Rust component rustfmt fails
   ---
-  duration_ms: 43.074199
+  duration_ms: 36.562222
   type: 'test'
   ...
 # Subtest: missing Rust component clippy fails
 ok 39 - missing Rust component clippy fails
   ---
-  duration_ms: 51.959844
+  duration_ms: 51.710561
   type: 'test'
   ...
 # Subtest: complete prerequisites reach the existing regression file before any build
 ok 40 - complete prerequisites reach the existing regression file before any build
   ---
-  duration_ms: 63.494793
+  duration_ms: 53.065823
   type: 'test'
   ...
 # Subtest: unpinned workflow action fails
 ok 41 - unpinned workflow action fails
   ---
-  duration_ms: 8.003957
+  duration_ms: 10.529454
   type: 'test'
   ...
 # Subtest: full hash and tag pass for step and job actions
 ok 42 - full hash and tag pass for step and job actions
   ---
-  duration_ms: 15.359375
+  duration_ms: 10.611412
   type: 'test'
   ...
 # Subtest: no workflows passes
 ok 43 - no workflows passes
   ---
-  duration_ms: 6.59814
+  duration_ms: 4.910879
   type: 'test'
   ...
 # Subtest: real release files pass the release gate step
 ok 44 - real release files pass the release gate step
   ---
-  duration_ms: 57.334266
+  duration_ms: 73.01535
   type: 'test'
   ...
 # Subtest: filled CITATION doi fails the release gate step
 ok 45 - filled CITATION doi fails the release gate step
   ---
-  duration_ms: 83.337657
+  duration_ms: 68.078632
   type: 'test'
   ...
 # Subtest: filled CITATION date-released fails the release gate step
 ok 46 - filled CITATION date-released fails the release gate step
   ---
-  duration_ms: 44.036891
+  duration_ms: 67.093332
   type: 'test'
   ...
 # Subtest: filled CITATION orcid fails the release gate step
 ok 47 - filled CITATION orcid fails the release gate step
   ---
-  duration_ms: 41.494574
+  duration_ms: 43.82206
   type: 'test'
   ...
 # Subtest: invalid Zenodo doi fails the release gate step
 ok 48 - invalid Zenodo doi fails the release gate step
   ---
-  duration_ms: 62.112138
+  duration_ms: 86.255444
   type: 'test'
   ...
 # Subtest: invalid Zenodo publication_date fails the release gate step
 ok 49 - invalid Zenodo publication_date fails the release gate step
   ---
-  duration_ms: 63.369437
+  duration_ms: 61.08929
   type: 'test'
   ...
 # Subtest: invalid Zenodo orcid fails the release gate step
 ok 50 - invalid Zenodo orcid fails the release gate step
   ---
-  duration_ms: 74.043035
+  duration_ms: 68.233726
   type: 'test'
   ...
 # Subtest: invalid Zenodo title fails the release gate step
 ok 51 - invalid Zenodo title fails the release gate step
   ---
-  duration_ms: 89.697552
+  duration_ms: 56.668843
   type: 'test'
   ...
 # Subtest: invalid Zenodo license fails the release gate step
 ok 52 - invalid Zenodo license fails the release gate step
   ---
-  duration_ms: 50.8548
+  duration_ms: 53.874354
   type: 'test'
   ...
 # Subtest: release metadata accepts explicitly empty CITATION owner fields
 ok 53 - release metadata accepts explicitly empty CITATION owner fields
   ---
-  duration_ms: 60.28543
+  duration_ms: 49.09775
   type: 'test'
   ...
 # Subtest: CI runs setup, prerequisites and gate with pinned actions
 ok 54 - CI runs setup, prerequisites and gate with pinned actions
   ---
-  duration_ms: 15.613465
+  duration_ms: 18.220614
   type: 'test'
   ...
 # Subtest: only repository-file skip guards remain
 ok 55 - only repository-file skip guards remain
   ---
-  duration_ms: 1.943028
+  duration_ms: 2.180008
   type: 'test'
   ...
 # Subtest: missing Excel dependency eslint fails instead of skipping
 ok 56 - missing Excel dependency eslint fails instead of skipping
   ---
-  duration_ms: 9.956454
+  duration_ms: 9.611961
   type: 'test'
   ...
 # Subtest: missing Excel dependency prettier fails instead of skipping
 ok 57 - missing Excel dependency prettier fails instead of skipping
   ---
-  duration_ms: 5.765857
+  duration_ms: 4.553932
   type: 'test'
   ...
 # Subtest: missing Excel dependency typescript-eslint fails instead of skipping
 ok 58 - missing Excel dependency typescript-eslint fails instead of skipping
   ---
-  duration_ms: 7.440287
+  duration_ms: 7.136374
   type: 'test'
   ...
 # Subtest: Excel lint exceptions require a rule and a reason, with location
 ok 59 - Excel lint exceptions require a rule and a reason, with location
   ---
-  duration_ms: 34.046152
+  duration_ms: 42.423607
   type: 'test'
   ...
 # Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
 ok 60 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
   ---
-  duration_ms: 7.182413
+  duration_ms: 6.703106
   type: 'test'
   ...
 # Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ok 61 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   ---
-  duration_ms: 10.422876
+  duration_ms: 7.52377
   type: 'test'
   ...
 # Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
 ok 62 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
   ---
-  duration_ms: 7.953657
+  duration_ms: 8.505189
   type: 'test'
   ...
 # Subtest: invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
 ok 63 - invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
   ---
-  duration_ms: 8.30303
+  duration_ms: 6.186004
   type: 'test'
   ...
 # Subtest: invalid action reference is rejected: actions/checkout@v4
 ok 64 - invalid action reference is rejected: actions/checkout@v4
   ---
-  duration_ms: 12.534792
+  duration_ms: 5.781239
   type: 'test'
   ...
 1..64
@@ -393,7 +393,7 @@ ok 64 - invalid action reference is rejected: actions/checkout@v4
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1768.76484
+# duration_ms 1672.372274
 
 == workflow actions are pinned by full commit hash
 
@@ -411,65 +411,14 @@ check_fn_docs: 51 public functions have their sections
 == cargo fmt --check
 
 == cargo clippy -D warnings
-    Checking libm v0.2.16
     Checking ricemath-extreme v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work)
-    Checking ricemath-extreme-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/capi)
-    Checking ricemath-extreme-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/wasm)
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:301:21
+error: unused variable: `num`
+   --> tests/sverif.rs:300:13
     |
-301 |         let shape = num(f[2]) as f32;
-    |                     ^^^^^^^^^^^^^^^^
+300 |         let num = |s: &str| s.parse::<f64>().unwrap();
+    |             ^^^ help: if this is intentional, prefix it with an underscore: `_num`
     |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-    = note: `-D clippy::cast-possible-truncation` implied by `-D clippy::pedantic`
-    = help: to override `-D clippy::pedantic` add `#[allow(clippy::cast_possible_truncation)]`
+    = note: `-D unused-variables` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_variables)]`
 
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:302:31
-    |
-302 |         let (rule, caller) = (num(f[6]) as f32, num(f[7]) as f32);
-    |                               ^^^^^^^^^^^^^^^^
-    |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:302:49
-    |
-302 |         let (rule, caller) = (num(f[6]) as f32, num(f[7]) as f32);
-    |                                                 ^^^^^^^^^^^^^^^^
-    |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:321:21
-    |
-321 |         let shape = num(f[2]) as f32;
-    |                     ^^^^^^^^^^^^^^^^
-    |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:322:31
-    |
-322 |         let (mirror, once) = (num(f[6]) as f32, num(f[7]) as f32);
-    |                               ^^^^^^^^^^^^^^^^
-    |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-
-error: casting `f64` to `f32` may truncate the value
-   --> tests/sverif.rs:322:49
-    |
-322 |         let (mirror, once) = (num(f[6]) as f32, num(f[7]) as f32);
-    |                                                 ^^^^^^^^^^^^^^^^
-    |
-    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cast_possible_truncation
-
-error: could not compile `ricemath-extreme` (test "sverif") due to 6 previous errors
-warning: build failed, waiting for other jobs to finish...
+error: could not compile `ricemath-extreme` (test "sverif") due to 1 previous error
