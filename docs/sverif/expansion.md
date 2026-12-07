@@ -11,10 +11,25 @@ done-bar binding (C, wasm, Go, ctypes, pyo3) adds about 1 row per candidate grou
 Licence: "own" means the formula is the textbook definition (Coles 2001; Hosking 1985, 1987, 1990, as
 published); the crate licence applies.
 
-Note on the spec/ folder: it holds 19 files. Eight of them (extremal_index, gpd_profile, l_kurtosis,
-likelihood_info, return_level_delta, return_period, rlargest_pp, tail_index) describe functions that
-src/lib.rs does not export now. They are not candidates here; a check of their state belongs to the
-owner (see "Decisions before work").
+## Implemented additions
+
+This ledger supersedes historical release-0.1 exclusions for the implemented subset below: 51 public numeric functions, 27 re-exported at the root; additions use public modules.
+
+| Implemented spec | Addition and remaining boundary |
+|---|---|
+| `spec/extremal_index.yaml` | Runs cluster count and runs/intervals extremal indices; no declustered output series. |
+| `spec/gpd_profile.yaml` | GPD profile likelihood and shape interval with known threshold; no GEV profile interval. |
+| `spec/l_kurtosis.yaml` | GEV/GPD population L-kurtosis; F3 accuracy work remains separately tracked. |
+| `spec/likelihood_info.yaml` | GEV/GPD score and observed information in parameter coordinates. |
+| `spec/return_level_delta.yaml` | GEV/GPD return-level gradients, variances and normal intervals. |
+| `spec/return_period.yaml` | Inverse return periods in blocks or observations. |
+| `spec/rlargest_pp.yaml` | GEV r-largest and point-process log likelihoods; no corresponding fitting API. |
+| `spec/tail_index.yaml` | Hill, moment and Pickands tail-index estimators. |
+
+## Remaining exclusions
+
+Covariates and non-stationary models, GEV profile intervals, declustering output, separate Gumbel/reversed-Weibull functions, random variate generation, unit-typed quantities and calculator pages remain excluded.
+Existing C, wasm, Go, ctypes, Perl, MATLAB and Excel surfaces supersede the old language exclusion; pyo3 remains deferred. The platform matrix is not exhaustive. Candidates below remain proposals.
 
 ## Candidates
 
@@ -69,6 +84,6 @@ gpd_return_level_years.yaml (5), gumbel.yaml (8), plotting_positions.yaml (13).
 
 ## Decisions before work starts (owner)
 
-- The 8 spec files that src/lib.rs does not export: are they implemented elsewhere or only specified?
+- The eight implemented additions above need no new implementation decision; proposed candidates still do.
 - Naming of batch functions (`_levels`, `_slice`) and whether the `out` slice style fits all bindings.
 - One crate for all of 1 to 15, or a split of the covariate and decluster work.
