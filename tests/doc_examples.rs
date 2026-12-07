@@ -412,96 +412,62 @@ fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme:
     Ok(())
 }
 
-/// Public functions with their rustdoc text, read from `src/*.rs`.
-fn documented_public_functions() -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    let mut files: Vec<_> = std::fs::read_dir("src")
-        .expect("src dir")
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "rs"))
-        .collect();
-    files.sort();
-    for path in files {
-        let text = std::fs::read_to_string(&path).expect("read source");
+#[test]
+fn every_public_function_documents_rule_unit_and_examples() {
+    // Given every public function, when docs compile, then both widths and evaluation rules are explicit.
+    let mut count = 0;
+    for entry in std::fs::read_dir("src").expect("src directory") {
+        let path = entry.expect("source entry").path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("source text");
         let mut doc = String::new();
         for line in text.lines() {
-            let t = line.trim_start();
-            if let Some(d) = t.strip_prefix("///") {
-                doc.push_str(d);
+            if line.starts_with("///") {
+                doc.push_str(line);
                 doc.push('\n');
-            } else if !t.starts_with("#[") {
-                if let Some(rest) = line.strip_prefix("pub fn ") {
-                    let name: String = rest
-                        .chars()
-                        .take_while(|c| c.is_alphanumeric() || *c == '_')
-                        .collect();
-                    out.push((name, doc.clone()));
+            } else if let Some(signature) = line.strip_prefix("pub fn ") {
+                let name = signature.split('<').next().expect("function name");
+                for required in [
+                    "Evaluation:",
+                    "caller type and coefficients](crate#evaluation)",
+                    "Units:",
+                    "Provenance:",
+                    &format!("{name}::<f32>"),
+                    &format!("{name}::<f64>"),
+                ] {
+                    assert!(doc.contains(required), "{name}: missing {required}");
                 }
+                count += 1;
+                doc.clear();
+            } else if !line.starts_with("#[") {
                 doc.clear();
             }
         }
     }
-    out
-}
-
-#[test]
-fn every_public_function_documents_rule_unit_and_examples() {
-    // Given the 51 public functions, when the docs are read, then both widths, evaluation, units and provenance are explicit.
-    let docs = documented_public_functions();
-    assert_eq!(docs.len(), 51);
-    for (name, doc) in &docs {
-        for required in [
-            "Evaluation:",
-            "caller type and coefficients](crate#evaluation)",
-            "Units:",
-            "Provenance:",
-        ] {
-            assert!(doc.contains(required), "{name}: missing {required}");
-        }
-        for width in ["f32", "f64"] {
-            assert!(
-                doc.contains(&format!("{name}::<{width}>")),
-                "{name}: no executable {width} example"
-            );
-        }
-    }
+    assert_eq!(count, 51);
+    let shared = include_str!("../src/lib.rs");
+    assert!(shared.contains("# Evaluation") && shared.contains("before arithmetic"));
 }
 
 #[test]
 fn scope_ledger_separates_implemented_additions_from_exclusions() {
-    // Given the implemented specs, when the scope ledger is compared, then implemented additions are marked apart from exclusions.
+    // Given implemented specs, when compared with the ledger, then additions and exclusions are distinct.
     let ledger = include_str!("../docs/sverif/expansion.md");
-    let implemented = ledger
+    let (implemented, exclusions) = ledger
         .split_once("## Implemented additions")
         .expect("implemented ledger")
         .1
         .split_once("## Remaining exclusions")
-        .expect("exclusions ledger")
-        .0;
-    for spec in [
-        "extremal_index",
-        "gpd_profile",
-        "l_kurtosis",
-        "likelihood_info",
-        "return_level_delta",
-        "return_period",
-        "rlargest_pp",
-        "tail_index",
-    ] {
+        .expect("exclusions ledger");
+    for spec in "extremal_index gpd_profile l_kurtosis likelihood_info return_level_delta return_period rlargest_pp tail_index".split_whitespace() {
         let path = format!("{}/spec/{spec}.yaml", env!("CARGO_MANIFEST_DIR"));
-        let text = std::fs::read_to_string(path).expect("spec exists");
-        assert!(text.contains("status: implemented"), "{spec}");
-        assert!(
-            implemented.contains(&format!("`spec/{spec}.yaml`")),
-            "{spec}"
-        );
+        assert!(std::fs::read_to_string(path).expect("spec exists").contains("status: implemented"), "{spec}");
+        assert!(implemented.contains(&format!("`spec/{spec}.yaml`")), "{spec}");
     }
-    let exclusions = ledger
-        .split_once("## Remaining exclusions")
-        .expect("exclusions")
-        .1;
     for remaining in [
-        "covariates",
+        "Covariates",
         "non-stationary",
         "random variate",
         "Gumbel",
