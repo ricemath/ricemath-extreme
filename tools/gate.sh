@@ -247,27 +247,43 @@ mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
 
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+python3 -c 'import maturin' >/dev/null 2>&1 || fail "required Python module maturin is missing (wheel step)"
 wheel_root="$PWD"
-rm -rf target/wheels target/wheel-venv target/wheel-run
-CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-wheels=(target/wheels/pyrmextreme-0.1.0-py3-none-*.whl)
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmextreme/_lib
+# The ctypes layer of the wheel: the C library built above, copied in for the build only.
+mkdir -p python/pyrmextreme/_lib
+cp "target/release/libricemath_extreme_capi.so" python/pyrmextreme/_lib/
+CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+rm -rf python/pyrmextreme/_lib
+wheels=(target/wheels/pyrmextreme-0.1.0-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
-  fail "expected exactly one pyrmextreme-0.1.0-py3-none-*.whl in target/wheels"
+  fail "expected exactly one pyrmextreme-0.1.0-cp311-abi3-*.whl in target/wheels"
 fi
-case "${wheels[0]}" in *-any.whl) fail "the wheel ${wheels[0]} is pure (-any), not a platform wheel" ;; esac
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmextreme/_lib/ C library"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native_pyo3\.' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no pyrmextreme/_native_pyo3 module"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native\.py ' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no ctypes layer pyrmextreme/_native.py"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmextreme
+assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__
+assert pyrmextreme.BACKEND == "pyo3", pyrmextreme.BACKEND
+native = sys.modules["pyrmextreme._native_pyo3"]
+assert "wheel-venv" in pathlib.Path(native.__file__).parts and not native.__file__.endswith(".py"), native.__file__
+assert pyrmextreme.gev_cdf is native.gev_cdf'
   env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
-    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_replay.py"
-  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, pyrmextreme; assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__'
+    RICEMATH_EXTREME_BACKEND=pyo3 RICEMATH_EXTREME_PYO3=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
+    "$wheel_root/python/tests/test_replay.py" "$wheel_root/python/tests/test_import_switch.py"
 )
 
 step "Python pyo3: fmt, clippy, build into the wheel venv, error class and parity tests (python/pyo3)"
