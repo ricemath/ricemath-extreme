@@ -186,7 +186,8 @@ def switch_rows(dtype: type) -> list[str]:
                     if abs(x - y) > k * mp.mpf(2.0**-52) * scale[i]:
                         message = f"{name} shape {shape} component {i}: O {x}, S {y}"
                         raise ArithmeticError(message)
-            lines.append("\t".join([dtype.__name__, "switch", name, ",".join(map(repr, data)) or "-",
+            lines.append("\t".join([dtype.__name__, "switch", name,
+                                    ",".join(map(repr, data)) or "-",
                                     *map(repr, a), *["-"] * (5 - len(a)),
                                     *(",".join(format(float(v), ".17g") for v in seq)
                                       for seq in (o, scale)), str(k),
