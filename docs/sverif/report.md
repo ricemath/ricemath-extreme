@@ -1,7 +1,5 @@
 # Release verification
-
 ## Verification documentation follow-up
-
 The baseline findings below are historical. The F2 documentation gap is now addressed by the
 per-function Evaluation sections in `src/*.rs`: caller arithmetic, coefficient conversion,
 units, spec provenance, and running f32/f64 examples for all 51 public numeric functions.
@@ -26,7 +24,6 @@ No fixtures, bounds, formulas, signatures, dependencies or source provenance wer
 F1 remains partial: complete upstream-method inventory, fresh O/S consistency evidence,
 exhaustive positional edge/switch cases and binding parity/error replay are not established
 by this update. The historical SKIPPED statements are not promoted to passing evidence.
-
 Base: ed45fec7bdb1e3e799800f7efc4d83d70a80183a; 2026-12-06. Grade D under the requested bound-based rubric: F3 is an interior accuracy failure, not a missing function. Implementation files and protected inputs are unchanged. All 51 base functions exist. Each grouped table status and evidence applies individually to every listed statement ID. Absent later bindings (including pyo3) are deferred; task-service state was not accessed.
 | Statement ID | Result | Evidence / limitation |
 |---|---|---|
