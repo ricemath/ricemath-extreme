@@ -28,6 +28,7 @@ def mle(name: str, data: tuple, a: tuple) -> tuple:
     if family == "gpd":
         conditions = [0, *conditions]
     return values, [abs(v) + c for v, c in zip(values, conditions, strict=True)], [None]*3
+@mp.workdps(60)
 def evaluate(name: str, data: list, a: list, dtype: type) -> tuple:
     """Return component vectors, condition scales, and permitted upstream values."""
     family, _, tail = name.partition("_")
@@ -137,7 +138,6 @@ def inputs(name: str, case: int) -> tuple:
         (tail.startswith("return_"), [], [first,*p] if family == "gev" else [first,.37,*p]),
         (True, [], [.73 if tail == "quantile" else 2.73,*p])]
     return next((data,a) for condition,data,a in rules if condition)
-@mp.workdps(60)
 def main() -> None:
     """Write references only after evaluating independently at rounded typed inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
