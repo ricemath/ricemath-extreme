@@ -1687,3 +1687,57 @@ ok  	github.com/ricemath/ricemath-extreme-rust/go/cgo	0.041s
    Compiling ricemath-extreme-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-91395-fd79e75449df47d3a117fa257562bf75/demand-f7b657f53af0407383df792c126ce407-20261207-002114/work/wasm)
     Finished `release` profile [optimized] target(s) in 9.12s
 types check: 3 value exports, 52 precision members
+wasm replay: 15447 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Extreme/Error.pm syntax OK
+perl/lib/Math/RiceMath/Extreme/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Extreme.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/Extreme/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Extreme/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Extreme.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Extreme/Error.pm source OK
+perl/lib/Math/RiceMath/Extreme/FFI.pm source OK
+perl/lib/Math/RiceMath/Extreme.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.12s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=52968, 10 wallclock secs ( 4.56 usr  0.27 sys +  8.87 cusr  0.53 csys = 14.23 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 52 file(s) excluded from analysis
