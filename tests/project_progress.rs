@@ -23,11 +23,17 @@ fn progress_markers_appear_exactly_once_in_order() {
 #[test]
 fn progress_block_follows_the_first_heading() {
     let text = readme();
-    let heading = text.find("\n# ").map(|i| i + 1).or_else(|| text.starts_with("# ").then_some(0));
+    let heading = text
+        .find("\n# ")
+        .map(|i| i + 1)
+        .or_else(|| text.starts_with("# ").then_some(0));
     let heading = heading.expect("a first heading");
     let s = text.find(START).expect("start");
     assert!(heading < s, "block is after the first heading");
-    assert!(text[s..].contains("## Factory progress"), "block has its heading");
+    assert!(
+        text[s..].contains("## Factory progress"),
+        "block has its heading"
+    );
 }
 
 #[test]
