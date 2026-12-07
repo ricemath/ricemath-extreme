@@ -446,14 +446,24 @@ fn documented_public_functions() -> Vec<(String, String)> {
 
 #[test]
 fn every_public_function_documents_rule_unit_and_examples() {
-    // Given the 51 public functions, when the docs are read, then usage, unit rule and an example exist.
+    // Given the 51 public functions, when the docs are read, then both widths, evaluation, units and provenance are explicit.
     let root = include_str!("../src/lib.rs");
     let docs = documented_public_functions();
     assert_eq!(docs.len(), 51);
     for (name, doc) in &docs {
         assert!(doc.contains("# Usage"), "{name}: no Usage");
         assert!(doc.contains("# Examples"), "{name}: no Examples");
-        assert!(doc.contains("```"), "{name}: no example block");
+        assert!(doc.contains("# Evaluation"), "{name}: no evaluation rule");
+        assert!(doc.contains("caller type"), "{name}: no caller arithmetic rule");
+        assert!(doc.contains("coefficient"), "{name}: no coefficient rule");
+        assert!(doc.contains("Units:"), "{name}: no units");
+        assert!(doc.contains("Provenance:"), "{name}: no provenance");
+        for width in ["f32", "f64"] {
+            assert!(
+                doc.contains(&format!("{name}::<{width}>")),
+                "{name}: no executable {width} example"
+            );
+        }
     }
     assert!(root.contains("`f32` and `f64`"));
 }
@@ -461,27 +471,18 @@ fn every_public_function_documents_rule_unit_and_examples() {
 #[test]
 fn scope_ledger_separates_implemented_additions_from_exclusions() {
     // Given the exports, when PLAN.md is compared, then implemented additions are marked apart from exclusions.
-    let plan = include_str!("../PLAN.md");
-    let root: String = documented_public_functions()
-        .into_iter()
-        .map(|(n, _)| n)
-        .collect::<Vec<_>>()
-        .join(" ");
-    let excl = plan
-        .split("6. Not in 0.1")
-        .nth(1)
-        .and_then(|s| s.split("\n7.").next())
-        .expect("exclusion list");
-    for (word, export) in [
-        ("Hill", "hill_estimator"),
-        ("extremal index", "runs_extremal_index"),
-        ("point", "point_process_log_likelihood"),
-        ("r-largest", "gev_r_largest_log_likelihood"),
-        ("confidence intervals", "gev_return_level_interval"),
-    ] {
-        assert!(root.contains(export), "{export} not exported");
-        assert!(excl.contains(word), "{word} missing from exclusions");
+    let ledger = include_str!("../docs/sverif/expansion.md");
+    let implemented = ledger.split_once("## Implemented additions").expect("implemented ledger")
+        .1.split_once("## Remaining exclusions").expect("exclusions ledger").0;
+    for spec in ["extremal_index", "gpd_profile", "l_kurtosis", "likelihood_info",
+        "return_level_delta", "return_period", "rlargest_pp", "tail_index"] {
+        let path = format!("{}/spec/{spec}.yaml", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(path).expect("spec exists");
+        assert!(text.contains("status: implemented"), "{spec}");
+        assert!(implemented.contains(&format!("`spec/{spec}.yaml`")), "{spec}");
     }
-    // The ledger states that the rows are implemented while the exclusion list names them.
-    assert!(plan.contains("function rows and the validation report are implemented"));
+    let exclusions = ledger.split_once("## Remaining exclusions").expect("exclusions").1;
+    for remaining in ["covariates", "non-stationary", "random variate", "Gumbel", "declustering", "GEV profile"] {
+        assert!(exclusions.contains(remaining), "{remaining}");
+    }
 }
