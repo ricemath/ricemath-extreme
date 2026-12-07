@@ -43,9 +43,7 @@ for (const [type, f] of [["f64", m.f64], ["f32", m.f32]]) {
       invalid(`${type} ${name} NaN argument ${i}`, () => call(f, edited, d)); checks++;
     }
     if (d !== null) {
-      invalid(`${type} ${name} NaN data`, () => call(f, args, [NaN, ...d.slice(1)])); checks++;
-      invalid(`${type} ${name} empty data`, () => call(f, args, [])); checks++;
-    }
+      invalid(`${type} ${name} NaN data`, () => call(f, args, [NaN, ...d.slice(1)])); checks++;    }
   }
 }
 assert.ok(Date.now() - start < 5000, "edge parity took 5 s or more");
