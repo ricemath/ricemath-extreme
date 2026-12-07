@@ -131,7 +131,11 @@ fn fresh<T: Float>(kind: &str, diagnostic: bool) {
             }
         }
     }
-    if !diagnostic {
+    if diagnostic {
+        // Given an F3 regression, when replayed, then its generated witness is checked exactly once.
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen.get("gev_l_kurtosis"), Some(&1));
+    } else {
         assert_eq!(seen.len(), 51);
         assert!(seen.values().all(|&n| (3..=6).contains(&n)));
     }
