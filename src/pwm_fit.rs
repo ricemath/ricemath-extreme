@@ -99,7 +99,7 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// - [`crate::sample_l_moments`]: sample summaries without a distribution fit.
 /// - [`gpd_fit_pwm`]: fit above a known threshold.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
 /// Provenance: definitions in `spec/pwm_fit.yaml`; source text read status is recorded there.
@@ -167,7 +167,7 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// - [`crate::mean_excess`]: sample diagnostic for threshold choice.
 /// - [`gev_fit_pwm`]: fit of block maxima.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
 /// Provenance: definitions in `spec/pwm_fit.yaml`; source text read status is recorded there.

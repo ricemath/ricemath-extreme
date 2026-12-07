@@ -110,7 +110,7 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gev_fit_mle`] fits block maxima.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
 /// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
@@ -188,7 +188,7 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
 /// # See also
 /// [`gpd_fit_mle`], [`gpd_shape_profile_interval`], [`crate::gpd_log_likelihood`].
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and threshold in U; shape dimensionless; log likelihood depends on U.
 /// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
@@ -260,7 +260,7 @@ fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
 /// # See also
 /// [`gpd_profile_log_likelihood`], [`gpd_fit_mle`].
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and threshold in U; critical deviance and returned shape bounds dimensionless.
 /// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.

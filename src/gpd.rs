@@ -91,7 +91,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 /// [`gpd_ln_pdf`] returns the natural log density.
 /// [`gpd_cdf`] returns cumulative probability.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: inputs x, loc, scale in U; result in 1/U.
 /// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
@@ -138,7 +138,7 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// [`gpd_pdf`] returns density.
 /// [`crate::gpd_log_likelihood`] sums log densities over a sample.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: inputs x, loc, scale in U; log density depends on the chosen U.
 /// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
@@ -186,7 +186,7 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// [`gpd_sf`] computes the upper tail directly.
 /// [`gpd_quantile`] inverts cumulative probability.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: inputs x, loc, scale in U; result dimensionless.
 /// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
@@ -233,7 +233,7 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// [`gpd_cdf`] computes the lower tail.
 /// [`gpd_quantile`] maps cumulative probability to a value.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: inputs x, loc, scale in U; result dimensionless.
 /// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.
@@ -281,7 +281,7 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// [`gpd_sf`] computes an exceedance probability.
 /// [`crate::gpd_return_level`] uses a return period instead of a probability.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: p and shape dimensionless; loc, scale and result in U.
 /// Provenance: definitions in `spec/gpd.yaml`; source text read status is recorded there.

@@ -30,8 +30,8 @@ use crate::float::Float;
 /// # See also
 /// [`runs_extremal_index`] divides the cluster count by the exceedance count.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Comparisons use the caller type (`f32` or `f64`); cluster and gap counters use usize.
+/// No method coefficient or transcendental evaluation is needed for the integer count.
 /// Units: data and threshold in U; run and result count observations/clusters.
 /// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
 /// ```
@@ -73,7 +73,7 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 /// # See also
 /// [`runs_cluster_count`] and [`intervals_extremal_index`].
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and threshold in U; run counts observations; result dimensionless.
 /// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
@@ -116,7 +116,7 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 /// # See also
 /// [`runs_extremal_index`] uses a specified run length.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data and threshold in U; gaps count observations; result dimensionless.
 /// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
@@ -191,7 +191,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 /// - [`gpd_mean_excess`]: theoretical mean excess.
 /// - [`crate::gpd_fit_pwm`]: fit above a chosen threshold.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data, threshold and result in U.
 /// Provenance: definitions in `spec/threshold.yaml`; source text read status is recorded there.
@@ -253,7 +253,7 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// - [`crate::gpd_mean`]: mean observation including the threshold.
 /// - [`crate::gpd_return_level`]: level for a specified observation period.
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: level, threshold, scale and result in U; shape dimensionless.
 /// Provenance: definitions in `spec/threshold.yaml`; source text read status is recorded there.
@@ -294,7 +294,7 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// assert!(hill_estimator(&[1.0_f64, 2.0, 4.0], 2).unwrap() > 0.0);
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data in a common positive U; k counts order statistics; result dimensionless.
 /// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
@@ -343,7 +343,7 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// assert!(moment_estimator(&[1.0_f64, 2.0, 4.0], 2).is_ok());
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data in a common positive U; k counts order statistics; result dimensionless.
 /// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
@@ -390,7 +390,7 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// assert!(pickands_estimator(&[1.0_f64, 2.0, 4.0, 8.0], 1).is_ok());
 /// ```
 /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
 /// Method coefficients supplied as f64 are rounded to the caller type before use.
 /// Units: data in U; k counts order statistics; result dimensionless.
 /// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
