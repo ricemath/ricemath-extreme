@@ -342,7 +342,7 @@ async function checkWasmTypes() {
   assert.deepEqual(declared, Object.keys(module.f64).sort());
   assert.deepEqual(declared, Object.keys(module.f32).sort());
   const pkg = JSON.parse(readFileSync(new URL('package.json', base), 'utf8'));
-  assert.equal(pkg.private, true);
+  assert.equal(pkg.private, undefined, 'the npm package is publishable');
   for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
     assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
   }
