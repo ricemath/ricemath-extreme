@@ -58,9 +58,8 @@ test("Given the installed tarball, when load() runs with no argument, then value
   const script = join(work, "project", "check.mjs");
   writeFileSync(script, `import {load} from "@ricemath/extreme";
 import {readFileSync} from "node:fs";
-import {createRequire} from "node:module";
 const fromDefault = await load();
-const wasm = createRequire(import.meta.url).resolve("@ricemath/extreme/package.json").replace(/package\\.json$/, "${wasmName}");
+const wasm = new URL("node_modules/@ricemath/extreme/${wasmName}", import.meta.url);
 const fromBytes = await load(readFileSync(wasm));
 const index = fromDefault.functionNames.indexOf("gev_cdf");
 const bits = v => { const d = new DataView(new ArrayBuffer(8)); d.setFloat64(0, v); return d.getBigUint64(0).toString(16).padStart(16, "0"); };
