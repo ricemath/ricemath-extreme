@@ -1,0 +1,24 @@
+# Draft (proposed): GPD return level for a period in years.
+name: gpd_return_level_years
+module: return_level
+status: proposed
+row: EXTREME-GPD-RETURN-LEVEL-YEARS
+functions: [gpd_return_level_years]
+signatures: |
+  pub fn gpd_return_level_years<T: Float>(years: T, per_year: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+summary: "GPD return level for a period given in years and the mean number of observations per year"
+fixture: none (reuses the rows of return_level; a few new rows from tools/oracle)
+formula: "gpd_return_level with m = years * per_year"
+range_note: "years > 0; per_year > 0; the product finite; the other rules are those of gpd_return_level."
+citations:
+  - source: "Coles (2001), peaks over threshold return levels, as published"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 rows from the mpmath oracle, when replayed, then each result is within its C9 bound"
+    test: tests/gpd_return_level_years.rs
+  - route: P
+    what: "Given years and per_year, when the product is passed to gpd_return_level, then both results are equal"
+    test: tests/gpd_return_level_years.rs
+types: [f32, f64]
