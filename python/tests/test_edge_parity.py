@@ -7,6 +7,7 @@ ctypes binding raises InvalidInputError for the same calls.
 
 import math
 import time
+from collections.abc import Callable
 
 import pytest
 import ricemath_extreme as rx
@@ -17,25 +18,25 @@ NAN = math.nan
 
 # Each row: name, data or None, floats, a function that builds the call arguments.
 CALLS = [
-    ("gev_l_kurtosis", None, [0.1], lambda d, a: (*a,)),
-    ("gpd_l_kurtosis", None, [0.1], lambda d, a: (*a,)),
+    ("gev_l_kurtosis", None, [0.1], lambda _d, a: (*a,)),
+    ("gpd_l_kurtosis", None, [0.1], lambda _d, a: (*a,)),
     ("gev_score", DATA, [0.0, 1.0, 0.1], lambda d, a: (d, *a)),
     ("gev_observed_information", DATA, [0.0, 1.0, 0.1], lambda d, a: (d, *a)),
     ("gpd_score", DATA, [1.0, 1.0, 0.1], lambda d, a: (d, *a)),
     ("gpd_observed_information", DATA, [1.0, 1.0, 0.1], lambda d, a: (d, *a)),
-    ("gev_return_period", None, [3.0, 0.0, 1.0, 0.1], lambda d, a: (*a,)),
-    ("gpd_return_period", None, [3.0, 0.1, 1.0, 1.0, 0.1], lambda d, a: (*a,)),
+    ("gev_return_period", None, [3.0, 0.0, 1.0, 0.1], lambda _d, a: (*a,)),
+    ("gpd_return_period", None, [3.0, 0.1, 1.0, 1.0, 0.1], lambda _d, a: (*a,)),
     (
         "gev_return_level_interval",
         None,
         [10.0, 0.0, 1.0, 0.1, 1.96],
-        lambda d, a: (*a[:4], COV, a[4]),
+        lambda _d, a: (*a[:4], COV, a[4]),
     ),
     (
         "gpd_return_level_interval",
         None,
         [10.0, 0.1, 1.0, 1.0, 0.1, 1.96],
-        lambda d, a: (*a[:5], COV, a[5]),
+        lambda _d, a: (*a[:5], COV, a[5]),
     ),
     ("gpd_profile_log_likelihood", DATA, [1.0, 0.1], lambda d, a: (d, *a)),
     ("gpd_shape_profile_interval", DATA, [1.0, 3.84], lambda d, a: (d, *a)),
@@ -49,9 +50,9 @@ CALLS = [
     ("runs_cluster_count", DATA, [5.0], lambda d, a: (d, a[0], 2)),
     ("runs_extremal_index", DATA, [5.0], lambda d, a: (d, a[0], 2)),
     ("intervals_extremal_index", DATA, [5.0], lambda d, a: (d, *a)),
-    ("hill_estimator", DATA, [], lambda d, a: (d, 5)),
-    ("moment_estimator", DATA, [], lambda d, a: (d, 5)),
-    ("pickands_estimator", DATA, [], lambda d, a: (d, 4)),
+    ("hill_estimator", DATA, [], lambda d, _a: (d, 5)),
+    ("moment_estimator", DATA, [], lambda d, _a: (d, 5)),
+    ("pickands_estimator", DATA, [], lambda d, _a: (d, 4)),
 ]
 
 
@@ -62,7 +63,13 @@ def test_twenty_functions() -> None:
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(("name", "data", "args", "build"), CALLS, ids=[r[0] for r in CALLS])
-def test_nan_is_invalid_input(name, data, args, build, suffix: str) -> None:
+def test_nan_is_invalid_input(
+    name: str,
+    data: list[float] | None,
+    args: list[float],
+    build: Callable[[list[float] | None, list[float]], tuple],
+    suffix: str,
+) -> None:
     """Given a NaN argument, when the binding calls, then it raises InvalidInputError."""
     start = time.monotonic()
     function = getattr(rx, name + suffix)
