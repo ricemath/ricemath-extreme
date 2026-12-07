@@ -6,17 +6,7 @@
 //! Function to write (keep the signature exactly):
 //!
 //! ```text
-//! /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
-/// Provenance: definitions in `spec/gev_mle.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev_mle::gev_fit_mle;
-/// assert!(gev_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
-/// assert!(gev_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
-/// ```
-pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+//! pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `gev_fit_mle`,
@@ -160,6 +150,16 @@ fn evaluate_values<T: Float>(
 /// [`crate::gev_fit_pwm`] fits sorted data by L-moments.
 /// [`crate::gev_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gpd_fit_mle`] fits threshold exceedances.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
+/// Provenance: definitions in `spec/gev_mle.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gev_mle::gev_fit_mle;
+/// assert!(gev_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// assert!(gev_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+/// ```
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     if data.iter().all(|x| Some(x) == data.first()) {
@@ -300,13 +300,5 @@ mod mutation_tests {
                 super::evaluate_values(data.iter().copied(), &[0.0, 0.0, 1.0], true).unwrap();
             assert_eq!(result.0.to_bits(), expected.to_bits());
         }
-    }
-    #[test]
-    fn compensated_sum_retains_two_small_contributions() {
-        // Given a power of two followed by two unit terms, then compensation retains their sum.
-        let big = 9_007_199_254_740_992.0_f64;
-        let result =
-            super::evaluate_values([big, 0.0, 0.0].into_iter(), &[0.0, 0.0, 0.0], true).unwrap();
-        assert_eq!(result.0.to_bits(), (-(big + 2.0)).to_bits());
-    }
-}
+   
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 411 bytes)

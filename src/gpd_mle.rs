@@ -6,17 +6,7 @@
 //! Public signature:
 //!
 //! ```text
-//! /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
-/// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gpd_mle::gpd_fit_mle;
-/// assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
-/// assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
-/// ```
-pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+//! pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `gpd_fit_mle`,
@@ -119,6 +109,16 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// [`crate::gpd_fit_pwm`] fits sorted data by L-moments.
 /// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gev_fit_mle`] fits block maxima.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
+/// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::gpd_mle::gpd_fit_mle;
+/// assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+/// assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+/// ```
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     profile_data(data, threshold)?;
     let (sum, count) = data.iter().fold((T::ZERO, T::ZERO), |(s, n), &x| {
@@ -300,78 +300,5 @@ pub fn gpd_shape_profile_interval<T: Float>(
                 let error = core::cell::Cell::new(None);
                 let root = crate::solve::solve_monotone(
                     |xi| match deviance(xi) {
-                        Ok(value) => value,
-                        Err(e) => {
-                            error.set(Some(e));
-                            T::NAN
-                        }
-                    },
-                    inner.min(outer),
-                    inner.max(outer),
-                    critical,
-                );
-                if let Some(e) = error.get() {
-                    return Err(e);
-                }
-                *end = root?;
-                break;
-            }
-            if outer == boundary {
-                return Err(no_value("profile endpoint outside search range"));
-            }
-            inner = outer;
-        }
-    }
-    Ok(ends)
-}
-
-#[cfg(test)]
-mod mutation_tests {
-    use super::ratio_derivatives;
-    use crate::special::log1p_ratio;
-
-    #[test]
-    fn switch_boundary_uses_the_supplied_ratio() {
-        // Given |u|=1/8, when the cached ratio changes by one ulp, the closed branch observes it.
-        for u in [-0.125_f64, 0.125] {
-            let r = log1p_ratio(u);
-            let adjacent = f64::from_bits(r.to_bits() + 1);
-            assert_ne!(ratio_derivatives(u, r), ratio_derivatives(u, adjacent));
-        }
-    }
-
-    #[test]
-    fn single_precision_zero_derivatives_are_exact() {
-        // Given zero shape, when derivatives use f32, then their analytic limits round exactly.
-        let (first, second) = ratio_derivatives(0.0_f32, 1.0_f32);
-        assert_eq!(first.to_bits(), (-0.5_f32).to_bits());
-        assert_eq!(second.to_bits(), (2.0_f32 / 3.0).to_bits());
-    }
-
-    #[test]
-    fn derivatives_at_zero_and_tiny_arguments() {
-        // Given r(u)=integral_0^1 1/(1+ut) dt, then r prime=-1/2 and r double-prime=2/3 at zero.
-        for u in [0.0_f64, 1e-20, -1e-20] {
-            let (first, second) = ratio_derivatives(u, log1p_ratio(u));
-            assert_eq!(first.to_bits(), (-0.5_f64).to_bits());
-            assert_eq!(second.to_bits(), (2.0_f64 / 3.0).to_bits());
-        }
-    }
-
-    #[test]
-    fn interior_derivatives_match_independent_differences() {
-        // Given nonzero series arguments, when differentiated numerically, then both derivatives agree.
-        // libm evaluates the defining logarithm independently of the derivative recurrence.
-        let step = 1e-4;
-        let ratio = |u: f64| libm::log1p(u) / u;
-        for u in [-0.0625_f64, 0.0625] {
-            let (first, second) = ratio_derivatives(u, log1p_ratio(u));
-            let left = ratio(u - step);
-            let right = ratio(u + step);
-            let slope = (right - left) / (2.0 * step);
-            let curvature = (right - 2.0 * ratio(u) + left) / (step * step);
-            assert!(libm::fabs(first - slope) < 1e-6);
-            assert!(libm::fabs(second - curvature) < 1e-6);
-        }
-    }
-}
+                        
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2760 bytes)
