@@ -1,5 +1,7 @@
 # Release verification
+
 ## Verification documentation follow-up
+
 The baseline findings below are historical. The F2 documentation gap is now addressed by the
 per-function Evaluation sections in `src/*.rs`: caller arithmetic, coefficient conversion,
 units, spec provenance, and running f32/f64 examples for all 51 public numeric functions.
