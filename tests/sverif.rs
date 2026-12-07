@@ -300,7 +300,11 @@ fn f32_coefficient_rounded_once_witness() {
         let num = |s: &str| s.parse::<f64>().unwrap();
         let shape = num(f[2]) as f32;
         let (rule, caller) = (num(f[6]) as f32, num(f[7]) as f32);
-        assert_ne!(rule.to_bits(), caller.to_bits(), "not discriminating: {f:?}");
+        assert_ne!(
+            rule.to_bits(),
+            caller.to_bits(),
+            "not discriminating: {f:?}"
+        );
         let y = l_kurtosis_f32(f[0], shape);
         assert_eq!(y.to_bits(), rule.to_bits(), "{f:?}: got {y}");
     }
@@ -316,10 +320,17 @@ fn f32_caller_type_arithmetic_witness() {
         let num = |s: &str| s.parse::<f64>().unwrap();
         let shape = num(f[2]) as f32;
         let (mirror, once) = (num(f[6]) as f32, num(f[7]) as f32);
-        assert_ne!(mirror.to_bits(), once.to_bits(), "not discriminating: {f:?}");
+        assert_ne!(
+            mirror.to_bits(),
+            once.to_bits(),
+            "not discriminating: {f:?}"
+        );
         let y = f64::from(l_kurtosis_f32(f[0], shape));
         let bound = num(f[5]) * f64::from(f32::EPSILON) * num(f[4]);
-        assert!((y - num(f[3])).abs() <= bound, "{f:?}: got {y}, bound {bound}");
+        assert!(
+            (y - num(f[3])).abs() <= bound,
+            "{f:?}: got {y}, bound {bound}"
+        );
         functions.insert(f[0]);
     }
     assert_eq!(functions.len(), 2);
@@ -339,7 +350,9 @@ fn rule_generator_is_reproducible() {
             .map(|o| String::from_utf8(o.stdout).unwrap())
     };
     let Some(first) = run() else {
-        eprintln!("rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only");
+        eprintln!(
+            "rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only"
+        );
         assert!(committed.lines().count() > 2);
         return;
     };
