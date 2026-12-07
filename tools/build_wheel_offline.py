@@ -20,6 +20,7 @@ import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
+from typing import Any
 
 PACKAGE = "pyrmextreme"
 MODULE_FILE = "_native_pyo3.abi3.so"
@@ -32,7 +33,7 @@ def record_hash(data: bytes) -> str:
     return "sha256=" + digest.decode("ascii")
 
 
-def metadata_text(project: dict[str, object], readme: str) -> str:
+def metadata_text(project: dict[str, Any], readme: str) -> str:
     """Return the METADATA file text (core metadata 2.4) of the project table."""
     lines = [
         "Metadata-Version: 2.4",
@@ -72,7 +73,7 @@ def package_files(python_dir: Path) -> list[tuple[str, bytes]]:
 def main(argv: list[str]) -> int:
     """Build the wheel into the output folder and print its path."""
     if len(argv) != 4:
-        sys.stderr.write(__doc__ or "")
+        print(__doc__, file=sys.stderr)
         return 2
     root = Path(argv[1]).resolve()
     module_path = Path(argv[2]).resolve()
@@ -127,9 +128,7 @@ def main(argv: list[str]) -> int:
     with zipfile.ZipFile(wheel_path, "w", compression=zipfile.ZIP_DEFLATED) as wheel:
         for path, data in files:
             info = zipfile.ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
-            info.external_attr = (0o755 if path.endswith(".so") else 0o644) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            wheel.writestr(info, data)
+            wheel.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     sys.stdout.write(f"{wheel_path}\n")
     return 0
 
