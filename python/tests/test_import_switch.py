@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import inspect
 import json
@@ -44,7 +45,7 @@ def _probe(mode: str) -> dict[str, object]:
     """Import pyrmextreme in a fresh interpreter with this process's sys.path."""
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
-    result = subprocess.run(  # noqa: S603 - fixed interpreter and fixed probe text
+    result = subprocess.run(
         [sys.executable, "-c", PROBE, mode],
         capture_output=True,
         text=True,
@@ -87,8 +88,8 @@ def test_same_signatures_and_error_classes() -> None:
     """Given both layers, when their public names are compared, then signatures and errors match."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
-    from pyrmextreme import _errors, _native_pyo3  # noqa: PLC0415 - optional module
-
+    _errors = importlib.import_module("pyrmextreme._errors")
+    _native_pyo3 = importlib.import_module(MODULE)
     for name, function in PUBLIC.items():
         native = getattr(_native_pyo3, name)
         assert inspect.signature(native) == inspect.signature(function), name
