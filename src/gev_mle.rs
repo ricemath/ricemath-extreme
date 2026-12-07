@@ -79,7 +79,7 @@ fn evaluate_values<T: Float>(
     for x in data {
         let z = (x - m) * q;
         let u = xi * z;
-        if !u.is_finite() || T::ONE + u <= T::ZERO {
+        if !u.is_finite() && T::ONE + u <= T::ZERO {
             return None;
         }
         let r = log1p_ratio(u);
