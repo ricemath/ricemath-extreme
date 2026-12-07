@@ -1,7 +1,0 @@
-EXTREME-PYTHON-PYO3-PYRMEXTREME-3: drop unused ModuleType import in the import-switch test
-
-Vulture flagged ModuleType (used only in a string cast). The None entry in
-sys.modules now goes through vars(sys), so no cast and no import are needed.
-Callable moves into a TYPE_CHECKING block (ruff TC003).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
