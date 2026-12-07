@@ -29,16 +29,9 @@ use crate::float::Float;
 /// ```
 /// # See also
 /// [`runs_extremal_index`] divides the cluster count by the exceedance count.
-/// # Evaluation
-/// Comparisons use the caller type (`f32` or `f64`); cluster and gap counters use usize.
-/// No method coefficient or transcendental evaluation is needed for the integer count.
-/// Units: data and threshold in U; run and result count observations/clusters.
-/// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::runs_cluster_count;
-/// assert!(runs_cluster_count::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
-/// assert!(runs_cluster_count::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run and result count observations/clusters. Provenance: `spec/extremal_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::runs_cluster_count; assert!(runs_cluster_count::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok()); assert!(runs_cluster_count::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
 pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Result<usize, Error> {
     check_data(data, 2)?;
     check_finite("threshold", threshold)?;
@@ -72,16 +65,9 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 /// ```
 /// # See also
 /// [`runs_cluster_count`] and [`intervals_extremal_index`].
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and threshold in U; run counts observations; result dimensionless.
-/// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::runs_extremal_index;
-/// assert!(runs_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
-/// assert!(runs_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run counts observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::runs_extremal_index; assert!(runs_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok()); assert!(runs_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
 pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Result<T, Error> {
     let clusters = runs_cluster_count(data, threshold, run)?;
     let mut count = T::ZERO;
@@ -115,16 +101,9 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 /// ```
 /// # See also
 /// [`runs_extremal_index`] uses a specified run length.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and threshold in U; gaps count observations; result dimensionless.
-/// Provenance: definitions in `spec/extremal_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::intervals_extremal_index;
-/// assert!(intervals_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0).is_ok());
-/// assert!(intervals_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; gaps count observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::intervals_extremal_index; assert!(intervals_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0).is_ok()); assert!(intervals_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0).is_ok());
 pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 2)?;
     check_finite("threshold", threshold)?;
@@ -190,16 +169,9 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 ///
 /// - [`gpd_mean_excess`]: theoretical mean excess.
 /// - [`crate::gpd_fit_pwm`]: fit above a chosen threshold.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data, threshold and result in U.
-/// Provenance: definitions in `spec/threshold.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::mean_excess;
-/// assert!(mean_excess::<f32>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok());
-/// assert!(mean_excess::<f64>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold and result in U. Provenance: `spec/threshold.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::mean_excess; assert!(mean_excess::<f32>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok()); assert!(mean_excess::<f64>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok());
 pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_finite("threshold", threshold)?;
@@ -252,16 +224,9 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// - [`mean_excess`]: sample estimate.
 /// - [`crate::gpd_mean`]: mean observation including the threshold.
 /// - [`crate::gpd_return_level`]: level for a specified observation period.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: level, threshold, scale and result in U; shape dimensionless.
-/// Provenance: definitions in `spec/threshold.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::gpd_mean_excess;
-/// assert!(gpd_mean_excess::<f32>(5.0, 1.0, 2.0, 0.0).is_ok());
-/// assert!(gpd_mean_excess::<f64>(5.0, 1.0, 2.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale and result in U; shape dimensionless. Provenance: `spec/threshold.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::gpd_mean_excess; assert!(gpd_mean_excess::<f32>(5.0, 1.0, 2.0, 0.0).is_ok()); assert!(gpd_mean_excess::<f64>(5.0, 1.0, 2.0, 0.0).is_ok());
 pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("threshold", threshold)?;
@@ -293,16 +258,9 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// use ricemath_extreme::threshold::hill_estimator;
 /// assert!(hill_estimator(&[1.0_f64, 2.0, 4.0], 2).unwrap() > 0.0);
 /// ```
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data in a common positive U; k counts order statistics; result dimensionless.
-/// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::hill_estimator;
-/// assert!(hill_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
-/// assert!(hill_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in a common positive U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::hill_estimator; assert!(hill_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok()); assert!(hill_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
 pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
@@ -342,16 +300,9 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// use ricemath_extreme::threshold::moment_estimator;
 /// assert!(moment_estimator(&[1.0_f64, 2.0, 4.0], 2).is_ok());
 /// ```
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data in a common positive U; k counts order statistics; result dimensionless.
-/// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::moment_estimator;
-/// assert!(moment_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok());
-/// assert!(moment_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in a common positive U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::moment_estimator; assert!(moment_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok()); assert!(moment_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok());
 pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     let h = hill_estimator(data, k)?;
     let threshold = *data
@@ -389,16 +340,9 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// use ricemath_extreme::threshold::pickands_estimator;
 /// assert!(pickands_estimator(&[1.0_f64, 2.0, 4.0, 8.0], 1).is_ok());
 /// ```
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data in U; k counts order statistics; result dimensionless.
-/// Provenance: definitions in `spec/tail_index.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::threshold::pickands_estimator;
-/// assert!(pickands_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
-/// assert!(pickands_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
+///
+///     use ricemath_extreme::threshold::pickands_estimator; assert!(pickands_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok()); assert!(pickands_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
 pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;

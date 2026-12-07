@@ -109,16 +109,9 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// [`crate::gpd_fit_pwm`] fits sorted data by L-moments.
 /// [`crate::gpd_log_likelihood`] evaluates a supplied fit.
 /// [`crate::gev_fit_mle`] fits block maxima.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless.
-/// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gpd_mle::gpd_fit_mle;
-/// assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
-/// assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gpd_profile.yaml` (read status there).
+///
+///     use ricemath_extreme::gpd_mle::gpd_fit_mle; assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok()); assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     profile_data(data, threshold)?;
     let (sum, count) = data.iter().fold((T::ZERO, T::ZERO), |(s, n), &x| {
@@ -187,16 +180,9 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
 /// ```
 /// # See also
 /// [`gpd_fit_mle`], [`gpd_shape_profile_interval`], [`crate::gpd_log_likelihood`].
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and threshold in U; shape dimensionless; log likelihood depends on U.
-/// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gpd_mle::gpd_profile_log_likelihood;
-/// assert!(gpd_profile_log_likelihood::<f32>(&[0.0, 1.0, 2.0, 3.0], 0.0, 0.0).is_ok());
-/// assert!(gpd_profile_log_likelihood::<f64>(&[0.0, 1.0, 2.0, 3.0], 0.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; shape dimensionless; log likelihood depends on U. Provenance: `spec/gpd_profile.yaml` (read status there).
+///
+///     use ricemath_extreme::gpd_mle::gpd_profile_log_likelihood; assert!(gpd_profile_log_likelihood::<f32>(&[0.0, 1.0, 2.0, 3.0], 0.0, 0.0).is_ok()); assert!(gpd_profile_log_likelihood::<f64>(&[0.0, 1.0, 2.0, 3.0], 0.0, 0.0).is_ok());
 pub fn gpd_profile_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -259,16 +245,9 @@ fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`gpd_profile_log_likelihood`], [`gpd_fit_mle`].
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and threshold in U; critical deviance and returned shape bounds dimensionless.
-/// Provenance: definitions in `spec/gpd_profile.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gpd_mle::gpd_shape_profile_interval;
-/// assert!(gpd_shape_profile_interval::<f32>(&[1.0; 3], 0.0, 3.84).is_err());
-/// assert!(gpd_shape_profile_interval::<f64>(&[1.0; 3], 0.0, 3.84).is_err());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; critical deviance and returned shape bounds dimensionless. Provenance: `spec/gpd_profile.yaml` (read status there).
+///
+///     use ricemath_extreme::gpd_mle::gpd_shape_profile_interval; assert!(gpd_shape_profile_interval::<f32>(&[1.0; 3], 0.0, 3.84).is_err()); assert!(gpd_shape_profile_interval::<f64>(&[1.0; 3], 0.0, 3.84).is_err());
 pub fn gpd_shape_profile_interval<T: Float>(
     data: &[T],
     threshold: T,

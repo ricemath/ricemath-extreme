@@ -14,6 +14,13 @@
 //! unit of the data; probabilities, the shape, a return period (in blocks or in observations)
 //! and a rate of exceedance have no unit.
 //!
+//! # Evaluation
+//!
+//! Floating arithmetic runs in the caller type (`f32` or `f64`), including series and solvers.
+//! Transcendental calls use matching `libm` widths. Stored f64 method coefficients are converted
+//! to the caller type before arithmetic; the algorithm is not evaluated in f64 and rounded once.
+//! Per-function documentation gives units and the defining spec's provenance/read status.
+//!
 //! `PLAN.md` in the repository lists the rows that build the crate. Every function module is
 //! written, and each function is re-exported at the crate root: `ricemath_extreme::gev_cdf`
 //! is `ricemath_extreme::gev::gev_cdf`. `docs/validation-report.json` in the repository states

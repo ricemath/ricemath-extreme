@@ -79,16 +79,9 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 ///
 /// [`gev_ln_pdf`] returns the natural log density.
 /// [`gev_cdf`] returns cumulative probability.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: inputs x, loc, scale in U; result in 1/U.
-/// Provenance: definitions in `spec/gev.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev::gev_pdf;
-/// assert!(gev_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result in 1/U. Provenance: `spec/gev.yaml` (read status there).
+///
+///     use ricemath_extreme::gev::gev_pdf; assert!(gev_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Ok(T::ZERO),
@@ -127,16 +120,9 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gev_pdf`] returns density.
 /// [`crate::gev_log_likelihood`] sums log densities over a sample.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: inputs x, loc, scale in U; log density depends on the chosen U.
-/// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev::gev_ln_pdf;
-/// assert!(gev_ln_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_ln_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; log density depends on the chosen U. Provenance: `spec/gev.yaml` (read status there).
+///
+///     use ricemath_extreme::gev::gev_ln_pdf; assert!(gev_ln_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_ln_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Err(no_value("x is outside the support: the density is 0")),
@@ -175,16 +161,9 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// [`gev_sf`] computes the upper tail directly.
 /// [`gev_quantile`] inverts cumulative probability.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: inputs x, loc, scale in U; result dimensionless.
-/// Provenance: definitions in `spec/gev.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev::gev_cdf;
-/// assert!(gev_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gev.yaml` (read status there).
+///
+///     use ricemath_extreme::gev::gev_cdf; assert!(gev_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ZERO),
@@ -221,16 +200,9 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gev_cdf`] computes the lower tail.
 /// [`gev_quantile`] maps cumulative probability to a value.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: inputs x, loc, scale in U; result dimensionless.
-/// Provenance: definitions in `spec/gev.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev::gev_sf;
-/// assert!(gev_sf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_sf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gev.yaml` (read status there).
+///
+///     use ricemath_extreme::gev::gev_sf; assert!(gev_sf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_sf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ONE),
@@ -269,16 +241,9 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// [`gev_cdf`] maps a value to a cumulative probability.
 /// [`gev_sf`] computes an exceedance probability.
 /// [`crate::gev_return_level`] uses a return period instead of a probability.
-/// # Evaluation
-/// Floating arithmetic uses the caller type (`f32` or `f64`); transcendental calls use matching libm widths.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: p and shape dimensionless; loc, scale and result in U.
-/// Provenance: definitions in `spec/return_level.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::gev::gev_quantile;
-/// assert!(gev_quantile::<f32>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_quantile::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
-/// ```
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: p and shape dimensionless; loc, scale and result in U. Provenance: `spec/gev.yaml` (read status there).
+///
+///     use ricemath_extreme::gev::gev_quantile; assert!(gev_quantile::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_quantile::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;
