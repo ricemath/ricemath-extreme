@@ -59,7 +59,8 @@ def extended(name: str, data: list, a: list, dtype: type) -> tuple:
     if tail == "l_kurtosis":
         o = lk.oracle(name, mp.mpf(a[0]))
         return [o], [abs(o) + abs(a[0] * mp.diff(lambda x: lk.oracle(name, x), a[0]))], [None]
-    return profiles(name,data,a) if name in (gp.PROFILE,gp.INTERVAL) else analytic(name,data,a,dtype)
+    return (profiles(name,data,a) if name in (gp.PROFILE,gp.INTERVAL) else
+            analytic(name,data,a,dtype))
 def profiles(name: str, data: list, a: list) -> tuple:
     """Evaluate independent roots and their implicit/envelope condition scales."""
     y = [mp.mpf(v) - a[0] for v in data]
