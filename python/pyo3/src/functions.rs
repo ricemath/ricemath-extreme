@@ -330,12 +330,97 @@ fn matrix<'py, T: Number, const N: usize, const M: usize>(
     matrix_of(py, value)
 }
 
-/// The Python token inside a function that has no Python argument.
-fn cov_py() -> Python<'static> {
-    // A variance function is only called from Python, which holds the GIL.
-    Python::attach(|py| {
-        // The token is a zero-size marker; the call that holds it runs on this thread.
-        let token: Python<'static> = py_static(py);
-        token
-    })
+numbers! { gev_pdf, gev_pdf_f32, gev::gev_pdf, x, loc, scale, shape }
+numbers! { gev_ln_pdf, gev_ln_pdf_f32, gev::gev_ln_pdf, x, loc, scale, shape }
+numbers! { gev_cdf, gev_cdf_f32, gev::gev_cdf, x, loc, scale, shape }
+numbers! { gev_sf, gev_sf_f32, gev::gev_sf, x, loc, scale, shape }
+numbers! { gev_quantile, gev_quantile_f32, gev::gev_quantile, p, loc, scale, shape }
+numbers! { gpd_pdf, gpd_pdf_f32, gpd::gpd_pdf, x, loc, scale, shape }
+numbers! { gpd_ln_pdf, gpd_ln_pdf_f32, gpd::gpd_ln_pdf, x, loc, scale, shape }
+numbers! { gpd_cdf, gpd_cdf_f32, gpd::gpd_cdf, x, loc, scale, shape }
+numbers! { gpd_sf, gpd_sf_f32, gpd::gpd_sf, x, loc, scale, shape }
+numbers! { gpd_quantile, gpd_quantile_f32, gpd::gpd_quantile, p, loc, scale, shape }
+numbers! { gev_mean, gev_mean_f32, moments::gev_mean, loc, scale, shape }
+numbers! { gev_variance, gev_variance_f32, moments::gev_variance, loc, scale, shape }
+numbers! { gpd_mean, gpd_mean_f32, moments::gpd_mean, loc, scale, shape }
+numbers! { gpd_variance, gpd_variance_f32, moments::gpd_variance, loc, scale, shape }
+numbers! { gev_l_kurtosis, gev_l_kurtosis_f32, lmoments::gev_l_kurtosis, shape }
+numbers! { gpd_l_kurtosis, gpd_l_kurtosis_f32, lmoments::gpd_l_kurtosis, shape }
+numbers! { gev_return_level, gev_return_level_f32, return_level::gev_return_level, period, loc, scale, shape }
+numbers! { gpd_return_level, gpd_return_level_f32, return_level::gpd_return_level, period, rate, threshold, scale, shape }
+numbers! { gev_return_period, gev_return_period_f32, return_level::gev_return_period, level, loc, scale, shape }
+numbers! { gpd_return_period, gpd_return_period_f32, return_level::gpd_return_period, level, rate, threshold, scale, shape }
+numbers! { gpd_mean_excess, gpd_mean_excess_f32, threshold::gpd_mean_excess, level, threshold, scale, shape }
+l_moments! { gev_l_moments, gev_l_moments_f32, lmoments::gev_l_moments, loc, scale, shape }
+l_moments! { gpd_l_moments, gpd_l_moments_f32, lmoments::gpd_l_moments, loc, scale, shape }
+gradient! { gev_return_level_gradient, gev_return_level_gradient_f32, return_level::gev_return_level_gradient, period, loc, scale, shape; "out_loc", "out_scale", "out_shape" }
+gradient! { gpd_return_level_gradient, gpd_return_level_gradient_f32, return_level::gpd_return_level_gradient, period, rate, threshold, scale, shape; "out_rate", "out_scale", "out_shape" }
+variance! { gev_return_level_variance, gev_return_level_variance_f32, return_level::gev_return_level_variance, period, loc, scale, shape }
+variance! { gpd_return_level_variance, gpd_return_level_variance_f32, return_level::gpd_return_level_variance, period, rate, threshold, scale, shape }
+interval! { gev_return_level_interval, gev_return_level_interval_f32, return_level::gev_return_level_interval, period, loc, scale, shape }
+interval! { gpd_return_level_interval, gpd_return_level_interval_f32, return_level::gpd_return_level_interval, period, rate, threshold, scale, shape }
+data! { l_moments_of, Bound<'py, PyAny>, sample_l_moments, sample_l_moments_f32, sample::sample_l_moments }
+data! { params_of, Bound<'py, PyAny>, gev_fit_pwm, gev_fit_pwm_f32, pwm_fit::gev_fit_pwm }
+data! { params_of, Bound<'py, PyAny>, gpd_fit_pwm, gpd_fit_pwm_f32, pwm_fit::gpd_fit_pwm, threshold }
+data! { params_of, Bound<'py, PyAny>, gev_fit_mle, gev_fit_mle_f32, gev_mle::gev_fit_mle }
+data! { params_of, Bound<'py, PyAny>, gpd_fit_mle, gpd_fit_mle_f32, gpd_mle::gpd_fit_mle, threshold }
+data! { number, f64, gev_log_likelihood, gev_log_likelihood_f32, likelihood::gev_log_likelihood, loc, scale, shape }
+data! { number, f64, gpd_log_likelihood, gpd_log_likelihood_f32, likelihood::gpd_log_likelihood, threshold, scale, shape }
+data! { number, f64, point_process_log_likelihood, point_process_log_likelihood_f32, likelihood::point_process_log_likelihood, threshold, blocks, loc, scale, shape }
+data! { number, f64, mean_excess, mean_excess_f32, threshold::mean_excess, threshold }
+data! { number, f64, intervals_extremal_index, intervals_extremal_index_f32, threshold::intervals_extremal_index, threshold }
+data! { vector, Bound<'py, PyTuple>, gev_score, gev_score_f32, likelihood::gev_score, loc, scale, shape }
+data! { matrix, Bound<'py, PyTuple>, gev_observed_information, gev_observed_information_f32, likelihood::gev_observed_information, loc, scale, shape }
+data! { vector, Bound<'py, PyTuple>, gpd_score, gpd_score_f32, likelihood::gpd_score, threshold, scale, shape }
+data! { matrix, Bound<'py, PyTuple>, gpd_observed_information, gpd_observed_information_f32, likelihood::gpd_observed_information, threshold, scale, shape }
+data! { vector, Bound<'py, PyTuple>, gpd_profile_log_likelihood, gpd_profile_log_likelihood_f32, gpd_mle::gpd_profile_log_likelihood, threshold, shape }
+data! { vector, Bound<'py, PyTuple>, gpd_shape_profile_interval, gpd_shape_profile_interval_f32, gpd_mle::gpd_shape_profile_interval, threshold, critical }
+data_count! { gev_r_largest_log_likelihood, f64 }
+data_count! { gev_r_largest_log_likelihood_f32, f32 }
+data_index! { count, usize, runs_cluster_count, runs_cluster_count_f32, threshold::runs_cluster_count, threshold; run }
+data_index! { number, f64, runs_extremal_index, runs_extremal_index_f32, threshold::runs_extremal_index, threshold; run }
+data_index! { number, f64, hill_estimator, hill_estimator_f32, threshold::hill_estimator; k }
+data_index! { number, f64, moment_estimator, moment_estimator_f32, threshold::moment_estimator; k }
+data_index! { number, f64, pickands_estimator, pickands_estimator_f32, threshold::pickands_estimator; k }
+
+/// Adds the functions to the module.
+macro_rules! add_all {
+    ($module:ident; $($f:ident),+ $(,)?) => {
+        $($module.add_function(wrap_pyfunction!($f, $module)?)?;)+
+    };
+}
+
+/// Adds every public function of the ctypes package to the module.
+pub(crate) fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_all!(module;
+        gev_pdf, gev_pdf_f32, gev_ln_pdf, gev_ln_pdf_f32, gev_cdf, gev_cdf_f32, gev_sf, gev_sf_f32,
+        gev_quantile, gev_quantile_f32, gpd_pdf, gpd_pdf_f32, gpd_ln_pdf, gpd_ln_pdf_f32,
+        gpd_cdf, gpd_cdf_f32, gpd_sf, gpd_sf_f32, gpd_quantile, gpd_quantile_f32,
+        gev_mean, gev_mean_f32, gev_variance, gev_variance_f32, gpd_mean, gpd_mean_f32,
+        gpd_variance, gpd_variance_f32, gev_l_kurtosis, gev_l_kurtosis_f32,
+        gpd_l_kurtosis, gpd_l_kurtosis_f32, gev_return_level, gev_return_level_f32,
+        gpd_return_level, gpd_return_level_f32, gev_return_period, gev_return_period_f32,
+        gpd_return_period, gpd_return_period_f32, gpd_mean_excess, gpd_mean_excess_f32,
+        gev_l_moments, gev_l_moments_f32, gpd_l_moments, gpd_l_moments_f32,
+        gev_return_level_gradient, gev_return_level_gradient_f32,
+        gpd_return_level_gradient, gpd_return_level_gradient_f32,
+        gev_return_level_variance, gev_return_level_variance_f32,
+        gpd_return_level_variance, gpd_return_level_variance_f32,
+        gev_return_level_interval, gev_return_level_interval_f32,
+        gpd_return_level_interval, gpd_return_level_interval_f32,
+        sample_l_moments, sample_l_moments_f32, gev_fit_pwm, gev_fit_pwm_f32,
+        gpd_fit_pwm, gpd_fit_pwm_f32, gev_fit_mle, gev_fit_mle_f32, gpd_fit_mle, gpd_fit_mle_f32,
+        gev_log_likelihood, gev_log_likelihood_f32, gpd_log_likelihood, gpd_log_likelihood_f32,
+        point_process_log_likelihood, point_process_log_likelihood_f32,
+        mean_excess, mean_excess_f32, intervals_extremal_index, intervals_extremal_index_f32,
+        gev_score, gev_score_f32, gev_observed_information, gev_observed_information_f32,
+        gpd_score, gpd_score_f32, gpd_observed_information, gpd_observed_information_f32,
+        gpd_profile_log_likelihood, gpd_profile_log_likelihood_f32,
+        gpd_shape_profile_interval, gpd_shape_profile_interval_f32,
+        gev_r_largest_log_likelihood, gev_r_largest_log_likelihood_f32,
+        runs_cluster_count, runs_cluster_count_f32, runs_extremal_index, runs_extremal_index_f32,
+        hill_estimator, hill_estimator_f32, moment_estimator, moment_estimator_f32,
+        pickands_estimator, pickands_estimator_f32,
+    );
+    Ok(())
 }
