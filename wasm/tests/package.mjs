@@ -16,7 +16,7 @@ const wasmName = "ricemath_extreme.wasm";
 const work = mkdtempSync(join(tmpdir(), "rm-extreme-npm-"));
 const env = {...process.env, npm_config_cache: join(work, "cache"), npm_config_update_notifier: "false"};
 /** @param {string} command @param {string[]} args @param {string} cwd */
-const run = (command, args, cwd) => execFileSync(command, args, {cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"]});
+const run = (command, args, cwd) => execFileSync(command, args, {cwd, env, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "inherit"]});
 
 let packed;
 before(() => {
