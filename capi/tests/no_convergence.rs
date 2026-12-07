@@ -46,33 +46,32 @@ mod tests {
         let p32 = gpd.map(f32::from_f64);
         let mut detail = blank();
         let mut out = marker::<f64>();
-        // SAFETY: the data, output and detail storage is live and valid for each call.
-        let codes = unsafe {
-            [
-                rm_extreme_gev_fit_mle(gev.as_ptr(), gev.len(), &raw mut out, &raw mut detail),
-                rm_extreme_gpd_fit_mle(gpd.as_ptr(), gpd.len(), 0.0, &raw mut out, &raw mut detail),
-            ]
+        // SAFETY: the data, output and detail storage is live and valid for the call.
+        let gev_code = unsafe {
+            rm_extreme_gev_fit_mle(gev.as_ptr(), gev.len(), &raw mut out, &raw mut detail)
         };
+        // SAFETY: the data, output and detail storage is live and valid for the call.
+        let gpd_code = unsafe {
+            rm_extreme_gpd_fit_mle(gpd.as_ptr(), gpd.len(), 0.0, &raw mut out, &raw mut detail)
+        };
+        let codes = [gev_code, gpd_code];
         assert_eq!(out, marker::<f64>());
         let mut out32 = marker::<f32>();
-        // SAFETY: the data, output and detail storage is live and valid for each call.
-        let codes32 = unsafe {
-            [
-                rm_extreme_gev_fit_mle_f32(
-                    g32.as_ptr(),
-                    g32.len(),
-                    &raw mut out32,
-                    &raw mut detail,
-                ),
-                rm_extreme_gpd_fit_mle_f32(
-                    p32.as_ptr(),
-                    p32.len(),
-                    0.0,
-                    &raw mut out32,
-                    &raw mut detail,
-                ),
-            ]
+        // SAFETY: the data, output and detail storage is live and valid for the call.
+        let gev32_code = unsafe {
+            rm_extreme_gev_fit_mle_f32(g32.as_ptr(), g32.len(), &raw mut out32, &raw mut detail)
         };
+        // SAFETY: the data, output and detail storage is live and valid for the call.
+        let gpd32_code = unsafe {
+            rm_extreme_gpd_fit_mle_f32(
+                p32.as_ptr(),
+                p32.len(),
+                0.0,
+                &raw mut out32,
+                &raw mut detail,
+            )
+        };
+        let codes32 = [gev32_code, gpd32_code];
         assert_eq!(out32, marker::<f32>());
         for code in codes.into_iter().chain(codes32) {
             assert_eq!(code & 0xff, RM_EXTREME_NO_CONVERGENCE, "code {code}");
