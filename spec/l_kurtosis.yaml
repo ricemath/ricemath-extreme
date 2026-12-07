@@ -10,6 +10,7 @@ signatures: |
 summary: "the L-kurtosis t4 of the GEV and GPD distributions"
 fixture: ../data/l_kurtosis.tsv gev_l_kurtosis
 formula: "GEV: t4 = (5 a(4) - 10 a(3) + 6 a(2)) / a(2), a(c) = (c^xi - 1) / xi with its exact limit at zero; GPD: t4 = (1 + xi)(2 + xi) / ((3 - xi)(4 - xi))"
+evaluation: "GEV: expand the canceling numerator through shape degree 23 for |shape| <= 1, then divide by ln(2) exprel(shape ln(2)); use the closed form outside that interval"
 range_note: "shape finite; shape >= 1: NoValue; invalid input name shape"
 citations:
   - source: "The definitions of the distributions and the estimators; no source text was read"
