@@ -5,28 +5,8 @@
 //! Public signatures:
 //!
 //! ```text
-//! /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and location/threshold and scale in U; log likelihood depends on U.
-/// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gev_log_likelihood;
-/// assert!(gev_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error>
-//! /// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and location/threshold and scale in U; log likelihood depends on U.
-/// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gpd_log_likelihood;
-/// assert!(gpd_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gpd_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gpd_log_likelihood<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<T, Error>
+//! pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error>
+//! pub fn gpd_log_likelihood<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<T, Error>
 //! ```
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
@@ -82,6 +62,16 @@ use crate::special::log1p_ratio;
 ///
 /// [`crate::gev_ln_pdf`] evaluates one log density.
 /// [`crate::gev_fit_mle`] estimates parameters from the sample.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data and location/threshold and scale in U; log likelihood depends on U.
+/// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::likelihood::gev_log_likelihood;
+/// assert!(gev_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+/// assert!(gev_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_params(loc, scale, shape)?;
@@ -129,6 +119,16 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 ///
 /// [`crate::gpd_ln_pdf`] evaluates one log density.
 /// [`crate::gpd_fit_mle`] estimates parameters from the sample.
+/// # Evaluation
+/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
+/// Method coefficients supplied as f64 are rounded to the caller type before use.
+/// Units: data and location/threshold and scale in U; log likelihood depends on U.
+/// Provenance: definitions in `spec/likelihood.yaml`; source text read status is recorded there.
+/// ```
+/// use ricemath_extreme::likelihood::gpd_log_likelihood;
+/// assert!(gpd_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+/// assert!(gpd_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+/// ```
 pub fn gpd_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -363,201 +363,5 @@ fn derivatives<T: Float>(
         let inv2 = inv * inv;
         let ms = q * q * inv2;
         let mx = q * z * inv2;
-        let sx = q * z * z * inv2;
-        let ddl = [
-            [-shape * ms, ms, mx],
-            [ms, q * q * z * (T::TWO + u) * inv2, sx],
-            [mx, sx, z * z * z * rpp],
-        ];
-        for (i, ((g, row), (&li, second))) in score
-            .iter_mut()
-            .zip(&mut info)
-            .zip(dl.iter().zip(ddl))
-            .enumerate()
-        {
-            *g =
-                *g + (a * li - if i == 1 { q } else { T::ZERO } - if i == 2 { l } else { T::ZERO });
-            for (j, ((h, lij), &lj)) in row.iter_mut().zip(second).zip(&dl).enumerate() {
-                let cross =
-                    (if i == 2 { lj } else { T::ZERO }) + (if j == 2 { li } else { T::ZERO });
-                let term = if !gev && ((i == 1 && j == 2) || (i == 2 && j == 1)) {
-                    // This cross derivative vanishes exactly at z=1.
-                    q * z * (z - T::ONE) * inv2
-                } else {
-                    -(a * lij - e * (li * lj) - cross
-                        + if i == 1 && j == 1 { q * q } else { T::ZERO })
-                };
-                *h = *h + term;
-            }
-        }
-    }
-    Ok((score, info))
-}
-
-/// Check every requested result component for overflow.
-fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
-    for &x in &v {
-        value(x)?;
-    }
-    Ok(v)
-}
-
-/// Score of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
-///
-/// # Usage
-/// Use this for the gradient of [`gev_log_likelihood`] at supplied parameters.
-/// `data` holds at least one finite value; `scale` is positive; the result order is `(loc, scale, shape)`.
-///
-/// # See also
-/// [`gev_observed_information`] gives the second derivatives.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
-/// Returns [`Error::NoValue`] outside the open support or for a nonfinite result.
-///
-/// # Examples
-/// ```
-/// use ricemath_extreme::likelihood::gev_score;
-/// assert_eq!(gev_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [0.0, -1.0, 0.0]);
-/// ```
-/// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and scale in U; score in inverse parameter units, ordered (loc, scale, shape).
-/// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gev_score;
-/// assert!(gev_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T; 3], Error> {
-    finite_vector(derivatives(data, loc, scale, shape, true)?.0)
-}
-
-/// Negative Hessian of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
-///
-/// # Usage
-/// Use this for the curvature of [`gev_log_likelihood`] at supplied parameters.
-/// The matrix is the information, not a covariance matrix; invert it before you use it as one.
-///
-/// # See also
-/// [`gev_score`] gives the first derivatives.
-/// [`crate::return_level::gev_return_level_variance`] takes a covariance matrix in the same order.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] naming data, loc, scale or shape in signature order.
-/// Returns [`Error::NoValue`] outside the open support or for a nonfinite result.
-///
-/// # Examples
-/// ```
-/// use ricemath_extreme::likelihood::gev_observed_information;
-/// let info = gev_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
-/// assert_eq!(info[0][0], 1.0);
-/// ```
-/// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and scale in U; entry (i,j) in 1/(unit_i unit_j), ordered (loc, scale, shape).
-/// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gev_observed_information;
-/// assert!(gev_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gev_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gev_observed_information<T: Float>(
-    data: &[T],
-    loc: T,
-    scale: T,
-    shape: T,
-) -> Result<[[T; 3]; 3], Error> {
-    let info = derivatives(data, loc, scale, shape, true)?.1;
-    for row in info {
-        finite_vector(row)?;
-    }
-    Ok(info)
-}
-
-/// Score of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
-///
-/// # Usage
-/// Use this for the gradient of [`gpd_log_likelihood`] at supplied parameters.
-/// Pass observations in original units; the result order is `(scale, shape)`.
-///
-/// # See also
-/// [`gpd_observed_information`] gives the second derivatives.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.
-/// Returns [`Error::NoValue`] outside the support or for a nonfinite result.
-///
-/// # Examples
-/// ```
-/// use ricemath_extreme::likelihood::gpd_score;
-/// assert_eq!(gpd_score(&[0.0_f64], 0.0, 1.0, 0.0).unwrap(), [-1.0, 0.0]);
-/// ```
-/// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and scale in U; score in inverse parameter units, ordered (scale, shape).
-/// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gpd_score;
-/// assert!(gpd_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gpd_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<[T; 2], Error> {
-    let [_, s, x] = derivatives(data, threshold, scale, shape, false)?.0;
-    finite_vector([s, x])
-}
-
-/// Negative Hessian of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
-///
-/// # Usage
-/// Use this for the curvature of [`gpd_log_likelihood`] at supplied parameters.
-/// The matrix is the information, not a covariance matrix, and has no entry for the exceedance rate.
-///
-/// # See also
-/// [`gpd_score`] gives the first derivatives.
-///
-/// # Errors
-/// Returns [`Error::InvalidInput`] naming data, threshold, scale or shape in signature order.
-/// Returns [`Error::NoValue`] outside the support or for a nonfinite result.
-///
-/// # Examples
-/// ```
-/// use ricemath_extreme::likelihood::gpd_observed_information;
-/// let info = gpd_observed_information(&[0.0_f64], 0.0, 1.0, 0.0).unwrap();
-/// assert_eq!(info[0][0], -1.0);
-/// ```
-/// # Evaluation
-/// Arithmetic uses the caller type (`f32` or `f64`); libm uses the matching width.
-/// Method coefficients supplied as f64 are rounded to the caller type before use.
-/// Units: data and scale in U; entry (i,j) in 1/(unit_i unit_j), ordered (scale, shape).
-/// Provenance: definitions in `spec/likelihood_info.yaml`; source text read status is recorded there.
-/// ```
-/// use ricemath_extreme::likelihood::gpd_observed_information;
-/// assert!(gpd_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// assert!(gpd_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
-/// ```
-pub fn gpd_observed_information<T: Float>(
-    data: &[T],
-    threshold: T,
-    scale: T,
-    shape: T,
-) -> Result<[[T; 2]; 2], Error> {
-    let [_, [_, ss, sx], [_, xs, xx]] = derivatives(data, threshold, scale, shape, false)?.1;
-    Ok([finite_vector([ss, sx])?, finite_vector([xs, xx])?])
-}
-
-#[cfg(test)]
-mod mutation_tests {
-    use super::ratio_derivatives;
-
-    #[test]
-    fn half_boundary_first_derivative() {
-        // At 1/2 the derivative reduces to 4/3 - 4 ln(3/2).
-        let expected = 4.0 / 3.0 - 4.0 * libm::log(1.5);
-        let (first, _) = ratio_derivatives(0.5_f64, 2.0 * libm::log(1.5));
-        assert_eq!(first.to_bits(), expected.to_bits());
-    }
-}
+        let sx = q * z * 
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5638 bytes)
