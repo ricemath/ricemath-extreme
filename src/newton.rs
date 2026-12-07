@@ -127,6 +127,19 @@ mod tests {
     }
 
     #[test]
+    fn back_substitution_uses_the_solved_components() {
+        // Given H = [[1, 1], [0, 1]] and g = [-3, -1], H d = -g has the exact solution d = [2, 1];
+        // the first component needs the sum of the products of the solved components.
+        let d = direction([[1.0_f64, 1.0], [0.0, 1.0]], [-3.0, -1.0]).unwrap();
+        assert_eq!(d.map(f64::to_bits), [2.0_f64.to_bits(), 1.0_f64.to_bits()]);
+        // Given three unknowns, two products are summed: H = [[1, 1, 1], [0, 1, 1], [0, 0, 1]],
+        // g = [-3, -2, -1] gives d = [1, 1, 1].
+        let h = [[1.0_f64, 1.0, 1.0], [0.0, 1.0, 1.0], [0.0, 0.0, 1.0]];
+        let d = direction(h, [-3.0, -2.0, -1.0]).unwrap();
+        assert_eq!(d.map(f64::to_bits), [1.0_f64.to_bits(); 3]);
+    }
+
+    #[test]
     fn nonfinite_pivot_is_rejected() {
         assert_eq!(direction([[f64::INFINITY]], [1.0]), None);
     }
