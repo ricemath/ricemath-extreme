@@ -536,6 +536,7 @@ mod tests {
                 .find(|c| c.function == function && c.error == "-")
                 .unwrap();
             let mut edits: Vec<Case> = Vec::new();
+            let mut nan_edits: Vec<Case> = Vec::new();
             for i in 0..6 {
                 if row.a[i].is_nan() {
                     continue;
@@ -543,6 +544,9 @@ mod tests {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
                     let mut c = row.clone();
                     c.a[i] = bad;
+                    if bad.is_nan() {
+                        nan_edits.push(c.clone());
+                    }
                     edits.push(c);
                 }
             }
@@ -550,7 +554,18 @@ mod tests {
                 let mut c = row.clone();
                 if !c.data.is_empty() {
                     c.data[0] = value;
+                    if value.is_nan() {
+                        nan_edits.push(c.clone());
+                    }
                     edits.push(c);
+                }
+            }
+            // The invariant that the Go and Python binding tests check: NaN in any
+            // numeric argument or data value is an InvalidInput error (C kind 1).
+            for c in &nan_edits {
+                let (out, rust) = run64(c);
+                if !matches!(rust, Err(Error::InvalidInput { .. })) || out.code & 0xff != 1 {
+                    differences.push(format!("{function} NaN {:?}: {out:?} {rust:?}", c.a));
                 }
             }
             for n in [0, usize::MAX] {
