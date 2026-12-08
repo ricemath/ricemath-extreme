@@ -61,14 +61,14 @@ def test_document_sections_and_api() -> None:
 def test_repository_python_entries() -> None:
     """Given repository indexes, when read, then Python appears in each requested section."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    start = readme.index("\n## JavaScript and WebAssembly\n")
-    python = readme.index("\n## Python\n", start)
+    languages = readme.index("\n## Other languages\n")
+    python = readme.index("\n### Python\n", languages)
     licence = readme.index("\n## Citations and licence\n", python)
-    section = readme[python:licence]
+    section = readme[python:licence].split("\n### ", 2)[1]
     for text in (
         "python/pyrmathextreme",
         "ctypes",
-        "not published",
+        "not yet published",
         "[docs/python.md](docs/python.md)",
     ):
         assert text in section

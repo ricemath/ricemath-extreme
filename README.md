@@ -1,53 +1,38 @@
 # ricemath-extreme
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate calculates extreme value statistics in Rust.
+It is for engineers and scientists who study rare high values, such as floods, wind speeds or loads.
+It gives the generalized extreme value (GEV) distribution for block maxima.
+It gives the generalized Pareto distribution (GPD) for threshold exceedances.
+It also gives return levels in data units, Hosking probability-weighted moments (PWM, the L-moment method) and maximum likelihood fits.
 
-Updated: 2026-12-07 19:03:32 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 28
-Commits to the 500 close: 472
+- `no_std`: the default feature is `std`, and you can disable it.
+- No allocation: the crate allocates nothing.
+- No unsafe code: the crate forbids unsafe code.
+- `f32` and `f64`: the sealed `Float` trait supports only these two types.
+- All transcendental math goes through `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 113 | 1 | 1 | 1 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- `EXTREME-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW`
-
-Last cycle close: dev-001 → dev-002 at 2026-12-05 03:45:19 UTC
-<!-- factory-progress:end -->
-
-Extreme value statistics in Rust for engineers and scientists: generalized extreme value (GEV) block maxima and generalized Pareto (GPD) threshold exceedances, return levels in data units, Hosking probability-weighted moments (PWM, the L-moment method), and maximum likelihood fits.
-
-## What you can compute
-
-- [Compute GEV and GPD densities, probabilities, and quantiles](docs/guide/gev-gpd-probabilities-and-quantiles.md).
-- [Compute return levels from return periods](docs/guide/return-levels-from-return-periods.md).
-- [Compute means, variances, and sample or distribution L-moments](docs/guide/moments-and-l-moments.md).
-- [Fit GEV and GPD parameters with PWM or maximum likelihood](docs/guide/fit-gev-gpd-parameters.md).
-- [Compute mean excess to assess a threshold](docs/guide/mean-excess-for-threshold-selection.md).
-
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a page.
-The function index below covers the implemented API.
-
-## Install and compute a return level
-
-Version 0.1.0 is prepared but not published; `publish = false` remains set.
-Use a local checkout now, with `path` pointing to that checkout in your Cargo dependencies:
-
-```toml
-[dependencies]
-ricemath-extreme = { version = "0.1.0", path = "../ricemath-extreme" }
+```sh
+cargo add ricemath-extreme
 ```
 
-Compute the level exceeded with probability `1 / period` per block.
-If each block represents one year, the period counts years; the returned level keeps the data unit.
-This example uses the public crate root and runs in [tests/doc_examples.rs](tests/doc_examples.rs).
-In a function returning `Result<(), ricemath_extreme::Error>`:
+Or add this line to the `[dependencies]` section of Cargo.toml:
+
+```toml
+ricemath-extreme = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example calculates the level that a block maximum exceeds with probability `1 / period`.
+If each block is one year, the period counts years.
+The level keeps the unit of the data.
+The example uses the public crate root and runs in [tests/doc_examples.rs](tests/doc_examples.rs).
+Put it in a function that returns `Result<(), ricemath_extreme::Error>`:
 
 ```rust
 use ricemath_extreme::{gev_return_level, gev_sf};
@@ -62,16 +47,28 @@ assert!((exceedance * period - 1.0).abs() < 1e-12);
 assert!(level > loc);
 ```
 
+## What you can calculate
+
+- [Compute GEV and GPD densities, probabilities, and quantiles](docs/guide/gev-gpd-probabilities-and-quantiles.md).
+- [Compute return levels from return periods](docs/guide/return-levels-from-return-periods.md).
+- [Compute means, variances, and sample or distribution L-moments](docs/guide/moments-and-l-moments.md).
+- [Fit GEV and GPD parameters with PWM or maximum likelihood](docs/guide/fit-gev-gpd-parameters.md).
+- [Compute mean excess to assess a threshold](docs/guide/mean-excess-for-threshold-selection.md).
+
+To choose a page, use the [guide index and “Which function do I need?” map](docs/guide/index.md).
+The function table below shows the full API.
+
 ## Find a function
 
-Every function below is re-exported by [src/lib.rs](src/lib.rs).
-All return `Result<_, Error>`. `U` denotes the caller's data unit; the crate performs no unit conversion.
-`x`, `loc`, `scale`, `threshold`, `level`, and sample values have unit `U`.
-`shape` (`xi`), probability `p`, and exceedance rate `rate` are dimensionless.
-`period` is a dimensionless count of blocks or observations, as indicated.
-`Params` contains `loc` and `scale` in `U`, and dimensionless `shape`.
-`LMoments` contains `l1`, `l2`, `l3` in `U`, and dimensionless L-skewness `t3`.
-Log densities use the numerical density in the chosen unit `1/U`; changing units changes their values.
+[src/lib.rs](src/lib.rs) re-exports every function below.
+All functions return `Result<_, Error>`.
+`U` is the data unit of the caller. The crate does no unit conversion.
+`x`, `loc`, `scale`, `threshold`, `level` and sample values have the unit `U`.
+`shape` (`xi`), the probability `p` and the exceedance rate `rate` are dimensionless.
+`period` is a dimensionless count of blocks or of observations, as the table shows.
+`Params` contains `loc` and `scale` in `U`, and a dimensionless `shape`.
+`LMoments` contains `l1`, `l2` and `l3` in `U`, and the dimensionless L-skewness `t3`.
+Log densities use the density in the unit `1/U`. If you change the unit, their values change.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -106,63 +103,95 @@ Log densities use the numerical density in the chosen unit `1/U`; changing units
 The shape follows Coles: `xi > 0` gives a heavy upper tail.
 At `xi = 0`, the GEV is Gumbel and the GPD is exponential.
 For scipy comparisons, `genextreme` uses `c = -xi` and `genpareto` uses `c = xi`.
-For the GPD, `loc` is the known threshold; fitted `Params.loc` keeps that threshold.
+For the GPD, `loc` is the known threshold. The fitted `Params.loc` keeps that threshold.
 
 ## Check errors and input rules
 
-Every numeric input must be finite. Scale must be positive; probabilities must lie in `[0, 1]`.
-Inputs are checked in signature order. [Error](src/error.rs) is a non-exhaustive enum:
+Every numeric input must be finite. Scale must be positive. Probabilities must be in `[0, 1]`.
+The functions check inputs in signature order. [Error](src/error.rs) is a non-exhaustive enum:
 
-- `InvalidInput { name, reason }`: a non-finite argument, invalid scale or probability, invalid period or rate, too few observations, unsorted PWM/L-moment data, or GPD fit data below the threshold.
-- `NoValue { reason }`: valid inputs with no finite result, including overflow, unbounded quantile endpoints, log densities or likelihood observations outside support, divergent moments, and degenerate fits or L-moments. Mean excess also returns this when no sample value exceeds the threshold, or the GPD conditioning level reaches its upper end. A GPD return level below its threshold (`period * rate < 1`) has no value.
-- `NoConvergence { reason }`: an iterative solver reaches its step limit before meeting its stop rule.
+- `InvalidInput { name, reason }`: a non-finite argument, an incorrect scale or probability, an incorrect period or rate, too few observations, unsorted PWM or L-moment data, or GPD fit data below the threshold.
+- `NoValue { reason }`: the inputs are valid, but no finite result exists. Examples are overflow, unbounded quantile endpoints, log densities or likelihood observations outside support, divergent moments, and degenerate fits or L-moments. Mean excess also returns this when no sample value is above the threshold, or when the GPD conditioning level reaches its upper end. A GPD return level below its threshold (`period * rate < 1`) has no value.
+- `NoConvergence { reason }`: an iterative solver reaches its step limit before it meets its stop rule.
 
-With `z = (x - loc) / scale`, support requires `1 + xi * z > 0`; GPD also requires `z >= 0`.
-Outside support, densities return zero, log densities return `NoValue`, and CDF/SF return the appropriate zero or one.
+With `z = (x - loc) / scale`, support requires `1 + xi * z > 0`. The GPD also requires `z >= 0`.
+Outside support, densities return zero and log densities return `NoValue`. CDF and SF return zero or one, as applicable.
 For constant data, sample L-moments and maximum likelihood fits return `NoValue`.
-PWM fits require positive sample L-scale; GEV PWM also needs a shape root and GPD PWM needs shape < 1.
-Threshold selection stays with the caller; mean excess is a diagnostic.
+PWM fits require a positive sample L-scale. GEV PWM also needs a shape root, and GPD PWM needs shape < 1.
+The caller selects the threshold. Mean excess is only a diagnostic.
 
-The sealed `Float` trait supports only `f32` and `f64`. Use a suffix such as `100.0_f32` or `100.0_f64` to select the type.
-The crate allocates nothing and forbids unsafe code. All transcendental math goes through `libm`.
-For `no_std`, set `default-features = false` on the dependency above. The default feature is `std`.
+Use a suffix such as `100.0_f32` or `100.0_f64` to select the number type.
 
 ## Understand accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 27 functions: f64 has 5,909 value rows and 924 error rows; f32 has 5,728 value rows and 1,042 error rows, all expected errors matched.
-Route O checks reference values from mpmath at 60 digits (sample L-moments use exact rational arithmetic); independent route S cross-checks the oracle.
-Route X has 5,210 f64 and 5,026 f32 comparison rows from scipy/numpy float64; distribution L-moments, PWM fits, and GPD mean excess use route S instead.
-Route P checks identities and properties in Rust tests; the report does not count these tests or route S calculations separately.
-`worst` measures absolute oracle error divided by machine epsilon and the condition scale from [PLAN.md, C9](PLAN.md#design-points); each fixture sets its factor `k`.
-These are measured fixture results, not exhaustive error bounds over the input domain; speed is not measured.
+The [validation report](docs/validation-report.json) covers 27 functions.
+For f64, it has 5,909 value rows and 924 error rows. For f32, it has 5,728 value rows and 1,042 error rows. All expected errors match.
+Route O checks reference values from mpmath at 60 digits. Sample L-moments use exact rational arithmetic.
+An independent route S cross-checks the oracle.
+Route X has 5,210 f64 and 5,026 f32 comparison rows from scipy and numpy float64.
+Distribution L-moments, PWM fits and GPD mean excess use route S instead.
+Route P checks identities and properties in Rust tests. The report does not count these tests or the route S calculations separately.
+`worst` is the absolute oracle error divided by machine epsilon and the condition scale from [PLAN.md, C9](PLAN.md#design-points). Each fixture sets its factor `k`.
+These are measured fixture results, not error bounds over the full input domain. Speed is not measured.
 
-## C library
+Per-function rustdoc evaluation links describe f32 and f64 arithmetic, units and provenance.
+The [scope ledger](docs/sverif/expansion.md) shows which additions are implemented and which are excluded.
 
-The C library `capi/` exposes the 31 functions listed in [docs/c-api.md](docs/c-api.md) to C with the bits of the Rust result.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-The C library is not published.
+## Other languages
 
-A pure Go port of every function is in `go/` (package `extreme`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A Perl binding in `perl/` calls the C library through FFI::Platypus; it is not on CPAN, see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+### Python
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## JavaScript and WebAssembly
-
-The private JavaScript wrapper calls the WebAssembly module from Node or a browser in f64 and f32.
-It is not published; see [docs/wasm.md](docs/wasm.md) for build steps, usage rules and a gate-checked Node example.
-
-## Python
-
-The local `python/pyrmathextreme` package calls the C library through ctypes.
+The repository of this crate also contains a binding over the C library for Python (`python/pyrmathextreme`, through ctypes).
 Its PyPI package name is `pyrmathextreme` (platform wheels with the C library inside).
-It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains the C library for C (`capi/`, 31 functions with the bits of the Rust result, `unsafe` only at the C boundary).
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over a WebAssembly module for JavaScript, in f64 and f32.
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `extreme`, standard library only).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl, through FFI::Platypus.
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the WebAssembly module for Excel, as an Office add-in.
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows, as an XLL add-in.
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The [specs](spec/) and [provenance record](PROVENANCE.md) record these sources.
-The formulas were written from mathematical definitions; no source text was read for the seed.
+The [specs](spec/) and the [provenance record](PROVENANCE.md) record these sources.
+The formulas come from mathematical definitions. No source text was read for the seed.
 
 - Coles, S. (2001), *An Introduction to Statistical Modeling of Extreme Values*. Springer. `read: none`; locator: `missing`.
 - Hosking, J. R. M., Wallis, J. R. and Wood, E. F. (1985), *Estimation of the generalized extreme-value distribution by the method of probability-weighted moments*. Technometrics 27. `read: none`; locator: `missing`.
@@ -171,6 +200,3 @@ The formulas were written from mathematical definitions; no source text was read
 - mpmath 1.4.1, numpy 2.5.5, and scipy 1.18.1 (BSD-3-Clause): oracle and comparison values only; source code not read. Specs record scipy/numpy citations as `read: none`, with locator `route X values only; source not read`.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material.
-Development cycle dev-002 starts from main commit 67343da1556b0de3d37c4072d55a870f57030c96.
-
-Per-function rustdoc evaluation links describe f32/f64 arithmetic, units and provenance; the [scope ledger](docs/sverif/expansion.md) distinguishes implemented additions from exclusions.
