@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-extreme"
 Documentation = "https://github.com/ricemath/ricemath-extreme/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-extreme-rust"
 Issues = "https://github.com/ricemath/ricemath-extreme/issues"
+Install = "https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md"
 
 # One abi3 wheel per platform: the pyo3 module pyrmathextreme/_native_pyo3 and the ctypes layer
 # (the Python files of pyrmathextreme/ and the C library of capi/ in pyrmathextreme/_lib/).

@@ -23,6 +23,7 @@ A wheel has no runtime dependency. It uses only the Python standard library.
 Each wheel holds a compiled pyo3 module and a `ctypes` layer with the C library.
 The package uses the `ctypes` layer if it cannot import the compiled module.
 `pyrmathextreme.BACKEND` is `"pyo3"` or `"ctypes"`.
+Read the [install guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-extreme/blob/main/docs/python-notes.md).
 
 ## Example
 
