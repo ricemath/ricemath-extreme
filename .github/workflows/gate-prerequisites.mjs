@@ -351,7 +351,7 @@ async function checkWasmTypes() {
 
 // The retired-runner check of the gate: a workflow naming macos-13 or macos-14 fails; current runners pass.
 function runRetiredCheck(dir) {
-  const script = 'set -e; eval "$(sed -n "/^check_retired_runners()/,/^}/p" "$1")"; check_retired_runners "$2"';
+  const script = 'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }; eval "$(sed -n "/^check_retired_runners()/,/^}/p" "$1")"; check_retired_runners "$2"';
   return spawnSync('bash', ['-c', script, 'bash', gate, dir], { encoding: 'utf8' });
 }
 
