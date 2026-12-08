@@ -35,7 +35,7 @@ fn given_different_versions_when_the_gate_check_runs_then_it_fails() -> io::Resu
     let same = manifest("differ-same.toml", "version = \"0.1.1\"")?;
     assert!(check(&cargo, &same)?);
     for (name, line) in [
-        ("differ-old.toml", "version = \"0.1.0\""),
+        ("differ-old.toml", "version = \"0.2.0\""),
         ("differ-longer.toml", "version = \"0.1.10\""),
         ("differ-none.toml", "name = \"x\""),
     ] {
