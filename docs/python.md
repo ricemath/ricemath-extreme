@@ -1,10 +1,50 @@
 # Python
 
+## Install
+
+```sh
+pip install pyrmathextreme
+```
+
+```python
+import pyrmathextreme
+```
+
+The package needs Python 3.11 or later. It has no runtime dependency.
+Each wheel is an abi3 platform wheel (`pyrmathextreme-0.1.0-cp311-abi3-<platform>.whl`).
+Wheels are built for Linux x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64.
+A wheel holds the pyo3 module `pyrmathextreme/_native_pyo3`.
+It also holds the `ctypes` layer with the C library in `pyrmathextreme/_lib/`.
+
+### Build from source
+
+You need cargo and maturin. Run these commands from the repository root:
+
+```sh
+cargo build --release --locked -p ricemath-extreme-capi
+mkdir -p python/pyrmathextreme/_lib
+cp target/release/libricemath_extreme_capi.so python/pyrmathextreme/_lib/
+cd python
+maturin build --release --locked --out ../wheelhouse
+```
+
+The library name above is for Linux.
+On macOS, copy `libricemath_extreme_capi.dylib`. On Windows, copy `ricemath_extreme_capi.dll`.
+
+The wheel step of `tools/gate.sh` uses maturin when it is installed.
+The gate runs offline.
+Without maturin, it builds the pyo3 module with `cargo build --offline --locked`.
+Then `tools/build_wheel_offline.py` packs the same wheel layout.
+The step is never SKIPPED.
+It installs the wheel in a fresh virtual environment.
+It checks that `import pyrmathextreme` uses the compiled `pyrmathextreme._native_pyo3`.
+Then it runs the fixture replay through that module.
+
 ## Status
 
-The package `python/pyrmathextreme` is named `pyrmathextreme` on PyPI. It is not published yet:
-`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts only.
-It uses only the Python standard library at runtime. Tests use pytest.
+The package name on PyPI is `pyrmathextreme`. Its source is in `python/pyrmathextreme`.
+`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts.
+The package uses only the Python standard library at runtime. Tests use pytest.
 
 ## The wheel uses the compiled pyo3 module
 
@@ -44,35 +84,6 @@ in Rust is a larger part of the time, so the gain is smaller.
 
 `ctypes` ships with Python and loads the shared C library directly, without an extension build.
 It is kept as the fallback when the compiled module is absent.
-
-## Install
-
-```sh
-pip install pyrmathextreme
-```
-
-```python
-import pyrmathextreme
-```
-
-Each wheel is an abi3 platform wheel (`pyrmathextreme-0.1.0-cp311-abi3-<platform>.whl`) for Linux
-x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64. It holds the pyo3 module
-`pyrmathextreme/_native_pyo3` and the ctypes layer with the C library in `pyrmathextreme/_lib/`. To
-build a wheel from this checkout (needs cargo and maturin), copy the C library into
-`python/pyrmathextreme/_lib/` first (as `tools/gate.sh` does), then:
-
-```sh
-cargo build --offline --locked --release -p ricemath-extreme-capi
-mkdir -p python/pyrmathextreme/_lib
-cp target/release/libricemath_extreme_capi.so python/pyrmathextreme/_lib/
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
-```
-
-The wheel step of `tools/gate.sh` uses maturin when it is installed. The gate runs offline, so on
-a machine without maturin it builds the pyo3 module with `cargo build --offline --locked` and
-packs the same wheel layout with `tools/build_wheel_offline.py`. The step is never SKIPPED: it
-installs the wheel in a fresh virtual environment, checks that `import pyrmathextreme` uses the
-compiled `pyrmathextreme._native_pyo3`, and runs the fixture replay through it.
 
 ## Setup
 
