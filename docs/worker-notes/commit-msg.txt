@@ -1,6 +1,0 @@
-EXTREME-README-FOR-RUST-USERS: fmt fix, notes, owner question
-
-Format tests/readme_for_users.rs. Record that python/ and excel/ tests
-need the old README headings, and file NEEDS_OWNER.json.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
