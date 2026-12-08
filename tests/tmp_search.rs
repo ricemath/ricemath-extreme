@@ -1,46 +1,45 @@
-//! Temporary search.
-use ricemath_extreme::gev_fit_mle;
+//! Temporary search (mutant applied by hand).
+use ricemath_extreme::{gev_fit_mle, gev_fit_pwm};
 
 #[test]
 fn tmp_search() {
-    let mut seed = 12345u64;
+    let mut seed = 99u64;
     let mut rnd = move || {
         seed ^= seed << 13;
         seed ^= seed >> 7;
         seed ^= seed << 17;
         seed
     };
-    let (mut ok, mut low) = (0, f32::MAX);
-    for _ in 0..600_000 {
+    let (mut low, start) = (1.0_f32, std::time::Instant::now());
+    while start.elapsed().as_secs() < 80 {
         let n = 3 + (rnd() % 8) as usize;
-        let kind = rnd() % 3;
-        let unit = [1.0_f32, 1e-36, 1e-37, 4e-38][(rnd() % 4) as usize];
+        let ties = 1 + (rnd() as usize % (n - 1));
+        let power = 1 + (rnd() % 12) as i32;
+        let jitter = [0.0_f32, 1e-6, 1e-4, 1e-2][(rnd() % 4) as usize];
         let mut d = [0.0_f32; 10];
-        for x in d[..n].iter_mut() {
+        for (i, x) in d[..n].iter_mut().enumerate() {
             let v = (rnd() % 1_000_000) as f32 / 1e6;
-            *x = unit
-                * match kind {
-                    0 => (rnd() % 4) as f32,
-                    1 => v * v * v * v * v * v * 1000.0,
-                    _ => {
-                        if rnd() % 3 == 0 {
-                            v * 100.0
-                        } else {
-                            v * 1e-3
-                        }
-                    }
-                };
+            *x = if i < ties {
+                v * jitter
+            } else {
+                v.powi(power) * 1000.0
+            };
         }
         d[..n].sort_by(f32::total_cmp);
-        if let Ok(p) = gev_fit_mle(&d[..n]) {
-            ok += 1;
-            let rel = p.scale / (d[n - 1] - d[0]);
-            if rel < low {
+        let data = &d[..n];
+        if let (Ok(p), Ok(w)) = (gev_fit_mle(data), gev_fit_pwm(data)) {
+            let rel = p.scale / w.scale;
+            if p.shape > -1.0 && rel < low {
                 low = rel;
-                println!("rel={rel:e} {p:?} data={:?}", &d[..n]);
+                println!("rel={rel:e} {p:?} data={data:?}");
             }
-            assert!(p.scale > 0.0, "ZERO {p:?} data={:?}", &d[..n]);
+        }
+        // The same data in units near the bottom of the type.
+        let unit = 10.0_f32.powi(-((rnd() % 8) as i32) - 34);
+        let mut t = d;
+        t.iter_mut().for_each(|x| *x *= unit);
+        if let Ok(p) = gev_fit_mle(&t[..n]) {
+            assert!(p.scale > 0.0, "ZERO {p:?} data={:?}", &t[..n]);
         }
     }
-    println!("ok={ok} low={low:e}");
 }
