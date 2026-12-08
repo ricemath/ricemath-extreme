@@ -1,7 +1,0 @@
-EXTREME-PYPI-LINUX-WHEELS-BUILD-ON-GITHUB: keep the Linux before-script in the maturin directory
-
-The before-script ran cd to the workspace root, so maturin found no pyo3 binding.
-It now stays in python/ and calls cargo with --manifest-path ../Cargo.toml.
-Runner names, artifact names and the publish job are unchanged.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
