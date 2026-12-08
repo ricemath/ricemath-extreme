@@ -2,13 +2,77 @@
 
 ## Status
 
-The local package `python/ricemath_extreme` is not published. No wheel is provided.
-It calls the C library and uses only the Python standard library at runtime. Tests use pytest.
+The package `python/pyrmextreme` is named `pyrmextreme` on PyPI. It is not published yet:
+`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts only.
+It uses only the Python standard library at runtime. Tests use pytest.
+
+## The wheel uses the compiled pyo3 module
+
+The wheel holds two layers with the same public names, signatures and error classes:
+
+- `pyrmextreme._native_pyo3`, the compiled pyo3 module (`python/pyo3`, abi3 for Python 3.11 and
+  later), which calls the Rust core directly;
+- the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which calls the C library in
+  `pyrmextreme/_lib/`.
+
+`import pyrmextreme` uses `pyrmextreme._native_pyo3` when it can import it, so an installed wheel
+uses the compiled module. If the module cannot be imported (for example a checkout on
+`PYTHONPATH=python` with no pyo3 build), the package uses the ctypes layer. `pyrmextreme.BACKEND`
+is `"pyo3"` or `"ctypes"`. Both layers give equal bits: `tools/gate.sh` replays the native
+fixture stream through the ctypes layer from the checkout and through the pyo3 module of the
+installed wheel, for f64 and f32.
+
+### Call overhead: ctypes vs pyo3
+
+The Rust core performs all statistical calculations through `libm`; the layers differ only in
+the call path. A ctypes call converts each argument in Python, fills a detail struct and checks
+the status in Python; a pyo3 call converts the arguments in Rust. The overhead per call is
+therefore smaller with pyo3, and the difference matters most for cheap scalar functions:
+
+| function | ctypes (us/call) | pyo3 (us/call) | ratio |
+| --- | ---: | ---: | ---: |
+| `gev_cdf` | 5.71 | 0.16 | 36.1x |
+| `gev_cdf_f32` | 5.52 | 0.14 | 38.7x |
+| `gev_fit_pwm` (10 values) | 6.99 | 3.21 | 2.2x |
+
+Measured on 2026-12-07 on Linux x86_64 with Python 3.14, best of five runs of 20 000 calls,
+by `tools/bench_python_overhead.py` (the wheel step of `tools/gate.sh` prints the table). A
+scalar call is about 5.5 us through ctypes and about 0.15 us through pyo3. For a fit, the work
+in Rust is a larger part of the time, so the gain is smaller.
 
 ## Why ctypes
 
 `ctypes` ships with Python and loads the shared C library directly, without an extension build.
-The Rust core performs all statistical calculations through `libm`.
+It is kept as the fallback when the compiled module is absent.
+
+## Install
+
+```sh
+pip install pyrmextreme
+```
+
+```python
+import pyrmextreme
+```
+
+Each wheel is an abi3 platform wheel (`pyrmextreme-0.1.0-cp311-abi3-<platform>.whl`) for Linux
+x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64. It holds the pyo3 module
+`pyrmextreme/_native_pyo3` and the ctypes layer with the C library in `pyrmextreme/_lib/`. To
+build a wheel from this checkout (needs cargo and maturin), copy the C library into
+`python/pyrmextreme/_lib/` first (as `tools/gate.sh` does), then:
+
+```sh
+cargo build --offline --locked --release -p ricemath-extreme-capi
+mkdir -p python/pyrmextreme/_lib
+cp target/release/libricemath_extreme_capi.so python/pyrmextreme/_lib/
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+The wheel step of `tools/gate.sh` uses maturin when it is installed. The gate runs offline, so on
+a machine without maturin it builds the pyo3 module with `cargo build --offline --locked` and
+packs the same wheel layout with `tools/build_wheel_offline.py`. The step is never SKIPPED: it
+installs the wheel in a fresh virtual environment, checks that `import pyrmextreme` uses the
+compiled `pyrmextreme._native_pyo3`, and runs the fixture replay through it.
 
 ## Setup
 
@@ -19,7 +83,9 @@ cargo build --offline --locked --release -j 2 -p ricemath-extreme-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader defaults to `target/release/libricemath_extreme_capi.so` on Linux,
+The loader tries, in this order, the file named by `RICEMATH_EXTREME_LIB`, then
+`_lib/<library name>` next to `_native.py` (an installed wheel), then
+`target/release/libricemath_extreme_capi.so` on Linux,
 `target/release/libricemath_extreme_capi.dylib` on macOS, and
 `target/release/ricemath_extreme_capi.dll` on Windows, relative to this checkout.
 To use a shared library at another location, set `RICEMATH_EXTREME_LIB` to its
@@ -29,7 +95,7 @@ during import. `__version__` reports the loaded C library's version.
 
 ## API
 
-Import as `import ricemath_extreme as rx`. Every numerical function has an f64
+Import as `import pyrmextreme as rx`. Every numerical function has an f64
 name and an `_f32` name; the latter rounds inputs and computes in f32, then widens
 results to Python floats without changing their f32 value. Both accept positional
 or keyword arguments, with the signatures listed below. Sequences are copied into

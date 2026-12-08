@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_extreme as rx
+import pyrmextreme as rx
 
 loc, scale, shape = 10.0, 2.0, 0.1
 cov = ((0.04, 0, 0), (0, 0.02, 0), (0, 0, 0.01))

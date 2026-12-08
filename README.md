@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 12:07:44 UTC
+Updated: 2026-12-07 19:03:32 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 27
-Commits to the 500 close: 473
+Commits main..dev-002: 28
+Commits to the 500 close: 472
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 112 | 0 | 0 | 0 |
+| 113 | 1 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `EXTREME-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 03:45:19 UTC
 <!-- factory-progress:end -->
@@ -155,7 +155,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for build steps, usage rul
 
 ## Python
 
-The local `python/ricemath_extreme` package calls the C library through ctypes.
+The local `python/pyrmextreme` package calls the C library through ctypes.
+Its PyPI package name is `pyrmextreme` (platform wheels with the C library inside).
 It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ## Citations and licence

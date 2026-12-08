@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+import pyrmextreme as rx
 import pytest
-import ricemath_extreme as rx
 
 ROOT = Path(__file__).resolve().parents[2]
 # Native scalar order, then D for the remaining sample; c consumes nine covariance
@@ -210,6 +211,25 @@ def test_every_function_covered() -> None:
     rows = read_rows()
     seen = {(row.width, row.name) for row in rows}
     assert seen == {(width, name) for width in ("f64", "f32") for name in names}
+
+
+def test_backend_in_use() -> None:
+    """Given RICEMATH_EXTREME_BACKEND, when the replay runs, then that layer is the one in use.
+
+    The gate sets "pyo3" for the installed wheel, so the replay above runs through the compiled
+    module pyrmextreme._native_pyo3 with equal bits for f64 and f32.
+    """
+    expected = os.environ.get("RICEMATH_EXTREME_BACKEND")
+    if not expected:
+        pytest.skip("RICEMATH_EXTREME_BACKEND is not set")
+    backend = rx.BACKEND
+    assert backend == expected
+    if expected == "pyo3":
+        native = importlib.import_module("pyrmextreme._native_pyo3")
+        for name in FUNCTIONS:
+            assert getattr(rx, name) is getattr(native, name), name
+            assert getattr(rx, name + "_f32") is getattr(native, name + "_f32"), name
+        assert rx.ExtremeError is native.ExtremeError
 
 
 def test_results_environment_required(monkeypatch: pytest.MonkeyPatch) -> None:

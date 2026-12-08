@@ -72,6 +72,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 mkdir -p "$XDG_CACHE_HOME/golangci-lint"
@@ -122,6 +123,58 @@ require(isinstance(creators, list) and bool(creators), ".zenodo.json needs creat
 for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY_RELEASE
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that a packed test or build reads.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def stop(message):
+    raise SystemExit("crates.io package: " + message)
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    stop("cargo package --list failed (exit " + str(result.returncode) + "): " + result.stderr.strip())
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    extra = any(path == e or path.startswith(e.rstrip("/") + "/") for e in EXTRA)
+    if path not in ALLOWED and not path.startswith(FOLDERS) and not extra:
+        stop("path not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        stop("required path missing from the package: " + path)
+fd, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(fd)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    stop("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -193,6 +246,69 @@ PYTHONPATH=python python3 -m pytest -q python/tests --ignore=python/tests/test_r
 mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
+
+step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
+cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+wheel_root="$PWD"
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmextreme/_lib
+# The ctypes layer of the wheel: the C library built above, copied in for the build only.
+mkdir -p python/pyrmextreme/_lib
+cp "target/release/libricemath_extreme_capi.so" python/pyrmextreme/_lib/
+if python3 -c 'import maturin' >/dev/null 2>&1; then
+  echo "wheel builder: maturin (python/pyproject.toml)"
+  CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
+    python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+else
+  # No maturin on this machine (the gate is offline): build the same wheel layout from
+  # [tool.maturin] with cargo and zipfile. CI builds with maturin (.github/workflows/wheels.yml).
+  echo "wheel builder: tools/build_wheel_offline.py (maturin is not installed)"
+  cargo build --offline --locked ${J:-} --release --manifest-path python/pyo3/Cargo.toml --target-dir "$wheel_root/target/pyo3"
+  python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
+fi
+rm -rf python/pyrmextreme/_lib
+wheels=(target/wheels/pyrmextreme-0.1.0-cp311-abi3-*.whl)
+if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
+  fail "expected exactly one pyrmextreme-0.1.0-cp311-abi3-*.whl in target/wheels"
+fi
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no pyrmextreme/_lib/ C library"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native_pyo3\.' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no pyrmextreme/_native_pyo3 module"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native\.py ' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no ctypes layer pyrmextreme/_native.py"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmextreme
+assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__
+assert pyrmextreme.BACKEND == "pyo3", pyrmextreme.BACKEND
+native = sys.modules["pyrmextreme._native_pyo3"]
+assert "wheel-venv" in pathlib.Path(native.__file__).parts and not native.__file__.endswith(".py"), native.__file__
+assert pyrmextreme.gev_cdf is native.gev_cdf'
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
+    RICEMATH_EXTREME_BACKEND=pyo3 RICEMATH_EXTREME_PYO3=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
+    "$wheel_root/python/tests/test_replay.py" "$wheel_root/python/tests/test_import_switch.py"
+  # Information only: call time of the ctypes layer and the pyo3 module (docs/python.md).
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -I "$wheel_root/tools/bench_python_overhead.py"
+)
+
+step "Python pyo3: fmt, clippy, build into the wheel venv, error class and parity tests (python/pyo3)"
+PYO3_MANIFEST=python/pyo3/Cargo.toml
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path "$PYO3_MANIFEST" --check
+cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path "$PYO3_MANIFEST" --target-dir "$PYO3_TARGET"
+pyo3_dir=$(target/wheel-venv/bin/python -c 'import pathlib, pyrmextreme; print(pathlib.Path(pyrmextreme.__file__).parent)')
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$pyo3_dir/_native_pyo3.abi3.so"
+(
+  cd target/wheel-run
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_PYO3=1 \
+    "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$wheel_root/python/tests/test_pyo3_errors.py" "$wheel_root/python/tests/test_pyo3_parity.py"
+)
 
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check

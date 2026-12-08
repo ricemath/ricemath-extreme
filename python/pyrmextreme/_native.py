@@ -12,7 +12,7 @@ PREFIX = "rm_extreme_"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither the environment path nor the build directory."""
+    """The C library is not at the environment path, in _lib/ or in the build directory."""
 
 
 class Detail(ctypes.Structure):
@@ -101,19 +101,49 @@ def argtypes(kinds: str, out: str, suffix: str) -> list[type]:
     return [*types, *outputs.get(out, [ptr(number)]), ptr(Detail)]
 
 
-def _default_path() -> Path:
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     prefix = "" if sys.platform == "win32" else "lib"
+    return f"{prefix}ricemath_extreme_capi{suffix}"
+
+
+def _wheel_path() -> Path:
+    return Path(__file__).resolve().parent / "_lib" / library_name()
+
+
+def _default_path() -> Path:
     root = Path(__file__).resolve().parents[2]
-    return root / "target" / "release" / f"{prefix}ricemath_extreme_capi{suffix}"
+    return root / "target" / "release" / library_name()
+
+
+def _find() -> Path:
+    if os.environ.get(ENV):
+        path = Path(os.environ[ENV])
+        if path.is_file():
+            return path
+        msg = (
+            f"no C library at {path} (from {ENV}); unset {ENV} to use "
+            f"{_wheel_path()} (installed wheel) or {_default_path()} (cargo build)"
+        )
+        raise LibraryNotFoundError(msg)
+    for path in (_wheel_path(), _default_path()):
+        if path.is_file():
+            return path
+    msg = (
+        f"no C library: set {ENV} to a file, install the pyrmextreme wheel "
+        f"({_wheel_path()}), or build {_default_path()}"
+    )
+    raise LibraryNotFoundError(msg)
 
 
 def load() -> ctypes.CDLL:
-    """Load the C library and declare every function."""
-    path = Path(os.environ[ENV]) if os.environ.get(ENV) else _default_path()
-    if not path.is_file():
-        msg = f"no C library at {path}; set {ENV} to a file or build {_default_path()}"
-        raise LibraryNotFoundError(msg)
+    """Load the C library and declare every function.
+
+    Order: the file named by RICEMATH_EXTREME_LIB, then _lib/ next to this module
+    (installed wheel), then target/release/ of the checkout.
+    """
+    path = _find()
     lib = ctypes.CDLL(str(path))
     for name, (kinds, out) in PROTOTYPES.items():
         for suffix in ("", "_f32"):
