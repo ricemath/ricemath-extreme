@@ -166,7 +166,7 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///     use ricemath_extreme::gev::gev_cdf; assert!(gev_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
 pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
-        None if shape >= T::ZERO => Ok(T::ZERO),
+        None if shape > T::ZERO => Ok(T::ZERO),
         None => Ok(T::ONE),
         Some(l) => value((-(-l).exp()).exp()),
     }

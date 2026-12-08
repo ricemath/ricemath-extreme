@@ -211,7 +211,7 @@ pub fn gpd_profile_log_likelihood<T: Float>(
     let point = newton_max(eval, [start.ln()], [T::ONE])?;
     let scale = point[0].exp();
     let result = eval(&point).ok_or_else(|| no_value("nonfinite profile"))?;
-    if !scale.is_finite() && scale <= T::ZERO {
+    if !scale.is_finite() || scale <= T::ZERO {
         return Err(no_value("nonfinite profile scale"));
     }
     Ok([scale, result.0])
