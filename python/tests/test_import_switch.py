@@ -1,4 +1,4 @@
-"""The import switch of pyrmextreme: the pyo3 module when present, else the ctypes layer."""
+"""The import switch of pyrmathextreme: the pyo3 module when present, else the ctypes layer."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmextreme._functions import PUBLIC
+from pyrmathextreme._functions import PUBLIC
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-PACKAGE = "pyrmextreme"
-MODULE = "pyrmextreme._native_pyo3"
+PACKAGE = "pyrmathextreme"
+MODULE = "pyrmathextreme._native_pyo3"
 # The gate sets this where the module must import (wheel venv). Other runs skip without it.
 REQUIRED = os.environ.get("RICEMATH_EXTREME_PYO3") == "1"
 ERRORS = (
@@ -31,7 +31,7 @@ ERRORS = (
 
 
 def _probe(*, block: bool) -> dict[str, object]:
-    """Import pyrmextreme again, with the pyo3 module hidden if `block`; then restore sys.modules.
+    """Import pyrmathextreme again, pyo3 module hidden if `block`; then restore sys.modules.
 
     A pyo3 module initialises once per process, so a loaded pyo3 module stays in sys.modules.
     """
@@ -69,10 +69,10 @@ def _pyo3_present() -> bool:
 
 
 def test_fallback_to_ctypes_keeps_public_names() -> None:
-    """Given the pyo3 module cannot be imported, when pyrmextreme imports, then it uses ctypes."""
+    """Given no pyo3 module, when pyrmathextreme imports, then it uses ctypes."""
     blocked = _probe(block=True)
     assert blocked["backend"] == "ctypes"
-    assert blocked["error_module"] == "pyrmextreme._errors"
+    assert blocked["error_module"] == "pyrmathextreme._errors"
     assert blocked["missing"] == []
     expected = sorted(
         [*ERRORS, "Kind", "LMoments", "LibraryNotFoundError", "Params", "__version__", *PUBLIC]
@@ -81,7 +81,7 @@ def test_fallback_to_ctypes_keeps_public_names() -> None:
 
 
 def test_pyo3_in_use_when_present() -> None:
-    """Given the pyo3 module is importable, when pyrmextreme imports, then it uses that module."""
+    """Given the pyo3 module is importable, when pyrmathextreme imports, then use it."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
     found = _probe(block=False)
@@ -95,7 +95,7 @@ def test_same_signatures_and_error_classes() -> None:
     """Given both layers, when their public names are compared, then signatures and errors match."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
-    errors = importlib.import_module("pyrmextreme._errors")
+    errors = importlib.import_module("pyrmathextreme._errors")
     native = importlib.import_module(MODULE)
     for name, function in PUBLIC.items():
         assert _shape(getattr(native, name)) == _shape(function), name

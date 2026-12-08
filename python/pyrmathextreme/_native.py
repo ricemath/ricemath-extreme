@@ -131,7 +131,7 @@ def _find() -> Path:
         if path.is_file():
             return path
     msg = (
-        f"no C library: set {ENV} to a file, install the pyrmextreme wheel "
+        f"no C library: set {ENV} to a file, install the pyrmathextreme wheel "
         f"({_wheel_path()}), or build {_default_path()}"
     )
     raise LibraryNotFoundError(msg)

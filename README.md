@@ -141,7 +141,8 @@ The [scope ledger](docs/sverif/expansion.md) shows which additions are implement
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`python/pyrmextreme`, through ctypes).
+The repository of this crate also contains a binding over the C library for Python (`python/pyrmathextreme`, through ctypes).
+Its PyPI package name is `pyrmathextreme` (platform wheels with the C library inside).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

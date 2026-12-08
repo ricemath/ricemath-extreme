@@ -2,7 +2,7 @@
 
 import struct
 
-import pyrmextreme as rx
+import pyrmathextreme as rx
 import pytest
 
 DATA = ([float(i) for i in range(1, 11)], [float(i * i) for i in range(1, 11)])
