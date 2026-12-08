@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/extreme",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Extreme value statistics (GEV, GPD, L-moments, PWM and maximum likelihood fits) as a WebAssembly module with a thin JavaScript wrapper.",
   "type": "module",
   "main": "./extreme.js",
