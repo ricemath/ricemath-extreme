@@ -141,13 +141,13 @@ The [scope ledger](docs/sverif/expansion.md) shows which additions are implement
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmextreme`).
+The repository of this crate also contains a binding over the C library for Python (`python/pyrmextreme`, through ctypes).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
 ### C
 
-The repository of this crate also contains the C library `capi/` for C. It exposes 31 functions with the bits of the Rust result.
+The repository of this crate also contains the C library for C (`capi/`, 31 functions with the bits of the Rust result, `unsafe` only at the C boundary).
 Status: complete, not yet published.
 See [docs/c-api.md](docs/c-api.md).
 
