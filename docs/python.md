@@ -43,8 +43,8 @@ Then it runs the fixture replay through that module.
 ## Status
 
 The package name on PyPI is `pyrmathextreme`. Its source is in `python/pyrmathextreme`.
-`.github/workflows/wheels.yml` builds the platform wheels with maturin. The wheels are workflow artifacts,
-and they are published to PyPI only on a `py-v*` tag (see `docs/python-release.md`).
+`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts.
+The wheels are published to PyPI only on a `py-v*` tag (see `docs/python-release.md`).
 The package uses only the Python standard library at runtime. Tests use pytest.
 
 ## The wheel uses the compiled pyo3 module
