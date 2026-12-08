@@ -1,6 +1,6 @@
-# Platform wheels of the Python package pyrmextreme, built with maturin: one abi3 wheel per
-# platform with the pyo3 module pyrmextreme._native_pyo3 and the ctypes layer (the C library of
-# capi/ in pyrmextreme/_lib/). Builds and tests only: the wheels are uploaded as workflow
+# Platform wheels of the Python package pyrmathextreme, built with maturin: one abi3 wheel per
+# platform with the pyo3 module pyrmathextreme._native_pyo3 and the ctypes layer (the C library of
+# capi/ in pyrmathextreme/_lib/). Builds and tests only: the wheels are uploaded as workflow
 # artifacts. No publish step, no secret.
 name: wheels
 
@@ -52,8 +52,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-extreme-capi
-          mkdir -p python/pyrmextreme/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmextreme/_lib/
+          mkdir -p python/pyrmathextreme/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathextreme/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -64,8 +64,8 @@ jobs:
           before-script-linux: |
             cd "$GITHUB_WORKSPACE"
             cargo build --release --locked -p ricemath-extreme-capi
-            mkdir -p python/pyrmextreme/_lib
-            cp target/release/${{ matrix.lib }} python/pyrmextreme/_lib/
+            mkdir -p python/pyrmathextreme/_lib
+            cp target/release/${{ matrix.lib }} python/pyrmathextreme/_lib/
       - name: Install the wheel and replay the fixtures through the pyo3 module
         shell: bash
         env:
@@ -74,7 +74,7 @@ jobs:
           RICEMATH_EXTREME_PYO3: "1"
         run: |
           python -m pip install pytest
-          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmextreme
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmathextreme
           mkdir -p wheel-run
           cd wheel-run
           python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_import_switch.py

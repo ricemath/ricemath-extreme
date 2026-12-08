@@ -1,6 +1,6 @@
 """Extreme value distributions from Rust: the pyo3 module, or the ctypes layer as fallback.
 
-The package imports the compiled module `pyrmextreme._native_pyo3` when it is present (the
+The package imports the compiled module `pyrmathextreme._native_pyo3` when it is present (the
 wheel holds it). If it cannot be imported, the package uses the ctypes layer over the C library.
 `BACKEND` names the layer in use: "pyo3" or "ctypes". The public names are the same in both.
 """

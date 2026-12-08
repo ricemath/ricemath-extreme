@@ -236,6 +236,14 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
+step "Python: package name prefix is pyrmath"
+# Each prefix is split in two parts so this file does not name the old prefix itself.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python bindings: lint and format"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -251,10 +259,10 @@ step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check 
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 wheel_root="$PWD"
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmextreme/_lib
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathextreme/_lib
 # The ctypes layer of the wheel: the C library built above, copied in for the build only.
-mkdir -p python/pyrmextreme/_lib
-cp "target/release/libricemath_extreme_capi.so" python/pyrmextreme/_lib/
+mkdir -p python/pyrmathextreme/_lib
+cp "target/release/libricemath_extreme_capi.so" python/pyrmathextreme/_lib/
 if python3 -c 'import maturin' >/dev/null 2>&1; then
   echo "wheel builder: maturin (python/pyproject.toml)"
   CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
@@ -266,28 +274,28 @@ else
   cargo build --offline --locked ${J:-} --release --manifest-path python/pyo3/Cargo.toml --target-dir "$wheel_root/target/pyo3"
   python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
-rm -rf python/pyrmextreme/_lib
-wheels=(target/wheels/pyrmextreme-0.1.0-cp311-abi3-*.whl)
+rm -rf python/pyrmathextreme/_lib
+wheels=(target/wheels/pyrmathextreme-0.1.0-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
-  fail "expected exactly one pyrmextreme-0.1.0-cp311-abi3-*.whl in target/wheels"
+  fail "expected exactly one pyrmathextreme-0.1.0-cp311-abi3-*.whl in target/wheels"
 fi
-python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
-  || fail "the wheel ${wheels[0]} holds no pyrmextreme/_lib/ C library"
-python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native_pyo3\.' >/dev/null \
-  || fail "the wheel ${wheels[0]} holds no pyrmextreme/_native_pyo3 module"
-python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmextreme/_native\.py ' >/dev/null \
-  || fail "the wheel ${wheels[0]} holds no ctypes layer pyrmextreme/_native.py"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_native_pyo3\.' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_native_pyo3 module"
+python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_native\.py ' >/dev/null \
+  || fail "the wheel ${wheels[0]} holds no ctypes layer pyrmathextreme/_native.py"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${wheels[0]}"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
-  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmextreme
-assert "wheel-venv" in pathlib.Path(pyrmextreme.__file__).parts, pyrmextreme.__file__
-assert pyrmextreme.BACKEND == "pyo3", pyrmextreme.BACKEND
-native = sys.modules["pyrmextreme._native_pyo3"]
+  env -u RICEMATH_EXTREME_LIB -u PYTHONPATH "$wheel_root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathextreme
+assert "wheel-venv" in pathlib.Path(pyrmathextreme.__file__).parts, pyrmathextreme.__file__
+assert pyrmathextreme.BACKEND == "pyo3", pyrmathextreme.BACKEND
+native = sys.modules["pyrmathextreme._native_pyo3"]
 assert "wheel-venv" in pathlib.Path(native.__file__).parts and not native.__file__.endswith(".py"), native.__file__
-assert pyrmextreme.gev_cdf is native.gev_cdf'
+assert pyrmathextreme.gev_cdf is native.gev_cdf'
   env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
     RICEMATH_EXTREME_BACKEND=pyo3 RICEMATH_EXTREME_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
@@ -302,7 +310,7 @@ PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path "$PYO3_MANIFEST" --check
 cargo clippy --offline --locked $J --manifest-path "$PYO3_MANIFEST" --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path "$PYO3_MANIFEST" --target-dir "$PYO3_TARGET"
-pyo3_dir=$(target/wheel-venv/bin/python -c 'import pathlib, pyrmextreme; print(pathlib.Path(pyrmextreme.__file__).parent)')
+pyo3_dir=$(target/wheel-venv/bin/python -c 'import pathlib, pyrmathextreme; print(pathlib.Path(pyrmathextreme.__file__).parent)')
 cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$pyo3_dir/_native_pyo3.abi3.so"
 (
   cd target/wheel-run

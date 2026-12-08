@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from pyrmextreme import LMoments, Params
+from pyrmathextreme import LMoments, Params
 
 class ExtremeError(Exception):
     status: int

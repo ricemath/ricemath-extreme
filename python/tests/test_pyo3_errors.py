@@ -1,4 +1,4 @@
-"""Tests of the pyo3 module pyrmextreme._native_pyo3: the exception classes of _errors.py."""
+"""Tests of the pyo3 module pyrmathextreme._native_pyo3: the exception classes of _errors.py."""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ import os
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmextreme import _errors
-from pyrmextreme._native import Detail
+from pyrmathextreme import _errors
+from pyrmathextreme._native import Detail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
-MODULE = "pyrmextreme._native_pyo3"
+MODULE = "pyrmathextreme._native_pyo3"
 # The pyo3 gate step sets this: there the module must import. Other runs skip without it.
 REQUIRED = os.environ.get("RICEMATH_EXTREME_PYO3") == "1"
 NAMES = [

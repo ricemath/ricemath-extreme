@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-extreme"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Extreme value statistics: generalized extreme value (GEV) and Pareto (GPD) distributions, return levels, L-moments, PWM and maximum likelihood fits for f32/f64; no_std."
@@ -18,8 +18,6 @@ include = [
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
     "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 # Oracle generation and worker records are not needed to build or test the crate archive.
 exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]
 

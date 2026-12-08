@@ -21,8 +21,9 @@ fn readme_sections_and_complete_root_function_index() {
     let readme = include_str!("../README.md");
     let headings = [
         "# ricemath-extreme\n",
-        "## What you can compute\n",
-        "## Install and compute a return level\n",
+        "## Install\n",
+        "## Example\n",
+        "## What you can calculate\n",
         "## Find a function\n",
         "## Check errors and input rules\n",
         "## Understand accuracy and validation\n",
@@ -306,8 +307,8 @@ fn guide_index_covers_readme_groups_and_questions() {
     let readme = include_str!("../README.md");
     let index = guide_page("index");
     let groups = readme
-        .split_once("## What you can compute\n")
-        .and_then(|(_, rest)| rest.split_once("## Install"))
+        .split_once("## What you can calculate\n")
+        .and_then(|(_, rest)| rest.split_once("## Find a function"))
         .map_or("", |(groups, _)| groups);
     assert!(index.contains("## Which function do I need?"));
     let questions = index

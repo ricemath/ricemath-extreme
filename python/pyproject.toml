@@ -3,7 +3,7 @@ requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmextreme"
+name = "pyrmathextreme"
 version = "0.1.0"
 description = "Extreme value statistics (GEV, GPD, L-moments, return levels) from Rust, through a pyo3 module with a ctypes fallback."
 readme = "README.md"
@@ -28,16 +28,16 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-extreme-rust"
 
-# One abi3 wheel per platform: the pyo3 module pyrmextreme/_native_pyo3 and the ctypes layer
-# (the Python files of pyrmextreme/ and the C library of capi/ in pyrmextreme/_lib/).
-# The builder copies the C library into pyrmextreme/_lib/ before the build (tools/gate.sh,
+# One abi3 wheel per platform: the pyo3 module pyrmathextreme/_native_pyo3 and the ctypes layer
+# (the Python files of pyrmathextreme/ and the C library of capi/ in pyrmathextreme/_lib/).
+# The builder copies the C library into pyrmathextreme/_lib/ before the build (tools/gate.sh,
 # .github/workflows/wheels.yml).
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmextreme._native_pyo3"
+module-name = "pyrmathextreme._native_pyo3"
 python-source = "."
 features = ["pyo3/abi3-py311"]
 locked = true
-include = [{ path = "pyrmextreme/_lib/*", format = "wheel" }]
-exclude = ["pyrmextreme/__pycache__/**"]
+include = [{ path = "pyrmathextreme/_lib/*", format = "wheel" }]
+exclude = ["pyrmathextreme/__pycache__/**"]

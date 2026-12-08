@@ -1,6 +1,6 @@
-//! The pyo3 module `pyrmextreme._native_pyo3`: the exception classes of `pyrmextreme._errors`.
+//! The pyo3 module `pyrmathextreme._native_pyo3`: the exception classes of `pyrmathextreme._errors`.
 //!
-//! Each class has the name, the bases and the fields of the class in `python/pyrmextreme/_errors.py`.
+//! Each class has the name, the bases and the fields of the class in `python/pyrmathextreme/_errors.py`.
 //! A core error goes to the C result code of the C library (`error_code` of the capi crate), and
 //! the code goes to the class that the ctypes layer raises for that code.
 
@@ -17,7 +17,7 @@ use ricemath_extreme_capi::{
 };
 
 /// The full name of this module.
-const MODULE: &str = "pyrmextreme._native_pyo3";
+const MODULE: &str = "pyrmathextreme._native_pyo3";
 
 /// The base class of every error of the library.
 const BASE: &str = "ExtremeError";
@@ -167,7 +167,7 @@ fn raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
     Err(error_of(py, &e, &["loc", "scale", "shape"]))
 }
 
-/// The module `pyrmextreme._native_pyo3`.
+/// The module `pyrmathextreme._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
