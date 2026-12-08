@@ -40,7 +40,9 @@ print(f"exceedance probability: {rx.gev_sf(level, loc=10, scale=2, shape=0.1):.6
 Output:
 
 ```text
-@@OUTPUT@@```
+return level: 21.681952
+exceedance probability: 0.010000
+```
 
 ## What you can calculate
 

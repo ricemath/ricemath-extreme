@@ -17,7 +17,8 @@ def test_readme_example_output() -> None:
     match = re.search(r"```python\n(.+?)```.*?```text\n(.+?)```", README, re.DOTALL)
     assert match is not None
     run = subprocess.run(
-        [sys.executable, "-c", match[1]],
+        [sys.executable, "-"],
+        input=match[1],
         check=True,
         capture_output=True,
         text=True,
