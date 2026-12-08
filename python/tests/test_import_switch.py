@@ -31,7 +31,7 @@ ERRORS = (
 
 
 def _probe(*, block: bool) -> dict[str, object]:
-    """Import pyrmathextreme again, with the pyo3 module hidden if `block`; then restore sys.modules.
+    """Import pyrmathextreme again, pyo3 module hidden if `block`; then restore sys.modules.
 
     A pyo3 module initialises once per process, so a loaded pyo3 module stays in sys.modules.
     """
@@ -69,7 +69,7 @@ def _pyo3_present() -> bool:
 
 
 def test_fallback_to_ctypes_keeps_public_names() -> None:
-    """Given the pyo3 module cannot be imported, when pyrmathextreme imports, then it uses ctypes."""
+    """Given no pyo3 module, when pyrmathextreme imports, then it uses ctypes."""
     blocked = _probe(block=True)
     assert blocked["backend"] == "ctypes"
     assert blocked["error_module"] == "pyrmathextreme._errors"
@@ -81,7 +81,7 @@ def test_fallback_to_ctypes_keeps_public_names() -> None:
 
 
 def test_pyo3_in_use_when_present() -> None:
-    """Given the pyo3 module is importable, when pyrmathextreme imports, then it uses that module."""
+    """Given the pyo3 module is importable, when pyrmathextreme imports, then use it."""
     if not (REQUIRED or _pyo3_present()):
         pytest.skip(f"{MODULE} is not built")
     found = _probe(block=False)
