@@ -1,0 +1,1 @@
+- Plan: replace macos-13 with macos-15-intel and macos-14 with macos-15 in tracked files; add gate check failing on macos-13/14 in .github/workflows; run tools/gate.sh.

@@ -348,3 +348,26 @@ async function checkWasmTypes() {
   }
   console.log(`types check: ${names(source).length} value exports, ${declared.length} precision members`);
 }
+
+// The retired-runner check of the gate: a workflow naming macos-13 or macos-14 fails; current runners pass.
+function runRetiredCheck(dir) {
+  const script = 'set -e; eval "$(sed -n "/^check_retired_runners()/,/^}/p" "$1")"; check_retired_runners "$2"';
+  return spawnSync('bash', ['-c', script, 'bash', gate, dir], { encoding: 'utf8' });
+}
+
+test('gate fails a workflow that names a retired macOS runner', () => {
+  for (const name of ['macos-13', 'macos-14']) {
+    const dir = mkdtempSync(join(tmpdir(), 'extreme-runner-'));
+    writeFileSync(join(dir, 'wheels.yml'), `jobs:\n  b:\n    runs-on: ${name}\n`);
+    const run = runRetiredCheck(dir);
+    assert.notEqual(run.status, 0, `${name} must fail the gate`);
+    assert.match(run.stderr, /retired runner/);
+  }
+});
+
+test('gate passes workflows that name only the current macOS runners', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'extreme-runner-'));
+  writeFileSync(join(dir, 'wheels.yml'), 'jobs:\n  b:\n    runs-on: macos-15-intel\n  c:\n    runs-on: macos-15\n');
+  const run = runRetiredCheck(dir);
+  assert.equal(run.status, 0, run.stderr);
+});
