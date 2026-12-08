@@ -83,6 +83,21 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
+# Retired GitHub runners never start a job: no workflow file in one directory may name macos-13 or macos-14.
+check_retired_runners() {
+  local dir="$1" f
+  [ -d "$dir" ] || return 0
+  for f in "$dir"/*.yml; do
+    [ -f "$f" ] || continue
+    if grep -nE 'macos-1[34]([^0-9]|$)' "$f"; then
+      fail "$f names a retired runner (macos-13 or macos-14); use macos-15-intel or macos-15"
+    fi
+  done
+}
+
+step "workflow files name no retired runner"
+check_retired_runners .github/workflows
+
 # wheels.yml publishes to PyPI only on a py-v* tag: trigger, publish job, version check, OIDC scope, environment.
 # Returns 1 (with a message) when a wheels.yml breaks the publish rules. Bash only: it runs where grep is absent.
 check_publish_workflow() {
