@@ -1,4 +1,4 @@
-"""Parity of the pyo3 module pyrmextreme._native_pyo3 with the ctypes layer of pyrmextreme."""
+"""Parity of the pyo3 module pyrmathextreme._native_pyo3 with the ctypes layer of pyrmathextreme."""
 
 from __future__ import annotations
 
@@ -12,17 +12,17 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmextreme._functions import PUBLIC
+from pyrmathextreme._functions import PUBLIC
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
-MODULE = "pyrmextreme._native_pyo3"
+MODULE = "pyrmathextreme._native_pyo3"
 # The pyo3 gate step sets this: there the module must import. Other runs skip without it.
 REQUIRED = os.environ.get("RICEMATH_EXTREME_PYO3") == "1"
 ROOT = Path(__file__).resolve().parents[2]
-STUB = ROOT / "python" / "pyrmextreme" / "_native_pyo3.pyi"
+STUB = ROOT / "python" / "pyrmathextreme" / "_native_pyo3.pyi"
 NAMES = sorted(PUBLIC)
 DATA = [0.8, 1.1, 1.2, 1.9, 2.3, 2.7, 3.1, 3.6, 4.2, 5.0]
 # A valid value of each parameter name of the ctypes layer.

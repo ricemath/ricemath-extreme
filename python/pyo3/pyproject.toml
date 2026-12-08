@@ -3,9 +3,9 @@ requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmextreme-native-pyo3"
+name = "pyrmathextreme-native-pyo3"
 version = "0.1.0"
 requires-python = ">=3.11"
 
 [tool.maturin]
-module-name = "pyrmextreme._native_pyo3"
+module-name = "pyrmathextreme._native_pyo3"

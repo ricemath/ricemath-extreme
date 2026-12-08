@@ -1,4 +1,4 @@
-"""Measure the call time of the ctypes layer and the pyo3 module of an installed pyrmextreme.
+"""Measure the call time of the ctypes layer and the pyo3 module of an installed pyrmathextreme.
 
 Run with the Python of the wheel venv that tools/gate.sh makes:
     target/wheel-venv/bin/python -I tools/bench_python_overhead.py
@@ -19,8 +19,8 @@ CASES = (
 
 def main() -> None:
     """Print the mean time per call in microseconds for each layer."""
-    public = importlib.import_module("pyrmextreme._functions").PUBLIC
-    native = importlib.import_module("pyrmextreme._native_pyo3")
+    public = importlib.import_module("pyrmathextreme._functions").PUBLIC
+    native = importlib.import_module("pyrmathextreme._native_pyo3")
     print("| function | ctypes (us/call) | pyo3 (us/call) | ratio |")
     print("| --- | ---: | ---: | ---: |")
     number = 20_000

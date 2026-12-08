@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-import pyrmextreme as rx
+import pyrmathextreme as rx
 from test_replay import FUNCTIONS, ROOT
 
 
@@ -66,7 +66,7 @@ def test_repository_python_entries() -> None:
     licence = readme.index("\n## Citations and licence\n", python)
     section = readme[python:licence]
     for text in (
-        "python/pyrmextreme",
+        "python/pyrmathextreme",
         "ctypes",
         "not published",
         "[docs/python.md](docs/python.md)",
