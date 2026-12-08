@@ -14,3 +14,4 @@
 - 2026-12-08T22:22:55Z launcher: no commit for 60 s; 847 s elapsed. Files changed so far: docs/mutants/9-threshold-gpd-mle.md, docs/worker-notes/demand-e4a3edd09a7b431eba7d06990cd0f5a9.md, tests/mutants_9_threshold_gpd_mle.rs.
 - 2026-12-08T22:23:55Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: docs/mutants/9-threshold-gpd-mle.md, docs/worker-notes/demand-e4a3edd09a7b431eba7d06990cd0f5a9.md, tests/mutants_9_threshold_gpd_mle.rs.
 - 2026-12-08T22:24:56Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: docs/mutants/9-threshold-gpd-mle.md, docs/worker-notes/demand-e4a3edd09a7b431eba7d06990cd0f5a9.md, tests/mutants_9_threshold_gpd_mle.rs.
+- tools/gate.sh: GATE GREEN. Done. cargo mutants was not run (no approval). Interim commit b375a0ce held the hand mutant; the head has src equal to base.
