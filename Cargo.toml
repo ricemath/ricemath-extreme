@@ -18,6 +18,8 @@ include = [
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
     "!/tests/sverif.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
 # Oracle generation and worker records are not needed to build or test the crate archive.
 exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]
 

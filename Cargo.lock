@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-extreme-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-extreme",
 ]
 
 [[package]]
 name = "ricemath-extreme-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-extreme",
  "ricemath-extreme-capi",

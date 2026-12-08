@@ -8,8 +8,8 @@ The workflow `.github/workflows/wheels.yml` builds these wheels with maturin:
 | --- | --- | --- | --- | --- |
 | Linux (glibc) | x86_64 | `manylinux*_x86_64` | `cp311-abi3` | `ubuntu-24.04` |
 | Linux (glibc) | aarch64 | `manylinux*_aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
-| macOS | x86_64 | `macosx_*_x86_64` | `cp311-abi3` | `macos-13` |
-| macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` | `macos-14` |
+| macOS | x86_64 | `macosx_*_x86_64` | `cp311-abi3` | `macos-15-intel` |
+| macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` | `macos-15` |
 | Windows | x64 | `win_amd64` | `cp311-abi3` | `windows-2022` |
 
 The `*` in a tag stands for a version number.
