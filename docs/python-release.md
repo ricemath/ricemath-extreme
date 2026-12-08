@@ -1,6 +1,9 @@
 # Releasing pyrmathextreme to PyPI
 
 The workflow `.github/workflows/wheels.yml` builds the wheels and publishes them when a tag `py-v*` is pushed.
+The Python version follows the crate version: `version` in `python/pyproject.toml` is the same as `version`
+in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its tag is `py-v0.1.1`.
+The gate fails when the two versions differ (`tools/check_versions.py`).
 Nothing is uploaded by a merge or by a plain push. The upload uses PyPI trusted publishing: no token and no secret.
 
 ## One-time setup: the trusted publisher
