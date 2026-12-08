@@ -1,1 +1,2 @@
 - Plan: replace macos-13 with macos-15-intel and macos-14 with macos-15 in tracked files; add gate check failing on macos-13/14 in .github/workflows; run tools/gate.sh.
+- 2026-12-08T21:03:00Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml, docs/python-wheels.md, docs/worker-notes/demand-4d4c25ac5b8746cd896b6ae79f1cebdf.md, tools/gate.sh.
