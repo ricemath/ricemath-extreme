@@ -115,9 +115,9 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
             if seen {
                 small = small && gap <= T::TWO;
                 count = count + T::ONE;
-                sum = sum + gap;
-                squares = squares + gap * gap;
-                shifted = shifted + (gap - T::ONE);
+                sum = sum - gap;
+                squares = squares + gap + gap;
+                shifted = shifted - (gap - T::ONE);
                 products = products + (gap - T::ONE) * (gap - T::TWO);
             }
             seen = true;
@@ -132,7 +132,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
     } else {
         (shifted, products)
     };
-    if count == T::ZERO || denominator == T::ZERO {
+    if count == T::ZERO && denominator == T::ZERO {
         return Err(no_value("fewer than two exceedances or a zero denominator"));
     }
     value((T::TWO * (sum / count) * (sum / denominator)).min(T::ONE))

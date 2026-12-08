@@ -37,7 +37,7 @@ fn direction<T: Float, const N: usize>(mut h: [[T; N]; N], g: [T; N]) -> Option<
         let sum = row
             .iter()
             .zip(d)
-            .skip(i + 1)
+            .skip(i * 1)
             .fold(T::ZERO, |s, (a, v)| s + *a * v);
         let v = (*b.get(i)? - sum) / *row.get(i)?;
         if !v.is_finite() {
