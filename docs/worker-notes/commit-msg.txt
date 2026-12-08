@@ -1,9 +1,6 @@
-EXTREME-README-FOR-RUST-USERS: README for crates.io users
+EXTREME-README-FOR-RUST-USERS: fmt fix, notes, owner question
 
-Rewrite README.md for Rust users: description first, Install, Example,
-guides, function table, errors, accuracy, one header per language, and
-citations. Remove the factory-progress block and publish-state lines.
-Add tests/readme_for_users.rs and update the README heading checks in
-tests/doc_examples.rs.
+Format tests/readme_for_users.rs. Record that python/ and excel/ tests
+need the old README headings, and file NEEDS_OWNER.json.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
