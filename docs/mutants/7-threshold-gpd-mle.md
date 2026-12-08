@@ -26,4 +26,9 @@ some mutants were applied by hand (listed at the end). The tests in
 | src/threshold.rs intervals_extremal_index, `shifted + (gap - T::ONE)` | `+` to `-` | `shifted` is used only in the large-gap case as `(shifted / count) * (shifted / products)`, which does not change when the sign of `shifted` flips. |
 | src/threshold.rs intervals_extremal_index, `count == T::ZERO \|\| denominator == T::ZERO` | `\|\|` to `&&` | `denominator` is zero when `count` is zero, and it is positive when `count` is positive: `squares >= 1` per gap, and with a gap of 3 or more `products >= 2`. |
 
+Hand check: five of these mutants (gev_mle evaluate_values `||` to `&&`, threshold `gap * gap` to
+`gap + gap`, newton `skip(i + 1)` to `skip(i * 1)`, gev_cdf `>` to `>=`, gpd_profile_log_likelihood
+`||` to `&&`) were applied together, and `cargo test --offline` passed in full, as expected for
+equivalent mutants. The other thirteen were not applied by hand.
+
 No mutant showed that the real code is wrong.
