@@ -34,7 +34,9 @@ fn readme_install_example_and_citations_are_in_order() {
     assert!(install < example && example < citations);
     assert!(README.contains("cargo add ricemath-extreme"));
     let install_at = install.unwrap_or(0);
-    let add_at = README.find("cargo add ricemath-extreme").unwrap_or(usize::MAX);
+    let add_at = README
+        .find("cargo add ricemath-extreme")
+        .unwrap_or(usize::MAX);
     assert!(install_at < add_at && Some(add_at) < example);
 }
 

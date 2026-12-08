@@ -1,0 +1,9 @@
+EXTREME-README-FOR-RUST-USERS: README for crates.io users
+
+Rewrite README.md for Rust users: description first, Install, Example,
+guides, function table, errors, accuracy, one header per language, and
+citations. Remove the factory-progress block and publish-state lines.
+Add tests/readme_for_users.rs and update the README heading checks in
+tests/doc_examples.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
