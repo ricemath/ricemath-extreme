@@ -2,7 +2,7 @@
 
 ## Status
 
-The package `python/pyrmextreme` is named `pyrmextreme` on PyPI. It is not published yet:
+The package `python/pyrmathextreme` is named `pyrmathextreme` on PyPI. It is not published yet:
 `.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts only.
 It uses only the Python standard library at runtime. Tests use pytest.
 
@@ -10,14 +10,14 @@ It uses only the Python standard library at runtime. Tests use pytest.
 
 The wheel holds two layers with the same public names, signatures and error classes:
 
-- `pyrmextreme._native_pyo3`, the compiled pyo3 module (`python/pyo3`, abi3 for Python 3.11 and
+- `pyrmathextreme._native_pyo3`, the compiled pyo3 module (`python/pyo3`, abi3 for Python 3.11 and
   later), which calls the Rust core directly;
 - the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which calls the C library in
-  `pyrmextreme/_lib/`.
+  `pyrmathextreme/_lib/`.
 
-`import pyrmextreme` uses `pyrmextreme._native_pyo3` when it can import it, so an installed wheel
+`import pyrmathextreme` uses `pyrmathextreme._native_pyo3` when it can import it, so an installed wheel
 uses the compiled module. If the module cannot be imported (for example a checkout on
-`PYTHONPATH=python` with no pyo3 build), the package uses the ctypes layer. `pyrmextreme.BACKEND`
+`PYTHONPATH=python` with no pyo3 build), the package uses the ctypes layer. `pyrmathextreme.BACKEND`
 is `"pyo3"` or `"ctypes"`. Both layers give equal bits: `tools/gate.sh` replays the native
 fixture stream through the ctypes layer from the checkout and through the pyo3 module of the
 installed wheel, for f64 and f32.
@@ -48,31 +48,31 @@ It is kept as the fallback when the compiled module is absent.
 ## Install
 
 ```sh
-pip install pyrmextreme
+pip install pyrmathextreme
 ```
 
 ```python
-import pyrmextreme
+import pyrmathextreme
 ```
 
-Each wheel is an abi3 platform wheel (`pyrmextreme-0.1.0-cp311-abi3-<platform>.whl`) for Linux
+Each wheel is an abi3 platform wheel (`pyrmathextreme-0.1.0-cp311-abi3-<platform>.whl`) for Linux
 x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64. It holds the pyo3 module
-`pyrmextreme/_native_pyo3` and the ctypes layer with the C library in `pyrmextreme/_lib/`. To
+`pyrmathextreme/_native_pyo3` and the ctypes layer with the C library in `pyrmathextreme/_lib/`. To
 build a wheel from this checkout (needs cargo and maturin), copy the C library into
-`python/pyrmextreme/_lib/` first (as `tools/gate.sh` does), then:
+`python/pyrmathextreme/_lib/` first (as `tools/gate.sh` does), then:
 
 ```sh
 cargo build --offline --locked --release -p ricemath-extreme-capi
-mkdir -p python/pyrmextreme/_lib
-cp target/release/libricemath_extreme_capi.so python/pyrmextreme/_lib/
+mkdir -p python/pyrmathextreme/_lib
+cp target/release/libricemath_extreme_capi.so python/pyrmathextreme/_lib/
 python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ```
 
 The wheel step of `tools/gate.sh` uses maturin when it is installed. The gate runs offline, so on
 a machine without maturin it builds the pyo3 module with `cargo build --offline --locked` and
 packs the same wheel layout with `tools/build_wheel_offline.py`. The step is never SKIPPED: it
-installs the wheel in a fresh virtual environment, checks that `import pyrmextreme` uses the
-compiled `pyrmextreme._native_pyo3`, and runs the fixture replay through it.
+installs the wheel in a fresh virtual environment, checks that `import pyrmathextreme` uses the
+compiled `pyrmathextreme._native_pyo3`, and runs the fixture replay through it.
 
 ## Setup
 
@@ -95,7 +95,7 @@ during import. `__version__` reports the loaded C library's version.
 
 ## API
 
-Import as `import pyrmextreme as rx`. Every numerical function has an f64
+Import as `import pyrmathextreme as rx`. Every numerical function has an f64
 name and an `_f32` name; the latter rounds inputs and computes in f32, then widens
 results to Python floats without changing their f32 value. Both accept positional
 or keyword arguments, with the signatures listed below. Sequences are copied into

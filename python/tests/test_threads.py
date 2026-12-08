@@ -9,7 +9,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
-import pyrmextreme as rx
+import pyrmathextreme as rx
 from test_replay import FUNCTIONS, ROOT, Row, call_arguments, flatten, read_rows
 
 if TYPE_CHECKING:

@@ -1,8 +1,8 @@
-"""Build the pyrmextreme abi3 wheel without maturin, for a gate machine that has no maturin.
+"""Build the pyrmathextreme abi3 wheel without maturin, for a gate machine that has no maturin.
 
 The wheel has the same layout as the maturin build of python/pyproject.toml ([tool.maturin]):
-the pyo3 module pyrmextreme/_native_pyo3.abi3.so and the ctypes layer (the Python files of
-pyrmextreme/ and the C library in pyrmextreme/_lib/). The release and CI builds use maturin
+the pyo3 module pyrmathextreme/_native_pyo3.abi3.so and the ctypes layer (the Python files of
+pyrmathextreme/ and the C library in pyrmathextreme/_lib/). The release and CI builds use maturin
 (.github/workflows/wheels.yml); tools/gate.sh uses this script only when maturin is missing.
 
 Usage: python3 -I tools/build_wheel_offline.py <repo root> <pyo3 cdylib> <output folder>
@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-PACKAGE = "pyrmextreme"
+PACKAGE = "pyrmathextreme"
 MODULE_FILE = "_native_pyo3.abi3.so"
 PACKAGE_SUFFIXES = (".py", ".pyi")
 
@@ -52,7 +52,7 @@ def metadata_text(project: dict[str, Any], readme: str) -> str:
 
 
 def package_files(python_dir: Path) -> list[tuple[str, bytes]]:
-    """Return the ctypes layer: the Python files, py.typed and pyrmextreme/_lib/*."""
+    """Return the ctypes layer: the Python files, py.typed and pyrmathextreme/_lib/*."""
     package_dir = python_dir / PACKAGE
     files = [
         (f"{PACKAGE}/{path.name}", path.read_bytes())

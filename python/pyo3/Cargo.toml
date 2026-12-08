@@ -1,11 +1,11 @@
 [package]
-name = "pyrmextreme-native-pyo3"
+name = "pyrmathextreme-native-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "pyo3 module pyrmextreme._native_pyo3: the exception classes of pyrmextreme."
+description = "pyo3 module pyrmathextreme._native_pyo3: the exception classes of pyrmathextreme."
 
 [lib]
 name = "_native_pyo3"

@@ -9,7 +9,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-import pyrmextreme as rx
+import pyrmathextreme as rx
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -217,7 +217,7 @@ def test_backend_in_use() -> None:
     """Given RICEMATH_EXTREME_BACKEND, when the replay runs, then that layer is the one in use.
 
     The gate sets "pyo3" for the installed wheel, so the replay above runs through the compiled
-    module pyrmextreme._native_pyo3 with equal bits for f64 and f32.
+    module pyrmathextreme._native_pyo3 with equal bits for f64 and f32.
     """
     expected = os.environ.get("RICEMATH_EXTREME_BACKEND")
     if not expected:
@@ -225,7 +225,7 @@ def test_backend_in_use() -> None:
     backend = rx.BACKEND
     assert backend == expected
     if expected == "pyo3":
-        native = importlib.import_module("pyrmextreme._native_pyo3")
+        native = importlib.import_module("pyrmathextreme._native_pyo3")
         for name in FUNCTIONS:
             assert getattr(rx, name) is getattr(native, name), name
             assert getattr(rx, name + "_f32") is getattr(native, name + "_f32"), name

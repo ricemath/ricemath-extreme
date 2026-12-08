@@ -155,8 +155,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for build steps, usage rul
 
 ## Python
 
-The local `python/pyrmextreme` package calls the C library through ctypes.
-Its PyPI package name is `pyrmextreme` (platform wheels with the C library inside).
+The local `python/pyrmathextreme` package calls the C library through ctypes.
+Its PyPI package name is `pyrmathextreme` (platform wheels with the C library inside).
 It is not published; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ## Citations and licence

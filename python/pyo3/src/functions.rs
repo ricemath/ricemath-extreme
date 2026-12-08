@@ -1,4 +1,4 @@
-//! The public functions of the ctypes package `pyrmextreme`, in f64 and f32 forms.
+//! The public functions of the ctypes package `pyrmathextreme`, in f64 and f32 forms.
 //!
 //! Each function has the name, the parameter names and the defaults (none) of the ctypes function.
 //! A slice input is read through the buffer protocol when its item type is the precision of the
@@ -101,9 +101,9 @@ fn matrix_of<'py, T: Number, const N: usize>(
     PyTuple::new(py, rows)
 }
 
-/// An instance of a dataclass of `pyrmextreme._functions`.
+/// An instance of a dataclass of `pyrmathextreme._functions`.
 fn record<'py>(py: Python<'py>, class: &str, values: &[f64]) -> PyResult<Bound<'py, PyAny>> {
-    PyModule::import(py, "pyrmextreme._functions")?
+    PyModule::import(py, "pyrmathextreme._functions")?
         .getattr(class)?
         .call1(PyTuple::new(py, values)?)
 }

@@ -9,7 +9,7 @@ import math
 import time
 from collections.abc import Callable
 
-import pyrmextreme as rx
+import pyrmathextreme as rx
 import pytest
 
 DATA = [1 + 0.37 * (i + 1) + 0.05 * ((i * 7) % 5) for i in range(20)]
