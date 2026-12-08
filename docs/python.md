@@ -11,7 +11,7 @@ import pyrmathextreme
 ```
 
 The package needs Python 3.11 or later. It has no runtime dependency.
-Each wheel is an abi3 platform wheel (`pyrmathextreme-0.1.0-cp311-abi3-<platform>.whl`).
+Each wheel is an abi3 platform wheel (`pyrmathextreme-0.1.1-cp311-abi3-<platform>.whl`).
 Wheels are built for Linux x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows x64.
 A wheel holds the pyo3 module `pyrmathextreme/_native_pyo3`.
 It also holds the `ctypes` layer with the C library in `pyrmathextreme/_lib/`.

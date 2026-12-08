@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathextreme"
-version = "0.1.0"
+version = "0.1.1"
 description = "Extreme value statistics: GEV and GPD distributions, parameter fits, L-moments and return levels."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

@@ -155,6 +155,28 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
+# The Python package has the version of the crate. Bash only: it runs where grep is absent.
+# Returns 1 (with a message) when the two files state different versions, or one states none.
+check_python_version() {
+  local f line found re='^version[[:space:]]*=[[:space:]]*"([^"]+)"'
+  local -a versions=()
+  for f in "$1" "$2"; do
+    found=
+    while IFS= read -r line || [ -n "$line" ]; do
+      if [[ $line =~ $re ]]; then found=${BASH_REMATCH[1]}; break; fi
+    done < "$f"
+    [ -n "$found" ] || { echo "$f: no version line" >&2; return 1; }
+    versions+=("$found")
+  done
+  if [ "${versions[0]}" != "${versions[1]}" ]; then
+    echo "$2: version ${versions[1]} differs from version ${versions[0]} of $1" >&2
+    return 1
+  fi
+}
+
+step "python/pyproject.toml has the version of Cargo.toml"
+check_python_version Cargo.toml python/pyproject.toml || fail "the Python package version differs from the crate version"
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -347,9 +369,9 @@ else
   python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
 rm -rf python/pyrmathextreme/_lib
-wheels=(target/wheels/pyrmathextreme-0.1.0-cp311-abi3-*.whl)
+wheels=(target/wheels/pyrmathextreme-0.1.1-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
-  fail "expected exactly one pyrmathextreme-0.1.0-cp311-abi3-*.whl in target/wheels"
+  fail "expected exactly one pyrmathextreme-0.1.1-cp311-abi3-*.whl in target/wheels"
 fi
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"

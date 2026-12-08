@@ -13,9 +13,15 @@ Create the trusted publisher on PyPI before the first tag. The fields:
 - Workflow: `wheels.yml`
 - Environment: `pypi`
 
+## Version
+
+The Python version follows the crate version: `version` in `python/pyproject.toml` equals `version` in the root
+`Cargo.toml`, and `tools/gate.sh` fails when they differ. The first PyPI release is 0.1.1 and its tag is
+`py-v0.1.1`.
+
 ## Release steps
 
-1. Bump `version` in `python/pyproject.toml` (for example `0.1.1`).
+1. Bump `version` in `python/pyproject.toml` together with the crate version (for example `0.1.1`).
 2. Merge the change to the main branch.
 3. Push the tag `py-v<version>` on the main branch (for example `py-v0.1.1`).
 4. The workflow builds the wheels, checks that the version equals the tag, checks the file names in `dist`,

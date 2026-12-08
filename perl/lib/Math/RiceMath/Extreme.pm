@@ -5,7 +5,7 @@ use warnings;
 use Exporter 'import';
 use Math::RiceMath::Extreme::FFI;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = (
     [ q{gev_pdf},            q{rm_extreme_gev_pdf},            [qw(x loc scale shape)],    q{1} ],
