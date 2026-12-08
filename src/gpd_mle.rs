@@ -134,7 +134,7 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
         for &x in data {
             let v = (x - threshold) * inverse_scale;
             let u = xi * v;
-            if !u.is_finite() && T::ONE + u <= T::ZERO {
+            if !u.is_finite() || T::ONE + u <= T::ZERO {
                 return None;
             }
             let r = log1p_ratio(u);
@@ -153,7 +153,7 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
     };
     let [s, shape] = newton_max(eval, start, [T::ONE; 2])?;
     let scale = s.exp();
-    if !scale.is_finite() || scale <= T::ZERO && !shape.is_finite() {
+    if !scale.is_finite() || scale <= T::ZERO || !shape.is_finite() {
         return Err(no_value("nonfinite estimate"));
     }
     Ok(Params {
@@ -211,7 +211,7 @@ pub fn gpd_profile_log_likelihood<T: Float>(
     let point = newton_max(eval, [start.ln()], [T::ONE])?;
     let scale = point[0].exp();
     let result = eval(&point).ok_or_else(|| no_value("nonfinite profile"))?;
-    if !scale.is_finite() && scale <= T::ZERO {
+    if !scale.is_finite() || scale <= T::ZERO {
         return Err(no_value("nonfinite profile scale"));
     }
     Ok([scale, result.0])
@@ -264,7 +264,7 @@ pub fn gpd_shape_profile_interval<T: Float>(
         if fit.shape <= T::from_f64(-0.99) || fit.shape >= T::from_f64(3.0) {
             return Err(no_value("fitted shape outside profile search range"));
         }
-        let direction = if boundary <= fit.shape {
+        let direction = if boundary < fit.shape {
             -T::ONE
         } else {
             T::ONE
