@@ -3,7 +3,7 @@
 ## Status
 
 The package `python/pyrmathextreme` is named `pyrmathextreme` on PyPI. It is not published yet:
-`.github/workflows/wheels.yml` builds the platform wheels with maturin as workflow artifacts only.
+`.github/workflows/wheels.yml` builds the platform wheels with maturin and publishes them only on a `py-v*` tag (see `docs/python-release.md`).
 It uses only the Python standard library at runtime. Tests use pytest.
 
 ## The wheel uses the compiled pyo3 module
