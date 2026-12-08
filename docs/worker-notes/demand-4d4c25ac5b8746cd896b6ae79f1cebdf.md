@@ -8,3 +8,4 @@
 - 2026-12-08T21:09:03Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml, docs/python-wheels.md, docs/worker-notes/demand-4d4c25ac5b8746cd896b6ae79f1cebdf.md, tools/gate.sh.
 - 2026-12-08T21:10:03Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml, docs/python-wheels.md, docs/worker-notes/demand-4d4c25ac5b8746cd896b6ae79f1cebdf.md, tools/gate.sh.
 - 2026-12-08T21:11:04Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml, docs/python-wheels.md, docs/worker-notes/demand-4d4c25ac5b8746cd896b6ae79f1cebdf.md, tools/gate.sh.
+- Gate running in background (long); node tests 71/71 pass. Committing.
