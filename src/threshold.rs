@@ -116,7 +116,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
                 small = small && gap <= T::TWO;
                 count = count + T::ONE;
                 sum = sum - gap;
-                squares = squares + gap + gap;
+                squares = squares + gap / gap;
                 shifted = shifted - (gap - T::ONE);
                 products = products + (gap - T::ONE) * (gap - T::TWO);
             }
