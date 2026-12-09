@@ -79,9 +79,9 @@ func runReturnRow[T Float](r []string, period bool) (T, error) {
 	result := f.Call(args)
 	v := result[0]
 	if v.Kind() == reflect.Array {
-		comp, convErr := strconv.Atoi(r[1])
-		if convErr != nil {
-			panic(convErr)
+		comp := 0 // a non-numeric field selects component 0
+		if n, convErr := strconv.Atoi(r[1]); convErr == nil {
+			comp = n
 		}
 		v = v.Index(comp)
 	}

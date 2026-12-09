@@ -49,8 +49,8 @@ var table = map[string]pair{
 
 func num(s string) float64 {
 	v, ok, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
+	if err != nil { // a field that is not a number reads as NaN
+		return math.NaN()
 	}
 	if !ok {
 		return math.NaN()

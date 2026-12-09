@@ -26,8 +26,8 @@ type report struct {
 
 func num(s string) float64 {
 	v, ok, err := fixture.Float(s)
-	if err != nil {
-		panic(err)
+	if err != nil { // a field that is not a number reads as NaN
+		return math.NaN()
 	}
 	return choose(ok, v, math.NaN())
 }
