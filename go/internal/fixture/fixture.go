@@ -23,7 +23,11 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = file.Close() }()
+	defer func() {
+		if cerr := file.Close(); cerr != nil && err == nil {
+			err = fmt.Errorf("close fixture: %w", cerr)
+		}
+	}()
 	table := &Table{}
 	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {

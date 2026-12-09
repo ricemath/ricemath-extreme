@@ -24,7 +24,13 @@ type report struct {
 	worst                  float64
 }
 
-func num(s string) float64 { v, ok, _ := fixture.Float(s); return choose(ok, v, math.NaN()) }
+func num(s string) float64 {
+	v, ok, err := fixture.Float(s)
+	if err != nil { // a field that is not a number reads as NaN
+		return math.NaN()
+	}
+	return choose(ok, v, math.NaN())
+}
 
 func read(name string, width int) *fixture.Table {
 	table, e := fixture.Read("../tests/fixtures/" + name)
@@ -140,8 +146,11 @@ func replayArgs[T Float, R any](t replayReporter, function string, f any) report
 			inputs = inputs[1:]
 		}
 		result := g.Call(inputs[:g.Type().NumIn()])
-		v := result[0].Interface().(R)
-		e, _ := result[1].Interface().(error)
+		v, vok := result[0].Interface().(R)
+		e, eok := result[1].Interface().(error)
+		if !vok || (!eok && !result[1].IsNil()) {
+			panic("unexpected result types from " + function)
+		}
 		valid := false
 		if r[7] == "-" {
 			valid = checkValue[T](r, field, v, e, &p)

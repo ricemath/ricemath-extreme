@@ -53,7 +53,7 @@ func TestErrors(t *testing.T) {
 			var noConvergence *NoConvergenceError
 			matches := []bool{errors.As(wrapped, &invalid), errors.As(wrapped, &noValue), errors.As(wrapped, &noConvergence)}
 			values := []error{invalid, noValue, noConvergence}
-			if !matches[i] || !reflect.DeepEqual(values[i], tc.err) || errors.Is(wrapped, nil) {
+			if !matches[i] || !errors.Is(values[i], tc.err) || errors.Is(wrapped, nil) {
 				t.Fatal("typed error fields or identity lost")
 			}
 		})
