@@ -155,6 +155,10 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
+step "workflow action pins: full commit shas, no pin of the nonexistent publish commit"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
