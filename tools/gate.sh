@@ -143,6 +143,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm.yml publishes to npm only on npm-v* tags from environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes to PyPI on py-v* tags only (standard-library check)"
 check_publish_workflow .github/workflows/wheels.yml || fail "wheels.yml publish rules are broken"
 # Builtins only (no mktemp, no rm): the gate tests run this step with a stub-only PATH.
