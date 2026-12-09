@@ -155,7 +155,7 @@ func derivativeTerms[T Float](z, q, shape T, gev bool) (score [3]T, info [3][3]T
 }
 
 func derivatives[T Float](data []T, loc, scale, shape T, gev bool) (score [3]T, info [3][3]T, err error) {
-	score, info := [3]T{}, [3][3]T{}
+	score, info = [3]T{}, [3][3]T{}
 	if e := likelihoodParams(data, loc, scale, shape, gev); e != nil {
 		return score, info, e
 	}

@@ -18,7 +18,7 @@ func mleRatioDerivatives[T Float](u, r T) (first, second T) {
 		return first, second
 	}
 	inv := 1 / (1 + u)
-	first := (inv - r) / u
+	first = (inv - r) / u
 	return first, (-T(inv*inv) - T(2*first)) / u
 }
 
