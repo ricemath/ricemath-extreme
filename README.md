@@ -154,6 +154,8 @@ See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
+Status: complete, not yet published.
+
 The repository of this crate also contains a binding over a WebAssembly module for JavaScript, in f64 and f32.
 Install from npm: `npm install @ricemath/extreme`.
 See [docs/wasm.md](docs/wasm.md).
