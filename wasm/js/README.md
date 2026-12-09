@@ -31,7 +31,7 @@ console.log(fit.loc, fit.scale, fit.shape);
 (for example when a bundler serves the `.wasm` file from another URL). In a browser,
 `load()` fetches `ricemath_extreme.wasm` from the URL next to `extreme.js`.
 
-Full API, error codes and f32 rules: [docs/wasm.md](https://github.com/ricemath/ricemath-extreme-rust/blob/HEAD/docs/wasm.md).
+Full API, error codes and f32 rules: [docs/wasm.md](https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/wasm.md).
 
 ## Licence
 
