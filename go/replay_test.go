@@ -146,8 +146,11 @@ func replayArgs[T Float, R any](t replayReporter, function string, f any) report
 			inputs = inputs[1:]
 		}
 		result := g.Call(inputs[:g.Type().NumIn()])
-		v := result[0].Interface().(R)
-		e, _ := result[1].Interface().(error)
+		v, vok := result[0].Interface().(R)
+		e, eok := result[1].Interface().(error)
+		if !vok || (!eok && !result[1].IsNil()) {
+			panic("unexpected result types from " + function)
+		}
 		valid := false
 		if r[7] == "-" {
 			valid = checkValue[T](r, field, v, e, &p)

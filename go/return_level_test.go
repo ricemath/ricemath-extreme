@@ -79,9 +79,19 @@ func runReturnRow[T Float](r []string, period bool) (T, error) {
 	result := f.Call(args)
 	v := result[0]
 	if v.Kind() == reflect.Array {
-		comp, _ := strconv.Atoi(r[1])
+		comp, convErr := strconv.Atoi(r[1])
+		if convErr != nil {
+			panic(convErr)
+		}
 		v = v.Index(comp)
 	}
-	e, _ := result[1].Interface().(error)
-	return v.Interface().(T), e
+	e, eok := result[1].Interface().(error)
+	if !eok && !result[1].IsNil() {
+		panic("unexpected error type")
+	}
+	out, ok := v.Interface().(T)
+	if !ok {
+		panic("unexpected result type")
+	}
+	return out, e
 }
