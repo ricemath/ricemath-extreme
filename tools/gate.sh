@@ -151,7 +151,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$no_pub_wf") 2>/dev/null; then fail "publish check accepted a wheels.yml without the publish job"; fi
 while IFS= read -r line || [ -n "$line" ]; do
-  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
+  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@[0-9a-f]*\ \#\ v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
