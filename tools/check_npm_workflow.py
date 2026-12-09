@@ -1,15 +1,17 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml. Standard library only.
 
 A real npm publish runs only from a tag npm-v* in the GitHub environment npm.
 A manual run (workflow_dispatch) only dry-runs. Every uses: line has a full commit sha.
 
-Usage: check_npm_workflow.py FILE
-       check_npm_workflow.py --self-test
+Usage: python3 -I tools/check_npm_workflow.py FILE
+       python3 -I tools/check_npm_workflow.py --self-test
 """
+
+from __future__ import annotations
 
 import re
 import sys
+from pathlib import Path
 
 PUBLISH = re.compile(r"\bnpm publish\b")
 JOB = re.compile(r"^  ([A-Za-z_][\w-]*):\s*$")
@@ -20,10 +22,10 @@ TAG_GUARD = "github.ref_type == 'tag'"
 TAG_START = "startsWith(github.ref_name, 'npm-v')"
 
 
-def job_spans(lines):
+def job_spans(lines: list[str]) -> dict[str, tuple[int, int]]:
     """Return {job name: (first line, last line)}, 1-based, for the jobs: block."""
-    spans = {}
-    current = None
+    spans: dict[str, tuple[int, int]] = {}
+    current: tuple[str, int] | None = None
     in_jobs = False
     for number, line in enumerate(lines, 1):
         if line == "jobs:":
@@ -41,15 +43,18 @@ def job_spans(lines):
     return spans
 
 
-def job_of(spans, number):
+def job_of(spans: dict[str, tuple[int, int]], number: int) -> str | None:
+    """Return the name of the job that holds line number, or None."""
     for name, (first, last) in spans.items():
         if first <= number <= last:
             return name
     return None
 
 
-def guard_text(lines, spans, number):
-    """Return (job, text of the job-level and step-level if: lines that guard line number)."""
+def guard_text(
+    lines: list[str], spans: dict[str, tuple[int, int]], number: int
+) -> tuple[str | None, str]:
+    """Return (job, the job-level and step-level if: lines that guard line number)."""
     job = job_of(spans, number)
     if job is None:
         return None, ""
@@ -67,23 +72,22 @@ def guard_text(lines, spans, number):
     return job, " ".join(found)
 
 
-def check(name, text):
-    """Return a list of 'file:line: rule' messages. An empty list means the file passes."""
-    lines = text.splitlines()
-    errors = []
-
-    def fail(number, rule):
-        errors.append(f"{name}:{number}: {rule}")
-
+def trigger_findings(lines: list[str]) -> list[tuple[int, str]]:
+    """Check the triggers: a workflow_dispatch trigger and only npm-v* tag patterns."""
+    findings: list[tuple[int, str]] = []
     if "  workflow_dispatch:" not in lines:
-        fail(1, "workflow_dispatch trigger is missing")
-
+        findings.append((1, "workflow_dispatch trigger is missing"))
     tag_lines = [n for n, line in enumerate(lines, 1) if line.lstrip().startswith("tags:")]
     if not tag_lines or any("npm-v*" not in lines[n - 1] for n in tag_lines):
-        fail(tag_lines[0] if tag_lines else 1, "tag pattern is not npm-v*")
+        findings.append((tag_lines[0] if tag_lines else 1, "tag pattern is not npm-v*"))
+    return findings
 
+
+def publish_findings(lines: list[str]) -> list[tuple[int, str]]:
+    """Check each npm publish without --dry-run: tag guard, npm-v* guard, environment npm."""
     spans = job_spans(lines)
-    publish_jobs = set()
+    findings: list[tuple[int, str]] = []
+    publish_jobs: set[str] = set()
     for number, line in enumerate(lines, 1):
         if not PUBLISH.search(line) or "--dry-run" in line:
             continue
@@ -91,22 +95,42 @@ def check(name, text):
         if job is not None:
             publish_jobs.add(job)
         if TAG_GUARD not in guard:
-            fail(number, "npm publish without --dry-run can run on workflow_dispatch")
+            findings.append((number, "npm publish without --dry-run can run on workflow_dispatch"))
         elif TAG_START not in guard:
-            fail(number, "npm publish is not limited to tags npm-v*")
-
+            findings.append((number, "npm publish is not limited to tags npm-v*"))
     for job in sorted(publish_jobs):
         first, last = spans[job]
-        if not any(ENV_LINE.match(line) for line in lines[first - 1:last]):
-            fail(first, f"publish job {job} has no environment: npm")
+        if not any(ENV_LINE.match(line) for line in lines[first - 1 : last]):
+            findings.append((first, f"publish job {job} has no environment: npm"))
+    return findings
 
-    if not any("package.json" in line and "npm-v" in line for line in lines):
-        fail(1, "tag/version check is missing (tag must be npm-v plus the package.json version)")
 
-    for number, line in enumerate(lines, 1):
-        if USES.match(line) and not PIN.search(line):
-            fail(number, "action is not pinned by a 40-character commit sha with a version comment")
-    return errors
+def tag_version_findings(lines: list[str]) -> list[tuple[int, str]]:
+    """Check that a line compares the tag with npm-v plus the package.json version."""
+    if any("package.json" in line and "npm-v" in line for line in lines):
+        return []
+    return [(1, "tag/version check is missing (tag must be npm-v plus the package.json version)")]
+
+
+def pin_findings(lines: list[str]) -> list[tuple[int, str]]:
+    """Check that every uses: line is pinned by a 40-character commit sha with a comment."""
+    return [
+        (number, "action is not pinned by a 40-character commit sha with a version comment")
+        for number, line in enumerate(lines, 1)
+        if USES.match(line) and not PIN.search(line)
+    ]
+
+
+def check(name: str, text: str) -> list[str]:
+    """Return a list of 'file:line: rule' messages. An empty list means the file passes."""
+    lines = text.splitlines()
+    findings = (
+        trigger_findings(lines)
+        + publish_findings(lines)
+        + tag_version_findings(lines)
+        + pin_findings(lines)
+    )
+    return [f"{name}:{number}: {rule}" for number, rule in findings]
 
 
 GOOD = """name: npm
@@ -179,7 +203,8 @@ CASES = [
 ]
 
 
-def self_test():
+def self_test() -> int:
+    """Run each failure case and the good file. Return 0 when all behave as expected."""
     failures = []
     good_errors = check("good.yml", GOOD)
     if good_errors:
@@ -199,16 +224,15 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named on the command line, or run the self-test."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
     path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    errors = check(path, text)
+    errors = check(path, Path(path).read_text(encoding="utf-8"))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
