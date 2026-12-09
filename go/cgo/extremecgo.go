@@ -47,7 +47,8 @@ func fail(code C.int32_t, d *detail) error {
 func call[O, R any](conv func(O) R, f func(*O, *detail) C.int32_t) (R, error) {
 	var out O
 	var d detail
-	if err := fail(f(&out, &d), &d); err != nil {
+	code := f(&out, &d)
+	if err := fail(code, &d); err != nil {
 		var zero R
 		return zero, err
 	}

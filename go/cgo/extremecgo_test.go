@@ -48,7 +48,10 @@ var table = map[string]pair{
 }
 
 func num(s string) float64 {
-	v, ok, _ := fixture.Float(s)
+	v, ok, err := fixture.Float(s)
+	if err != nil {
+		panic(err)
+	}
 	if !ok {
 		return math.NaN()
 	}
@@ -132,8 +135,7 @@ func agree[T float32 | float64](t *testing.T, file, name string, goFn, cgoFn any
 		rows++
 		in := inputs[T](g.Type(), r, names)
 		gr, cr := g.Call(in), c.Call(in)
-		ge, _ := gr[1].Interface().(error)
-		ce, _ := cr[1].Interface().(error)
+		ge, ce := errAt(gr), errAt(cr)
 		if kind(ge) != kind(ce) {
 			t.Errorf("%s %v: pure Go %v, cgo %v", name, r, ge, ce)
 			continue
@@ -241,3 +243,11 @@ func BenchmarkGevFitMleGo(b *testing.B)  { bench(b, extreme.GevFitMle[float64], 
 func BenchmarkGevFitMleCgo(b *testing.B) { bench(b, GevFitMle, "gev_fit_mle") }
 func BenchmarkGevPdfGo(b *testing.B)     { bench(b, extreme.GevPdf[float64], "gev_pdf") }
 func BenchmarkGevPdfCgo(b *testing.B)    { bench(b, GevPdf, "gev_pdf") }
+
+// errAt returns the error held by the second result of a reflected call.
+func errAt(result []reflect.Value) error {
+	if e, ok := result[1].Interface().(error); ok {
+		return e
+	}
+	return nil
+}

@@ -24,7 +24,13 @@ type report struct {
 	worst                  float64
 }
 
-func num(s string) float64 { v, ok, _ := fixture.Float(s); return choose(ok, v, math.NaN()) }
+func num(s string) float64 {
+	v, ok, err := fixture.Float(s)
+	if err != nil {
+		panic(err)
+	}
+	return choose(ok, v, math.NaN())
+}
 
 func read(name string, width int) *fixture.Table {
 	table, e := fixture.Read("../tests/fixtures/" + name)
