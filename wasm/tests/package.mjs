@@ -3,7 +3,7 @@
 // Run: node --test wasm/tests/package.mjs [fixture_results.tsv]
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {after, before, test} from "node:test";
@@ -43,6 +43,31 @@ test("Given package.json, then it is publishable with the root crate version", (
   assert.equal(manifest.version, /^version = "([^"]+)"/m.exec(cargo)?.[1]);
   assert.deepEqual([...manifest.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md",
     "extreme.d.ts", "extreme.js", wasmName].sort());
+});
+
+const rootCargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+const rootCargoField = key => new RegExp(`^${key} = "([^"]+)"`, "m").exec(rootCargo)?.[1];
+
+test("Given the root Cargo.toml, then package.json repository, homepage, bugs and version match it", () => {
+  const repository = rootCargoField("repository");
+  assert.ok(repository, "repository missing in root Cargo.toml");
+  assert.equal(manifest.repository?.url, `git+${repository}.git`, "repository.url does not match Cargo.toml repository");
+  assert.equal(manifest.repository?.directory, "wasm/js", "repository.directory must be wasm/js");
+  assert.ok(manifest.homepage?.startsWith(repository), "homepage does not start with the Cargo.toml repository");
+  assert.ok(manifest.bugs?.url?.startsWith(repository), "bugs.url does not start with the Cargo.toml repository");
+  assert.equal(manifest.version, rootCargoField("version"), "version does not equal the root Cargo.toml version");
+});
+
+test("Given the npm pack tarball, then no file of it names ricemath-extreme-rust", () => {
+  const extracted = join(work, "tarball");
+  mkdirSync(extracted);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", extracted], root);
+  for (const entry of readdirSync(extracted, {recursive: true})) {
+    const file = join(extracted, entry.toString());
+    if (!statSync(file).isFile()) continue;
+    assert.ok(!readFileSync(file, "utf8").includes("ricemath-extreme-rust"),
+      `${entry} in the packed tarball names ricemath-extreme-rust (field: repository/homepage/bugs text)`);
+  }
 });
 
 test("Given the npm pack tarball, then it lists the wasm file and nothing outside files", () => {

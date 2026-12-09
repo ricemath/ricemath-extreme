@@ -16,9 +16,12 @@
     "NOTICE"
   ],
   "publishConfig": { "access": "public" },
+  "homepage": "https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-extreme/issues" },
+  "keywords": ["extreme-value", "gev", "gpd", "l-moments", "no-std", "webassembly", "wasm"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-extreme-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-extreme.git",
     "directory": "wasm/js"
   },
   "engines": { "node": ">=22" },
