@@ -58,6 +58,24 @@ func repoDir(t *testing.T, rel string) fs.FS {
 	return os.DirFS(dir)
 }
 
+func TestFixtureCopiesEqualRepositoryFixtures(t *testing.T) {
+	src := repoDir(t, "tests/fixtures")
+	entries, err := os.ReadDir("testdata/fixtures")
+	if err != nil || len(entries) == 0 {
+		t.Fatalf("testdata/fixtures: %v", err)
+	}
+	for _, e := range entries {
+		want, err := fs.ReadFile(src, e.Name())
+		if err != nil {
+			t.Fatalf("tests/fixtures/%s: %v", e.Name(), err)
+		}
+		got, err := os.ReadFile(filepath.Join("testdata/fixtures", e.Name()))
+		if err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("testdata/fixtures/%s differs from tests/fixtures/%s (%v)", e.Name(), e.Name(), err)
+		}
+	}
+}
+
 // repoTable reads a fixture table from the repository.
 func repoTable(t *testing.T, rel string) (*fixture.Table, error) {
 	t.Helper()
