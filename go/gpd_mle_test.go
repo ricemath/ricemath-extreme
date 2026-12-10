@@ -7,7 +7,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
 )
 
 func TestGpdFitMleReplay(t *testing.T) { replayFit[float64](t); replayFit[float32](t) }

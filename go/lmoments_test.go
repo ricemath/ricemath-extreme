@@ -4,7 +4,6 @@ package extreme
 import (
 	"math"
 	"testing"
-
 )
 
 func TestGevLMomentsGpdLMomentsReplay(t *testing.T) {
