@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"ricemath.com/extreme/internal/fixture"
 )
 
 func TestGevLogLikelihoodReplay(t *testing.T) {

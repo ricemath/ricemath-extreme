@@ -5,7 +5,6 @@ import (
 	"math"
 	"testing"
 
-	"ricemath.com/extreme/internal/fixture"
 )
 
 func TestGevLMomentsGpdLMomentsReplay(t *testing.T) {

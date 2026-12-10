@@ -3,8 +3,6 @@ package extreme
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"

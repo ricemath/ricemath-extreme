@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"ricemath.com/extreme/internal/fixture"
 )
 
 func TestGpdFitMleReplay(t *testing.T) { replayFit[float64](t); replayFit[float32](t) }

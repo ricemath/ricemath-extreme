@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"ricemath.com/extreme/internal/fixture"
 )
 
 func TestGevReturnLevelGpdReturnLevelReplay(t *testing.T) {
