@@ -94,8 +94,9 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	}
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindStringSubmatch(source)
 	require(t, marked != nil, "marked part missing")
-	var want []string
-	for _, l := range strings.Split(strings.TrimRight(marked[1], "\n\t"), "\n") {
+	wantLines := strings.Split(strings.TrimRight(marked[1], "\n\t"), "\n")
+	want := make([]string, 0, len(wantLines))
+	for _, l := range wantLines {
 		want = append(want, strings.TrimPrefix(l, "\t"))
 	}
 	require(t, strings.Join(body, "\n") == strings.Join(want, "\n"), "README example differs from example_test.go")
@@ -103,8 +104,9 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	_, ex, _ := strings.Cut(source, "func ExampleGevPdf()")
 	ex, _, _ = strings.Cut(ex, "\n}\n")
 	_, out, _ := strings.Cut(ex, "// Output:\n")
-	var wantOut []string
-	for _, l := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
+	outLines := strings.Split(strings.TrimRight(out, "\n"), "\n")
+	wantOut := make([]string, 0, len(outLines))
+	for _, l := range outLines {
 		wantOut = append(wantOut, strings.TrimPrefix(strings.TrimSpace(l), "// "))
 	}
 	text := regexp.MustCompile("(?s)```text\n(.*?)```").FindStringSubmatch(readme)
