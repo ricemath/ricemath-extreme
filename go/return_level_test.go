@@ -7,8 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
 )
 
 func TestGevReturnLevelGpdReturnLevelReplay(t *testing.T) {
@@ -23,7 +21,7 @@ func returnReplay[T Float](t *testing.T) {
 	t.Logf("return levels f32=%v: GEV=%+v GPD=%+v", is32[T](), g, p)
 	require(t, g.rows == 280 && g.errorRows == 7 && p.rows == 598 && p.errorRows == 208, g, p)
 	for _, name := range []string{"return_period", "rl_delta"} {
-		table, err := fixture.Read("../tests/data/" + name + choose(is32[T](), "_f32", "") + ".tsv")
+		table, err := repoTable(t, "tests/data/"+name+choose(is32[T](), "_f32", "")+".tsv")
 		require(t, err == nil, err)
 		counts, errs, xs := map[string]int{}, map[string]int{}, map[string]int{}
 		for _, r := range table.Rows {

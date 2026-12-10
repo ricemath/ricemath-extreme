@@ -4,6 +4,7 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,13 +24,14 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() {
-		if cerr := file.Close(); cerr != nil && err == nil {
-			err = fmt.Errorf("close fixture: %w", cerr)
-		}
-	}()
+	defer func() { _ = file.Close() }()
+	return Parse(file)
+}
+
+// Parse reads a table from r with the rules of Read.
+func Parse(r io.Reader) (*Table, error) {
 	table := &Table{}
-	scanner := bufio.NewScanner(file)
+	scanner := bufio.NewScanner(r)
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()
 		if strings.HasPrefix(text, "#") {

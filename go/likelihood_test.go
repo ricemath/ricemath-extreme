@@ -6,8 +6,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
 )
 
 func TestGevLogLikelihoodReplay(t *testing.T) {
@@ -61,7 +59,7 @@ func replayCustom[T Float](t *testing.T) {
 	names["unit"], names["nonfinite"] = []float64{1}, []float64{math.NaN()}
 	for _, info := range []bool{true, false} {
 		file := choose(info, "likelihood_info", "rlargest_pp") + choose(is32[T](), "_f32.tsv", ".tsv")
-		table, err := fixture.Read("../tests/data/" + file)
+		table, err := repoTable(t, "tests/data/"+file)
 		require(t, err == nil, err)
 		counts, errs := make([]int, choose(info, 4, 2)), make([]int, choose(info, 4, 2))
 		for _, r := range table.Rows {

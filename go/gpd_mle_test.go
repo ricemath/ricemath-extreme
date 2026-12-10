@@ -7,8 +7,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
 )
 
 func TestGpdFitMleReplay(t *testing.T) { replayFit[float64](t); replayFit[float32](t) }
@@ -80,7 +78,7 @@ func profileData[T Float](name string) []T {
 
 func replayProfile[T Float](t *testing.T, file string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := repoTable(t, "tests/data/"+file)
 	require(t, err == nil && len(table.Columns) == 9 && len(table.Rows) == 30, file, err)
 	errorRows := 0
 	for _, f := range table.Rows {
