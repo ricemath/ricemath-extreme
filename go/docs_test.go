@@ -87,6 +87,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		case strings.HasPrefix(l, "import ("):
 			inImport = true
 		case l == "package main", l == "func main() {", l == "}", l == "":
+			// The package clause, the import block and the func main wrapper are not compared.
 		default:
 			body = append(body, strings.TrimPrefix(l, "\t"))
 		}
@@ -94,7 +95,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindStringSubmatch(source)
 	require(t, marked != nil, "marked part missing")
 	var want []string
-	for _, l := range strings.Split(strings.TrimRight(marked[1], "\n"), "\n") {
+	for _, l := range strings.Split(strings.TrimRight(marked[1], "\n\t"), "\n") {
 		want = append(want, strings.TrimPrefix(l, "\t"))
 	}
 	require(t, strings.Join(body, "\n") == strings.Join(want, "\n"), "README example differs from example_test.go")
