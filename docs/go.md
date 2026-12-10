@@ -18,14 +18,14 @@ A pure Go port of every function of the Rust crate. The package is `extreme` in 
 
 ## Use
 
-Module path: `github.com/ricemath/ricemath-extreme-rust/go`. Package name: `extreme`.
+Module path: `ricemath.com/extreme`. Package name: `extreme`.
 Go 1.24 or newer. The package uses the standard library only.
 
 The module is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-extreme-rust/go v0.0.0
-replace github.com/ricemath/ricemath-extreme-rust/go => ../ricemath-extreme-rust/go
+require ricemath.com/extreme v0.0.0
+replace ricemath.com/extreme => ../ricemath-extreme-rust/go
 ```
 
 ## API
@@ -131,7 +131,7 @@ x is outside the support: the density is 0
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-extreme-rust/go/cgo` (package `extremecgo`) calls the Rust code itself through the C library of `capi/`. A Go user who needs the exact Rust results can use it; the pure Go package `extreme` stays the default.
+The optional package `ricemath.com/extreme/cgo` (package `extremecgo`) calls the Rust code itself through the C library of `capi/`. A Go user who needs the exact Rust results can use it; the pure Go package `extreme` stays the default.
 
 Build the static library first, then use the package with cgo and a C compiler:
 

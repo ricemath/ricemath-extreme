@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
+	"ricemath.com/extreme/internal/fixture"
 )
 
 func TestGevLMomentsGpdLMomentsReplay(t *testing.T) {
@@ -57,8 +57,8 @@ func TestGevLKurtosisGpdLKurtosisRouteOX(t *testing.T) {
 
 func replayLKurtosis[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/l_kurtosis" + choose(is32[T](), "_f32", "") + ".tsv"
-	table, err := fixture.Read(path)
+	path := "tests/data/l_kurtosis" + choose(is32[T](), "_f32", "") + ".tsv"
+	table, err := repoTable(t, path)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -16,7 +16,7 @@ func readText(t *testing.T, path string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, source := readText(t, "../docs/go.md"), readText(t, "example_test.go")
+	doc, source := string(repoFile(t, "docs/go.md")), readText(t, "example_test.go")
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)```").FindAllStringSubmatch(doc, -1)
 	code := ""
 	for _, b := range blocks {
@@ -53,7 +53,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	names := regexp.MustCompile(`(?m)^func ([A-Z][A-Za-z]+)\[`).FindAllStringSubmatch(allSource(t), -1)
 	require(t, len(names) == 51, len(names))
 	for _, n := range names {

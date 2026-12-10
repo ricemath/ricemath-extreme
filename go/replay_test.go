@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
+	"ricemath.com/extreme/internal/fixture"
 )
 
 type (
@@ -33,7 +33,7 @@ func num(s string) float64 {
 }
 
 func read(name string, width int) *fixture.Table {
-	table, e := fixture.Read("../tests/fixtures/" + name)
+	table, e := fixture.Read("testdata/fixtures/" + name)
 	if e != nil || len(table.Columns) != width || len(table.Rows) == 0 {
 		panic("missing or malformed fixture: " + name)
 	}
