@@ -61,6 +61,98 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
+// readmeSections are the sections of go/README.md in order.
+var readmeSections = []string{"# extreme", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+
+func TestDocsReadmeSectionsInOrder(t *testing.T) {
+	text, last := "\n"+readText(t, "README.md"), -1
+	for _, s := range readmeSections {
+		at := strings.Index(text, "\n"+s+"\n")
+		require(t, at > last, "section missing or out of order:", s)
+		last = at
+	}
+	require(t, strings.Contains(text, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/extreme.svg)](https://pkg.go.dev/ricemath.com/extreme)"), "badge missing")
+}
+
+func TestDocsReadmeHoldsTheExample(t *testing.T) {
+	readme, source := readText(t, "README.md"), readText(t, "example_test.go")
+	goBlock := regexp.MustCompile("(?s)```go\n(.*?)```").FindStringSubmatch(readme)
+	require(t, goBlock != nil, "go block missing")
+	var body []string
+	inImport := false
+	for _, l := range strings.Split(strings.TrimRight(goBlock[1], "\n"), "\n") {
+		switch {
+		case inImport:
+			inImport = !strings.HasPrefix(l, ")")
+		case strings.HasPrefix(l, "import ("):
+			inImport = true
+		case l == "package main", l == "func main() {", l == "}", l == "":
+			// The package clause, the import block and the func main wrapper are not compared.
+		default:
+			body = append(body, strings.TrimPrefix(l, "\t"))
+		}
+	}
+	marked := regexp.MustCompile(`(?s)// docs:start\n(.*?)// docs:end`).FindStringSubmatch(source)
+	require(t, marked != nil, "marked part missing")
+	wantLines := strings.Split(strings.TrimRight(marked[1], "\n\t"), "\n")
+	want := make([]string, 0, len(wantLines))
+	for _, l := range wantLines {
+		want = append(want, strings.TrimPrefix(l, "\t"))
+	}
+	require(t, strings.Join(body, "\n") == strings.Join(want, "\n"), "README example differs from example_test.go")
+
+	_, ex, _ := strings.Cut(source, "func ExampleGevPdf()")
+	ex, _, _ = strings.Cut(ex, "\n}\n")
+	_, out, _ := strings.Cut(ex, "// Output:\n")
+	outLines := strings.Split(strings.TrimRight(out, "\n"), "\n")
+	wantOut := make([]string, 0, len(outLines))
+	for _, l := range outLines {
+		wantOut = append(wantOut, strings.TrimPrefix(strings.TrimSpace(l), "// "))
+	}
+	text := regexp.MustCompile("(?s)```text\n(.*?)```").FindStringSubmatch(readme)
+	require(t, text != nil, "text block missing")
+	got := strings.Split(strings.TrimRight(text[1], "\n"), "\n")
+	for i, line := range wantOut {
+		require(t, i < len(got) && got[i] == line, "output line", i+1, "of go/README.md differs:", line)
+	}
+	require(t, len(got) == len(wantOut), "output line count", len(got), len(wantOut))
+}
+
+func TestDocsLinksResolve(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range link.FindAllStringSubmatch(readText(t, name), -1) {
+			if strings.HasPrefix(m[1], "https://") {
+				continue
+			}
+			_, e := os.Stat(filepath.Clean(m[1]))
+			require(t, !strings.Contains(m[1], "://") && e == nil, name, "has a bad link:", m[1])
+		}
+	}
+}
+
+func TestDocsChangelogTopVersion(t *testing.T) {
+	text := readText(t, "CHANGELOG.md")
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	require(t, m != nil && m[1] == Version, "top version of CHANGELOG.md is not", Version)
+	require(t, strings.Contains(text, "go/v<version>"), "tag form missing")
+}
+
+func TestDocsNoReplaceLine(t *testing.T) {
+	entries, e := os.ReadDir(".")
+	require(t, e == nil, e)
+	oldPath := "github.com/ricemath/" + "ricemath-extreme-rust/go"
+	replace := regexp.MustCompile(`replace\s+ricemath\.com/extreme`)
+	for _, f := range entries {
+		n := f.Name()
+		if f.IsDir() || strings.HasSuffix(n, "_test.go") {
+			continue
+		}
+		text := readText(t, n)
+		require(t, !strings.Contains(text, oldPath) && !replace.MatchString(text), n, "names a replace line or the old path")
+	}
+}
+
 // allSource joins the non-test Go files of the package.
 func allSource(t *testing.T) string {
 	entries, e := os.ReadDir(".")
