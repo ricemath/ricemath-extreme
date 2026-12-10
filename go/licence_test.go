@@ -2,6 +2,7 @@ package extreme
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -12,7 +13,7 @@ func licenceNames() []string {
 
 func TestLicenceFilesExistInModuleFolder(t *testing.T) {
 	for _, name := range licenceNames() {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -26,7 +27,7 @@ func TestLicenceFilesExistInModuleFolder(t *testing.T) {
 func TestLicenceCopiesEqualRepositoryFiles(t *testing.T) {
 	for _, name := range licenceNames() {
 		root := repoFile(t, name)
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
