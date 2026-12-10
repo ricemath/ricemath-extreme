@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package extremecgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	extreme "github.com/ricemath/ricemath-extreme-rust/go"
-	"github.com/ricemath/ricemath-extreme-rust/go/internal/fixture"
+	extreme "ricemath.com/extreme"
+	"ricemath.com/extreme/internal/fixture"
 )
 
 // pair holds the pure Go and cgo functions of one fixture function name, for both widths.
@@ -59,7 +59,7 @@ func num(s string) float64 {
 }
 
 func read(name string) *fixture.Table {
-	t, err := fixture.Read("../../tests/fixtures/" + name)
+	t, err := fixture.Read("../testdata/fixtures/" + name)
 	if err != nil || len(t.Rows) == 0 {
 		panic("missing fixture " + name)
 	}

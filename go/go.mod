@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-extreme-rust/go
+module ricemath.com/extreme
 
 go 1.24

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package extremecgo
 
@@ -12,7 +12,7 @@ import "C"
 import (
 	"fmt"
 
-	extreme "github.com/ricemath/ricemath-extreme-rust/go"
+	extreme "ricemath.com/extreme"
 )
 
 var (

@@ -3,8 +3,6 @@ package extreme
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -36,7 +34,7 @@ func replayIndices[T Float](t *testing.T) {
 	}
 	for _, stem := range []string{"extremal_index", "tail_index"} {
 		file := stem + choose(is32[T](), "_f32.tsv", ".tsv")
-		text, e := os.ReadFile(filepath.Clean("../tests/data/" + file))
+		text, e := repoFile(t, "tests/data/"+file), error(nil)
 		require(t, e == nil, e)
 		counts := map[string][2]int{}
 		text = regexp.MustCompile(`(?m)^#.*$`).ReplaceAll(text, nil)
@@ -99,7 +97,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	names, pattern := map[string]bool{}, regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"gev", "gev_mle", "gpd", "gpd_mle", "likelihood", "lmoments", "moments", "pwm_fit", "return_level", "sample", "threshold"} {
-		text, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
+		text, e := repoFile(t, "src/"+module+".rs"), error(nil)
 		require(t, e == nil, e)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(text), "#[cfg(test)]", 2)[0], -1) {
 			names[match[1]] = true

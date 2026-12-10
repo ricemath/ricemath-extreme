@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"strings"
 
-	extreme "github.com/ricemath/ricemath-extreme-rust/go"
+	extreme "ricemath.com/extreme"
 )
 
 // sample reads the data of one sample of the fixture file samples.tsv.
 func sample(name string) []float64 {
-	file, err := os.Open("../tests/fixtures/samples.tsv")
+	file, err := os.Open("testdata/fixtures/samples.tsv")
 	if err != nil {
 		panic(err)
 	}
