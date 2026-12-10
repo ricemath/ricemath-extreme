@@ -110,7 +110,16 @@ For example, invalid scale has status 769 and code `invalid_input` in a density 
 An unknown function name throws status `STATUS.BAD_CALL` (100), code `bad_call`, and
 an empty input before any module call. Wrong argument counts also give status 100.
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/extreme
+```
+
+Use Node 22 or later. The package is an ES module.
+The npm page is https://www.npmjs.com/package/@ricemath/extreme.
+
+## Build from source
 
 The owner installs the target as a toolchain setup step:
 
@@ -153,7 +162,7 @@ it as an `.mjs` file at that root. The wrapper does not fetch the module.
   prefixes before sample data. Larger lists give `bad_call`.
 - A panic traps as a `WebAssembly.RuntimeError`; it is not an `ExtremeError`.
   Normal core errors throw `ExtremeError` with `status`, `code`, `input` and `reason`.
-- The JavaScript package is private, has no dependencies and is not published.
+- The JavaScript package has no dependencies. Install it from npm as `@ricemath/extreme`.
 
 ## Example
 

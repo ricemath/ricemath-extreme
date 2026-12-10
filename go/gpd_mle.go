@@ -3,9 +3,10 @@ package extreme
 import "math"
 
 // mleRatioDerivatives gives the first two derivatives of ln(1+u)/u, with the series for |u| < 1/8.
-func mleRatioDerivatives[T Float](u, r T) (T, T) {
+func mleRatioDerivatives[T Float](u, r T) (first, second T) {
 	if abs(u) < 0.125 {
-		first, second, k := T(0), T(0), T(29)
+		first, second = T(0), T(0)
+		k := T(29)
 		for n := 29; n >= 1; n-- {
 			sign := choose(n%2 == 0, T(1), T(-1))
 			first = T(first*u) + T(sign*k)/(k+1)
@@ -17,7 +18,7 @@ func mleRatioDerivatives[T Float](u, r T) (T, T) {
 		return first, second
 	}
 	inv := 1 / (1 + u)
-	first := (inv - r) / u
+	first = (inv - r) / u
 	return first, (-T(inv*inv) - T(2*first)) / u
 }
 

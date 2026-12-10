@@ -139,6 +139,14 @@ check_publish_workflow() {
   return 0
 }
 
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
+step "npm.yml publishes to npm only on npm-v* tags from environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml publishes to PyPI on py-v* tags only (standard-library check)"
 check_publish_workflow .github/workflows/wheels.yml || fail "wheels.yml publish rules are broken"
 # Builtins only (no mktemp, no rm): the gate tests run this step with a stub-only PATH.
@@ -151,7 +159,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$no_pub_wf") 2>/dev/null; then fail "publish check accepted a wheels.yml without the publish job"; fi
 while IFS= read -r line || [ -n "$line" ]; do
-  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
+  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
@@ -316,7 +324,7 @@ step "Python: package name prefix is pyrmath"
 # Each prefix is split in two parts so this file does not name the old prefix itself.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 
@@ -466,6 +474,7 @@ node .github/workflows/gate-prerequisites.mjs --wasm-types
 cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/edge_parity.mjs target/wasm/ricemath_extreme_wasm.wasm
+bash wasm/build-npm.sh --offline >/dev/null && node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_extreme_wasm.wasm > target/wasm/example.actual

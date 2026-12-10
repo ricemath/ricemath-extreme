@@ -60,11 +60,12 @@ jobs:
           manylinux: auto
           args: --release --locked --out ../wheelhouse
           # The manylinux container builds the C library, so it links the same glibc as the wheel.
+          # The script keeps the maturin working directory (python/): no cd, so maturin still finds the
+          # pyo3 crate. Paths are relative to python/ and cargo gets --manifest-path to the workspace root.
           before-script-linux: |
-            cd "$GITHUB_WORKSPACE"
-            cargo build --release --locked -p ricemath-extreme-capi
-            mkdir -p python/pyrmathextreme/_lib
-            cp target/release/${{ matrix.lib }} python/pyrmathextreme/_lib/
+            cargo build --release --locked -p ricemath-extreme-capi --manifest-path ../Cargo.toml
+            mkdir -p pyrmathextreme/_lib
+            cp ../target/release/${{ matrix.lib }} pyrmathextreme/_lib/
       - name: Install the wheel and replay the fixtures through the pyo3 module
         shell: bash
         env:
@@ -122,6 +123,6 @@ jobs:
             esac
           done
       - name: Publish to PyPI (trusted publishing)
-        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

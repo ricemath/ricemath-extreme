@@ -110,9 +110,10 @@ func PointProcessLogLikelihood[T Float](data []T, threshold, blocks, loc, scale,
 	return value(sum)
 }
 
-func ratioDerivatives[T Float](u, r T) (T, T) {
+func ratioDerivatives[T Float](u, r T) (first, second T) {
 	if abs(u) < 0.5 {
-		first, second, k := T(0), T(0), T(80)
+		first, second = T(0), T(0)
+		k := T(80)
 		for n := 80; n >= 1; n-- {
 			sign := choose(n%2 == 0, T(1), T(-1))
 			first = T(first*u) + T(sign*k)/(k+1)
@@ -124,11 +125,11 @@ func ratioDerivatives[T Float](u, r T) (T, T) {
 		return first, second
 	}
 	inv := 1 / (1 + u)
-	first := (inv - r) / u
+	first = (inv - r) / u
 	return first, (-T(inv*inv) - T(2*first)) / u
 }
 
-func derivativeTerms[T Float](z, q, shape T, gev bool) ([3]T, [3][3]T) {
+func derivativeTerms[T Float](z, q, shape T, gev bool) (score [3]T, info [3][3]T) {
 	u := shape * z
 	inv, r := 1/(1+u), log1pRatio(u)
 	rp, rpp := ratioDerivatives(u, r)
@@ -139,7 +140,6 @@ func derivativeTerms[T Float](z, q, shape T, gev bool) ([3]T, [3][3]T) {
 	inv2 := inv * inv
 	ms, mx, sx := T(q*q)*inv2, T(q*z)*inv2, T(T(q*z)*z)*inv2
 	ddl := [3][3]T{{-shape * ms, ms, mx}, {ms, T(T(T(q*q)*z)*(2+u)) * inv2, sx}, {mx, sx, T(T(z*z)*z) * rpp}}
-	score, info := [3]T{}, [3][3]T{}
 	for i, li := range dl {
 		score[i] = T(a*li) - choose(i == 1, q, T(0)) - choose(i == 2, l, T(0))
 		for j, lj := range dl {
@@ -154,8 +154,8 @@ func derivativeTerms[T Float](z, q, shape T, gev bool) ([3]T, [3][3]T) {
 	return score, info
 }
 
-func derivatives[T Float](data []T, loc, scale, shape T, gev bool) ([3]T, [3][3]T, error) {
-	score, info := [3]T{}, [3][3]T{}
+func derivatives[T Float](data []T, loc, scale, shape T, gev bool) (score [3]T, info [3][3]T, err error) {
+	score, info = [3]T{}, [3][3]T{}
 	if e := likelihoodParams(data, loc, scale, shape, gev); e != nil {
 		return score, info, e
 	}
