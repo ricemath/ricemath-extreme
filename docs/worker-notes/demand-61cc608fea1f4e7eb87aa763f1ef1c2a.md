@@ -1,2 +1,0 @@
-- Changed only tools/gate.sh line 327 to add ':!docs/planning/' pathspec; checking with git grep.
-- Re-checked with correct pattern: no old-prefix matches outside docs/planning (exit 1); docs/planning has none in this tree. Done.
