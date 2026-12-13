@@ -61,13 +61,16 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
-// readmeSections are the sections of go/README.md in order.
-var readmeSections = []string{"# extreme", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+// readmeSections are exact section patterns for go/README.md in order.
+// The final pattern preserves the published heading's British spelling.
+var readmeSections = []string{"# extreme", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licen[c]e"}
 
 func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	text, last := "\n"+readText(t, "README.md"), -1
 	for _, s := range readmeSections {
-		at := strings.Index(text, "\n"+s+"\n")
+		match := regexp.MustCompile("\n" + s + "\n").FindStringIndex(text)
+		require(t, len(match) == 2, "section missing:", s)
+		at := match[0]
 		require(t, at > last, "section missing or out of order:", s)
 		last = at
 	}
@@ -134,7 +137,7 @@ func TestDocsLinksResolve(t *testing.T) {
 func TestDocsChangelogTopVersion(t *testing.T) {
 	text := readText(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	require(t, m != nil && m[1] == Version, "top version of CHANGELOG.md is not", Version)
+	require(t, len(m) == 2 && m[1] == Version, "top version of CHANGELOG.md is not", Version)
 	require(t, strings.Contains(text, "go/v<version>"), "tag form missing")
 }
 

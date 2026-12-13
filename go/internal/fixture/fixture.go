@@ -24,8 +24,15 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = file.Close() }()
-	return Parse(file)
+	table, parseErr := Parse(file)
+	closeErr := file.Close()
+	if parseErr != nil {
+		return nil, parseErr
+	}
+	if closeErr != nil {
+		return nil, fmt.Errorf("close fixture: %w", closeErr)
+	}
+	return table, nil
 }
 
 // Parse reads a table from r with the rules of Read.

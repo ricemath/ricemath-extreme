@@ -78,6 +78,10 @@ await test("Given missing tools, when Excel gate runs, then it skips and changes
 });
 
 await test("Given a lint exception, when gate checks it, then missing rule or reason fails with location", (): void => {
+  const start = excelGate.indexOf("if grep", excelGate.indexOf('step "Excel: eslint'));
+  const end = excelGate.indexOf("require_tool eslint", start);
+  assert.ok(start >= 0 && end > start, "Excel lint exception check must exist");
+  const checks = excelGate.slice(start, end);
   const marker = "eslint-" + "disable";
   const prelude =
     gatePrelude +
@@ -94,9 +98,10 @@ grep() {
     `// ${marker}-next-line no-undef --   `,
     `// ${marker}-next-line no-undef -- A documented exception.`,
   ]) {
-    const result = spawnSync("bash", ["-c", prelude + excelGate], {
+    const result = spawnSync("bash", ["-c", prelude + checks], {
       encoding: "utf8",
       env: { ...process.env, COMMENT: `excel/src/functions.ts:7:${comment}` },
+      timeout: 5000,
     });
     assert.equal(result.status, comment.endsWith("exception.") ? 0 : 1, result.stderr);
     if (result.status !== 0) assert.ok(result.stdout.includes("excel/src/functions.ts:7:"));
