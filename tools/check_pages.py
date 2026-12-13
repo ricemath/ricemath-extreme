@@ -1,4 +1,4 @@
-"""Check the user pages: python3 -I tools/check_pages.py [--self-test]. One copy of LANGS, FOOTER."""
+"""Check the user pages: python3 -I tools/check_pages.py [--self-test]. One copy of LANGS."""
 
 import pathlib
 import re
