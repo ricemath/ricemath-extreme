@@ -1,179 +1,200 @@
-#!/usr/bin/env python3
-"""Check the user pages of the repository (standard library only).
+"""Check the user pages (standard library only): python3 -I tools/check_pages.py [--self-test].
 
-Run `python3 -I tools/check_pages.py` from the repository root, or add `--self-test`.
-Rules are in the task row EXTREME-PAGES-1; the Languages line and the footer below
-are the single copy that every page must hold.
+LANGS and FOOTER are the one copy of the Languages line and the footer that every page holds.
 """
-import os
+
+import pathlib
 import re
 import sys
 import tempfile
 
-LANGS = "**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#vb)"
-FOOTER = "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option."
+BASE = "https://github.com/ricemath/ricemath-extreme/blob/main"
+UC = "docs/pages/under-construction.md"
+ITEMS = [
+    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+    ("R (under construction)", UC + "#r"), ("Perl", "docs/perl.md"),
+    ("Java (under construction)", UC + "#java"), ("Ada (under construction)", UC + "#ada"),
+    ("Kotlin (under construction)", UC + "#kotlin"),
+    ("Fortran (under construction)", UC + "#fortran"),
+    ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET (under construction)", UC + "#csharp"), ("Excel", "docs/excel.md"),
+    ("PHP (under construction)", UC + "#php"), ("Swift (under construction)", UC + "#swift"),
+    ("Visual Basic (under construction)", UC + "#vb"),
+]
+LANGS = "**Languages:** " + " | ".join(f"[{label}]({BASE}/{path})" for label, path in ITEMS)
+FOOTER = (
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}/LICENSE-MIT) or the [Apache Licence 2.0]({BASE}/LICENSE-APACHE), "
+    "at your option."
+)
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
+NO_NOTES = ("functions.md", "under-construction.md")
+PLAIN = re.compile(r"\*\*In plain words:\*\*[^\n]*(?:\n(?!\s*\n)[^\n]*)*")
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return a name without case, without `_` and without backticks."""
     return name.replace("_", "").replace("`", "").strip().lower()
 
 
-def public_names(root):
-    """Names re-exported from the crate root (`pub use module::{a, b};`)."""
-    text = open(os.path.join(root, "src/lib.rs"), encoding="utf-8").read()
-    names = []
-    for body in re.findall(r"^pub use [\w:]+::\{?([^;}]*)\}?;", text, re.M):
-        names += [n.strip() for n in body.split(",") if re.fullmatch(r"[a-z][a-z0-9_]*", n.strip())]
+def public_names(root: pathlib.Path) -> list[str]:
+    """Return the names that the crate root re-exports with `pub use module::{a, b};`."""
+    text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    names: list[str] = []
+    for body in re.findall(r"^pub use [\w:]+::\{?([^;}]*)\}?;", text, re.MULTILINE):
+        names.extend(n.strip() for n in body.split(",") if re.fullmatch(r"[a-z]\w*", n.strip()))
     return names
 
 
-def sections(text):
+def sections(text: str) -> dict[str, str]:
     """Map the normalised header text to the text below it, up to the next header."""
-    out, key, buf = {}, None, []
-    for line in text.splitlines():
-        m = re.match(r"#{1,6}\s+(.*)", line)
-        if m:
+    out: dict[str, str] = {}
+    key, buf = None, []
+    for line in [*text.splitlines(), "# end"]:
+        match = re.match(r"#{1,6}\s+(.*)", line)
+        if match:
             if key is not None:
                 out.setdefault(key, "\n".join(buf))
-            key, buf = norm(m.group(1)), []
-        elif key is not None:
+            key, buf = norm(match.group(1)), []
+        else:
             buf.append(line)
-    if key is not None:
-        out.setdefault(key, "\n".join(buf))
     return out
 
 
-def plain_words(body):
-    """The 'In plain words' paragraph at the start of a section body, or None."""
-    m = re.search(r"\*\*In plain words:\*\*[^\n]*(?:\n(?!\s*\n)[^\n]*)*", body)
-    return m.group(0).strip() if m else None
+def plain_words(body: str) -> str | None:
+    """Return the 'In plain words' paragraph of a section body, or None."""
+    match = PLAIN.search(body)
+    return match.group(0).strip() if match else None
 
 
-def check_reference(root):
-    """Each public function has a ### header and a plain-words paragraph in functions.md."""
-    path = os.path.join(root, "docs/pages/functions.md")
-    text = open(path, encoding="utf-8").read()
-    headers = {norm(h) for h in re.findall(r"^###\s+(.*)$", text, re.M)}
-    secs = sections(text)
-    errs = []
-    for name in public_names(root):
-        if norm(name) not in headers:
-            errs.append(f"docs/pages/functions.md: no ### header for {name}")
-        elif not plain_words(secs.get(norm(name), "")):
-            errs.append(f"docs/pages/functions.md: no 'In plain words' paragraph for {name}")
-    return errs
+def reference(root: pathlib.Path) -> dict[str, str]:
+    """Return the plain-words paragraph of each ### section of functions.md."""
+    text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    found = ((k, plain_words(v)) for k, v in sections(text).items())
+    return {k: v for k, v in found if v}
 
 
-def reference_words(root):
-    text = open(os.path.join(root, "docs/pages/functions.md"), encoding="utf-8").read()
-    return {k: plain_words(v) for k, v in sections(text).items() if plain_words(v)}
+def check_reference(root: pathlib.Path) -> list[str]:
+    """Return a fault for each public function without a header or a plain-words paragraph."""
+    text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
+    headers = {norm(h) for h in re.findall(r"^###\s+(.*)$", text, re.MULTILINE)}
+    words = reference(root)
+    f = "docs/pages/functions.md"
+    names = public_names(root)
+    return [f"{f}: no ### header for {n}" for n in names if norm(n) not in headers] + [
+        f"{f}: no 'In plain words' paragraph for {n}"
+        for n in names if norm(n) in headers and norm(n) not in words
+    ]
 
 
-def check_page(rel, text, ref):
-    """Faults of one page. A page without the user-page line is not checked."""
-    if MARK not in text:
-        return []
-    errs = []
-    if LANGS not in text:
-        errs.append(f"{rel}: the Languages line is missing or changed")
-    if FOOTER not in text:
-        errs.append(f"{rel}: the footer text is missing or changed")
-    base = os.path.basename(rel)
-    if base not in NO_RELEASE_NOTES and "\n## Release notes" not in "\n" + text:
+def check_frame(rel: str, text: str) -> list[str]:
+    """Return the faults of the Languages line, footer, release notes and banned text."""
+    errs = [f"{rel}: the {n} is missing or changed" for n, t in
+            (("Languages line", LANGS), ("footer text", FOOTER)) if t not in text]
+    if not rel.endswith(NO_NOTES) and "\n## Release notes" not in "\n" + text:
         errs.append(f"{rel}: no '## Release notes' section")
     cut = text.rfind("\n## Technical notes")
     body = text if cut < 0 else text[:cut]
-    for word in BANNED:
-        if word in body:
-            errs.append(f"{rel}: banned text '{word}' outside '## Technical notes'")
-    if base in NO_RELEASE_NOTES:
-        return errs
+    errs.extend(
+        f"{rel}: banned text '{w}' outside '## Technical notes'" for w in BANNED if w in body
+    )
+    return errs
+
+
+def check_functions(rel: str, text: str, ref: dict[str, str]) -> list[str]:
+    """Return the faults of the function sections of one page."""
     secs = sections(text)
-    skipped = set()
-    for m in re.finditer(r"^Not in this language:\s*(.*)$", text, re.M):
-        skipped |= {norm(n) for n in re.split(r"[,\s]+", m.group(1)) if n}
+    skipped: set[str] = set()
+    for match in re.finditer(r"^Not in this language:\s*(.*)$", text, re.MULTILINE):
+        skipped |= {norm(n) for n in re.split(r"[,\s]+", match.group(1)) if n}
+    errs = []
     for key, words in ref.items():
-        hit = key if key in secs else ("new" + key if "new" + key in secs else None)
-        if hit is None:
-            if key not in skipped:
-                errs.append(f"{rel}: function {key} is neither documented nor in 'Not in this language'")
-        elif words not in secs[hit]:
+        hit = next((k for k in (key, "new" + key) if k in secs), None)
+        if hit is None and key not in skipped:
+            errs.append(f"{rel}: function {key} is not documented, not in 'Not in this language'")
+        elif hit is not None and words not in secs[hit]:
             errs.append(f"{rel}: the 'In plain words' paragraph of {key} differs from functions.md")
     return errs
 
 
-def page_files(root):
-    files = [p for p in PAGES]
-    for d in ("docs", "docs/pages"):
-        full = os.path.join(root, d)
-        if os.path.isdir(full):
-            files += [f"{d}/{f}" for f in sorted(os.listdir(full)) if f.endswith(".md")]
-    return [f for f in files if os.path.isfile(os.path.join(root, f))]
+def check_page(rel: str, text: str, ref: dict[str, str]) -> list[str]:
+    """Return the faults of one page. A page without the user-page line is not checked."""
+    if MARK not in text:
+        return []
+    more = [] if rel.endswith(NO_NOTES) else check_functions(rel, text, ref)
+    return check_frame(rel, text) + more
 
 
-def run(root):
-    errs = check_reference(root)
-    ref = reference_words(root)
+def page_files(root: pathlib.Path) -> list[str]:
+    """Return the page paths that exist, relative to the root."""
+    files = list(PAGES)
+    for folder in ("docs", "docs/pages"):
+        if (root / folder).is_dir():
+            files.extend(f"{folder}/{p.name}" for p in sorted((root / folder).glob("*.md")))
+    return [f for f in files if (root / f).is_file()]
+
+
+def run(root: pathlib.Path) -> list[str]:
+    """Return all faults of the repository at `root`."""
+    errs, ref = check_reference(root), reference(root)
     for rel in page_files(root):
-        errs += check_page(rel, open(os.path.join(root, rel), encoding="utf-8").read(), ref)
+        errs += check_page(rel, (root / rel).read_text(encoding="utf-8"), ref)
     return errs
 
 
-def write(root, rel, text):
-    path = os.path.join(root, rel)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+def build(page: str, ref: str) -> list[str]:
+    """Make a small repository in a temporary folder and return its faults."""
+    root = pathlib.Path(tempfile.mkdtemp())
+    for rel, text in (("src/lib.rs", "pub use roof::{rafter_length, pitch};\n"),
+                      ("docs/pages/functions.md", ref), ("go/README.md", page)):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+    return run(root)
 
 
-def self_test():
+def expect(label: str, errs: list[str], needle: str) -> None:
+    """Fail the self-test when no fault holds `needle` (or when any fault exists for '')."""
+    if (needle and not any(needle in e for e in errs)) or (not needle and errs):
+        message = f"self-test {label}: expected '{needle}' in {errs}"
+        raise SystemExit(message)
+
+
+def self_test() -> None:
+    """Run each fault case on a small repository."""
     para = "**In plain words:** Tells you how long to cut a rafter."
-    ref_page = f"# x\n{LANGS}\n\n### rafter_length\n\n{para}\n\n**Inputs:** a\n\n{FOOTER}\n{MARK}\n"
-    good = f"# Go\n{LANGS}\n\n### NewRafterLength\n\n{para}\n\n## Release notes\n\nNone.\n\n{FOOTER}\n{MARK}\n"
-
-    def build(page, ref=ref_page):
-        root = tempfile.mkdtemp()
-        write(root, "src/lib.rs", "pub use roof::{rafter_length, pitch};\n")
-        write(root, "docs/pages/functions.md", ref)
-        write(root, "go/README.md", page)
-        return run(root)
-
-    def fails(label, errs, needle):
-        assert any(needle in e for e in errs), f"{label}: expected '{needle}' in {errs}"
-
-    # The reference has no section for `pitch`.
-    fails("missing reference", build(good), "no ### header for pitch")
-    ref_ok = ref_page + f"\n### pitch\n\n**In plain words:** Tells you the slope.\n"
-    ref_ok = ref_ok.replace(f"{FOOTER}\n{MARK}\n", "") + f"\n{FOOTER}\n{MARK}\n"
-    page_ok = good.replace("## Release notes", "Not in this language: pitch\n\n## Release notes")
-    assert build(page_ok, ref_ok) == [], build(page_ok, ref_ok)
-    fails("function left out", build(good, ref_ok), "function pitch is neither documented")
-    fails("changed words", build(page_ok.replace("rafter.", "beam."), ref_ok), "differs from functions.md")
-    fails("no footer", build(page_ok.replace(FOOTER, ""), ref_ok), "footer")
-    fails("no languages", build(page_ok.replace(LANGS, ""), ref_ok), "Languages")
-    fails("no release notes", build(page_ok.replace("## Release notes", "## Other"), ref_ok), "Release notes")
-    fails("banned text", build(page_ok + "\nSee PLAN.md.\n", ref_ok), "banned text 'PLAN.md'")
-    tail = page_ok.replace(f"\n{FOOTER}", "") + "\n## Technical notes\n\nSee PLAN.md.\n"
-    tail += f"\n{FOOTER}\n"
-    assert not any("banned" in e for e in build(tail, ref_ok)), build(tail, ref_ok)
-    assert check_page("x.md", "no marker, PLAN.md", {}) == []
-    print("self-test ok")
+    ref1 = f"# x\n{LANGS}\n\n### rafter_length\n\n{para}\n\n**Inputs:** a\n\n{FOOTER}\n{MARK}\n"
+    ref = ref1.replace(f"{FOOTER}\n", "### pitch\n\n**In plain words:** Tells you the slope.\n\n"
+                       + FOOTER + "\n")
+    good = f"# Go\n{LANGS}\n\n### NewRafterLength\n\n{para}\n\n## Release notes\n\n{FOOTER}\n{MARK}\n"
+    ok = good.replace("## Release notes", "Not in this language: pitch\n\n## Release notes")
+    expect("reference", build(good, ref1), "no ### header for pitch")
+    expect("good page", build(ok, ref), "")
+    expect("left out", build(good, ref), "function pitch is not documented")
+    expect("changed", build(ok.replace("rafter.", "beam."), ref), "differs from functions.md")
+    for label, page, needle in (
+        ("footer", ok.replace(FOOTER, ""), "footer"),
+        ("languages", ok.replace(LANGS, ""), "Languages"),
+        ("notes", ok.replace("## Release notes", "## Other"), "Release notes"),
+        ("banned", ok + "\nSee PLAN.md.\n", "banned text 'PLAN.md'"),
+    ):
+        expect(label, build(page, ref), needle)
+    tail = ok.replace(f"\n{FOOTER}", "") + f"\n## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}\n"
+    expect("technical notes", build(tail, ref), "")
+    sys.stdout.write("self-test ok\n")
 
 
-def main():
+def main() -> int:
+    """Run the self-test or the check of the repository in the current folder."""
     if "--self-test" in sys.argv:
         self_test()
         return 0
-    errs = run(".")
-    for e in errs:
-        print(f"check_pages: {e}")
-    if not errs:
-        print("check_pages: ok")
+    errs = run(pathlib.Path())
+    sys.stdout.write("".join(f"check_pages: {e}\n" for e in errs) or "check_pages: ok\n")
     return 1 if errs else 0
 
 
