@@ -4,6 +4,10 @@ mod tests {
     use ricemath_extreme::{Error, Float, gpd_mle, likelihood, lmoments, return_level, threshold};
     use ricemath_extreme_capi::*;
     use std::collections::BTreeMap;
+    use std::sync::Mutex;
+
+    // Keep CPU-bound profile replays from competing inside their timed sections.
+    static REPLAY_LOCK: Mutex<()> = Mutex::new(());
 
     const MARKER: f64 = 123.25;
 
@@ -647,6 +651,7 @@ mod tests {
     }
 
     fn timed(f32_files: bool, part: usize) -> BTreeMap<String, (usize, usize)> {
+        let _guard = REPLAY_LOCK.lock().unwrap();
         let start = std::time::Instant::now();
         let counts = replay(f32_files, part);
         println!("{counts:?}");
@@ -691,6 +696,7 @@ mod tests {
 
     /// Nonfinite and out-of-range arguments: the C kind and field equal the Rust error.
     fn edges(functions: &[&str]) {
+        let _guard = REPLAY_LOCK.lock().unwrap();
         let start = std::time::Instant::now();
         let base = cases(false);
         let mut differences = Vec::new();
