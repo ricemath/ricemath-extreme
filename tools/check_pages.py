@@ -1,7 +1,4 @@
-"""Check the user pages (standard library only): python3 -I tools/check_pages.py [--self-test].
-
-LANGS and FOOTER are the one copy of the Languages line and the footer that every page holds.
-"""
+"""Check the user pages: python3 -I tools/check_pages.py [--self-test]. One copy of LANGS, FOOTER."""
 
 import pathlib
 import re
@@ -132,10 +129,9 @@ def check_page(rel: str, text: str, ref: dict[str, str]) -> list[str]:
 
 def page_files(root: pathlib.Path) -> list[str]:
     """Return the page paths that exist, relative to the root."""
-    files = list(PAGES)
+    files = [*PAGES]
     for folder in ("docs", "docs/pages"):
-        if (root / folder).is_dir():
-            files.extend(f"{folder}/{p.name}" for p in sorted((root / folder).glob("*.md")))
+        files.extend(f"{folder}/{p.name}" for p in sorted((root / folder).glob("*.md")))
     return [f for f in files if (root / f).is_file()]
 
 
@@ -170,7 +166,8 @@ def self_test() -> None:
     ref1 = f"# x\n{LANGS}\n\n### rafter_length\n\n{para}\n\n**Inputs:** a\n\n{FOOTER}\n{MARK}\n"
     ref = ref1.replace(f"{FOOTER}\n", "### pitch\n\n**In plain words:** Tells you the slope.\n\n"
                        + FOOTER + "\n")
-    good = f"# Go\n{LANGS}\n\n### NewRafterLength\n\n{para}\n\n## Release notes\n\n{FOOTER}\n{MARK}\n"
+    good = f"# Go\n{LANGS}\n\n### NewRafterLength\n\n{para}\n\n## Release notes\n\n"
+    good += f"{FOOTER}\n{MARK}\n"
     ok = good.replace("## Release notes", "Not in this language: pitch\n\n## Release notes")
     expect("reference", build(good, ref1), "no ### header for pitch")
     expect("good page", build(ok, ref), "")
@@ -191,8 +188,7 @@ def self_test() -> None:
 def main() -> int:
     """Run the self-test or the check of the repository in the current folder."""
     if "--self-test" in sys.argv:
-        self_test()
-        return 0
+        return self_test() or 0
     errs = run(pathlib.Path())
     sys.stdout.write("".join(f"check_pages: {e}\n" for e in errs) or "check_pages: ok\n")
     return 1 if errs else 0
