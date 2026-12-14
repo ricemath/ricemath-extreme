@@ -66,19 +66,12 @@ my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'metadata validates' ) or diag [ $validator->errors ];
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-my %licenses = map { $_ => 1 } @{ $data->{license} };
-is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
-is( $data->{resources},
-    {   homepage   => 'https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/perl.md',
-        repository => {
-            type => 'git',
-            url  => 'https://github.com/ricemath/ricemath-extreme.git',
-            web  => 'https://github.com/ricemath/ricemath-extreme',
-        },
-        bugtracker => { web => 'https://github.com/ricemath/ricemath-extreme/issues' },
-    },
-    'release resources'
-);
+is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'dual license' );
+my $web = q{https://github.com/ricemath/ricemath-extreme};
+is( $data->{resources}{homepage}, "$web/blob/HEAD/docs/perl.md", 'homepage' );
+is( $data->{resources}{repository},
+    { type => q{git}, url => "$web.git", web => $web }, 'repository' );
+is( $data->{resources}{bugtracker}{web}, "$web/issues", 'bugtracker' );
 ( $status, $output ) = run( $make, q{dist} );
 is( $status, 0, 'make dist works' ) or diag $output;
 my @tarballs = glob q{Math-RiceMath-Extreme-*.tar.gz};

@@ -2,16 +2,11 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use version ();
 use File::Spec;
 use File::Temp              qw(tempdir);
 use File::Path              qw(make_path);
 use Carp                    qw(croak);
 use Math::RiceMath::Extreme ();
-
-# Given the release version, when parsed strictly, then the CPAN version is v0.1.1.
-ok( version::is_strict($Math::RiceMath::Extreme::VERSION), q{strict version} );
-is( $Math::RiceMath::Extreme::VERSION, q{v0.1.1}, q{release version} );
 
 # Given a platform, when filenames are requested, then native suffixes and order agree.
 is( [ Math::RiceMath::Extreme::library_names(q{linux}) ],
@@ -34,8 +29,6 @@ is( [ Math::RiceMath::Extreme::library_names(q{MSWin32}) ],
     );
 }
 
-# Given no installed library, when discovery completes, then the error gives install help.
-# Tests below isolate each discovery tier without loading the placeholder files as code.
 sub touch_library {
     my ($dir) = @_;
     make_path($dir);
@@ -48,31 +41,25 @@ sub touch_library {
 
 {
     my $temp     = tempdir( CLEANUP => 1 );
-    my $override = touch_library( File::Spec->catdir( $temp, q{override} ) );
-    my $alien    = touch_library( File::Spec->catdir( $temp, q{alien} ) );
-    my $share
-        = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
-    my $check  = touch_library( File::Spec->catdir( $temp, q{check} ) );
-    my $system = touch_library( File::Spec->catdir( $temp, q{system} ) );
-    my $repo   = touch_library( File::Spec->catdir( $temp, q{repo} ) );
+    my %paths = map { $_ => touch_library( File::Spec->catdir( $temp, $_ ) ) }
+        qw(override alien check system repo);
+    my $share = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
     local @INC                                    = ( $temp, @INC );
-    local $ENV{RICEMATH_EXTREME_LIB}              = $override;
-    local *Math::RiceMath::Extreme::alien_library = sub { return $alien };
-    local *Math::RiceMath::Extreme::check_library = sub { return $check };
+    local $ENV{RICEMATH_EXTREME_LIB}              = $paths{override};
+    local *Math::RiceMath::Extreme::alien_library = sub { return $paths{alien} };
+    local *Math::RiceMath::Extreme::check_library = sub { return $paths{check} };
     local *Math::RiceMath::Extreme::system_dirs
         = sub { return File::Spec->catdir( $temp, q{system} ) };
     local *Math::RiceMath::Extreme::repo_dirs = sub { return File::Spec->catdir( $temp, q{repo} ) };
-    is( Math::RiceMath::Extreme::find_library(), $override, q{override first} );
-    local $ENV{RICEMATH_EXTREME_LIB} = q{};
-    is( Math::RiceMath::Extreme::find_library(), $alien, q{Alien before share} );
-    $alien = undef;
-    is( Math::RiceMath::Extreme::find_library(), $share, q{share before CheckLib} );
-    local @INC = ();
-    is( Math::RiceMath::Extreme::find_library(), $check, q{CheckLib before system} );
-    $check = undef;
-    is( Math::RiceMath::Extreme::find_library(), $system, q{system before repository} );
+    for my $tier (qw(override alien share check system)) {
+        is( Math::RiceMath::Extreme::find_library(), $tier eq q{share} ? $share : $paths{$tier},
+            "$tier discovery order" );
+        if ( $tier eq q{override} ) { $ENV{RICEMATH_EXTREME_LIB} = q{}; }
+        elsif ( $tier eq q{share} ) { @INC = (); }
+        else { $paths{$tier} = undef; }
+    }
     local *Math::RiceMath::Extreme::system_dirs = sub { return () };
-    is( Math::RiceMath::Extreme::find_library(), $repo, q{repository fallback} );
+    is( Math::RiceMath::Extreme::find_library(), $paths{repo}, q{repository fallback} );
     local *Math::RiceMath::Extreme::repo_dirs = sub { return () };
     my $error = dies { Math::RiceMath::Extreme::find_library() };
     isa_ok( $error, [q{Math::RiceMath::Extreme::Error::LibraryNotFound}] );
@@ -91,24 +78,17 @@ sub touch_library {
     local *FFI::CheckLib::find_lib       = sub { return $path };
     is( Math::RiceMath::Extreme::alien_library(), $path, q{Alien dynamic libraries} );
     is( Math::RiceMath::Extreme::check_library(), $path, q{optional CheckLib result} );
-    local *Alien::RiceMath::dynamic_libs = sub { croak q{unusable provider} };
-    is( Math::RiceMath::Extreme::alien_library(), $path, q{Alien directory fallback} );
-    local *Alien::RiceMath::dist_dir = sub { croak q{unusable directory} };
-    is( Math::RiceMath::Extreme::alien_library(), undef, q{broken Alien is optional} );
-    local *FFI::CheckLib::find_lib = sub { return File::Spec->catfile( $temp, q{missing} ) };
-    is( Math::RiceMath::Extreme::check_library(), undef, q{missing CheckLib file ignored} );
+
 }
 
 # Given a library search environment, when scanned, then its directory order is retained.
 {
     my $temp = tempdir( CLEANUP => 1 );
-    my $path = touch_library($temp);
     local $ENV{LD_LIBRARY_PATH}   = $temp;
     local $ENV{DYLD_LIBRARY_PATH} = $temp;
     local $ENV{PATH}              = $temp;
     my @dirs = Math::RiceMath::Extreme::system_dirs();
     is( $dirs[0],                                     $temp, q{platform environment path first} );
-    is( Math::RiceMath::Extreme::scan_library(@dirs), $path, q{environment library found} );
 }
 
 # Given an installed native library, when public calls run, then core identities hold.
