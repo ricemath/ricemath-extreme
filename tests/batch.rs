@@ -49,12 +49,8 @@ fn fixture_rows<T: Float>() {
 }
 
 #[test]
-fn fixture_rows_f64() {
+fn fixture_rows_both_types() {
     fixture_rows::<f64>();
-}
-
-#[test]
-fn fixture_rows_f32() {
     fixture_rows::<f32>();
 }
 
@@ -136,7 +132,10 @@ fn length_errors_write_nothing() {
     assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
     let mut short = [mark; 2];
     let r = gpd_mean_batch(t, t, t, &mut short);
-    assert!(matches!(r, Err(BatchError::LengthMismatch { found: 3, .. })));
+    assert!(matches!(
+        r,
+        Err(BatchError::LengthMismatch { found: 3, .. })
+    ));
     assert_eq!(out, [mark; 3]);
     assert_eq!(short, [mark; 2]);
 }

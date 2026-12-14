@@ -70,10 +70,7 @@ fn check_lengths<T, const N: usize>(
 
 /// [`gpd_mean`](crate::gpd_mean) for each lane.
 ///
-/// # Usage
-///
-/// Pass equal-length slices and an output slice of the same length. The output holds the
-/// result of the scalar function for each lane; the contents on entry are replaced.
+/// Pass equal-length slices. The output holds the scalar result for each lane.
 ///
 /// # Errors
 ///
@@ -111,14 +108,12 @@ pub fn gpd_mean_batch<T: Float>(
 
 /// [`gpd_variance`](crate::gpd_variance) for each lane.
 ///
-/// # Usage
-///
 /// Inputs and output as [`gpd_mean_batch`].
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`] when `loc`, `scale` or `shape` differs in length from `out`;
-/// then nothing is written. Each lane holds the [`Error`] of the scalar function.
+/// [`BatchError::LengthMismatch`] when an input differs in length from `out`; nothing is
+/// written then. Each lane holds the [`Error`] of the scalar function.
 ///
 /// # Examples
 ///
@@ -150,15 +145,12 @@ pub fn gpd_variance_batch<T: Float>(
 
 /// [`gpd_mean_excess`](crate::gpd_mean_excess) for each lane.
 ///
-/// # Usage
-///
 /// Inputs and output as [`gpd_mean_batch`].
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`] when `level`, `threshold`, `scale` or `shape` differs in
-/// length from `out`; then nothing is written. Each lane holds the [`Error`] of the scalar
-/// function.
+/// [`BatchError::LengthMismatch`] when an input differs in length from `out`; nothing is
+/// written then. Each lane holds the [`Error`] of the scalar function.
 ///
 /// # Examples
 ///
