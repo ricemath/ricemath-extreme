@@ -17,3 +17,4 @@ Gate stopped in the pre-existing standalone Go archive step: tar rejected its in
 The full gate is blocked before Perl by the existing Go git-archive pipeline; running the declared Perl gate segment separately.
 Perl gate checks pass. Replaced custom distribution-copy traversal with core ExtUtils::Manifest reuse; retrying the full gate with system Git to avoid shim pipe corruption.
 The full Perl suite passed: 53,057 tests, including the standalone tarball. The core manifest copy refactor passes; the full gate retry is in progress.
+The full gate retry is passing Rust and C checks with system Git; no repository workaround or unrelated code change was needed.
