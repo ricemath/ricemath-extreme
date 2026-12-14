@@ -247,7 +247,10 @@ fn readme_example_17() -> Result<String, ricemath_extreme::Error> {
     }
     use ricemath_extreme::gev_l_moments;
     let moments = gev_l_moments(10.0_f64, 2.0, 0.1)?;
-    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    println!(
+        "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+        moments.l1, moments.l2, moments.l3, moments.t3
+    );
     Ok(out)
 }
 
@@ -261,7 +264,10 @@ fn readme_example_18() -> Result<String, ricemath_extreme::Error> {
     }
     use ricemath_extreme::gpd_l_moments;
     let moments = gpd_l_moments(10.0_f64, 2.0, 0.1)?;
-    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    println!(
+        "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+        moments.l1, moments.l2, moments.l3, moments.t3
+    );
     Ok(out)
 }
 
@@ -275,9 +281,14 @@ fn readme_example_19() -> Result<String, ricemath_extreme::Error> {
     }
     use ricemath_extreme::sample_l_moments;
     // Yearly maximum river levels in metres, in ascending order.
-    let data = [8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9];
+    let data = [
+        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+    ];
     let moments = sample_l_moments(&data)?;
-    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    println!(
+        "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+        moments.l1, moments.l2, moments.l3, moments.t3
+    );
     Ok(out)
 }
 
@@ -291,9 +302,14 @@ fn readme_example_20() -> Result<String, ricemath_extreme::Error> {
     }
     use ricemath_extreme::gev_fit_pwm;
     // Yearly maximum river levels in metres, in ascending order.
-    let data = [8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9];
+    let data = [
+        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+    ];
     let fit = gev_fit_pwm(&data)?;
-    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    println!(
+        "loc={:.4} scale={:.4} shape={:.4}",
+        fit.loc, fit.scale, fit.shape
+    );
     Ok(out)
 }
 
@@ -309,7 +325,10 @@ fn readme_example_21() -> Result<String, ricemath_extreme::Error> {
     // Rainfall in mm that passed the threshold of 10 mm, in ascending order.
     let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
     let fit = gpd_fit_pwm(&data, 10.0)?;
-    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    println!(
+        "loc={:.4} scale={:.4} shape={:.4}",
+        fit.loc, fit.scale, fit.shape
+    );
     Ok(out)
 }
 
@@ -323,9 +342,14 @@ fn readme_example_22() -> Result<String, ricemath_extreme::Error> {
     }
     use ricemath_extreme::gev_fit_mle;
     // Yearly maximum river levels in metres, in any order.
-    let data = [11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9];
+    let data = [
+        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+    ];
     let fit = gev_fit_mle(&data)?;
-    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    println!(
+        "loc={:.4} scale={:.4} shape={:.4}",
+        fit.loc, fit.scale, fit.shape
+    );
     Ok(out)
 }
 
@@ -341,7 +365,10 @@ fn readme_example_23() -> Result<String, ricemath_extreme::Error> {
     // Rainfall in mm that passed the threshold of 10 mm, in any order.
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
     let fit = gpd_fit_mle(&data, 10.0)?;
-    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    println!(
+        "loc={:.4} scale={:.4} shape={:.4}",
+        fit.loc, fit.scale, fit.shape
+    );
     Ok(out)
 }
 
@@ -354,7 +381,9 @@ fn readme_example_24() -> Result<String, ricemath_extreme::Error> {
         }};
     }
     use ricemath_extreme::gev_log_likelihood;
-    let data = [11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9];
+    let data = [
+        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+    ];
     let score = gev_log_likelihood(&data, 10.0, 2.0, 0.1)?;
     println!("{score:.4}");
     Ok(out)
