@@ -21,7 +21,7 @@ File::Find::find(
 
 my $base = -d 'perl' ? 'perl/' : q{};
 open my $fh, '<', "${base}MANIFEST" or croak "MANIFEST: $!";
-my @lines = grep {length} map {s/\s+\z//xmsr} <$fh>;
+my @lines = grep {length} map {s/\s+.*\z//xmsr} <$fh>;
 close $fh or croak "close: $!";
 
 for my $f ( sort keys %on_disk ) {
