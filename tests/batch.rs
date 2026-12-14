@@ -76,20 +76,15 @@ fn inputs<T: Float>(n: usize) -> [Vec<T>; 4] {
 
 fn lanes<T: Float>(n: usize) {
     let [l, t, s, k] = inputs::<T>(n);
-    let blank = vec![Ok(T::ZERO); n];
-    let mut o = blank.clone();
-    gpd_mean_batch(&t, &s, &k, &mut o).unwrap();
-    for i in 0..n {
-        assert!(same(&o[i], &gpd_mean(t[i], s[i], k[i])), "mean {n} {i}");
-    }
-    let mut o = blank.clone();
-    gpd_variance_batch(&t, &s, &k, &mut o).unwrap();
-    for i in 0..n {
-        assert!(same(&o[i], &gpd_variance(t[i], s[i], k[i])), "var {n} {i}");
-    }
-    let mut o = blank;
+    let mut o = vec![Ok(T::ZERO); n];
+    let mut p = o.clone();
+    let mut q = o.clone();
+    gpd_mean_batch(&t, &s, &k, &mut p).unwrap();
+    gpd_variance_batch(&t, &s, &k, &mut q).unwrap();
     gpd_mean_excess_batch(&l, &t, &s, &k, &mut o).unwrap();
     for i in 0..n {
+        assert!(same(&p[i], &gpd_mean(t[i], s[i], k[i])), "mean {n} {i}");
+        assert!(same(&q[i], &gpd_variance(t[i], s[i], k[i])), "var {n} {i}");
         let want = gpd_mean_excess(l[i], t[i], s[i], k[i]);
         assert!(same(&o[i], &want), "excess {n} {i}");
     }

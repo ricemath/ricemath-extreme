@@ -2,10 +2,8 @@
 //! the scalar function for that lane.
 //!
 //! The batch functions are in the Rust library only. They allocate nothing: the lanes run in
-//! chunks of at most 64 on the stack. Chosen: `gpd_mean`, `gpd_variance` and `gpd_mean_excess`
-//! (a fixed sequence of add, multiply and divide). Left out: the functions whose time is in
-//! `exp`, `log`, `pow` or the gamma function, the fits (iteration), and the functions that
-//! search with an early stop.
+//! chunks of at most 64 on the stack. Chosen: the three GPD moment functions (add, multiply,
+//! divide). Left out: `exp`, `log`, `pow`, fits and early-stop searches.
 
 mod kernel;
 
