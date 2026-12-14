@@ -45,13 +45,13 @@ sub touch_library {
         qw(override alien check system repo);
     my $share
         = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
-    local @INC                                    = ( $temp, @INC );
-    local $ENV{RICEMATH_EXTREME_LIB}              = $paths{override};
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local @INC                           = ( $temp, @INC );
+    local $ENV{RICEMATH_EXTREME_LIB}     = $paths{override};
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return $paths{alien} };
-    local *Alien::RiceMath::dist_dir = sub { return };
-    local *FFI::CheckLib::find_lib = sub { return $paths{check} };
+    local *Alien::RiceMath::dist_dir     = sub {return};
+    local *FFI::CheckLib::find_lib       = sub { return $paths{check} };
     local *Math::RiceMath::Extreme::system_dirs
         = sub { return File::Spec->catdir( $temp, q{system} ) };
     local *Math::RiceMath::Extreme::repo_dirs = sub { return File::Spec->catdir( $temp, q{repo} ) };
