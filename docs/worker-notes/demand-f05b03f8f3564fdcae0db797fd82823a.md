@@ -20,3 +20,4 @@ The full Perl suite passed: 53,057 tests, including the standalone tarball. The 
 The full gate retry is passing Rust and C checks with system Git; no repository workaround or unrelated code change was needed.
 Full gate retry passed default and no_std Rust checks and reached Python checks again; the final code remains below the line budget.
 Gate retry Python tests passed; the offline native wheel build is in progress. No further source changes.
+Gate retry passed native Python parity (989 tests) and C smoke checks; Go checks are running with valid Git archive streaming.
