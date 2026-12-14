@@ -284,7 +284,7 @@ Returns a number (Perl float). The natural log of the density in inverse data un
 
 =head2 gev_ln_pdf_f32
 
-Single precision form of L</gev_ln_pdf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_ln_pdf_f32> in place of C<gev_ln_pdf>.
+Single precision form of L</gev_ln_pdf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_ln_pdf_f32(12, 10, 2, 0.1);>.
 
 =head2 gev_cdf
 
@@ -294,7 +294,7 @@ Returns a number (Perl float). A probability from 0 to 1. Errors: An input is no
 
 =head2 gev_cdf_f32
 
-Single precision form of L</gev_cdf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_cdf_f32> in place of C<gev_cdf>.
+Single precision form of L</gev_cdf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_cdf_f32(12, 10, 2, 0.1);>.
 
 =head2 gev_sf
 
@@ -304,7 +304,7 @@ Returns a number (Perl float). A probability from 0 to 1. Errors: An input is no
 
 =head2 gev_sf_f32
 
-Single precision form of L</gev_sf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_sf_f32> in place of C<gev_sf>.
+Single precision form of L</gev_sf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_sf_f32(12, 10, 2, 0.1);>.
 
 =head2 gev_quantile
 
@@ -314,7 +314,7 @@ Returns a number (Perl float). The value (data unit) that a block maximum stays 
 
 =head2 gev_quantile_f32
 
-Single precision form of L</gev_quantile>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_quantile_f32> in place of C<gev_quantile>.
+Single precision form of L</gev_quantile>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_quantile_f32(0.9, 10, 2, 0.1);>.
 
 =head2 gpd_pdf
 
@@ -324,7 +324,7 @@ Returns a number (Perl float). The density, in 1 / (data unit). It is 0 below C<
 
 =head2 gpd_pdf_f32
 
-Single precision form of L</gpd_pdf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_pdf_f32> in place of C<gpd_pdf>.
+Single precision form of L</gpd_pdf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_pdf_f32(12, 10, 2, 0.1);>.
 
 =head2 gpd_ln_pdf
 
@@ -334,7 +334,7 @@ Returns a number (Perl float). The natural log of the density in inverse data un
 
 =head2 gpd_ln_pdf_f32
 
-Single precision form of L</gpd_ln_pdf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_ln_pdf_f32> in place of C<gpd_ln_pdf>.
+Single precision form of L</gpd_ln_pdf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_ln_pdf_f32(12, 10, 2, 0.1);>.
 
 =head2 gpd_cdf
 
@@ -344,7 +344,7 @@ Returns a number (Perl float). A probability from 0 to 1. It is 0 below C<loc> a
 
 =head2 gpd_cdf_f32
 
-Single precision form of L</gpd_cdf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_cdf_f32> in place of C<gpd_cdf>.
+Single precision form of L</gpd_cdf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_cdf_f32(12, 10, 2, 0.1);>.
 
 =head2 gpd_sf
 
@@ -354,7 +354,7 @@ Returns a number (Perl float). A probability from 0 to 1. It is 1 below C<loc> a
 
 =head2 gpd_sf_f32
 
-Single precision form of L</gpd_sf>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_sf_f32> in place of C<gpd_sf>.
+Single precision form of L</gpd_sf>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_sf_f32(12, 10, 2, 0.1);>.
 
 =head2 gpd_quantile
 
@@ -364,7 +364,7 @@ Returns a number (Perl float). The value (data unit) that an excess stays below 
 
 =head2 gpd_quantile_f32
 
-Single precision form of L</gpd_quantile>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_quantile_f32> in place of C<gpd_quantile>.
+Single precision form of L</gpd_quantile>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_quantile_f32(0.9, 10, 2, 0.1);>.
 
 =head2 gev_log_likelihood
 
@@ -374,7 +374,7 @@ Returns a number (Perl float). The sum of log densities in the chosen data unit.
 
 =head2 gev_log_likelihood_f32
 
-Single precision form of L</gev_log_likelihood>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_log_likelihood_f32> in place of C<gev_log_likelihood>.
+Single precision form of L</gev_log_likelihood>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_log_likelihood_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1);>.
 
 =head2 gpd_log_likelihood
 
@@ -384,7 +384,7 @@ Returns a number (Perl float). The sum of log densities in the chosen data unit.
 
 =head2 gpd_log_likelihood_f32
 
-Single precision form of L</gpd_log_likelihood>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_log_likelihood_f32> in place of C<gpd_log_likelihood>.
+Single precision form of L</gpd_log_likelihood>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_log_likelihood_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1);>.
 
 =head2 gev_r_largest_log_likelihood
 
@@ -394,7 +394,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gev_r_largest_log_likelihood_f32
 
-Single precision form of L</gev_r_largest_log_likelihood>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_r_largest_log_likelihood_f32> in place of C<gev_r_largest_log_likelihood>.
+Single precision form of L</gev_r_largest_log_likelihood>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_r_largest_log_likelihood_f32([9.0, 8.1, 10.2, 9.6, 11.5, 10.9, 13.8, 12.4], 2, 10, 2, 0.1);>.
 
 =head2 point_process_log_likelihood
 
@@ -404,7 +404,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 point_process_log_likelihood_f32
 
-Single precision form of L</point_process_log_likelihood>. The same inputs, limits, return type and errors apply. Use the call and example above with C<point_process_log_likelihood_f32> in place of C<point_process_log_likelihood>.
+Single precision form of L</point_process_log_likelihood>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", point_process_log_likelihood_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 10, 10, 2, 0.1);>.
 
 =head2 gev_score
 
@@ -414,7 +414,7 @@ Returns an array ref [loc, scale, shape]. Errors: Bad inputs throw C<InvalidInpu
 
 =head2 gev_score_f32
 
-Single precision form of L</gev_score>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_score_f32> in place of C<gev_score>.
+Single precision form of L</gev_score>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_score_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gev_observed_information
 
@@ -424,7 +424,7 @@ Returns an array ref 3 by 3 rows. Errors: Bad inputs throw C<InvalidInput>. See 
 
 =head2 gev_observed_information_f32
 
-Single precision form of L</gev_observed_information>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_observed_information_f32> in place of C<gev_observed_information>.
+Single precision form of L</gev_observed_information>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_observed_information_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
 
 =head2 gpd_score
 
@@ -434,7 +434,7 @@ Returns an array ref [scale, shape]. Errors: Bad inputs throw C<InvalidInput>. S
 
 =head2 gpd_score_f32
 
-Single precision form of L</gpd_score>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_score_f32> in place of C<gpd_score>.
+Single precision form of L</gpd_score>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_score_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_observed_information
 
@@ -444,7 +444,7 @@ Returns an array ref 2 by 2 rows. Errors: Bad inputs throw C<InvalidInput>. See 
 
 =head2 gpd_observed_information_f32
 
-Single precision form of L</gpd_observed_information>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_observed_information_f32> in place of C<gpd_observed_information>.
+Single precision form of L</gpd_observed_information>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_observed_information_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
 
 =head2 gpd_fit_mle
 
@@ -454,7 +454,7 @@ Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fi
 
 =head2 gpd_fit_mle_f32
 
-Single precision form of L</gpd_fit_mle>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_fit_mle_f32> in place of C<gpd_fit_mle>.
+Single precision form of L</gpd_fit_mle>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_fit_mle_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};>.
 
 =head2 gpd_profile_log_likelihood
 
@@ -464,7 +464,7 @@ Returns an array ref [scale, log_likelihood]. Errors: Bad inputs throw C<Invalid
 
 =head2 gpd_profile_log_likelihood_f32
 
-Single precision form of L</gpd_profile_log_likelihood>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_profile_log_likelihood_f32> in place of C<gpd_profile_log_likelihood>.
+Single precision form of L</gpd_profile_log_likelihood>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_profile_log_likelihood_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_shape_profile_interval
 
@@ -474,7 +474,7 @@ Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. S
 
 =head2 gpd_shape_profile_interval_f32
 
-Single precision form of L</gpd_shape_profile_interval>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_shape_profile_interval_f32> in place of C<gpd_shape_profile_interval>.
+Single precision form of L</gpd_shape_profile_interval>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_shape_profile_interval_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gev_mean
 
@@ -484,7 +484,7 @@ Returns a number (Perl float). The mean (data unit). Errors: An input is not fin
 
 =head2 gev_mean_f32
 
-Single precision form of L</gev_mean>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_mean_f32> in place of C<gev_mean>.
+Single precision form of L</gev_mean>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_mean_f32(10, 2, 0.1);>.
 
 =head2 gev_variance
 
@@ -494,7 +494,7 @@ Returns a number (Perl float). The variance (data unit squared). Errors: An inpu
 
 =head2 gev_variance_f32
 
-Single precision form of L</gev_variance>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_variance_f32> in place of C<gev_variance>.
+Single precision form of L</gev_variance>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_variance_f32(10, 2, 0.1);>.
 
 =head2 gpd_mean
 
@@ -504,7 +504,7 @@ Returns a number (Perl float). The mean (data unit). Errors: An input is not fin
 
 =head2 gpd_mean_f32
 
-Single precision form of L</gpd_mean>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_mean_f32> in place of C<gpd_mean>.
+Single precision form of L</gpd_mean>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_mean_f32(10, 2, 0.1);>.
 
 =head2 gpd_variance
 
@@ -514,7 +514,7 @@ Returns a number (Perl float). The variance (data unit squared). Errors: An inpu
 
 =head2 gpd_variance_f32
 
-Single precision form of L</gpd_variance>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_variance_f32> in place of C<gpd_variance>.
+Single precision form of L</gpd_variance>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_variance_f32(10, 2, 0.1);>.
 
 =head2 gev_l_moments
 
@@ -524,7 +524,7 @@ Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The fo
 
 =head2 gev_l_moments_f32
 
-Single precision form of L</gev_l_moments>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_l_moments_f32> in place of C<gev_l_moments>.
+Single precision form of L</gev_l_moments>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_l_moments_f32(10, 2, 0.1); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};>.
 
 =head2 gpd_l_moments
 
@@ -534,7 +534,7 @@ Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The fo
 
 =head2 gpd_l_moments_f32
 
-Single precision form of L</gpd_l_moments>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_l_moments_f32> in place of C<gpd_l_moments>.
+Single precision form of L</gpd_l_moments>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_l_moments_f32(10, 2, 0.1); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};>.
 
 =head2 gev_l_kurtosis
 
@@ -544,7 +544,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gev_l_kurtosis_f32
 
-Single precision form of L</gev_l_kurtosis>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_l_kurtosis_f32> in place of C<gev_l_kurtosis>.
+Single precision form of L</gev_l_kurtosis>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_l_kurtosis_f32(0.1);>.
 
 =head2 gpd_l_kurtosis
 
@@ -554,7 +554,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gpd_l_kurtosis_f32
 
-Single precision form of L</gpd_l_kurtosis>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_l_kurtosis_f32> in place of C<gpd_l_kurtosis>.
+Single precision form of L</gpd_l_kurtosis>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_l_kurtosis_f32(0.1);>.
 
 =head2 gev_return_level
 
@@ -564,7 +564,7 @@ Returns a number (Perl float). The return level (data unit). Errors: C<period> i
 
 =head2 gev_return_level_f32
 
-Single precision form of L</gev_return_level>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_return_level_f32> in place of C<gev_return_level>.
+Single precision form of L</gev_return_level>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_return_level_f32(100, 10, 2, 0.1);>.
 
 =head2 gpd_return_level
 
@@ -574,7 +574,7 @@ Returns a number (Perl float). The return level (data unit). Errors: An input is
 
 =head2 gpd_return_level_f32
 
-Single precision form of L</gpd_return_level>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_return_level_f32> in place of C<gpd_return_level>.
+Single precision form of L</gpd_return_level>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_return_level_f32(100, 0.1, 5, 2, 0.1);>.
 
 =head2 gev_return_level_gradient
 
@@ -584,7 +584,7 @@ Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See
 
 =head2 gev_return_level_gradient_f32
 
-Single precision form of L</gev_return_level_gradient>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_return_level_gradient_f32> in place of C<gev_return_level_gradient>.
+Single precision form of L</gev_return_level_gradient>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_return_level_gradient_f32(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gev_return_level_variance
 
@@ -594,7 +594,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gev_return_level_variance_f32
 
-Single precision form of L</gev_return_level_variance>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_return_level_variance_f32> in place of C<gev_return_level_variance>.
+Single precision form of L</gev_return_level_variance>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_return_level_variance_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
 
 =head2 gpd_return_level_gradient
 
@@ -604,7 +604,7 @@ Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See
 
 =head2 gpd_return_level_gradient_f32
 
-Single precision form of L</gpd_return_level_gradient>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_return_level_gradient_f32> in place of C<gpd_return_level_gradient>.
+Single precision form of L</gpd_return_level_gradient>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_return_level_gradient_f32(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_return_level_variance
 
@@ -614,7 +614,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gpd_return_level_variance_f32
 
-Single precision form of L</gpd_return_level_variance>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_return_level_variance_f32> in place of C<gpd_return_level_variance>.
+Single precision form of L</gpd_return_level_variance>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_return_level_variance_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
 
 =head2 gev_return_period
 
@@ -624,7 +624,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gev_return_period_f32
 
-Single precision form of L</gev_return_period>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_return_period_f32> in place of C<gev_return_period>.
+Single precision form of L</gev_return_period>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gev_return_period_f32(16, 10, 2, 0.1);>.
 
 =head2 gpd_return_period
 
@@ -634,7 +634,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 gpd_return_period_f32
 
-Single precision form of L</gpd_return_period>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_return_period_f32> in place of C<gpd_return_period>.
+Single precision form of L</gpd_return_period>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_return_period_f32(16, 0.1, 5, 2, 0.1);>.
 
 =head2 gev_return_level_interval
 
@@ -644,7 +644,7 @@ Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. S
 
 =head2 gev_return_level_interval_f32
 
-Single precision form of L</gev_return_level_interval>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_return_level_interval_f32> in place of C<gev_return_level_interval>.
+Single precision form of L</gev_return_level_interval>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_return_level_interval_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_return_level_interval
 
@@ -654,7 +654,7 @@ Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. S
 
 =head2 gpd_return_level_interval_f32
 
-Single precision form of L</gpd_return_level_interval>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_return_level_interval_f32> in place of C<gpd_return_level_interval>.
+Single precision form of L</gpd_return_level_interval>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_return_level_interval_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 sample_l_moments
 
@@ -664,7 +664,7 @@ Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The fo
 
 =head2 sample_l_moments_f32
 
-Single precision form of L</sample_l_moments>. The same inputs, limits, return type and errors apply. Use the call and example above with C<sample_l_moments_f32> in place of C<sample_l_moments>.
+Single precision form of L</sample_l_moments>. The same inputs, limits, return type and errors apply. Example: C<my $r = sample_l_moments_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};>.
 
 =head2 gev_fit_pwm
 
@@ -674,7 +674,7 @@ Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fi
 
 =head2 gev_fit_pwm_f32
 
-Single precision form of L</gev_fit_pwm>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_fit_pwm_f32> in place of C<gev_fit_pwm>.
+Single precision form of L</gev_fit_pwm>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_fit_pwm_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};>.
 
 =head2 gpd_fit_pwm
 
@@ -684,7 +684,7 @@ Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fi
 
 =head2 gpd_fit_pwm_f32
 
-Single precision form of L</gpd_fit_pwm>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_fit_pwm_f32> in place of C<gpd_fit_pwm>.
+Single precision form of L</gpd_fit_pwm>. The same inputs, limits, return type and errors apply. Example: C<my $r = gpd_fit_pwm_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};>.
 
 =head2 gev_fit_mle
 
@@ -694,7 +694,7 @@ Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fi
 
 =head2 gev_fit_mle_f32
 
-Single precision form of L</gev_fit_mle>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gev_fit_mle_f32> in place of C<gev_fit_mle>.
+Single precision form of L</gev_fit_mle>. The same inputs, limits, return type and errors apply. Example: C<my $r = gev_fit_mle_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};>.
 
 =head2 runs_cluster_count
 
@@ -704,7 +704,7 @@ Returns a non-negative integer. Errors: Bad inputs throw C<InvalidInput>. See th
 
 =head2 runs_cluster_count_f32
 
-Single precision form of L</runs_cluster_count>. The same inputs, limits, return type and errors apply. Use the call and example above with C<runs_cluster_count_f32> in place of C<runs_cluster_count>.
+Single precision form of L</runs_cluster_count>. The same inputs, limits, return type and errors apply. Example: C<print runs_cluster_count_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2), "\n";>.
 
 =head2 runs_extremal_index
 
@@ -714,7 +714,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 runs_extremal_index_f32
 
-Single precision form of L</runs_extremal_index>. The same inputs, limits, return type and errors apply. Use the call and example above with C<runs_extremal_index_f32> in place of C<runs_extremal_index>.
+Single precision form of L</runs_extremal_index>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", runs_extremal_index_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);>.
 
 =head2 intervals_extremal_index
 
@@ -724,7 +724,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 intervals_extremal_index_f32
 
-Single precision form of L</intervals_extremal_index>. The same inputs, limits, return type and errors apply. Use the call and example above with C<intervals_extremal_index_f32> in place of C<intervals_extremal_index>.
+Single precision form of L</intervals_extremal_index>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", intervals_extremal_index_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5);>.
 
 =head2 mean_excess
 
@@ -734,7 +734,7 @@ Returns a number (Perl float). The average excess (data unit). Errors: C<data> i
 
 =head2 mean_excess_f32
 
-Single precision form of L</mean_excess>. The same inputs, limits, return type and errors apply. Use the call and example above with C<mean_excess_f32> in place of C<mean_excess>.
+Single precision form of L</mean_excess>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", mean_excess_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5);>.
 
 =head2 gpd_mean_excess
 
@@ -744,7 +744,7 @@ Returns a number (Perl float). The average excess (data unit). Errors: An input 
 
 =head2 gpd_mean_excess_f32
 
-Single precision form of L</gpd_mean_excess>. The same inputs, limits, return type and errors apply. Use the call and example above with C<gpd_mean_excess_f32> in place of C<gpd_mean_excess>.
+Single precision form of L</gpd_mean_excess>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", gpd_mean_excess_f32(16, 5, 2, 0.1);>.
 
 =head2 hill_estimator
 
@@ -754,7 +754,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 hill_estimator_f32
 
-Single precision form of L</hill_estimator>. The same inputs, limits, return type and errors apply. Use the call and example above with C<hill_estimator_f32> in place of C<hill_estimator>.
+Single precision form of L</hill_estimator>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", hill_estimator_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 3);>.
 
 =head2 moment_estimator
 
@@ -764,7 +764,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 moment_estimator_f32
 
-Single precision form of L</moment_estimator>. The same inputs, limits, return type and errors apply. Use the call and example above with C<moment_estimator_f32> in place of C<moment_estimator>.
+Single precision form of L</moment_estimator>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", moment_estimator_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 3);>.
 
 =head2 pickands_estimator
 
@@ -774,7 +774,7 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 
 =head2 pickands_estimator_f32
 
-Single precision form of L</pickands_estimator>. The same inputs, limits, return type and errors apply. Use the call and example above with C<pickands_estimator_f32> in place of C<pickands_estimator>.
+Single precision form of L</pickands_estimator>. The same inputs, limits, return type and errors apply. Example: C<printf "%.6f\n", pickands_estimator_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 2);>.
 
 =head1 ERRORS
 
