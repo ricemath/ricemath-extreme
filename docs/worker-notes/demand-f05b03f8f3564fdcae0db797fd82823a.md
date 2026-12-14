@@ -1,3 +1,4 @@
 Review the existing CPAN loader change and the reported 586-line budget failure.
 Reduce implementation and test duplication while preserving the work packet criteria.
 Run focused Perl checks, then the declared gate, and record the results.
+Inspection: 586 added lines include 230 license lines and 129 smoke-test lines; preserving all legal text while reducing duplicated test setup.
