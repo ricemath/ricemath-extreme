@@ -26,3 +26,4 @@ Full gate Perl checks passed again: 53,057 tests, including standalone tarball t
 MATLAB lint and initial Octave tests passed; the full gate continues through the remaining platform checks.
 Second gate run passed Perl and MATLAB, then failed because /usr/bin Node lacks TypeScript support. Restore the original PATH and override only Git for the final retry.
 Final full gate retry uses the original TypeScript-enabled Node and system Git only; project files require no environment-specific workaround.
+Final retry is passing Rust and C checks; the original Node confirms TypeScript=strip.
