@@ -1,0 +1,668 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 38.129575
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 12.789964
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 26.069123
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 14.886747
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 14.281722
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 18.606831
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 14.096941
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 15.109145
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 16.967744
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 22.26777
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 15.224955
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 12 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 13.764422
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 13 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 15.798386
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 14 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 15.5986
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 15 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 18.565958
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before cargo
+ok 16 - missing tool nm fails before cargo
+  ---
+  duration_ms: 21.056464
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 17 - missing tool node fails before cargo
+  ---
+  duration_ms: 20.19081
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 18 - missing tool octave fails before cargo
+  ---
+  duration_ms: 23.64137
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 19 - missing tool perl fails before cargo
+  ---
+  duration_ms: 14.74303
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 20 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 19.280719
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 21 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 14.823804
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before cargo
+ok 22 - missing tool podchecker fails before cargo
+  ---
+  duration_ms: 31.248445
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 23 - missing tool prove fails before cargo
+  ---
+  duration_ms: 16.173134
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 24 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 15.436504
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 25 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 19.567158
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 26 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 25.902174
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 27 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 17.363112
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 28 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 23.90838
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 29 - missing tool wine fails before cargo
+  ---
+  duration_ms: 16.178724
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 30 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 18.046977
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before cargo
+ok 31 - missing Rust target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 29.995707
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before cargo
+ok 32 - missing Rust target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 34.624661
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu fails before cargo
+ok 33 - missing Rust target x86_64-pc-windows-gnu fails before cargo
+  ---
+  duration_ms: 63.507756
+  type: 'test'
+  ...
+# Subtest: rustup failure has a distinct diagnostic
+ok 34 - rustup failure has a distinct diagnostic
+  ---
+  duration_ms: 26.817217
+  type: 'test'
+  ...
+# Subtest: missing FFI::Platypus fails before cargo
+ok 35 - missing FFI::Platypus fails before cargo
+  ---
+  duration_ms: 61.055901
+  type: 'test'
+  ...
+# Subtest: missing Test2::V0 fails before cargo
+ok 36 - missing Test2::V0 fails before cargo
+  ---
+  duration_ms: 76.156623
+  type: 'test'
+  ...
+# Subtest: missing pytest fails before cargo
+ok 37 - missing pytest fails before cargo
+  ---
+  duration_ms: 80.495595
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt fails
+ok 38 - missing Rust component rustfmt fails
+  ---
+  duration_ms: 81.070838
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails
+ok 39 - missing Rust component clippy fails
+  ---
+  duration_ms: 71.746095
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the existing regression file before any build
+ok 40 - complete prerequisites reach the existing regression file before any build
+  ---
+  duration_ms: 101.574502
+  type: 'test'
+  ...
+# Subtest: unpinned workflow action fails
+ok 41 - unpinned workflow action fails
+  ---
+  duration_ms: 12.356764
+  type: 'test'
+  ...
+# Subtest: full hash and tag pass for step and job actions
+ok 42 - full hash and tag pass for step and job actions
+  ---
+  duration_ms: 29.64886
+  type: 'test'
+  ...
+# Subtest: no workflows passes
+ok 43 - no workflows passes
+  ---
+  duration_ms: 25.512314
+  type: 'test'
+  ...
+# Subtest: real release files pass the release gate step
+ok 44 - real release files pass the release gate step
+  ---
+  duration_ms: 76.587913
+  type: 'test'
+  ...
+# Subtest: filled CITATION doi fails the release gate step
+ok 45 - filled CITATION doi fails the release gate step
+  ---
+  duration_ms: 86.470224
+  type: 'test'
+  ...
+# Subtest: filled CITATION date-released fails the release gate step
+ok 46 - filled CITATION date-released fails the release gate step
+  ---
+  duration_ms: 80.242677
+  type: 'test'
+  ...
+# Subtest: filled CITATION orcid fails the release gate step
+ok 47 - filled CITATION orcid fails the release gate step
+  ---
+  duration_ms: 72.480946
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo doi fails the release gate step
+ok 48 - invalid Zenodo doi fails the release gate step
+  ---
+  duration_ms: 80.601737
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo publication_date fails the release gate step
+ok 49 - invalid Zenodo publication_date fails the release gate step
+  ---
+  duration_ms: 71.435371
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo orcid fails the release gate step
+ok 50 - invalid Zenodo orcid fails the release gate step
+  ---
+  duration_ms: 80.563125
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo title fails the release gate step
+ok 51 - invalid Zenodo title fails the release gate step
+  ---
+  duration_ms: 92.90286
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo license fails the release gate step
+ok 52 - invalid Zenodo license fails the release gate step
+  ---
+  duration_ms: 66.109696
+  type: 'test'
+  ...
+# Subtest: release metadata accepts explicitly empty CITATION owner fields
+ok 53 - release metadata accepts explicitly empty CITATION owner fields
+  ---
+  duration_ms: 76.855452
+  type: 'test'
+  ...
+# Subtest: the package list of this repository passes the crates.io step
+ok 54 - the package list of this repository passes the crates.io step
+  ---
+  duration_ms: 281.558535
+  type: 'test'
+  ...
+# Subtest: an extra path fails the crates.io step and is named
+ok 55 - an extra path fails the crates.io step and is named
+  ---
+  duration_ms: 189.484906
+  type: 'test'
+  ...
+# Subtest: a list without LICENSE-MIT fails the crates.io step
+ok 56 - a list without LICENSE-MIT fails the crates.io step
+  ---
+  duration_ms: 156.24306
+  type: 'test'
+  ...
+# Subtest: a failing cargo fails the crates.io step
+ok 57 - a failing cargo fails the crates.io step
+  ---
+  duration_ms: 188.201648
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+ok 58 - release workflow: tag trigger, trusted publishing, pinned actions, no secrets
+  ---
+  duration_ms: 28.602151
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisites and gate with pinned actions
+ok 59 - CI runs setup, prerequisites and gate with pinned actions
+  ---
+  duration_ms: 25.619194
+  type: 'test'
+  ...
+# Subtest: only repository-file skip guards remain
+ok 60 - only repository-file skip guards remain
+  ---
+  duration_ms: 1.49877
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency eslint fails instead of skipping
+ok 61 - missing Excel dependency eslint fails instead of skipping
+  ---
+  duration_ms: 11.723779
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency prettier fails instead of skipping
+ok 62 - missing Excel dependency prettier fails instead of skipping
+  ---
+  duration_ms: 10.424577
+  type: 'test'
+  ...
+# Subtest: missing Excel dependency typescript-eslint fails instead of skipping
+ok 63 - missing Excel dependency typescript-eslint fails instead of skipping
+  ---
+  duration_ms: 13.425742
+  type: 'test'
+  ...
+# Subtest: Excel lint exceptions require a rule and a reason, with location
+ok 64 - Excel lint exceptions require a rule and a reason, with location
+  ---
+  duration_ms: 68.040594
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+ok 65 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+  ---
+  duration_ms: 12.142052
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ok 66 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  ---
+  duration_ms: 17.615606
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
+ok 67 - invalid action reference is rejected: actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \#v4
+  ---
+  duration_ms: 16.461648
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+ok 68 - invalid action reference is rejected: actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+  ---
+  duration_ms: 10.320394
+  type: 'test'
+  ...
+# Subtest: invalid action reference is rejected: actions/checkout@v4
+ok 69 - invalid action reference is rejected: actions/checkout@v4
+  ---
+  duration_ms: 19.553881
+  type: 'test'
+  ...
+# Subtest: gate fails a workflow that names a retired macOS runner
+ok 70 - gate fails a workflow that names a retired macOS runner
+  ---
+  duration_ms: 65.58351
+  type: 'test'
+  ...
+# Subtest: gate passes workflows that name only the current macOS runners
+ok 71 - gate passes workflows that name only the current macOS runners
+  ---
+  duration_ms: 42.157998
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3621.353384
+
+== workflow actions are pinned by full commit hash
+
+== workflow files name no retired runner
+
+== action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)
+
+== npm.yml publishes to npm only on npm-v* tags from environment npm (standard-library check)
+self-test: 5 failure cases fail and the good file passes
+.github/workflows/npm.yml: npm workflow rules hold
+
+== wheels.yml publishes to PyPI on py-v* tags only (standard-library check)
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 87 files, archive 532953 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 51 functions, 51 implemented, all consistent
+
+== user pages: plain words, Languages line, footer, banned text (standard-library check)
+self-test ok
+check_pages: ok
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 51 public functions have their sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, 2 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.10s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/ricemath-extreme/f0156309f53a2af8/out/ricemath_extreme-f0156309f53a2af8)
+
+running 49 tests
+test error::tests::parameter_checks ... ok
+test error::tests::data_checks ... ok
+test gev_mle::mutation_tests::compensated_sum_preserves_exact_origin_likelihood ... ok
+test gev::tests::a_tiny_shape_is_the_gumbel_limit ... ok
+test float::tests::libm_functions_are_used ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test gev::tests::input_errors_in_argument_order ... ok
+test error::tests::scalar_checks ... ok
+test gev::tests::support_ends ... ok
+test gev_mle::mutation_tests::compensated_sum_retains_two_small_contributions ... ok
+test gev_mle::mutation_tests::single_precision_zero_derivatives_are_exact ... ok
+test gev_mle::mutation_tests::nonzero_shape_origin_has_exact_curvature ... ok
+test gpd_mle::mutation_tests::derivatives_at_zero_and_tiny_arguments ... ok
+test gev_mle::mutation_tests::interior_derivatives_match_independent_differences ... ok
+test gev_mle::mutation_tests::invalid_support_never_returns_a_likelihood ... ok
+test gev_mle::mutation_tests::switch_boundary_uses_the_supplied_ratio ... ok
+test gev_mle::mutation_tests::derivatives_at_zero_and_tiny_arguments ... ok
+test gpd_mle::mutation_tests::single_precision_zero_derivatives_are_exact ... ok
+test likelihood::mutation_tests::half_boundary_first_derivative ... ok
+test gpd_mle::mutation_tests::switch_boundary_uses_the_supplied_ratio ... ok
+test gpd_mle::mutation_tests::interior_derivatives_match_independent_differences ... ok
+test moments::tests::infinite_moments ... ok
+test moments::tests::the_two_methods_meet_at_the_switch ... ok
+test newton::tests::quadratic_one_step ... ok
+test newton::tests::zero_objective_still_has_roundoff_slack ... ok
+test newton::tests::zero_slope_uses_gradient_fallback ... ok
+test newton::tests::singular_hessian_and_iteration_limit ... ok
+test newton::tests::tied_pivot_keeps_first_row ... ok
+test newton::tests::outside_start ... ok
+test newton::tests::back_substitution_uses_the_solved_components ... ok
+test newton::tests::flat_quartic ... ok
+test sample::tests::weights_sum_to_one_zero_zero ... ok
+test solve::tests::exhausted_iteration_budget_has_exact_evaluation_count ... ok
+test solve::tests::interpolation_rejects_ends_and_bisects_only_when_slow ... ok
+test solve::tests::linear_function_lands_on_the_root_at_the_first_step ... ok
+test solve::tests::narrow_bracket_selects_smallest_residual_with_lower_ties ... ok
+test return_level::mutation_tests::negative_half_uses_closed_form ... ok
+test solve::tests::repeated_upper_moves_halve_the_weight ... ok
+test sample::tests::errors_and_a_symmetric_sample ... ok
+test solve::tests::evaluation_counts_and_exact_roots_of_curved_functions ... ok
+test newton::tests::nonfinite_pivot_is_rejected ... ok
+test solve::tests::zero_has_no_opposite_sign ... ok
+test special::tests::ratios_at_and_near_zero ... ok
+test tests::version_is_set ... ok
+test solve::tests::stop_width_follows_the_size_of_the_ends ... ok
+test solve::tests::right_end_decreasing_and_outside_targets ... ok
+test special::tests::log_gamma_series_and_libm_agree ... ok
+test solve::tests::root_end_and_no_root_on_cube_and_exp ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-extreme/72ac9bc562ba9b42/out/doc_examples-72ac9bc562ba9b42)
+
+running 18 tests
+test fit_gev_gpd_parameters_block_1 ... ok
+test gev_gpd_probabilities_and_quantiles_block_1 ... ok
+test guide_index_covers_readme_groups_and_questions ... ok
+test package_and_repository_search_metadata ... ok
+test guide_accuracy_rows_match_the_validation_report ... ok
+test public_types_fields_and_constants_example ... ok
+test readme_block_1 ... ok
+test public_items_document_range_unit_and_provenance ... ok
+test mean_excess_for_threshold_selection_block_1 ... ok
+test return_levels_from_return_periods_block_1 ... ok
+test moments_and_l_moments_block_1 ... ok
+test scope_ledger_separates_implemented_additions_from_exclusions ... ok
+test guide_pages_have_sections_links_and_tested_blocks ... ok
+test readme_and_all_guide_links_resolve_and_rust_blocks_run ... ok
+test readme_sections_and_complete_root_function_index ... ok
+test every_public_function_documents_rule_unit_and_examples ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test example_map_covers_every_public_item ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/extremal_index.rs (target/debug/build/ricemath-extreme/7baaab4507350f33/out/extremal_index-7baaab4507350f33)
+
+running 1 test
+test replay_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-extreme/125b24c4b83225b0/out/fixtures-125b24c4b83225b0)
+
+running 7 tests
+test density_comment_requires_generator_header - should panic ... ok
+test generator_header_must_precede_columns - should panic ... ok
+test samples_are_f32_values_and_sorted ... ok
+test hard_cases_are_there ... ok
+test every_function_has_value_and_error_rows_in_both_files ... ok
+test density_comment_preserves_fixture_rows ... ok
+test fixture_checker_accepts_density_metadata_and_keeps_integrity_checks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-extreme/32b30584184b9649/out/fn_docs-32b30584184b9649)
+
+running 7 tests
+test the_gate_runs_the_check_and_cargo_doc ... ok
+test each_missing_section_is_reported_with_file_and_line ... ok
+test the_crate_passes ... ok
+test a_tree_without_public_functions_fails ... ok
+test only_the_return_type_asks_for_errors ... ok
+test a_result_needs_errors_also_with_a_long_signature ... ok
+test a_heading_in_a_code_fence_or_of_another_item_does_not_count ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/gev.rs (target/debug/build/ricemath-extreme/b2c151236b2f0413/out/gev-b2c151236b2f0413)
+
+running 5 tests
+test cdf_and_sf_sum_to_one_and_quantile_inverts_cdf ... ok
+test pdf_is_exp_of_ln_pdf_and_cdf_rises ... ok
+test shape_zero_is_continuous_and_f32_agrees ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/gev_mle.rs (target/debug/build/ricemath-extreme/27812b15dbccdebe/out/gev_mle-27812b15dbccdebe)
+
+running 5 tests
+test invalid_and_constant_data ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test order_affine_and_likelihood ... ok
+test bounded_dense_samples_converge_after_affine_changes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+
+     Running tests/gpd.rs (target/debug/build/ricemath-extreme/82af4dcd5e0c071e/out/gpd-82af4dcd5e0c071e)
+
+running 16 tests
+test nan_x_is_invalid_input ... ok
+test pdf_matches_exp_ln_pdf_and_ln_pdf_below_threshold_is_no_value ... ok
+test cdf_plus_sf_is_one_and_quantile_inverts_cdf ... ok
+test pdf_at_the_threshold_is_one_over_scale ... ok
+test quantile_at_one_is_the_upper_end_only_when_the_shape_is_negative ... ok
+test replay_gpd_ln_pdf_f32 ... ok
+test replay_gpd_quantile_f32 ... ok
+test replay_gpd_quantile_f64 ... ok
+test shape_zero_is_exponential_and_near_zero_cdf_is_continuous ... ok
+test replay_gpd_pdf_f64 ... ok
+test replay_gpd_pdf_f32 ... ok
+test replay_gpd_sf_f64 ... ok
+test replay_gpd_cdf_f64 ... ok
+test replay_gpd_cdf_f32 ... ok
+test replay_gpd_sf_f32 ... ok
+test replay_gpd_ln_pdf_f64 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/gpd_mle.rs (target/debug/build/ricemath-extreme/d09d4ebdab096909/out/gpd_mle-d09d4ebdab096909)
+
+running 5 tests
+test invalid_and_constant_data ... ok
+test order_scale_location_and_score ... ok
+test bounded_dense_moment_start_matches_oracle_domain ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/gpd_profile.rs (target/debug/build/ricemath-extreme/b3a9c5654d3f6cbf/out/gpd_profile-b3a9c5654d3f6cbf)
+
+running 2 tests
+test replay_f32 ... ok
