@@ -486,6 +486,7 @@ if true; then
 fi
 
 step "Ada: library, style, proof and AUnit tests"
+node --test ada/tests/gate.mjs
 bash ada/gate.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
