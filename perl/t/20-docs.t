@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use File::Temp qw(tempfile);
 
 my $perl_dir = "$Bin/..";
@@ -57,7 +57,7 @@ while ( $doc =~ m{$pair}xmsg ) {
     $count++;
     my ( $tmp_fh, $tmp ) = tempfile( SUFFIX => q{.pl}, UNLINK => 1 );
     print {$tmp_fh} $code or croak "write: $!";
-    close $tmp_fh or croak "close: $!";
+    close $tmp_fh         or croak "close: $!";
     open my $run, '-|', $^X, "-I$perl_dir/lib", $tmp or croak "run: $!";
     my $out = <$run>;
     close $run or croak "example $count failed: $?";
