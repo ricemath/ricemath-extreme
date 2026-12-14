@@ -1,10 +1,8 @@
 name: C archives
-
 on:
   push:
     tags: ['v*', 'c-v*']
   workflow_dispatch:
-
 permissions:
   contents: read
 env:
@@ -106,7 +104,6 @@ jobs:
           from pathlib import Path
           import tarfile
           import zipfile
-
           root = Path(os.environ['ARCHIVE_ROOT'])
           epoch = int(os.environ['SOURCE_DATE_EPOCH'])
           paths = sorted(path for path in root.rglob('*') if path.is_file())
@@ -137,7 +134,6 @@ jobs:
           name: c-archive-${{ matrix.target }}
           path: dist/*
           if-no-files-found: error
-
   release:
     needs: build
     if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
