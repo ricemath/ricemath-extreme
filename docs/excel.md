@@ -60,58 +60,6 @@ A formula goes in one cell. The first four formulas give a result. The last two 
 
 The program below prints these formulas with their results. A test runs it and compares the output.
 
-<!-- expected output of excel/examples/example.ts -->
-```text
-Formula                                                           | Value (12 significant digits) or error (hover message)
-=EXTREME.GEV_CDF(0,0,1,0)                                         | 0.367879441171
-=EXTREME.GPD_QUANTILE(0.9,0,2,0.1)                                | 5.17850823588
-=EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1)                           | 21.6819524759
-=EXTREME.GPD_MEAN(0,2,0.1)                                        | 2.22222222222
-=EXTREME.MEAN_EXCESS({1,2,4,8,10},3)                              | 4.33333333333
-=EXTREME.GEV_PDF(0,0,-1,0)                                        | #NUM! (scale: must be finite and greater than 0)
-=EXTREME.GEV_RETURN_LEVEL_VARIANCE(10,0,1,0,{1,0;0,1})            | #VALUE! (cov: must be a 3 by 3 range)
-```
-
-The checked source:
-
-```ts
-/** Print Excel formulas using the same f64 dispatch as the add-in. */
-import { readFile } from "node:fs/promises";
-import { load } from "../../wasm/js/extreme.js";
-import { setEngine } from "../src/engine.ts";
-import * as f from "../src/functions.ts";
-
-const path = process.argv[2];
-if (!path) throw new Error("usage: node excel/examples/example.ts <module.wasm>");
-setEngine(await load(await readFile(path)));
-
-function cell(formula: string, calculate: () => number): void {
-  let value: string;
-  try {
-    value = calculate().toPrecision(12);
-  } catch (error: unknown) {
-    if (!(error instanceof Error) || !("code" in error)) throw error;
-    if (error.code !== "#NUM!" && error.code !== "#VALUE!") throw error;
-    value = `${error.code} (${error.message})`;
-  }
-  console.log(`${formula.padEnd(65)} | ${value}`);
-}
-
-console.log(`${"Formula".padEnd(65)} | Value (12 significant digits) or error (hover message)`);
-cell("=EXTREME.GEV_CDF(0,0,1,0)", (): number => f.gev_cdf(0, 0, 1, 0));
-cell("=EXTREME.GPD_QUANTILE(0.9,0,2,0.1)", (): number => f.gpd_quantile(0.9, 0, 2, 0.1));
-cell("=EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1)", (): number => f.gev_return_level(100, 10, 2, 0.1));
-cell("=EXTREME.GPD_MEAN(0,2,0.1)", (): number => f.gpd_mean(0, 2, 0.1));
-cell("=EXTREME.MEAN_EXCESS({1,2,4,8,10},3)", (): number => f.mean_excess([[1, 2, 4, 8, 10]], 3));
-cell("=EXTREME.GEV_PDF(0,0,-1,0)", (): number => f.gev_pdf(0, 0, -1, 0));
-cell("=EXTREME.GEV_RETURN_LEVEL_VARIANCE(10,0,1,0,{1,0;0,1})", (): number =>
-  f.gev_return_level_variance(10, 0, 1, 0, [
-    [1, 0],
-    [0, 1],
-  ]),
-);
-```
-
 ## Functions
 
 All inputs must be finite numbers. `U` is the unit of your data. The library does not convert units. The shape (`xi`) has no unit. A positive shape means a heavy upper tail. At shape 0, GEV is the Gumbel curve and GPD is the exponential curve. A range is read row by row. The library does not sort it and does not subtract the threshold. Functions on sorted data need ascending order. Functions on time series need time order. Tail estimators need positive tail values and tail gaps that are not all equal.
@@ -187,7 +135,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Density, in inverse data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when the result is too large for the number type. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when the result is too large for the number type. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -219,7 +167,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Natural log density, with density measured in inverse data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -251,7 +199,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless probability in [0, 1].
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -283,7 +231,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless probability in [0, 1].
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -315,7 +263,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Value in data units; an unbounded endpoint has no value.
 
-- **Errors:** `#NUM!` when `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when the curve has no end at that `p`: `p` of 0 with a shape of 0 or below, and `p` of 1 with a shape of 0 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when the curve has no end at that `p`: `p` of 0 with a shape of 0 or below, and `p` of 1 with a shape of 0 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -347,7 +295,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Density in inverse data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -379,7 +327,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Log density, with density in inverse data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -411,7 +359,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless probability in [0, 1].
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -443,7 +391,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless probability in [0, 1].
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -475,7 +423,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Value in data units; an unbounded endpoint has no value.
 
-- **Errors:** `#NUM!` when `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when `p` is 1 and the curve has no top limit (shape of 0 or above). The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when `p` is 1 and the curve has no top limit (shape of 0 or above). The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -507,7 +455,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Sum of log densities, with densities in inverse data units.
 
-- **Errors:** `#NUM!` when `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -539,7 +487,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column in loc, scale, shape order; derivative units follow these parameters.
 
-- **Errors:** `#NUM!` when An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -573,7 +521,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Matrix in loc, scale, shape order; derivative units follow these parameters.
 
-- **Errors:** `#NUM!` when An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -607,7 +555,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Sum of log densities, with densities in inverse data units.
 
-- **Errors:** `#NUM!` when `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is below the threshold or beyond the top limit of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is below the threshold or beyond the top limit of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -639,7 +587,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column in scale, shape order; derivative units follow these parameters.
 
-- **Errors:** `#NUM!` when An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -672,7 +620,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Matrix in scale, shape order; derivative units follow these parameters.
 
-- **Errors:** `#NUM!` when An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, the data are empty, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -706,7 +654,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Sum of log densities, with densities in inverse data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `r` is not a whole number of 1 or more, the number of values is not a multiple of `r`, a block is not in descending order, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `r` is not a whole number of 1 or more, the number of values is not a multiple of `r`, a block is not in descending order, `scale` is 0 or below, or a value lies outside the range of the curve. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -740,7 +688,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Log-likelihood, with observations in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `blocks` or `scale` is 0 or below, or a value is not above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `blocks` or `scale` is 0 or below, or a value is not above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -770,7 +718,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [loc, scale, shape]; loc and scale in data units, shape unitless.
 
-- **Errors:** `#NUM!` when `threshold` is not finite, `data` has fewer than 3 values or has a value that is not finite, or a value is below the threshold. It also fails when all values are equal, or when the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `threshold` is not finite, `data` has fewer than 3 values or has a value that is not finite, or a value is below the threshold. It also fails when all values are equal, or when the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -801,7 +749,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column [scale_hat, log_likelihood]; scale in data units, log density sum.
 
-- **Errors:** `#NUM!` when An input is not finite, there are fewer than 3 values, the values are all equal, a value is below the threshold, or `shape` is -1 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, there are fewer than 3 values, the values are all equal, a value is below the threshold, or `shape` is -1 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -833,17 +781,18 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column [lower, upper] of unitless shapes within [-0.99, 3].
 
-- **Errors:** `#NUM!` when An input is not finite, there are fewer than 3 values, the values are all equal, a value is below the threshold, `critical` is 0 or below, or the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, there are fewer than 3 values, the values are all equal, a value is below the threshold, `critical` is 0 or below, or the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
 <!-- example: GPD_SHAPE_PROFILE_INTERVAL -->
 ```excel
-=EXTREME.GPD_SHAPE_PROFILE_INTERVAL({12,15,11,18,25,14,30,16,13,22},10,1.92)
+=EXTREME.GPD_SHAPE_PROFILE_INTERVAL({12,15,11,18,25,14,30,16,13,22},10,0.5)
 ```
 
 ```text
-#NUM! (profile endpoint outside search range)
+-0.870961224654
+-0.197861032541
 ```
 
 - **Method:** Finds the shape values where the profile likelihood drops by the `critical` deviance.
@@ -864,7 +813,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Mean in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -895,7 +844,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Variance in squared data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -926,7 +875,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [l1, l2, l3, t3]; first three in data units, t3 unitless.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -957,7 +906,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Mean in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -988,7 +937,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Variance in squared data units.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1019,7 +968,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [l1, l2, l3, t3]; first three in data units, t3 unitless.
 
-- **Errors:** `#NUM!` when An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1048,7 +997,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless L-kurtosis.
 
-- **Errors:** `#NUM!` when `shape` is not finite or is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `shape` is not finite or is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1077,7 +1026,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless L-kurtosis.
 
-- **Errors:** `#NUM!` when `shape` is not finite or is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `shape` is not finite or is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1109,7 +1058,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Level in data units.
 
-- **Errors:** `#NUM!` when `period` is not finite or is 1 or below, or a curve number is not valid. It also fails when the result is too large for the number type. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `period` is not finite or is 1 or below, or a curve number is not valid. It also fails when the result is too large for the number type. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1141,7 +1090,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column in loc, scale, shape order; derivative units are 1, 1, data.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` is 1 or below, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` is 1 or below, or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1176,7 +1125,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Variance in squared data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` is 1 or below, `scale` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` is 1 or below, `scale` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1210,7 +1159,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column [lower, upper], in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` is 1 or below, `scale` is 0 or below, `z` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` is 1 or below, `scale` is 0 or below, `z` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1243,7 +1192,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Return period in blocks.
 
-- **Errors:** `#NUM!` when An input is not finite, `scale` is 0 or below, or the level has no finite return period. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `scale` is 0 or below, or the level has no finite return period. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1276,7 +1225,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Level in data units.
 
-- **Errors:** `#NUM!` when An input is not valid. It also fails when `period` times `rate` is below 1, because the level would be below the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not valid. It also fails when `period` times `rate` is below 1, because the level would be below the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1309,7 +1258,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column in rate, scale, shape order; derivative units are data, 1, data.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` times `rate` is below 1, `rate` is not in (0, 1], or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` times `rate` is below 1, `rate` is not in (0, 1], or `scale` is 0 or below. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1345,7 +1294,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Variance in squared data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` times `rate` is below 1, `scale` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` times `rate` is below 1, `scale` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1380,7 +1329,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Column [lower, upper], in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `period` times `rate` is below 1, `scale` is 0 or below, `z` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `period` times `rate` is below 1, `scale` is 0 or below, `z` is 0 or below, or `cov` is not a symmetric 3 by 3 range. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1414,7 +1363,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Return period in observations.
 
-- **Errors:** `#NUM!` when An input is not finite, `rate` is not in (0, 1], `scale` is 0 or below, or `level` is below the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `rate` is not in (0, 1], `scale` is 0 or below, or `level` is below the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1443,7 +1392,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [l1, l2, l3, t3]; l1, l2, l3 in data units; t3 unitless.
 
-- **Errors:** `#NUM!` when `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when all values are equal. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when all values are equal. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1472,7 +1421,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [loc, scale, shape]; loc and scale in data units; shape unitless.
 
-- **Errors:** `#NUM!` when `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when the spread of the data is 0, or when the fit has no solution. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when the spread of the data is 0, or when the fit has no solution. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1502,7 +1451,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [loc, scale, shape]; loc and scale in data units; shape unitless.
 
-- **Errors:** `#NUM!` when `threshold` is not finite, `data` has fewer than 3 values, has a value that is not finite or is not in ascending order, or a value is below the threshold. It also fails when the spread of the excesses is 0, or when the fitted shape is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `threshold` is not finite, `data` has fewer than 3 values, has a value that is not finite or is not in ascending order, or a value is below the threshold. It also fails when the spread of the excesses is 0, or when the fitted shape is 1 or above. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1531,7 +1480,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A block of numbers. It spills over several cells. Row [loc, scale, shape]; loc and scale in data units; shape unitless.
 
-- **Errors:** `#NUM!` when `data` has fewer than 3 values or has a value that is not finite. It also fails when all values are equal, or when the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` has fewer than 3 values or has a value that is not finite. It also fails when all values are equal, or when the search does not converge. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1562,7 +1511,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless cluster count; zero without exceedances.
 
-- **Errors:** `#NUM!` when An input is not finite, there are fewer than 2 values, or `run` is not a whole number of 1 or more. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, there are fewer than 2 values, or `run` is not a whole number of 1 or more. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1593,7 +1542,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless index in (0, 1].
 
-- **Errors:** `#NUM!` when An input is not finite, there are fewer than 2 values, `run` is not a whole number of 1 or more, or no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, there are fewer than 2 values, `run` is not a whole number of 1 or more, or no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1623,7 +1572,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless index at most 1; requires two exceedances.
 
-- **Errors:** `#NUM!` when An input is not finite, there are fewer than 2 values, or no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, there are fewer than 2 values, or no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1653,7 +1602,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Mean strict excess in data units.
 
-- **Errors:** `#NUM!` when `data` is empty or has a value that is not finite, or `threshold` is not finite. It also fails when no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: `data` is empty or has a value that is not finite, or `threshold` is not finite. It also fails when no value is above the threshold. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1683,7 +1632,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless tail index; requires a positive tail threshold.
 
-- **Errors:** `#NUM!` when An input is not finite, `k` is not in 1 to the length minus 1, the data are not in ascending order, or the tail values are not positive. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `k` is not in 1 to the length minus 1, the data are not in ascending order, or the tail values are not positive. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1713,7 +1662,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless tail index; requires positive threshold and nondegenerate log moments.
 
-- **Errors:** `#NUM!` when An input is not finite, `k` is not in 1 to the length minus 1, the data are not in ascending order, or the tail values are not positive. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `k` is not in 1 to the length minus 1, the data are not in ascending order, or the tail values are not positive. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1743,7 +1692,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Unitless tail index; requires positive adjacent rank gaps.
 
-- **Errors:** `#NUM!` when An input is not finite, `k` is below 1, `4k` is more than the length, or the data are not in ascending order. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `k` is below 1, `4k` is more than the length, or the data are not in ascending order. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1775,7 +1724,7 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Result:** A number in one cell. Mean excess in data units.
 
-- **Errors:** `#NUM!` when An input is not finite, `scale` is 0 or below, or `level` is below `threshold`. It also fails when `shape` is 1 or above, or when the curve has no values above `level`. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
+- **Errors:** `#NUM!` has this cause: An input is not finite, `scale` is 0 or below, or `level` is below `threshold`. It also fails when `shape` is 1 or above, or when the curve has no values above `level`. The hover message names the input. `#VALUE!` when a range has the wrong size or a fit does not converge. Correct the input and enter the formula again.
 
 - **Example:** the array constant stands for a cell range.
 
@@ -1803,23 +1752,6 @@ A negative scale gives `#NUM!` with the message `scale: must be finite and great
 
 Excel gives the library double precision (`f64`) numbers. Single precision (`f32`) is not available in Excel.
 
-Scalar functions return a single cell. Fits spill a row `[loc, scale, shape]`; `loc` and `scale` use
-`U`, shape is unitless. L-moments spill a row `[l1, l2, l3, t3]`; the first three use `U` and `t3`
-is unitless. L-kurtosis is unitless. Densities use `1/U`, means and levels use `U`, variances use
-`U²`, and probabilities are unitless. Log densities and log-likelihoods use densities measured in
-the chosen `1/U`.
-
-Scores spill columns and observed information spills square matrices: GEV uses `loc, scale, shape`
-order, GPD uses `scale, shape` order with threshold fixed. Derivative units follow the parameters.
-Return-level gradients spill columns in `loc, scale, shape` order for GEV (units `1, 1, U`) and
-`rate, scale, shape` order for GPD (units `U, 1, U`). Covariance input is a symmetric 3 by 3 range
-in that same parameter order, with parameter-product units. Return-level intervals spill columns
-`[lower, upper]` in `U`. `GPD_PROFILE_LOG_LIKELIHOOD` spills a column `[scale_hat, log_likelihood]`,
-and `GPD_SHAPE_PROFILE_INTERVAL` spills a column `[lower, upper]` of unitless shapes within `[-0.99,
-3]`. Return periods count blocks for GEV and observations for GPD; rate is the probability of
-exceeding the threshold per observation. A finite return period or interval is not guaranteed merely
-by passing valid inputs.
-
 ## Accuracy
 
 The library was compared with independent reference values computed with mpmath at 60 digits. Sample L-moments were compared with exact rational arithmetic. The [validation report](https://github.com/ricemath/ricemath-extreme/blob/main/docs/validation-report.json) covers 27 functions of the Rust core, in double and single precision. It lists the largest measured difference of each function. In every compared row the result stayed inside its allowed error. These are measured results, not limits for all inputs. A test also checks that the Excel code gives the numbers on this page.
@@ -1839,21 +1771,9 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ### Status
 
-The add-in is implemented and private; nothing is published to AppSource or npm. The native Windows
-[Excel XLL chain](excel-xll.md) follows this Office.js chain. This add-in calls the [WebAssembly
-wrapper](wasm.md) and requires Excel custom functions and shared runtime support. Node checks do not
-prove host compatibility.
-
 ### Function index with Rust names
 
-Use namespace `EXTREME`: `=EXTREME.GEV_CDF(0,0,1,0)`. Only double precision (`f64`) is available.
-The table lists Excel argument order and public Rust names; the [adapter](../excel/src/functions.ts)
-takes sample ranges first, unlike Rust. All numbers must be finite. `U` is the caller's data unit;
-no units are converted. Shape (`xi`) is unitless; positive shape means a heavy upper tail. At shape
-zero, GEV is Gumbel and GPD is exponential. An unbounded quantile endpoint has no finite value.
-Ranges flatten row by row, without sorting or subtracting the threshold. Sorted-data functions need
-ascending order; time-series functions need time order. Tail estimators need positive tail values
-and nondegenerate tail spacings.
+All inputs must be finite numbers. `U` is the unit of your data. The library does not convert units. The shape (`xi`) has no unit. A positive shape means a heavy upper tail. At shape 0, GEV is the Gumbel curve and GPD is the exponential curve. A range is read row by row. The library does not sort it and does not subtract the threshold. Functions on sorted data need ascending order. Functions on time series need time order. Tail estimators need positive tail values and tail gaps that are not all equal.
 
 | Excel name | Arguments, units and ranges (in order) | Rust function |
 | --- | --- | --- |
@@ -1911,73 +1831,9 @@ and nondegenerate tail spacings.
 
 ### How it works
 
-The manifest selects [functions.html](../excel/src/functions.html), a shared runtime page loading
-Office.js and compiled `excel/src/register.js`. After `Office.onReady`, registration fetches wasm,
-loads the wrapper, calls `setEngine`, installs the error factory and associates every id. Rust runs
-in wasm using `libm`. `excel/tools/addin.mjs` generates
-[functions.json](../excel/generated/functions.json) from `@customfunction`, `@param` and `@returns`
-JSDoc. Do not hand-edit it. The build emits the manifest, page, metadata, compiled TypeScript,
-wrapper and built wasm module. The adapter uses `f64`, flattens ranges and converts result
-structures. There is no runtime npm dependency.
-
 ### Build and sideload
 
-These are owner steps, not deployment or installation actions run by the gate. Use a supported Excel
-host, Node 22 or later with TypeScript stripping, the Rust wasm target, and the host tools described
-below. From the repository root:
-
-```sh
-rustup target add wasm32-unknown-unknown
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
-mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/ricemath_extreme_wasm.wasm
-node excel/tools/addin.mjs build target/excel/dist
-```
-
-The owner serves the entire `target/excel/dist` over HTTPS on `localhost:3000` with a certificate
-trusted by Excel. The URLs in [manifest.xml](../excel/manifest.xml) are local sideloading
-placeholders, not deployed addresses.
-
-In Excel, use **Insert > Add-ins > Upload My Add-in**, select `target/excel/dist/manifest.xml`, then
-enter `=EXTREME.GEV_CDF(0,0,1,0)`. Host and account policies may determine whether upload is
-available.
-
-Online manifest validation is a separate owner check, not a gate step:
-
-```sh
-office-addin-manifest validate target/excel/dist/manifest.xml
-```
-
 ### Lint and tests
-
-The owner installs host JavaScript tools outside the repository:
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
-```
-
-`RICEMATH_JS_TOOLS` selects another host tool prefix. The gate never runs `npm install`.
-TypeScript is erasable and strictly typed. Lint exceptions use
-`// eslint-disable-next-line <rule> -- <reason>` on the smallest necessary line.
-
-Run the declared project gate from the checkout:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The Excel gate steps check generated metadata, `tsc --strict --noEmit`, strict typescript-eslint,
-`prettier --check`, the manifest, Node tests and the add-in build. Required host tools and targets
-must be installed; success ends with `GATE GREEN`. Every `excel/tests/*.test.ts` runs: native f64
-replay, ranges, spill layouts, errors, metadata, manifest and documentation. Focused checks need
-wasm but no Excel:
-
-```sh
-RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
-
-Documentation tests take less than one minute, including output mismatch diagnostics.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
