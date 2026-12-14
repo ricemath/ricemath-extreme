@@ -17,8 +17,9 @@ type exampleBlock struct{ code, want string }
 func readmeExamples(t *testing.T) []exampleBlock {
 	t.Helper()
 	pattern := regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)```")
-	var blocks []exampleBlock
-	for _, m := range pattern.FindAllStringSubmatch(readText(t, "README.md"), -1) {
+	found := pattern.FindAllStringSubmatch(readText(t, "README.md"), -1)
+	blocks := make([]exampleBlock, 0, len(found))
+	for _, m := range found {
 		blocks = append(blocks, exampleBlock{m[1], m[2]})
 	}
 	return blocks
@@ -37,11 +38,7 @@ func runGo(t *testing.T, source string) string {
 	for name, text := range files {
 		require(t, os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600) == nil, name)
 	}
-	goTool, e := exec.LookPath("go")
-	if e != nil {
-		goTool = filepath.Join(os.Getenv("GOROOT"), "bin", "go")
-	}
-	cmd := exec.Command(goTool, "run", ".") // #nosec G204 -- the tool is the Go tool of this test run
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off")
 	out, e := cmd.CombinedOutput()
