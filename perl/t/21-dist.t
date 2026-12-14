@@ -83,7 +83,7 @@ is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.1.tar.gz}], 'release tarball name'
 chdir tempdir( CLEANUP => 1 ) or croak "chdir: $!";
 ok( Archive::Tar->extract_archive( File::Spec->catfile( $copy, $tarballs[0] ) ), 'unpack tarball' );
 chdir q{Math-RiceMath-Extreme-v0.1.1} or croak "chdir: $!";
-local $ENV{RICEMATH_EXTREME_RESULTS};
+local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
 delete $ENV{RICEMATH_EXTREME_RESULTS};
 for my $command ( [ $^X, q{Makefile.PL} ], [ $make, q{test} ] ) {
     ( $status, $output ) = run( @{$command} );

@@ -62,9 +62,9 @@ sub touch_library {
             $tier eq q{share} ? $share : $paths{$tier},
             "$tier discovery order"
         );
-        if    ( $tier eq q{override} ) { $ENV{RICEMATH_EXTREME_LIB} = q{}; }
-        elsif ( $tier eq q{share} )    { @INC                       = (); }
-        else                           { $paths{$tier}              = undef; }
+        if    ( $tier eq q{override} ) { delete $ENV{RICEMATH_EXTREME_LIB}; }
+        elsif ( $tier eq q{share} )    { splice @INC; }
+        else                           { $paths{$tier} = undef; }
     }
     local *Math::RiceMath::Extreme::system_dirs = sub { return () };
     is( Math::RiceMath::Extreme::find_library(), $paths{repo}, q{repository fallback} );

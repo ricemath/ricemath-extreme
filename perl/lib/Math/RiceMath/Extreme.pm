@@ -20,7 +20,8 @@ sub library_names {
 }
 
 sub scan_library {
-    for my $dir (@_) {
+    my @dirs = @_;
+    for my $dir (@dirs) {
         next if !defined $dir || ref $dir || !length $dir;
         for my $name ( library_names() ) {
             my $path = File::Spec->catfile( $dir, $name );
