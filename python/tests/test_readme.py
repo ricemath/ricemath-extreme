@@ -58,7 +58,7 @@ def test_readme_has_examples() -> None:
 
 
 def test_readme_links_and_text() -> None:
-    """Given the readme, when read, then links are absolute or in-page and no banned text is in it."""
+    """Given the readme, when read, then links are absolute or in-page, with no banned text."""
     links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)|<(\w+:[^>]*)>", README, re.MULTILINE)
     assert links
     for link in links:
