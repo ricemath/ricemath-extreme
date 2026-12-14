@@ -48,6 +48,27 @@ if ( -f $cargo ) {
 }
 ok( Math::RiceMath::Extreme->can('import'), 'module loads' );
 
+# Given the repository workflow, when its release rules are read, then CPAN upload is tag-only.
+my $workflow_path = File::Spec->catfile( $Bin, q{..}, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
+if ( !-f $workflow_path ) {
+    fail('CPAN publish workflow exists');
+}
+else {
+    open my $wf, '<', $workflow_path or croak "${workflow_path}: $!";
+    local $/ = undef;
+    my $workflow = <$wf>;
+    close $wf or croak "close ${workflow_path}: $!";
+    pass('CPAN publish workflow exists');
+    like( $workflow, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on both release tag forms' );
+    like( $workflow, qr/^\s+workflow_dispatch:\s*$/xms, 'workflow supports manual test runs' );
+    like( $workflow, qr/^\s+environment:\s+cpan\s*$/xms, 'publish uses the cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/xms, 'publish checks MetaCPAN for a duplicate' );
+    like( $workflow, qr/if:.*github\.event_name\s*==\s*'push'.*refs\/tags\/v.*refs\/tags\/perl-v/xms,
+        'publish job is gated on a release tag push' );
+    like( $workflow, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+        'upload uses the PAUSE credentials' );
+}
+
 done_testing;
 
 1;
