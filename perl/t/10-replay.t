@@ -9,6 +9,12 @@ use Symbol     qw(gensym);
 use lib "$Bin/lib";
 use Replay;
 
+# Given a standalone tarball, when no native results exist, then replay is skipped.
+my $repository = -e "$Bin/../../.git";
+if ( !$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS} ) {
+    plan skip_all => q{repository checkout required for native fixture results};
+}
+
 my $path = $ENV{RICEMATH_EXTREME_RESULTS}
     // croak q{RICEMATH_EXTREME_RESULTS must name the native fixture results};
 
@@ -23,8 +29,8 @@ is( $report->{mismatches}, 0, q{every R line has equal status, bits and detail f
 is( $report->{count},      $report->{end}, q{R count equals END} );
 is( $report->{missing},    [],             q{every function has a line in both precisions} );
 
-# Given no results variable, when this test starts, then it fails and names the variable.
-{
+# Given no results variable in a checkout, when this test starts, then it fails and names it.
+if ($repository) {
     local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
     delete $ENV{RICEMATH_EXTREME_RESULTS};
     my $stderr = gensym;

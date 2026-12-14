@@ -533,11 +533,19 @@ for f in $perl_files; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball outside the repository"
 cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
 mkdir -p target/perl
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" RICEMATH_EXTREME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball built and tested outside the repository"
+PERL_SRC_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl/. "$PERL_SRC_TMP/"
+(cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Extreme-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-Extreme-v0.1.1" && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" perl Makefile.PL && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" make test)
 
 MATLAB_START=$SECONDS
 step "MATLAB: generated files match the C header"

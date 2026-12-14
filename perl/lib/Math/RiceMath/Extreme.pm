@@ -3,9 +3,104 @@ package Math::RiceMath::Extreme;
 use strict;
 use warnings;
 use Exporter 'import';
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::Extreme::FFI;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
+
+# Discovery is separate from FFI initialization so importing needs no native library.
+sub library_names {
+    my ($platform) = @_;
+    $platform //= $^O;
+    return qw(ricemath_extreme_capi.dll libricemath_extreme_capi.dll)
+        if $platform eq q{MSWin32};
+    return q{libricemath_extreme_capi.dylib} if $platform eq q{darwin};
+    return q{libricemath_extreme_capi.so};
+}
+
+sub scan_library {
+    my @dirs = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || ref $dir || !length $dir;
+        for my $name ( library_names() ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return File::Spec->rel2abs($path) if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+
+    local $@ = q{};
+    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
+    for my $path (@paths) { return $path if defined $path && -f $path; }
+    my $dir = eval { Alien::RiceMath->dist_dir() };
+    return if !defined $dir;
+    return scan_library( File::Spec->catdir( $dir, q{lib} ), $dir );
+}
+
+sub check_library {
+    local $@ = q{};
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => q{ricemath_extreme_capi} );
+    };
+    return $path if defined $path && -f $path;
+    return;
+}
+
+sub system_dirs {
+    my $variable
+        = $^O eq q{MSWin32} ? q{PATH}
+        : $^O eq q{darwin}  ? q{DYLD_LIBRARY_PATH}
+        :                     q{LD_LIBRARY_PATH};
+    my $separator = $^O eq q{MSWin32} ? q{;} : q{:};
+    return (
+        split( /\Q$separator\E/xms, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
+}
+
+sub repo_dirs {
+    my $root = dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) );
+    return File::Spec->catdir( $root, qw(target release) );
+}
+
+sub missing_library {
+    my ($override) = @_;
+    Math::RiceMath::Extreme::Error::LibraryNotFound->throw(
+              reason => q{C library not found: RICEMATH_EXTREME_LIB=}
+            . ( $override // q{unset} )
+            . q{; platform filenames=}
+            . join( q{, }, library_names() )
+            . q{; repository default=}
+            . join( q{, }, repo_dirs() )
+            . q{; prebuilt archives: https://github.com/ricemath/ricemath-extreme/releases} );
+    return;
+}
+
+sub find_library {
+    my $override = $ENV{RICEMATH_EXTREME_LIB};
+    if ( defined $override && length $override ) {
+        return File::Spec->rel2abs($override) if -f $override;
+        return missing_library($override);
+    }
+    my $path = alien_library();
+    return $path if defined $path;
+    $path
+        = scan_library(
+        map { ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Extreme) ) }
+            @INC );
+    return $path if defined $path;
+    $path = check_library();
+    return $path if defined $path;
+    $path = scan_library( system_dirs(), repo_dirs() );
+    return $path if defined $path;
+    return missing_library($override);
+}
+
 our @EXPORT_OK;
 my @functions = (
     [ q{gev_pdf},            q{rm_extreme_gev_pdf},            [qw(x loc scale shape)],    q{1} ],
@@ -174,8 +269,12 @@ Profiles return [scale, log_likelihood]; intervals [lower, upper]. Positive xi i
 
 Nonzero C codes throw L<Math::RiceMath::Extreme::Error> subclasses with caller-owned
 C details. Missing libraries throw C<Math::RiceMath::Extreme::Error::LibraryNotFound>
-with the environment override and repository default paths. Set C<RICEMATH_EXTREME_LIB>
-to an explicit library path, or build the repository release C library first.
+with the platform filename and a link to prebuilt archives.
+Set C<RICEMATH_EXTREME_LIB> to an explicit file. A missing override fails immediately.
+Otherwise discovery checks optional Alien::RiceMath, installed share directories,
+optional FFI::CheckLib, system library paths, and the repository release directory,
+in that order. Windows uses .dll, macOS uses .dylib, and other systems use .so.
+No optional discovery module is required.
 
 =head1 LICENSE
 
