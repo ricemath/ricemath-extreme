@@ -21,3 +21,4 @@ The gate is building the Python extension from its offline toolchain before reac
 - 2026-12-14T21:36:22Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
 The offline Python wheel, Python parity tests, C library checks, and Go static checks have passed.
 The gate is in the Go race tests and then continues through remaining language checks before Perl and GATE GREEN.
+- 2026-12-14T21:37:55Z launcher: no commit for 61 s; 857 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
