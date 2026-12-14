@@ -32,3 +32,4 @@ Python tests and the offline wheel build pass in the final run; continuing to th
 Final run passed Python, C, Go, and Go standalone archive checks. WebAssembly and Perl checks follow with the original Node retained.
 Final run Perl syntax, POD, lint, formatting, and fixture replay checks pass; the remaining platform checks continue.
 The final full Perl suite passed (53,057 tests). MATLAB lint and initial Octave tests pass; waiting for Excel/XLL checks.
+Final: 400 net lines; all 53,057 Perl tests and standalone tarball tests pass. Full gate passes through Excel, then Wine cannot create its server directory under read-only /run/user/1000/wine.
