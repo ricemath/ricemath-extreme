@@ -15,3 +15,4 @@ Python tests passed; the gate is building the optional native Python wheel befor
 Native Python wheel and parity checks passed (989 tests); C smoke checks passed. Gate has reached Go checks.
 Gate stopped in the pre-existing standalone Go archive step: tar rejected its input. Investigating the build environment without changing unrelated code.
 The full gate is blocked before Perl by the existing Go git-archive pipeline; running the declared Perl gate segment separately.
+Perl gate checks pass. Replaced custom distribution-copy traversal with core ExtUtils::Manifest reuse; retrying the full gate with system Git to avoid shim pipe corruption.

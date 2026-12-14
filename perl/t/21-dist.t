@@ -3,14 +3,12 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Cwd        qw(getcwd);
-use File::Copy qw(copy);
-use File::Find ();
-use File::Path qw(make_path);
+use Cwd qw(getcwd);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Archive::Tar;
+use ExtUtils::Manifest qw(maniread manicopy);
 use CPAN::Meta;
 use CPAN::Meta::Validator;
 
@@ -37,20 +35,9 @@ sub run {
 my $source = File::Spec->catdir( $Bin, File::Spec->updir );
 my $temp   = tempdir( CLEANUP => 1 );
 my $copy   = File::Spec->catdir( $temp, q{perl} );
-File::Find::find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            my $rel = File::Spec->abs2rel( $File::Find::name, $source );
-            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA)}xms;
-            my $target = File::Spec->catfile( $copy, $rel );
-            if ( -d $File::Find::name ) { make_path($target); }
-            else                        { copy( $File::Find::name, $target ) or croak "copy: $!"; }
-        },
-    },
-    $source,
-);
-
-my $here = getcwd();
+my $here   = getcwd();
+chdir $source or croak "chdir: $!";
+manicopy( maniread(), $copy, q{cp} );
 chdir $copy or croak "chdir: $!";
 my ( $status, $output ) = run( $^X, q{Makefile.PL} );
 is( $status, 0, 'perl Makefile.PL works' ) or diag $output;
