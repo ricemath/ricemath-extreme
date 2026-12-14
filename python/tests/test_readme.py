@@ -16,8 +16,16 @@ README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 # A Python block, then the "Output:" line and the text block after it.
 PATTERN = r"```python\n((?:(?!```).)+?)```\n\nOutput:\n\n```text\n(.*?)```"
 PAIRS = re.findall(PATTERN, README, re.DOTALL)
-SECTIONS = ("Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
-            "Release notes", "Help")
+SECTIONS = (
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+)
 
 
 def test_readme_section_order() -> None:
@@ -47,8 +55,13 @@ def test_readme_example_output(index: int) -> None:
     code, expected = PAIRS[index]
     env = dict(os.environ, PYTHONPATH=str(PACKAGE))
     run = subprocess.run(
-        [sys.executable, "-"], input=code, check=True, capture_output=True, text=True,
-        timeout=20, env=env,
+        [sys.executable, "-"],
+        input=code,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=20,
+        env=env,
     )
     assert run.stdout == expected
 

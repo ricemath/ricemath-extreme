@@ -690,7 +690,28 @@ l1=12.2222 l2=1.1696 l3=0.4436 t3=0.3793
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 m = rx.sample_l_moments(data)
 print(f"l1={m.l1:.4f} l2={m.l2:.4f} l3={m.l3:.4f} t3={m.t3:.4f}")
 ```
@@ -792,7 +813,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 fit = rx.gev_fit_pwm(data)
 print(f"loc={fit.loc:.4f} scale={fit.scale:.4f} shape={fit.shape:.4f}")
 ```
@@ -864,7 +906,28 @@ loc=15.0000 scale=4.3385 shape=0.1714
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 fit = rx.gev_fit_mle(data)
 print(f"loc={fit.loc:.4f} scale={fit.scale:.4f} shape={fit.shape:.4f}")
 ```
@@ -939,7 +1002,28 @@ loc=15.0000 scale=5.4714 shape=-0.0446
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print(f"{rx.gev_log_likelihood(data, loc=16, scale=3, shape=0.1):.6f}")
 ```
 
@@ -1054,7 +1138,9 @@ Output:
 import pyrmathextreme as rx
 
 data = [15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
-print(f"{rx.point_process_log_likelihood(data, threshold=15, blocks=20, loc=16, scale=3, shape=0.1):.6f}")
+print(
+    f"{rx.point_process_log_likelihood(data, threshold=15, blocks=20, loc=16, scale=3, shape=0.1):.6f}"
+)
 ```
 
 Output:
@@ -1090,7 +1176,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print([round(v, 4) for v in rx.gev_score(data, loc=16, scale=3, shape=0.1)])
 ```
 
@@ -1127,8 +1234,34 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
-print([[round(v, 4) for v in row] for row in rx.gev_observed_information(data, loc=16, scale=3, shape=0.1)])
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
+print(
+    [
+        [round(v, 4) for v in row]
+        for row in rx.gev_observed_information(data, loc=16, scale=3, shape=0.1)
+    ]
+)
 ```
 
 Output:
@@ -1202,7 +1335,12 @@ Output:
 import pyrmathextreme as rx
 
 data = [15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
-print([[round(v, 4) for v in row] for row in rx.gpd_observed_information(data, threshold=15, scale=4, shape=0.1)])
+print(
+    [
+        [round(v, 4) for v in row]
+        for row in rx.gpd_observed_information(data, threshold=15, scale=4, shape=0.1)
+    ]
+)
 ```
 
 Output:
@@ -1426,7 +1564,14 @@ Output:
 import pyrmathextreme as rx
 
 cov = [[0.20, 0.01, -0.01], [0.01, 0.10, 0.00], [-0.01, 0.00, 0.01]]
-print([round(v, 4) for v in rx.gev_return_level_interval(period=100, loc=10, scale=2, shape=0.1, cov=cov, z=1.96)])
+print(
+    [
+        round(v, 4)
+        for v in rx.gev_return_level_interval(
+            period=100, loc=10, scale=2, shape=0.1, cov=cov, z=1.96
+        )
+    ]
+)
 ```
 
 Output:
@@ -1536,7 +1681,14 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-print([round(v, 4) for v in rx.gpd_return_level_gradient(period=100, rate=0.1, threshold=15, scale=4, shape=0.1)])
+print(
+    [
+        round(v, 4)
+        for v in rx.gpd_return_level_gradient(
+            period=100, rate=0.1, threshold=15, scale=4, shape=0.1
+        )
+    ]
+)
 ```
 
 Output:
@@ -1575,7 +1727,9 @@ Output:
 import pyrmathextreme as rx
 
 cov = [[0.0004, 0.0, 0.0], [0.0, 0.50, -0.05], [0.0, -0.05, 0.02]]
-print(f"{rx.gpd_return_level_variance(period=100, rate=0.1, threshold=15, scale=4, shape=0.1, cov=cov):.6f}")
+print(
+    f"{rx.gpd_return_level_variance(period=100, rate=0.1, threshold=15, scale=4, shape=0.1, cov=cov):.6f}"
+)
 ```
 
 Output:
@@ -1615,7 +1769,14 @@ Output:
 import pyrmathextreme as rx
 
 cov = [[0.0004, 0.0, 0.0], [0.0, 0.50, -0.05], [0.0, -0.05, 0.02]]
-print([round(v, 4) for v in rx.gpd_return_level_interval(period=100, rate=0.1, threshold=15, scale=4, shape=0.1, cov=cov, z=1.96)])
+print(
+    [
+        round(v, 4)
+        for v in rx.gpd_return_level_interval(
+            period=100, rate=0.1, threshold=15, scale=4, shape=0.1, cov=cov, z=1.96
+        )
+    ]
+)
 ```
 
 Output:
@@ -1686,7 +1847,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print(f"{rx.mean_excess(data, threshold=15):.6f}")
 ```
 
@@ -1871,7 +2053,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print(f"{rx.hill_estimator(data, k=5):.6f}")
 ```
 
@@ -1906,7 +2109,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print(f"{rx.moment_estimator(data, k=5):.6f}")
 ```
 
@@ -1942,7 +2166,28 @@ Output:
 ```python
 import pyrmathextreme as rx
 
-data = [12.1, 12.8, 13.4, 13.9, 14.2, 14.8, 15.1, 15.5, 16.0, 16.4, 16.9, 17.5, 18.2, 18.9, 19.7, 20.8, 22.3, 24.6, 27.9, 33.5]
+data = [
+    12.1,
+    12.8,
+    13.4,
+    13.9,
+    14.2,
+    14.8,
+    15.1,
+    15.5,
+    16.0,
+    16.4,
+    16.9,
+    17.5,
+    18.2,
+    18.9,
+    19.7,
+    20.8,
+    22.3,
+    24.6,
+    27.9,
+    33.5,
+]
 print(f"{rx.pickands_estimator(data, k=5):.6f}")
 ```
 
