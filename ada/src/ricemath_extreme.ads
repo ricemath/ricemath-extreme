@@ -90,10 +90,10 @@ is
          end case;
       end record;
 
-      function Success (Value : Real) return Result is
-        ((Ok => True, Value => Value));
-      function Failed (Item : Error) return Result is
-        ((Ok => False, Failure => Item));
+      function Success (Value : Real) return Result
+      is ((Ok => True, Value => Value));
+      function Failed (Item : Error) return Result
+      is ((Ok => False, Failure => Item));
 
    end Generic_Types;
 
