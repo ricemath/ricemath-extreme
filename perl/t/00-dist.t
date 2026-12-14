@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
+use File::Spec;
 use version    ();
 
 my %on_disk;
@@ -49,11 +50,12 @@ if ( -f $cargo ) {
 ok( Math::RiceMath::Extreme->can('import'), 'module loads' );
 
 # Given the repository workflow, when its release rules are read, then CPAN upload is tag-only.
-my $workflow_path = File::Spec->catfile( $Bin, q{..}, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
-if ( !-f $workflow_path ) {
-    fail('CPAN publish workflow exists');
-}
-else {
+if ( -e File::Spec->catfile( $Bin, q{..}, q{..}, q{.git} ) ) {
+    my $workflow_path = File::Spec->catfile( $Bin, q{..}, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
+    if ( !-f $workflow_path ) {
+        fail('CPAN publish workflow exists');
+    }
+    else {
     open my $wf, '<', $workflow_path or croak "${workflow_path}: $!";
     local $/ = undef;
     my $workflow = <$wf>;
@@ -67,6 +69,7 @@ else {
         'publish job is gated on a release tag push' );
     like( $workflow, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
         'upload uses the PAUSE credentials' );
+    }
 }
 
 done_testing;

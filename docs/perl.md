@@ -6,7 +6,17 @@ Some events are rare but large: a flood, a storm gust, a day of heavy rain. Peop
 
 ## Install
 
-The Perl module `Math::RiceMath::Extreme` is not on CPAN. You use it from a checkout of this repository.
+Install the C library before you install the Perl module. Download a prebuilt library from the [release page](https://github.com/ricemath/ricemath-extreme/releases). Set `RICEMATH_EXTREME_LIB` to its full path. You can also install the C library on your system and make it available to the dynamic loader.
+
+Install the module from CPAN with this command:
+
+```sh
+cpanm Math::RiceMath::Extreme
+```
+
+See [Math::RiceMath::Extreme on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Extreme).
+
+To build from a source checkout, follow these steps:
 
 1. Build the C library: `cargo build --release -p ricemath-extreme-capi`.
 2. Install FFI::Platypus 2.00 or newer. The tests also need Test2::V0.
