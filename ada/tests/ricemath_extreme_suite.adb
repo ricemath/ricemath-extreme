@@ -8,16 +8,22 @@ with Ricemath_Extreme.Long_Float_Types;
 package body Ricemath_Extreme_Suite is
 
    type Version_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding function Name (T : Version_Case) return AUnit.Message_String;
-   overriding procedure Run_Test (T : in out Version_Case);
+   overriding
+   function Name (T : Version_Case) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Version_Case);
 
    type Text_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding function Name (T : Text_Case) return AUnit.Message_String;
-   overriding procedure Run_Test (T : in out Text_Case);
+   overriding
+   function Name (T : Text_Case) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Text_Case);
 
    type Const_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding function Name (T : Const_Case) return AUnit.Message_String;
-   overriding procedure Run_Test (T : in out Const_Case);
+   overriding
+   function Name (T : Const_Case) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Const_Case);
 
    function Cargo_Version return String;
 
@@ -47,50 +53,64 @@ package body Ricemath_Extreme_Suite is
       return "";
    end Cargo_Version;
 
-   overriding function Name (T : Version_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Version_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Version equals Cargo.toml");
    end Name;
 
-   overriding procedure Run_Test (T : in out Version_Case) is
+   overriding
+   procedure Run_Test (T : in out Version_Case) is
       pragma Unreferenced (T);
    begin
       Assert (Version = Cargo_Version, "Version differs from Cargo.toml");
    end Run_Test;
 
-   overriding function Name (T : Text_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Text_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("error texts equal the Rust Display text");
    end Name;
 
-   overriding procedure Run_Test (T : in out Text_Case) is
+   overriding
+   procedure Run_Test (T : in out Text_Case) is
       pragma Unreferenced (T);
       Batch : constant Batch_Error :=
         (Name => To_Text ("x"), Expected => 3, Found => 12);
    begin
-      Assert (Message (Invalid ("scale", "must be positive"))
-              = "invalid input scale: must be positive", "invalid input");
-      Assert (Message (No_Value_Error ("shape is at least 1"))
-              = "no value: shape is at least 1", "no value");
-      Assert (Message (No_Convergence_Error ("root solve"))
-              = "no convergence: root solve", "no convergence");
-      Assert (Message (Batch) = "`x` has 12 lanes, the output has 3",
-              "batch error");
+      Assert
+        (Message (Invalid ("scale", "must be positive"))
+         = "invalid input scale: must be positive",
+         "invalid input");
+      Assert
+        (Message (No_Value_Error ("shape is at least 1"))
+         = "no value: shape is at least 1",
+         "no value");
+      Assert
+        (Message (No_Convergence_Error ("root solve"))
+         = "no convergence: root solve",
+         "no convergence");
+      Assert
+        (Message (Batch) = "`x` has 12 lanes, the output has 3",
+         "batch error");
       Assert (Invalid ("a", "b").Kind = Invalid_Input, "kind invalid");
       Assert (No_Value_Error ("a").Kind = No_Value, "kind no value");
-      Assert (No_Convergence_Error ("a").Kind = No_Convergence,
-              "kind no convergence");
+      Assert
+        (No_Convergence_Error ("a").Kind = No_Convergence,
+         "kind no convergence");
    end Run_Test;
 
-   overriding function Name (T : Const_Case) return AUnit.Message_String is
+   overriding
+   function Name (T : Const_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("types for Float and Long_Float");
    end Name;
 
-   overriding procedure Run_Test (T : in out Const_Case) is
+   overriding
+   procedure Run_Test (T : in out Const_Case) is
       pragma Unreferenced (T);
       package F renames Ricemath_Extreme.Float_Types;
       package L renames Ricemath_Extreme.Long_Float_Types;
@@ -103,9 +123,10 @@ package body Ricemath_Extreme_Suite is
       Assert (P.Scale = 2.0 and then P.Shape = 0.5, "float params");
       Assert (LP.Scale = 2.0 and then LP.Shape = 0.5, "long float params");
       Assert (D.L2 = 1.0 and then D.T3 = 0.0, "long float L-moments default");
-      Assert (not R.Ok
-              and then Message (R.Failure) = "invalid input p: outside [0, 1]",
-              "result carries error");
+      Assert
+        (not R.Ok
+         and then Message (R.Failure) = "invalid input p: outside [0, 1]",
+         "result carries error");
       Assert (S.Ok and then S.Value = 2.5, "result carries value");
    end Run_Test;
 
