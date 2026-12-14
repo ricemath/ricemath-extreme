@@ -114,7 +114,15 @@ await test("Given the guide, when checked, then every function id and required s
     const head = doc.indexOf(`\n### \`${fn.id}\`\n`);
     assert.ok(head >= 0, `missing function section ${fn.id}`);
     const body = doc.slice(head + 1).split("\n### ")[0] ?? "";
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"])
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ])
       assert.ok(body.includes(`**${label}:**`), `${fn.id}: no ${label}`);
     for (const param of fn.parameters)
       assert.ok(body.includes(`| \`${param.name}\` |`), `${fn.id}: input ${param.name}`);
@@ -187,9 +195,7 @@ await test("Given each function example, when replayed through the add-in code, 
   assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
   setEngine(await load(await readFile(wasm)));
   const blocks = [
-    ...doc.matchAll(
-      /<!-- example: (\w+) -->\n```excel\n(.*)\n```\n\n```text\n([\s\S]*?)\n```\n/g,
-    ),
+    ...doc.matchAll(/<!-- example: (\w+) -->\n```excel\n(.*)\n```\n\n```text\n([\s\S]*?)\n```\n/g),
   ];
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
