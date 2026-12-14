@@ -89,6 +89,10 @@ fn check_lengths<T, const N: usize>(
 /// assert_eq!(out[0], Ok(14.0));
 /// assert_eq!(out[1], Ok(1.0));
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: `spec/batch.yaml`.
+///
+///     use ricemath_extreme::batch::gpd_mean_batch; let mut o = [Ok(0.0)]; assert!(gpd_mean_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_mean_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut o).is_ok());
 pub fn gpd_mean_batch<T: Float>(
     loc: &[T],
     scale: &[T],
@@ -124,6 +128,10 @@ pub fn gpd_mean_batch<T: Float>(
 /// gpd_variance_batch(&[0.0], &[2.0], &[0.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(4.0));
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: `spec/batch.yaml`.
+///
+///     use ricemath_extreme::batch::gpd_variance_batch; let mut o = [Ok(0.0)]; assert!(gpd_variance_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_variance_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut o).is_ok());
 pub fn gpd_variance_batch<T: Float>(
     loc: &[T],
     scale: &[T],
