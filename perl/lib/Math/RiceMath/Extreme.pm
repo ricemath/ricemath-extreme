@@ -263,7 +263,7 @@ Each entry inherits the input and error rules in this section and L</ERRORS>.
 Bad domains throw C<InvalidInput>. A nonfinite computed result throws C<NoValue>.
 A valid domain can still have no finite value, as described below.
 C<_f32> forms use the same call order, domains, result structure and errors.
-Their numeric inputs and results use single precision.
+Their floating-point inputs and results use single precision. Counts stay integers.
 Examples below assume that the named function has been imported.
 
 =head2 gev_pdf
