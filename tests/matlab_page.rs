@@ -76,8 +76,8 @@ fn run(code: &str) -> String {
         "gev_variance" => one(rm::gev_variance(s(0), s(1), s(2))),
         "gpd_mean" => one(rm::gpd_mean(s(0), s(1), s(2))),
         "gpd_variance" => one(rm::gpd_variance(s(0), s(1), s(2))),
-        "gev_l_kurtosis" => one(rm::gev_l_kurtosis(s(0))),
-        "gpd_l_kurtosis" => one(rm::gpd_l_kurtosis(s(0))),
+        "gev_l_kurtosis" => one(rm::lmoments::gev_l_kurtosis(s(0))),
+        "gpd_l_kurtosis" => one(rm::lmoments::gpd_l_kurtosis(s(0))),
         "gev_l_moments" => lmom(rm::gev_l_moments(s(0), s(1), s(2))),
         "gpd_l_moments" => lmom(rm::gpd_l_moments(s(0), s(1), s(2))),
         "sample_l_moments" => lmom(rm::sample_l_moments(d(0))),
@@ -88,26 +88,26 @@ fn run(code: &str) -> String {
         "gev_log_likelihood" => one(rm::gev_log_likelihood(d(0), s(1), s(2), s(3))),
         "gpd_log_likelihood" => one(rm::gpd_log_likelihood(d(0), s(1), s(2), s(3))),
         "gev_score" => {
-            let r = rm::gev_score(d(0), s(1), s(2), s(3)).expect("call ok");
+            let r = rm::likelihood::gev_score(d(0), s(1), s(2), s(3)).expect("call ok");
             r.iter().map(|v| format!("{}\n", g12(*v))).collect()
         }
         "gpd_score" => {
-            let r = rm::gpd_score(d(0), s(1), s(2), s(3)).expect("call ok");
+            let r = rm::likelihood::gpd_score(d(0), s(1), s(2), s(3)).expect("call ok");
             r.iter().map(|v| format!("{}\n", g12(*v))).collect()
         }
         "gev_return_level" => one(rm::gev_return_level(s(0), s(1), s(2), s(3))),
-        "gev_return_period" => one(rm::gev_return_period(s(0), s(1), s(2), s(3))),
+        "gev_return_period" => one(rm::return_level::gev_return_period(s(0), s(1), s(2), s(3))),
         "gpd_return_level" => one(rm::gpd_return_level(s(0), s(1), s(2), s(3), s(4))),
-        "gpd_return_period" => one(rm::gpd_return_period(s(0), s(1), s(2), s(3), s(4))),
+        "gpd_return_period" => one(rm::return_level::gpd_return_period(s(0), s(1), s(2), s(3), s(4))),
         "mean_excess" => one(rm::mean_excess(d(0), s(1))),
         "gpd_mean_excess" => one(rm::gpd_mean_excess(s(0), s(1), s(2), s(3))),
-        "hill_estimator" => one(rm::hill_estimator(d(0), s(1) as usize)),
-        "moment_estimator" => one(rm::moment_estimator(d(0), s(1) as usize)),
-        "pickands_estimator" => one(rm::pickands_estimator(d(0), s(1) as usize)),
-        "runs_extremal_index" => one(rm::runs_extremal_index(d(0), s(1), s(2) as usize)),
-        "intervals_extremal_index" => one(rm::intervals_extremal_index(d(0), s(1))),
+        "hill_estimator" => one(rm::threshold::hill_estimator(d(0), s(1) as usize)),
+        "moment_estimator" => one(rm::threshold::moment_estimator(d(0), s(1) as usize)),
+        "pickands_estimator" => one(rm::threshold::pickands_estimator(d(0), s(1) as usize)),
+        "runs_extremal_index" => one(rm::threshold::runs_extremal_index(d(0), s(1), s(2) as usize)),
+        "intervals_extremal_index" => one(rm::threshold::intervals_extremal_index(d(0), s(1))),
         "runs_cluster_count" => {
-            format!("{}\n", rm::runs_cluster_count(d(0), s(1), s(2) as usize).expect("call ok"))
+            format!("{}\n", rm::threshold::runs_cluster_count(d(0), s(1), s(2) as usize).expect("call ok"))
         }
         other => panic!("no replay for {other}"),
     }
