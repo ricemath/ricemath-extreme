@@ -29,3 +29,4 @@ Final full gate retry uses the original TypeScript-enabled Node and system Git o
 Final retry is passing Rust and C checks; the original Node confirms TypeScript=strip.
 Final retry passed default/no_std Rust checks and reached Python; all CPAN functionality remains verified by the focused and full Perl suites.
 Python tests and the offline wheel build pass in the final run; continuing to the remaining binding checks.
+Final run passed Python, C, Go, and Go standalone archive checks. WebAssembly and Perl checks follow with the original Node retained.
