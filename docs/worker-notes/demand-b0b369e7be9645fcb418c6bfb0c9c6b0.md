@@ -7,3 +7,4 @@ The native SYNOPSIS and standalone tarball test pass. Full gate is running; exec
 All 102 function examples executed successfully through the native library; POD checker and formatting pass.
 Compacted f32 notes with direct links to their full domain/result/error rules to respect the row line limit; dedicated headings and examples remain.
 Final documentation layout is within 800 added lines including the POD test; the gate continues through Rust checks.
+The final-layout POD test passes with the native library; waiting for the full gate build checks.
