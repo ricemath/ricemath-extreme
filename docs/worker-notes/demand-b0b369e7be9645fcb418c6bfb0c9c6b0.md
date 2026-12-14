@@ -15,3 +15,5 @@ Go standalone archive now passes with system Git. WebAssembly and all Perl lint/
 The gate passed all 53,693 in-repo Perl assertions and 686 standalone tarball assertions, including t/22-pod.t. MATLAB validation is progressing; no source edits are needed.
 MATLAB and Excel validation passed; the gate is completing the remaining builds. The reduced documentation and coverage test need no further changes.
 The gate passed through XLL builds/lints, then Wine failed because /run/user/1000 is read-only. This is another environment-only block; set a writable runtime directory for the next unchanged-gate run.
+Wine still targets the protected /run/user/1000 directory with both XDG_RUNTIME_DIR and TMPDIR overridden. The sandbox cannot run the final XLL harness; no gate or unrelated source files were changed.
+Finished: bloat reduced from 641 to 315 net task-file lines; all requested Perl checks and unpacked CPAN tests pass. The full gate passes every step before the environment-blocked Wine harness and cannot print GATE GREEN here.
