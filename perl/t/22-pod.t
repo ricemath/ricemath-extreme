@@ -57,7 +57,7 @@ like( slurp("$Bin/../Changes"), qr/(?<![\d.])v?\Q$number\E(?![\d.])/xms,
 
 # Given the SYNOPSIS, when run as a separate script, then real calls print results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
-my $code = join q{}, map { s/^ {4}//xmsr } grep { /^ {4}/xms } split /(?<=\n)/xms,
+my $code = join q{}, map { s/^[ ]{4}//xmsr } grep { /^[ ]{4}/xms } split /(?<=\n)/xms,
     $synopsis // q{};
 like( $code, qr/use[ ]strict;/xms, 'SYNOPSIS uses strict' );
 like( $code, qr/use[ ]warnings;/xms, 'SYNOPSIS uses warnings' );
