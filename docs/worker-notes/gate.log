@@ -1850,3 +1850,12 @@ ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 88%]
 ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 94%]
 ssssssssssssssssssssssssssssssssssssssssssssssssssssssss.s..........     [100%]
 228 passed, 992 skipped in 20.88s
+..s.                                                                     [100%]
+3 passed, 1 skipped in 2.07s
+
+== Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay
+wheel builder: tools/build_wheel_offline.py (maturin is not installed)
+    Finished `release` profile [optimized] target(s) in 0.12s
+/home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/target/wheels/pyrmathextreme-0.1.1-cp311-abi3-linux_x86_64.whl
+.......                                                                  [100%]
+7 passed in 2.09s
