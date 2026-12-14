@@ -9,3 +9,4 @@ Compacted f32 notes with direct links to their full domain/result/error rules to
 Final documentation layout is within 800 added lines including the POD test; the gate continues through Rust checks.
 The final-layout POD test passes with the native library; waiting for the full gate build checks.
 The gate is still active in its Rust test build; no failure has been reported.
+Rust core and C API tests passed; the full gate continues with cross-platform checks.
