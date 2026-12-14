@@ -22,3 +22,4 @@ Full gate retry passed default and no_std Rust checks and reached Python checks 
 Gate retry Python tests passed; the offline native wheel build is in progress. No further source changes.
 Gate retry passed native Python parity (989 tests) and C smoke checks; Go checks are running with valid Git archive streaming.
 System Git resolved the standalone Go archive failure. Go and WebAssembly checks passed; the full gate has reached Perl checks.
+Full gate Perl checks passed again: 53,057 tests, including standalone tarball testing. MATLAB checks are running; diff whitespace checks pass.
