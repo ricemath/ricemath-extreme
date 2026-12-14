@@ -31,3 +31,4 @@ Final retry passed default/no_std Rust checks and reached Python; all CPAN funct
 Python tests and the offline wheel build pass in the final run; continuing to the remaining binding checks.
 Final run passed Python, C, Go, and Go standalone archive checks. WebAssembly and Perl checks follow with the original Node retained.
 Final run Perl syntax, POD, lint, formatting, and fixture replay checks pass; the remaining platform checks continue.
+The final full Perl suite passed (53,057 tests). MATLAB lint and initial Octave tests pass; waiting for Excel/XLL checks.
