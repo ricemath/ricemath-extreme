@@ -62,8 +62,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 }
 
 // readmeSections are exact section patterns for go/README.md in order.
-// The final pattern preserves the published heading's British spelling.
-var readmeSections = []string{"# extreme", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licen[c]e"}
+var readmeSections = []string{"# extreme, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"}
 
 func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	text, last := "\n"+readText(t, "README.md"), -1
