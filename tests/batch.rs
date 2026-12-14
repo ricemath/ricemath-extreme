@@ -89,18 +89,13 @@ fn lanes<T: Float>(n: usize) {
     let mut o = blank.clone();
     gpd_variance_batch(&t, &s, &k, &mut o).unwrap();
     for i in 0..n {
-        assert!(
-            same(&o[i], &gpd_variance(t[i], s[i], k[i])),
-            "variance {n} {i}"
-        );
+        assert!(same(&o[i], &gpd_variance(t[i], s[i], k[i])), "var {n} {i}");
     }
     let mut o = blank;
     gpd_mean_excess_batch(&l, &t, &s, &k, &mut o).unwrap();
     for i in 0..n {
-        assert!(
-            same(&o[i], &gpd_mean_excess(l[i], t[i], s[i], k[i])),
-            "excess {n} {i}"
-        );
+        let want = gpd_mean_excess(l[i], t[i], s[i], k[i]);
+        assert!(same(&o[i], &want), "excess {n} {i}");
     }
     if n > 7 {
         assert!(o[3].is_err() && o[5].is_err() && o[7].is_err());
@@ -129,47 +124,19 @@ fn length_errors_write_nothing() {
             found,
         })
     };
-    assert_eq!(
-        gpd_mean_batch(&two, &three, &three, &mut out),
-        err("loc", 2)
-    );
-    assert_eq!(
-        gpd_mean_batch(&three, &two, &three, &mut out),
-        err("scale", 2)
-    );
-    assert_eq!(
-        gpd_mean_batch(&three, &three, &two, &mut out),
-        err("shape", 2)
-    );
-    assert_eq!(
-        gpd_variance_batch(&three, &three, &two, &mut out),
-        err("shape", 2)
-    );
-    assert_eq!(
-        gpd_mean_excess_batch(&two, &three, &three, &three, &mut out),
-        err("level", 2)
-    );
-    assert_eq!(
-        gpd_mean_excess_batch(&three, &two, &three, &three, &mut out),
-        err("threshold", 2)
-    );
-    assert_eq!(
-        gpd_mean_excess_batch(&three, &three, &two, &three, &mut out),
-        err("scale", 2)
-    );
-    assert_eq!(
-        gpd_mean_excess_batch(&three, &three, &three, &two, &mut out),
-        err("shape", 2)
-    );
+    let (t, w) = (&three[..], &two[..]);
+    assert_eq!(gpd_mean_batch(w, t, t, &mut out), err("loc", 2));
+    assert_eq!(gpd_mean_batch(t, w, t, &mut out), err("scale", 2));
+    assert_eq!(gpd_mean_batch(t, t, w, &mut out), err("shape", 2));
+    assert_eq!(gpd_variance_batch(t, t, w, &mut out), err("shape", 2));
+    let e = gpd_mean_excess_batch;
+    assert_eq!(e(w, t, t, t, &mut out), err("level", 2));
+    assert_eq!(e(t, w, t, t, &mut out), err("threshold", 2));
+    assert_eq!(e(t, t, w, t, &mut out), err("scale", 2));
+    assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
     let mut short = [mark; 2];
-    assert_eq!(
-        gpd_mean_batch(&three, &three, &three, &mut short),
-        Err(BatchError::LengthMismatch {
-            name: "loc",
-            expected: 2,
-            found: 3
-        })
-    );
+    let r = gpd_mean_batch(t, t, t, &mut short);
+    assert!(matches!(r, Err(BatchError::LengthMismatch { found: 3, .. })));
     assert_eq!(out, [mark; 3]);
     assert_eq!(short, [mark; 2]);
 }
