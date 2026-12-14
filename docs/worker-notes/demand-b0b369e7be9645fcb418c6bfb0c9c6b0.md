@@ -27,3 +27,4 @@ The gate retry passed Rust/no_std/doc checks and is progressing through cached P
 Python wheel and all native parity tests passed again; the gate retry continues toward Perl validation.
 The read-only archive workaround resolved the standalone Go check; the gate has reached WebAssembly and Perl.
 All Perl syntax, POD, perlcritic, and perltidy gate checks passed; repository and standalone CPAN tests are running.
+The full Perl suite passed (53,693 tests); the standalone CPAN tarball passed including t/22-pod.t. Remaining MATLAB/Excel gate checks continue.
