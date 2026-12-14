@@ -6,8 +6,8 @@ use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
 use File::Spec;
-use FindBin    qw($Bin);
-use version    ();
+use FindBin qw($Bin);
+use version ();
 
 my %on_disk;
 File::Find::find(
@@ -53,7 +53,8 @@ ok( Math::RiceMath::Extreme->can('import'), 'module loads' );
 # Given the repository workflow, when its release rules are read, then CPAN upload is tag-only.
 sub check_repository_workflow {
     return if !-e File::Spec->catfile( $Bin, q{..}, q{..}, q{.git} );
-    my $workflow_path = File::Spec->catfile( $Bin, q{..}, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
+    my $workflow_path
+        = File::Spec->catfile( $Bin, q{..}, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
     if ( !-f $workflow_path ) {
         fail('CPAN publish workflow exists');
         return;
@@ -63,12 +64,19 @@ sub check_repository_workflow {
     my $workflow = <$wf>;
     close $wf or croak "close ${workflow_path}: $!";
     pass('CPAN publish workflow exists');
-    is( index( $workflow, 'tags: ["v*", "perl-v*"]' ) >= 0, 1, 'workflow triggers on both tag forms' );
-    is( index( $workflow, "  workflow_dispatch:\n" ) >= 0, 1, 'workflow supports manual test runs' );
-    is( index( $workflow, "    environment: cpan\n" ) >= 0, 1, 'publish uses the cpan environment' );
+    is( index( $workflow, 'tags: ["v*", "perl-v*"]' ) >= 0,
+        1, 'workflow triggers on both tag forms' );
+    is( index( $workflow, "  workflow_dispatch:\n" ) >= 0, 1,
+        'workflow supports manual test runs' );
+    is( index( $workflow, "    environment: cpan\n" ) >= 0, 1,
+        'publish uses the cpan environment' );
     is( index( $workflow, 'fastapi.metacpan.org/v1/release/' ) >= 0, 1, 'publish checks MetaCPAN' );
-    is( index( $workflow, "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))" ) >= 0,
-        1, 'publish job is gated on a tag push' );
+    is( index( $workflow,
+            "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))"
+        ) >= 0,
+        1,
+        'publish job is gated on a tag push'
+    );
     is( index( $workflow, 'cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD"' ) >= 0,
         1, 'upload uses the PAUSE credentials' );
     return 1;
