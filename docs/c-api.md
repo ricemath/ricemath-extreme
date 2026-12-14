@@ -29,6 +29,45 @@ The import line is:
 #include "ricemath_extreme.h"
 ```
 
+## Prebuilt archives
+
+Download the archives from [GitHub Releases](https://github.com/ricemath/ricemath-extreme/releases).
+The file name is `ricemath-extreme-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-extreme-capi-<version>-<target>.zip`.
+
+| Target | Platform |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
+| `x86_64-apple-darwin` | macOS, Intel |
+| `aarch64-apple-darwin` | macOS, Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+
+Each archive has a directory with the same base name.
+It contains `include/ricemath_extreme.h`, the libraries in `lib/`, and the license files.
+Linux and macOS include shared and static libraries.
+Windows includes the DLL, its `.dll.lib` import library, and the static `.lib` library.
+Linux archives use the glibc version of Ubuntu 24.04 or newer.
+Use the MSVC tools for the Windows libraries.
+
+Download `SHA256SUMS.txt` and all five archives from the same release.
+Keep them in one directory.
+Run this command in that directory:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+Extract the archive for your target.
+Use its `include/` and `lib/` paths in your compiler commands.
+A prebuilt archive does not need Rust to compile a C program.
+
+The C archive workflow builds on `v*` and `c-v*` tag pushes.
+The tag version must match `Cargo.toml` and `capi/Cargo.toml`.
+A manual workflow run stores build artifacts only.
+It does not create or update a release.
+
 ## Quick start
 
 A program that gets a result. It fits a GEV curve to 12 sorted yearly peaks and gives the 100-year level.

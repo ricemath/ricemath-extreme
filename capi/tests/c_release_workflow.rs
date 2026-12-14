@@ -44,7 +44,11 @@ fn tag_push_release(workflow: &str) -> bool {
     conditions == [RELEASE_IF]
         && release.contains("    needs: build\n")
         && release.contains("      contents: write\n")
-        && !workflow.split("\n  release:\n").next().unwrap_or_default().contains("gh release")
+        && !workflow
+            .split("\n  release:\n")
+            .next()
+            .unwrap_or_default()
+            .contains("gh release")
 }
 
 #[test]
@@ -58,7 +62,10 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() {
     assert!(pinned_actions(&workflow));
     assert!(tag_push_release(&workflow));
     for target in TARGETS {
-        assert!(workflow.contains(&format!("target: {target}\n")), "missing {target}");
+        assert!(
+            workflow.contains(&format!("target: {target}\n")),
+            "missing {target}"
+        );
     }
     for required in [
         "cargo build --offline --locked --release --target",
@@ -69,8 +76,13 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() {
         "ricemath_extreme_capi.lib",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
-        "gh release view", "gh release create", "gh release upload",
-        "--clobber", "secrets.GITHUB_TOKEN", "capi/Cargo.toml", "Cargo.toml",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "secrets.GITHUB_TOKEN",
+        "capi/Cargo.toml",
+        "Cargo.toml",
     ] {
         assert!(workflow.contains(required), "missing {required}");
     }
@@ -87,12 +99,14 @@ fn workflow_check_rejects_manual_releases_and_removed_pins() {
         "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
         "",
     ] {
-        assert!(!tag_push_release(&workflow.replace(RELEASE_IF, replacement)));
+        assert!(!tag_push_release(
+            &workflow.replace(RELEASE_IF, replacement)
+        ));
     }
     assert!(pinned_actions(&workflow));
-    assert!(!pinned_actions(&workflow.replace(
-        "3d3c42e5aac5ba805825da76410c181273ba90b1", "v7"
-    )));
+    assert!(!pinned_actions(
+        &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
+    ));
 }
 
 #[test]
@@ -100,9 +114,16 @@ fn page_documents_archives_and_checksum_verification() {
     // Given the C page, when read, then archive names, all targets and checksum instructions are present.
     let page = read_repo("docs/c-api.md");
     for required in [
-        "## Prebuilt archives", "https://github.com/ricemath/ricemath-extreme/releases",
-        "ricemath-extreme-capi-<version>-<target>", "sha256sum -c SHA256SUMS.txt", ".zip", ".tar.gz",
-    ].into_iter().chain(TARGETS) {
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-extreme/releases",
+        "ricemath-extreme-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+        ".zip",
+        ".tar.gz",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
 }
