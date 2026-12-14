@@ -2270,3 +2270,13 @@ Excel steps took 23 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/target/xll/wine'
+EXTREME.GEV_CDF(0,0,1,0): 0.367879441171
+EXTREME.GPD_MEAN(10,2,0.1): 12.2222222222
+EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1): 21.6819524759
+EXTREME.GEV_CDF(0,0,-1,0): #NUM!
+XLL document: 1 example blocks, 0 differences
+XLL replay: 15447 lines, 7755 replayed, 7692 skipped, 0 differences
+XLL: 51 UDFs, registration, bits, errors, lifecycle: 0 failures
+XLL steps took 83 seconds
+
+GATE GREEN
