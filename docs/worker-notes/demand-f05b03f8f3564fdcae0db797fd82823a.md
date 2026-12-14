@@ -9,3 +9,4 @@ Focused native smoke and CPAN metadata validation now pass. MakeMaker includes t
 First standalone run exposed MakeMaker MANIFEST annotations and a skip placed after the replay environment check. Fixed parsing and skip order, and limited the missing-env regression to checkouts. Corrected the metadata assertion replacement after formatting changed its spacing.
 Standalone tarball rebuilt and tested with the native override and without a native library. Both modes pass; bare installations skip live FFI and repository replay/docs tests. Repository detection now uses each test file location.
 All focused Perl tests and perlcritic pass. The full gate has passed prerequisite checks, formatting, and lint; it is compiling/running the existing Rust suite. No publishing or network commands were used.
+Waiting for the full gate's existing Rust build; standalone native and bare-install checks are already green. No code changes are pending.
