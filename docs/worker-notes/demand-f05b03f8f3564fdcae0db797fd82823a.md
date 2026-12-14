@@ -11,3 +11,4 @@ Standalone tarball rebuilt and tested with the native override and without a nat
 All focused Perl tests and perlcritic pass. The full gate has passed prerequisite checks, formatting, and lint; it is compiling/running the existing Rust suite. No publishing or network commands were used.
 Waiting for the full gate's existing Rust build; standalone native and bare-install checks are already green. No code changes are pending.
 Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
+Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
