@@ -1,0 +1,8 @@
+name = "ricemath_extreme"
+description = "Extreme value statistics: GEV and GPD, L-moments, return levels"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_extreme.gpr"]
+
+[configuration]
+disabled = true

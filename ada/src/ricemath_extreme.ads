@@ -1,0 +1,60 @@
+--  Extreme value statistics. Errors are values, not exceptions.
+--  This unit holds no float arithmetic, so SPARK_Mode is On.
+package Ricemath_Extreme
+  with SPARK_Mode => On, Pure
+is
+
+   Version : constant String := "0.1.1";
+
+   Max_Text : constant := 96;
+
+   --  A fixed-capacity text. The Rust code uses &'static str.
+   subtype Text_Length is Natural range 0 .. Max_Text;
+
+   type Text is record
+      Length : Text_Length := 0;
+      Data   : String (1 .. Max_Text) := [others => ' '];
+   end record;
+
+   function To_Text (Item : String) return Text
+     with Pre => Item'Length <= Max_Text;
+
+   function Image (Item : Text) return String
+     with Post => Image'Result'Length = Item.Length;
+
+   --  One kind for each variant of the Rust Error enum.
+   type Status_Kind is (Invalid_Input, No_Value, No_Convergence);
+
+   type Error (Kind : Status_Kind := Invalid_Input) is record
+      Reason : Text;
+      case Kind is
+         when Invalid_Input =>
+            Name : Text;
+         when No_Value | No_Convergence =>
+            null;
+      end case;
+   end record;
+
+   function Invalid (Name, Reason : String) return Error
+     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+
+   function No_Value_Error (Reason : String) return Error
+     with Pre => Reason'Length <= Max_Text;
+
+   function No_Convergence_Error (Reason : String) return Error
+     with Pre => Reason'Length <= Max_Text;
+
+   --  The Rust Display text of an error.
+   function Message (Item : Error) return String;
+
+   --  The Rust BatchError: an input slice and the output differ in length.
+   type Batch_Error is record
+      Name     : Text;
+      Expected : Natural;
+      Found    : Natural;
+   end record;
+
+   --  The Rust Display text of a batch error.
+   function Message (Item : Batch_Error) return String;
+
+end Ricemath_Extreme;
