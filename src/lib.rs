@@ -53,6 +53,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod batch;
 pub mod gev;
 pub mod gev_mle;
 pub mod gpd;

@@ -1,0 +1,161 @@
+//! Batch functions: slices in, a slice out. Each lane has the same bits, or the same error, as
+//! the scalar function for that lane.
+//!
+//! The batch functions are in the Rust library only. They allocate nothing: the lanes run in
+//! chunks of at most 64 on the stack. Chosen: `gpd_mean`, `gpd_variance` and `gpd_mean_excess`
+//! (a fixed sequence of add, multiply and divide). Left out: the functions whose time is in
+//! `exp`, `log`, `pow` or the gamma function, the fits (iteration), and the functions that
+//! search with an early stop.
+
+mod kernel;
+
+use core::fmt;
+
+use crate::error::Error;
+use crate::float::Float;
+
+pub use kernel::batch_kernel;
+
+/// A batch call failed before any lane ran: an input slice and the output slice differ in length.
+///
+/// Range: not applicable. Unit: not applicable. Provenance: `spec/batch.yaml`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// The slice `name` has `found` lanes, and the output has `expected`.
+    ///
+    /// Range: not applicable. Unit: not applicable. Provenance: `spec/batch.yaml`.
+    LengthMismatch {
+        /// The name of the argument.
+        name: &'static str,
+        /// The length of the output slice.
+        expected: usize,
+        /// The length of the input slice.
+        found: usize,
+    },
+}
+
+impl fmt::Display for BatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LengthMismatch { name, expected, found } => {
+                write!(f, "`{name}` has {found} lanes, the output has {expected}")
+            }
+        }
+    }
+}
+
+#[cfg(feature = "std")]
+impl std::error::Error for BatchError {}
+
+/// Checks each input against the output length, in argument order.
+fn check_lengths<T, const N: usize>(
+    inputs: [(&'static str, &[T]); N],
+    expected: usize,
+) -> Result<(), BatchError> {
+    for (name, slice) in inputs {
+        if slice.len() != expected {
+            return Err(BatchError::LengthMismatch { name, expected, found: slice.len() });
+        }
+    }
+    Ok(())
+}
+
+/// [`gpd_mean`](crate::gpd_mean) for each lane.
+///
+/// # Usage
+///
+/// Pass equal-length slices and an output slice of the same length. The output holds the
+/// result of the scalar function for each lane; the contents on entry are replaced.
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when `loc`, `scale` or `shape` differs in length from `out`;
+/// then nothing is written. Each lane holds the [`Error`] of the scalar function.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::batch::gpd_mean_batch;
+/// let mut out = [Ok(0.0_f64); 2];
+/// gpd_mean_batch(&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut out).unwrap();
+/// assert_eq!(out[0], Ok(14.0));
+/// assert_eq!(out[1], Ok(1.0));
+/// ```
+pub fn gpd_mean_batch<T: Float>(
+    loc: &[T],
+    scale: &[T],
+    shape: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    check_lengths([("loc", loc), ("scale", scale), ("shape", shape)], out.len())?;
+    kernel::run([loc, scale, shape], out, |[a, b, c]| crate::gpd_mean(a, b, c));
+    Ok(())
+}
+
+/// [`gpd_variance`](crate::gpd_variance) for each lane.
+///
+/// # Usage
+///
+/// Inputs and output as [`gpd_mean_batch`].
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when `loc`, `scale` or `shape` differs in length from `out`;
+/// then nothing is written. Each lane holds the [`Error`] of the scalar function.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::batch::gpd_variance_batch;
+/// let mut out = [Ok(0.0_f64); 1];
+/// gpd_variance_batch(&[0.0], &[2.0], &[0.0], &mut out).unwrap();
+/// assert_eq!(out[0], Ok(4.0));
+/// ```
+pub fn gpd_variance_batch<T: Float>(
+    loc: &[T],
+    scale: &[T],
+    shape: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    check_lengths([("loc", loc), ("scale", scale), ("shape", shape)], out.len())?;
+    kernel::run([loc, scale, shape], out, |[a, b, c]| crate::gpd_variance(a, b, c));
+    Ok(())
+}
+
+/// [`gpd_mean_excess`](crate::gpd_mean_excess) for each lane.
+///
+/// # Usage
+///
+/// Inputs and output as [`gpd_mean_batch`].
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when `level`, `threshold`, `scale` or `shape` differs in
+/// length from `out`; then nothing is written. Each lane holds the [`Error`] of the scalar
+/// function.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_extreme::batch::gpd_mean_excess_batch;
+/// let mut out = [Ok(0.0_f64); 1];
+/// gpd_mean_excess_batch(&[5.0], &[1.0], &[2.0], &[0.0], &mut out).unwrap();
+/// assert_eq!(out[0], Ok(2.0));
+/// ```
+pub fn gpd_mean_excess_batch<T: Float>(
+    level: &[T],
+    threshold: &[T],
+    scale: &[T],
+    shape: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    check_lengths(
+        [("level", level), ("threshold", threshold), ("scale", scale), ("shape", shape)],
+        out.len(),
+    )?;
+    kernel::run([level, threshold, scale, shape], out, |[a, b, c, d]| {
+        crate::gpd_mean_excess(a, b, c, d)
+    });
+    Ok(())
+}
