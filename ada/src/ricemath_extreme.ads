@@ -1,5 +1,6 @@
 --  Extreme value statistics. Errors are values, not exceptions.
 --  This unit holds no float arithmetic, so SPARK_Mode is On.
+
 package Ricemath_Extreme
   with SPARK_Mode => On, Pure
 is
@@ -17,10 +18,10 @@ is
    end record;
 
    function To_Text (Item : String) return Text
-     with Pre => Item'Length <= Max_Text;
+   with Pre => Item'Length <= Max_Text;
 
    function Image (Item : Text) return String
-     with Post => Image'Result'Length = Item.Length;
+   with Post => Image'Result'Length = Item.Length;
 
    --  One kind for each variant of the Rust Error enum.
    type Status_Kind is (Invalid_Input, No_Value, No_Convergence);
@@ -30,19 +31,20 @@ is
       case Kind is
          when Invalid_Input =>
             Name : Text;
+
          when No_Value | No_Convergence =>
             null;
       end case;
    end record;
 
    function Invalid (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
 
    function No_Value_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
 
    function No_Convergence_Error (Reason : String) return Error
-     with Pre => Reason'Length <= Max_Text;
+   with Pre => Reason'Length <= Max_Text;
 
    --  The Rust Display text of an error.
    function Message (Item : Error) return String;

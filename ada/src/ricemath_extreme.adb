@@ -17,9 +17,10 @@ is
 
    function Invalid (Name, Reason : String) return Error is
    begin
-      return (Kind => Invalid_Input,
-              Reason => To_Text (Reason),
-              Name => To_Text (Name));
+      return
+        (Kind   => Invalid_Input,
+         Reason => To_Text (Reason),
+         Name   => To_Text (Name));
    end Invalid;
 
    function No_Value_Error (Reason : String) return Error is
@@ -35,11 +36,16 @@ is
    function Message (Item : Error) return String is
    begin
       case Item.Kind is
-         when Invalid_Input =>
-            return "invalid input " & Image (Item.Name) & ": "
+         when Invalid_Input  =>
+            return
+              "invalid input "
+              & Image (Item.Name)
+              & ": "
               & Image (Item.Reason);
-         when No_Value =>
+
+         when No_Value       =>
             return "no value: " & Image (Item.Reason);
+
          when No_Convergence =>
             return "no convergence: " & Image (Item.Reason);
       end case;
@@ -55,8 +61,13 @@ is
 
    function Message (Item : Batch_Error) return String is
    begin
-      return "`" & Image (Item.Name) & "` has " & Img (Item.Found)
-        & " lanes, the output has " & Img (Item.Expected);
+      return
+        "`"
+        & Image (Item.Name)
+        & "` has "
+        & Img (Item.Found)
+        & " lanes, the output has "
+        & Img (Item.Expected);
    end Message;
 
 end Ricemath_Extreme;

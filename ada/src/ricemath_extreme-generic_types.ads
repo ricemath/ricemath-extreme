@@ -1,10 +1,9 @@
 --  Params, L-moments and results, generic over the float type.
 --  Float arithmetic follows in later parts, so SPARK_Mode is Off here.
+
 generic
    type Real is digits <>;
-package Ricemath_Extreme.Generic_Types
-  with SPARK_Mode => Off
-is
+package Ricemath_Extreme.Generic_Types with SPARK_Mode => Off is
 
    --  Distribution parameters: location, scale (> 0), shape.
    type Params is record
@@ -26,6 +25,7 @@ is
       case Ok is
          when True =>
             Value : Real := 0.0;
+
          when False =>
             Failure : Error;
       end case;
