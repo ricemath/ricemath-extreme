@@ -4,6 +4,9 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/extreme.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
 
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const doc = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
@@ -92,15 +95,29 @@ await test("Given the guide, when checked, then every function id and required s
       assert.ok(row.includes(`\`${param.name}\``), `${fn.id}: ${param.name}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(doc.includes(`\n## ${section}\n`), `missing section ${section}`);
+  }
+  for (const section of ["How it works", "Build and sideload", "Lint and tests"]) {
+    assert.ok(doc.includes(`\n### ${section}\n`), `missing section ${section}`);
+  }
+  for (const fn of metadata.functions) {
+    const head = doc.indexOf(`\n### \`${fn.id}\`\n`);
+    assert.ok(head >= 0, `missing function section ${fn.id}`);
+    const body = doc.slice(head + 1).split("\n### ")[0] ?? "";
+    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"])
+      assert.ok(body.includes(`**${label}:**`), `${fn.id}: no ${label}`);
+    for (const param of fn.parameters)
+      assert.ok(body.includes(`| \`${param.name}\` |`), `${fn.id}: input ${param.name}`);
   }
   assert.match(doc, /owner steps/i);
   assert.match(doc, /office-addin-manifest validate/);
@@ -114,4 +131,73 @@ await test("Given the README, when read, then the Excel binding section occurs o
   const languages = readme.split("\n## Other languages\n")[1]?.split("\n## ")[0] ?? "";
   const section = languages.split("\n### Excel (Office add-in)\n")[1]?.split("\n### ")[0] ?? "";
   assert.ok(section.includes("[docs/excel.md](docs/excel.md)"));
+});
+
+function splitArgs(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of text) {
+    if (ch === "{") depth++;
+    if (ch === "}") depth--;
+    if (ch === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+    } else current += ch;
+  }
+  parts.push(current);
+  return parts;
+}
+
+function parseArg(text: string): number | number[][] {
+  const t = text.trim();
+  if (!t.startsWith("{")) return Number(t);
+  return t
+    .slice(1, -1)
+    .split(";")
+    .map((row): number[] => row.split(",").map(Number));
+}
+
+function show(value: unknown): string {
+  if (typeof value === "number") return value.toPrecision(12);
+  if (!Array.isArray(value)) return String(value);
+  return (value as unknown[])
+    .map((row): string =>
+      Array.isArray(row) ? (row as unknown[]).map(show).join(" | ") : show(row),
+    )
+    .join("\n");
+}
+
+function replay(formula: string): string {
+  const match = /^=EXTREME\.(\w+)\((.*)\)$/.exec(formula);
+  assert.ok(match, `formula shape: ${formula}`);
+  const table = functions as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const fn = table[(match[1] ?? "").toLowerCase()];
+  assert.ok(fn, `adapter function for ${formula}`);
+  try {
+    return show(fn(...splitArgs(match[2] ?? "").map(parseArg)));
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !("code" in error)) throw error;
+    return `${String(error.code)} (${error.message})`;
+  }
+}
+
+await test("Given each function example, when replayed through the add-in code, then the printed result equals the page", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_EXTREME_WASM;
+  assert.ok(wasm, "RICEMATH_EXTREME_WASM must name the wasm module");
+  setEngine(await load(await readFile(wasm)));
+  const blocks = [
+    ...doc.matchAll(
+      /<!-- example: (\w+) -->\n```excel\n(.*)\n```\n\n```text\n([\s\S]*?)\n```\n/g,
+    ),
+  ];
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  assert.equal(blocks.length, metadata.functions.length, "one example per function");
+  for (const block of blocks) {
+    const id = block[1] ?? "";
+    assert.ok(block[2]?.startsWith(`=EXTREME.${id}(`), `example of ${id}`);
+    assert.equal(replay(block[2] ?? ""), block[3], `docs/excel.md example ${id}`);
+  }
 });
