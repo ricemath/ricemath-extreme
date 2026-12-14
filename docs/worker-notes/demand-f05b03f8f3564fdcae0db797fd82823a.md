@@ -25,3 +25,4 @@ System Git resolved the standalone Go archive failure. Go and WebAssembly checks
 Full gate Perl checks passed again: 53,057 tests, including standalone tarball testing. MATLAB checks are running; diff whitespace checks pass.
 MATLAB lint and initial Octave tests passed; the full gate continues through the remaining platform checks.
 Second gate run passed Perl and MATLAB, then failed because /usr/bin Node lacks TypeScript support. Restore the original PATH and override only Git for the final retry.
+Final full gate retry uses the original TypeScript-enabled Node and system Git only; project files require no environment-specific workaround.
