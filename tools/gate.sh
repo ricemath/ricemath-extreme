@@ -533,35 +533,11 @@ for f in $perl_files; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball outside the repository"
 cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
 mkdir -p target/perl
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" RICEMATH_EXTREME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-
-step "Perl: standalone CPAN tarball outside the repository"
-perl_native="$PWD/target/release/libricemath_extreme_capi.so"
-case "$(uname -s)" in
-  Darwin) perl_native="$PWD/target/release/libricemath_extreme_capi.dylib" ;;
-  MINGW*|MSYS*) perl_native="$PWD/target/release/ricemath_extreme_capi.dll" ;;
-esac
-perl_dist_tmp=$(mktemp -d)
-perl_unpack_tmp=$(mktemp -d)
-cp -R perl/. "$perl_dist_tmp/"
-(
-  cd "$perl_dist_tmp"
-  perl Makefile.PL
-  make distcheck
-  make dist
-)
-tar -xzf "$perl_dist_tmp/Math-RiceMath-Extreme-v0.1.1.tar.gz" -C "$perl_unpack_tmp"
-(
-  cd "$perl_unpack_tmp/Math-RiceMath-Extreme-v0.1.1"
-  unset RICEMATH_EXTREME_RESULTS
-  export RICEMATH_EXTREME_LIB="$perl_native"
-  perl Makefile.PL
-  make test
-)
 
 MATLAB_START=$SECONDS
 step "MATLAB: generated files match the C header"

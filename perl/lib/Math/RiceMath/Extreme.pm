@@ -20,8 +20,7 @@ sub library_names {
 }
 
 sub scan_library {
-    my @dirs = @_;
-    for my $dir (@dirs) {
+    for my $dir (@_) {
         next if !defined $dir || ref $dir || !length $dir;
         for my $name ( library_names() ) {
             my $path = File::Spec->catfile( $dir, $name );
@@ -33,7 +32,6 @@ sub scan_library {
 
 sub alien_library {
 
-    # Alien is optional. A missing or unusable provider leaves the next tier available.
     local $@ = q{};
     my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
     for my $path (@paths) { return $path if defined $path && -f $path; }
@@ -89,14 +87,14 @@ sub find_library {
         return missing_library($override);
     }
     my $path = alien_library();
-    return $path if defined $path && -f $path;
+    return $path if defined $path;
     $path
         = scan_library(
         map { ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Extreme) ) }
             @INC );
     return $path if defined $path;
     $path = check_library();
-    return $path if defined $path && -f $path;
+    return $path if defined $path;
     $path = scan_library( system_dirs(), repo_dirs() );
     return $path if defined $path;
     return missing_library($override);

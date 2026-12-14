@@ -10,6 +10,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
+use Archive::Tar;
 use CPAN::Meta;
 use CPAN::Meta::Validator;
 
@@ -76,6 +77,16 @@ is( $data->{resources}{bugtracker}{web}, "$web/issues", 'bugtracker' );
 is( $status, 0, 'make dist works' ) or diag $output;
 my @tarballs = glob q{Math-RiceMath-Extreme-*.tar.gz};
 is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.1.tar.gz}], 'release tarball name' );
+
+# Given the release tarball, when tested outside the checkout, then its tests pass.
+chdir tempdir( CLEANUP => 1 ) or croak "chdir: $!";
+ok( Archive::Tar->extract_archive( File::Spec->catfile( $copy, $tarballs[0] ) ), 'unpack tarball' );
+chdir q{Math-RiceMath-Extreme-v0.1.1} or croak "chdir: $!";
+local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
+for my $command ( [ $^X, q{Makefile.PL} ], [ $make, q{test} ] ) {
+    ( $status, $output ) = run( @{$command} );
+    is( $status, 0, "standalone @{$command}" ) or diag $output;
+}
 chdir $here or croak "chdir: $!";
 
 done_testing;

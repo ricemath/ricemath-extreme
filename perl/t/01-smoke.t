@@ -47,8 +47,11 @@ sub touch_library {
         = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
     local @INC                                    = ( $temp, @INC );
     local $ENV{RICEMATH_EXTREME_LIB}              = $paths{override};
-    local *Math::RiceMath::Extreme::alien_library = sub { return $paths{alien} };
-    local *Math::RiceMath::Extreme::check_library = sub { return $paths{check} };
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return $paths{alien} };
+    local *Alien::RiceMath::dist_dir = sub { return };
+    local *FFI::CheckLib::find_lib = sub { return $paths{check} };
     local *Math::RiceMath::Extreme::system_dirs
         = sub { return File::Spec->catdir( $temp, q{system} ) };
     local *Math::RiceMath::Extreme::repo_dirs = sub { return File::Spec->catdir( $temp, q{repo} ) };
@@ -69,20 +72,6 @@ sub touch_library {
     isa_ok( $error, [q{Math::RiceMath::Extreme::Error::LibraryNotFound}] );
     my ($name) = Math::RiceMath::Extreme::library_names();
     like( "$error", qr/\Q$name\E/xms, q{missing platform filename} );
-}
-
-# Given optional providers, when installed, then their existing library files are used.
-{
-    my $temp = tempdir( CLEANUP => 1 );
-    my $path = touch_library($temp);
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return $path };
-    local *Alien::RiceMath::dist_dir     = sub { return $temp };
-    local *FFI::CheckLib::find_lib       = sub { return $path };
-    is( Math::RiceMath::Extreme::alien_library(), $path, q{Alien dynamic libraries} );
-    is( Math::RiceMath::Extreme::check_library(), $path, q{optional CheckLib result} );
-
 }
 
 # Given a library search environment, when scanned, then its directory order is retained.
