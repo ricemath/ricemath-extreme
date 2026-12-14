@@ -91,9 +91,9 @@ sub touch_library {
     local *FFI::CheckLib::find_lib       = sub { return $path };
     is( Math::RiceMath::Extreme::alien_library(), $path, q{Alien dynamic libraries} );
     is( Math::RiceMath::Extreme::check_library(), $path, q{optional CheckLib result} );
-    local *Alien::RiceMath::dynamic_libs = sub { die q{unusable provider} };
+    local *Alien::RiceMath::dynamic_libs = sub { croak q{unusable provider} };
     is( Math::RiceMath::Extreme::alien_library(), $path, q{Alien directory fallback} );
-    local *Alien::RiceMath::dist_dir = sub { die q{unusable directory} };
+    local *Alien::RiceMath::dist_dir = sub { croak q{unusable directory} };
     is( Math::RiceMath::Extreme::alien_library(), undef, q{broken Alien is optional} );
     local *FFI::CheckLib::find_lib = sub { return File::Spec->catfile( $temp, q{missing} ) };
     is( Math::RiceMath::Extreme::check_library(), undef, q{missing CheckLib file ignored} );
