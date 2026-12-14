@@ -64,9 +64,9 @@ my $meta      = CPAN::Meta->load_file(q{Math-RiceMath-Extreme-v0.1.1/META.json})
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'metadata validates' ) or diag [ $validator->errors ];
-is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
-is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)], 'dual license' );
+is( $data->{'meta-spec'}{version},  2,                                     'meta-spec 2' );
+is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)],                  'dual license' );
 my $web = q{https://github.com/ricemath/ricemath-extreme};
 is( $data->{resources}{homepage}, "$web/blob/HEAD/docs/perl.md", 'homepage' );
 is( $data->{resources}{repository},

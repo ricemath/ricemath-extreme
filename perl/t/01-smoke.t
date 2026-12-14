@@ -40,10 +40,11 @@ sub touch_library {
 }
 
 {
-    my $temp     = tempdir( CLEANUP => 1 );
+    my $temp  = tempdir( CLEANUP => 1 );
     my %paths = map { $_ => touch_library( File::Spec->catdir( $temp, $_ ) ) }
         qw(override alien check system repo);
-    my $share = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
+    my $share
+        = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
     local @INC                                    = ( $temp, @INC );
     local $ENV{RICEMATH_EXTREME_LIB}              = $paths{override};
     local *Math::RiceMath::Extreme::alien_library = sub { return $paths{alien} };
@@ -51,12 +52,15 @@ sub touch_library {
     local *Math::RiceMath::Extreme::system_dirs
         = sub { return File::Spec->catdir( $temp, q{system} ) };
     local *Math::RiceMath::Extreme::repo_dirs = sub { return File::Spec->catdir( $temp, q{repo} ) };
+
     for my $tier (qw(override alien share check system)) {
-        is( Math::RiceMath::Extreme::find_library(), $tier eq q{share} ? $share : $paths{$tier},
-            "$tier discovery order" );
-        if ( $tier eq q{override} ) { $ENV{RICEMATH_EXTREME_LIB} = q{}; }
-        elsif ( $tier eq q{share} ) { @INC = (); }
-        else { $paths{$tier} = undef; }
+        is( Math::RiceMath::Extreme::find_library(),
+            $tier eq q{share} ? $share : $paths{$tier},
+            "$tier discovery order"
+        );
+        if    ( $tier eq q{override} ) { $ENV{RICEMATH_EXTREME_LIB} = q{}; }
+        elsif ( $tier eq q{share} )    { @INC                       = (); }
+        else                           { $paths{$tier}              = undef; }
     }
     local *Math::RiceMath::Extreme::system_dirs = sub { return () };
     is( Math::RiceMath::Extreme::find_library(), $paths{repo}, q{repository fallback} );
@@ -88,7 +92,7 @@ sub touch_library {
     local $ENV{DYLD_LIBRARY_PATH} = $temp;
     local $ENV{PATH}              = $temp;
     my @dirs = Math::RiceMath::Extreme::system_dirs();
-    is( $dirs[0],                                     $temp, q{platform environment path first} );
+    is( $dirs[0], $temp, q{platform environment path first} );
 }
 
 # Given an installed native library, when public calls run, then core identities hold.
