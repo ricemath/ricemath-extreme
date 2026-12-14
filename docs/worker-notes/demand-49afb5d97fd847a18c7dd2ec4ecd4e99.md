@@ -24,3 +24,6 @@ The gate is in the Go race tests and then continues through remaining language c
 - 2026-12-14T21:37:55Z launcher: no commit for 61 s; 857 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
 - 2026-12-14T21:38:57Z launcher: no commit for 60 s; 919 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
 - 2026-12-14T21:41:00Z launcher: no commit for 61 s; 1041 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
+Perl gate-equivalent syntax, POD, critic, tidy, full tests, and standalone distribution tests pass locally.
+The project gate stopped earlier at Go module-only extraction: `git archive HEAD go | tar -xf -` produced an invalid tar stream, so the gate never reached Perl or printed GATE GREEN.
+I made no gate changes because that file is outside this row's file set; final status is partial pending a green gate run in an environment where that extraction works.
