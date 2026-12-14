@@ -126,16 +126,13 @@ fn length_errors_write_nothing() {
     assert_eq!(e(t, t, w, t, &mut out), err("scale", 2));
     assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
     let mut short = [mark; 2];
-    let r = gpd_mean_batch(t, t, t, &mut short);
-    assert!(matches!(
-        r,
-        Err(BatchError::LengthMismatch { found: 3, .. })
-    ));
-    assert_eq!(out, [mark; 3]);
-    assert_eq!(short, [mark; 2]);
-}
-
-#[test]
-fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    let r = gpd_mean_batch(t, t, t, &mut short).err();
+    assert_eq!(
+        r.map(|e| e.to_string()).as_deref(),
+        Some("`loc` has 3 lanes, the output has 2")
+    );
+    assert_eq!(
+        (out, short, batch_kernel()),
+        ([mark; 3], [mark; 2], "scalar")
+    );
 }
