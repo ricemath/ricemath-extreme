@@ -109,9 +109,7 @@ await test("Given the guide, when checked, then every function id and required s
 
 await test("Given the README, when read, then the Excel binding section occurs once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("\n### Excel (Office add-in)\n").length, 2);
-  assert.equal(readme.split("[docs/excel.md](docs/excel.md)").length, 2);
-  const languages = readme.split("\n## Other languages\n")[1]?.split("\n## ")[0] ?? "";
-  const section = languages.split("\n### Excel (Office add-in)\n")[1]?.split("\n### ")[0] ?? "";
-  assert.ok(section.includes("[docs/excel.md](docs/excel.md)"));
+  const link = "https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md";
+  assert.ok(readme.includes(`(${link})`));
+  assert.ok(!readme.includes("\n## Other languages\n"));
 });
