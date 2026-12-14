@@ -105,7 +105,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack with stable order, timestamps and metadata
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import gzip
           import os
           from pathlib import Path
