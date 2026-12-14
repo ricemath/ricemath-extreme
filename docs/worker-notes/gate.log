@@ -1859,3 +1859,74 @@ wheel builder: tools/build_wheel_offline.py (maturin is not installed)
 /home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/target/wheels/pyrmathextreme-0.1.1-cp311-abi3-linux_x86_64.whl
 .......                                                                  [100%]
 7 passed in 2.09s
+| function | ctypes (us/call) | pyo3 (us/call) | ratio |
+| --- | ---: | ---: | ---: |
+| `gev_cdf` | 20.67 | 0.51 | 40.9x |
+| `gev_cdf_f32` | 21.70 | 0.27 | 81.4x |
+| `gev_fit_pwm` | 22.47 | 8.10 | 2.8x |
+
+== Python pyo3: fmt, clippy, build into the wheel venv, error class and parity tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+    Finished `release` profile [optimized] target(s) in 0.15s
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 29%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 80%]
+........................................................................ [ 87%]
+........................................................................ [ 94%]
+.....................................................                    [100%]
+989 passed in 2.87s
+
+== C library: the header is generated and valid C99
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+smoke checks: 191, ok
+
+== C library: the header names equal the exported symbols
+
+== C library: no_std code on the host
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/extreme	10.341s
+ok  	ricemath.com/extreme/cgo	5.638s
+?   	ricemath.com/extreme/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/extreme	0.033s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/extreme/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkGevFitMleGo-88     	       1	    218911 ns/op
+BenchmarkGevFitMleCgo-88    	       1	    152602 ns/op
+BenchmarkGevPdfGo-88        	       1	     39935 ns/op
+BenchmarkGevPdfCgo-88       	       1	     18958 ns/op
+PASS
+ok  	ricemath.com/extreme/cgo	0.195s
+?   	ricemath.com/extreme/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
