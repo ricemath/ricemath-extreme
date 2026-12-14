@@ -10,8 +10,10 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 
-if (!-e "$Bin/../../.git") {
+if ( !-e "$Bin/../../.git" ) {
     plan skip_all => q{repository checkout required};
 }
 
@@ -54,6 +56,28 @@ is( $status, 0, 'perl Makefile.PL works' ) or diag $output;
 ( $status, $output ) = run( $make, q{distcheck} );
 is( $status, 0, 'make distcheck works' ) or diag $output;
 unlike( $output, qr/Not\ in\ MANIFEST|No\ such\ file/xms, 'distcheck reports no MANIFEST gap' );
+
+# Given distribution metadata, when validated, then spec 2 and all release fields agree.
+( $status, $output ) = run( $make, q{distmeta} );
+is( $status, 0, 'make distmeta works' ) or diag $output;
+my $meta      = CPAN::Meta->load_file(q{Math-RiceMath-Extreme-v0.1.1/META.json});
+my $data      = $meta->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'metadata validates' ) or diag [ $validator->errors ];
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-extreme.git',
+            web  => 'https://github.com/ricemath/ricemath-extreme',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-extreme/issues' },
+    },
+    'release resources'
+);
 ( $status, $output ) = run( $make, q{dist} );
 is( $status, 0, 'make dist works' ) or diag $output;
 my @tarballs = glob q{Math-RiceMath-Extreme-*.tar.gz};

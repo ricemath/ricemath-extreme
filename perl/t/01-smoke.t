@@ -4,9 +4,9 @@ use warnings;
 use Test2::V0;
 use version ();
 use File::Spec;
-use File::Temp qw(tempdir);
-use File::Path qw(make_path);
-use Carp qw(croak);
+use File::Temp              qw(tempdir);
+use File::Path              qw(make_path);
+use Carp                    qw(croak);
 use Math::RiceMath::Extreme ();
 
 # Given the release version, when parsed strictly, then the CPAN version is v0.1.1.
@@ -14,21 +14,24 @@ ok( version::is_strict($Math::RiceMath::Extreme::VERSION), q{strict version} );
 is( $Math::RiceMath::Extreme::VERSION, q{v0.1.1}, q{release version} );
 
 # Given a platform, when filenames are requested, then native suffixes and order agree.
-is( [Math::RiceMath::Extreme::_library_names(q{linux})],
+is( [ Math::RiceMath::Extreme::_library_names(q{linux}) ],
     [q{libricemath_extreme_capi.so}], q{Linux} );
-is( [Math::RiceMath::Extreme::_library_names(q{darwin})],
+is( [ Math::RiceMath::Extreme::_library_names(q{darwin}) ],
     [q{libricemath_extreme_capi.dylib}], q{macOS} );
-is( [Math::RiceMath::Extreme::_library_names(q{MSWin32})],
+is( [ Math::RiceMath::Extreme::_library_names(q{MSWin32}) ],
     [qw(ricemath_extreme_capi.dll libricemath_extreme_capi.dll)], q{Windows} );
 
 # Given an explicit missing file, when discovered, then no fallback hides the error.
 {
-    local $ENV{RICEMATH_EXTREME_LIB} = File::Spec->catfile(tempdir(CLEANUP => 1), q{missing});
+    local $ENV{RICEMATH_EXTREME_LIB} = File::Spec->catfile( tempdir( CLEANUP => 1 ), q{missing} );
     my $error = dies { Math::RiceMath::Extreme::_find_library() };
     isa_ok( $error, [q{Math::RiceMath::Extreme::Error::LibraryNotFound}] );
     like( "$error", qr/RICEMATH_EXTREME_LIB/xms, q{override named} );
-    like( "$error", qr{https://github.com/ricemath/ricemath-extreme/releases}xms,
-        q{prebuilt archive URL} );
+    like(
+        "$error",
+        qr{https://github.com/ricemath/ricemath-extreme/releases}xms,
+        q{prebuilt archive URL}
+    );
 }
 
 # Given no installed library, when discovery completes, then the error gives install help.
@@ -37,26 +40,29 @@ sub touch_library {
     my ($dir) = @_;
     make_path($dir);
     my ($name) = Math::RiceMath::Extreme::_library_names();
-    my $path = File::Spec->catfile($dir, $name);
+    my $path = File::Spec->catfile( $dir, $name );
     open my $fh, q{>}, $path or croak $!;
     close $fh or croak $!;
     return $path;
 }
 
 {
-    my $temp = tempdir(CLEANUP => 1);
-    my $override = touch_library(File::Spec->catdir($temp, q{override}));
-    my $alien = touch_library(File::Spec->catdir($temp, q{alien}));
-    my $share = touch_library(File::Spec->catdir($temp, qw(auto share dist Math-RiceMath-Extreme)));
-    my $check = touch_library(File::Spec->catdir($temp, q{check}));
-    my $system = touch_library(File::Spec->catdir($temp, q{system}));
-    my $repo = touch_library(File::Spec->catdir($temp, q{repo}));
-    local @INC = ($temp, @INC);
-    local $ENV{RICEMATH_EXTREME_LIB} = $override;
+    my $temp     = tempdir( CLEANUP => 1 );
+    my $override = touch_library( File::Spec->catdir( $temp, q{override} ) );
+    my $alien    = touch_library( File::Spec->catdir( $temp, q{alien} ) );
+    my $share
+        = touch_library( File::Spec->catdir( $temp, qw(auto share dist Math-RiceMath-Extreme) ) );
+    my $check  = touch_library( File::Spec->catdir( $temp, q{check} ) );
+    my $system = touch_library( File::Spec->catdir( $temp, q{system} ) );
+    my $repo   = touch_library( File::Spec->catdir( $temp, q{repo} ) );
+    local @INC                                     = ( $temp, @INC );
+    local $ENV{RICEMATH_EXTREME_LIB}               = $override;
     local *Math::RiceMath::Extreme::_alien_library = sub { return $alien };
     local *Math::RiceMath::Extreme::_check_library = sub { return $check };
-    local *Math::RiceMath::Extreme::_system_dirs = sub { return File::Spec->catdir($temp, q{system}) };
-    local *Math::RiceMath::Extreme::_repo_dirs = sub { return File::Spec->catdir($temp, q{repo}) };
+    local *Math::RiceMath::Extreme::_system_dirs
+        = sub { return File::Spec->catdir( $temp, q{system} ) };
+    local *Math::RiceMath::Extreme::_repo_dirs
+        = sub { return File::Spec->catdir( $temp, q{repo} ) };
     is( Math::RiceMath::Extreme::_find_library(), $override, q{override first} );
     $ENV{RICEMATH_EXTREME_LIB} = q{};
     is( Math::RiceMath::Extreme::_find_library(), $alien, q{Alien before share} );
@@ -78,14 +84,14 @@ sub touch_library {
 # Given an installed native library, when public calls run, then core identities hold.
 subtest q{live FFI} => sub {
     my $path = eval { Math::RiceMath::Extreme::_find_library() };
-    if (!$path) {
+    if ( !$path ) {
         diag q{No native library installed; discovery tests still run.};
         plan skip_all => q{native library not installed};
     }
-    my $cdf = Math::RiceMath::Extreme::gev_cdf(0, 0, 1, 0);
-    my $sf = Math::RiceMath::Extreme::gev_sf(0, 0, 1, 0);
-    ok( abs($cdf + $sf - 1) < 1e-14, q{CDF and survival sum to one} );
-    my $x = Math::RiceMath::Extreme::gev_quantile($cdf, 0, 1, 0);
+    my $cdf = Math::RiceMath::Extreme::gev_cdf( 0, 0, 1, 0 );
+    my $sf  = Math::RiceMath::Extreme::gev_sf( 0, 0, 1, 0 );
+    ok( abs( $cdf + $sf - 1 ) < 1e-14, q{CDF and survival sum to one} );
+    my $x = Math::RiceMath::Extreme::gev_quantile( $cdf, 0, 1, 0 );
     ok( abs($x) < 1e-14, q{quantile round trip} );
     done_testing;
 };

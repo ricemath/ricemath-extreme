@@ -3,3 +3,4 @@ Read repository rules and existing Perl tests before changing behavior.
 Add failing loader and metadata checks, then implement discovery and distribution files.
 Run focused Perl checks and the declared project gate without network access.
 The new smoke test failed on the old version and missing discovery helpers. Implemented discovery tiers, strict version, metadata, license/readme, and standalone replay skips; focused tests now run.
+Focused discovery and distribution tests pass. Added the gate's copy/build/unpack/test check and strict metadata validation; checking Perl lint before full replay and gate.

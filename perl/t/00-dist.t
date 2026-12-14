@@ -5,7 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
-use version ();
+use version    ();
 
 my %on_disk;
 File::Find::find(
@@ -35,15 +35,15 @@ for my $l (@lines) {
 my $cargo = -f 'Cargo.toml' ? 'Cargo.toml' : '../Cargo.toml';
 require Math::RiceMath::Extreme;
 ok( version::is_strict($Math::RiceMath::Extreme::VERSION), 'strict CPAN version' );
-if (-f $cargo) {
+if ( -f $cargo ) {
     open my $cf, '<', $cargo or croak "Cargo.toml: $!";
     my $want;
     while (<$cf>) {
         if (/\A version \s* = \s* "([^"]+)"/xms) { $want = $1; last }
     }
     close $cf or croak "close: $!";
-    (my $number = $Math::RiceMath::Extreme::VERSION) =~ s/\Av//xms;
-    is($number, $want, 'VERSION equals Cargo.toml');
+    ( my $number = $Math::RiceMath::Extreme::VERSION ) =~ s/\Av//xms;
+    is( $number, $want, 'VERSION equals Cargo.toml' );
 }
 ok( Math::RiceMath::Extreme->can('import'), 'module loads' );
 

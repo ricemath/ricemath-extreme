@@ -13,8 +13,8 @@ my $path = $ENV{RICEMATH_EXTREME_RESULTS}
     // croak q{RICEMATH_EXTREME_RESULTS must name the native fixture results};
 
 # Given a standalone tarball, when no native results exist, then replay is skipped.
-my $repository = (-e q{.git} || -e q{../.git});
-if (!$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS}) {
+my $repository = ( -e q{.git} || -e q{../.git} );
+if ( !$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS} ) {
     plan skip_all => q{repository checkout required for native fixture results};
 }
 

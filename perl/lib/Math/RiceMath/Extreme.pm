@@ -8,6 +8,7 @@ use File::Spec;
 use Math::RiceMath::Extreme::FFI;
 
 our $VERSION = 'v0.1.1';
+
 # Discovery is separate from FFI initialization so importing needs no native library.
 sub _library_names {
     my ($platform) = @_;
@@ -22,8 +23,8 @@ sub _scan_library {
     my @dirs = @_;
     for my $dir (@dirs) {
         next if !defined $dir || ref $dir || !length $dir;
-        for my $name (_library_names()) {
-            my $path = File::Spec->catfile($dir, $name);
+        for my $name ( _library_names() ) {
+            my $path = File::Spec->catfile( $dir, $name );
             return File::Spec->rel2abs($path) if -f $path;
         }
     }
@@ -31,65 +32,72 @@ sub _scan_library {
 }
 
 sub _alien_library {
+
     # Alien is optional. A missing or unusable provider leaves the next tier available.
     local $@ = q{};
     my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs() };
     for my $path (@paths) { return $path if defined $path && -f $path; }
     my $dir = eval { Alien::RiceMath->dist_dir() };
     return if !defined $dir;
-    return _scan_library(File::Spec->catdir($dir, q{lib}), $dir);
+    return _scan_library( File::Spec->catdir( $dir, q{lib} ), $dir );
 }
 
 sub _check_library {
     local $@ = q{};
     my $path = eval {
         require FFI::CheckLib;
-        FFI::CheckLib::find_lib(lib => q{ricemath_extreme_capi});
+        FFI::CheckLib::find_lib( lib => q{ricemath_extreme_capi} );
     };
     return $path if defined $path && -f $path;
     return;
 }
 
 sub _system_dirs {
-    my $variable = $^O eq q{MSWin32} ? q{PATH}
-        : $^O eq q{darwin} ? q{DYLD_LIBRARY_PATH} : q{LD_LIBRARY_PATH};
+    my $variable
+        = $^O eq q{MSWin32} ? q{PATH}
+        : $^O eq q{darwin}  ? q{DYLD_LIBRARY_PATH}
+        :                     q{LD_LIBRARY_PATH};
     my $separator = $^O eq q{MSWin32} ? q{;} : q{:};
-    return (split(/\Q$separator\E/xms, $ENV{$variable} // q{}),
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib));
+    return (
+        split( /\Q$separator\E/xms, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
 }
 
 sub _repo_dirs {
-    my $root = dirname(dirname(dirname(dirname(dirname(__FILE__)))));
-    return File::Spec->catdir($root, qw(target release));
+    my $root = dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) );
+    return File::Spec->catdir( $root, qw(target release) );
 }
 
 sub _missing_library {
     my ($override) = @_;
     Math::RiceMath::Extreme::Error::LibraryNotFound->throw(
-        reason => q{C library not found: RICEMATH_EXTREME_LIB=}
-            . ($override // q{unset}) . q{; platform filenames=}
-            . join(q{, }, _library_names()) . q{; repository default=}
-            . join(q{, }, _repo_dirs())
-            . q{; prebuilt archives: https://github.com/ricemath/ricemath-extreme/releases}
-    );
+              reason => q{C library not found: RICEMATH_EXTREME_LIB=}
+            . ( $override // q{unset} )
+            . q{; platform filenames=}
+            . join( q{, }, _library_names() )
+            . q{; repository default=}
+            . join( q{, }, _repo_dirs() )
+            . q{; prebuilt archives: https://github.com/ricemath/ricemath-extreme/releases} );
     return;
 }
 
 sub _find_library {
     my $override = $ENV{RICEMATH_EXTREME_LIB};
-    if (defined $override && length $override) {
+    if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;
         return _missing_library($override);
     }
     my $path = _alien_library();
     return $path if defined $path && -f $path;
-    $path = _scan_library(map {
-        ref $_ ? () : File::Spec->catdir($_, qw(auto share dist Math-RiceMath-Extreme))
-    } @INC);
+    $path
+        = _scan_library(
+        map { ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Extreme) ) }
+            @INC );
     return $path if defined $path;
     $path = _check_library();
     return $path if defined $path && -f $path;
-    $path = _scan_library(_system_dirs(), _repo_dirs());
+    $path = _scan_library( _system_dirs(), _repo_dirs() );
     return $path if defined $path;
     return _missing_library($override);
 }

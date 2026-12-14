@@ -6,7 +6,7 @@ use Test2::V0;
 use FindBin    qw($Bin);
 use File::Temp qw(tempfile);
 
-if (!-e "$Bin/../../.git") {
+if ( !-e "$Bin/../../.git" ) {
     plan skip_all => q{repository checkout required};
 }
 
