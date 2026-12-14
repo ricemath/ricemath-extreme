@@ -15,25 +15,22 @@ fn read_repo(path: &str) -> std::io::Result<String> {
 }
 
 fn pinned_actions(workflow: &str) -> bool {
-    let mut count = 0;
-    for line in workflow.lines() {
-        let line = line.trim().trim_start_matches("- ");
-        if let Some(action) = line.strip_prefix("uses: ") {
-            count += 1;
+    let actions: Vec<_> = workflow
+        .lines()
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        .collect();
+    actions.len() >= 4
+        && actions.iter().all(|action| {
             let Some((_, revision)) = action.split_once('@') else {
                 return false;
             };
             let pin = revision.split_whitespace().next().unwrap_or_default();
-            if pin.len() != 40 || !pin.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-                return false;
-            }
-        }
-    }
-    count >= 4
+            pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
 }
 
 fn tag_push_release(workflow: &str) -> bool {
-    let Some((_, release)) = workflow.split_once("\n  release:\n") else {
+    let Some((build, release)) = workflow.split_once("\n  release:\n") else {
         return false;
     };
     let conditions: Vec<_> = release
@@ -43,11 +40,7 @@ fn tag_push_release(workflow: &str) -> bool {
     conditions == [RELEASE_IF]
         && release.contains("    needs: build\n")
         && release.contains("      contents: write\n")
-        && !workflow
-            .split("\n  release:\n")
-            .next()
-            .unwrap_or_default()
-            .contains("gh release")
+        && !build.contains("gh release")
 }
 
 #[test]
@@ -61,10 +54,7 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() -> std::io::Resu
     assert!(pinned_actions(&workflow));
     assert!(tag_push_release(&workflow));
     for target in TARGETS {
-        assert!(
-            workflow.contains(&format!("target: {target}\n")),
-            "missing {target}"
-        );
+        assert!(workflow.contains(&format!("target: {target}\n")));
     }
     for required in [
         "cargo build --offline --locked --release --target",
@@ -168,12 +158,7 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
                 .current_dir(&root)
                 .output()
         };
-        let result = run()?;
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
+        assert!(run()?.status.success());
         let archive = root.join(format!("dist/package.{suffix}"));
         let first = std::fs::read(&archive)?;
         assert!(run()?.status.success());
