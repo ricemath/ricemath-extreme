@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -40,7 +39,7 @@ func runGo(t *testing.T, source string) string {
 	}
 	goTool, e := exec.LookPath("go")
 	if e != nil {
-		goTool = filepath.Join(runtime.GOROOT(), "bin", "go")
+		goTool = filepath.Join(os.Getenv("GOROOT"), "bin", "go")
 	}
 	cmd := exec.Command(goTool, "run", ".") // #nosec G204 -- the tool is the Go tool of this test run
 	cmd.Dir = dir
