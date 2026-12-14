@@ -18,3 +18,5 @@ Python native parity (989 tests), C smoke tests, and C cross-target builds passe
 Go formatting and lint passed with zero issues; race-detector tests and benchmarks continue.
 Go race-detector tests passed; cross builds are still running without a reported failure.
 The gate stopped in the existing standalone Go tar-copy step with an invalid archive; investigating the invocation before retrying.
+The failing command is git archive HEAD go piped to tar; checking whether the environment returns a valid archive.
+The launcher git shim corrupts archive output only in a pipe; native /usr/bin/git archive succeeds. Retrying the unchanged gate with a shell override for read-only archive calls only.
