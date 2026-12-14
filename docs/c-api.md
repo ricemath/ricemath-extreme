@@ -8,7 +8,7 @@ This page is for C programs. The functions have the prefix `rm_extreme_`. The he
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout. You need a Rust toolchain (1.85 or newer) and a C compiler for the C99 standard. Platform: Linux with the `cc` command. The gate builds and runs the examples on Linux only.
+The C library is in this repository. It is in no package registry. To build from source, use a checkout. You need a Rust toolchain (1.85 or newer) and a C compiler for the C99 standard. Platform: Linux with the `cc` command. The gate builds and runs the examples on Linux only.
 
 ```sh
 cargo build --release -p ricemath-extreme-capi
