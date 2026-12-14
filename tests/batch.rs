@@ -6,7 +6,8 @@ use std::sync::Mutex;
 
 use common::Out;
 use ricemath_extreme::batch::{
-    BatchError, batch_kernel, force_scalar_kernel, gpd_mean_batch, gpd_mean_excess_batch, gpd_variance_batch,
+    BatchError, batch_kernel, force_scalar_kernel, gpd_mean_batch, gpd_mean_excess_batch,
+    gpd_variance_batch,
 };
 use ricemath_extreme::{Error, Float, gpd_mean, gpd_mean_excess, gpd_variance};
 
@@ -55,7 +56,9 @@ static KERNEL: Mutex<()> = Mutex::new(());
 
 /// Runs `body` with the scalar kernel forced, then with the kernel that the processor gives.
 fn both_kernels(body: impl Fn()) {
-    let _guard = KERNEL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let _guard = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     body();

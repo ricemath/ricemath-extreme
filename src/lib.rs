@@ -58,7 +58,10 @@ pub mod batch;
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 mod simd {
     // The only module with unsafe code: AVX2 intrinsics need `unsafe` to call and to store.
-    #[expect(unsafe_code, reason = "AVX2 intrinsics: each unsafe block has a SAFETY comment")]
+    #[expect(
+        unsafe_code,
+        reason = "AVX2 intrinsics: each unsafe block has a SAFETY comment"
+    )]
     pub(crate) mod x86_64;
 }
 pub mod gev;

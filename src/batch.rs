@@ -188,8 +188,11 @@ pub fn gpd_mean_excess_batch<T: Float>(
         ],
         out.len(),
     )?;
-    kernel::run(Op::Excess, [level, threshold, scale, shape], out, |[a, b, c, d]| {
-        crate::gpd_mean_excess(a, b, c, d)
-    });
+    kernel::run(
+        Op::Excess,
+        [level, threshold, scale, shape],
+        out,
+        |[a, b, c, d]| crate::gpd_mean_excess(a, b, c, d),
+    );
     Ok(())
 }
