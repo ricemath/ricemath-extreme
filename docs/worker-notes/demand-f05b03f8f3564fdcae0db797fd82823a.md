@@ -36,3 +36,4 @@ Final full gate rerun uses system git and a writable XDG_RUNTIME_DIR; these are 
 Wine still selects /run/user/1000 despite TMPDIR and XDG_RUNTIME_DIR overrides. Investigating only the generated test prefix and executable paths; this is the sole remaining gate blocker, unrelated to Perl.
 Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
 Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
+Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
