@@ -9,3 +9,4 @@ Focused Perl tests and perlcritic pass. Full gate started; verified the packaged
 Budget check: net 392 lines before this note; license text preservation check passes. Gate prerequisite, metadata, fixture, documentation, and Rust lint checks pass so far.
 Full gate continues through Rust tests; no failures so far. The distribution test completes in about five seconds, below the one-minute limit.
 - 2026-12-14T20:27:53Z launcher: no commit for 60 s; 377 s elapsed. Files changed so far: docs/worker-notes/demand-f05b03f8f3564fdcae0db797fd82823a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Extreme.pm, perl/lib/Math/RiceMath/Extreme/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
+Rust and C API checks continue to pass; the gate is now running C replay checks.
