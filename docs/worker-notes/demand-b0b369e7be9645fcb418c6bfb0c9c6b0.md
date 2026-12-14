@@ -12,3 +12,4 @@ All 53,693 Perl assertions passed, including the unpacked tarball tests. The env
 The unchanged gate rerun is progressing through cached Rust checks without failures; the only environment adjustment routes read-only archive creation to /usr/bin/git.
 Gate rerun: Rust, Python and C pass; Go race tests are running. The directly run Perl suite and tarball tests remain green.
 Go standalone archive now passes with system Git. WebAssembly and all Perl lint/POD checks pass; the gate is running the full Perl and tarball suites.
+The gate passed all 53,693 in-repo Perl assertions and 686 standalone tarball assertions, including t/22-pod.t. MATLAB validation is progressing; no source edits are needed.
