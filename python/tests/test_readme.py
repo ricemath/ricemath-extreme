@@ -53,7 +53,7 @@ def test_each_function_has_a_section() -> None:
 def test_readme_example_output(index: int) -> None:
     """Given a readme example, when run, then stdout equals the output block after it."""
     code, expected = PAIRS[index]
-    env = dict(os.environ, PYTHONPATH=str(PACKAGE))
+    env = os.environ | {"PYTHONPATH": str(PACKAGE)}
     run = subprocess.run(
         [sys.executable, "-"],
         input=code,
