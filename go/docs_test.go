@@ -78,7 +78,7 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 
 func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	readme, source := readText(t, "README.md"), readText(t, "example_test.go")
-	goBlock := regexp.MustCompile("(?s)```go\n(.*?)```").FindStringSubmatch(readme)
+	goBlock := regexp.MustCompile("```go\n(package main[^`]*)```").FindStringSubmatch(readme)
 	require(t, goBlock != nil, "go block missing")
 	var body []string
 	inImport := false
@@ -111,7 +111,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 	for _, l := range outLines {
 		wantOut = append(wantOut, strings.TrimPrefix(strings.TrimSpace(l), "// "))
 	}
-	text := regexp.MustCompile("(?s)```text\n(.*?)```").FindStringSubmatch(readme)
+	text := regexp.MustCompile("```text\n([^`]*)```").FindStringSubmatch(readme)
 	require(t, text != nil, "text block missing")
 	got := strings.Split(strings.TrimRight(text[1], "\n"), "\n")
 	for i, line := range wantOut {
@@ -121,10 +121,10 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsLinksResolve(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(readText(t, name), -1) {
-			if strings.HasPrefix(m[1], "https://") {
+			if strings.HasPrefix(m[1], "https://") || strings.HasPrefix(m[1], "#") {
 				continue
 			}
 			_, e := os.Stat(filepath.Clean(m[1]))

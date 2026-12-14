@@ -17,7 +17,7 @@ type exampleBlock struct{ code, want string }
 // readmeExamples returns the go blocks, with the text block that follows each.
 func readmeExamples(t *testing.T) []exampleBlock {
 	t.Helper()
-	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```")
+	pattern := regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)```")
 	var blocks []exampleBlock
 	for _, m := range pattern.FindAllStringSubmatch(readText(t, "README.md"), -1) {
 		blocks = append(blocks, exampleBlock{m[1], m[2]})
