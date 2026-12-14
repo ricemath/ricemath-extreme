@@ -3,3 +3,5 @@ I will add a failing standalone POD test, then complete the public POD without c
 I will verify the synopsis, CPAN tarball, Perl formatting, and the full project gate.
 Read the inherited POD/test; expanding per-export structure and regression checks next.
 The strengthened test failed on the inherited combined headings; all 102 exports now have separate full entries and verbatim examples.
+The native SYNOPSIS and standalone tarball test pass. Full gate is running; executable module code remains byte-identical.
+All 102 function examples executed successfully through the native library; POD checker and formatting pass.
