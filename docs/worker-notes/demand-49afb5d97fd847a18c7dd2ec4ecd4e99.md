@@ -18,3 +18,4 @@ Rust default and no_std tests, doctests, docs, microcontroller build, and Python
 The gate is building the Python extension from its offline toolchain before reaching the Perl checks.
 - 2026-12-14T21:34:17Z launcher: no commit for 60 s; 639 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
 - 2026-12-14T21:35:18Z launcher: no commit for 60 s; 700 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
+- 2026-12-14T21:36:22Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
