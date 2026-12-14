@@ -12,3 +12,5 @@ Full gate continues through Rust tests; no failures so far. The distribution tes
 Rust and C API checks continue to pass; the gate is now running C replay checks.
 The gate passed default and no_std Rust tests and moved into Python bindings; no change-related failures.
 Python tests passed; the gate is building the optional native Python wheel before the remaining bindings.
+Native Python wheel and parity checks passed (989 tests); C smoke checks passed. Gate has reached Go checks.
+Gate stopped in the pre-existing standalone Go archive step: tar rejected its input. Investigating the build environment without changing unrelated code.
