@@ -25,20 +25,11 @@ table = []
 for index, body in enumerate(blocks, start=1):
     if body.lstrip().startswith("pub fn"):
         continue
+    if all(line.startswith("use ") for line in body.splitlines()):
+        continue
     indented = "".join("    " + line + "\n" for line in body.splitlines())
-    only_use = all(line.startswith("use ") for line in body.splitlines())
-    attribute = (
-        '#[expect(unused_imports, reason = "the README import line has no body")]\n'
-        if only_use
-        else ""
-    )
-    if "?" not in body:
-        attribute += (
-            '#[expect(clippy::unnecessary_wraps, reason = "every README example has the same signature")]\n'
-        )
     out.append(
-        attribute
-        + f"fn readme_block_{index}() -> Result<(), ricemath_extreme::Error> {{\n{indented}    Ok(())\n}}\n\n"
+        f"pub fn readme_block_{index}() -> Result<(), ricemath_extreme::Error> {{\n{indented}    Ok(())\n}}\n\n"
     )
     table.append(index)
 out.append(

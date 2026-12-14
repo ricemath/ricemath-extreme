@@ -19,17 +19,7 @@ macro_rules! println {
     }};
 }
 
-#[expect(unused_imports, reason = "the README import line has no body")]
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "every README example has the same signature"
-)]
-fn readme_block_1() -> Result<(), ricemath_extreme::Error> {
-    use ricemath_extreme::{gev_return_level, gev_sf};
-    Ok(())
-}
-
-fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{gev_return_level, gev_sf};
     // Block maxima, in the same unit as loc and scale.
     let period = 100.0_f64;
@@ -45,11 +35,7 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "every README example has the same signature"
-)]
-fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{Error, gev_return_level};
     // A return period of 0.5 blocks has no meaning: the period must be above 1.
     match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
@@ -60,105 +46,105 @@ fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_pdf;
     let density = gev_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{density:.6}");
     Ok(())
 }
 
-fn readme_block_7() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_7() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_ln_pdf;
     let score = gev_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{score:.6}");
     Ok(())
 }
 
-fn readme_block_9() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_9() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_cdf;
     let probability = gev_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_11() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_11() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_sf;
     let probability = gev_sf(18.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_13() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_13() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_quantile;
     let value = gev_quantile(0.5_f64, 10.0, 2.0, 0.1)?;
     println!("{value:.6}");
     Ok(())
 }
 
-fn readme_block_15() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_15() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_pdf;
     let density = gpd_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{density:.6}");
     Ok(())
 }
 
-fn readme_block_17() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_17() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_ln_pdf;
     let score = gpd_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{score:.6}");
     Ok(())
 }
 
-fn readme_block_19() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_19() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_cdf;
     let probability = gpd_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_21() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_21() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_sf;
     let probability = gpd_sf(18.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_23() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_23() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_quantile;
     let value = gpd_quantile(0.9_f64, 10.0, 2.0, 0.1)?;
     println!("{value:.6}");
     Ok(())
 }
 
-fn readme_block_25() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_25() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_mean;
     let mean = gev_mean(10.0_f64, 2.0, 0.1)?;
     println!("{mean:.6}");
     Ok(())
 }
 
-fn readme_block_27() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_27() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_variance;
     let variance = gev_variance(10.0_f64, 2.0, 0.1)?;
     println!("{variance:.6}");
     Ok(())
 }
 
-fn readme_block_29() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_29() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_mean;
     let mean = gpd_mean(10.0_f64, 2.0, 0.1)?;
     println!("{mean:.6}");
     Ok(())
 }
 
-fn readme_block_31() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_31() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_variance;
     let variance = gpd_variance(10.0_f64, 2.0, 0.1)?;
     println!("{variance:.6}");
     Ok(())
 }
 
-fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_l_moments;
     let moments = gev_l_moments(10.0_f64, 2.0, 0.1)?;
     println!(
@@ -168,7 +154,7 @@ fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_l_moments;
     let moments = gpd_l_moments(10.0_f64, 2.0, 0.1)?;
     println!(
@@ -178,7 +164,7 @@ fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::sample_l_moments;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
@@ -192,7 +178,7 @@ fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_fit_pwm;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
@@ -206,7 +192,7 @@ fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_fit_pwm;
     // Rainfall in mm that passed the threshold of 10 mm, in ascending order.
     let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
@@ -218,7 +204,7 @@ fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_fit_mle;
     // Yearly maximum river levels in metres, in any order.
     let data = [
@@ -232,7 +218,7 @@ fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_fit_mle;
     // Rainfall in mm that passed the threshold of 10 mm, in any order.
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
@@ -244,7 +230,7 @@ fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_log_likelihood;
     let data = [
         11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
@@ -254,7 +240,7 @@ fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_log_likelihood;
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
     let score = gpd_log_likelihood(&data, 10.0, 2.0, 0.1)?;
@@ -262,14 +248,14 @@ fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_return_level;
     let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
     println!("{level:.4}");
     Ok(())
 }
 
-fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_return_level;
     // 365 observations per year, 5 % of them above the threshold: a 100-year level.
     let level = gpd_return_level(36500.0_f64, 0.05, 10.0, 2.0, 0.1)?;
@@ -277,7 +263,7 @@ fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::mean_excess;
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
     let excess = mean_excess(&data, 12.0)?;
@@ -285,7 +271,7 @@ fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
+pub fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_mean_excess;
     let excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;
     println!("{excess:.4}");
@@ -295,7 +281,6 @@ fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
 type Example = fn() -> Result<(), ricemath_extreme::Error>;
 
 const README_EXAMPLES: &[(usize, Example)] = &[
-    (1, readme_block_1),
     (2, readme_block_2),
     (3, readme_block_3),
     (5, readme_block_5),
@@ -404,12 +389,9 @@ fn readme_rust_blocks_match_executable_tests() {
     let readme = include_str!("../README.md");
     let tests = include_str!("doc_examples.rs");
     let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    let runnable = blocks
-        .iter()
-        .filter(|block| !block.starts_with("pub fn"))
-        .count();
+    let runnable = blocks.iter().filter(|block| is_example(block)).count();
     assert_eq!(runnable, README_EXAMPLES.len());
-    for block in blocks.iter().filter(|block| !block.starts_with("pub fn")) {
+    for block in blocks.iter().filter(|block| is_example(block)) {
         let body = block.split_once("```").map_or("", |(body, _)| body);
         let mut indented = String::new();
         for line in body.lines() {
@@ -569,6 +551,12 @@ const GUIDE_PAGES: [&str; 5] = [
     "fit-gev-gpd-parameters",
     "mean-excess-for-threshold-selection",
 ];
+
+/// A Rust block is an example when it is not a signature and not only an import line.
+fn is_example(block: &str) -> bool {
+    let body = block.split_once("```").map_or("", |(body, _)| body);
+    !block.starts_with("pub fn") && body.lines().any(|line| !line.starts_with("use "))
+}
 
 const BLOB: &str = "https://github.com/ricemath/ricemath-extreme/blob/main/";
 
@@ -741,8 +729,8 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
             .and_then(|name| name.to_str())
             .unwrap_or_default();
         for (index, block) in text.split("```rust\n").skip(1).enumerate() {
-            // A signature block is not a runnable example.
-            if block.starts_with("pub fn") {
+            // A signature block or an import line is not a runnable example.
+            if !is_example(block) {
                 continue;
             }
             let body = block.split_once("```").map_or("", |(body, _)| body);
