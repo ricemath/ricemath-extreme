@@ -38,15 +38,18 @@ pub enum BatchError {
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::LengthMismatch { name, expected, found } => {
+            Self::LengthMismatch {
+                name,
+                expected,
+                found,
+            } => {
                 write!(f, "`{name}` has {found} lanes, the output has {expected}")
             }
         }
     }
 }
 
-#[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 /// Checks each input against the output length, in argument order.
 fn check_lengths<T, const N: usize>(
@@ -55,7 +58,11 @@ fn check_lengths<T, const N: usize>(
 ) -> Result<(), BatchError> {
     for (name, slice) in inputs {
         if slice.len() != expected {
-            return Err(BatchError::LengthMismatch { name, expected, found: slice.len() });
+            return Err(BatchError::LengthMismatch {
+                name,
+                expected,
+                found: slice.len(),
+            });
         }
     }
     Ok(())
@@ -88,8 +95,13 @@ pub fn gpd_mean_batch<T: Float>(
     shape: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    check_lengths([("loc", loc), ("scale", scale), ("shape", shape)], out.len())?;
-    kernel::run([loc, scale, shape], out, |[a, b, c]| crate::gpd_mean(a, b, c));
+    check_lengths(
+        [("loc", loc), ("scale", scale), ("shape", shape)],
+        out.len(),
+    )?;
+    kernel::run([loc, scale, shape], out, |[a, b, c]| {
+        crate::gpd_mean(a, b, c)
+    });
     Ok(())
 }
 
@@ -118,8 +130,13 @@ pub fn gpd_variance_batch<T: Float>(
     shape: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    check_lengths([("loc", loc), ("scale", scale), ("shape", shape)], out.len())?;
-    kernel::run([loc, scale, shape], out, |[a, b, c]| crate::gpd_variance(a, b, c));
+    check_lengths(
+        [("loc", loc), ("scale", scale), ("shape", shape)],
+        out.len(),
+    )?;
+    kernel::run([loc, scale, shape], out, |[a, b, c]| {
+        crate::gpd_variance(a, b, c)
+    });
     Ok(())
 }
 
@@ -151,7 +168,12 @@ pub fn gpd_mean_excess_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check_lengths(
-        [("level", level), ("threshold", threshold), ("scale", scale), ("shape", shape)],
+        [
+            ("level", level),
+            ("threshold", threshold),
+            ("scale", scale),
+            ("shape", shape),
+        ],
         out.len(),
     )?;
     kernel::run([level, threshold, scale, shape], out, |[a, b, c, d]| {
