@@ -32,3 +32,4 @@ MATLAB replay passed all 15,447 rows; Excel type/lint/format/manifest checks pas
 All Excel tests passed; the gate is checking the Windows XLL build and C lint.
 XLL build/lint passed, but Wine cannot write its default /run/user/1000 server directory. Preparing a writable XDG_RUNTIME_DIR under target for the unchanged gate.
 Wine runtime path will be supplied only through the command environment; repository gate configuration stays unchanged.
+Wine ignores the supplied writable runtime directory and still selects read-only /run/user/1000; all Perl and packaging checks passed, and this sandbox-only XLL execution is the remaining gate blocker.
