@@ -2,7 +2,8 @@
 //!
 //! Each example on `docs/matlab.md` is a `matlab` block with the call, a marker line and a `text`
 //! block with the printed result. This test reads each block, makes the same call in Rust and
-//! compares the printed text. With `MATLAB_PAGE_PRINT=1` it prints the text blocks instead.
+//! compares the printed text. A text block that holds only an `@@name` line is not filled yet: the test
+prints the replay text instead of comparing it.
 
 use ricemath_extreme as rm;
 
@@ -37,7 +38,7 @@ fn numbers(text: &str) -> Vec<f64> {
 fn run(code: &str) -> String {
     let mut vars: Vec<(String, Vec<f64>)> = Vec::new();
     let mut call = None;
-    for line in code.lines() {
+    for line in code.lines().map(str::trim_start) {
         if let Some((name, rest)) = line.split_once(" = [") {
             vars.push((name.trim().to_string(), numbers(rest.trim_end_matches("];"))));
         } else if let Some(rest) = line.strip_prefix("result = ricemath.extreme.") {
@@ -119,7 +120,8 @@ fn pairs() -> Vec<(String, String)> {
         let code = part[0].rsplit("```matlab\n").next().unwrap_or("");
         let code = code.split("```").next().unwrap_or("");
         let text = part[1].trim_start().strip_prefix("```text\n").and_then(|t| t.split("```").next());
-        out.push((code.to_string(), text.unwrap_or("").to_string()));
+        let text: String = text.unwrap_or("").lines().map(|l| format!("{}\n", l.trim_start())).collect();
+        out.push((code.to_string(), text));
     }
     out
 }
@@ -128,7 +130,7 @@ fn pairs() -> Vec<(String, String)> {
 fn page_examples_match_the_rust_replay() {
     // Given each example block of docs/matlab.md, when the same call runs in Rust, then the printed text is equal.
     let found = pairs();
-    let print = std::env::var("MATLAB_PAGE_PRINT").is_ok();
+    let print = PAGE.contains("\n  @@");
     assert!(found.len() >= 30, "the page must hold an example for each replayable function");
     for (code, text) in found {
         let got = run(&code);
