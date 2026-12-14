@@ -59,4 +59,45 @@ is
    --  The Rust Display text of a batch error.
    function Message (Item : Batch_Error) return String;
 
+   --  Float types are data only, so SPARK_Mode is On.
+   generic
+      type Real is digits <>;
+   package Generic_Types with SPARK_Mode => On is
+
+      --  Distribution parameters: location, scale (> 0), shape.
+      type Params is record
+         Loc   : Real := 0.0;
+         Scale : Real := 1.0;
+         Shape : Real := 0.0;
+      end record;
+
+      --  The first three L-moments and the L-skewness.
+      type L_Moments is record
+         L1 : Real := 0.0;
+         L2 : Real := 1.0;
+         L3 : Real := 0.0;
+         T3 : Real := 0.0;
+      end record;
+
+      --  A value or an error.
+      type Result (Ok : Boolean := True) is record
+         case Ok is
+            when True =>
+               Value : Real := 0.0;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      function Success (Value : Real) return Result is
+        ((Ok => True, Value => Value));
+      function Failed (Item : Error) return Result is
+        ((Ok => False, Failure => Item));
+
+   end Generic_Types;
+
+   package Float_Types is new Generic_Types (Real => Float);
+   package Long_Float_Types is new Generic_Types (Real => Long_Float);
+
 end Ricemath_Extreme;
