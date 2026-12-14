@@ -3,7 +3,7 @@
 // README-EXAMPLES-BEGIN
 // Each README Rust example has a copy here. `println!` writes to a buffer, so a test can compare
 // the printed text with the text block that follows the example in the README.
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
@@ -20,6 +20,10 @@ macro_rules! println {
 }
 
 #[expect(unused_imports, reason = "the README import line has no body")]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every README example has the same signature"
+)]
 fn readme_block_1() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{gev_return_level, gev_sf};
     Ok(())
@@ -41,6 +45,10 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every README example has the same signature"
+)]
 fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{Error, gev_return_level};
     // A return period of 0.5 blocks has no meaning: the period must be above 1.

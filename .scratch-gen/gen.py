@@ -15,7 +15,7 @@ out = [marker_start]
 out.append(
     "// Each README Rust example has a copy here. `println!` writes to a buffer, so a test can compare\n"
     "// the printed text with the text block that follows the example in the README.\n"
-    "use std::cell::RefCell;\n\n"
+    "use core::cell::RefCell;\n\n"
     "thread_local! {\n    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };\n}\n\n"
     "macro_rules! println {\n    ($($arg:tt)*) => {{\n"
     "        PRINTED.with(|printed| {\n            let mut printed = printed.borrow_mut();\n"
