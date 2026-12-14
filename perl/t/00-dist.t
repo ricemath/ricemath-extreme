@@ -6,6 +6,7 @@ use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
 use File::Spec;
+use FindBin    qw($Bin);
 use version    ();
 
 my %on_disk;

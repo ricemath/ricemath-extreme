@@ -72,7 +72,7 @@ jobs:
         run: |
           archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Extreme-*.tar.gz' -print -quit)
           version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-Extreme-v\{0,1\}//')
-          python3 - "$version" <<'PY'
+          exists=$(python3 - "$version" <<'PY'
           import sys
           import urllib.error
           import urllib.request
@@ -82,12 +82,19 @@ jobs:
           try:
               with urllib.request.urlopen(url, timeout=20) as response:
                   if response.status == 200:
-                      print(f"Math-RiceMath-Extreme-{version} already exists on MetaCPAN; skipping upload")
-                      raise SystemExit(0)
+                      print("exists")
+                  else:
+                      print("new")
           except urllib.error.HTTPError as error:
               if error.code != 404:
                   raise
+              print("new")
           PY
+          )
+          if [ "$exists" = exists ]; then
+            echo "Math-RiceMath-Extreme-$version already exists on MetaCPAN; skipping upload"
+            exit 0
+          fi
           sudo apt-get update
           sudo apt-get install -y cpanminus
           cpanm --notest CPAN::Uploader
