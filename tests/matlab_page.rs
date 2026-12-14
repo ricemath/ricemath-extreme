@@ -3,7 +3,7 @@
 //! Each example on `docs/matlab.md` is a `matlab` block with the call, a marker line and a `text`
 //! block with the printed result. This test reads each block, makes the same call in Rust and
 //! compares the printed text. A text block that holds only an `@@name` line is not filled yet: the test
-prints the replay text instead of comparing it.
+//! prints the replay text instead of comparing it.
 
 use ricemath_extreme as rm;
 
