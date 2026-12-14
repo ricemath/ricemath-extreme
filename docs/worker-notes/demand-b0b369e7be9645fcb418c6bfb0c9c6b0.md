@@ -28,3 +28,7 @@ Python wheel and all native parity tests passed again; the gate retry continues 
 The read-only archive workaround resolved the standalone Go check; the gate has reached WebAssembly and Perl.
 All Perl syntax, POD, perlcritic, and perltidy gate checks passed; repository and standalone CPAN tests are running.
 The full Perl suite passed (53,693 tests); the standalone CPAN tarball passed including t/22-pod.t. Remaining MATLAB/Excel gate checks continue.
+MATLAB replay passed all 15,447 rows; Excel type/lint/format/manifest checks passed and function tests continue.
+All Excel tests passed; the gate is checking the Windows XLL build and C lint.
+XLL build/lint passed, but Wine cannot write its default /run/user/1000 server directory. Preparing a writable XDG_RUNTIME_DIR under target for the unchanged gate.
+Wine runtime path will be supplied only through the command environment; repository gate configuration stays unchanged.
