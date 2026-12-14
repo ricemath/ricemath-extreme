@@ -54,12 +54,12 @@ my %documented;
 
 while ( $pod =~ /^=head2[ ]+([^\n]+)\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xmsg ) {
     my ( $names, $body ) = ( $1, $2 );
-    $documented{$names} = $body;
+    $documented{$_} = $body for split m{[ ]/[ ]}xms, $names;
 }
 for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
     my $body = $documented{$name} // q{};
-    like( $body, qr/\S/xms,                    "$name has its own documentation heading" );
-    like( $body, qr/Call:[ ]C<\Q$name\E\(/xms, "$name has a call form" );
+    like( $body, qr/\S/xms,                       "$name has its own documentation heading" );
+    like( $body, qr/[Cc]all:[ ]C<\Q$name\E\(/xms, "$name has a call form" );
     for my $part (qw(Inputs Returns Errors Example)) {
         like( $body, qr/\b\Q$part\E\b/xms, "$name documents $part" );
     }
