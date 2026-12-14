@@ -28,7 +28,13 @@ fn library(root: &Path) -> std::path::PathBuf {
     let lib = root.join("target/release/libricemath_extreme_capi.a");
     if !lib.is_file() {
         let status = Command::new("cargo")
-            .args(["build", "--release", "--offline", "-p", "ricemath-extreme-capi"])
+            .args([
+                "build",
+                "--release",
+                "--offline",
+                "-p",
+                "ricemath-extreme-capi",
+            ])
             .current_dir(root)
             .status()
             .expect("cargo runs");
@@ -63,6 +69,10 @@ fn page_examples_print_what_the_page_shows() {
         let run = Command::new(&binary).output().expect("example runs");
         assert!(run.status.success(), "example {index} failed");
         let printed = String::from_utf8_lossy(&run.stdout);
-        assert_eq!(printed.trim_end(), expected, "example {index} output differs");
+        assert_eq!(
+            printed.trim_end(),
+            expected,
+            "example {index} output differs"
+        );
     }
 }
