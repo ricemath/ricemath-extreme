@@ -6,8 +6,8 @@
 //! subtract, multiply or divide this gives the f32 result (53 bits are at least 2 * 24 + 2).
 
 use core::arch::x86_64::{
-    __m256d, _CMP_EQ_OQ, _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LT_OQ, _mm_cvtps_pd, _mm256_add_pd,
-    _mm256_and_pd, _mm256_cmp_pd, _mm256_cvtpd_ps, _mm256_div_pd, _mm256_movemask_pd,
+    __m256d, _CMP_EQ_OQ, _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LT_OQ, _mm256_add_pd,
+    _mm256_and_pd, _mm256_cmp_pd, _mm256_cvtpd_ps, _mm256_cvtps_pd, _mm256_div_pd, _mm256_movemask_pd,
     _mm256_mul_pd, _mm256_set_pd, _mm256_set1_pd, _mm256_storeu_pd, _mm256_sub_pd,
 };
 
@@ -58,7 +58,7 @@ unsafe fn avx2(op: Op, single: bool, cols: &[[f64; 4]; 4], out: &mut [f64; 4]) -
     // Rounds to the type of the caller after each operation.
     let r = |x: __m256d| {
         if single {
-            _mm_cvtps_pd(_mm256_cvtpd_ps(x))
+            _mm256_cvtps_pd(_mm256_cvtpd_ps(x))
         } else {
             x
         }

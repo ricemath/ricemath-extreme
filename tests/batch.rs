@@ -2,9 +2,11 @@
 
 mod common;
 
+use std::sync::Mutex;
+
 use common::Out;
 use ricemath_extreme::batch::{
-    BatchError, batch_kernel, gpd_mean_batch, gpd_mean_excess_batch, gpd_variance_batch,
+    BatchError, batch_kernel, force_scalar_kernel, gpd_mean_batch, gpd_mean_excess_batch, gpd_variance_batch,
 };
 use ricemath_extreme::{Error, Float, gpd_mean, gpd_mean_excess, gpd_variance};
 
@@ -48,10 +50,27 @@ fn fixture_rows<T: Float>() {
     assert!(rows > 100);
 }
 
+/// Tests that force the kernel run one at a time.
+static KERNEL: Mutex<()> = Mutex::new(());
+
+/// Runs `body` with the scalar kernel forced, then with the kernel that the processor gives.
+fn both_kernels(body: impl Fn()) {
+    let _guard = KERNEL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    body();
+    force_scalar_kernel(false);
+    let name = batch_kernel();
+    assert!(name == "scalar" || (cfg!(feature = "simd") && name == "avx2"));
+    body();
+}
+
 #[test]
 fn fixture_rows_both_types() {
-    fixture_rows::<f64>();
-    fixture_rows::<f32>();
+    both_kernels(|| {
+        fixture_rows::<f64>();
+        fixture_rows::<f32>();
+    });
 }
 
 /// Lane inputs for lane `i`; lane 3 of each run is NaN, lane 5 is infinite, lane 7 is invalid.
@@ -95,10 +114,12 @@ fn lanes<T: Float>(n: usize) {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 63, 64, 65, 200] {
-        lanes::<f64>(n);
-        lanes::<f32>(n);
-    }
+    both_kernels(|| {
+        for n in [0, 1, 3, 4, 5, 63, 64, 65, 200] {
+            lanes::<f64>(n);
+            lanes::<f32>(n);
+        }
+    });
 }
 
 #[test]
@@ -124,5 +145,5 @@ fn length_errors_write_nothing() {
     assert_eq!(e(t, w, t, t, &mut out), err("threshold", 2));
     assert_eq!(e(t, t, w, t, &mut out), err("scale", 2));
     assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
-    assert_eq!((out, batch_kernel()), ([mark; 3], "scalar"));
+    assert_eq!(out, [mark; 3]);
 }
