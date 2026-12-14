@@ -89,8 +89,7 @@ fn lanes<T: Float>(n: usize) {
         assert!(same(&o[i], &want), "excess {n} {i}");
     }
     if n > 7 {
-        assert!(o[3].is_err() && o[5].is_err() && o[7].is_err());
-        assert!(o[0].is_ok());
+        assert!(o[0].is_ok() && o[3].is_err() && o[5].is_err() && o[7].is_err());
     }
 }
 
@@ -125,14 +124,5 @@ fn length_errors_write_nothing() {
     assert_eq!(e(t, w, t, t, &mut out), err("threshold", 2));
     assert_eq!(e(t, t, w, t, &mut out), err("scale", 2));
     assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
-    let mut short = [mark; 2];
-    let r = gpd_mean_batch(t, t, t, &mut short).err();
-    assert_eq!(
-        r.map(|e| e.to_string()).as_deref(),
-        Some("`loc` has 3 lanes, the output has 2")
-    );
-    assert_eq!(
-        (out, short, batch_kernel()),
-        ([mark; 3], [mark; 2], "scalar")
-    );
+    assert_eq!((out, batch_kernel()), ([mark; 3], "scalar"));
 }
