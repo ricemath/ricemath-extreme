@@ -8,10 +8,10 @@ import test from 'node:test';
 
 test('without gprbuild every Ada step skips successfully', () => {
   const bin = mkdtempSync(join(tmpdir(), 'extreme-ada-gate-'));
-  for (const tool of ['find', 'sort']) {
+  for (const tool of ['find', 'sort', 'dirname']) {
     symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
   }
-  const result = spawnSync('/bin/bash', [resolve('ada/gate.sh')], {
+  const result = spawnSync('/bin/bash', [resolve('tools/gate.sh'), '--ada-only'], {
     env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
