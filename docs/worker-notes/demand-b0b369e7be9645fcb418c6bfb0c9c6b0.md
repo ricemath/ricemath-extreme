@@ -16,3 +16,5 @@ Microcontroller and initial Python checks passed; the gate is building the offli
 The offline Python wheel built and passed smoke checks; native extension lint and parity tests continue.
 Python native parity (989 tests), C smoke tests, and C cross-target builds passed; Go checks are running.
 Go formatting and lint passed with zero issues; race-detector tests and benchmarks continue.
+Go race-detector tests passed; cross builds are still running without a reported failure.
+The gate stopped in the existing standalone Go tar-copy step with an invalid archive; investigating the invocation before retrying.
