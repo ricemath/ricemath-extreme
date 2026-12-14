@@ -18,8 +18,4 @@ project Ricemath_Extreme is
       for Default_Switches ("Ada") use ("-gnat2022");
    end Builder;
 
-   package Prove is
-      for Proof_Switches ("Ada") use ("--level=2", "--prover=cvc5,z3,altergo");
-   end Prove;
-
 end Ricemath_Extreme;
