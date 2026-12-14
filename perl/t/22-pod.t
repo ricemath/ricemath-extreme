@@ -50,11 +50,14 @@ is( \@headings,
     '13 CPAN sections in order'
 );
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page' );
+my %documented;
+
+while ( $pod =~ /^=head2[ ]+([^\n]+)\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xmsg ) {
+    my ( $names, $body ) = ( $1, $2 );
+    $documented{$_} = $body for split m{[ ]+/[ ]+}xms, $names;
+}
 for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
-    my ($body)
-        = $pod
-        =~ /^=head2[ ]+(?:\w+[ ]+\/[ ]+)?\Q$name\E(?:[ ]+\/[ ]+\w+)?\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xms;
-    like( $body // q{}, qr/\S/xms, "$name has documentation" );
+    like( $documented{$name} // q{}, qr/\S/xms, "$name has documentation" );
 }
 my $number = $Math::RiceMath::Extreme::VERSION;
 $number =~ s/\Av//xms;

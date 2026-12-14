@@ -190,7 +190,8 @@ for my $row (@functions) {
 1;
 
 __END__
- =head1 NAME
+
+=head1 NAME
 
 Math::RiceMath::Extreme - extreme value distributions, fits, return levels and tail statistics
 
