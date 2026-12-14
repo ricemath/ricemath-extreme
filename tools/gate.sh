@@ -3,62 +3,6 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN". A missing required tool or Rust target fails the gate.
 set -euo pipefail
-ada_checks() (
-  ADA_OBJ="$PWD/target/ada"
-  ADA_X="-XRICEMATH_ADA_OBJ=$ADA_OBJ"
-  GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
-  before=$(find ada -type f -print | LC_ALL=C sort)
-
-  step "Ada: build with warnings as errors (ada/)"
-  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
-  else
-    gprbuild -j2 -P ada/ricemath_extreme.gpr -p -q "$ADA_X"
-  fi
-
-  step "Ada: gnatformat --check"
-  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
-  else
-    gnatformat --check -P ada/ricemath_extreme.gpr "$ADA_X"
-  fi
-
-  step "Ada: gnatcheck"
-  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
-  else
-    gnatcheck -P ada/ricemath_extreme.gpr "$ADA_X" --subdirs=check -rules -from=ada/gnatcheck.rules
-  fi
-
-  step "Ada: gnatprove level 2, silver, SPARK units"
-  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
-  else
-    gnatprove -P ada/ricemath_extreme.gpr "$ADA_X" --level=2 --mode=all --warnings=error --checks-as-errors=on -j2
-  fi
-
-  step "Ada: AUnit tests, Float and Long_Float"
-  if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
-  else
-    aunit_found=0
-    for d in /usr/share/gpr ${GPR_PROJECT_PATH//:/ }; do
-      if [ -f "$d/aunit.gpr" ]; then aunit_found=1; fi
-    done
-    if [ "$aunit_found" -eq 0 ]; then echo "SKIPPED: aunit"
-    else
-      gprbuild -j2 -P ada/tests/ricemath_extreme_tests.gpr -p -q "$ADA_X"
-      "$ADA_OBJ/tests/test_runner"
-    fi
-  fi
-  after=$(find ada -type f -print | LC_ALL=C sort)
-  [ "$before" = "$after" ] || fail "the Ada build left a file under ada/"
-)
-
-# Run the Ada checks alone without adding tools to PATH.
-if [ "${1:-}" = "--ada-only" ]; then
-  cd "$(dirname "$0")/.."
-  step() { printf '\n== %s\n' "$*"; }
-  fail() { printf 'Ada: ERROR: %s\n' "$*" >&2; exit 1; }
-  ada_checks
-  echo "GATE GREEN"
-  exit 0
-fi
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
@@ -542,33 +486,8 @@ if true; then
 fi
 
 step "Ada: library, style, proof and AUnit tests"
-node --input-type=module <<'ADA_GATE_TEST'
-// Exercise the Ada gate with no tools, including a host without gprbuild.
-import assert from 'node:assert/strict';
-import { mkdtempSync, symlinkSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import test from 'node:test';
-
-test('without gprbuild every Ada step skips successfully', () => {
-  const bin = mkdtempSync(join(tmpdir(), 'extreme-ada-gate-'));
-  for (const tool of ['find', 'sort', 'dirname']) {
-    symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
-  }
-  const result = spawnSync('/bin/bash', [resolve('tools/gate.sh'), '--ada-only'], {
-    env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
-  });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stderr, '');
-  assert.equal(result.stdout.trim().split('\n').at(-1), 'GATE GREEN');
-  assert.deepEqual(result.stdout.split('\n').filter(line => line.startsWith('SKIPPED:')), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: gprbuild',
-  ]);
-});
-ADA_GATE_TEST
-ada_checks
+bash ada/gate.sh --self-test
+bash ada/gate.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown

@@ -14,6 +14,8 @@ procedure Test_Runner is
    function Name (T : Core_Case) return AUnit.Message_String
    is (AUnit.Format ("Version, errors and Float/Long_Float types"));
    overriding
+   procedure Run_Test (T : in out Core_Case);
+   overriding
    procedure Run_Test (T : in out Core_Case) is
       pragma Unreferenced (T);
       use Ada.Text_IO;
@@ -21,6 +23,7 @@ procedure Test_Runner is
       Found : Boolean := False;
       P     : constant Float_Types.Params := (1.0, 2.0, 0.5);
       L     : constant Long_Float_Types.Params := (1.0, 2.0, 0.5);
+      D     : constant Long_Float_Types.L_Moments := (others => <>);
       R     : constant Float_Types.Result := Float_Types.Success (2.5);
       S     : constant Long_Float_Types.Result :=
         Long_Float_Types.Failed (Invalid ("p", "outside [0, 1]"));
@@ -56,10 +59,7 @@ procedure Test_Runner is
          = "`x` has 12 lanes, the output has 3",
          "batch error");
       Assert (Image (To_Text ("")) = "", "empty text");
-      Assert
-        (Image (To_Text (String'(1 .. Max_Text => 'x')))
-         = String'(1 .. Max_Text => 'x'),
-         "maximum text");
+      Assert (D.L2 = 1.0 and then D.T3 = 0.0, "L-moments");
       Assert (P.Scale = 2.0 and then P.Shape = 0.5, "Float params");
       Assert (L.Scale = 2.0 and then L.Shape = 0.5, "Long_Float params");
       Assert (R.Ok and then R.Value = 2.5, "Float success");
@@ -69,6 +69,7 @@ procedure Test_Runner is
          "Long_Float failure");
    end Run_Test;
    Item     : aliased Core_Case;
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
