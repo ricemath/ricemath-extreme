@@ -43,3 +43,5 @@ Monitoring the final gate rerun with build-tree runtime settings. All requested 
 Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
 Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
 Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
+Monitoring the final gate rerun with build-tree runtime settings. All requested Perl changes and their tests are complete.
+Finished: strict version, cross-platform loader, metadata, distribution documents, standalone-safe tests, and tarball gate check are implemented. Perl syntax/POD/lint/format/replay/metadata/tarball checks passed; native and bare tarball modes passed. Final full gate passed every step through XLL build/lint, then exited 1 because Wine cannot create /run/user/1000/wine/server-802-1600740 on this read-only filesystem. GATE GREEN could not be obtained here. No publication performed.
