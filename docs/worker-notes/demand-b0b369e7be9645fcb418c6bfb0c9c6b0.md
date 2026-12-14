@@ -5,3 +5,5 @@ Read the inherited POD/test; expanding per-export structure and regression check
 The strengthened test failed on the inherited combined headings; all 102 exports now have separate full entries and verbatim examples.
 The native SYNOPSIS and standalone tarball test pass. Full gate is running; executable module code remains byte-identical.
 All 102 function examples executed successfully through the native library; POD checker and formatting pass.
+Compacted f32 notes with direct links to their full domain/result/error rules to respect the row line limit; dedicated headings and examples remain.
+Final documentation layout is within 800 added lines including the POD test; the gate continues through Rust checks.

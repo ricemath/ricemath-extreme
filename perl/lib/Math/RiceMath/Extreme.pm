@@ -241,7 +241,6 @@ Each entry inherits the input and error rules in this section and L</ERRORS>. Ba
 =head2 gev_pdf
 
 Tells you how tightly the probability packs near a value. Use it to draw the curve. Call: C<gev_pdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The density, in 1 / (data unit). It is 0 beyond the end of the curve. Errors: An input is not finite, or C<scale> is 0 or below. It also fails when the result is too large for the number type. Example:
 
     printf "%.6f\n", gev_pdf(12, 10, 2, 0.1);
@@ -253,7 +252,6 @@ Single precision form of L</gev_pdf>. Call: C<gev_pdf_f32(x, loc, scale, shape)>
 =head2 gev_ln_pdf
 
 Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: C<gev_ln_pdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The natural log of the density in inverse data units. Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<x> is outside the range of the curve, because the density is 0 there. Example:
 
     printf "%.6f\n", gev_ln_pdf(12, 10, 2, 0.1);
@@ -265,7 +263,6 @@ Single precision form of L</gev_ln_pdf>. Call: C<gev_ln_pdf_f32(x, loc, scale, s
 =head2 gev_cdf
 
 Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is. Call: C<gev_cdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). A probability from 0 to 1. Errors: An input is not finite, or C<scale> is 0 or below. Example:
 
     printf "%.6f\n", gev_cdf(12, 10, 2, 0.1);
@@ -277,7 +274,6 @@ Single precision form of L</gev_cdf>. Call: C<gev_cdf_f32(x, loc, scale, shape)>
 =head2 gev_sf
 
 Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level. Call: C<gev_sf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). A probability from 0 to 1. Errors: An input is not finite, or C<scale> is 0 or below. Example:
 
     printf "%.6f\n", gev_sf(12, 10, 2, 0.1);
@@ -289,7 +285,6 @@ Single precision form of L</gev_sf>. Call: C<gev_sf_f32(x, loc, scale, shape)>. 
 =head2 gev_quantile
 
 Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: C<gev_quantile(p, loc, scale, shape)>.
-
 Inputs: C<p>: the cumulative probability; From 0 to 1, with 0 and 1 allowed. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The value (data unit) that a block maximum stays below with probability C<p>. Errors: C<p> is not from 0 to 1, or another input is not finite, or C<scale> is 0 or below. It also fails when the curve has no end at that C<p>: C<p> of 0 with a shape of 0 or below, and C<p> of 1 with a shape of 0 or above. Example:
 
     printf "%.6f\n", gev_quantile(0.9, 10, 2, 0.1);
@@ -301,7 +296,6 @@ Single precision form of L</gev_quantile>. Call: C<gev_quantile_f32(p, loc, scal
 =head2 gpd_pdf
 
 Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve. Call: C<gpd_pdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The density, in 1 / (data unit). It is 0 below C<loc> and beyond the top limit. Errors: An input is not finite, or C<scale> is 0 or below. Example:
 
     printf "%.6f\n", gpd_pdf(12, 10, 2, 0.1);
@@ -313,7 +307,6 @@ Single precision form of L</gpd_pdf>. Call: C<gpd_pdf_f32(x, loc, scale, shape)>
 =head2 gpd_ln_pdf
 
 Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: C<gpd_ln_pdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The natural log of the density in inverse data units. Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<x> is outside the range of the curve, because the density is 0 there. Example:
 
     printf "%.6f\n", gpd_ln_pdf(12, 10, 2, 0.1);
@@ -325,7 +318,6 @@ Single precision form of L</gpd_ln_pdf>. Call: C<gpd_ln_pdf_f32(x, loc, scale, s
 =head2 gpd_cdf
 
 Tells you the chance that a value above the threshold is at most C<x>. Use it to find how likely a level is. Call: C<gpd_cdf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). A probability from 0 to 1. It is 0 below C<loc> and 1 beyond the top limit. Errors: An input is not finite, or C<scale> is 0 or below. Example:
 
     printf "%.6f\n", gpd_cdf(12, 10, 2, 0.1);
@@ -337,7 +329,6 @@ Single precision form of L</gpd_cdf>. Call: C<gpd_cdf_f32(x, loc, scale, shape)>
 =head2 gpd_sf
 
 Tells you the chance that a value above the threshold is also above C<x>. Use it to find how likely an excess is. Call: C<gpd_sf(x, loc, scale, shape)>.
-
 Inputs: C<x>: the value to look at; Finite. C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). A probability from 0 to 1. It is 1 below C<loc> and 0 beyond the top limit. Errors: An input is not finite, or C<scale> is 0 or below. Example:
 
     printf "%.6f\n", gpd_sf(12, 10, 2, 0.1);
@@ -349,7 +340,6 @@ Single precision form of L</gpd_sf>. Call: C<gpd_sf_f32(x, loc, scale, shape)>. 
 =head2 gpd_quantile
 
 Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: C<gpd_quantile(p, loc, scale, shape)>.
-
 Inputs: C<p>: the cumulative probability; From 0 to 1, with 0 and 1 allowed. C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The value (data unit) that an excess stays below with probability C<p>. Errors: C<p> is not from 0 to 1, or another input is not finite, or C<scale> is 0 or below. It also fails when C<p> is 1 and the curve has no top limit (shape of 0 or above). Example:
 
     printf "%.6f\n", gpd_quantile(0.9, 10, 2, 0.1);
@@ -361,7 +351,6 @@ Single precision form of L</gpd_quantile>. Call: C<gpd_quantile_f32(p, loc, scal
 =head2 gev_log_likelihood
 
 Scores how well a GEV curve fits your block maxima. A higher score is a better fit. Call: C<gev_log_likelihood(data, loc, scale, shape)>.
-
 Inputs: C<data>: your block maxima, in any order; At least 1 value, all finite. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The sum of log densities in the chosen data unit. Errors: C<data> is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is outside the range of the curve. Example:
 
     printf "%.6f\n", gev_log_likelihood([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1);
@@ -373,7 +362,6 @@ Single precision form of L</gev_log_likelihood>. Call: C<gev_log_likelihood_f32(
 =head2 gpd_log_likelihood
 
 Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit. Call: C<gpd_log_likelihood(data, threshold, scale, shape)>.
-
 Inputs: C<data>: your values, in any order; At least 1 value, all finite and all inside the range of the curve. C<threshold>: the high value that you chose; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The sum of log densities in the chosen data unit. Errors: C<data> is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is below the threshold or beyond the top limit of the curve. Example:
 
     printf "%.6f\n", gpd_log_likelihood([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1);
@@ -385,7 +373,6 @@ Single precision form of L</gpd_log_likelihood>. Call: C<gpd_log_likelihood_f32(
 =head2 gev_r_largest_log_likelihood
 
 Scores how well a GEV curve fits the r largest values of each block. Call: C<gev_r_largest_log_likelihood(data, r, loc, scale, shape)>.
-
 Inputs: Use a positive integer r. Data length must be a nonzero multiple of r. Each block is in descending order. Values must be inside the GEV support. Outside support gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gev_r_largest_log_likelihood([9.0, 8.1, 10.2, 9.6, 11.5, 10.9, 13.8, 12.4], 2, 10, 2, 0.1);
@@ -397,7 +384,6 @@ Single precision form of L</gev_r_largest_log_likelihood>. Call: C<gev_r_largest
 =head2 point_process_log_likelihood
 
 Scores how well a curve fits the points above a threshold, with their number in each block. Call: C<point_process_log_likelihood(data, threshold, blocks, loc, scale, shape)>.
-
 Inputs: All numeric inputs must be finite. Data may be empty. Each value must exceed threshold. C<blocks> must be positive. Threshold and data must be in the GEV support; otherwise C<NoValue> is thrown. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", point_process_log_likelihood([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 10, 10, 2, 0.1);
@@ -409,7 +395,6 @@ Single precision form of L</point_process_log_likelihood>. Call: C<point_process
 =head2 gev_score
 
 Gives the slope of the GEV log-likelihood for each of the three numbers. Call: C<gev_score(data, loc, scale, shape)>.
-
 Inputs: Use at least one finite observation, in any order, inside the GEV support. Outside support gives C<NoValue>. The array holds derivatives in (loc, scale, shape) order. Returns an array ref [loc, scale, shape]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gev_score([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -421,7 +406,6 @@ Single precision form of L</gev_score>. Call: C<gev_score_f32(data, loc, scale, 
 =head2 gev_observed_information
 
 Gives how sharply the GEV log-likelihood bends at a fit. Call: C<gev_observed_information(data, loc, scale, shape)>.
-
 Inputs: Use the same domains as L</gev_score>. Returns rows in (loc, scale, shape) order. This is negative log-likelihood curvature. Invert it before using it as a covariance. Returns an array ref 3 by 3 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gev_observed_information([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};
@@ -433,7 +417,6 @@ Single precision form of L</gev_observed_information>. Call: C<gev_observed_info
 =head2 gpd_score
 
 Gives the slope of the GPD log-likelihood for scale and shape. Call: C<gpd_score(data, threshold, scale, shape)>.
-
 Inputs: Use at least one finite observation, in any order, inside the GPD support. Outside support gives C<NoValue>. The array holds derivatives in (scale, shape) order. Returns an array ref [scale, shape]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_score([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -445,7 +428,6 @@ Single precision form of L</gpd_score>. Call: C<gpd_score_f32(data, threshold, s
 =head2 gpd_observed_information
 
 Gives how sharply the GPD log-likelihood bends at a fit. Call: C<gpd_observed_information(data, threshold, scale, shape)>.
-
 Inputs: Use the same domains as L</gpd_score>. Returns rows in (scale, shape) order. This is negative log-likelihood curvature. It has no rate entry. Invert it before using it as a covariance. Returns an array ref 2 by 2 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_observed_information([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};
@@ -457,7 +439,6 @@ Single precision form of L</gpd_observed_information>. Call: C<gpd_observed_info
 =head2 gpd_fit_mle
 
 Finds the GPD curve that gets the best likelihood score on the values above a threshold. Call: C<gpd_fit_mle(data, threshold)>.
-
 Inputs: C<data>: your values, in any order; At least 3 values, all finite and all at least the threshold, not all equal. C<threshold>: the high value that you chose; Finite. Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fitted C<loc> (equal to the threshold), C<scale> and C<shape>. Errors: C<threshold> is not finite, C<data> has fewer than 3 values or has a value that is not finite, or a value is below the threshold. It also fails when all values are equal, or when the search does not converge. Example:
 
     my $r = gpd_fit_mle([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};
@@ -469,7 +450,6 @@ Single precision form of L</gpd_fit_mle>. Call: C<gpd_fit_mle_f32(data, threshol
 =head2 gpd_profile_log_likelihood
 
 Gives the best scale and the log-likelihood for one fixed shape. Call: C<gpd_profile_log_likelihood(data, threshold, shape)>.
-
 Inputs: Use the data and threshold domains of L</gpd_fit_mle>. C<shape> must be finite. A shape at or below -1 gives C<NoValue>. Constant data, an unusable start or overflow gives C<NoValue>. A failed Newton search gives C<NoConvergence>. Returns [fitted scale, profile log-likelihood]. Returns an array ref [scale, log_likelihood]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_profile_log_likelihood([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -481,7 +461,6 @@ Single precision form of L</gpd_profile_log_likelihood>. Call: C<gpd_profile_log
 =head2 gpd_shape_profile_interval
 
 Gives a range for the shape from the profile log-likelihood. Call: C<gpd_shape_profile_interval(data, threshold, critical)>.
-
 Inputs: Use the data and threshold domains of L</gpd_fit_mle>. C<critical> must be finite and positive. Returns shape endpoints with likelihood-ratio deviance critical. Constant data, an unavailable fit or a missing crossing gives C<NoValue>. A failed solve gives C<NoConvergence>. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_shape_profile_interval([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -493,7 +472,6 @@ Single precision form of L</gpd_shape_profile_interval>. Call: C<gpd_shape_profi
 =head2 gev_mean
 
 Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average. Call: C<gev_mean(loc, scale, shape)>.
-
 Inputs: C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1. Returns a number (Perl float). The mean (data unit). Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1 or above, because the mean is then infinite. Example:
 
     printf "%.6f\n", gev_mean(10, 2, 0.1);
@@ -505,7 +483,6 @@ Single precision form of L</gev_mean>. Call: C<gev_mean_f32(loc, scale, shape)>.
 =head2 gev_variance
 
 Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year. Call: C<gev_variance(loc, scale, shape)>.
-
 Inputs: C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1/2. Returns a number (Perl float). The variance (data unit squared). Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1/2 or above, because the variance is then infinite. Example:
 
     printf "%.6f\n", gev_variance(10, 2, 0.1);
@@ -517,7 +494,6 @@ Single precision form of L</gev_variance>. Call: C<gev_variance_f32(loc, scale, 
 =head2 gpd_mean
 
 Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold. Call: C<gpd_mean(loc, scale, shape)>.
-
 Inputs: C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1. Returns a number (Perl float). The mean (data unit). Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1 or above, because the mean is then infinite. Example:
 
     printf "%.6f\n", gpd_mean(10, 2, 0.1);
@@ -529,7 +505,6 @@ Single precision form of L</gpd_mean>. Call: C<gpd_mean_f32(loc, scale, shape)>.
 =head2 gpd_variance
 
 Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other. Call: C<gpd_variance(loc, scale, shape)>.
-
 Inputs: C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1/2. Returns a number (Perl float). The variance (data unit squared). Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1/2 or above, because the variance is then infinite. Example:
 
     printf "%.6f\n", gpd_variance(10, 2, 0.1);
@@ -541,7 +516,6 @@ Single precision form of L</gpd_variance>. Call: C<gpd_variance_f32(loc, scale, 
 =head2 gev_l_moments
 
 Tells you the L-moments of a GEV curve. Use it to compare a curve with the L-moments of your data. Call: C<gev_l_moments(loc, scale, shape)>.
-
 Inputs: C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1. Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The four L-moment fields, in data units except C<t3>. Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1 or above, because the L-moments are then infinite. Example:
 
     my $r = gev_l_moments(10, 2, 0.1); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};
@@ -553,7 +527,6 @@ Single precision form of L</gev_l_moments>. Call: C<gev_l_moments_f32(loc, scale
 =head2 gpd_l_moments
 
 Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data. Call: C<gpd_l_moments(loc, scale, shape)>.
-
 Inputs: C<loc>: the threshold; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1. Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The four L-moment fields, in data units except C<t3>. Errors: An input is not finite, or C<scale> is 0 or below. It also fails when C<shape> is 1 or above, because the L-moments are then infinite. Example:
 
     my $r = gpd_l_moments(10, 2, 0.1); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};
@@ -565,7 +538,6 @@ Single precision form of L</gpd_l_moments>. Call: C<gpd_l_moments_f32(loc, scale
 =head2 gev_l_kurtosis
 
 Gives the L-kurtosis of a GEV curve for a shape. Call: C<gev_l_kurtosis(shape)>.
-
 Inputs: All numeric inputs must be finite. C<shape> must be below 1; otherwise C<NoValue> is thrown. Returns the dimensionless ratio of the fourth to the second L-moment. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gev_l_kurtosis(0.1);
@@ -577,7 +549,6 @@ Single precision form of L</gev_l_kurtosis>. Call: C<gev_l_kurtosis_f32(shape)>.
 =head2 gpd_l_kurtosis
 
 Gives the L-kurtosis of a GPD curve for a shape. Call: C<gpd_l_kurtosis(shape)>.
-
 Inputs: All numeric inputs must be finite. C<shape> must be below 1; otherwise C<NoValue> is thrown. Returns the dimensionless ratio of the fourth to the second L-moment. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gpd_l_kurtosis(0.1);
@@ -589,7 +560,6 @@ Single precision form of L</gpd_l_kurtosis>. Call: C<gpd_l_kurtosis_f32(shape)>.
 =head2 gev_return_level
 
 Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood". Call: C<gev_return_level(period, loc, scale, shape)>.
-
 Inputs: C<period>: finite, above 1; a count of blocks. C<loc>: where the curve sits; Finite. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The return level (data unit). Errors: C<period> is not finite or is 1 or below, or a curve number is not valid. It also fails when the result is too large for the number type. Example:
 
     printf "%.6f\n", gev_return_level(100, 10, 2, 0.1);
@@ -601,7 +571,6 @@ Single precision form of L</gev_return_level>. Call: C<gev_return_level_f32(peri
 =head2 gpd_return_level
 
 Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold. Call: C<gpd_return_level(period, rate, threshold, scale, shape)>.
-
 Inputs: C<period>: finite, above 0; a count of observations. C<rate>: the share of observations above the threshold; Finite, above 0, at most 1. C<threshold>: finite; in data units. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite. Returns a number (Perl float). The return level (data unit). Errors: An input is not valid. It also fails when C<period> times C<rate> is below 1, because the level would be below the threshold. Example:
 
     printf "%.6f\n", gpd_return_level(100, 0.1, 5, 2, 0.1);
@@ -613,7 +582,6 @@ Single precision form of L</gpd_return_level>. Call: C<gpd_return_level_f32(peri
 =head2 gev_return_level_gradient
 
 Gives how the return level changes when each GEV number changes. Call: C<gev_return_level_gradient(period, loc, scale, shape)>.
-
 Inputs: Use the domains of L</gev_return_level>. Returns three derivatives in (loc, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gev_return_level_gradient(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -625,7 +593,6 @@ Single precision form of L</gev_return_level_gradient>. Call: C<gev_return_level
 =head2 gev_return_level_variance
 
 Gives the variance of the return level from the covariance of the fit. Call: C<gev_return_level_variance(period, loc, scale, shape, cov)>.
-
 Inputs: Use the domains of L</gev_return_level>. C<cov> is a finite symmetric 3 by 3 array reference in (loc, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gev_return_level_variance(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);
@@ -637,7 +604,6 @@ Single precision form of L</gev_return_level_variance>. Call: C<gev_return_level
 =head2 gpd_return_level_gradient
 
 Gives how the GPD return level changes when each number changes. Call: C<gpd_return_level_gradient(period, rate, threshold, scale, shape)>.
-
 Inputs: Use the domains of L</gpd_return_level>. Returns three derivatives in (rate, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_return_level_gradient(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -649,7 +615,6 @@ Single precision form of L</gpd_return_level_gradient>. Call: C<gpd_return_level
 =head2 gpd_return_level_variance
 
 Gives the variance of the GPD return level from the covariance of the fit. Call: C<gpd_return_level_variance(period, rate, threshold, scale, shape, cov)>.
-
 Inputs: Use the domains of L</gpd_return_level>. C<cov> is a finite symmetric 3 by 3 array reference in (rate, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gpd_return_level_variance(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);
@@ -661,7 +626,6 @@ Single precision form of L</gpd_return_level_variance>. Call: C<gpd_return_level
 =head2 gev_return_period
 
 Gives the return period of a level. Call: C<gev_return_period(level, loc, scale, shape)>.
-
 Inputs: All numeric inputs must be finite. Returns the period in blocks. At or above an upper support end, or on overflow, throws C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gev_return_period(16, 10, 2, 0.1);
@@ -673,7 +637,6 @@ Single precision form of L</gev_return_period>. Call: C<gev_return_period_f32(le
 =head2 gpd_return_period
 
 Gives the return period of a level in a GPD model. Call: C<gpd_return_period(level, rate, threshold, scale, shape)>.
-
 Inputs: All numeric inputs must be finite. C<rate> must be in (0, 1]. Level must be at least threshold. Returns the period in observations. At or above the upper support end, or on overflow, throws C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", gpd_return_period(16, 0.1, 5, 2, 0.1);
@@ -685,7 +648,6 @@ Single precision form of L</gpd_return_period>. Call: C<gpd_return_period_f32(le
 =head2 gev_return_level_interval
 
 Gives a range for the return level. Call: C<gev_return_level_interval(period, loc, scale, shape, cov, z)>.
-
 Inputs: Use the domains of L</gev_return_level_variance>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gev_return_level_interval(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -697,7 +659,6 @@ Single precision form of L</gev_return_level_interval>. Call: C<gev_return_level
 =head2 gpd_return_level_interval
 
 Gives a range for the GPD return level. Call: C<gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z)>.
-
 Inputs: Use the domains of L</gpd_return_level_variance>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     my $r = gpd_return_level_interval(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};
@@ -709,7 +670,6 @@ Single precision form of L</gpd_return_level_interval>. Call: C<gpd_return_level
 =head2 sample_l_moments
 
 Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve. Call: C<sample_l_moments(data)>.
-
 Inputs: C<data>: your sample, in ascending order; At least 3 values, all finite. Returns a hash ref with the keys C<l1>, C<l2>, C<l3> and C<t3> (numbers). The four L-moment fields. Errors: C<data> has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when all values are equal. Example:
 
     my $r = sample_l_moments([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "l1=%.6f l2=%.6f l3=%.6f t3=%.6f\n", @{$r}{qw(l1 l2 l3 t3)};
@@ -721,7 +681,6 @@ Single precision form of L</sample_l_moments>. Call: C<sample_l_moments_f32(data
 =head2 gev_fit_pwm
 
 Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples. Call: C<gev_fit_pwm(data)>.
-
 Inputs: C<data>: your block maxima, in ascending order; At least 3 values, all finite. Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fitted C<loc>, C<scale> and C<shape>. Errors: C<data> has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when the spread of the data is 0, or when the fit has no solution. Example:
 
     my $r = gev_fit_pwm([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};
@@ -733,7 +692,6 @@ Single precision form of L</gev_fit_pwm>. Call: C<gev_fit_pwm_f32(data)>. Inputs
 =head2 gpd_fit_pwm
 
 Finds the GPD curve that suits the values above a threshold. It is quick and stable. Call: C<gpd_fit_pwm(data, threshold)>.
-
 Inputs: C<data>: your values, in ascending order; At least 3 values, all finite and all at least the threshold. C<threshold>: the high value that you chose; Finite. Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fitted C<loc> (equal to the threshold), C<scale> and C<shape>. Errors: C<threshold> is not finite, C<data> has fewer than 3 values, has a value that is not finite or is not in ascending order, or a value is below the threshold. It also fails when the spread of the excesses is 0, or when the fitted shape is 1 or above. Example:
 
     my $r = gpd_fit_pwm([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};
@@ -745,7 +703,6 @@ Single precision form of L</gpd_fit_pwm>. Call: C<gpd_fit_pwm_f32(data, threshol
 =head2 gev_fit_mle
 
 Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit. Call: C<gev_fit_mle(data)>.
-
 Inputs: C<data>: your block maxima, in any order; At least 3 values, all finite, not all equal. Returns a hash ref with the keys C<loc>, C<scale> and C<shape> (numbers). The fitted C<loc>, C<scale> and C<shape>. Errors: C<data> has fewer than 3 values or has a value that is not finite. It also fails when all values are equal, or when the search does not converge. Example:
 
     my $r = gev_fit_mle([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9]); printf "loc=%.6f scale=%.6f shape=%.6f\n", @{$r}{qw(loc scale shape)};
@@ -757,7 +714,6 @@ Single precision form of L</gev_fit_mle>. Call: C<gev_fit_mle_f32(data)>. Inputs
 =head2 runs_cluster_count
 
 Counts the clusters of values above a threshold. Call: C<runs_cluster_count(data, threshold, run)>.
-
 Inputs: Use at least two observations in time order. C<run> is an integer at least 1. A cluster starts after at least run non-exceedances. No exceedances gives zero. Returns a non-negative integer. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     print runs_cluster_count([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2), "\n";
@@ -769,7 +725,6 @@ Single precision form of L</runs_cluster_count>. Call: C<runs_cluster_count_f32(
 =head2 runs_extremal_index
 
 Estimates how much extreme values come in groups. Call: C<runs_extremal_index(data, threshold, run)>.
-
 Inputs: Use the domains of L</runs_cluster_count>. Returns clusters divided by exceedances. No exceedances gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", runs_extremal_index([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);
@@ -781,7 +736,6 @@ Single precision form of L</runs_extremal_index>. Call: C<runs_extremal_index_f3
 =head2 intervals_extremal_index
 
 Estimates how much extreme values come in groups, from the gaps between them. Call: C<intervals_extremal_index(data, threshold)>.
-
 Inputs: Use at least two observations in time order. Returns an estimate from the gaps between exceedances, capped at 1. Fewer than two exceedances or a zero denominator gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", intervals_extremal_index([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5);
@@ -793,7 +747,6 @@ Single precision form of L</intervals_extremal_index>. Call: C<intervals_extrema
 =head2 mean_excess
 
 Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts. Call: C<mean_excess(data, threshold)>.
-
 Inputs: C<data>: your values, in any order; At least 1 value, all finite. C<threshold>: finite; in data units. Returns a number (Perl float). The average excess (data unit). Errors: C<data> is empty or has a value that is not finite, or C<threshold> is not finite. It also fails when no value is above the threshold. Example:
 
     printf "%.6f\n", mean_excess([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5);
@@ -805,7 +758,6 @@ Single precision form of L</mean_excess>. Call: C<mean_excess_f32(data, threshol
 =head2 gpd_mean_excess
 
 Tells you the average distance above a level for a GPD curve. Compare it with C<mean_excess> of your data to check the fit. Call: C<gpd_mean_excess(level, threshold, scale, shape)>.
-
 Inputs: C<level>: finite, at least the threshold; in data units. C<threshold>: finite; in data units. C<scale>: how wide the curve is; Finite, above 0. C<shape>: how heavy the tail is; Finite, below 1. Returns a number (Perl float). The average excess (data unit). Errors: An input is not finite, C<scale> is 0 or below, or C<level> is below C<threshold>. It also fails when C<shape> is 1 or above, or when the curve has no values above C<level>. Example:
 
     printf "%.6f\n", gpd_mean_excess(16, 5, 2, 0.1);
@@ -817,7 +769,6 @@ Single precision form of L</gpd_mean_excess>. Call: C<gpd_mean_excess_f32(level,
 =head2 hill_estimator
 
 Estimates the tail shape from the k largest values. Call: C<hill_estimator(data, k)>.
-
 Inputs: Use ascending data and an integer C<1 E<lt>= k E<lt> data length>. The tail threshold must be positive; otherwise C<NoValue> is thrown. Returns a dimensionless tail index. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", hill_estimator([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 3);
@@ -829,7 +780,6 @@ Single precision form of L</hill_estimator>. Call: C<hill_estimator_f32(data, k)
 =head2 moment_estimator
 
 Estimates the tail shape from the k largest values, also for a short tail. Call: C<moment_estimator(data, k)>.
-
 Inputs: Use ascending data and an integer C<1 E<lt>= k E<lt> data length>. A nonpositive tail threshold or degenerate log moments gives C<NoValue>. Returns a dimensionless tail index. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", moment_estimator([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 3);
@@ -841,7 +791,6 @@ Single precision form of L</moment_estimator>. Call: C<moment_estimator_f32(data
 =head2 pickands_estimator
 
 Estimates the tail shape from three order values. Call: C<pickands_estimator(data, k)>.
-
 Inputs: Use ascending data, an integer C<k E<gt>= 1>, and C<4*k E<lt>= data length>. Adjacent rank gaps must be positive; otherwise C<NoValue> is thrown. Returns a dimensionless tail index. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example:
 
     printf "%.6f\n", pickands_estimator([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 2);
