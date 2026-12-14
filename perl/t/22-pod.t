@@ -58,7 +58,7 @@ while ( $pod =~ /^=head2[ ]+([^\n]+)\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xmsg ) {
 }
 for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
     my $body = $documented{$name} // q{};
-    like( $body, qr/\S/xms, "$name has its own documentation heading" );
+    like( $body, qr/\S/xms,                    "$name has its own documentation heading" );
     like( $body, qr/Call:[ ]C<\Q$name\E\(/xms, "$name has a call form" );
     for my $part (qw(Inputs Returns Errors Example)) {
         like( $body, qr/\b\Q$part\E\b/xms, "$name documents $part" );
