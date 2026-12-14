@@ -54,10 +54,15 @@ my %documented;
 
 while ( $pod =~ /^=head2[ ]+([^\n]+)\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xmsg ) {
     my ( $names, $body ) = ( $1, $2 );
-    $documented{$_} = $body for split m{[ ]+/[ ]+}xms, $names;
+    $documented{$names} = $body;
 }
 for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
-    like( $documented{$name} // q{}, qr/\S/xms, "$name has documentation" );
+    my $body = $documented{$name} // q{};
+    like( $body, qr/\S/xms, "$name has its own documentation heading" );
+    like( $body, qr/Call:[ ]C<\Q$name\E\(/xms, "$name has a call form" );
+    for my $part (qw(Inputs Returns Errors Example)) {
+        like( $body, qr/\b\Q$part\E\b/xms, "$name documents $part" );
+    }
 }
 my $number = $Math::RiceMath::Extreme::VERSION;
 $number =~ s/\Av//xms;
@@ -86,6 +91,11 @@ subtest 'execute SYNOPSIS' => sub {
     my $success = close $pipe;
     ok( $success, 'SYNOPSIS exits zero' );
     like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints results' );
+    my ($expected) = $synopsis =~ /The[ ]output[ ]is:\n\n((?:[ ]{2}[^\n]*\n)+)/xms;
+    ok( defined $expected, 'SYNOPSIS states its output' );
+    $expected //= q{};
+    $expected =~ s/^[ ]{2}//xmsg;
+    is( $output, $expected, 'SYNOPSIS output equals the documented results' );
     done_testing;
 };
 done_testing;
