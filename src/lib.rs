@@ -40,7 +40,8 @@
 //! assert!((p - 0.99).abs() < 1e-15);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
@@ -54,6 +55,12 @@ mod generated {
 }
 
 pub mod batch;
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+mod simd {
+    // The only module with unsafe code: AVX2 intrinsics need `unsafe` to call and to store.
+    #[expect(unsafe_code, reason = "AVX2 intrinsics: each unsafe block has a SAFETY comment")]
+    pub(crate) mod x86_64;
+}
 pub mod gev;
 pub mod gev_mle;
 pub mod gpd;
