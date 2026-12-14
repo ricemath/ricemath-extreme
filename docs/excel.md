@@ -1821,6 +1821,8 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ### Status
 
+The add-in is implemented and private. Nothing is published to AppSource or npm. The native Windows [Excel XLL chain](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel-xll.md) follows this Office.js chain. This add-in calls the [WebAssembly wrapper](https://github.com/ricemath/ricemath-extreme/blob/main/docs/wasm.md) and needs Excel custom functions and shared runtime support. Node checks do not prove host compatibility.
+
 ### Function index with Rust names
 
 All inputs must be finite numbers. `U` is the unit of your data. The library does not convert units. The shape (`xi`) has no unit. A positive shape means a heavy upper tail. At shape 0, GEV is the Gumbel curve and GPD is the exponential curve. A range is read row by row. The library does not sort it and does not subtract the threshold. Functions on sorted data need ascending order. Functions on time series need time order. Tail estimators need positive tail values and tail gaps that are not all equal.
@@ -1881,9 +1883,54 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 ### How it works
 
+The manifest selects [functions.html](https://github.com/ricemath/ricemath-extreme/blob/main/excel/src/functions.html), a shared runtime page that loads Office.js and the compiled `excel/src/register.js`. After `Office.onReady`, registration fetches the wasm module, loads the wrapper, calls `setEngine`, installs the error factory and associates every function id. Rust runs in wasm and uses `libm`. `excel/tools/addin.mjs` generates [functions.json](https://github.com/ricemath/ricemath-extreme/blob/main/excel/generated/functions.json) from the `@customfunction`, `@param` and `@returns` JSDoc. Do not edit that file by hand. The build writes the manifest, the page, the metadata, the compiled TypeScript, the wrapper and the wasm module. The adapter uses `f64`, flattens ranges and converts result structures. There is no runtime npm dependency.
+
 ### Build and sideload
 
+These are owner steps. The gate does not run them. Use a supported Excel host, Node 22 or later with TypeScript stripping, and the Rust wasm target. From the repository root:
+
+```sh
+rustup target add wasm32-unknown-unknown
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm target/wasm/ricemath_extreme_wasm.wasm
+node excel/tools/addin.mjs build target/excel/dist
+```
+
+Serve the whole `target/excel/dist` folder over HTTPS on `localhost:3000` with a certificate that Excel trusts. The URLs in [manifest.xml](https://github.com/ricemath/ricemath-extreme/blob/main/excel/manifest.xml) are local sideloading placeholders, not deployed addresses.
+
+In Excel, use **Insert > Add-ins > Upload My Add-in**, select `target/excel/dist/manifest.xml`, then enter `=EXTREME.GEV_CDF(0,0,1,0)`. Host and account policies can decide whether upload is available.
+
+Online manifest validation is a separate owner check. The gate does not run it:
+
+```sh
+office-addin-manifest validate target/excel/dist/manifest.xml
+```
+
 ### Lint and tests
+
+The owner installs the host JavaScript tools outside the repository:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+```
+
+`RICEMATH_JS_TOOLS` selects another host tool prefix. The gate never runs `npm install`. TypeScript is erasable and strictly typed. Lint exceptions use `// eslint-disable-next-line <rule> -- <reason>` on the smallest necessary line.
+
+Run the declared project gate from the checkout:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The Excel gate steps check the generated metadata, `tsc --strict --noEmit`, strict typescript-eslint, `prettier --check`, the manifest, the Node tests and the add-in build. Success ends with `GATE GREEN`. Every `excel/tests/*.test.ts` runs: native f64 replay, ranges, spill layouts, errors, metadata, manifest and documentation. Focused checks need wasm but no Excel:
+
+```sh
+RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
+```
+
+Documentation tests take less than one minute.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
