@@ -60,6 +60,56 @@ A formula goes in one cell. The first four formulas give a result. The last two 
 
 The program below prints these formulas with their results. A test runs it and compares the output.
 
+```ts
+/** Print Excel formulas using the same f64 dispatch as the add-in. */
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/extreme.js";
+import { setEngine } from "../src/engine.ts";
+import * as f from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path) throw new Error("usage: node excel/examples/example.ts <module.wasm>");
+setEngine(await load(await readFile(path)));
+
+function cell(formula: string, calculate: () => number): void {
+  let value: string;
+  try {
+    value = calculate().toPrecision(12);
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !("code" in error)) throw error;
+    if (error.code !== "#NUM!" && error.code !== "#VALUE!") throw error;
+    value = `${error.code} (${error.message})`;
+  }
+  console.log(`${formula.padEnd(65)} | ${value}`);
+}
+
+console.log(`${"Formula".padEnd(65)} | Value (12 significant digits) or error (hover message)`);
+cell("=EXTREME.GEV_CDF(0,0,1,0)", (): number => f.gev_cdf(0, 0, 1, 0));
+cell("=EXTREME.GPD_QUANTILE(0.9,0,2,0.1)", (): number => f.gpd_quantile(0.9, 0, 2, 0.1));
+cell("=EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1)", (): number => f.gev_return_level(100, 10, 2, 0.1));
+cell("=EXTREME.GPD_MEAN(0,2,0.1)", (): number => f.gpd_mean(0, 2, 0.1));
+cell("=EXTREME.MEAN_EXCESS({1,2,4,8,10},3)", (): number => f.mean_excess([[1, 2, 4, 8, 10]], 3));
+cell("=EXTREME.GEV_PDF(0,0,-1,0)", (): number => f.gev_pdf(0, 0, -1, 0));
+cell("=EXTREME.GEV_RETURN_LEVEL_VARIANCE(10,0,1,0,{1,0;0,1})", (): number =>
+  f.gev_return_level_variance(10, 0, 1, 0, [
+    [1, 0],
+    [0, 1],
+  ]),
+);
+```
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+Formula                                                           | Value (12 significant digits) or error (hover message)
+=EXTREME.GEV_CDF(0,0,1,0)                                         | 0.367879441171
+=EXTREME.GPD_QUANTILE(0.9,0,2,0.1)                                | 5.17850823588
+=EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1)                           | 21.6819524759
+=EXTREME.GPD_MEAN(0,2,0.1)                                        | 2.22222222222
+=EXTREME.MEAN_EXCESS({1,2,4,8,10},3)                              | 4.33333333333
+=EXTREME.GEV_PDF(0,0,-1,0)                                        | #NUM! (scale: must be finite and greater than 0)
+=EXTREME.GEV_RETURN_LEVEL_VARIANCE(10,0,1,0,{1,0;0,1})            | #VALUE! (cov: must be a 3 by 3 range)
+```
+
 ## Functions
 
 All inputs must be finite numbers. `U` is the unit of your data. The library does not convert units. The shape (`xi`) has no unit. A positive shape means a heavy upper tail. At shape 0, GEV is the Gumbel curve and GPD is the exponential curve. A range is read row by row. The library does not sort it and does not subtract the threshold. Functions on sorted data need ascending order. Functions on time series need time order. Tail estimators need positive tail values and tail gaps that are not all equal.
