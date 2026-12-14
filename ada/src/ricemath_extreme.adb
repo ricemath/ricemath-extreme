@@ -51,7 +51,8 @@ is
       end case;
    end Message;
 
-   function Img (Value : Natural) return String;
+   function Img (Value : Natural) return String
+   with Post => Img'Result'Length <= Natural'Width;
 
    function Img (Value : Natural) return String is
       Raw : constant String := Natural'Image (Value);
