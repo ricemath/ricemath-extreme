@@ -216,26 +216,15 @@ The output is:
 
 =head1 DESCRIPTION
 
-This module calculates extreme value statistics for rare high values.
-It provides generalized extreme value (GEV) distributions for block maxima. It provides generalized Pareto (GPD) distributions for threshold exceedances.
-It also provides fits, moments, return levels, likelihoods and tail estimators.
-It calls the verified Rust core through the C<ricemath-extreme-capi> C shared library.
-The bridge uses L<FFI::Platypus>. Get prebuilt libraries from L<https://github.com/ricemath/ricemath-extreme/releases>.
-Set C<RICEMATH_EXTREME_LIB> to the full path of the shared library when needed.
+This module calculates extreme value statistics for rare high values. It provides generalized extreme value (GEV) distributions for block maxima. It provides generalized Pareto (GPD) distributions for threshold exceedances. It also provides fits, moments, return levels, likelihoods and tail estimators. It calls the verified Rust core through the C<ricemath-extreme-capi> C shared library. The bridge uses L<FFI::Platypus>. Get prebuilt libraries from L<https://github.com/ricemath/ricemath-extreme/releases>. Set C<RICEMATH_EXTREME_LIB> to the full path of the shared library when needed.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer.
-Install the prebuilt C<ricemath-extreme-capi> shared library from
-L<https://github.com/ricemath/ricemath-extreme/releases>.
-Set C<RICEMATH_EXTREME_LIB> to its full path, or install it in a system library path.
-Then install the Perl module:
+Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer. Install the prebuilt C<ricemath-extreme-capi> shared library from L<https://github.com/ricemath/ricemath-extreme/releases>. Set C<RICEMATH_EXTREME_LIB> to its full path, or install it in a system library path. Then install the Perl module:
 
   cpanm Math::RiceMath::Extreme
 
-For a source checkout, build the C library with
-C<cargo build --release -p ricemath-extreme-capi>.
-The tests also need L<Test2::V0>.
+For a source checkout, build the C library with C<cargo build --release -p ricemath-extreme-capi>. The tests also need L<Test2::V0>.
 
 =head1 EXPORTS
 
@@ -843,33 +832,17 @@ Windows uses C<.dll>, macOS uses C<.dylib>, and other systems use C<.so>.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-The double precision functions pass Perl numbers to C<double>.
-The C<_f32> functions convert inputs to C<float> and return Perl numbers.
-C<data> is an array reference of numbers. A count result is an integer.
-C<r>, C<run> and C<k> are nonnegative integer counts passed as C<size_t>.
-The wrapper does not add an exact-integer or numeric-string validation layer.
-FFI::Platypus performs the C conversions. Use numeric values in the stated domains.
+The double precision functions pass Perl numbers to C<double>. The C<_f32> functions convert inputs to C<float> and return Perl numbers. C<data> is an array reference of numbers. A count result is an integer. C<r>, C<run> and C<k> are nonnegative integer counts passed as C<size_t>. The wrapper does not add an exact-integer or numeric-string validation layer. FFI::Platypus performs the C conversions. Use numeric values in the stated domains.
 
-The module calls the same Rust code as the other bindings and returns the same bits.
-The validation report compares 27 functions with independent reference values.
-It uses mpmath at 60 digits, plus scipy and numpy for part of the rows.
-The largest measured error is 65.6 for C<gev_fit_mle> in f32.
-The unit is machine epsilon times a condition scale that depends on the function.
-These measured results are not bounds for every input.
-See L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/validation-report.json>.
+The module calls the same Rust code as the other bindings and returns the same bits. The validation report compares 27 functions with independent reference values. It uses mpmath at 60 digits, plus scipy and numpy for part of the rows. The largest measured error is 65.6 for C<gev_fit_mle> in f32. The unit is machine epsilon times a condition scale that depends on the function. These measured results are not bounds for every input. See L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/validation-report.json>.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Extreme::Error>, L<Math::RiceMath::Extreme::FFI>,
-L<Math::RiceMath>, L<FFI::Platypus>,
-L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::Extreme::Error>, L<Math::RiceMath::Extreme::FFI>, L<Math::RiceMath>, L<FFI::Platypus>, L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report faults or ask questions at
-L<https://github.com/ricemath/ricemath-extreme/issues>.
-Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::Extreme>.
+Report faults or ask questions at L<https://github.com/ricemath/ricemath-extreme/issues>. Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::Extreme>.
 
 =head1 AUTHOR
 
@@ -877,9 +850,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your option.
-See the license text in the distribution.
-L<https://justanyone.com> is the author's home page.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. See the license text in the distribution. L<https://justanyone.com> is the author's home page.
 
 =cut
