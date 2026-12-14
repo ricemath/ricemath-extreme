@@ -47,7 +47,7 @@ use ricemath_extreme::{gev_return_level, gev_sf};
 - JavaScript and TypeScript: `npm install @ricemath/extreme` (npm, release 0.1.1 of 2026-12-12). See [the JavaScript page](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md).
 - Go: no release yet, and `go get` does not work yet. Build from a checkout: run `cargo build --release -p ricemath-extreme-capi` and then `cd go && go test ./cgo/`. See [the Go page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/go.md).
 - C: no package. Build from a checkout with `cargo build --release -p ricemath-extreme-capi`. See [the C page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md).
-- Perl: no package. Build the C library from a checkout and use `perl -I perl/lib`. See [the Perl page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md).
+- Perl: install with `cpanm Math::RiceMath::Extreme`. See [the Perl page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md).
 - MATLAB and Octave: no package. Build from a checkout. See [the MATLAB page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md).
 - Excel: no package. Build from a checkout. See [the Excel page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md).
 
