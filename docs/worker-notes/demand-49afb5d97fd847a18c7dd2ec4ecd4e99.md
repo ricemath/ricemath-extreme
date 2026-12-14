@@ -14,3 +14,5 @@ The gate's full Rust test suite has passed through the root and C API crates; th
 The remaining gate stages include Perl syntax, critic, tidy, all Perl tests, and standalone tarball validation.
 - 2026-12-14T21:31:14Z launcher: no commit for 60 s; 456 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
 - 2026-12-14T21:32:15Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: .github/workflows/cpan.yml, README.md, docs/perl.md, docs/worker-notes/demand-49afb5d97fd847a18c7dd2ec4ecd4e99.md, perl/t/00-dist.t.
+Rust default and no_std tests, doctests, docs, microcontroller build, and Python tests have passed in the full gate.
+The gate is building the Python extension from its offline toolchain before reaching the Perl checks.
