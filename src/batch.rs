@@ -70,7 +70,10 @@ fn check_lengths<T, const N: usize>(
 
 /// [`gpd_mean`](crate::gpd_mean) for each lane.
 ///
+/// # Usage
 /// Pass equal-length slices. The output holds the scalar result for each lane.
+/// # See also
+/// - [`crate::gpd_mean`]: the scalar function.
 ///
 /// # Errors
 ///
@@ -108,7 +111,10 @@ pub fn gpd_mean_batch<T: Float>(
 
 /// [`gpd_variance`](crate::gpd_variance) for each lane.
 ///
+/// # Usage
 /// Inputs and output as [`gpd_mean_batch`].
+/// # See also
+/// - [`crate::gpd_variance`]: the scalar function.
 ///
 /// # Errors
 ///
@@ -145,7 +151,10 @@ pub fn gpd_variance_batch<T: Float>(
 
 /// [`gpd_mean_excess`](crate::gpd_mean_excess) for each lane.
 ///
+/// # Usage
 /// Inputs and output as [`gpd_mean_batch`].
+/// # See also
+/// - [`crate::gpd_mean_excess`]: the scalar function.
 ///
 /// # Errors
 ///
