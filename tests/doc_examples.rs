@@ -1,7 +1,32 @@
 //! README examples and documentation acceptance criteria, using the public crate API.
 
-#[test]
+// README-EXAMPLES-BEGIN
+// Each README Rust example has a copy here. `println!` writes to a buffer, so a test can compare
+// the printed text with the text block that follows the example in the README.
+use std::cell::RefCell;
+
+thread_local! {
+    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        PRINTED.with(|printed| {
+            let mut printed = printed.borrow_mut();
+            printed.push_str(&format!($($arg)*));
+            printed.push('\n');
+        })
+    }};
+}
+
+#[allow(unused_imports)]
 fn readme_block_1() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::{gev_return_level, gev_sf};
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{gev_return_level, gev_sf};
     // Block maxima, in the same unit as loc and scale.
     let period = 100.0_f64;
@@ -12,9 +37,289 @@ fn readme_block_1() -> Result<(), ricemath_extreme::Error> {
     let exceedance = gev_sf(level, loc, scale, shape)?;
     assert!((exceedance * period - 1.0).abs() < 1e-12);
     assert!(level > loc);
+    println!("100-block return level: {level:.4}");
+    println!("exceedance probability: {exceedance:.4}");
     Ok(())
 }
 
+#[allow(unused_imports)]
+fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::{Error, gev_return_level};
+    // A return period of 0.5 blocks has no meaning: the period must be above 1.
+    match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
+        Ok(level) => println!("return level: {level}"),
+        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(error) => println!("other error: {error}"),
+    }
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_pdf;
+    let density = gev_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{density:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_7() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_ln_pdf;
+    let score = gev_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{score:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_9() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_cdf;
+    let probability = gev_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{probability:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_11() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_sf;
+    let probability = gev_sf(18.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{probability:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_13() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_quantile;
+    let value = gev_quantile(0.5_f64, 10.0, 2.0, 0.1)?;
+    println!("{value:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_15() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_pdf;
+    let density = gpd_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{density:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_17() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_ln_pdf;
+    let score = gpd_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{score:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_19() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_cdf;
+    let probability = gpd_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{probability:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_21() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_sf;
+    let probability = gpd_sf(18.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{probability:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_23() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_quantile;
+    let value = gpd_quantile(0.9_f64, 10.0, 2.0, 0.1)?;
+    println!("{value:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_25() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_mean;
+    let mean = gev_mean(10.0_f64, 2.0, 0.1)?;
+    println!("{mean:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_27() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_variance;
+    let variance = gev_variance(10.0_f64, 2.0, 0.1)?;
+    println!("{variance:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_29() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_mean;
+    let mean = gpd_mean(10.0_f64, 2.0, 0.1)?;
+    println!("{mean:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_31() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_variance;
+    let variance = gpd_variance(10.0_f64, 2.0, 0.1)?;
+    println!("{variance:.6}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_l_moments;
+    let moments = gev_l_moments(10.0_f64, 2.0, 0.1)?;
+    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_l_moments;
+    let moments = gpd_l_moments(10.0_f64, 2.0, 0.1)?;
+    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::sample_l_moments;
+    // Yearly maximum river levels in metres, in ascending order.
+    let data = [8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9];
+    let moments = sample_l_moments(&data)?;
+    println!("l1={:.4} l2={:.4} l3={:.4} t3={:.4}", moments.l1, moments.l2, moments.l3, moments.t3);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_fit_pwm;
+    // Yearly maximum river levels in metres, in ascending order.
+    let data = [8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9];
+    let fit = gev_fit_pwm(&data)?;
+    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_fit_pwm;
+    // Rainfall in mm that passed the threshold of 10 mm, in ascending order.
+    let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
+    let fit = gpd_fit_pwm(&data, 10.0)?;
+    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_fit_mle;
+    // Yearly maximum river levels in metres, in any order.
+    let data = [11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9];
+    let fit = gev_fit_mle(&data)?;
+    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_fit_mle;
+    // Rainfall in mm that passed the threshold of 10 mm, in any order.
+    let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+    let fit = gpd_fit_mle(&data, 10.0)?;
+    println!("loc={:.4} scale={:.4} shape={:.4}", fit.loc, fit.scale, fit.shape);
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_log_likelihood;
+    let data = [11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9];
+    let score = gev_log_likelihood(&data, 10.0, 2.0, 0.1)?;
+    println!("{score:.4}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_log_likelihood;
+    let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+    let score = gpd_log_likelihood(&data, 10.0, 2.0, 0.1)?;
+    println!("{score:.4}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_return_level;
+    let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{level:.4}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_return_level;
+    // 365 observations per year, 5 % of them above the threshold: a 100-year level.
+    let level = gpd_return_level(36500.0_f64, 0.05, 10.0, 2.0, 0.1)?;
+    println!("{level:.4}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::mean_excess;
+    let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+    let excess = mean_excess(&data, 12.0)?;
+    println!("{excess:.4}");
+    Ok(())
+}
+
+#[allow(unused_imports)]
+fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gpd_mean_excess;
+    let excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;
+    println!("{excess:.4}");
+    Ok(())
+}
+
+type Example = fn() -> Result<(), ricemath_extreme::Error>;
+
+const README_EXAMPLES: &[(usize, Example)] = &[
+    (1, readme_block_1),
+    (2, readme_block_2),
+    (3, readme_block_3),
+    (5, readme_block_5),
+    (7, readme_block_7),
+    (9, readme_block_9),
+    (11, readme_block_11),
+    (13, readme_block_13),
+    (15, readme_block_15),
+    (17, readme_block_17),
+    (19, readme_block_19),
+    (21, readme_block_21),
+    (23, readme_block_23),
+    (25, readme_block_25),
+    (27, readme_block_27),
+    (29, readme_block_29),
+    (31, readme_block_31),
+    (33, readme_block_33),
+    (35, readme_block_35),
+    (37, readme_block_37),
+    (39, readme_block_39),
+    (41, readme_block_41),
+    (43, readme_block_43),
+    (45, readme_block_45),
+    (47, readme_block_47),
+    (49, readme_block_49),
+    (51, readme_block_51),
+    (53, readme_block_53),
+    (55, readme_block_55),
+    (57, readme_block_57),
+];
+
+// README-EXAMPLES-END
 #[test]
 fn readme_sections_and_complete_root_function_index() {
     // Given root exports, when the README is read, then every function has an index row.
@@ -22,12 +327,14 @@ fn readme_sections_and_complete_root_function_index() {
     let headings = [
         "# ricemath-extreme\n",
         "## Install\n",
-        "## Example\n",
-        "## What you can calculate\n",
-        "## Find a function\n",
-        "## Check errors and input rules\n",
-        "## Understand accuracy and validation\n",
-        "## Citations and licence\n",
+        "## Quick start\n",
+        "## Functions\n",
+        "## Errors\n",
+        "## Number types\n",
+        "## Accuracy\n",
+        "## Sources\n",
+        "## Release notes\n",
+        "## Help\n",
     ];
     let mut remainder = readme;
     for heading in headings {
@@ -53,15 +360,30 @@ fn readme_sections_and_complete_root_function_index() {
     }
     let rows: Vec<_> = readme
         .lines()
-        .filter(|line| line.starts_with("| `"))
+        .filter(|line| line.starts_with("| [`"))
         .collect();
     assert_eq!(rows.len(), functions.len());
     for name in functions {
-        let prefix = format!("| `{name}` |");
+        let prefix = format!("| [`{name}`](#{name}) |");
         assert_eq!(
             rows.iter().filter(|row| row.starts_with(&prefix)).count(),
             1
         );
+        // Each function has its own section with the fixed parts.
+        let section = readme
+            .split_once(&format!("\n### `{name}`\n"))
+            .map_or("", |(_, rest)| rest.split("\n### ").next().unwrap_or(""));
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{name}: {part}");
+        }
     }
     assert!(readme.contains("U²"));
     assert!(readme.contains("1/U"));
@@ -74,10 +396,13 @@ fn readme_rust_blocks_match_executable_tests() {
     let readme = include_str!("../README.md");
     let tests = include_str!("doc_examples.rs");
     let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
+    let runnable = blocks
+        .iter()
+        .filter(|block| !block.starts_with("pub fn"))
+        .count();
+    assert_eq!(runnable, README_EXAMPLES.len());
+    for block in blocks.iter().filter(|block| !block.starts_with("pub fn")) {
         let body = block.split_once("```").map_or("", |(body, _)| body);
-        assert_eq!(body.lines().count(), 10);
         let mut indented = String::new();
         for line in body.lines() {
             indented.push_str("    ");
@@ -85,6 +410,28 @@ fn readme_rust_blocks_match_executable_tests() {
             indented.push('\n');
         }
         assert!(tests.contains(&indented));
+    }
+}
+
+#[test]
+fn readme_examples_run_and_print_the_shown_result() {
+    // Given each README example, when it runs, then its output equals the text block after it.
+    let readme = include_str!("../README.md");
+    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
+    for (number, example) in README_EXAMPLES {
+        PRINTED.with(|printed| printed.borrow_mut().clear());
+        assert!(example().is_ok(), "example {number} gives an error");
+        let printed = PRINTED.with(|printed| printed.borrow().clone());
+        let after = blocks[number - 1].split_once("```\n").map_or("", |(_, rest)| rest);
+        let shown = after
+            .trim_start_matches('\n')
+            .strip_prefix("```text\n")
+            .and_then(|text| text.split_once("```"))
+            .map(|(text, _)| text);
+        match shown {
+            Some(shown) => assert_eq!(printed, shown, "example {number}"),
+            None => assert_eq!(printed, "", "example {number} prints but shows no result"),
+        }
     }
 }
 
@@ -226,7 +573,7 @@ fn guide_pages_have_sections_links_and_tested_blocks() {
     for name in GUIDE_PAGES {
         let page = guide_page(name);
         assert!(
-            readme.contains(&format!("(docs/guide/{name}.md)")),
+            readme.contains(&format!("({BLOB}docs/guide/{name}.md)")),
             "{name}"
         );
         assert!(
@@ -307,8 +654,8 @@ fn guide_index_covers_readme_groups_and_questions() {
     let readme = include_str!("../README.md");
     let index = guide_page("index");
     let groups = readme
-        .split_once("## What you can calculate\n")
-        .and_then(|(_, rest)| rest.split_once("## Find a function"))
+        .split_once("### Guides by task\n")
+        .and_then(|(_, rest)| rest.split_once("### Index of functions"))
         .map_or("", |(groups, _)| groups);
     assert!(index.contains("## Which function do I need?"));
     let questions = index
