@@ -189,7 +189,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_cdf
+  0.68008105497
   ```
 - **Method:** Evaluates the GEV cumulative formula.
 
@@ -218,7 +218,9 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_fit_mle
+  loc: 24.1317476409
+  scale: 3.67721312296
+  shape: 0.0369537995461
   ```
 - **Method:** Maximum likelihood, with a numerical search.
 
@@ -247,7 +249,9 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_fit_pwm
+  loc: 23.7884589289
+  scale: 4.09782189377
+  shape: 0.0602691088562
   ```
 - **Method:** Matches the sample L-moments to the curve L-moments (probability-weighted moments).
 
@@ -272,7 +276,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_l_kurtosis
+  0.179743451242
   ```
 - **Method:** Evaluates the closed formula of the GEV L-kurtosis.
 
@@ -303,7 +307,10 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_l_moments
+  l1: 11.3725740424
+  l2: 1.53398364234
+  l3: 0.361751343147
+  t3: 0.235824772288
   ```
 - **Method:** Evaluates the closed formulas for the GEV L-moments.
 
@@ -331,7 +338,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_ln_pdf
+  -2.12710244784
   ```
 - **Method:** Takes the log of the GEV density in one step, so no precision is lost.
 
@@ -360,7 +367,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_log_likelihood
+  -23.5159230427
   ```
 - **Method:** Adds up the log density of each value.
 
@@ -387,7 +394,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_mean
+  11.3725740424
   ```
 - **Method:** Evaluates the closed formula for the GEV mean, which uses the gamma function.
 
@@ -441,7 +448,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_pdf
+  0.11918213046
   ```
 - **Method:** Evaluates the GEV density formula.
 
@@ -469,7 +476,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_quantile
+  21.6819524759
   ```
 - **Method:** Inverts the GEV cumulative formula.
 
@@ -524,7 +531,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_return_level
+  21.6819524759
   ```
 - **Method:** Takes the quantile at `1 - 1 / period`.
 
@@ -633,7 +640,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_return_period
+  58.1664841827
   ```
 - **Method:** Inverts the GEV return-level formula.
 
@@ -662,7 +669,9 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_score
+  -0.489884761357
+  0.0761890218155
+  -1.27016476461
   ```
 - **Method:** Takes the first derivatives of the log-likelihood.
 
@@ -690,7 +699,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_sf
+  0.31991894503
   ```
 - **Method:** Evaluates the GEV survival formula in a way that keeps small chances exact.
 
@@ -717,7 +726,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gev_variance
+  8.90496429283
   ```
 - **Method:** Evaluates the closed formula for the GEV variance, which uses the gamma function.
 
@@ -745,7 +754,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_cdf
+  0.752815293878
   ```
 - **Method:** Evaluates the GPD cumulative formula.
 
@@ -775,7 +784,9 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_fit_mle
+  loc: 2
+  scale: 5.53713579474
+  shape: -0.414054351163
   ```
 - **Method:** Maximum likelihood, with a numerical search.
 
@@ -805,7 +816,9 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_fit_pwm
+  loc: 2
+  scale: 4.02537634409
+  shape: -0.0537634408602
   ```
 - **Method:** Matches the sample L-moments of the excesses to the curve L-moments (probability-weighted moments).
 
@@ -830,7 +843,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_l_kurtosis
+  0.20424403183
   ```
 - **Method:** Evaluates the closed formula of the GPD L-kurtosis.
 
@@ -861,7 +874,10 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_l_moments
+  l1: 2.22222222222
+  l2: 1.16959064327
+  l3: 0.443637830208
+  t3: 0.379310344828
   ```
 - **Method:** Evaluates the closed formulas for the GPD L-moments.
 
@@ -889,7 +905,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_ln_pdf
+  -2.23052854669
   ```
 - **Method:** Takes the log of the GPD density in one step.
 
@@ -918,7 +934,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_log_likelihood
+  -23.7352357685
   ```
 - **Method:** Adds up the log density of each value.
 
@@ -945,7 +961,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_mean
+  2.22222222222
   ```
 - **Method:** Evaluates the closed formula `loc + scale / (1 - shape)`.
 
@@ -973,7 +989,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_mean_excess
+  3.66666666667
   ```
 - **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
 
@@ -1027,7 +1043,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_pdf
+  0.107471611357
   ```
 - **Method:** Evaluates the GPD density formula.
 
@@ -1080,7 +1096,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_quantile
+  11.6978638492
   ```
 - **Method:** Inverts the GPD cumulative formula.
 
@@ -1109,7 +1125,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_return_level
+  9.76776235383
   ```
 - **Method:** Evaluates the GPD quantile for the chance `1 / (period * rate)`.
 
@@ -1222,7 +1238,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_return_period
+  7295.70707208
   ```
 - **Method:** Inverts the GPD return-level formula.
 
@@ -1251,7 +1267,8 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_score
+  0.555759477946
+  -0.771758140242
   ```
 - **Method:** Takes the first derivatives of the log-likelihood.
 
@@ -1279,7 +1296,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_sf
+  0.247184706122
   ```
 - **Method:** Evaluates the GPD survival formula.
 
@@ -1331,7 +1348,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@gpd_variance
+  6.17283950617
   ```
 - **Method:** Evaluates the closed formula for the GPD variance.
 
@@ -1358,7 +1375,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@hill_estimator
+  0.437217397622
   ```
 - **Method:** Averages the log of the ratios of the `k` largest values (Hill estimator).
 
@@ -1385,7 +1402,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@intervals_extremal_index
+  1
   ```
 - **Method:** Uses the intervals estimator on the gaps between exceedances.
 
@@ -1412,7 +1429,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@mean_excess
+  3.63333333333
   ```
 - **Method:** Averages `x - threshold` over the values above the threshold.
 
@@ -1439,7 +1456,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@moment_estimator
+  -1.73412349451
   ```
 - **Method:** Uses the first two moments of the log excesses (moment estimator).
 
@@ -1452,7 +1469,7 @@ Rules for all calls:
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `data` | real vector | data unit | your sample | At least 1 value, all finite. Ascending for fits and tail estimators; time order for runs and intervals. |
-  | `k` | whole number | count | the number of largest values | At least 1, below the length of `data`. |
+  | `k` | whole number | count | the number of largest values | At least 1, and 4 times `k` is at most the length of `data`. |
 
 - **Result:** A `double` scalar, or an array of the input shape for array inputs. The estimate (no unit).
 - **Errors:** An input is not finite, has the wrong length, or breaks a limit in the table. The error identifier is `ricemath:extreme:invalid_input` (or `no_value` or `no_convergence` where the cause says so). Catch it with `try` and `catch`, or read `err` when you ask for two outputs. Correct the input that `err.field` names. A wrong argument count or class always raises an error.
@@ -1460,13 +1477,13 @@ Rules for all calls:
 
   ```matlab
   data = [2.4 2.9 3.3 3.8 4.6 5.1 6.3 7.9 9.4 12.5];
-  result = ricemath.extreme.pickands_estimator(data, 3);
+  result = ricemath.extreme.pickands_estimator(data, 2);
   fprintf('%.12g\n', result);
   ```
 
   <!-- expected output of the example above -->
   ```text
-  @@pickands_estimator
+  0.0473057147784
   ```
 - **Method:** Uses the Pickands ratio of order-value gaps.
 
@@ -1522,7 +1539,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@runs_cluster_count
+  1
   ```
 - **Method:** Scans the data once with the runs rule.
 
@@ -1550,7 +1567,7 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@runs_extremal_index
+  0.2
   ```
 - **Method:** Counts the clusters that a run of `run` values below the threshold separates.
 
@@ -1580,7 +1597,10 @@ Rules for all calls:
 
   <!-- expected output of the example above -->
   ```text
-  @@sample_l_moments
+  l1: 26.4125
+  l2: 3.0125
+  l3: 0.630357142857
+  t3: 0.209247184351
   ```
 - **Method:** Computes the sample L-moments from weighted sums of the sorted data.
 
