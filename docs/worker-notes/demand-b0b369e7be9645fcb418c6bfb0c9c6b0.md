@@ -26,3 +26,4 @@ Kept POD paragraphs on single source lines without changing rendering, leaving r
 The gate retry passed Rust/no_std/doc checks and is progressing through cached Python and Go checks.
 Python wheel and all native parity tests passed again; the gate retry continues toward Perl validation.
 The read-only archive workaround resolved the standalone Go check; the gate has reached WebAssembly and Perl.
+All Perl syntax, POD, perlcritic, and perltidy gate checks passed; repository and standalone CPAN tests are running.
