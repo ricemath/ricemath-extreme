@@ -478,7 +478,7 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if true; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cp -R go "$tmp/go"
   (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
     && test "$(go list -m)" = ricemath.com/extreme \
     && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
