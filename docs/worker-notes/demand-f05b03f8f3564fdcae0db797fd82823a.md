@@ -25,3 +25,4 @@ Full gate stopped at the pre-existing Go standalone git-archive step: tar reject
 The launcher git shim corrupts binary archive output (bad tar checksum); /usr/bin/git produces a valid archive. Re-running the unmodified gate with the system git executable first in PATH, using a build-tree symlink. No Go or gate logic change is needed.
 Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
 Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
+Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
