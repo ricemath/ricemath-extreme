@@ -4,12 +4,12 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
-use File::Spec;
-use FindBin qw($Bin);
+use Cwd        qw(abs_path);
+use FindBin    qw($Bin);
 use Pod::Checker;
 use Math::RiceMath::Extreme ();
 
-my $lib = File::Spec->rel2abs("$Bin/../lib");
+my $lib = abs_path("$Bin/../lib");
 
 sub slurp {
     my ($path) = @_;
