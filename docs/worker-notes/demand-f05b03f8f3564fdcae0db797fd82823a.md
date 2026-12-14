@@ -20,3 +20,5 @@ Continued monitoring the full gate; focused Perl and standalone checks remain gr
 Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
 Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
 Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
+Continued monitoring the full gate; focused Perl and standalone checks remain green. No additional changes needed so far.
+Full gate stopped at the pre-existing Go standalone git-archive step: tar rejected the archive stream. All checks before that step passed. Investigating the archive command before deciding whether a scoped gate correction is needed.
