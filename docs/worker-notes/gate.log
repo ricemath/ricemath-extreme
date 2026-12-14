@@ -1707,3 +1707,146 @@ test replay_f64 ... ok
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
 
    Doc-tests ricemath_extreme
+
+running 103 tests
+test src/gev.rs - gev::gev_ln_pdf (line 113) ... ok
+test src/gev.rs - gev::gev_quantile (line 232) ... ok
+test src/gev.rs - gev::gev_ln_pdf (line 125) ... ok
+test src/gev.rs - gev::gev_sf (line 192) ... ok
+test src/gev.rs - gev::gev_cdf (line 153) ... ok
+test src/gev.rs - gev::gev_cdf (line 166) ... ok
+test src/gev.rs - gev::gev_pdf (line 71) ... ok
+test src/gev.rs - gev::gev_sf (line 205) ... ok
+test src/gev.rs - gev::gev_pdf (line 84) ... ok
+test src/gpd.rs - gpd::gpd_ln_pdf (line 122) ... ok
+test src/gev_mle.rs - gev_mle::gev_fit_mle (line 155) ... ok
+test src/gev_mle.rs - gev_mle::gev_fit_mle (line 141) ... ok
+test src/gpd.rs - gpd::gpd_cdf (line 176) ... ok
+test src/gpd.rs - gpd::gpd_quantile (line 243) ... ok
+test src/gpd.rs - gpd::gpd_pdf (line 82) ... ok
+test src/gpd.rs - gpd::gpd_cdf (line 163) ... ok
+test src/gpd.rs - gpd::gpd_pdf (line 95) ... ok
+test src/gpd.rs - gpd::gpd_sf (line 203) ... ok
+test src/gpd.rs - gpd::gpd_ln_pdf (line 135) ... ok
+test src/gpd.rs - gpd::gpd_sf (line 216) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_fit_mle (line 114) ... ok
+test src/gpd.rs - gpd::gpd_quantile (line 257) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_fit_mle (line 99) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_shape_profile_interval (line 242) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_profile_log_likelihood (line 185) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_profile_log_likelihood (line 175) ... ok
+test src/gev.rs - gev::gev_quantile (line 246) ... ok
+test src/gpd_mle.rs - gpd_mle::gpd_shape_profile_interval (line 250) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/likelihood.rs - likelihood::gev_r_largest_log_likelihood (line 163) ... ok
+test src/likelihood.rs - likelihood::gev_log_likelihood (line 55) ... ok
+test src/likelihood.rs - likelihood::gev_log_likelihood (line 67) ... ok
+test src/likelihood.rs - likelihood::gev_observed_information (line 424) ... ok
+test src/likelihood.rs - likelihood::gev_score (line 391) ... ok
+test src/likelihood.rs - likelihood::gev_observed_information (line 417) ... ok
+test src/likelihood.rs - likelihood::gpd_log_likelihood (line 117) ... ok
+test src/likelihood.rs - likelihood::gpd_log_likelihood (line 105) ... ok
+test src/likelihood.rs - likelihood::gpd_observed_information (line 485) ... ok
+test src/likelihood.rs - likelihood::gev_r_largest_log_likelihood (line 176) ... ok
+test src/likelihood.rs - likelihood::gpd_score (line 458) ... ok
+test src/likelihood.rs - likelihood::gev_score (line 397) ... ok
+test src/likelihood.rs - likelihood::point_process_log_likelihood (line 236) ... ok
+test src/likelihood.rs - likelihood::gpd_observed_information (line 478) ... ok
+test src/likelihood.rs - likelihood::gpd_score (line 452) ... ok
+test src/lmoments.rs - lmoments::gev_l_moments (line 100) ... ok
+test src/lmoments.rs - lmoments::gev_l_kurtosis (line 191) ... ok
+test src/lmoments.rs - lmoments::gpd_l_kurtosis (line 242) ... ok
+test src/lmoments.rs - lmoments::gpd_l_kurtosis (line 231) ... ok
+test src/lmoments.rs - lmoments::gpd_l_moments (line 164) ... ok
+test src/lmoments.rs - lmoments::gpd_l_moments (line 147) ... ok
+test src/moments.rs - moments::gev_mean (line 79) ... ok
+test src/likelihood.rs - likelihood::point_process_log_likelihood (line 249) ... ok
+test src/moments.rs - moments::gev_mean (line 64) ... ok
+test src/moments.rs - moments::gpd_mean (line 158) ... ok
+test src/moments.rs - moments::gev_variance (line 108) ... ok
+test src/lmoments.rs - lmoments::gev_l_moments (line 115) ... ok
+test src/lmoments.rs - lmoments::gev_l_kurtosis (line 202) ... ok
+test src/moments.rs - moments::gev_variance (line 122) ... ok
+test src/pwm_fit.rs - pwm_fit::gpd_fit_pwm (line 149) ... ok
+test src/moments.rs - moments::gpd_variance (line 212) ... ok
+test src/moments.rs - moments::gpd_mean (line 171) ... ok
+test src/return_level.rs - return_level::gev_return_level (line 73) ... ok
+test src/moments.rs - moments::gpd_variance (line 199) ... ok
+test src/pwm_fit.rs - pwm_fit::gev_fit_pwm (line 104) ... ok
+test src/return_level.rs - return_level::gev_return_level (line 87) ... ok
+test src/return_level.rs - return_level::gev_return_level_gradient (line 225) ... ok
+test src/return_level.rs - return_level::gev_return_level_interval (line 494) ... ok
+test src/return_level.rs - return_level::gev_return_level_variance (line 283) ... ok
+test src/pwm_fit.rs - pwm_fit::gpd_fit_pwm (line 166) ... ok
+test src/return_level.rs - return_level::gev_return_period (line 421) ... ok
+test src/return_level.rs - return_level::gev_return_level_gradient (line 217) ... ok
+test src/pwm_fit.rs - pwm_fit::gev_fit_pwm (line 87) ... ok
+test src/return_level.rs - return_level::gev_return_level_variance (line 291) ... ok
+test src/return_level.rs - return_level::gev_return_level_interval (line 484) ... ok
+test src/return_level.rs - return_level::gpd_return_level_gradient (line 324) ... ok
+test src/return_level.rs - return_level::gev_return_period (line 413) ... ok
+test src/return_level.rs - return_level::gpd_return_level_gradient (line 332) ... ok
+test src/return_level.rs - return_level::gpd_return_level_variance (line 391) ... ok
+test src/return_level.rs - return_level::gpd_return_level_interval (line 529) ... ok
+test src/return_level.rs - return_level::gpd_return_level_variance (line 383) ... ok
+test src/return_level.rs - return_level::gpd_return_level_interval (line 519) ... ok
+test src/return_level.rs - return_level::gpd_return_level (line 128) ... ok
+test src/return_level.rs - return_level::gpd_return_level (line 142) ... ok
+test src/return_level.rs - return_level::gpd_return_period (line 446) ... ok
+test src/return_level.rs - return_level::gpd_return_period (line 438) ... ok
+test src/threshold.rs - threshold::gpd_mean_excess (line 217) ... ok
+test src/threshold.rs - threshold::hill_estimator (line 265) ... ok
+test src/sample.rs - sample::sample_l_moments (line 96) ... ok
+test src/threshold.rs - threshold::mean_excess (line 163) ... ok
+test src/threshold.rs - threshold::gpd_mean_excess (line 231) ... ok
+test src/threshold.rs - threshold::hill_estimator (line 259) ... ok
+test src/sample.rs - sample::sample_l_moments (line 79) ... ok
+test src/threshold.rs - threshold::intervals_extremal_index (line 98) ... ok
+test src/threshold.rs - threshold::intervals_extremal_index (line 106) ... ok
+test src/threshold.rs - threshold::runs_extremal_index (line 62) ... ok
+test src/threshold.rs - threshold::runs_cluster_count (line 34) ... ok
+test src/threshold.rs - threshold::pickands_estimator (line 341) ... ok
+test src/threshold.rs - threshold::runs_cluster_count (line 26) ... ok
+test src/threshold.rs - threshold::moment_estimator (line 301) ... ok
+test src/threshold.rs - threshold::moment_estimator (line 307) ... ok
+test src/threshold.rs - threshold::runs_extremal_index (line 70) ... ok
+test src/threshold.rs - threshold::mean_excess (line 175) ... ok
+test src/threshold.rs - threshold::pickands_estimator (line 347) ... ok
+
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+all doctests ran in 1.99s; merged doctests compilation took 1.86s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-124874-9f9552d2c3b04bfda8397f29849976ab/demand-4d140b61ca914b57befaf9e2c7d24419-20261214-035901/work/target/doc/ricemath_extreme/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+== Python: package name prefix is pyrmath
+
+== Python bindings: lint and format
+All checks passed!
+19 files already formatted
+
+== Python bindings: build C library and run tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+........................................................................ [  5%]
+...............ssss..................................................... [ 11%]
+........................................................................ [ 17%]
+.....sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 23%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 29%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 35%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 41%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 47%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 53%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 59%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 64%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 70%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 76%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 82%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 88%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 94%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssss.s..........     [100%]
+228 passed, 992 skipped in 20.88s
