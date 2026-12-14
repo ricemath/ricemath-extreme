@@ -4,3 +4,4 @@ Add failing loader and metadata checks, then implement discovery and distributio
 Run focused Perl checks and the declared project gate without network access.
 The new smoke test failed on the old version and missing discovery helpers. Implemented discovery tiers, strict version, metadata, license/readme, and standalone replay skips; focused tests now run.
 Focused discovery and distribution tests pass. Added the gate's copy/build/unpack/test check and strict metadata validation; checking Perl lint before full replay and gate.
+Perl lint identified private-helper naming and one long regex; corrected them without lint exceptions. Added tests for optional provider calls and environment directory scans. Native release library built successfully.

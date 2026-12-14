@@ -10,7 +10,7 @@ use Math::RiceMath::Extreme::FFI;
 our $VERSION = 'v0.1.1';
 
 # Discovery is separate from FFI initialization so importing needs no native library.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     $platform //= $^O;
     return qw(ricemath_extreme_capi.dll libricemath_extreme_capi.dll)
@@ -19,11 +19,11 @@ sub _library_names {
     return q{libricemath_extreme_capi.so};
 }
 
-sub _scan_library {
+sub scan_library {
     my @dirs = @_;
     for my $dir (@dirs) {
         next if !defined $dir || ref $dir || !length $dir;
-        for my $name ( _library_names() ) {
+        for my $name ( library_names() ) {
             my $path = File::Spec->catfile( $dir, $name );
             return File::Spec->rel2abs($path) if -f $path;
         }
@@ -31,7 +31,7 @@ sub _scan_library {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
 
     # Alien is optional. A missing or unusable provider leaves the next tier available.
     local $@ = q{};
@@ -39,10 +39,10 @@ sub _alien_library {
     for my $path (@paths) { return $path if defined $path && -f $path; }
     my $dir = eval { Alien::RiceMath->dist_dir() };
     return if !defined $dir;
-    return _scan_library( File::Spec->catdir( $dir, q{lib} ), $dir );
+    return scan_library( File::Spec->catdir( $dir, q{lib} ), $dir );
 }
 
-sub _check_library {
+sub check_library {
     local $@ = q{};
     my $path = eval {
         require FFI::CheckLib;
@@ -52,7 +52,7 @@ sub _check_library {
     return;
 }
 
-sub _system_dirs {
+sub system_dirs {
     my $variable
         = $^O eq q{MSWin32} ? q{PATH}
         : $^O eq q{darwin}  ? q{DYLD_LIBRARY_PATH}
@@ -64,42 +64,42 @@ sub _system_dirs {
     );
 }
 
-sub _repo_dirs {
+sub repo_dirs {
     my $root = dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) );
     return File::Spec->catdir( $root, qw(target release) );
 }
 
-sub _missing_library {
+sub missing_library {
     my ($override) = @_;
     Math::RiceMath::Extreme::Error::LibraryNotFound->throw(
               reason => q{C library not found: RICEMATH_EXTREME_LIB=}
             . ( $override // q{unset} )
             . q{; platform filenames=}
-            . join( q{, }, _library_names() )
+            . join( q{, }, library_names() )
             . q{; repository default=}
-            . join( q{, }, _repo_dirs() )
+            . join( q{, }, repo_dirs() )
             . q{; prebuilt archives: https://github.com/ricemath/ricemath-extreme/releases} );
     return;
 }
 
-sub _find_library {
+sub find_library {
     my $override = $ENV{RICEMATH_EXTREME_LIB};
     if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;
-        return _missing_library($override);
+        return missing_library($override);
     }
-    my $path = _alien_library();
+    my $path = alien_library();
     return $path if defined $path && -f $path;
     $path
-        = _scan_library(
+        = scan_library(
         map { ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Extreme) ) }
             @INC );
     return $path if defined $path;
-    $path = _check_library();
+    $path = check_library();
     return $path if defined $path && -f $path;
-    $path = _scan_library( _system_dirs(), _repo_dirs() );
+    $path = scan_library( system_dirs(), repo_dirs() );
     return $path if defined $path;
-    return _missing_library($override);
+    return missing_library($override);
 }
 
 our @EXPORT_OK;

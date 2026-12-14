@@ -65,7 +65,7 @@ my $ffi;
 sub library {
     return $ffi if $ffi;
     require Math::RiceMath::Extreme;
-    my $path = Math::RiceMath::Extreme::_find_library();
+    my $path = Math::RiceMath::Extreme::find_library();
     require FFI::Platypus;
     for my $class (qw(Detail Params Params32 LMoments LMoments32)) {
         my $define = __PACKAGE__ . "::${class}::define";

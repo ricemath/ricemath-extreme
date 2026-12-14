@@ -25,7 +25,8 @@ my @lines = grep {length} map {s/\s+\z//xmsr} <$fh>;
 close $fh or croak "close: $!";
 
 for my $f ( sort keys %on_disk ) {
-    next if $f =~ m{\A(?:blib|_build|pm_to_blib|Makefile\z|META\.(?:yml|json)\z|MYMETA|\.git)}xms;
+    next if $f =~ /\AMETA\.(?:yml|json)\z/xms;
+    next if $f =~ m{\A(?:blib|_build|pm_to_blib|Makefile\z|MYMETA|\.git)}xms;
     ok( ( scalar grep { $_ eq $f } @lines ), "$f is in MANIFEST" );
 }
 for my $l (@lines) {
