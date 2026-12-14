@@ -10,3 +10,4 @@ The gate has passed Rust, Python and C validation and reached Go checks. No new 
 The gate stopped in the unrelated Go standalone archive step: tar rejected git archive output. Investigating the environment without editing the gate; running Perl validation directly next.
 All 53,693 Perl assertions passed, including the unpacked tarball tests. The environment Git shim emits an invalid archive, while /usr/bin/git emits a valid one. Rerunning the unchanged gate with only read-only git archive routed to the system binary.
 The unchanged gate rerun is progressing through cached Rust checks without failures; the only environment adjustment routes read-only archive creation to /usr/bin/git.
+Gate rerun: Rust, Python and C pass; Go race tests are running. The directly run Perl suite and tarball tests remain green.
