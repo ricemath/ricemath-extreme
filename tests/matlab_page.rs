@@ -25,13 +25,19 @@ fn g12(v: f64) -> String {
         }
         return text;
     }
-    let mant = if mant.contains('.') { mant.trim_end_matches('0').trim_end_matches('.') } else { mant };
+    let mant = if mant.contains('.') {
+        mant.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        mant
+    };
     format!("{mant}e{}{:02}", if exp < 0 { '-' } else { '+' }, exp.abs())
 }
 
 fn numbers(text: &str) -> Vec<f64> {
-    text.split(|c: char| c.is_whitespace() || c == ',').filter(|t| !t.is_empty())
-        .map(|t| t.parse().unwrap_or_else(|_| panic!("number {t}"))).collect()
+    text.split(|c: char| c.is_whitespace() || c == ',')
+        .filter(|t| !t.is_empty())
+        .map(|t| t.parse().unwrap_or_else(|_| panic!("number {t}")))
+        .collect()
 }
 
 /// Run one call of the page and return the printed lines.
@@ -40,26 +46,47 @@ fn run(code: &str) -> String {
     let mut call = None;
     for line in code.lines().map(str::trim_start) {
         if let Some((name, rest)) = line.split_once(" = [") {
-            vars.push((name.trim().to_string(), numbers(rest.trim_end_matches("];"))));
+            vars.push((
+                name.trim().to_string(),
+                numbers(rest.trim_end_matches("];")),
+            ));
         } else if let Some(rest) = line.strip_prefix("result = ricemath.extreme.") {
-            call = rest.strip_suffix(");").and_then(|r| r.split_once('('))
+            call = rest
+                .strip_suffix(");")
+                .and_then(|r| r.split_once('('))
                 .map(|(n, a)| (n.to_string(), a.to_string()));
         }
     }
     let (name, args) = call.expect("a call line");
-    let args: Vec<Vec<f64>> = args.split(", ").map(|a| {
-        vars.iter().find(|(n, _)| n == a).map_or_else(|| vec![a.parse().expect("a number")], |(_, v)| v.clone())
-    }).collect();
+    let args: Vec<Vec<f64>> = args
+        .split(", ")
+        .map(|a| {
+            vars.iter()
+                .find(|(n, _)| n == a)
+                .map_or_else(|| vec![a.parse().expect("a number")], |(_, v)| v.clone())
+        })
+        .collect();
     let s = |i: usize| args[i][0];
     let d = |i: usize| args[i].as_slice();
     let one = |r: Result<f64, rm::Error>| format!("{}\n", g12(r.expect("call ok")));
     let params = |r: Result<rm::Params<f64>, rm::Error>| {
         let p = r.expect("call ok");
-        format!("loc: {}\nscale: {}\nshape: {}\n", g12(p.loc), g12(p.scale), g12(p.shape))
+        format!(
+            "loc: {}\nscale: {}\nshape: {}\n",
+            g12(p.loc),
+            g12(p.scale),
+            g12(p.shape)
+        )
     };
     let lmom = |r: Result<rm::LMoments<f64>, rm::Error>| {
         let m = r.expect("call ok");
-        format!("l1: {}\nl2: {}\nl3: {}\nt3: {}\n", g12(m.l1), g12(m.l2), g12(m.l3), g12(m.t3))
+        format!(
+            "l1: {}\nl2: {}\nl3: {}\nt3: {}\n",
+            g12(m.l1),
+            g12(m.l2),
+            g12(m.l3),
+            g12(m.t3)
+        )
     };
     match name.as_str() {
         "gev_pdf" => one(rm::gev_pdf(s(0), s(1), s(2), s(3))),
@@ -98,16 +125,29 @@ fn run(code: &str) -> String {
         "gev_return_level" => one(rm::gev_return_level(s(0), s(1), s(2), s(3))),
         "gev_return_period" => one(rm::return_level::gev_return_period(s(0), s(1), s(2), s(3))),
         "gpd_return_level" => one(rm::gpd_return_level(s(0), s(1), s(2), s(3), s(4))),
-        "gpd_return_period" => one(rm::return_level::gpd_return_period(s(0), s(1), s(2), s(3), s(4))),
+        "gpd_return_period" => one(rm::return_level::gpd_return_period(
+            s(0),
+            s(1),
+            s(2),
+            s(3),
+            s(4),
+        )),
         "mean_excess" => one(rm::mean_excess(d(0), s(1))),
         "gpd_mean_excess" => one(rm::gpd_mean_excess(s(0), s(1), s(2), s(3))),
         "hill_estimator" => one(rm::threshold::hill_estimator(d(0), s(1) as usize)),
         "moment_estimator" => one(rm::threshold::moment_estimator(d(0), s(1) as usize)),
         "pickands_estimator" => one(rm::threshold::pickands_estimator(d(0), s(1) as usize)),
-        "runs_extremal_index" => one(rm::threshold::runs_extremal_index(d(0), s(1), s(2) as usize)),
+        "runs_extremal_index" => one(rm::threshold::runs_extremal_index(
+            d(0),
+            s(1),
+            s(2) as usize,
+        )),
         "intervals_extremal_index" => one(rm::threshold::intervals_extremal_index(d(0), s(1))),
         "runs_cluster_count" => {
-            format!("{}\n", rm::threshold::runs_cluster_count(d(0), s(1), s(2) as usize).expect("call ok"))
+            format!(
+                "{}\n",
+                rm::threshold::runs_cluster_count(d(0), s(1), s(2) as usize).expect("call ok")
+            )
         }
         other => panic!("no replay for {other}"),
     }
@@ -119,8 +159,15 @@ fn pairs() -> Vec<(String, String)> {
     for part in PAGE.split(MARK).collect::<Vec<_>>().windows(2) {
         let code = part[0].rsplit("```matlab\n").next().unwrap_or("");
         let code = code.split("```").next().unwrap_or("");
-        let text = part[1].trim_start().strip_prefix("```text\n").and_then(|t| t.split("```").next());
-        let text: String = text.unwrap_or("").lines().map(|l| format!("{}\n", l.trim_start())).collect();
+        let text = part[1]
+            .trim_start()
+            .strip_prefix("```text\n")
+            .and_then(|t| t.split("```").next());
+        let text: String = text
+            .unwrap_or("")
+            .lines()
+            .map(|l| format!("{}\n", l.trim_start()))
+            .collect();
         out.push((code.to_string(), text));
     }
     out
@@ -130,14 +177,18 @@ fn pairs() -> Vec<(String, String)> {
 fn page_examples_match_the_rust_replay() {
     // Given each example block of docs/matlab.md, when the same call runs in Rust, then the printed text is equal.
     let found = pairs();
-    let print = PAGE.contains("\n  @@");
-    assert!(found.len() >= 30, "the page must hold an example for each replayable function");
+    assert!(!PAGE.contains("\n  @@"), "an example has no printed result");
+    let print = false;
+    assert!(
+        found.len() >= 30,
+        "the page must hold an example for each replayable function"
+    );
     for (code, text) in found {
         let got = run(&code);
         if print {
             println!("=====\n{got}");
         } else {
-            assert_eq!(got, text, "example differs: {code}");
+            assert_eq!(got.trim_end(), text.trim_end(), "example differs: {code}");
         }
     }
 }
