@@ -1,8 +1,4 @@
 //! README examples and documentation acceptance criteria, using the public crate API.
-#![allow(
-    clippy::unnecessary_wraps,
-    reason = "every README example has the same Result signature"
-)]
 
 // README-EXAMPLES-BEGIN
 // Each README Rust example has a copy here. `println!` writes to a buffer, so a test can compare
@@ -39,7 +35,7 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_3() {
     use ricemath_extreme::{Error, gev_return_level};
     // A return period of 0.5 blocks has no meaning: the period must be above 1.
     match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
@@ -47,7 +43,6 @@ fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
         Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
         Err(error) => println!("other error: {error}"),
     }
-    Ok(())
 }
 
 fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
@@ -286,7 +281,10 @@ type Example = fn() -> Result<(), ricemath_extreme::Error>;
 
 const README_EXAMPLES: &[(usize, Example)] = &[
     (2, readme_block_2),
-    (3, readme_block_3),
+    (3, || {
+        readme_block_3();
+        Ok(())
+    }),
     (5, readme_block_5),
     (7, readme_block_7),
     (9, readme_block_9),
