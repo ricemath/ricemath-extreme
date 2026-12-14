@@ -19,6 +19,8 @@ package body Ricemath_Extreme_Suite is
    overriding function Name (T : Const_Case) return AUnit.Message_String;
    overriding procedure Run_Test (T : in out Const_Case);
 
+   function Cargo_Version return String;
+
    function Cargo_Version return String is
       use Ada.Text_IO;
       File : File_Type;
@@ -107,13 +109,17 @@ package body Ricemath_Extreme_Suite is
       Assert (S.Ok and then S.Value = 2.5, "result carries value");
    end Run_Test;
 
+   Version_Instance : aliased Version_Case;
+   Text_Instance    : aliased Text_Case;
+   Const_Instance   : aliased Const_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (new Version_Case);
-      S.Add_Test (new Text_Case);
-      S.Add_Test (new Const_Case);
+      S.Add_Test (Version_Instance'Access);
+      S.Add_Test (Text_Instance'Access);
+      S.Add_Test (Const_Instance'Access);
       return S;
    end Suite;
 
