@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Rust, unreleased
+
+New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits as the scalar function. The batch functions are in the Rust library only.
+
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
 First release of the npm package `@ricemath/extreme`. It runs the library as a WebAssembly module.

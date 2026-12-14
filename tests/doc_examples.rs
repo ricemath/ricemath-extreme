@@ -804,7 +804,7 @@ fn every_public_function_documents_rule_unit_and_examples() {
             }
         }
     }
-    assert_eq!(count, 51);
+    assert_eq!(count, 54);
     let shared = include_str!("../src/lib.rs");
     assert!(shared.contains("# Evaluation") && shared.contains("before arithmetic"));
 }
@@ -1044,7 +1044,7 @@ fn example_map_covers_every_public_item() {
                 .map(|s| s.split('<').next().unwrap_or_default().to_owned()),
         );
     }
-    assert_eq!(public.len(), 80);
+    assert_eq!(public.len(), 83);
     for item in &public {
         assert!(rows.contains_key(item), "no example row for {item}");
     }
