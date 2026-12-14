@@ -285,7 +285,7 @@ int main(void)
 {
     const double data[12] = {8.1, 9.0, 9.4, 10.2, 10.9, 11.5, 12.3, 13.8, 14.2, 15.9, 17.5, 21.0};
     rm_extreme_params out;
-    int32_t code = rm_extreme_gpd_fit_pwm(data, 12, 10.0, &out, NULL);
+    int32_t code = rm_extreme_gpd_fit_pwm(data, 12, 8.0, &out, NULL);
     printf("code=%d\n", (int)code);
     if (code == 0) {
         printf("loc=%.15g scale=%.15g shape=%.15g\n", out.loc, out.scale, out.shape);
@@ -297,7 +297,8 @@ int main(void)
 Output:
 
 ```text
-code=257
+code=0
+loc=8 scale=5.62108611679164 shape=-0.167007498295842
 ```
 
 - **Method:** Matches the sample L-moments of the excesses to the curve L-moments (probability-weighted moments).
@@ -391,7 +392,7 @@ int main(void)
 {
     const double data[12] = {8.1, 9.0, 9.4, 10.2, 10.9, 11.5, 12.3, 13.8, 14.2, 15.9, 17.5, 21.0};
     rm_extreme_params out;
-    int32_t code = rm_extreme_gpd_fit_mle(data, 12, 10.0, &out, NULL);
+    int32_t code = rm_extreme_gpd_fit_mle(data, 12, 8.0, &out, NULL);
     printf("code=%d\n", (int)code);
     if (code == 0) {
         printf("loc=%.15g scale=%.15g shape=%.15g\n", out.loc, out.scale, out.shape);
@@ -403,7 +404,8 @@ int main(void)
 Output:
 
 ```text
-code=257
+code=0
+loc=8 scale=7.2729810051836 shape=-0.474590029326945
 ```
 
 - **Method:** Maximum likelihood, with a numerical search.
@@ -502,7 +504,7 @@ int main(void)
 {
     const double data[12] = {8.1, 9.0, 9.4, 10.2, 10.9, 11.5, 12.3, 13.8, 14.2, 15.9, 17.5, 21.0};
     double out;
-    int32_t code = rm_extreme_gpd_log_likelihood(data, 12, 10.0, 2.0, 0.1, &out, NULL);
+    int32_t code = rm_extreme_gpd_log_likelihood(data, 12, 8.0, 2.0, 0.1, &out, NULL);
     printf("code=%d\n", (int)code);
     if (code == 0) {
         printf("%.15g\n", out);
@@ -514,7 +516,8 @@ int main(void)
 Output:
 
 ```text
-code=2
+code=0
+-35.424079240533
 ```
 
 - **Method:** Adds up the log density of each value.
@@ -664,7 +667,7 @@ code=0
 int main(void)
 {
     double out;
-    int32_t code = rm_extreme_gpd_return_level(100.0, 0.1, 10.0, 2.0, 0.1, &out, NULL);
+    int32_t code = rm_extreme_gpd_return_level(100.0, 0.1, 8.0, 2.0, 0.1, &out, NULL);
     printf("code=%d\n", (int)code);
     if (code == 0) {
         printf("%.15g\n", out);
@@ -677,7 +680,7 @@ Output:
 
 ```text
 code=0
-15.1785082358833
+13.1785082358833
 ```
 
 - **Method:** Evaluates the GPD quantile for the chance `1 / (period * rate)`.
