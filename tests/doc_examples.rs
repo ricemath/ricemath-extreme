@@ -35,14 +35,15 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_3() {
+fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{Error, gev_return_level};
     // A return period of 0.5 blocks has no meaning: the period must be above 1.
     match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
         Ok(level) => println!("return level: {level}"),
         Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
-        Err(error) => println!("other error: {error}"),
+        Err(error) => return Err(error),
     }
+    Ok(())
 }
 
 fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
@@ -281,10 +282,7 @@ type Example = fn() -> Result<(), ricemath_extreme::Error>;
 
 const README_EXAMPLES: &[(usize, Example)] = &[
     (2, readme_block_2),
-    (3, || {
-        readme_block_3();
-        Ok(())
-    }),
+    (3, readme_block_3),
     (5, readme_block_5),
     (7, readme_block_7),
     (9, readme_block_9),
