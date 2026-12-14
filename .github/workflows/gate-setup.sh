@@ -26,3 +26,8 @@ nice -n 10 go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
 nice -n 10 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+# Every Cargo.lock outside the workspace root needs its own fetch: the gate builds offline.
+while IFS= read -r lock; do
+  [ "$lock" = Cargo.lock ] && continue
+  cargo fetch --locked --manifest-path "$(dirname "$lock")/Cargo.toml"
+done < <(git ls-files 'Cargo.lock' '*/Cargo.lock')

@@ -247,6 +247,28 @@ if (process.argv[2] === '--wasm-types') {
     assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
     assert.equal(pins(workflow).status, 0);
   });
+  const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
+  test('setup fetches every Cargo.lock of the repository', () => {
+    const ls = spawnSync('git', ['ls-files', 'Cargo.lock', '*/Cargo.lock'], { encoding: 'utf8' });
+    assert.equal(ls.status, 0, ls.stderr);
+    assert.ok(setup.includes("git ls-files 'Cargo.lock' '*/Cargo.lock'"), 'setup does not list every Cargo.lock');
+    assert.ok(setup.includes('cargo fetch --locked --manifest-path "$(dirname "$lock")/Cargo.toml"'));
+    assert.ok(ls.stdout.includes('python/pyo3/Cargo.lock'), 'python/pyo3/Cargo.lock is not tracked');
+  });
+  // Tools that the runner image does not have must be installed by the setup.
+  const installed = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+    wine: 'wine', gofumpt: 'gofumpt@v', goimports: 'goimports@v', staticcheck: 'staticcheck@v',
+    'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+    ruff: 'ruff==', tsc: 'typescript@', nm: 'binutils', pytest: 'pytest==',
+    'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
+  };
+  for (const [tool, needle] of Object.entries(installed)) {
+    test(`setup installs ${tool}`, () => {
+      assert.ok(setup.includes(needle), `gate-setup.sh does not install ${tool} (${needle})`);
+    });
+  }
   test('only repository-file skip guards remain', () => {
     const source = readFileSync(gate, 'utf8');
     const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
