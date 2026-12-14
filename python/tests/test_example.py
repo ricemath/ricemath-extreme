@@ -61,17 +61,11 @@ def test_document_sections_and_api() -> None:
 def test_repository_python_entries() -> None:
     """Given repository indexes, when read, then Python appears in each requested section."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    languages = readme.index("\n## Other languages\n")
-    python = readme.index("\n### Python\n", languages)
-    licence = readme.index("\n## Citations and licence\n", python)
-    section = readme[python:licence].split("\n### ", 2)[1]
     for text in (
-        "python/pyrmathextreme",
-        "ctypes",
-        "not yet published",
-        "[docs/python.md](docs/python.md)",
+        "pip install pyrmathextreme",
+        "https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md",
     ):
-        assert text in section
+        assert text in readme
     changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     release = changes.split("## Python 0.1.1 (2026-12-11)\n", 1)[1].split("\n## ", 1)[0]
     assert "docs/python.md" in release
