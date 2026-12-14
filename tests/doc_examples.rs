@@ -560,6 +560,8 @@ const GUIDE_PAGES: [&str; 5] = [
     "mean-excess-for-threshold-selection",
 ];
 
+const BLOB: &str = "https://github.com/ricemath/ricemath-extreme/blob/main/";
+
 fn guide_page(name: &str) -> String {
     let path = format!("{}/docs/guide/{name}.md", env!("CARGO_MANIFEST_DIR"));
     std::fs::read_to_string(path).unwrap_or_default()
@@ -664,7 +666,7 @@ fn guide_index_covers_readme_groups_and_questions() {
     let mut count = 0;
     for group in groups.lines().filter(|line| line.starts_with("- [")) {
         let rest = group
-            .split_once("](docs/guide/")
+            .split_once(&format!("]({BLOB}docs/guide/"))
             .map_or("", |(_, rest)| rest);
         let page = rest.split_once(')').map_or("", |(page, _)| page);
         assert_ne!(page, "");
@@ -710,6 +712,12 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
             let link = rest.split_once(')').map_or("", |(link, _)| link);
             assert!(!link.is_empty(), "empty link in {}", path.display());
             let target = link.split('#').next().unwrap_or_default();
+            // An absolute link to this repository maps to the file in the checkout.
+            // Other absolute links (the issues page, the home page) are not files.
+            if target.starts_with("https://") && !target.starts_with(BLOB) {
+                continue;
+            }
+            let target = target.strip_prefix(BLOB).unwrap_or(target);
             let target = if target.is_empty() {
                 path.clone()
             } else {
@@ -723,6 +731,10 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
             .and_then(|name| name.to_str())
             .unwrap_or_default();
         for (index, block) in text.split("```rust\n").skip(1).enumerate() {
+            // A signature block is not a runnable example.
+            if block.starts_with("pub fn") {
+                continue;
+            }
             let body = block.split_once("```").map_or("", |(body, _)| body);
             let body: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
             let function = format!(
