@@ -7,6 +7,20 @@ use crate::float::Float;
 const CHUNK: usize = 64;
 
 /// The name of the kernel in use. Today every build uses the scalar kernel.
+///
+/// # Usage
+///
+/// Call this to report which lane kernel a batch function runs.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_extreme::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`gpd_mean_batch`](crate::batch::gpd_mean_batch): a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
