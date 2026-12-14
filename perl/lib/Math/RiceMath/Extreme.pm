@@ -300,7 +300,7 @@ Gives the slope of the GEV log-likelihood for each of the three numbers. Call: C
 
 =head2 gev_observed_information / gev_observed_information_f32
 
-Gives how sharply the GEV log-likelihood bends at a fit. Call: C<gev_observed_information(data, loc, scale, shape)>. Inputs: Use the same domains as L</gev_score>. Returns rows in (loc, scale, shape) order. This is negative log-likelihood curvature. Invert it before using it as a covariance. Returns an array ref 3 by 3 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_observed_information([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};> Single precision call: C<gev_observed_information_f32(data, loc, scale, shape)>. Single precision example: C<my $r = gev_observed_information_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
+Gives how sharply the GEV log-likelihood bends at a fit. Call: C<gev_observed_information(data, loc, scale, shape)>. Inputs: Use the same domains as L<gev_score|/gev_score / gev_score_f32>. Returns rows in (loc, scale, shape) order. This is negative log-likelihood curvature. Invert it before using it as a covariance. Returns an array ref 3 by 3 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_observed_information([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};> Single precision call: C<gev_observed_information_f32(data, loc, scale, shape)>. Single precision example: C<my $r = gev_observed_information_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
 
 =head2 gpd_score / gpd_score_f32
 
@@ -308,7 +308,7 @@ Gives the slope of the GPD log-likelihood for scale and shape. Call: C<gpd_score
 
 =head2 gpd_observed_information / gpd_observed_information_f32
 
-Gives how sharply the GPD log-likelihood bends at a fit. Call: C<gpd_observed_information(data, threshold, scale, shape)>. Inputs: Use the same domains as L</gpd_score>. Returns rows in (scale, shape) order. This is negative log-likelihood curvature. It has no rate entry. Invert it before using it as a covariance. Returns an array ref 2 by 2 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_observed_information([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};> Single precision call: C<gpd_observed_information_f32(data, threshold, scale, shape)>. Single precision example: C<my $r = gpd_observed_information_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
+Gives how sharply the GPD log-likelihood bends at a fit. Call: C<gpd_observed_information(data, threshold, scale, shape)>. Inputs: Use the same domains as L<gpd_score|/gpd_score / gpd_score_f32>. Returns rows in (scale, shape) order. This is negative log-likelihood curvature. It has no rate entry. Invert it before using it as a covariance. Returns an array ref 2 by 2 rows. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_observed_information([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};> Single precision call: C<gpd_observed_information_f32(data, threshold, scale, shape)>. Single precision example: C<my $r = gpd_observed_information_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$_} for @{$r};>.
 
 =head2 gpd_fit_mle / gpd_fit_mle_f32
 
@@ -316,11 +316,11 @@ Finds the GPD curve that gets the best likelihood score on the values above a th
 
 =head2 gpd_profile_log_likelihood / gpd_profile_log_likelihood_f32
 
-Gives the best scale and the log-likelihood for one fixed shape. Call: C<gpd_profile_log_likelihood(data, threshold, shape)>. Inputs: Use the data and threshold domains of L</gpd_fit_mle>. C<shape> must be finite. A shape at or below -1 gives C<NoValue>. Constant data, an unusable start or overflow gives C<NoValue>. A failed Newton search gives C<NoConvergence>. Returns [fitted scale, profile log-likelihood]. Returns an array ref [scale, log_likelihood]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_profile_log_likelihood([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_profile_log_likelihood_f32(data, threshold, shape)>. Single precision example: C<my $r = gpd_profile_log_likelihood_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives the best scale and the log-likelihood for one fixed shape. Call: C<gpd_profile_log_likelihood(data, threshold, shape)>. Inputs: Use the data and threshold domains of L<gpd_fit_mle|/gpd_fit_mle / gpd_fit_mle_f32>. C<shape> must be finite. A shape at or below -1 gives C<NoValue>. Constant data, an unusable start or overflow gives C<NoValue>. A failed Newton search gives C<NoConvergence>. Returns [fitted scale, profile log-likelihood]. Returns an array ref [scale, log_likelihood]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_profile_log_likelihood([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_profile_log_likelihood_f32(data, threshold, shape)>. Single precision example: C<my $r = gpd_profile_log_likelihood_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_shape_profile_interval / gpd_shape_profile_interval_f32
 
-Gives a range for the shape from the profile log-likelihood. Call: C<gpd_shape_profile_interval(data, threshold, critical)>. Inputs: Use the data and threshold domains of L</gpd_fit_mle>. C<critical> must be finite and positive. Returns shape endpoints with likelihood-ratio deviance critical. Constant data, an unavailable fit or a missing crossing gives C<NoValue>. A failed solve gives C<NoConvergence>. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_shape_profile_interval([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_shape_profile_interval_f32(data, threshold, critical)>. Single precision example: C<my $r = gpd_shape_profile_interval_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives a range for the shape from the profile log-likelihood. Call: C<gpd_shape_profile_interval(data, threshold, critical)>. Inputs: Use the data and threshold domains of L<gpd_fit_mle|/gpd_fit_mle / gpd_fit_mle_f32>. C<critical> must be finite and positive. Returns shape endpoints with likelihood-ratio deviance critical. Constant data, an unavailable fit or a missing crossing gives C<NoValue>. A failed solve gives C<NoConvergence>. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_shape_profile_interval([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_shape_profile_interval_f32(data, threshold, critical)>. Single precision example: C<my $r = gpd_shape_profile_interval_f32([5.4, 5.9, 6.3, 7.0, 7.8, 9.1, 11.0, 14.2], 5, 0.5); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gev_mean / gev_mean_f32
 
@@ -364,19 +364,19 @@ Tells you how high a level is that your data pass once in a given number of obse
 
 =head2 gev_return_level_gradient / gev_return_level_gradient_f32
 
-Gives how the return level changes when each GEV number changes. Call: C<gev_return_level_gradient(period, loc, scale, shape)>. Inputs: Use the domains of L</gev_return_level>. Returns three derivatives in (loc, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_return_level_gradient(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gev_return_level_gradient_f32(period, loc, scale, shape)>. Single precision example: C<my $r = gev_return_level_gradient_f32(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives how the return level changes when each GEV number changes. Call: C<gev_return_level_gradient(period, loc, scale, shape)>. Inputs: Use the domains of L<gev_return_level|/gev_return_level / gev_return_level_f32>. Returns three derivatives in (loc, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_return_level_gradient(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gev_return_level_gradient_f32(period, loc, scale, shape)>. Single precision example: C<my $r = gev_return_level_gradient_f32(100, 10, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gev_return_level_variance / gev_return_level_variance_f32
 
-Gives the variance of the return level from the covariance of the fit. Call: C<gev_return_level_variance(period, loc, scale, shape, cov)>. Inputs: Use the domains of L</gev_return_level>. C<cov> is a finite symmetric 3 by 3 array reference in (loc, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", gev_return_level_variance(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);> Single precision call: C<gev_return_level_variance_f32(period, loc, scale, shape, cov)>. Single precision example: C<printf "%.6f\n", gev_return_level_variance_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
+Gives the variance of the return level from the covariance of the fit. Call: C<gev_return_level_variance(period, loc, scale, shape, cov)>. Inputs: Use the domains of L<gev_return_level|/gev_return_level / gev_return_level_f32>. C<cov> is a finite symmetric 3 by 3 array reference in (loc, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", gev_return_level_variance(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);> Single precision call: C<gev_return_level_variance_f32(period, loc, scale, shape, cov)>. Single precision example: C<printf "%.6f\n", gev_return_level_variance_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
 
 =head2 gpd_return_level_gradient / gpd_return_level_gradient_f32
 
-Gives how the GPD return level changes when each number changes. Call: C<gpd_return_level_gradient(period, rate, threshold, scale, shape)>. Inputs: Use the domains of L</gpd_return_level>. Returns three derivatives in (rate, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_return_level_gradient(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_return_level_gradient_f32(period, rate, threshold, scale, shape)>. Single precision example: C<my $r = gpd_return_level_gradient_f32(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives how the GPD return level changes when each number changes. Call: C<gpd_return_level_gradient(period, rate, threshold, scale, shape)>. Inputs: Use the domains of L<gpd_return_level|/gpd_return_level / gpd_return_level_f32>. Returns three derivatives in (rate, scale, shape) order. Returns an array ref of 3 numbers. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_return_level_gradient(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_return_level_gradient_f32(period, rate, threshold, scale, shape)>. Single precision example: C<my $r = gpd_return_level_gradient_f32(100, 0.1, 5, 2, 0.1); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_return_level_variance / gpd_return_level_variance_f32
 
-Gives the variance of the GPD return level from the covariance of the fit. Call: C<gpd_return_level_variance(period, rate, threshold, scale, shape, cov)>. Inputs: Use the domains of L</gpd_return_level>. C<cov> is a finite symmetric 3 by 3 array reference in (rate, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", gpd_return_level_variance(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);> Single precision call: C<gpd_return_level_variance_f32(period, rate, threshold, scale, shape, cov)>. Single precision example: C<printf "%.6f\n", gpd_return_level_variance_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
+Gives the variance of the GPD return level from the covariance of the fit. Call: C<gpd_return_level_variance(period, rate, threshold, scale, shape, cov)>. Inputs: Use the domains of L<gpd_return_level|/gpd_return_level / gpd_return_level_f32>. C<cov> is a finite symmetric 3 by 3 array reference in (rate, scale, shape) order. Returns delta-method variance in squared data units. A negative result gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", gpd_return_level_variance(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);> Single precision call: C<gpd_return_level_variance_f32(period, rate, threshold, scale, shape, cov)>. Single precision example: C<printf "%.6f\n", gpd_return_level_variance_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]]);>.
 
 =head2 gev_return_period / gev_return_period_f32
 
@@ -388,11 +388,11 @@ Gives the return period of a level in a GPD model. Call: C<gpd_return_period(lev
 
 =head2 gev_return_level_interval / gev_return_level_interval_f32
 
-Gives a range for the return level. Call: C<gev_return_level_interval(period, loc, scale, shape, cov, z)>. Inputs: Use the domains of L</gev_return_level_variance>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_return_level_interval(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gev_return_level_interval_f32(period, loc, scale, shape, cov, z)>. Single precision example: C<my $r = gev_return_level_interval_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives a range for the return level. Call: C<gev_return_level_interval(period, loc, scale, shape, cov, z)>. Inputs: Use the domains of L<gev_return_level_variance|/gev_return_level_variance / gev_return_level_variance_f32>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gev_return_level_interval(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gev_return_level_interval_f32(period, loc, scale, shape, cov, z)>. Single precision example: C<my $r = gev_return_level_interval_f32(100, 10, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 gpd_return_level_interval / gpd_return_level_interval_f32
 
-Gives a range for the GPD return level. Call: C<gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z)>. Inputs: Use the domains of L</gpd_return_level_variance>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_return_level_interval(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_return_level_interval_f32(period, rate, threshold, scale, shape, cov, z)>. Single precision example: C<my $r = gpd_return_level_interval_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
+Gives a range for the GPD return level. Call: C<gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z)>. Inputs: Use the domains of L<gpd_return_level_variance|/gpd_return_level_variance / gpd_return_level_variance_f32>. C<z> must be finite and positive. Returns [lower, upper] in data units. The normal interval is level plus or minus z times the standard error. Returns an array ref [lower, upper]. Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<my $r = gpd_return_level_interval(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};> Single precision call: C<gpd_return_level_interval_f32(period, rate, threshold, scale, shape, cov, z)>. Single precision example: C<my $r = gpd_return_level_interval_f32(100, 0.1, 5, 2, 0.1, [[0.04,0,0],[0,0.02,0],[0,0,0.001]], 1.96); printf "%s\n", join q{ }, map { sprintf '%.6f', $_ } @{$r};>.
 
 =head2 sample_l_moments / sample_l_moments_f32
 
@@ -416,7 +416,7 @@ Counts the clusters of values above a threshold. Call: C<runs_cluster_count(data
 
 =head2 runs_extremal_index / runs_extremal_index_f32
 
-Estimates how much extreme values come in groups. Call: C<runs_extremal_index(data, threshold, run)>. Inputs: Use the domains of L</runs_cluster_count>. Returns clusters divided by exceedances. No exceedances gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", runs_extremal_index([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);> Single precision call: C<runs_extremal_index_f32(data, threshold, run)>. Single precision example: C<printf "%.6f\n", runs_extremal_index_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);>.
+Estimates how much extreme values come in groups. Call: C<runs_extremal_index(data, threshold, run)>. Inputs: Use the domains of L<runs_cluster_count|/runs_cluster_count / runs_cluster_count_f32>. Returns clusters divided by exceedances. No exceedances gives C<NoValue>. Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the domains above. Example: Example: C<printf "%.6f\n", runs_extremal_index([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);> Single precision call: C<runs_extremal_index_f32(data, threshold, run)>. Single precision example: C<printf "%.6f\n", runs_extremal_index_f32([8.1, 9.0, 9.6, 10.2, 10.9, 11.5, 12.4, 13.8, 15.9], 5, 2);>.
 
 =head2 intervals_extremal_index / intervals_extremal_index_f32
 
@@ -448,41 +448,21 @@ A nonzero C status throws an object below C<Math::RiceMath::Extreme::Error>. Cat
 
 All class names below have the prefix C<Math::RiceMath::Extreme::Error::>:
 
-=over 4
+C<InvalidInput>: An input is not finite or fails a domain, length or ordering check.
 
-=item C<InvalidInput>
+C<NoValue>: Inputs are valid but no finite result exists. Examples include infinite moments, a log density outside support, a degenerate sample, or overflow.
 
-An input is not finite or fails a domain, length or ordering check.
+C<NoConvergence>: A fit or profile search does not converge.
 
-=item C<NoValue>
+C<NullPointer>: A required C pointer is null. Normal Perl calls supply their own output storage.
 
-Inputs are valid but no finite result exists. Examples include infinite moments, a log density outside support, a degenerate sample, or overflow.
+C<Panic>: The C boundary caught a Rust panic.
 
-=item C<NoConvergence>
+C<UnknownError>: The C error kind is not recognized.
 
-A fit or profile search does not converge.
+C<Ok>: The success kind. Successful public calls return values and do not throw it. The detail decoder can construct this class for a zero code.
 
-=item C<NullPointer>
-
-A required C pointer is null. Normal Perl calls supply their own output storage.
-
-=item C<Panic>
-
-The C boundary caught a Rust panic.
-
-=item C<UnknownError>
-
-The C error kind is not recognized.
-
-=item C<Ok>
-
-The success kind. Successful public calls return values and do not throw it. The detail decoder can construct this class for a zero code.
-
-=item C<LibraryNotFound>
-
-The shared library is missing. C<reason> names the override, platform filenames, repository default and prebuilt release URL. Other C detail fields are unset.
-
-=back
+C<LibraryNotFound>: The shared library is missing. C<reason> names the override, platform filenames, repository default and prebuilt release URL. Other C detail fields are unset.
 
 Read fields with methods of the same name: C<status> is the complete numeric code; C<kind> is its low byte; C<kind_name> is its text name. C<field> names the core input. C<reason> gives the cause. C<position> is the zero-based C argument position, or C<undef> if none is named. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> hold optional C details. An unset detail returns C<undef>. Each call owns its result and error storage.
 
