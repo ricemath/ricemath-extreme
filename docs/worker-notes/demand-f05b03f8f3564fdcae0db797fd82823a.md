@@ -7,3 +7,4 @@ Standalone tarball checks now reuse t/21-dist.t and run from the gate suite; all
 Reduced duplicated distribution setup; standalone replay now removes the results variable rather than exporting an empty path. Focused tests and lint are running.
 Focused Perl tests and perlcritic pass. Full gate started; verified the packaged license retains every word of both licenses and NOTICE.
 Budget check: net 392 lines before this note; license text preservation check passes. Gate prerequisite, metadata, fixture, documentation, and Rust lint checks pass so far.
+Full gate continues through Rust tests; no failures so far. The distribution test completes in about five seconds, below the one-minute limit.
