@@ -40,8 +40,39 @@ fn numbers(text: &str) -> Vec<f64> {
         .collect()
 }
 
-/// Run one call of the page and return the printed lines.
-fn run(code: &str) -> String {
+/// Convert a whole-number argument of the page to a count.
+fn uz(x: f64) -> usize {
+    x.to_string().parse().expect("a whole number")
+}
+
+/// Format values one for each line.
+fn lines(v: &[f64]) -> String {
+    v.iter().fold(String::new(), |acc, x| acc + &g12(*x) + "\n")
+}
+
+/// Replay the tail estimators and the extremal index calls.
+fn tail(name: &str, args: &[Vec<f64>]) -> Option<String> {
+    let s = |i: usize| args[i][0];
+    let d = |i: usize| args[i].as_slice();
+    let one = |r: Result<f64, rm::Error>| format!("{}\n", g12(r.expect("call ok")));
+    Some(match name {
+        "hill_estimator" => one(rm::threshold::hill_estimator(d(0), uz(s(1)))),
+        "moment_estimator" => one(rm::threshold::moment_estimator(d(0), uz(s(1)))),
+        "pickands_estimator" => one(rm::threshold::pickands_estimator(d(0), uz(s(1)))),
+        "runs_extremal_index" => one(rm::threshold::runs_extremal_index(d(0), s(1), uz(s(2)))),
+        "intervals_extremal_index" => one(rm::threshold::intervals_extremal_index(d(0), s(1))),
+        "runs_cluster_count" => {
+            format!(
+                "{}\n",
+                rm::threshold::runs_cluster_count(d(0), s(1), uz(s(2))).expect("call ok")
+            )
+        }
+        _ => return None,
+    })
+}
+
+/// Parse one example into the function name and its arguments.
+fn parse(code: &str) -> (String, Vec<Vec<f64>>) {
     let mut vars: Vec<(String, Vec<f64>)> = Vec::new();
     let mut call = None;
     for line in code.lines().map(str::trim_start) {
@@ -66,6 +97,12 @@ fn run(code: &str) -> String {
                 .map_or_else(|| vec![a.parse().expect("a number")], |(_, v)| v.clone())
         })
         .collect();
+    (name, args)
+}
+
+/// Run one call of the page and return the printed lines.
+fn run(code: &str) -> String {
+    let (name, args) = parse(code);
     let s = |i: usize| args[i][0];
     let d = |i: usize| args[i].as_slice();
     let one = |r: Result<f64, rm::Error>| format!("{}\n", g12(r.expect("call ok")));
@@ -88,6 +125,9 @@ fn run(code: &str) -> String {
             g12(m.t3)
         )
     };
+    if let Some(done) = tail(&name, &args) {
+        return done;
+    }
     match name.as_str() {
         "gev_pdf" => one(rm::gev_pdf(s(0), s(1), s(2), s(3))),
         "gev_ln_pdf" => one(rm::gev_ln_pdf(s(0), s(1), s(2), s(3))),
@@ -116,11 +156,11 @@ fn run(code: &str) -> String {
         "gpd_log_likelihood" => one(rm::gpd_log_likelihood(d(0), s(1), s(2), s(3))),
         "gev_score" => {
             let r = rm::likelihood::gev_score(d(0), s(1), s(2), s(3)).expect("call ok");
-            r.iter().map(|v| format!("{}\n", g12(*v))).collect()
+            lines(&r)
         }
         "gpd_score" => {
             let r = rm::likelihood::gpd_score(d(0), s(1), s(2), s(3)).expect("call ok");
-            r.iter().map(|v| format!("{}\n", g12(*v))).collect()
+            lines(&r)
         }
         "gev_return_level" => one(rm::gev_return_level(s(0), s(1), s(2), s(3))),
         "gev_return_period" => one(rm::return_level::gev_return_period(s(0), s(1), s(2), s(3))),
@@ -134,21 +174,6 @@ fn run(code: &str) -> String {
         )),
         "mean_excess" => one(rm::mean_excess(d(0), s(1))),
         "gpd_mean_excess" => one(rm::gpd_mean_excess(s(0), s(1), s(2), s(3))),
-        "hill_estimator" => one(rm::threshold::hill_estimator(d(0), s(1) as usize)),
-        "moment_estimator" => one(rm::threshold::moment_estimator(d(0), s(1) as usize)),
-        "pickands_estimator" => one(rm::threshold::pickands_estimator(d(0), s(1) as usize)),
-        "runs_extremal_index" => one(rm::threshold::runs_extremal_index(
-            d(0),
-            s(1),
-            s(2) as usize,
-        )),
-        "intervals_extremal_index" => one(rm::threshold::intervals_extremal_index(d(0), s(1))),
-        "runs_cluster_count" => {
-            format!(
-                "{}\n",
-                rm::threshold::runs_cluster_count(d(0), s(1), s(2) as usize).expect("call ok")
-            )
-        }
         other => panic!("no replay for {other}"),
     }
 }
@@ -163,11 +188,8 @@ fn pairs() -> Vec<(String, String)> {
             .trim_start()
             .strip_prefix("```text\n")
             .and_then(|t| t.split("```").next());
-        let text: String = text
-            .unwrap_or("")
-            .lines()
-            .map(|l| format!("{}\n", l.trim_start()))
-            .collect();
+        let text: Vec<&str> = text.unwrap_or("").lines().map(str::trim_start).collect();
+        let text = format!("{}\n", text.join("\n"));
         out.push((code.to_string(), text));
     }
     out
