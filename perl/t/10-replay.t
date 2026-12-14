@@ -10,7 +10,7 @@ use lib "$Bin/lib";
 use Replay;
 
 # Given a standalone tarball, when no native results exist, then replay is skipped.
-my $repository = ( -e q{.git} || -e q{../.git} );
+my $repository = -e "$Bin/../../.git";
 if ( !$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS} ) {
     plan skip_all => q{repository checkout required for native fixture results};
 }

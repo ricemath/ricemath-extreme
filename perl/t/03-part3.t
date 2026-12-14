@@ -2,11 +2,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin                 qw($Bin);
 use Carp                    qw(croak);
 use Math::RiceMath::Extreme ();
 
 # Given a standalone tarball, when no native results exist, then replay is skipped.
-my $repository = ( -e q{.git} || -e q{../.git} );
+my $repository = -e "$Bin/../../.git";
 if ( !$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS} ) {
     plan skip_all => q{repository checkout required for native fixture results};
 }
