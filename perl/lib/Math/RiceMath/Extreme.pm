@@ -1033,3 +1033,110 @@ Returns a number (Perl float). Errors: Bad inputs throw C<InvalidInput>. See the
 Single precision form of L</pickands_estimator>. The same inputs, limits, return type and errors apply.
 Use the call and example above with C<pickands_estimator_f32> in place of C<pickands_estimator>.
 
+=head1 ERRORS
+
+A nonzero C status throws an object below C<Math::RiceMath::Extreme::Error>.
+Catch the object with C<eval>. Test its class with C<< $error->isa(...) >>.
+The object prints as its reason. L<Math::RiceMath::Extreme::Error> supplies
+C<throw> to raise an object and C<from_detail> to decode a C detail record.
+
+All class names below have the prefix C<Math::RiceMath::Extreme::Error::>:
+
+=over 4
+
+=item C<InvalidInput>
+
+An input is not finite or fails a domain, length or ordering check.
+
+=item C<NoValue>
+
+Inputs are valid but no finite result exists. Examples include infinite moments,
+a log density outside support, a degenerate sample, or overflow.
+
+=item C<NoConvergence>
+
+A fit or profile search does not converge.
+
+=item C<NullPointer>
+
+A required C pointer is null. Normal Perl calls supply their own output storage.
+
+=item C<Panic>
+
+The C boundary caught a Rust panic.
+
+=item C<UnknownError>
+
+The C error kind is not recognized.
+
+=item C<Ok>
+
+The success kind. Successful public calls return values and do not throw it.
+The detail decoder can construct this class for a zero code.
+
+=item C<LibraryNotFound>
+
+The shared library is missing. C<reason> names the override, platform filenames,
+repository default and prebuilt release URL. Other C detail fields are unset.
+
+=back
+
+Read fields with methods of the same name: C<status> is the complete numeric code;
+C<kind> is its low byte; C<kind_name> is its text name.
+C<field> names the core input. C<reason> gives the cause.
+C<position> is the zero-based C argument position, or C<undef> if none is named.
+C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> hold optional
+C details. An unset detail returns C<undef>.
+Each call owns its result and error storage.
+
+Wrong argument counts, a non-array C<data>, and a C<cov> that is not a 3 by 3
+array reference cause plain Perl exceptions before the C call.
+
+A nonempty C<RICEMATH_EXTREME_LIB> selects one file. A missing override fails immediately.
+Otherwise discovery checks optional Alien::RiceMath, installed share directories,
+optional FFI::CheckLib, system paths and the repository release directory, in that order.
+No optional discovery module is required.
+Windows uses C<.dll>, macOS uses C<.dylib>, and other systems use C<.so>.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+The double precision functions pass Perl numbers to C<double>.
+The C<_f32> functions convert inputs to C<float> and return Perl numbers.
+C<data> is an array reference of numbers. A count result is an integer.
+C<r>, C<run> and C<k> are nonnegative integer counts passed as C<size_t>.
+The wrapper does not add an exact-integer or numeric-string validation layer.
+FFI::Platypus performs the C conversions. Use numeric values in the stated domains.
+
+The module calls the same Rust code as the other bindings and returns the same bits.
+The validation report compares 27 functions with independent reference values.
+It uses mpmath at 60 digits, plus scipy and numpy for part of the rows.
+The largest measured error is 65.6 for C<gev_fit_mle> in f32.
+The unit is machine epsilon times a condition scale that depends on the function.
+These measured results are not bounds for every input.
+See L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/validation-report.json>.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Extreme::Error>, L<Math::RiceMath::Extreme::FFI>,
+L<Math::RiceMath>, L<FFI::Platypus>,
+L<https://github.com/ricemath/ricemath-extreme/blob/HEAD/docs/perl.md>,
+L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report faults or ask questions at
+L<https://github.com/ricemath/ricemath-extreme/issues>.
+Read the CPAN documentation at L<https://metacpan.org/pod/Math::RiceMath::Extreme>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>.
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice.
+Licensed under MIT OR Apache-2.0, at your option.
+See the license text in the distribution.
+L<https://justanyone.com> is the author's home page.
+
+=cut

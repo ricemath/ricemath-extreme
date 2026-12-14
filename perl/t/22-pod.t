@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Find ();
 use File::Spec;
 use FindBin qw($Bin);
@@ -10,6 +10,7 @@ use Pod::Checker;
 use Math::RiceMath::Extreme ();
 
 my $lib = File::Spec->rel2abs("$Bin/../lib");
+
 sub slurp {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
@@ -22,17 +23,15 @@ sub slurp {
 # Given all modules, when POD is checked, then no errors or warnings occur.
 my @modules;
 File::Find::find(
-    { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms } },
-    $lib,
-);
+    { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms } }, $lib, );
 ok( scalar @modules, 'modules found' );
-for my $path (sort @modules) {
+for my $path ( sort @modules ) {
     my $diagnostics = q{};
     open my $sink, '>', \$diagnostics or croak $!;
     my $checker = Pod::Checker->new( -warnings => 2 );
-    $checker->parse_from_file($path, $sink);
+    $checker->parse_from_file( $path, $sink );
     close $sink or croak $!;
-    is( $checker->num_errors, 0, "$path POD errors" );
+    is( $checker->num_errors,   0, "$path POD errors" );
     is( $checker->num_warnings, 0, "$path POD warnings" );
     diag $diagnostics if $checker->num_errors || $checker->num_warnings;
 }
@@ -42,9 +41,14 @@ my $text = slurp("$lib/Math/RiceMath/Extreme.pm");
 my ($pod) = $text =~ /\n__END__\n(.*)\z/xms;
 $pod //= q{};
 my @headings = $pod =~ /^=head1[ ]+([^\n]+)/xmsg;
-is( \@headings, [ 'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
-    'EXPORTS', 'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO',
-    'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE' ], '13 CPAN sections in order' );
+is( \@headings,
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
+    ],
+    '13 CPAN sections in order'
+);
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page' );
 for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
     my ($body) = $pod =~ /^=head2[ ]+\Q$name\E\n(.*?)(?=^=head[12]\b|^=cut\b|\z)/xms;
@@ -52,26 +56,28 @@ for my $name (@Math::RiceMath::Extreme::EXPORT_OK) {
 }
 my $number = $Math::RiceMath::Extreme::VERSION;
 $number =~ s/\Av//xms;
-like( slurp("$Bin/../Changes"), qr/(?<![\d.])v?\Q$number\E(?![\d.])/xms,
-    'Changes names current version' );
+like(
+    slurp("$Bin/../Changes"),
+    qr/(?<![\d.])v?\Q$number\E(?![\d.])/xms,
+    'Changes names current version'
+);
 
 # Given the SYNOPSIS, when run as a separate script, then real calls print results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/xms;
-my $code = join q{}, map { s/^[ ]{4}//xmsr } grep { /^[ ]{4}/xms } split /(?<=\n)/xms,
-    $synopsis // q{};
-like( $code, qr/use[ ]strict;/xms, 'SYNOPSIS uses strict' );
+my $code = join q{}, map {s/^[ ]{4}//xmsr} grep {/^[ ]{4}/xms} split /(?<=\n)/xms, $synopsis // q{};
+like( $code, qr/use[ ]strict;/xms,   'SYNOPSIS uses strict' );
 like( $code, qr/use[ ]warnings;/xms, 'SYNOPSIS uses warnings' );
 my @calls = grep { $code =~ /\b\Q$_\E\s*\(/xms } @Math::RiceMath::Extreme::EXPORT_OK;
 ok( @calls >= 2 && @calls <= 3, 'SYNOPSIS calls two or three public functions' );
 unlike( $code, qr/\$VERSION/xms, 'SYNOPSIS does not just print VERSION' );
 subtest 'execute SYNOPSIS' => sub {
     my $path = eval { Math::RiceMath::Extreme::find_library() };
-    if (!$path && !length($ENV{RICEMATH_EXTREME_LIB} // q{})) {
+    if ( !$path && !length( $ENV{RICEMATH_EXTREME_LIB} // q{} ) ) {
         plan skip_all => 'native library not installed';
     }
     open my $pipe, '-|', $^X, "-I$lib", '-e', $code or croak "run SYNOPSIS: $!";
     local $/ = undef;
-    my $output = <$pipe>;
+    my $output  = <$pipe>;
     my $success = close $pipe;
     ok( $success, 'SYNOPSIS exits zero' );
     like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints results' );
