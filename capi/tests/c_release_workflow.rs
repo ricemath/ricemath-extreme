@@ -117,27 +117,15 @@ fn page_documents_archives_and_checksum_verification() -> std::io::Result<()> {
     Ok(())
 }
 
-/// Extracts one literal shell step, without a YAML dependency.
-fn shell_step(workflow: &str, name: &str) -> Result<String, Box<dyn core::error::Error>> {
-    let (_, step) = workflow
-        .split_once(&format!("      - name: {name}\n"))
-        .ok_or("missing step")?;
-    let (_, script) = step
-        .split_once("        run: |\n")
-        .ok_or("missing script")?;
-    Ok(script
-        .lines()
-        .take_while(|line| line.is_empty() || line.starts_with("          "))
-        .map(|line| line.strip_prefix("          ").unwrap_or(line))
-        .collect::<Vec<_>>()
-        .join("\n"))
-}
-
 #[test]
 fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::error::Error>> {
     // Given staged files, when packed twice, then tar.gz and zip bytes are stable.
     let workflow = read_repo(".github/workflows/c-release.yml")?;
-    let script = shell_step(&workflow, "Pack with stable order, timestamps and metadata")?;
+    let script = workflow
+        .split_once("          python3 - <<'PY'\n")
+        .and_then(|(_, tail)| tail.split_once("\n          PY"))
+        .map(|(script, _)| script.trim_start().replace("\n          ", "\n"))
+        .ok_or("missing archive packer")?;
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("c-release-packing");
     std::fs::create_dir_all(root.join("dist"))?;
     for file in ["include/ricemath_extreme.h", "lib/library", "NOTICE"] {
@@ -147,8 +135,8 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
     }
     for (os, suffix) in [("Linux", "tar.gz"), ("Windows", "zip")] {
         let run = || {
-            std::process::Command::new("bash")
-                .args(["-euo", "pipefail", "-c", &script])
+            std::process::Command::new("python3")
+                .args(["-c", &script])
                 .env("ARCHIVE_ROOT", "package")
                 .env("SOURCE_DATE_EPOCH", "1700000000")
                 .env("RUNNER_OS", os)
