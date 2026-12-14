@@ -29,3 +29,6 @@ Monitoring the full gate rerun with valid system-git archives. Perl implementati
 Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
 Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
 Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
+Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
+Monitoring the full gate rerun with valid system-git archives. Perl implementation and standalone checks remain complete.
+Gate rerun passed Go, WebAssembly, all Perl checks including standalone tarball, MATLAB, and Excel. It stopped at Wine because /run/user/1000 is read-only. Preparing a writable build-tree XDG runtime directory for the final rerun.
