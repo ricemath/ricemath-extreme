@@ -14,7 +14,8 @@ import pytest
 PACKAGE = Path(__file__).resolve().parents[1]
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 # A Python block, then the "Output:" line and the text block after it.
-PAIRS = re.findall(r"```python\n((?:(?!```).)+?)```\n\nOutput:\n\n```text\n(.*?)```", README, re.DOTALL)
+PATTERN = r"```python\n((?:(?!```).)+?)```\n\nOutput:\n\n```text\n(.*?)```"
+PAIRS = re.findall(PATTERN, README, re.DOTALL)
 SECTIONS = ("Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
             "Release notes", "Help")
 
