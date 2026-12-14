@@ -7,7 +7,7 @@ fail() { printf 'Ada: ERROR: %s\n' "$*" >&2; exit 1; }
 ADA_OBJ="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_OBJ=$ADA_OBJ"
 GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
-before=$(git status --porcelain --untracked-files=all -- ada)
+before=$(find ada -type f -print | LC_ALL=C sort)
 
 step "Ada: build with warnings as errors (ada/)"
 if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
@@ -30,7 +30,7 @@ fi
 step "Ada: gnatprove level 2, silver, SPARK units"
 if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
 else
-  gnatprove -P ada/ricemath_extreme.gpr "$ADA_X" --level=2 --mode=all --warnings=error -j2
+  gnatprove -P ada/ricemath_extreme.gpr "$ADA_X" --level=2 --mode=all --warnings=error --checks-as-errors=on -j2
 fi
 
 step "Ada: AUnit tests, Float and Long_Float"
@@ -46,5 +46,5 @@ else
     "$ADA_OBJ/tests/test_runner"
   fi
 fi
-after=$(git status --porcelain --untracked-files=all -- ada)
+after=$(find ada -type f -print | LC_ALL=C sort)
 [ "$before" = "$after" ] || fail "the Ada build left a file under ada/"
