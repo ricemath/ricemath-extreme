@@ -14,3 +14,4 @@ Rust, C API, WebAssembly, and documentation tests passed; the gate is checking n
 The no_std tests and Rust documentation build passed; cross-target builds are running.
 Microcontroller and initial Python checks passed; the gate is building the offline Python wheel.
 The offline Python wheel built and passed smoke checks; native extension lint and parity tests continue.
+Python native parity (989 tests), C smoke tests, and C cross-target builds passed; Go checks are running.
