@@ -11,6 +11,10 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 
+if (!-e "$Bin/../../.git") {
+    plan skip_all => q{repository checkout required};
+}
+
 my ($make) = grep { -x $_ } map { File::Spec->catfile( $_, q{make} ) } File::Spec->path;
 if ( !$make ) {
     skip_all q{make is not installed};
@@ -53,7 +57,7 @@ unlike( $output, qr/Not\ in\ MANIFEST|No\ such\ file/xms, 'distcheck reports no 
 ( $status, $output ) = run( $make, q{dist} );
 is( $status, 0, 'make dist works' ) or diag $output;
 my @tarballs = glob q{Math-RiceMath-Extreme-*.tar.gz};
-is( scalar @tarballs, 1, 'make dist wrote one tarball' );
+is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.1.tar.gz}], 'release tarball name' );
 chdir $here or croak "chdir: $!";
 
 done_testing;

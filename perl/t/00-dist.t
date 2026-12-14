@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Find ();
+use version ();
 
 my %on_disk;
 File::Find::find(
@@ -24,7 +25,7 @@ my @lines = grep {length} map {s/\s+\z//xmsr} <$fh>;
 close $fh or croak "close: $!";
 
 for my $f ( sort keys %on_disk ) {
-    next if $f =~ m{\A(?:blib|_build|pm_to_blib|Makefile\z|MYMETA|\.git)}xms;
+    next if $f =~ m{\A(?:blib|_build|pm_to_blib|Makefile\z|META\.(?:yml|json)\z|MYMETA|\.git)}xms;
     ok( ( scalar grep { $_ eq $f } @lines ), "$f is in MANIFEST" );
 }
 for my $l (@lines) {
@@ -32,15 +33,18 @@ for my $l (@lines) {
 }
 
 my $cargo = -f 'Cargo.toml' ? 'Cargo.toml' : '../Cargo.toml';
-open my $cf, '<', $cargo or croak "Cargo.toml: $!";
-my $want;
-while (<$cf>) {
-    if (/\A version \s* = \s* "([^"]+)"/xms) { $want = $1; last }
-}
-close $cf or croak "close: $!";
-
 require Math::RiceMath::Extreme;
-is( $Math::RiceMath::Extreme::VERSION, $want, 'VERSION equals Cargo.toml' );
+ok( version::is_strict($Math::RiceMath::Extreme::VERSION), 'strict CPAN version' );
+if (-f $cargo) {
+    open my $cf, '<', $cargo or croak "Cargo.toml: $!";
+    my $want;
+    while (<$cf>) {
+        if (/\A version \s* = \s* "([^"]+)"/xms) { $want = $1; last }
+    }
+    close $cf or croak "close: $!";
+    (my $number = $Math::RiceMath::Extreme::VERSION) =~ s/\Av//xms;
+    is($number, $want, 'VERSION equals Cargo.toml');
+}
 ok( Math::RiceMath::Extreme->can('import'), 'module loads' );
 
 done_testing;

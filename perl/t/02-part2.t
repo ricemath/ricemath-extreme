@@ -6,6 +6,12 @@ use Test2::V0;
 use Carp                    qw(croak);
 use Math::RiceMath::Extreme ();
 
+# Given a standalone tarball, when no native results exist, then replay is skipped.
+my $repository = (-e q{.git} || -e q{../.git});
+if (!$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS}) {
+    plan skip_all => q{repository checkout required for native fixture results};
+}
+
 # Given the gate Rust run, when replayed through Perl, then every output bit agrees.
 # fixture_results calls the Rust core once per fixture row, including f32 rounding.
 sub arguments {

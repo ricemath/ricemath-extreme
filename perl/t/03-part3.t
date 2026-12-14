@@ -5,6 +5,12 @@ use Test2::V0;
 use Carp                    qw(croak);
 use Math::RiceMath::Extreme ();
 
+# Given a standalone tarball, when no native results exist, then replay is skipped.
+my $repository = (-e q{.git} || -e q{../.git});
+if (!$repository && !defined $ENV{RICEMATH_EXTREME_RESULTS}) {
+    plan skip_all => q{repository checkout required for native fixture results};
+}
+
 my @names = qw(sample_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle gpd_fit_mle
     gev_log_likelihood gpd_log_likelihood mean_excess gev_return_level gpd_return_level
     gpd_mean_excess gev_return_level_gradient gev_return_level_variance
