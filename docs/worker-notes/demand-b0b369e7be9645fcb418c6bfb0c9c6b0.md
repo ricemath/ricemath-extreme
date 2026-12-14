@@ -11,3 +11,4 @@ The final-layout POD test passes with the native library; waiting for the full g
 The gate is still active in its Rust test build; no failure has been reported.
 Rust core and C API tests passed; the full gate continues with cross-platform checks.
 Rust, C API, WebAssembly, and documentation tests passed; the gate is checking no_std builds.
+The no_std tests and Rust documentation build passed; cross-target builds are running.
