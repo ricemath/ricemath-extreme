@@ -18,13 +18,13 @@ pub use kernel::batch_kernel;
 
 /// A batch call failed before any lane ran: an input slice and the output slice differ in length.
 ///
-/// Range: not applicable. Unit: not applicable. Provenance: `spec/batch.yaml`.
+/// Range: not applicable. Unit: not applicable. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum BatchError {
     /// The slice `name` has `found` lanes, and the output has `expected`.
     ///
-    /// Range: not applicable. Unit: not applicable. Provenance: `spec/batch.yaml`.
+    /// Range: not applicable. Unit: not applicable. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
     LengthMismatch {
         /// The name of the argument.
         name: &'static str,
@@ -90,7 +90,7 @@ fn check_lengths<T, const N: usize>(
 /// assert_eq!(out[1], Ok(1.0));
 /// ```
 ///
-/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: `spec/batch.yaml`.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 ///
 ///     use ricemath_extreme::batch::gpd_mean_batch; let mut o = [Ok(0.0)]; assert!(gpd_mean_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_mean_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut o).is_ok());
 pub fn gpd_mean_batch<T: Float>(
@@ -129,7 +129,7 @@ pub fn gpd_mean_batch<T: Float>(
 /// assert_eq!(out[0], Ok(4.0));
 /// ```
 ///
-/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: `spec/batch.yaml`.
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 ///
 ///     use ricemath_extreme::batch::gpd_variance_batch; let mut o = [Ok(0.0)]; assert!(gpd_variance_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_variance_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut o).is_ok());
 pub fn gpd_variance_batch<T: Float>(
@@ -168,6 +168,10 @@ pub fn gpd_variance_batch<T: Float>(
 /// gpd_mean_excess_batch(&[5.0], &[1.0], &[2.0], &[0.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(2.0));
 /// ```
+///
+/// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
+///
+///     use ricemath_extreme::batch::gpd_mean_excess_batch; let mut o = [Ok(0.0)]; assert!(gpd_mean_excess_batch::<f32>(&[5.0], &[1.0], &[2.0], &[0.0], &mut o).is_ok()); assert!(gpd_mean_excess_batch::<f64>(&[5.0], &[1.0], &[2.0], &[0.0], &mut o).is_ok());
 pub fn gpd_mean_excess_batch<T: Float>(
     level: &[T],
     threshold: &[T],
