@@ -27,3 +27,4 @@ MATLAB lint and initial Octave tests passed; the full gate continues through the
 Second gate run passed Perl and MATLAB, then failed because /usr/bin Node lacks TypeScript support. Restore the original PATH and override only Git for the final retry.
 Final full gate retry uses the original TypeScript-enabled Node and system Git only; project files require no environment-specific workaround.
 Final retry is passing Rust and C checks; the original Node confirms TypeScript=strip.
+Final retry passed default/no_std Rust checks and reached Python; all CPAN functionality remains verified by the focused and full Perl suites.
