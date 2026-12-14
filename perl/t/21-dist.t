@@ -65,9 +65,10 @@ my $meta      = CPAN::Meta->load_file(q{Math-RiceMath-Extreme-v0.1.1/META.json})
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'metadata validates' ) or diag [ $validator->errors ];
-is( $data->{'meta-spec'}{version},  2,                                     'meta-spec 2' );
-is( $data->{author},                ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( [ sort @{ $data->{license} } ], [qw(apache_2_0 mit)],                  'dual license' );
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
 my $web = q{https://github.com/ricemath/ricemath-extreme};
 is( $data->{resources}{homepage}, "$web/blob/HEAD/docs/perl.md", 'homepage' );
 is( $data->{resources}{repository},
@@ -82,7 +83,8 @@ is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.1.tar.gz}], 'release tarball name'
 chdir tempdir( CLEANUP => 1 ) or croak "chdir: $!";
 ok( Archive::Tar->extract_archive( File::Spec->catfile( $copy, $tarballs[0] ) ), 'unpack tarball' );
 chdir q{Math-RiceMath-Extreme-v0.1.1} or croak "chdir: $!";
-local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
+local $ENV{RICEMATH_EXTREME_RESULTS};
+delete $ENV{RICEMATH_EXTREME_RESULTS};
 for my $command ( [ $^X, q{Makefile.PL} ], [ $make, q{test} ] ) {
     ( $status, $output ) = run( @{$command} );
     is( $status, 0, "standalone @{$command}" ) or diag $output;

@@ -4,3 +4,4 @@ Run focused Perl checks, then the declared gate, and record the results.
 Inspection: 586 added lines include 230 license lines and 129 smoke-test lines; preserving all legal text while reducing duplicated test setup.
 Focused smoke tests pass after consolidating discovery cases. Metadata test exposed MakeMaker duplicate MIT entries; retain set comparison and rerun.
 Standalone tarball checks now reuse t/21-dist.t and run from the gate suite; all license words are preserved with paragraph reflow.
+Reduced duplicated distribution setup; standalone replay now removes the results variable rather than exporting an empty path. Focused tests and lint are running.
