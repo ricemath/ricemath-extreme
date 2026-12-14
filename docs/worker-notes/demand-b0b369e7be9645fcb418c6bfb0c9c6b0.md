@@ -21,3 +21,4 @@ The gate stopped in the existing standalone Go tar-copy step with an invalid arc
 The failing command is git archive HEAD go piped to tar; checking whether the environment returns a valid archive.
 The launcher git shim corrupts archive output only in a pipe; native /usr/bin/git archive succeeds. Retrying the unchanged gate with a shell override for read-only archive calls only.
 The full gate retry is running with cached builds and the read-only git archive workaround.
+Kept POD paragraphs on single source lines without changing rendering, leaving room for required progress notes within the row line limit.
