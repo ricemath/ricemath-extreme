@@ -24,3 +24,4 @@ The full gate retry is running with cached builds and the read-only git archive 
 Kept POD paragraphs on single source lines without changing rendering, leaving room for required progress notes within the row line limit.
 - 2026-12-14T23:14:37Z launcher: no commit for 60 s; 915 s elapsed. Files changed so far: CHANGELOG.md, docs/commit-msg-extreme-simd-1.txt, docs/sverif/example-map.md, docs/worker-notes/demand-b0b369e7be9645fcb418c6bfb0c9c6b0.md, perl/lib/Math/RiceMath/Extreme.pm, perl/t/22-pod.t, src/batch.rs, src/batch/kernel.rs, src/lib.rs, tests/batch.rs, tests/doc_examples.rs.
 The gate retry passed Rust/no_std/doc checks and is progressing through cached Python and Go checks.
+Python wheel and all native parity tests passed again; the gate retry continues toward Perl validation.
