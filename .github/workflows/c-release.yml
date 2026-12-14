@@ -7,10 +7,8 @@ on:
 
 permissions:
   contents: read
-
 env:
   RUSTUP_TOOLCHAIN: 1.100.1
-
 jobs:
   build:
     runs-on: ${{ matrix.os }}
