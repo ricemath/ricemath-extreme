@@ -27,9 +27,10 @@ is
          declare
             W : constant Weights := Pwm_Weights (I, N);
          begin
-            Sums := [Sums (1) + W (1) * X,
-                     Sums (2) + W (2) * X,
-                     Sums (3) + W (3) * X];
+            Sums :=
+              [Sums (1) + W (1) * X,
+               Sums (2) + W (2) * X,
+               Sums (3) + W (3) * X];
          end;
          I := I + 1.0;
       end loop;
@@ -62,11 +63,12 @@ is
       declare
          T3 : constant Real := S (3) / S (2);
       begin
-         if not (M.Is_Finite (S (1)) and then M.Is_Finite (S (2))
-                 and then M.Is_Finite (S (3)) and then M.Is_Finite (T3))
+         if not (M.Is_Finite (S (1))
+                 and then M.Is_Finite (S (2))
+                 and then M.Is_Finite (S (3))
+                 and then M.Is_Finite (T3))
          then
-            return
-              No_Val ("the result is not a finite value of the type");
+            return No_Val ("the result is not a finite value of the type");
          end if;
          return
            (Ok      => True,

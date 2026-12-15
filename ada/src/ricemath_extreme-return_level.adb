@@ -53,8 +53,9 @@ is
       Check  : Result := Check_Positive ("period", Period);
    begin
       if Check.Ok
-        and then
-          (not M.Is_Finite (Rate) or else Rate <= 0.0 or else Rate > 1.0)
+        and then (not M.Is_Finite (Rate)
+                  or else Rate <= 0.0
+                  or else Rate > 1.0)
       then
          return
            Failed

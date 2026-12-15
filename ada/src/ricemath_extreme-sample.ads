@@ -8,7 +8,7 @@ package Ricemath_Extreme.Sample with SPARK_Mode => Off, Pure is
    type Weights is array (1 .. 3) of Real;
    type Moments_Result (Ok : Boolean := True) is record
       case Ok is
-         when True  =>
+         when True =>
             Moments : Types.L_Moments;
 
          when False =>
