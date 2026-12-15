@@ -122,16 +122,8 @@ is
    package body Checks is
       package Math is new Ricemath_Extreme.Float_Helpers (Real);
       Samples : constant Table := Read ("tests/fixtures/samples.tsv");
-      function Known_Sample (Name : String) return Boolean;
-      function Known_Sample (Name : String) return Boolean is
-      begin
-         for R of Samples.Rows loop
-            if Field (R, 1) = Name then
-               return True;
-            end if;
-         end loop;
-         return False;
-      end Known_Sample;
+      function Known_Sample (Name : String) return Boolean
+      is (for some R of Samples.Rows => Field (R, 1) = Name);
       function Selected (Got : Output; Name : String) return Long_Float;
       function Selected (Got : Output; Name : String) return Long_Float is
       begin

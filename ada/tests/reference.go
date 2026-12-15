@@ -10,23 +10,12 @@ func main() {
 	fmt.Println("function\tx\ty\ty32")
 	emit := func(kind int, x, y float64) {
 		f := float64(float32(x))
-		var v float64
-		switch kind {
-		case 1:
-			v = math.Sqrt(f)
-		case 2:
-			v = math.Exp(f)
-		case 3:
-			v = math.Expm1(f)
-		case 4:
-			v = math.Log(f)
-		case 5:
-			v = math.Log1p(f)
-		case 6:
-			v = math.Pow(f, 10)
-		case 7:
-			v, _ = math.Lgamma(f)
+		helpers := []func(float64) float64{
+			math.Sqrt, math.Exp, math.Expm1, math.Log, math.Log1p,
+			func(x float64) float64 { return math.Pow(x, 10) },
+			func(x float64) float64 { y, _ := math.Lgamma(x); return y },
 		}
+		v := helpers[kind-1](f)
 		fmt.Printf("%d\t%.17g\t%.17g\t%.17g\n", kind, x, y, float32(v))
 	}
 	emit(1, 4, math.Sqrt(4))
