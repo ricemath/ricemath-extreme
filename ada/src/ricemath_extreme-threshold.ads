@@ -38,18 +38,4 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    --  "shape"; No_Value for shape>=1, numerator<=0, non-finite result.
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Real) return Types.Result;
-   --  Hill estimator of the tail index from the K largest sorted values,
-   --  no unit. Errors: Invalid_Input "data" (non-finite, unsorted), "k"
-   --  (not 1 <= k < n); No_Value for a threshold <= 0 or non-finite result.
-   function Hill_Estimator
-     (Data : Data_Array; K : Natural) return Types.Result;
-   --  Moment estimator of the tail index, no unit. Errors: those of
-   --  Hill_Estimator; No_Value for degenerate log moments.
-   function Moment_Estimator
-     (Data : Data_Array; K : Natural) return Types.Result;
-   --  Pickands estimator from ranks k, 2k, 4k of sorted data, no unit.
-   --  Errors: Invalid_Input "data", "k" (not 1 <= k <= n/4); No_Value for
-   --  non-positive rank gaps or a non-finite result.
-   function Pickands_Estimator
-     (Data : Data_Array; K : Natural) return Types.Result;
 end Ricemath_Extreme.Threshold;

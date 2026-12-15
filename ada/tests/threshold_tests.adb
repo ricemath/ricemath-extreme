@@ -117,8 +117,6 @@ is
                  = No_Value, "shape one");
       end Rust_Tests;
       procedure Estimator_Tests is
-         Sorted : constant Th.Data_Array :=
-           [1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0];
          C : constant Th.Count_Result :=
            Th.Runs_Cluster_Count ([0.0, 3.0, 4.0, 0.0, 0.0, 5.0], 1.0, 2);
       begin
@@ -135,16 +133,6 @@ is
                  = 1.0, "intervals small gaps");
          Assert (Th.Intervals_Extremal_Index ([0.0, 0.0], 0.5).Failure.Kind
                  = No_Value, "intervals none");
-         --  Given sorted data, the tail estimators are finite and checked.
-         Assert (Th.Hill_Estimator (Sorted, 3).Ok, "hill");
-         Assert (Th.Hill_Estimator (Sorted, 8).Failure.Kind = Invalid_Input,
-                 "hill k");
-         Assert (Th.Hill_Estimator ([3.0, 1.0, 2.0], 1).Failure.Kind
-                 = Invalid_Input, "hill unsorted");
-         Assert (Th.Moment_Estimator (Sorted, 3).Ok, "moment");
-         Assert (Th.Pickands_Estimator (Sorted, 2).Ok, "pickands");
-         Assert (Th.Pickands_Estimator (Sorted, 3).Failure.Kind
-                 = Invalid_Input, "pickands k");
       end Estimator_Tests;
       procedure Run is
       begin

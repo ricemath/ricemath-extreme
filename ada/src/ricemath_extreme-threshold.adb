@@ -8,12 +8,8 @@ is
    use Types;
 
    function Check_Data (Data : Data_Array; Min_Len : Natural) return Result;
-   function Check_Sorted (Data : Data_Array) return Result;
    function Check_Both
      (Data : Data_Array; Min_Len : Natural; Threshold : Real) return Result;
-   function Log_Ratio (X, T : Real) return Real;
-   function Check_Rank (Data : Data_Array; K : Natural) return Result;
-   function Log_Gap (A, B : Real) return Real;
 
    function Fail_Inv (Name, Reason : String) return Result
    is (Failed (Invalid (Name, Reason)));
@@ -37,16 +33,6 @@ is
       end loop;
       return Success (0.0);
    end Check_Data;
-
-   function Check_Sorted (Data : Data_Array) return Result is
-   begin
-      for I in Data'First .. Data'Last - 1 loop
-         if not (Data (I) <= Data (I + 1)) then
-            return Fail_Inv ("data", "must be sorted ascending");
-         end if;
-      end loop;
-      return Success (0.0);
-   end Check_Sorted;
 
    function Check_Finite (Name : String; V : Real) return Result
    is (if M.Is_Finite (V)
@@ -200,99 +186,4 @@ is
       end if;
       return Value (Numerator / (1.0 - Shape));
    end Gpd_Mean_Excess;
-
-   --  The log of x over the threshold t, safe against overflow of the ratio.
-   function Log_Ratio (X, T : Real) return Real is
-      Ratio : constant Real := (X - T) / T;
-   begin
-      return
-        (if M.Is_Finite (Ratio) then M.Ln_1p (Ratio) else M.Ln (X) - M.Ln (T));
-   end Log_Ratio;
-
-   function Check_Rank (Data : Data_Array; K : Natural) return Result is
-      Checked : constant Result := Check_Data (Data, 0);
-      Sorted  : constant Result :=
-        (if Checked.Ok then Check_Sorted (Data) else Checked);
-   begin
-      if not Sorted.Ok then
-         return Sorted;
-      elsif K = 0 or else K >= Data'Length then
-         return Fail_Inv ("k", "requires 1 <= k < n");
-      end if;
-      return Success (0.0);
-   end Check_Rank;
-
-   function Hill_Estimator (Data : Data_Array; K : Natural) return Result is
-      Checked : constant Result := Check_Rank (Data, K);
-      T       : Real;
-      Sum     : Real := 0.0;
-      Count   : Real := 0.0;
-   begin
-      if not Checked.Ok then
-         return Checked;
-      end if;
-      T := Data (Data'Last - K);
-      if T <= 0.0 then
-         return Fail_Nv ("the threshold must be positive");
-      end if;
-      for I in reverse Data'Last - K + 1 .. Data'Last loop
-         Sum := Sum + Log_Ratio (Data (I), T);
-         Count := Count + 1.0;
-      end loop;
-      return Value (Sum / Count);
-   end Hill_Estimator;
-
-   function Moment_Estimator (Data : Data_Array; K : Natural) return Result is
-      H                  : constant Result := Hill_Estimator (Data, K);
-      T                  : Real;
-      Squares            : Real := 0.0;
-      Count              : Real := 0.0;
-      L, M2, Denominator : Real;
-   begin
-      if not H.Ok then
-         return H;
-      end if;
-      T := Data (Data'Last - K);
-      for I in reverse Data'Last - K + 1 .. Data'Last loop
-         L := Log_Ratio (Data (I), T);
-         Squares := Squares + L * L;
-         Count := Count + 1.0;
-      end loop;
-      M2 := Squares / Count;
-      Denominator := 1.0 - H.Value * H.Value / M2;
-      if M2 <= 0.0 or else Denominator <= 0.0 then
-         return Fail_Nv ("the log moments are degenerate");
-      end if;
-      return Value (H.Value + 1.0 - 0.5 / Denominator);
-   end Moment_Estimator;
-
-   function Log_Gap (A, B : Real) return Real is
-      Gap : constant Real := A - B;
-   begin
-      return
-        (if M.Is_Finite (Gap)
-         then M.Ln (Gap)
-         else M.Ln (A * 0.5 - B * 0.5) + M.Ln (2.0));
-   end Log_Gap;
-
-   function Pickands_Estimator (Data : Data_Array; K : Natural) return Result
-   is
-      Checked : constant Result := Check_Data (Data, 0);
-      Sorted  : constant Result :=
-        (if Checked.Ok then Check_Sorted (Data) else Checked);
-      A, B, C : Real;
-   begin
-      if not Sorted.Ok then
-         return Sorted;
-      elsif K = 0 or else K > Data'Length / 4 then
-         return Fail_Inv ("k", "requires 1 <= k <= n/4");
-      end if;
-      A := Data (Data'Last - K + 1);
-      B := Data (Data'Last - 2 * K + 1);
-      C := Data (Data'Last - 4 * K + 1);
-      if A <= B or else B <= C then
-         return Fail_Nv ("the rank gaps must be positive");
-      end if;
-      return Value ((Log_Gap (A, B) - Log_Gap (B, C)) / M.Ln (2.0));
-   end Pickands_Estimator;
 end Ricemath_Extreme.Threshold;
