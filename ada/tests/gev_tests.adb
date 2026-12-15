@@ -5,7 +5,6 @@ with Ricemath_Extreme.Gev;
 with Ricemath_Extreme.Float_Gev;
 with Ricemath_Extreme.Long_Float_Gev;
 with Ricemath_Extreme.Float_Helpers;
-
 package body Gev_Tests
   with SPARK_Mode => Off
 is
@@ -53,7 +52,7 @@ is
            (if Is_32 then [14, 113, 14, 14, 121] else [14, 104, 14, 14, 58]);
          Data           : constant Table := Read (Path);
       begin
-         --  Given the GEV rows, replay checks every bound and error input name.
+         --  Replay every GEV bound and error input name.
          for R of Data.Rows loop
             for I in Ops'Range loop
                if Field (R, 1) = Names (I) (1 .. Lengths (I)) then
@@ -92,7 +91,8 @@ is
          for Op of Ops (1 .. 4) loop
             Check_Error
               (Op (H.Max_Value, -H.Max_Value, 1.0, 0.0),
-               "no value: (x - loc) / scale is not a finite value of the type");
+               "no value: (x - loc) / scale is not a finite value "
+               & "of the type");
             Check_Error
               (Op (0.0, H.Nan, 0.0, H.Nan),
                "invalid input loc: must be finite");
@@ -103,7 +103,7 @@ is
          Check_Error
            (G.Gev_Quantile (0.0, 0.0, 0.0, 0.0),
             "invalid input scale: must be finite and greater than 0");
-         --  Given support ends, density is zero and quantiles return finite ends.
+         --  Support ends give zero density and finite quantiles.
          Assert (G.Gev_Pdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower PDF");
          Assert (G.Gev_Cdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower CDF");
          Assert (G.Gev_Sf (-3.0, 0.0, 1.0, 0.5).Value = 1.0, "lower SF");
