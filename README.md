@@ -56,7 +56,7 @@ These functions use AVX2 on x86-64 with `std`, or NEON on ARM64.
 Other targets use the scalar kernel. Without `std`, x86-64 uses the scalar kernel.
 Each result has the same bits as its scalar function. Lane errors are also the same.
 The feature does not change scalar calls.
-See [the measured timings and repeat command](docs/benchmarks.md).
+See [the measured timings and repeat command](https://github.com/ricemath/ricemath-extreme/blob/main/docs/benchmarks.md).
 
 ### Use the library from other languages
 
