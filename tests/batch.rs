@@ -207,7 +207,11 @@ fn default_build_uses_the_scalar_kernel() {
 fn simd_and_scalar_kernels_have_equal_bits() {
     use ricemath_extreme::batch::force_scalar_kernel;
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    let expected = if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" };
+    let expected = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
     #[cfg(target_arch = "aarch64")]
     let expected = "neon";
     #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
