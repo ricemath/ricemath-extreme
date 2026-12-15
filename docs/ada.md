@@ -65,37 +65,37 @@ Every `Real` parameter is a finite number in the units of your data. Loc, Scale 
 ## Functions
 
 ### Gev_Pdf
-Tells you how tightly the probability packs near a value. Call: `function Gev_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Pdf (-3.0, 0.0, 1.0, -2.0)`.
+**In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve. Call: `function Gev_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Pdf (-3.0, 0.0, 1.0, -2.0)`.
 
 ### Gev_Ln_Pdf
-Gives the natural logarithm of the density. Call: `function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` outside the support. Example: `Gev.Gev_Ln_Pdf (0.5, 0.0, 1.0, -2.0)`.
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: `function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` outside the support. Example: `Gev.Gev_Ln_Pdf (0.5, 0.0, 1.0, -2.0)`.
 
 ### Gev_Cdf
-Tells you the chance that a block maximum is at most a value. Call: `function Gev_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Cdf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is. Call: `function Gev_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Cdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gev_Sf
-Tells you the chance that a block maximum is above a value. Call: `function Gev_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Sf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level. Call: `function Gev_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Sf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gev_Quantile
-Tells you which value has a given cumulative probability. Call: `function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. P is between 0 and 1. Example: `Gev.Gev_Quantile (0.9, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: `function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. P is between 0 and 1. Example: `Gev.Gev_Quantile (0.9, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Pdf
-Tells you how tightly the probability packs near a value above the threshold. Call: `function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Pdf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve. Call: `function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Pdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Ln_Pdf
-Gives the natural logarithm of the density. Call: `function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Ln_Pdf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: `function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Ln_Pdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Cdf
-Tells you the chance that a value above the threshold is at most `x`. Call: `function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Cdf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is. Call: `function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Cdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Sf
-Tells you the chance that a value above the threshold is above `x`. Call: `function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Sf (1.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is. Call: `function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Sf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Quantile
-Tells you which value has a given cumulative probability. Call: `function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Quantile (0.9, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: `function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Quantile (0.9, 0.0, 1.0, 0.1)`.
 
 ### Gev_Mean
-Tells you the average value of a GEV curve. Call: `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Mean (0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average. Call: `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Mean (0.0, 1.0, 0.1)`.
 
 ### Gev_Variance
 Tells you how much a GEV curve spreads. Call: `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Variance (0.0, 1.0, 0.1)`.
