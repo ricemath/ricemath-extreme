@@ -7,6 +7,7 @@ with Gpd_Tests;
 with Gpd_Mle_Tests;
 with Moments_Tests;
 with Return_Level_Tests;
+with Threshold_Tests;
 with Likelihood_Tests;
 with Ricemath_Extreme.Float_Helpers;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -165,6 +166,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Moments_Tests.Run;
       Likelihood_Tests.Run;
       Return_Level_Tests.Run;
+      Threshold_Tests.Run;
    end Run_Test;
    Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;

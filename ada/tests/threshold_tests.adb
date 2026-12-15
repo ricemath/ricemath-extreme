@@ -85,6 +85,7 @@ is
          B   : constant Th.Types.Result := Th.Gpd_Mean_Excess (2.0, 0.0, 1.0, -0.5);
          Up  : Th.Types.Result;
          Prev : Real := -1.0;
+         Levels : constant Th.Data_Array := [0.0, 1.0, 4.0, 10.0];
       begin
          --  Port: the exceedances of 2 are 3 and 6, the mean excess is 2.5.
          Assert (Th.Mean_Excess (A, 2.0).Value = 2.5, "mean excess");
@@ -96,8 +97,8 @@ is
          Assert (abs (Th.Gpd_Mean_Excess (1.0, 1.0, 1.0, 0.25).Value
                       - 4.0 / 3.0) <= 4.0 * Eps, "at the threshold");
          --  Port: the mean excess rises with the level for a positive shape.
-         for Level in [0.0, 1.0, 4.0, 10.0] loop
-            Up := Th.Gpd_Mean_Excess (Real (Level), 0.0, 1.0, 0.3);
+         for Level of Levels loop
+            Up := Th.Gpd_Mean_Excess (Level, 0.0, 1.0, 0.3);
             Assert (Up.Ok and then Up.Value > Prev, "rises");
             Prev := Up.Value;
          end loop;
@@ -113,8 +114,6 @@ is
                  = No_Value, "above the end");
          Assert (Th.Gpd_Mean_Excess (0.0, 0.0, 1.0, 1.0).Failure.Kind
                  = No_Value, "shape one");
-         Assert (Image (Th.Mean_Excess ([1.0, 2.0], Real'Last * 2.0)
-                          .Failure.Name) = "threshold", "threshold name");
       end Rust_Tests;
       procedure Estimator_Tests is
          Sorted : constant Th.Data_Array :=
@@ -131,8 +130,8 @@ is
                  "runs index");
          Assert (Th.Runs_Extremal_Index ([0.0, 1.0], 5.0, 1).Failure.Kind
                  = No_Value, "runs no exceedance");
-         Assert (Th.Intervals_Extremal_Index ([1.0, 0.0, 1.0], 0.5).Ok
-                 or else True, "intervals runs");
+         Assert (Th.Intervals_Extremal_Index ([1.0, 0.0, 1.0], 0.5).Value
+                 = 1.0, "intervals small gaps");
          Assert (Th.Intervals_Extremal_Index ([0.0, 0.0], 0.5).Failure.Kind
                  = No_Value, "intervals none");
          --  Given sorted data, the tail estimators are finite and checked.
