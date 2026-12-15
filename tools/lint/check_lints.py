@@ -186,6 +186,42 @@ async def _run_ruff(executable: str, root: Path) -> tuple[int, bytes, bytes]:
     return returncode, stdout, stderr
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+
+
+def check_unsafe(root: Path) -> list[str]:
+    """Require the two unsafe_code lines and the one `mod simd;` exception in src/lib.rs."""
+    faults = []
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
+    faults.extend(
+        f"check_lints: src/lib.rs: missing {line}"
+        for line in UNSAFE_LINES
+        if not re.search(f"^{re.escape(line)}$", lib, re.MULTILINE)
+    )
+    module = (
+        r"^#\[cfg\(feature = \"simd\"\)\]\n"
+        r'#\[cfg_attr\(\s*any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*'
+        r'expect\(\s*unsafe_code,\s*reason = "SIMD kernels: std::arch intrinsics, '
+        r'scalar kernels are the reference"\s*\)\s*\)\]\nmod simd;$'
+    )
+    if not re.search(module, lib, re.MULTILINE):
+        faults.append("check_lints: src/lib.rs: `mod simd;` needs cfg(feature) and expect")
+    uses = 0
+    for path in files(root):
+        if path.suffix == ".rs" and path.relative_to(root).parts[:1] == ("src",):
+            text = path.read_text(encoding="utf-8")
+            uses += len(re.findall(r"\bexpect\s*\(\s*unsafe_code\b", text))
+            if path.name != "lib.rs" and re.search(r"\bunsafe_code\b", text):
+                name = path.relative_to(root).as_posix()
+                faults.append(f"check_lints: {name}: unsafe_code attribute outside src/lib.rs")
+    if uses != 1:
+        faults.append("check_lints: src: need exactly one expect(unsafe_code, ...)")
+    return faults
+
+
 def check_cargo(root: Path) -> list[str]:
     """Validate workspace lint inheritance and the unsafe-code prohibition."""
     faults = []
@@ -203,9 +239,7 @@ def check_cargo(root: Path) -> list[str]:
             if cargo.get("lints") != {"workspace": True}:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
-    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    faults.extend(check_unsafe(root))
     return faults
 
 
@@ -354,7 +388,20 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]"),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('#[cfg(feature = "simd")]\n', "", 1),
+                ),
+                (
+                    "src/error.rs",
+                    lambda text: text + '#[expect(unsafe_code, reason = "x")]\nfn probe() {}\n',
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
