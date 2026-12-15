@@ -92,12 +92,15 @@ is
       Search : Ada.Directories.Search_Type;
       Item   : Ada.Directories.Directory_Entry_Type;
       Count  : Natural := 0;
+      function Starts (Name, P : String) return Boolean
+      is (Name'Length >= P'Length
+          and then Name (Name'First .. Name'First + P'Length - 1) = P);
       function Public (Name : String) return Boolean
-      is (for some P of
-            [String'("Gev_"), "Gpd_", "Sample_", "Runs_", "Intervals_",
-             "Mean_Excess", "Point_Process"]
-          => Name'Length >= P'Length
-             and then Name (Name'First .. Name'First + P'Length - 1) = P);
+      is (Starts (Name, "Gev_") or else Starts (Name, "Gpd_")
+          or else Starts (Name, "Sample_") or else Starts (Name, "Runs_")
+          or else Starts (Name, "Intervals_")
+          or else Starts (Name, "Mean_Excess")
+          or else Starts (Name, "Point_Process"));
       procedure Scan (Path : String) is
          Spec : constant Lines.Vector := Read_Lines (Path);
       begin
