@@ -8,17 +8,15 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  Checks follow signature order: Invalid_Input for nonfinite inputs,
    --  scale<=0 or p outside [0,1]; No_Value for nonfinite calculations.
    --  x, loc, scale have data units; shape, p none. Support: z>=0, 1+shape*z>0.
-   --  exp(-(1+shape)*L)/scale, in inverse data units.
-   --  Zero outside support. Errors: see above.
+   --  exp(-(1+shape)*L)/scale, per data unit; 0 outside support.
    function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;
-   --  -ln(scale)-(1+shape)*L, log density in chosen data units.
-   --  Errors: see above; outside support: No_Value.
+   --  -ln(scale)-(1+shape)*L; outside support: No_Value.
    function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;
-   --  -expm1(-L), a unitless probability. Errors are as above.
-   --  Below the support this is zero; above a finite end it is one.
+   --  -expm1(-L), unitless. Errors: see above. Below support: zero; above
+   --  a finite end: one.
    function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result;
-   --  exp(-L), a unitless probability. Errors are as above.
-   --  Below the support this is one; above a finite end it is zero.
+   --  exp(-L), unitless. Errors: see above. Below support: one; above
+   --  a finite end: zero.
    function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result;
    --  loc+scale*(y*exprel(shape*y)), y=-ln1p(-p), in data units.
    --  exprel(v)=expm1(v)/v, with limit one at zero. Errors are as above;
