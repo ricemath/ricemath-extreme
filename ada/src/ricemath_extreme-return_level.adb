@@ -29,7 +29,8 @@ is
       Check : Result;
    begin
       if not M.Is_Finite (Period) or else Period <= 1.0 then
-         return Failed (Invalid ("period", "must be finite and greater than 1"));
+         return
+           Failed (Invalid ("period", "must be finite and greater than 1"));
       end if;
       Check := Check_Finite ("loc", Loc);
       if Check.Ok then
@@ -47,17 +48,15 @@ is
    end Gev_Return_Level;
    Rate_Text : constant String :=
      "must be finite, greater than 0 and at most 1";
+   function Rate_Ok (Rate : Real) return Boolean
+   is (M.Is_Finite (Rate) and then Rate > 0.0 and then Rate <= 1.0);
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Real) return Result
    is
       Mm, Lm : Real;
       Check  : Result := Check_Positive ("period", Period);
    begin
-      if Check.Ok
-        and then (not M.Is_Finite (Rate)
-                  or else Rate <= 0.0
-                  or else Rate > 1.0)
-      then
+      if Check.Ok and then not Rate_Ok (Rate) then
          return Failed (Invalid ("rate", Rate_Text));
       end if;
       if Check.Ok then
