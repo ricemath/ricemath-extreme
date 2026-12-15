@@ -50,7 +50,7 @@ ricemath-extreme = { version = "0.1", features = ["simd"] }
 ```
 
 The `simd` feature is off by default.
-It speeds up `batch::gpd_mean_batch`, `batch::gpd_variance_batch` and
+It selects vector kernels for `batch::gpd_mean_batch`, `batch::gpd_variance_batch` and
 `batch::gpd_mean_excess_batch` on supported processors.
 These functions use AVX2 on x86-64 with `std`, or NEON on ARM64.
 Other targets use the scalar kernel. Without `std`, x86-64 uses the scalar kernel.

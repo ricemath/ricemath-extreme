@@ -7,6 +7,9 @@ fn benchmark_table_has_all_measurements() -> Result<(), Box<dyn core::error::Err
         document
             .contains("cargo test --offline --locked --release -j 2 --bench batch --features simd")
     );
+    assert!(document.contains(
+        "| Function | Type | Lanes | Scalar loop ns | Scalar batch ns | SIMD batch ns | Gain |"
+    ));
     let rows: Vec<_> = document
         .lines()
         .filter(|line| line.starts_with("| gpd_"))
@@ -43,8 +46,9 @@ fn readme_explains_simd_feature() {
 #[cfg(feature = "simd")]
 mod measurements {
     use core::hint::black_box;
+    use core::time::Duration;
     use std::io::{self, Write};
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     use ricemath_extreme::batch::{
         batch_kernel, force_scalar_kernel, gpd_mean_batch, gpd_mean_excess_batch,
