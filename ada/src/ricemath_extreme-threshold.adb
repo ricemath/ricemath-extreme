@@ -20,7 +20,8 @@ is
    function Fail_Nv (Reason : String) return Result
    is (Failed (No_Value_Error (Reason)));
    function Value (V : Real) return Result
-   is (if M.Is_Finite (V) then Success (V)
+   is (if M.Is_Finite (V)
+       then Success (V)
        else Fail_Nv ("the result is not a finite value of the type"));
 
    --  The Rust check_data: Success (0.0) or the Invalid_Input error.
@@ -48,7 +49,8 @@ is
    end Check_Sorted;
 
    function Check_Finite (Name : String; V : Real) return Result
-   is (if M.Is_Finite (V) then Success (0.0)
+   is (if M.Is_Finite (V)
+       then Success (0.0)
        else Fail_Inv (Name, "must be finite"));
 
    --  Data check, then threshold check.
@@ -57,8 +59,10 @@ is
    is
       Checked : constant Result := Check_Data (Data, Min_Len);
    begin
-      return (if Checked.Ok then Check_Finite ("threshold", Threshold)
-              else Checked);
+      return
+        (if Checked.Ok
+         then Check_Finite ("threshold", Threshold)
+         else Checked);
    end Check_Both;
 
    function Count_Of (Item : Result) return Count_Result
@@ -117,11 +121,12 @@ is
    function Intervals_Extremal_Index
      (Data : Data_Array; Threshold : Real) return Result
    is
-      Checked : constant Result := Check_Both (Data, 2, Threshold);
-      Seen    : Boolean := False;
-      Small   : Boolean := True;
+      Checked                                     : constant Result :=
+        Check_Both (Data, 2, Threshold);
+      Seen                                        : Boolean := False;
+      Small                                       : Boolean := True;
       Gap, Count, Sum, Squares, Shifted, Products : Real := 0.0;
-      Numer, Denom : Real;
+      Numer, Denom                                : Real;
    begin
       if not Checked.Ok then
          return Checked;
@@ -151,9 +156,7 @@ is
       return Value (M.Min (2.0 * (Numer / Count) * (Numer / Denom), 1.0));
    end Intervals_Extremal_Index;
 
-   function Mean_Excess
-     (Data : Data_Array; Threshold : Real) return Result
-   is
+   function Mean_Excess (Data : Data_Array; Threshold : Real) return Result is
       Checked : constant Result := Check_Both (Data, 1, Threshold);
       Sum     : Real := 0.0;
       Count   : Real := 0.0;
@@ -202,8 +205,8 @@ is
    function Log_Ratio (X, T : Real) return Real is
       Ratio : constant Real := (X - T) / T;
    begin
-      return (if M.Is_Finite (Ratio) then M.Ln_1p (Ratio)
-              else M.Ln (X) - M.Ln (T));
+      return
+        (if M.Is_Finite (Ratio) then M.Ln_1p (Ratio) else M.Ln (X) - M.Ln (T));
    end Log_Ratio;
 
    function Check_Rank (Data : Data_Array; K : Natural) return Result is
@@ -240,10 +243,10 @@ is
    end Hill_Estimator;
 
    function Moment_Estimator (Data : Data_Array; K : Natural) return Result is
-      H       : constant Result := Hill_Estimator (Data, K);
-      T       : Real;
-      Squares : Real := 0.0;
-      Count   : Real := 0.0;
+      H                  : constant Result := Hill_Estimator (Data, K);
+      T                  : Real;
+      Squares            : Real := 0.0;
+      Count              : Real := 0.0;
       L, M2, Denominator : Real;
    begin
       if not H.Ok then
@@ -266,12 +269,13 @@ is
    function Log_Gap (A, B : Real) return Real is
       Gap : constant Real := A - B;
    begin
-      return (if M.Is_Finite (Gap) then M.Ln (Gap)
-              else M.Ln (A * 0.5 - B * 0.5) + M.Ln (2.0));
+      return
+        (if M.Is_Finite (Gap)
+         then M.Ln (Gap)
+         else M.Ln (A * 0.5 - B * 0.5) + M.Ln (2.0));
    end Log_Gap;
 
-   function Pickands_Estimator
-     (Data : Data_Array; K : Natural) return Result
+   function Pickands_Estimator (Data : Data_Array; K : Natural) return Result
    is
       Checked : constant Result := Check_Data (Data, 0);
       Sorted  : constant Result :=
