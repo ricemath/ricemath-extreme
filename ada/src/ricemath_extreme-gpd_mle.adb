@@ -22,7 +22,6 @@ is
             Failure : Error;
       end case;
    end record;
-   Eps : constant Real := M.Epsilon;
    --  Solve H d = -g by partial pivoting on copies (n is 1 or 2).
    procedure Direction
      (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean);
@@ -116,7 +115,7 @@ is
                => (if I <= N then Cur.G (I) / (1.0 + Norm) else 0.0)];
          end if;
          --  Halve the step until the point is inside and not much lower.
-         Slack := (8.0 * Eps) * (1.0 + abs Cur.V);
+         Slack := (8.0 * M.Epsilon) * (1.0 + abs Cur.V);
          Accepted := False;
          Full := False;
          for Halves in 0 .. 60 loop
@@ -147,7 +146,7 @@ is
          end loop;
          Consecutive :=
            (if Is_Newton and then Full then Consecutive + 1 else 0);
-         if Size <= 4.0 * Eps
+         if Size <= 4.0 * M.Epsilon
            or else (Consecutive >= 4 and then Size >= 0.5 * Previous)
          then
             return (Ok => True, Theta => Next);
