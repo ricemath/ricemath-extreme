@@ -46,19 +46,19 @@ is
       for X of Data loop
          Z := (X - Loc) / Scale;
          if not M.Is_Finite (Z) then
-            return
-              Fail
-                (if Gev
-                 then "(x - loc) / scale is not finite"
-                 else "(x - threshold) / scale is not finite");
+            if Gev then
+               return Fail ("(x - loc) / scale is not finite");
+            end if;
+            return Fail ("(x - threshold) / scale is not finite");
          end if;
          U := Shape * Z;
-         if U <= -1.0 or else (not Gev and then Z < 0.0) then
-            return
-              Fail
-                (if Gev
-                 then "an observation is outside the GEV support"
-                 else "an observation is outside the GPD support");
+         if U <= -1.0 then
+            if Gev then
+               return Fail ("an observation is outside the GEV support");
+            end if;
+            return Fail ("an observation is outside the GPD support");
+         elsif not Gev and then Z < 0.0 then
+            return Fail ("an observation is outside the GPD support");
          end if;
          L := Z * (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
          if Gev then
