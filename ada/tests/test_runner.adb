@@ -11,7 +11,9 @@ with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Extreme; use Ricemath_Extreme;
 
-procedure Test_Runner is
+--  Test float arithmetic is outside SPARK.
+
+procedure Test_Runner with SPARK_Mode => Off is
    use type AUnit.Status;
    type Core_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding
