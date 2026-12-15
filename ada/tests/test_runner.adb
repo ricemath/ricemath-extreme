@@ -226,6 +226,14 @@ procedure Test_Runner is
                (R, (Kind => Failure, Problem => No_Value_Error ("test")), P),
          "error passed");
       Assert (not F64.Is_Nan (P.Worst), "NaN poisoned report");
+      declare
+         Named : Row := R;
+      begin
+         Named.Replace_Element (2, "loc");
+         Assert
+           (not Check (Named, (Kind => Scalar, Value => Y), P),
+            "scalar accepted a parameter field");
+      end;
       begin
          P := Replay ("tests/fixtures/values.tsv", "missing", Oracle64'Access);
          Assert (False, "missing function passed");
