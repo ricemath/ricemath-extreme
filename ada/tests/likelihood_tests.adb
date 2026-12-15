@@ -39,6 +39,22 @@ is
          end if;
          return Values (1 .. N);
       end Parse;
+      function Component (Text : String; Index : Positive) return Long_Float;
+      function Component (Text : String; Index : Positive) return Long_Float is
+         First : Positive := Text'First;
+         N     : Positive := 1;
+      begin
+         for I in Text'Range loop
+            if Text (I) = ',' then
+               if N = Index then
+                  return Number (Text (First .. I - 1));
+               end if;
+               N := N + 1;
+               First := I + 1;
+            end if;
+         end loop;
+         return Number (Text (First .. Text'Last));
+      end Component;
       function Sample (Name : String) return Real_Array;
       Samples : constant Table := Read ("tests/fixtures/samples.tsv");
       function Sample (Name : String) return Real_Array is
@@ -146,20 +162,30 @@ is
                   Assert (Got.Ok, "derivative success");
                   declare
                      O : constant Real_Array := Parse (Field (R, 7));
-                     S : constant Real_Array := Parse (Field (R, 8));
-                     K : constant Real_Array := Parse (Field (R, 9));
-                     X : constant Real_Array := Parse (Field (R, 10));
                   begin
                      Assert (Got.Length = O'Length, "components");
                      for I in O'Range loop
-                        Assert
-                          (abs (Got.Values (I) - O (I))
-                           <= K (I) * H.Epsilon * S (I),
-                           "info O " & Field (R, 1) & Field (R, 2) & I'Image);
-                        Assert
-                          (abs (Got.Values (I) - X (I))
-                           <= 1.0E-4 * Real'Max (1.0, S (I)),
-                           "info X");
+                        declare
+                           Y     : constant Long_Float :=
+                             Long_Float (Got.Values (I));
+                           Scale : constant Long_Float :=
+                             Component (Field (R, 8), I);
+                           Bound : constant Long_Float :=
+                             Component (Field (R, 9), I)
+                             * Long_Float (H.Epsilon)
+                             * Scale;
+                        begin
+                           Assert
+                             (abs (Y - Component (Field (R, 7), I)) <= Bound,
+                              "info O "
+                              & Field (R, 1)
+                              & Field (R, 2)
+                              & I'Image);
+                           Assert
+                             (abs (Y - Component (Field (R, 10), I))
+                              <= 1.0E-4 * Long_Float'Max (1.0, Scale),
+                              "info X");
+                        end;
                      end loop;
                   end;
                end if;
@@ -196,11 +222,78 @@ is
             = -2.0,
             "empty point process");
       end Properties;
+      procedure Boundaries;
+      procedure Boundaries is
+         D    : constant Real_Array := [0.0, 2.0, 0.25, 1.0, 3.0];
+         A, B : Real;
+      begin
+         --  Given tiny shape, both sample likelihoods are continuous at zero.
+         for K of Real_Array'([-1.0E-12, 1.0E-12]) loop
+            A := Gev_Log_Likelihood (D, 0.5, 2.0, 0.0).Value;
+            B := Gev_Log_Likelihood (D, 0.5, 2.0, K).Value;
+            Assert
+              (abs (A - B) <= Real'Max (1.0E-10, 8.0 * H.Epsilon) * abs A,
+               "GEV limit");
+            A := Gpd_Log_Likelihood (D, 0.0, 2.0, 0.0).Value;
+            B := Gpd_Log_Likelihood (D, 0.0, 2.0, K).Value;
+            Assert
+              (abs (A - B) <= Real'Max (1.0E-10, 8.0 * H.Epsilon) * abs A,
+               "GPD limit");
+         end loop;
+         --  Given invalid data and parameters, sample validation wins.
+         for Which in 1 .. 3 loop
+            declare
+               Bad : constant Real_Array :=
+                 (if Which = 1
+                  then []
+                  elsif Which = 2
+                  then [H.Nan]
+                  else [H.Infinity]);
+            begin
+               Error_Check
+                 (Gev_Log_Likelihood (Bad, H.Nan, 0.0, H.Nan).Failure,
+                  "InvalidInput:data");
+               Error_Check
+                 (Gpd_Log_Likelihood (Bad, H.Nan, 0.0, H.Nan).Failure,
+                  "InvalidInput:data");
+            end;
+         end loop;
+         --  Given observations at or beyond an open end, no value is returned.
+         for X of Real_Array'([1.0, 2.0]) loop
+            Assert
+              (Gev_Log_Likelihood ([X], 0.0, 1.0, -1.0).Failure.Kind
+               = No_Value,
+               "GEV end");
+            Assert
+              (Gpd_Log_Likelihood ([X], 0.0, 1.0, -1.0).Failure.Kind
+               = No_Value,
+               "GPD end");
+            Assert
+              (Gev_Log_Likelihood ([-X], 0.0, 1.0, 1.0).Failure.Kind
+               = No_Value,
+               "GEV lower");
+         end loop;
+         --  Given a shift of data, threshold and location, point process is invariant.
+         for K of Real_Array'([-0.5, 0.0, 0.3]) loop
+            A :=
+              Point_Process_Log_Likelihood
+                ([1.5, 2.0, 1.1, 1.8], 1.0, 3.0, 0.5, 1.2, K)
+                .Value;
+            B :=
+              Point_Process_Log_Likelihood
+                ([9.5, 10.0, 9.1, 9.8], 9.0, 3.0, 8.5, 1.2, K)
+                .Value;
+            Assert
+              (abs (A - B) <= 32.0 * H.Epsilon * Real'Max (1.0, abs A),
+               "PP shift");
+         end loop;
+      end Boundaries;
       procedure Run is
       begin
          Replay_Blocks;
          Replay_Info;
          Properties;
+         Boundaries;
       end Run;
    end Precision_Tests;
    package Test32 is new Precision_Tests (Float, "_f32");

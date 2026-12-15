@@ -82,6 +82,9 @@ is
          Out_Data : L.Real_Array (1 .. Natural (S.Rows.Length));
          N        : Natural := 0;
       begin
+         if Name = "nan" then
+            return [H.Nan];
+         end if;
          for R of S.Rows loop
             if Field (R, 1) = Name then
                N := N + 1;
