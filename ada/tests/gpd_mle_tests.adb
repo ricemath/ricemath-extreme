@@ -93,8 +93,10 @@ is
          end;
       end Run;
    end Precision_Tests;
-   package Cases64 is new Precision_Tests (Long_Float, "tests/fixtures/values.tsv");
-   package Cases32 is new Precision_Tests (Float, "tests/fixtures/values_f32.tsv");
+   package Cases64 is new
+     Precision_Tests (Long_Float, "tests/fixtures/values.tsv");
+   package Cases32 is new
+     Precision_Tests (Float, "tests/fixtures/values_f32.tsv");
    procedure Run is
    begin
       Cases64.Run;
