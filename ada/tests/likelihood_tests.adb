@@ -273,7 +273,7 @@ is
                = No_Value,
                "GEV lower");
          end loop;
-         --  Given shifted data, threshold and location, point process is invariant.
+         --  Shifted point-process inputs preserve the likelihood.
          for K of Real_Array'([-0.5, 0.0, 0.3]) loop
             A :=
               Point_Process_Log_Likelihood
