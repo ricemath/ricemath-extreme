@@ -4,6 +4,7 @@ with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
 with Gev_Tests;
 with Gpd_Tests;
+with Gpd_Mle_Tests;
 with Likelihood_Tests;
 with Ricemath_Extreme.Float_Helpers;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -158,6 +159,7 @@ procedure Test_Runner with SPARK_Mode => Off is
    begin
       Gev_Tests.Run;
       Gpd_Tests.Run;
+      Gpd_Mle_Tests.Run;
       Likelihood_Tests.Run;
    end Run_Test;
    Gev_Item : aliased Gev_Case;
