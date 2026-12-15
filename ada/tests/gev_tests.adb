@@ -220,7 +220,8 @@ is
          Assert
            (not R.Ok
             and then Message (R.Failure)
-                     = "no value: (x - loc) / scale is not a finite value of the type",
+                     = "no value: (x - loc) / scale is not a finite value "
+                       & "of the type",
             "standardization overflow");
          --  Given several invalid inputs, the earlier argument wins.
          R := Op (0.0, H.Nan, 0.0, H.Nan);
