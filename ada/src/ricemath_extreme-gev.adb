@@ -15,10 +15,6 @@ is
    is (if M.Is_Finite (X)
        then Success (X)
        else Fail ("the result is not a finite value of the type"));
-   function Check
-     (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result;
-   function Evaluate
-     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result;
 
    function Check
      (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result is
@@ -104,16 +100,15 @@ is
       if not Checked.Ok then
          return Checked;
       end if;
-      if P = 0.0 then
-         if Shape > 0.0 then
+      if P = 0.0 or else P = 1.0 then
+         if (P = 0.0 and then Shape > 0.0)
+           or else (P = 1.0 and then Shape < 0.0)
+         then
             return Value (Loc - Scale / Shape);
          end if;
-         return Fail ("the support has no lower end");
-      elsif P = 1.0 then
-         if Shape < 0.0 then
-            return Value (Loc - Scale / Shape);
-         end if;
-         return Fail ("the support has no upper end");
+         return Fail
+           (if P = 0.0 then "the support has no lower end"
+            else "the support has no upper end");
       end if;
       Ly := M.Ln (-M.Ln (P));
       V := -Shape * Ly;

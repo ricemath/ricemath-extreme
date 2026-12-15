@@ -13,12 +13,13 @@ is
       type Real is digits <>;
       Path : String;
       Is_32 : Boolean;
-   procedure Replay_All;
-
-   procedure Replay_All is
+   package Precision_Tests is
+      procedure Run;
+   private
       use Fixtures;
       package G is new Ricemath_Extreme.Gev (Real);
       package Replay is new Fixtures.Checks (Real);
+      package H is new Ricemath_Extreme.Float_Helpers (Real);
       type Operation is
         access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
       Ops            : constant array (1 .. 5) of Operation :=
@@ -27,60 +28,89 @@ is
          G.Gev_Cdf'Access,
          G.Gev_Sf'Access,
          G.Gev_Quantile'Access];
-      Names          : constant array (1 .. 5) of String (1 .. 12) :=
-        ["gev_pdf     ",
-         "gev_ln_pdf  ",
-         "gev_cdf     ",
-         "gev_sf      ",
-         "gev_quantile"];
-      Lengths        : constant array (1 .. 5) of Positive :=
-        [7, 10, 7, 6, 12];
-      Counts, Errors : array (1 .. 5) of Natural := [others => 0];
-      Want           : constant array (1 .. 5) of Natural :=
-        (if Is_32
-         then [429, 452, 445, 435, 484]
-         else [443, 452, 443, 452, 484]);
-      Want_Errors    : constant array (1 .. 5) of Natural :=
-        (if Is_32 then [14, 113, 14, 14, 121] else [14, 104, 14, 14, 58]);
-      Data           : constant Table := Read (Path);
-   begin
-      --  Given the GEV rows, replay checks every bound and error input name.
-      for R of Data.Rows loop
-         for I in Ops'Range loop
-            if Field (R, 1) = Names (I) (1 .. Lengths (I)) then
-               declare
-                  Got   : constant G.Types.Result :=
-                    Ops (I)
-                      (Real (Number (Field (R, 3))),
-                       Real (Number (Field (R, 4))),
-                       Real (Number (Field (R, 5))),
-                       Real (Number (Field (R, 6))));
-                  Value : constant Replay.Types.Result :=
-                    (if Got.Ok
-                     then Replay.Types.Success (Got.Value)
-                     else Replay.Types.Failed (Got.Failure));
-               begin
-                  Assert
-                    (Replay.Check (R, Value),
-                     Path & ": " & Field (R, 1) & " " & Field (R, 2));
-                  Counts (I) := Counts (I) + 1;
-                  if not Got.Ok then
-                     Errors (I) := Errors (I) + 1;
-                  end if;
-               end;
-            end if;
-         end loop;
-      end loop;
-      for I in Ops'Range loop
-         Assert (Counts (I) = Want (I), "GEV row count");
-         Assert (Errors (I) = Want_Errors (I), "GEV error count");
-      end loop;
-   end Replay_All;
+   end Precision_Tests;
 
-   procedure Replay32 is new
-     Replay_All (Float, "tests/fixtures/values_f32.tsv", True);
-   procedure Replay64 is new
-     Replay_All (Long_Float, "tests/fixtures/values.tsv", False);
+   package body Precision_Tests is
+      procedure Check_Error (R : G.Types.Result; Want : String) is
+      begin
+         Assert (not R.Ok and then Message (R.Failure) = Want, Want);
+      end Check_Error;
+      procedure Replay_All is
+         Names          : constant array (1 .. 5) of String (1 .. 12) :=
+           ["gev_pdf     ",
+            "gev_ln_pdf  ",
+            "gev_cdf     ",
+            "gev_sf      ",
+            "gev_quantile"];
+         Lengths        : constant array (1 .. 5) of Positive :=
+           [7, 10, 7, 6, 12];
+         Counts, Errors : array (1 .. 5) of Natural := [others => 0];
+         Want           : constant array (1 .. 5) of Natural :=
+           (if Is_32
+            then [429, 452, 445, 435, 484]
+            else [443, 452, 443, 452, 484]);
+         Want_Errors    : constant array (1 .. 5) of Natural :=
+           (if Is_32 then [14, 113, 14, 14, 121] else [14, 104, 14, 14, 58]);
+         Data           : constant Table := Read (Path);
+      begin
+         --  Given the GEV rows, replay checks every bound and error input name.
+         for R of Data.Rows loop
+            for I in Ops'Range loop
+               if Field (R, 1) = Names (I) (1 .. Lengths (I)) then
+                  declare
+                     Got   : constant G.Types.Result :=
+                       Ops (I)
+                         (Real (Number (Field (R, 3))),
+                          Real (Number (Field (R, 4))),
+                          Real (Number (Field (R, 5))),
+                          Real (Number (Field (R, 6))));
+                     Value : constant Replay.Types.Result :=
+                       (if Got.Ok
+                        then Replay.Types.Success (Got.Value)
+                        else Replay.Types.Failed (Got.Failure));
+                  begin
+                     Assert
+                       (Replay.Check (R, Value),
+                        Path & ": " & Field (R, 1) & " " & Field (R, 2));
+                     Counts (I) := Counts (I) + 1;
+                     if not Got.Ok then
+                        Errors (I) := Errors (I) + 1;
+                     end if;
+                  end;
+               end if;
+            end loop;
+         end loop;
+         for I in Ops'Range loop
+            Assert (Counts (I) = Want (I), "GEV row count");
+            Assert (Errors (I) = Want_Errors (I), "GEV error count");
+         end loop;
+      end Replay_All;
+
+      procedure Run is
+      begin
+      Replay_All;
+      --  Finite inputs can overflow; argument checks precede arithmetic.
+      for Op of Ops (1 .. 4) loop
+         Check_Error
+           (Op (H.Max_Value, -H.Max_Value, 1.0, 0.0),
+            "no value: (x - loc) / scale is not a finite value of the type");
+         Check_Error
+           (Op (0.0, H.Nan, 0.0, H.Nan),
+            "invalid input loc: must be finite");
+      end loop;
+      Check_Error
+        (G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5),
+         "no value: the result is not a finite value of the type");
+      Check_Error
+        (G.Gev_Quantile (0.0, 0.0, 0.0, 0.0),
+         "invalid input scale: must be finite and greater than 0");
+      end Run;
+   end Precision_Tests;
+
+   package Cases32 is new
+     Precision_Tests (Float, "tests/fixtures/values_f32.tsv", True);
+   package Cases64 is new
+     Precision_Tests (Long_Float, "tests/fixtures/values.tsv", False);
    package G renames Ricemath_Extreme.Long_Float_Gev;
    package F renames Ricemath_Extreme.Float_Gev;
    package M is new Ricemath_Extreme.Float_Helpers (Long_Float);
@@ -88,7 +118,6 @@ is
    Shapes : constant array (1 .. 9) of Long_Float :=
      [-1.5, -0.3, -1.0E-9, -1.0E-300, 0.0, 1.0E-300, 1.0E-9, 0.3, 2.0];
 
-   procedure Round_Trips;
    procedure Round_Trips is
       X, C, S, Back : Long_Float;
    begin
@@ -109,7 +138,6 @@ is
       end loop;
    end Round_Trips;
 
-   procedure Density_And_Order;
    procedure Density_And_Order is
       X, C, D, Last : Long_Float;
       L             : G.Types.Result;
@@ -137,7 +165,6 @@ is
       end loop;
    end Density_And_Order;
 
-   procedure Continuity;
    procedure Continuity is
       C, Near : Long_Float;
    begin
@@ -161,9 +188,7 @@ is
       Assert (abs (Near - C) <= M.Epsilon * C, "tiny quantile shape");
    end Continuity;
 
-   procedure Ends_And_Errors;
    procedure Ends_And_Errors is
-      procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
@@ -198,66 +223,13 @@ is
          "invalid input p: must be finite, at least 0 and at most 1");
    end Ends_And_Errors;
 
-   generic
-      type Real is digits <>;
-   procedure Arithmetic_Errors;
-
-   procedure Arithmetic_Errors is
-      package G is new Ricemath_Extreme.Gev (Real);
-      package H is new Ricemath_Extreme.Float_Helpers (Real);
-      type Operation is
-        access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
-      Ops : constant array (1 .. 4) of Operation :=
-        [G.Gev_Pdf'Access,
-         G.Gev_Ln_Pdf'Access,
-         G.Gev_Cdf'Access,
-         G.Gev_Sf'Access];
-      R   : G.Types.Result;
-   begin
-      --  Given finite inputs, when standardization overflows, return an error.
-      for Op of Ops loop
-         R := Op (H.Max_Value, -H.Max_Value, 1.0, 0.0);
-         Assert
-           (not R.Ok
-            and then Message (R.Failure)
-                     = "no value: (x - loc) / scale is not a finite value "
-                       & "of the type",
-            "standardization overflow");
-         --  Given several invalid inputs, the earlier argument wins.
-         R := Op (0.0, H.Nan, 0.0, H.Nan);
-         Assert
-           (not R.Ok
-            and then Message (R.Failure) = "invalid input loc: must be finite",
-            "location order");
-      end loop;
-      --  Given a finite endpoint calculation that overflows, return No_Value.
-      R := G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5);
-      Assert
-        (not R.Ok
-         and then Message (R.Failure)
-                  = "no value: the result is not a finite value of the type",
-         "endpoint overflow");
-      --  Given invalid parameters, check them before unbounded endpoints.
-      R := G.Gev_Quantile (0.0, 0.0, 0.0, 0.0);
-      Assert
-        (not R.Ok
-         and then Message (R.Failure)
-                  = "invalid input scale: must be finite and greater than 0",
-         "endpoint parameter order");
-   end Arithmetic_Errors;
-
-   procedure Arithmetic32 is new Arithmetic_Errors (Float);
-   procedure Arithmetic64 is new Arithmetic_Errors (Long_Float);
-
    procedure Run is
    begin
-      Replay64;
-      Replay32;
+      Cases64.Run;
+      Cases32.Run;
       Round_Trips;
       Density_And_Order;
       Continuity;
       Ends_And_Errors;
-      Arithmetic32;
-      Arithmetic64;
    end Run;
 end Gev_Tests;
