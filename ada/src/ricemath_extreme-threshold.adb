@@ -7,6 +7,14 @@ is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    use Types;
 
+   function Check_Data (Data : Data_Array; Min_Len : Natural) return Result;
+   function Check_Sorted (Data : Data_Array) return Result;
+   function Check_Both
+     (Data : Data_Array; Min_Len : Natural; Threshold : Real) return Result;
+   function Log_Ratio (X, T : Real) return Real;
+   function Check_Rank (Data : Data_Array; K : Natural) return Result;
+   function Log_Gap (A, B : Real) return Real;
+
    function Fail_Inv (Name, Reason : String) return Result
    is (Failed (Invalid (Name, Reason)));
    function Fail_Nv (Reason : String) return Result
