@@ -17,15 +17,6 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
             Failure : Error;
       end case;
    end record;
-   type Pair_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            Value : Pair := [others => 0.0];
-
-         when False =>
-            Failure : Error;
-      end case;
-   end record;
    --  Maximizes sum(-ln(scale)-(1+shape)*z*r(shape*z)), z=(x-threshold)/scale,
    --  r(u)=ln(1+u)/u, in (ln scale, shape) by Newton steps from a start by
    --  moments. Data and threshold share one unit; Loc is the threshold,
@@ -35,16 +26,6 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
    --  No_Convergence (no Newton step, or 100 steps).
    function Gpd_Fit_Mle
      (Data : Real_Array; Threshold : Real) return Fit_Result;
-   --  Maximizes the fixed-shape likelihood over ln(scale); returns
-   --  [scale_hat, lp]. Scale has the data unit, lp depends on it. Errors:
-   --  Invalid_Input "threshold", "data", "shape"; No_Value (constant data,
-   --  shape <= -1, bad start, nonfinite profile); No_Convergence.
-   function Gpd_Profile_Log_Likelihood
-     (Data : Real_Array; Threshold, Shape : Real) return Pair_Result;
-   --  Shape values (unitless) where 2*(lmax-lp(shape)) = Critical, found by
-   --  steps of 0.1 from the fit toward -0.99 and 3, then a monotone solve.
-   --  Errors: Invalid_Input "threshold", "data", "critical" (finite, >0);
-   --  No_Value (no fit, no crossing in range); No_Convergence.
-   function Gpd_Shape_Profile_Interval
-     (Data : Real_Array; Threshold, Critical : Real) return Pair_Result;
+   --  Left for a continuation row: Gpd_Profile_Log_Likelihood and
+   --  Gpd_Shape_Profile_Interval.
 end Ricemath_Extreme.Gpd_Mle;

@@ -70,21 +70,11 @@ is
             end if;
          end loop;
          Assert (Count = 36, "gpd_fit_mle row count");
-         --  Rust doc examples and the error order of the profile functions.
+         --  Error order of the fit: values below the threshold.
          declare
-            P : constant G.Pair_Result :=
-              G.Gpd_Profile_Log_Likelihood ([0.0, 1.0, 2.0, 3.0], 0.0, 0.0);
-            C : constant G.Real_Array := [1.0, 1.0, 1.0];
-            I : constant G.Pair_Result :=
-              G.Gpd_Shape_Profile_Interval (C, 0.0, 3.84);
-            S : constant G.Pair_Result :=
-              G.Gpd_Profile_Log_Likelihood ([0.0, 1.0, 2.0, 3.0], 0.0, -1.0);
             B : constant G.Fit_Result :=
               G.Gpd_Fit_Mle ([1.0, 2.0, -1.0], 0.0);
          begin
-            Assert (P.Ok and then abs (P.Value (1) - 1.5) < 1.0E-5, "profile");
-            Assert (not I.Ok and then I.Failure.Kind = No_Value, "constant");
-            Assert (not S.Ok and then S.Failure.Kind = No_Value, "shape -1");
             Assert
               (not B.Ok
                and then Message (B.Failure)
