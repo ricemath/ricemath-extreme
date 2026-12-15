@@ -17,7 +17,7 @@ is
    function Gev_Return_Level
      (Period, Loc, Scale, Shape : Real) return Result
    is
-      Y, Ly : Real;
+      Y, Ly, V : Real;
       Check : Result;
    begin
       if not M.Is_Finite (Period) or else Period <= 1.0 then
@@ -29,17 +29,19 @@ is
       end if;
       Y := -M.Ln_1p (-1.0 / Period);
       Ly := M.Ln (Y);
-      return
-        From (Mo.Finite (Loc + Scale * (-Ly * S.Exprel (-Shape * Ly))));
+      V := Loc + Scale * (-Ly * S.Exprel (-Shape * Ly));
+      return From (Mo.Finite (V));
    end Gev_Return_Level;
+   function Rate_Ok (Rate : Real) return Boolean
+   is (M.Is_Finite (Rate) and then Rate > 0.0 and then Rate <= 1.0);
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Real) return Result
    is
-      Mm, Lm : Real;
+      Mm, Lm, V : Real;
    begin
       if not M.Is_Finite (Period) or else Period <= 0.0 then
          return Bad ("period", "must be finite and greater than 0");
-      elsif not M.Is_Finite (Rate) or else Rate <= 0.0 or else Rate > 1.0 then
+      elsif not Rate_Ok (Rate) then
          return Bad ("rate", "must be finite, greater than 0 and at most 1");
       elsif not M.Is_Finite (Threshold) then
          return Bad ("threshold", "must be finite");
@@ -53,7 +55,7 @@ is
          return Failed (No_Value_Error ("the level is below the threshold"));
       end if;
       Lm := M.Ln (Mm);
-      return
-        From (Mo.Finite (Threshold + Scale * (Lm * S.Exprel (Shape * Lm))));
+      V := Threshold + Scale * (Lm * S.Exprel (Shape * Lm));
+      return From (Mo.Finite (V));
    end Gpd_Return_Level;
 end Ricemath_Extreme.Return_Level;
