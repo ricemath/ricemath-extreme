@@ -80,6 +80,7 @@ mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+node --test tests/neon_gate.mjs
 
 # ARM64 prerequisites follow the existing prerequisite regression suite.
 QEMU_AARCH64=qemu-aarch64
