@@ -12,8 +12,10 @@ is
    generic
       type Real is digits <>;
       Suffix : String;
-   procedure Test_Precision;
-   procedure Test_Precision is
+   package Precision_Tests is
+      procedure Run;
+   end Precision_Tests;
+   package body Precision_Tests is
       package L is new Ricemath_Extreme.Likelihood (Real);
       package G is new Ricemath_Extreme.Gev (Real);
       package H is new Ricemath_Extreme.Float_Helpers (Real);
@@ -194,16 +196,18 @@ is
             = -2.0,
             "empty point process");
       end Properties;
-   begin
-      Replay_Blocks;
-      Replay_Info;
-      Properties;
-   end Test_Precision;
-   procedure Test32 is new Test_Precision (Float, "_f32");
-   procedure Test64 is new Test_Precision (Long_Float, "");
+      procedure Run is
+      begin
+         Replay_Blocks;
+         Replay_Info;
+         Properties;
+      end Run;
+   end Precision_Tests;
+   package Test32 is new Precision_Tests (Float, "_f32");
+   package Test64 is new Precision_Tests (Long_Float, "");
    procedure Run is
    begin
-      Test64;
-      Test32;
+      Test64.Run;
+      Test32.Run;
    end Run;
 end Likelihood_Tests;

@@ -21,14 +21,15 @@ package Ricemath_Extreme.Likelihood with SPARK_Mode => Off, Pure is
    --  Sum density terms per descending block, minus exp(-L_last).
    --  Data, loc and scale have data units; r counts observations.
    --  Invalid_Input checks r, data, loc, scale, shape; No_Value for support
-   --  violations or nonfinite arithmetic. Log likelihood depends on units.
+   --  violations or nonfinite arithmetic. The result depends on units.
    function Gev_R_Largest_Log_Likelihood
      (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real)
       return Types.Result;
    --  -blocks*exp(-L_threshold)+sum(-ln(scale)-(1+shape)*L_x).
    --  Threshold, data, loc and scale have data units; blocks counts blocks.
    --  Invalid_Input checks data, threshold, exceedances, blocks, loc, scale,
-   --  shape; No_Value for support or nonfinite arithmetic. Empty data is valid.
+   --  shape; No_Value for support or nonfinite arithmetic.
+   --  Empty data is valid.
    function Point_Process_Log_Likelihood
      (Data : Real_Array; Threshold, Blocks, Loc, Scale, Shape : Real)
       return Types.Result;
