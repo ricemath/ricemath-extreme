@@ -112,7 +112,7 @@ is
    procedure Density_And_Order;
    procedure Density_And_Order is
       X, C, D, Last : Long_Float;
-      L : G.Types.Result;
+      L             : G.Types.Result;
    begin
       --  Given rising x, CDF rises and PDF equals exp(log PDF).
       for K of Shapes loop
@@ -124,15 +124,15 @@ is
             Last := C;
             D := G.Gev_Pdf (X, 0.0, 1.0, K).Value;
             L := G.Gev_Ln_Pdf (X, 0.0, 1.0, K);
-               if L.Ok then
-                  Assert
-                    (abs (M.Exp (L.Value) - D) <= 1.0E-14 * (D + 1.0E-300),
-                     "density");
-               else
-                  Assert
-                    (L.Failure.Kind = No_Value and then D = 0.0,
-                     "outside support");
-               end if;
+            if L.Ok then
+               Assert
+                 (abs (M.Exp (L.Value) - D) <= 1.0E-14 * (D + 1.0E-300),
+                  "density");
+            else
+               Assert
+                 (L.Failure.Kind = No_Value and then D = 0.0,
+                  "outside support");
+            end if;
          end loop;
       end loop;
    end Density_And_Order;
