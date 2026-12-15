@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Text_IO;
 with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
+with Docs_Tests;
 with Gev_Tests;
 with Gpd_Tests;
 with Gpd_Mle_Tests;
@@ -167,6 +168,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Likelihood_Tests.Run;
       Return_Level_Tests.Run;
       Threshold_Tests.Run;
+      Docs_Tests.Run;
    end Run_Test;
    Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;

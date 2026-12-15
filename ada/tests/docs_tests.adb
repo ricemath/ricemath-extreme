@@ -1,7 +1,5 @@
-with Ada.Characters.Latin_1;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Directories;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Example;
@@ -50,7 +48,6 @@ is
 
    procedure Same (Want, Got : Lines.Vector; What : String);
    procedure Same (Want, Got : Lines.Vector; What : String) is
-      use Ada.Strings.Fixed;
    begin
       for I in 1 .. Natural'Max (Natural (Want.Length), Natural (Got.Length))
       loop
@@ -66,12 +63,11 @@ is
                & W & "' Program: '" & G & "'");
          end;
       end loop;
-      Assert (Index (What, "x") >= 0, "unreachable");
    end Same;
 
    procedure Example_Is_Equal (Page : Lines.Vector);
    procedure Example_Is_Equal (Page : Lines.Vector) is
-      Saved : constant Ada.Text_IO.File_Access :=
+      Saved : constant Ada.Text_IO.File_Type :=
         Ada.Text_IO.Current_Output;
       File  : Ada.Text_IO.File_Type;
    begin
@@ -82,7 +78,7 @@ is
       Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Output_Path);
       Ada.Text_IO.Set_Output (File);
       Example;
-      Ada.Text_IO.Set_Output (Saved.all);
+      Ada.Text_IO.Set_Output (Saved);
       Ada.Text_IO.Close (File);
       Same
         (Block (Page, "## Example", "```text"),
