@@ -10,12 +10,11 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  scale<=0 or p outside [0,1]; No_Value for nonfinite calculations.
    --  x, loc, scale have data units; shape, p have none.
    --  Support: z>=0 and 1+shape*z>0.
-
    --  exp(-(1+shape)*L)/scale, in inverse data units.
-   --  Outside support this is zero. Errors are as stated above.
+   --  Zero outside support. Errors: see above.
    function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;
    --  -ln(scale)-(1+shape)*L, log density in chosen data units.
-   --  Errors are as above; outside support also gives No_Value.
+   --  Errors: see above; outside support: No_Value.
    function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;
    --  -expm1(-L), a unitless probability. Errors are as above.
    --  Below the support this is zero; above a finite end it is one.

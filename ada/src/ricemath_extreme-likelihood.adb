@@ -25,10 +25,11 @@ is
       if not M.Is_Finite (Scale) or else Scale <= 0.0 then
          return
            Failed (Invalid ("scale", "must be finite and greater than 0"));
-      elsif not M.Is_Finite (Shape) then
-         return Failed (Invalid ("shape", "must be finite"));
       end if;
-      return Success (0.0);
+      return
+        (if M.Is_Finite (Shape)
+         then Success (0.0)
+         else Failed (Invalid ("shape", "must be finite")));
    end Check_Scale_Shape;
    function Sum
      (Data : Real_Array; Loc, Scale, Shape : Real; Gev : Boolean)

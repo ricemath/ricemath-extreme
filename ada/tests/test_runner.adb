@@ -149,7 +149,7 @@ procedure Test_Runner with SPARK_Mode => Off is
    overriding
    function Name (T : Gev_Case) return AUnit.Message_String
    is (AUnit.Format
-         ("GEV fixtures and Rust properties, Float and Long_Float"));
+         ("GEV, GPD and likelihood replay, Float and Long_Float"));
    overriding
    procedure Run_Test (T : in out Gev_Case);
    overriding
@@ -157,20 +157,8 @@ procedure Test_Runner with SPARK_Mode => Off is
       pragma Unreferenced (T);
    begin
       Gev_Tests.Run;
-   end Run_Test;
-   type Gpd_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding
-   function Name (T : Gpd_Case) return AUnit.Message_String
-   is (AUnit.Format ("GPD and likelihood fixtures, Float and Long_Float"));
-   overriding
-   procedure Run_Test (T : in out Gpd_Case);
-   overriding
-   procedure Run_Test (T : in out Gpd_Case) is
-      pragma Unreferenced (T);
-   begin
       Gpd_Tests.Run;
    end Run_Test;
-   Gpd_Item : aliased Gpd_Case;
    Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -180,7 +168,6 @@ procedure Test_Runner with SPARK_Mode => Off is
    begin
       S.Add_Test (Item'Access);
       S.Add_Test (Gev_Item'Access);
-      S.Add_Test (Gpd_Item'Access);
       return S;
    end Suite;
    function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);

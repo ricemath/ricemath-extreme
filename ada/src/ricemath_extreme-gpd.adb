@@ -13,9 +13,6 @@ is
    is (if M.Is_Finite (X)
        then Success (X)
        else Fail ("the result is not a finite value of the type"));
-   function Check (X, Loc, Scale, Shape : Real; Name : String) return Result;
-   function Evaluate
-     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result;
    function Check (X, Loc, Scale, Shape : Real; Name : String) return Result is
    begin
       if Name = "p" then
@@ -64,19 +61,13 @@ is
               else 0.0);
       end if;
       L := Z * (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
-      case Kind is
-         when Pdf    =>
-            return Value (M.Exp (-(1.0 + Shape) * L) / Scale);
-
-         when Ln_Pdf =>
-            return Value (-M.Ln (Scale) - (1.0 + Shape) * L);
-
-         when Cdf    =>
-            return Value (-M.Exp_M1 (-L));
-
-         when Sf     =>
-            return Value (M.Exp (-L));
-      end case;
+      return
+        Value
+          (case Kind is
+             when Pdf => M.Exp (-(1.0 + Shape) * L) / Scale,
+             when Ln_Pdf => -M.Ln (Scale) - (1.0 + Shape) * L,
+             when Cdf => -M.Exp_M1 (-L),
+             when Sf => M.Exp (-L));
    end Evaluate;
    function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Result
    is (Evaluate (X, Loc, Scale, Shape, Pdf));
