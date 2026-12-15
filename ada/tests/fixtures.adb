@@ -180,7 +180,7 @@ is
             then Variant (Slash + 1 .. Variant'Last)
             elsif Variant = "-"
             then ""
-            elsif Got.Kind = Scalar
+            elsif Known_Sample (Variant)
             then ""
             else Variant);
          Y, Oracle, Unit, Bound, Err : Long_Float;
