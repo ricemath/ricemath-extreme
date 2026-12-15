@@ -58,379 +58,104 @@ TRUE
 no value: x is outside the support: the density is 0
 ```
 
+## Units and errors
+
+Every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1. A function gives a `Result`, or a `Moments_Result`, `Fit_Result`, `Derivative_Result` or `Count_Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised. Each section below gives the call, units, errors and an example. A section that says "as above" uses this text.
+
 ## Functions
 
 ### Gev_Pdf
-
-**In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve.
-
-**Ada call:** `function Gev_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Pdf (...)` with the arguments of your data, then test `.Ok`.
+Tells you how tightly the probability packs near a value. Call: `function Gev_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Pdf (-3.0, 0.0, 1.0, -2.0)`.
 
 ### Gev_Ln_Pdf
-
-**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
-
-**Ada call:** `function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Ln_Pdf (...)` with the arguments of your data, then test `.Ok`.
+Gives the natural logarithm of the density. Call: `function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` outside the support. Example: `Gev.Gev_Ln_Pdf (0.5, 0.0, 1.0, -2.0)`.
 
 ### Gev_Cdf
-
-**In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is.
-
-**Ada call:** `function Gev_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Cdf (...)` with the arguments of your data, then test `.Ok`.
+Tells you the chance that a block maximum is at most a value. Call: `function Gev_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Cdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gev_Sf
-
-**In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
-
-**Ada call:** `function Gev_Sf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Sf (...)` with the arguments of your data, then test `.Ok`.
+Tells you the chance that a block maximum is above a value. Call: `function Gev_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Sf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gev_Quantile
-
-**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
-
-**Ada call:** `function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Quantile (...)` with the arguments of your data, then test `.Ok`.
+Tells you which value has a given cumulative probability. Call: `function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. P is between 0 and 1. Example: `Gev.Gev_Quantile (0.9, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Pdf
-
-**In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve.
-
-**Ada call:** `function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Pdf (...)` with the arguments of your data, then test `.Ok`.
+Tells you how tightly the probability packs near a value above the threshold. Call: `function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Pdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Ln_Pdf
-
-**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
-
-**Ada call:** `function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Ln_Pdf (...)` with the arguments of your data, then test `.Ok`.
+Gives the natural logarithm of the density. Call: `function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Ln_Pdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Cdf
-
-**In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
-
-**Ada call:** `function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Cdf (...)` with the arguments of your data, then test `.Ok`.
+Tells you the chance that a value above the threshold is at most `x`. Call: `function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Cdf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Sf
-
-**In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
-
-**Ada call:** `function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Sf (...)` with the arguments of your data, then test `.Ok`.
+Tells you the chance that a value above the threshold is above `x`. Call: `function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Sf (1.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Quantile
-
-**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
-
-**Ada call:** `function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Quantile (...)` with the arguments of your data, then test `.Ok`.
+Tells you which value has a given cumulative probability. Call: `function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Quantile (0.9, 0.0, 1.0, 0.1)`.
 
 ### Gev_Mean
-
-**In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average.
-
-**Ada call:** `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Mean (...)` with the arguments of your data, then test `.Ok`.
+Tells you the average value of a GEV curve. Call: `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Mean (0.0, 1.0, 0.1)`.
 
 ### Gev_Variance
-
-**In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
-
-**Ada call:** `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Variance (...)` with the arguments of your data, then test `.Ok`.
+Tells you how much a GEV curve spreads. Call: `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Variance (0.0, 1.0, 0.1)`.
 
 ### Gpd_Mean
-
-**In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold.
-
-**Ada call:** `function Gpd_Mean (Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Mean (...)` with the arguments of your data, then test `.Ok`.
+Tells you the average value of a GPD curve. Call: `function Gpd_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Mean (0.0, 1.0, 0.1)`.
 
 ### Gpd_Variance
-
-**In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
-
-**Ada call:** `function Gpd_Variance (Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Variance (...)` with the arguments of your data, then test `.Ok`.
+Tells you how much a GPD curve spreads. Call: `function Gpd_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Variance (0.0, 1.0, 0.1)`.
 
 ### Sample_L_Moments
-
-**In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
-
-**Ada call:** `function Sample_L_Moments (Data : Data_Array) return Moments_Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Sample_L_Moments (...)` with the arguments of your data, then test `.Ok`.
+Tells you the L-moments of your own data. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
 
 ### Gpd_Fit_Mle
-
-**In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold.
-
-**Ada call:** `function Gpd_Fit_Mle (Data : Real_Array`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Fit_Mle (...)` with the arguments of your data, then test `.Ok`.
+Finds the GPD curve with the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
 
 ### Gev_Log_Likelihood
-
-**In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit.
-
-**Ada call:** `function Gev_Log_Likelihood (Data : Real_Array`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Log_Likelihood (...)` with the arguments of your data, then test `.Ok`.
+Scores how well a GEV curve fits your block maxima. A higher score is a better fit. Call: `function Gev_Log_Likelihood (Data : Real_Array; Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` if a value is outside the support. Example: `Likelihood.Gev_Log_Likelihood (Data, Loc, Scale, Shape)`.
 
 ### Gpd_Log_Likelihood
-
-**In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
-
-**Ada call:** `function Gpd_Log_Likelihood (Data : Real_Array`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Log_Likelihood (...)` with the arguments of your data, then test `.Ok`.
+Scores how well a GPD curve fits your values above a threshold. Call: `function Gpd_Log_Likelihood (Data : Real_Array; Threshold, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Likelihood.Gpd_Log_Likelihood (Data, Threshold, Scale, Shape)`.
 
 ### Gev_Return_Level
-
-**In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood".
-
-**Ada call:** `function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gev_Return_Level (...)` with the arguments of your data, then test `.Ok`.
+Tells you the level that a block maximum passes once in a given number of blocks, such as the 100-year flood. Call: `function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Types.Result`. Period is in blocks. Errors: as above. Example: `Gev.Gev_Return_Level (100.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Return_Level
-
-**In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
-
-**Ada call:** `function Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Return_Level (...)` with the arguments of your data, then test `.Ok`.
+Tells you the level that your data pass once in a given number of observations. Call: `function Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result`. Period is in observations. Errors: as above. Example: `Gev.Gpd_Return_Level (100.0, 0.1, 10.0, 1.0, 0.1)`.
 
 ### Mean_Excess
-
-**In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
-
-**Ada call:** `function Mean_Excess (Data : Data_Array`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Mean_Excess (...)` with the arguments of your data, then test `.Ok`.
+Tells you the average distance of your values above a threshold. Call: `function Mean_Excess (Data : Data_Array; Threshold : Real) return Types.Result`. Data and Threshold are in the units of your data. `Invalid_Input` for bad data or threshold. Example: `Threshold.Mean_Excess (Data, 10.0)`.
 
 ### Gpd_Mean_Excess
-
-**In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
-
-**Ada call:** `function Gpd_Mean_Excess (Level, Threshold, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1.
-
-**Result and errors:** the result is a `Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised.
-
-**Example:** `Gev.Gpd_Mean_Excess (...)` with the arguments of your data, then test `.Ok`.
+Tells you the average distance above a level for a GPD curve. Call: `function Gpd_Mean_Excess (Level, Threshold, Scale, Shape : Real) return Types.Result`. Level and Threshold are in the units of your data. `Invalid_Input` for a level below the threshold; `No_Value` if the shape is 1 or more. Example: `Threshold.Gpd_Mean_Excess (12.0, 10.0, 1.0, 0.1)`.
 
 ### Gev_R_Largest_Log_Likelihood
-
-**In plain words:** Scores how well a GEV curve fits the r largest values of each block. A higher score is a better fit.
-
-**Ada call:** `function Gev_R_Largest_Log_Likelihood (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** Data, Loc and Scale are in the units of your data. R counts the values kept for each block. Shape has no unit.
-
-**Result and errors:** the result is a `Result`. `Invalid_Input` for a bad R, data, Loc, Scale or Shape. `No_Value` if a value is outside the support. No exception is raised.
-
-**Example:** `Likelihood.Gev_R_Largest_Log_Likelihood (Data, 2, Loc, Scale, Shape)`, then test `.Ok`.
+Scores how well a GEV curve fits the r largest values of each block. Call: `function Gev_R_Largest_Log_Likelihood (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real) return Types.Result`. R counts the values kept for each block. `Invalid_Input` for a bad R or parameter; `No_Value` outside the support. Example: `Likelihood.Gev_R_Largest_Log_Likelihood (Data, 2, Loc, Scale, Shape)`.
 
 ### Point_Process_Log_Likelihood
-
-**In plain words:** Scores how well a point-process model fits the values above a threshold. A higher score is a better fit.
-
-**Ada call:** `function Point_Process_Log_Likelihood (Data : Real_Array; Threshold, Blocks, Loc, Scale, Shape : Real) return Types.Result`
-
-**Parameters and units:** Data, Threshold, Loc and Scale are in the units of your data. Blocks is the number of blocks. Shape has no unit.
-
-**Result and errors:** the result is a `Result`. `Invalid_Input` for a bad parameter. `No_Value` if a value is outside the support. Empty data is valid. No exception is raised.
-
-**Example:** `Likelihood.Point_Process_Log_Likelihood (Data, Threshold, Blocks, Loc, Scale, Shape)`, then test `.Ok`.
+Scores how well a point-process model fits the values above a threshold. Call: `function Point_Process_Log_Likelihood (Data : Real_Array; Threshold, Blocks, Loc, Scale, Shape : Real) return Types.Result`. Blocks is the number of blocks. Empty data is valid. Errors as for the GEV likelihood. Example: `Likelihood.Point_Process_Log_Likelihood (Data, Threshold, Blocks, Loc, Scale, Shape)`.
 
 ### Gev_Score
-
-**In plain words:** Gives the slope of the GEV log-likelihood for Loc, Scale and Shape.
-
-**Ada call:** `function Gev_Score (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`
-
-**Parameters and units:** Data, Loc and Scale are in the units of your data. The three values are per unit of each parameter.
-
-**Result and errors:** a `Derivative_Result`. If `Ok` is false, `Failure` names `Invalid_Input` or `No_Value`. No exception is raised.
-
-**Example:** `Likelihood.Gev_Score (Data, Loc, Scale, Shape)`, then test `.Ok`.
+Gives the slope of the GEV log-likelihood for Loc, Scale and Shape. Call: `function Gev_Score (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`. The three values are per unit of each parameter. `Invalid_Input` or `No_Value`. Example: `Likelihood.Gev_Score (Data, Loc, Scale, Shape)`.
 
 ### Gev_Observed_Information
-
-**In plain words:** Gives the negative second derivatives of the GEV log-likelihood. Use it for standard errors.
-
-**Ada call:** `function Gev_Observed_Information (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`
-
-**Parameters and units:** as for `Gev_Score`. The nine values are in row order: Loc, Scale, Shape.
-
-**Result and errors:** a `Derivative_Result`. Errors are as for `Gev_Score`. No exception is raised.
-
-**Example:** `Likelihood.Gev_Observed_Information (Data, Loc, Scale, Shape)`, then test `.Ok`.
+Gives the negative second derivatives of the GEV log-likelihood, for standard errors. Call: `function Gev_Observed_Information (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`. Nine values in row order: Loc, Scale, Shape. Errors as for `Gev_Score`. Example: `Likelihood.Gev_Observed_Information (Data, Loc, Scale, Shape)`.
 
 ### Gpd_Score
-
-**In plain words:** Gives the slope of the GPD log-likelihood for Scale and Shape.
-
-**Ada call:** `function Gpd_Score (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`
-
-**Parameters and units:** Data, Threshold and Scale are in the units of your data.
-
-**Result and errors:** a `Derivative_Result`. If `Ok` is false, `Failure` names `Invalid_Input` or `No_Value`. No exception is raised.
-
-**Example:** `Likelihood.Gpd_Score (Data, Threshold, Scale, Shape)`, then test `.Ok`.
+Gives the slope of the GPD log-likelihood for Scale and Shape. Call: `function Gpd_Score (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`. Data, Threshold and Scale are in the units of your data. `Invalid_Input` or `No_Value`. Example: `Likelihood.Gpd_Score (Data, Threshold, Scale, Shape)`.
 
 ### Gpd_Observed_Information
-
-**In plain words:** Gives the negative second derivatives of the GPD log-likelihood. Use it for standard errors.
-
-**Ada call:** `function Gpd_Observed_Information (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`
-
-**Parameters and units:** as for `Gpd_Score`. The four values are in row order: Scale, Shape.
-
-**Result and errors:** a `Derivative_Result`. Errors are as for `Gpd_Score`. No exception is raised.
-
-**Example:** `Likelihood.Gpd_Observed_Information (Data, Threshold, Scale, Shape)`, then test `.Ok`.
+Gives the negative second derivatives of the GPD log-likelihood, for standard errors. Call: `function Gpd_Observed_Information (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`. Four values in row order: Scale, Shape. Errors as for `Gpd_Score`. Example: `Likelihood.Gpd_Observed_Information (Data, Threshold, Scale, Shape)`.
 
 ### Runs_Cluster_Count
-
-**In plain words:** Counts the clusters of values above a threshold. A run of Run values below the threshold ends a cluster.
-
-**Ada call:** `function Runs_Cluster_Count (Data : Data_Array; Threshold : Real; Run : Natural) return Count_Result`
-
-**Parameters and units:** Data and Threshold are in the units of your data. Run is a count.
-
-**Result and errors:** a `Count_Result`. `Invalid_Input` for bad data or threshold. No exception is raised.
-
-**Example:** `Threshold.Runs_Cluster_Count (Data, 10.0, 2)`, then test `.Ok`.
+Counts the clusters of values above a threshold. A run of Run values below the threshold ends a cluster. Call: `function Runs_Cluster_Count (Data : Data_Array; Threshold : Real; Run : Natural) return Count_Result`. Run is a count. `Invalid_Input` for bad data or threshold. Example: `Threshold.Runs_Cluster_Count (Data, 10.0, 2)`.
 
 ### Runs_Extremal_Index
-
-**In plain words:** Estimates the extremal index with the runs method. It is the clusters divided by the exceedances.
-
-**Ada call:** `function Runs_Extremal_Index (Data : Data_Array; Threshold : Real; Run : Natural) return Types.Result`
-
-**Parameters and units:** as for `Runs_Cluster_Count`. The result has no unit.
-
-**Result and errors:** a `Result`. `Invalid_Input` for bad data or threshold. `No_Value` if there is no exceedance. No exception is raised.
-
-**Example:** `Threshold.Runs_Extremal_Index (Data, 10.0, 2)`, then test `.Ok`.
+Estimates the extremal index with the runs method: the clusters divided by the exceedances. Call: `function Runs_Extremal_Index (Data : Data_Array; Threshold : Real; Run : Natural) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` if there is no exceedance. Example: `Threshold.Runs_Extremal_Index (Data, 10.0, 2)`.
 
 ### Intervals_Extremal_Index
-
-**In plain words:** Estimates the extremal index with the intervals method. The result is at most 1.
-
-**Ada call:** `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`
-
-**Parameters and units:** Data and Threshold are in the units of your data. The result has no unit.
-
-**Result and errors:** a `Result`. `Invalid_Input` for bad data or threshold. `No_Value` for fewer than two exceedances. No exception is raised.
-
-**Example:** `Threshold.Intervals_Extremal_Index (Data, 10.0)`, then test `.Ok`.
+Estimates the extremal index with the intervals method. The result is at most 1. Call: `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` for fewer than two exceedances. Example: `Threshold.Intervals_Extremal_Index (Data, 10.0)`.
 
 Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle
 
