@@ -1,5 +1,6 @@
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
+
 package body Ricemath_Extreme.Gpd_Mle
   with SPARK_Mode => Off
 is
@@ -18,6 +19,7 @@ is
       case Ok is
          when True =>
             Theta : Vec := [others => 0.0];
+
          when False =>
             Failure : Error;
       end case;
@@ -91,14 +93,14 @@ is
       Weights : Vec;
       N       : Dim) return Newton_Result
    is
-      Theta                              : Vec := Start;
-      Cur                                : Point := Eval (Theta);
-      D, Next                            : Vec;
-      Trial                              : Point;
-      Is_Newton, Dir_Ok, Full, Accepted  : Boolean;
-      Previous                           : Real := M.Infinity;
-      Size, Slack, Norm                  : Real;
-      Consecutive                        : Natural := 0;
+      Theta                             : Vec := Start;
+      Cur                               : Point := Eval (Theta);
+      D, Next                           : Vec;
+      Trial                             : Point;
+      Is_Newton, Dir_Ok, Full, Accepted : Boolean;
+      Previous                          : Real := M.Infinity;
+      Size, Slack, Norm                 : Real;
+      Consecutive                       : Natural := 0;
    begin
       if not Cur.Ok then
          return
@@ -111,8 +113,8 @@ is
          if not Is_Newton then
             Norm := M.Sqrt (Dot (Cur.G, Cur.G, N));
             D :=
-              [for I in Dim
-               => (if I <= N then Cur.G (I) / (1.0 + Norm) else 0.0)];
+              [for I in Dim =>
+                 (if I <= N then Cur.G (I) / (1.0 + Norm) else 0.0)];
          end if;
          --  Halve the step until the point is inside and not much lower.
          Slack := (8.0 * M.Epsilon) * (1.0 + abs Cur.V);
@@ -194,20 +196,21 @@ is
        elsif (for some X of Data => X /= Data (Data'First))
        then Success (0.0)
        else Failed (No_Value_Error ("constant exceedances")));
-   function Gpd_Fit_Mle
-     (Data : Real_Array; Threshold : Real) return Fit_Result
+   function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result
    is
-      Checked : constant Result := Profile_Data (Data, Threshold);
+      Checked                                     : constant Result :=
+        Profile_Data (Data, Threshold);
       Sum, Count, Mean, Variance, D, Shape, Scale : Real := 0.0;
-      Bound : constant Real := M.From_F64 (0.4);
+      Bound                                       : constant Real :=
+        M.From_F64 (0.4);
       function Eval (Theta : Vec) return Point;
       function Eval (Theta : Vec) return Point is
-         S             : constant Real := Theta (1);
-         Xi            : constant Real := Theta (2);
-         Inverse_Scale : constant Real := M.Exp (-S);
-         P             : Point;
+         S                 : constant Real := Theta (1);
+         Xi                : constant Real := Theta (2);
+         Inverse_Scale     : constant Real := M.Exp (-S);
+         P                 : Point;
          V, U, R, T, A, AV : Real;
-         Deriv         : Pair;
+         Deriv             : Pair;
       begin
          for X of Data loop
             V := (X - Threshold) * Inverse_Scale;
@@ -267,8 +270,7 @@ is
            or else not M.Is_Finite (Fit.Theta (2))
          then
             return
-              (Ok      => False,
-               Failure => No_Value_Error ("nonfinite estimate"));
+              (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
          end if;
          return
            (Ok    => True,
