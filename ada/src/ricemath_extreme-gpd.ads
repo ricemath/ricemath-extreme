@@ -7,7 +7,8 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  With z=(x-loc)/scale, L=z*log1p(shape*z)/(shape*z), L=z at shape=0.
    --  Checks follow signature order: Invalid_Input for nonfinite inputs,
    --  scale<=0 or p outside [0,1]; No_Value for nonfinite calculations.
-   --  x, loc, scale have data units; shape, p none. Support: z>=0, 1+shape*z>0.
+   --  x, loc, scale have data units; shape, p have none.
+   --  Support: z>=0, 1+shape*z>0.
    --  exp(-(1+shape)*L)/scale, per data unit; 0 outside support.
    function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;
    --  -ln(scale)-(1+shape)*L; outside support: No_Value.

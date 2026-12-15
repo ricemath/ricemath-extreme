@@ -5,6 +5,7 @@ with Ricemath_Extreme; use Ricemath_Extreme;
 with Ricemath_Extreme.Gpd;
 with Ricemath_Extreme.Likelihood;
 with Ricemath_Extreme.Float_Helpers;
+
 package body Gpd_Tests
   with SPARK_Mode => Off
 is
@@ -24,25 +25,33 @@ is
       type Operation is
         access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
       Ops : constant array (1 .. 5) of Operation :=
-        [G.Gpd_Pdf'Access, G.Gpd_Ln_Pdf'Access, G.Gpd_Cdf'Access,
-         G.Gpd_Sf'Access, G.Gpd_Quantile'Access];
+        [G.Gpd_Pdf'Access,
+         G.Gpd_Ln_Pdf'Access,
+         G.Gpd_Cdf'Access,
+         G.Gpd_Sf'Access,
+         G.Gpd_Quantile'Access];
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
       end Check_Error;
       function Convert (R : G.Types.Result) return Replay.Types.Result
-      is (if R.Ok then Replay.Types.Success (R.Value)
+      is (if R.Ok
+          then Replay.Types.Success (R.Value)
           else Replay.Types.Failed (R.Failure));
       function Convert (R : L.Types.Result) return Replay.Types.Result
-      is (if R.Ok then Replay.Types.Success (R.Value)
+      is (if R.Ok
+          then Replay.Types.Success (R.Value)
           else Replay.Types.Failed (R.Failure));
       procedure Replay_Gpd is
          Names : constant array (1 .. 5) of String (1 .. 12) :=
-           ["gpd_pdf     ", "gpd_ln_pdf  ", "gpd_cdf     ",
-            "gpd_sf      ", "gpd_quantile"];
+           ["gpd_pdf     ",
+            "gpd_ln_pdf  ",
+            "gpd_cdf     ",
+            "gpd_sf      ",
+            "gpd_quantile"];
          Count : Natural := 0;
          Want  : constant Natural := (if Is_32 then 2288 else 2322);
-         Data   : constant Table := Read (Path);
+         Data  : constant Table := Read (Path);
       begin
          --  Replay every GPD row: value bound, error kind and input name.
          for R of Data.Rows loop
@@ -58,7 +67,7 @@ is
                              (Real (Number (Field (R, 3))),
                               Real (Number (Field (R, 4))),
                               Real (Number (Field (R, 5))),
-                              Real (Number (Field (R, 6))))) ),
+                              Real (Number (Field (R, 6)))))),
                      Path & ": " & Field (R, 1) & " " & Field (R, 2));
                   Count := Count + 1;
                end if;
@@ -79,19 +88,18 @@ is
          return Out_Data (1 .. N);
       end Sample;
       procedure Replay_Likelihood is
-         Data      : constant Table := Read (Path);
-         Samples   : constant Table := Read ("tests/fixtures/samples.tsv");
-         Count     : Natural := 0;
+         Data    : constant Table := Read (Path);
+         Samples : constant Table := Read ("tests/fixtures/samples.tsv");
+         Count   : Natural := 0;
       begin
          for R of Data.Rows loop
-            if Field (R, 1) in "gev_log_likelihood" | "gpd_log_likelihood"
-            then
+            if Field (R, 1) in "gev_log_likelihood" | "gpd_log_likelihood" then
                declare
-                  D : constant L.Real_Array :=
+                  D   : constant L.Real_Array :=
                     Sample (Samples, Field (R, 2));
-                  A : constant Real := Real (Number (Field (R, 3)));
-                  B : constant Real := Real (Number (Field (R, 4)));
-                  C : constant Real := Real (Number (Field (R, 5)));
+                  A   : constant Real := Real (Number (Field (R, 3)));
+                  B   : constant Real := Real (Number (Field (R, 4)));
+                  C   : constant Real := Real (Number (Field (R, 5)));
                   Gev : constant Boolean := Field (R, 1) (2) = 'e';
                begin
                   Assert
@@ -131,14 +139,14 @@ is
          Assert
            (L.Gev_Log_Likelihood ([0.0, 0.0], 0.0, 1.0, 0.0).Value = -2.0
             and then L.Gpd_Log_Likelihood ([0.0, 1.0, 2.0], 0.0, 1.0, 0.0)
-                       .Value = -3.0
+                       .Value
+                     = -3.0
             and then L.Gpd_Log_Likelihood ([-1.0], 0.0, 1.0, 0.0).Failure.Kind
                      = No_Value,
             "doc examples");
          Assert
            (Message
-              (L.Gev_Log_Likelihood
-                 ([1.0, H.Nan], H.Nan, 1.0, 0.0).Failure)
+              (L.Gev_Log_Likelihood ([1.0, H.Nan], H.Nan, 1.0, 0.0).Failure)
             = "invalid input data: every value must be finite",
             "data first");
       end Run;

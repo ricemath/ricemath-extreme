@@ -149,8 +149,7 @@ procedure Test_Runner with SPARK_Mode => Off is
    type Gev_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding
    function Name (T : Gev_Case) return AUnit.Message_String
-   is (AUnit.Format
-         ("GEV, GPD and likelihood replay, Float and Long_Float"));
+   is (AUnit.Format ("GEV, GPD and likelihood replay, Float and Long_Float"));
    overriding
    procedure Run_Test (T : in out Gev_Case);
    overriding
