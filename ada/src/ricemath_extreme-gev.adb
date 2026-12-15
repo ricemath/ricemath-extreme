@@ -9,6 +9,8 @@ is
    use Types;
    type Operation is (Pdf, Ln_Pdf, Cdf, Sf);
 
+   function Fail (Reason : String) return Result
+   is (Failed (No_Value_Error (Reason)));
    function Value (X : Real) return Result;
    function Check
      (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result;
@@ -20,9 +22,7 @@ is
       if M.Is_Finite (X) then
          return Success (X);
       end if;
-      return
-        Failed
-          (No_Value_Error ("the result is not a finite value of the type"));
+      return Fail ("the result is not a finite value of the type");
    end Value;
 
    function Check
@@ -59,18 +59,12 @@ is
       end if;
       Z := (X - Loc) / Scale;
       if not M.Is_Finite (Z) then
-         return
-           Failed
-             (No_Value_Error
-                ("(x - loc) / scale is not a finite value of the type"));
+         return Fail ("(x - loc) / scale is not a finite value of the type");
       end if;
       U := Shape * Z;
       if U <= -1.0 then
          if Kind = Ln_Pdf then
-            return
-              Failed
-                (No_Value_Error
-                   ("x is outside the support: the density is 0"));
+            return Fail ("x is outside the support: the density is 0");
          end if;
          return
            Success
@@ -122,11 +116,10 @@ is
             return Value (Loc - Scale / Shape);
          end if;
          return
-           Failed
-             (No_Value_Error
-                (if P = 0.0
-                 then "the support has no lower end"
-                 else "the support has no upper end"));
+           Fail
+             (if P = 0.0
+              then "the support has no lower end"
+              else "the support has no upper end");
       end if;
       Ly := M.Ln (-M.Ln (P));
       V := -Shape * Ly;
