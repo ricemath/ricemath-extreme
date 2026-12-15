@@ -18,7 +18,7 @@ is
      (Period, Loc, Scale, Shape : Real) return Result
    is
       Y, Ly, V : Real;
-      Check : Result;
+      Check    : Result;
    begin
       if not M.Is_Finite (Period) or else Period <= 1.0 then
          return Bad ("period", "must be finite and greater than 1");
