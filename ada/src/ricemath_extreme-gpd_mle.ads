@@ -4,8 +4,8 @@ with Ricemath_Extreme.Likelihood;
 generic
    type Real is digits <>;
 package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
-   package Types is new Generic_Types (Real);
    package L is new Ricemath_Extreme.Likelihood (Real);
+   package Types renames L.Types;
    subtype Real_Array is L.Real_Array;
    type Pair is array (Positive range 1 .. 2) of Real;
    type Fit_Result (Ok : Boolean := True) is record
@@ -33,7 +33,8 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
    --  "threshold", "data" (fewer than 3, nonfinite, below threshold);
    --  No_Value (constant data, bad start, nonfinite estimate);
    --  No_Convergence (no Newton step, or 100 steps).
-   function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result;
+   function Gpd_Fit_Mle
+     (Data : Real_Array; Threshold : Real) return Fit_Result;
    --  Maximizes the fixed-shape likelihood over ln(scale); returns
    --  [scale_hat, lp]. Scale has the data unit, lp depends on it. Errors:
    --  Invalid_Input "threshold", "data", "shape"; No_Value (constant data,

@@ -26,6 +26,8 @@ is
    end record;
    Eps : constant Real := M.Epsilon;
 
+   procedure Direction
+     (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean);
    --  Solve H d = -g by partial pivoting on copies (n is 1 or 2).
    procedure Direction
      (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean)
@@ -210,7 +212,8 @@ is
       for Step in 0 .. 199 loop
          Scale :=
            M.Max
-             (M.Max (M.Abs_Value (Lo), M.Abs_Value (Hi)), M.From_F64 (1.0E-300));
+             (M.Max (M.Abs_Value (Lo), M.Abs_Value (Hi)),
+              M.From_F64 (1.0E-300));
          if Hi - Lo <= (2.0 * Eps) * Scale then
             return
               Success
