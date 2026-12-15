@@ -203,7 +203,9 @@ def check_unsafe(root: Path) -> list[str]:
     )
     module = (
         r"^#\[cfg\(feature = \"simd\"\)\]\n"
-        r"#\[cfg_attr\([^\n]*expect\(unsafe_code, [^\n]*\)\]\nmod simd;$"
+        r'#\[cfg_attr\(\s*any\(target_arch = "x86_64", target_arch = "aarch64"\),\s*'
+        r'expect\(\s*unsafe_code,\s*reason = "SIMD kernels: std::arch intrinsics, '
+        r'scalar kernels are the reference"\s*\)\s*\)\]\nmod simd;$'
     )
     if not re.search(module, lib, re.MULTILINE):
         faults.append("check_lints: src/lib.rs: `mod simd;` needs cfg(feature) and expect")
