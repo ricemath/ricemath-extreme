@@ -80,6 +80,23 @@ mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+node --test tests/neon_gate.mjs
+
+# ARM64 prerequisites follow the existing prerequisite regression suite.
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  if command -v qemu-aarch64-static >/dev/null 2>&1; then
+    QEMU_AARCH64=qemu-aarch64-static
+  fi
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
@@ -315,6 +332,11 @@ step "SIMD: clippy and tests with the feature enabled"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 NEON: clippy and batch tests under QEMU"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "docs/validation-report.json is what examples/validation_report.rs writes"
 REPORT="${CARGO_TARGET_DIR:-$PWD/target}/validation-report.json"

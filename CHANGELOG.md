@@ -4,6 +4,8 @@ This file lists what is new in each release, newest first.
 
 ## Rust, unreleased
 
+The optional `simd` feature now uses NEON on ARM64 for the three GPD batch functions. Results have the same bits as the scalar functions. The gate requires the ARM64 Rust target, cross compiler and QEMU.
+
 New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits as the scalar function. The batch functions are in the Rust library only.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)

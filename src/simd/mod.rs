@@ -6,6 +6,8 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use crate::error::Error;
 use crate::float::Float;
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -20,7 +22,7 @@ pub(crate) enum Op {
     MeanExcess,
 }
 
-/// Set by the test hook: run the scalar kernel even when the processor has AVX2.
+/// Set by the test hook: run the scalar kernel even when SIMD is available.
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`).
@@ -30,21 +32,35 @@ pub(crate) fn force_scalar(on: bool) {
 
 /// The name of the kernel in use.
 pub(crate) fn kernel_name() -> &'static str {
-    if available() { "avx2" } else { "scalar" }
+    if !available() {
+        return "scalar";
+    }
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
-/// True when an AVX2 kernel exists, the processor has AVX2 and the hook does not force scalar.
+/// True when a supported kernel is available and the hook does not force scalar.
 fn available() -> bool {
-    if FORCE_SCALAR.load(Ordering::Relaxed) {
-        return false;
-    }
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    #[cfg(target_arch = "aarch64")]
     {
-        std::is_x86_feature_detected!("avx2")
+        !FORCE_SCALAR.load(Ordering::Relaxed)
     }
-    #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+    #[cfg(not(target_arch = "aarch64"))]
     {
-        false
+        if FORCE_SCALAR.load(Ordering::Relaxed) {
+            return false;
+        }
+        #[cfg(all(target_arch = "x86_64", feature = "std"))]
+        {
+            std::is_x86_feature_detected!("avx2")
+        }
+        #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+        {
+            false
+        }
     }
 }
 
@@ -64,7 +80,12 @@ pub(crate) fn try_run<T: Float, const N: usize>(
         x86_64::run(op, inputs, out, scalar);
         true
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        aarch64::run(op, inputs, out, scalar);
+        true
+    }
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
     {
         let _ = (op, inputs, out, scalar);
         false

@@ -22,7 +22,7 @@ pub(crate) enum Op {
 const CHUNK: usize = 64;
 
 /// The name of the kernel in use: `"avx2"` with the feature `simd`, std and a processor with AVX2;
-/// `"scalar"` otherwise.
+/// `"neon"` with the feature on ARM64; `"scalar"` otherwise.
 ///
 /// # Usage
 /// Call this to report which lane kernel a batch function runs.
@@ -31,7 +31,7 @@ const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert!(matches!(ricemath_extreme::batch::batch_kernel(), "scalar" | "avx2"));
+/// assert!(matches!(ricemath_extreme::batch::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
@@ -48,7 +48,7 @@ pub fn batch_kernel() -> &'static str {
 /// Test hook: `true` forces the scalar kernel, `false` lets the run-time check choose again.
 ///
 /// # Usage
-/// Call this in a test to compare the scalar kernel with the AVX2 kernel. Results have the same bits.
+/// Call this in a test to compare the scalar kernel with the SIMD kernel. Results have the same bits.
 /// # See also
 /// - [`batch_kernel`]: the name of the kernel in use.
 /// # Examples

@@ -204,18 +204,28 @@ fn default_build_uses_the_scalar_kernel() {
 /// Both kernels give the bits of the scalar function. Only this test uses the hook.
 #[cfg(feature = "simd")]
 #[test]
-fn avx2_and_scalar_kernels_have_equal_bits() {
+fn simd_and_scalar_kernels_have_equal_bits() {
     use ricemath_extreme::batch::force_scalar_kernel;
-    let avx2 =
-        cfg!(all(target_arch = "x86_64", feature = "std")) && std::is_x86_feature_detected!("avx2");
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    let expected = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(target_arch = "aarch64")]
+    let expected = "neon";
+    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    let expected = "scalar";
     force_scalar_kernel(false);
-    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
-    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    assert_eq!(batch_kernel(), expected);
+    for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         lanes::<f64>(n);
         lanes::<f32>(n);
     }
     edge_lanes::<f64>();
     edge_lanes::<f32>();
+    rounding_lanes::<f64>();
+    rounding_lanes::<f32>();
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     for n in [0, 1, 5, 64, 65, 200] {
@@ -225,4 +235,36 @@ fn avx2_and_scalar_kernels_have_equal_bits() {
     edge_lanes::<f64>();
     edge_lanes::<f32>();
     force_scalar_kernel(false);
+}
+
+/// Given cancellation and subnormal lanes, SIMD must keep scalar rounding and signed zeros.
+fn rounding_lanes<T: Float>() {
+    let tiny = T::MIN_POSITIVE * T::EPSILON;
+    let level = [T::ONE - T::EPSILON, T::ZERO, -T::ZERO, tiny, T::ONE];
+    let threshold = [T::ZERO; 5];
+    let scale = [T::ONE, tiny, T::MIN_POSITIVE, tiny, T::ONE];
+    let shape = [-T::ONE - T::EPSILON, T::ZERO, -T::ZERO, -T::ONE, T::HALF];
+    let mut mean = [Ok(T::ZERO); 5];
+    let mut variance = mean;
+    let mut excess = mean;
+    gpd_mean_batch(&threshold, &scale, &shape, &mut mean).unwrap();
+    gpd_variance_batch(&threshold, &scale, &shape, &mut variance).unwrap();
+    gpd_mean_excess_batch(&level, &threshold, &scale, &shape, &mut excess).unwrap();
+    for i in 0..5 {
+        assert!(same(&mean[i], &gpd_mean(threshold[i], scale[i], shape[i])));
+        assert!(same(
+            &variance[i],
+            &gpd_variance(threshold[i], scale[i], shape[i])
+        ));
+        assert!(same(
+            &excess[i],
+            &gpd_mean_excess(level[i], threshold[i], scale[i], shape[i])
+        ));
+    }
+}
+
+#[test]
+fn cancellation_and_subnormal_lanes_have_scalar_bits() {
+    rounding_lanes::<f64>();
+    rounding_lanes::<f32>();
 }
