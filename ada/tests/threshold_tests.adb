@@ -82,7 +82,8 @@ is
       procedure Rust_Tests is
          Eps : constant Real := Real'Model_Epsilon;
          A   : constant Th.Data_Array := [1.0, 2.0, 3.0, 6.0];
-         B   : constant Th.Types.Result := Th.Gpd_Mean_Excess (2.0, 0.0, 1.0, -0.5);
+         B   : constant Th.Types.Result :=
+           Th.Gpd_Mean_Excess (2.0, 0.0, 1.0, -0.5);
          Up  : Th.Types.Result;
          Prev : Real := -1.0;
          Levels : constant Th.Data_Array := [0.0, 1.0, 4.0, 10.0];
