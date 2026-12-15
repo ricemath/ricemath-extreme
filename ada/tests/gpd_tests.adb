@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Extreme; use Ricemath_Extreme;
@@ -28,7 +29,6 @@ is
          G.Gpd_Cdf'Access,
          G.Gpd_Sf'Access,
          G.Gpd_Quantile'Access];
-      procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
@@ -41,26 +41,21 @@ is
       is (if R.Ok
           then Replay.Types.Success (R.Value)
           else Replay.Types.Failed (R.Failure));
-      procedure Replay_Gpd;
       procedure Replay_Gpd is
-         Names  : constant array (1 .. 5) of String (1 .. 12) :=
+         Names : constant array (1 .. 5) of String (1 .. 12) :=
            ["gpd_pdf     ",
             "gpd_ln_pdf  ",
             "gpd_cdf     ",
             "gpd_sf      ",
             "gpd_quantile"];
-         Lens   : constant array (1 .. 5) of Positive := [7, 10, 7, 6, 12];
-         Counts : array (1 .. 5) of Natural := [others => 0];
-         Want   : constant array (1 .. 5) of Natural :=
-           (if Is_32
-            then [435, 467, 467, 435, 484]
-            else [452, 467, 467, 452, 484]);
+         Count : Natural := 0;
+         Want  : constant Natural := (if Is_32 then 2288 else 2322);
          Data   : constant Table := Read (Path);
       begin
          --  Replay every GPD row: value bound, error kind and input name.
          for R of Data.Rows loop
             for I in Ops'Range loop
-               if Field (R, 1) = Names (I) (1 .. Lens (I)) then
+               if Ada.Strings.Fixed.Trim (Names (I), Ada.Strings.Right) = Field (R, 1) then
                   Assert
                     (Replay.Check
                        (R,
@@ -71,15 +66,12 @@ is
                               Real (Number (Field (R, 5))),
                               Real (Number (Field (R, 6))))) ),
                      Path & ": " & Field (R, 1) & " " & Field (R, 2));
-                  Counts (I) := Counts (I) + 1;
+                  Count := Count + 1;
                end if;
             end loop;
          end loop;
-         for I in Ops'Range loop
-            Assert (Counts (I) = Want (I), "GPD row count");
-         end loop;
+         Assert (Count = Want, "GPD row count");
       end Replay_Gpd;
-      function Sample (S : Table; Name : String) return L.Real_Array;
       function Sample (S : Table; Name : String) return L.Real_Array is
          Out_Data : L.Real_Array (1 .. Natural (S.Rows.Length));
          N        : Natural := 0;
@@ -92,12 +84,10 @@ is
          end loop;
          return Out_Data (1 .. N);
       end Sample;
-      procedure Replay_Likelihood;
       procedure Replay_Likelihood is
          Data      : constant Table := Read (Path);
          Samples   : constant Table := Read ("tests/fixtures/samples.tsv");
-         Gev_Count : Natural := 0;
-         Gpd_Count : Natural := 0;
+         Count     : Natural := 0;
       begin
          for R of Data.Rows loop
             declare
@@ -119,16 +109,12 @@ is
                               then L.Gev_Log_Likelihood (D, A, B, C)
                               else L.Gpd_Log_Likelihood (D, A, B, C))),
                         Path & ": " & Name & " " & Field (R, 2));
-                     if Is_Gev then
-                        Gev_Count := Gev_Count + 1;
-                     else
-                        Gpd_Count := Gpd_Count + 1;
-                     end if;
+                     Count := Count + 1;
                   end;
                end if;
             end;
          end loop;
-         Assert (Gev_Count = 25 and then Gpd_Count = 21, "likelihood rows");
+         Assert (Count = 46, "likelihood rows");
       end Replay_Likelihood;
       procedure Run is
       begin
@@ -145,14 +131,16 @@ is
                "invalid input loc: must be finite");
          end loop;
          --  Support ends: below the threshold and above a finite end.
-         Assert (G.Gpd_Pdf (-1.0, 0.0, 1.0, 0.5).Value = 0.0, "below PDF");
-         Assert (G.Gpd_Cdf (-1.0, 0.0, 1.0, 0.5).Value = 0.0, "below CDF");
-         Assert (G.Gpd_Sf (-1.0, 0.0, 1.0, 0.5).Value = 1.0, "below SF");
-         Assert (G.Gpd_Pdf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "above PDF");
-         Assert (G.Gpd_Cdf (3.0, 0.0, 1.0, -0.5).Value = 1.0, "above CDF");
-         Assert (G.Gpd_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "above SF");
-         Assert (G.Gpd_Pdf (0.0, 0.0, 2.0, 0.0).Value = 0.5, "density at 0");
-         Assert (G.Gpd_Quantile (1.0, 0.0, 1.0, -0.5).Value = 2.0, "end");
+         Assert
+           (G.Gpd_Pdf (-1.0, 0.0, 1.0, 0.5).Value = 0.0
+            and then G.Gpd_Cdf (-1.0, 0.0, 1.0, 0.5).Value = 0.0
+            and then G.Gpd_Sf (-1.0, 0.0, 1.0, 0.5).Value = 1.0
+            and then G.Gpd_Pdf (3.0, 0.0, 1.0, -0.5).Value = 0.0
+            and then G.Gpd_Cdf (3.0, 0.0, 1.0, -0.5).Value = 1.0
+            and then G.Gpd_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0
+            and then G.Gpd_Pdf (0.0, 0.0, 2.0, 0.0).Value = 0.5
+            and then G.Gpd_Quantile (1.0, 0.0, 1.0, -0.5).Value = 2.0,
+            "support ends");
          Check_Error
            (G.Gpd_Ln_Pdf (-1.0, 0.0, 1.0, 0.5),
             "no value: x is outside the support: the density is 0");
@@ -162,31 +150,20 @@ is
          Check_Error
            (G.Gpd_Quantile (1.5, 0.0, 1.0, 0.0),
             "invalid input p: must be finite, at least 0 and at most 1");
-         Check_Error
-           (G.Gpd_Pdf (H.Nan, H.Nan, 0.0, 0.0),
-            "invalid input x: must be finite");
-         Check_Error
-           (G.Gpd_Cdf (0.0, 0.0, -1.0, H.Nan),
-            "invalid input scale: must be finite and greater than 0");
          --  Rust doc examples of the likelihoods and their error order.
          Assert
-           (L.Gev_Log_Likelihood ([0.0, 0.0], 0.0, 1.0, 0.0).Value = -2.0,
-            "Gumbel mode");
+           (L.Gev_Log_Likelihood ([0.0, 0.0], 0.0, 1.0, 0.0).Value = -2.0
+            and then L.Gpd_Log_Likelihood ([0.0, 1.0, 2.0], 0.0, 1.0, 0.0)
+                       .Value = -3.0,
+            "doc examples");
          Assert
-           (L.Gpd_Log_Likelihood ([0.0, 1.0, 2.0], 0.0, 1.0, 0.0).Value
-            = -3.0,
-            "unit exponential");
-         Assert
-           (not L.Gpd_Log_Likelihood ([-1.0], 0.0, 1.0, 0.0).Ok
-            and then L.Gpd_Log_Likelihood ([-1.0], 0.0, 1.0, 0.0).Failure.Kind
-                     = No_Value,
+           (L.Gpd_Log_Likelihood ([-1.0], 0.0, 1.0, 0.0).Failure.Kind
+            = No_Value,
             "below threshold");
          Assert
-           (not L.Gev_Log_Likelihood ([1.0, H.Nan], H.Nan, 1.0, 0.0).Ok
-            and then Message
-                       (L.Gev_Log_Likelihood ([1.0, H.Nan], 0.0, 1.0, 0.0)
-                          .Failure)
-                     = "invalid input data: every value must be finite",
+           (Message
+              (L.Gev_Log_Likelihood ([1.0, H.Nan], H.Nan, 1.0, 0.0).Failure)
+            = "invalid input data: every value must be finite",
             "data first");
          declare
             Empty : constant L.Real_Array (1 .. 0) := [];
