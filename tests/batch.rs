@@ -124,5 +124,97 @@ fn length_errors_write_nothing() {
     assert_eq!(e(t, w, t, t, &mut out), err("threshold", 2));
     assert_eq!(e(t, t, w, t, &mut out), err("scale", 2));
     assert_eq!(e(t, t, t, w, &mut out), err("shape", 2));
-    assert_eq!((out, batch_kernel()), ([mark; 3], "scalar"));
+    assert_eq!(out, [mark; 3]);
+}
+
+/// Edge lanes: overflow, boundary shapes, zero scale, level below threshold, tiny scale.
+fn edge_lanes<T: Float>() {
+    let f = T::from_f64;
+    let big = f(f64::MAX);
+    let tiny = f(1e-300);
+    let loc = [
+        f(0.0),
+        big,
+        f(1.0),
+        f(-1.0),
+        f(0.0),
+        f(5.0),
+        f(0.0),
+        f(0.0),
+        f(2.0),
+        f(3.0),
+    ];
+    let scale = [
+        f(1.0),
+        big,
+        f(0.0),
+        tiny,
+        f(-1.0),
+        f(1.0),
+        f(2.0),
+        f(1.0),
+        f(1.0),
+        f(1.0),
+    ];
+    let shape = [
+        f(0.5),
+        f(0.9999),
+        f(0.0),
+        f(-0.0),
+        f(0.1),
+        f(1.0),
+        f(-5.0),
+        f(0.4999),
+        f(0.99),
+        f(-0.5),
+    ];
+    let mut m = vec![Ok(T::ZERO); loc.len()];
+    let mut v = m.clone();
+    let mut e = m.clone();
+    gpd_mean_batch(&loc, &scale, &shape, &mut m).unwrap();
+    gpd_variance_batch(&loc, &scale, &shape, &mut v).unwrap();
+    gpd_mean_excess_batch(&loc, &scale, &shape, &scale, &mut e).unwrap();
+    for i in 0..loc.len() {
+        assert!(
+            same(&m[i], &gpd_mean(loc[i], scale[i], shape[i])),
+            "mean {i}"
+        );
+        assert!(
+            same(&v[i], &gpd_variance(loc[i], scale[i], shape[i])),
+            "var {i}"
+        );
+        let want = gpd_mean_excess(loc[i], scale[i], shape[i], scale[i]);
+        assert!(same(&e[i], &want), "excess {i}");
+    }
+}
+
+#[test]
+fn edge_lanes_have_scalar_bits() {
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
+}
+
+/// Both kernels give the bits of the scalar function. Only this test uses the hook.
+#[cfg(feature = "simd")]
+#[test]
+fn avx2_and_scalar_kernels_have_equal_bits() {
+    use ricemath_extreme::batch::force_scalar_kernel;
+    let avx2 = cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx2");
+    force_scalar_kernel(false);
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+        lanes::<f64>(n);
+        lanes::<f32>(n);
+    }
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    for n in [0, 1, 5, 64, 65, 200] {
+        lanes::<f64>(n);
+        lanes::<f32>(n);
+    }
+    edge_lanes::<f64>();
+    edge_lanes::<f32>();
+    force_scalar_kernel(false);
 }

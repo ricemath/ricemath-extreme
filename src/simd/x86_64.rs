@@ -120,14 +120,40 @@ macro_rules! lane_kernel {
 }
 
 lane_kernel!(
-    kernel_f64, drive_f64, f64, 4, __m256d, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_set1_pd,
-    _mm256_setzero_pd, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_and_pd,
-    _mm256_cmp_pd, _mm256_movemask_pd
+    kernel_f64,
+    drive_f64,
+    f64,
+    4,
+    __m256d,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_set1_pd,
+    _mm256_setzero_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_and_pd,
+    _mm256_cmp_pd,
+    _mm256_movemask_pd
 );
 lane_kernel!(
-    kernel_f32, drive_f32, f32, 8, __m256, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_set1_ps,
-    _mm256_setzero_ps, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_and_ps,
-    _mm256_cmp_ps, _mm256_movemask_ps
+    kernel_f32,
+    drive_f32,
+    f32,
+    8,
+    __m256,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_set1_ps,
+    _mm256_setzero_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_and_ps,
+    _mm256_cmp_ps,
+    _mm256_movemask_ps
 );
 
 /// Runs the AVX2 kernel for `f64` or `f32` lanes. The caller has checked that AVX2 is present.
