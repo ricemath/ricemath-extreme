@@ -44,20 +44,23 @@ pub(crate) fn kernel_name() -> &'static str {
 
 /// True when a supported kernel is available and the hook does not force scalar.
 fn available() -> bool {
-    if FORCE_SCALAR.load(Ordering::Relaxed) {
-        return false;
-    }
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    {
-        std::is_x86_feature_detected!("avx2")
-    }
     #[cfg(target_arch = "aarch64")]
     {
-        true
+        !FORCE_SCALAR.load(Ordering::Relaxed)
     }
-    #[cfg(not(any(target_arch = "aarch64", all(target_arch = "x86_64", feature = "std"))))]
+    #[cfg(not(target_arch = "aarch64"))]
     {
-        false
+        if FORCE_SCALAR.load(Ordering::Relaxed) {
+            return false;
+        }
+        #[cfg(all(target_arch = "x86_64", feature = "std"))]
+        {
+            std::is_x86_feature_detected!("avx2")
+        }
+        #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
+        {
+            false
+        }
     }
 }
 

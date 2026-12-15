@@ -162,7 +162,7 @@ lane_kernel!(
     vst1q_u32
 );
 
-/// Runs the NEON kernel for `f64` or `f32` lanes on AArch64.
+/// Runs the NEON kernel for `f64` or `f32` lanes on `AArch64`.
 pub(super) fn run<T: Float, const N: usize>(
     op: Op,
     inputs: [&[T]; N],

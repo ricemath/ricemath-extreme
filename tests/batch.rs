@@ -224,6 +224,8 @@ fn simd_and_scalar_kernels_have_equal_bits() {
     }
     edge_lanes::<f64>();
     edge_lanes::<f32>();
+    rounding_lanes::<f64>();
+    rounding_lanes::<f32>();
     force_scalar_kernel(true);
     assert_eq!(batch_kernel(), "scalar");
     for n in [0, 1, 5, 64, 65, 200] {
@@ -233,4 +235,36 @@ fn simd_and_scalar_kernels_have_equal_bits() {
     edge_lanes::<f64>();
     edge_lanes::<f32>();
     force_scalar_kernel(false);
+}
+
+/// Given cancellation and subnormal lanes, SIMD must keep scalar rounding and signed zeros.
+fn rounding_lanes<T: Float>() {
+    let tiny = T::MIN_POSITIVE * T::EPSILON;
+    let level = [T::ONE - T::EPSILON, T::ZERO, -T::ZERO, tiny, T::ONE];
+    let threshold = [T::ZERO; 5];
+    let scale = [T::ONE, tiny, T::MIN_POSITIVE, tiny, T::ONE];
+    let shape = [-T::ONE - T::EPSILON, T::ZERO, -T::ZERO, -T::ONE, T::HALF];
+    let mut mean = [Ok(T::ZERO); 5];
+    let mut variance = mean;
+    let mut excess = mean;
+    gpd_mean_batch(&threshold, &scale, &shape, &mut mean).unwrap();
+    gpd_variance_batch(&threshold, &scale, &shape, &mut variance).unwrap();
+    gpd_mean_excess_batch(&level, &threshold, &scale, &shape, &mut excess).unwrap();
+    for i in 0..5 {
+        assert!(same(&mean[i], &gpd_mean(threshold[i], scale[i], shape[i])));
+        assert!(same(
+            &variance[i],
+            &gpd_variance(threshold[i], scale[i], shape[i])
+        ));
+        assert!(same(
+            &excess[i],
+            &gpd_mean_excess(level[i], threshold[i], scale[i], shape[i])
+        ));
+    }
+}
+
+#[test]
+fn cancellation_and_subnormal_lanes_have_scalar_bits() {
+    rounding_lanes::<f64>();
+    rounding_lanes::<f32>();
 }
