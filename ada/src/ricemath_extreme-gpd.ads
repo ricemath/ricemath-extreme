@@ -1,5 +1,4 @@
---  GPD with Coles shape xi: positive shape gives a heavy upper tail.
---  Float arithmetic uses Ada math and is outside SPARK.
+--  GPD with Coles shape xi (float math: no SPARK).
 
 generic
    type Real is digits <>;
@@ -8,8 +7,7 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  With z=(x-loc)/scale, L=z*log1p(shape*z)/(shape*z), L=z at shape=0.
    --  Checks follow signature order: Invalid_Input for nonfinite inputs,
    --  scale<=0 or p outside [0,1]; No_Value for nonfinite calculations.
-   --  x, loc, scale have data units; shape, p have none.
-   --  Support: z>=0 and 1+shape*z>0.
+   --  x, loc, scale have data units; shape, p none. Support: z>=0, 1+shape*z>0.
    --  exp(-(1+shape)*L)/scale, in inverse data units.
    --  Zero outside support. Errors: see above.
    function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result;

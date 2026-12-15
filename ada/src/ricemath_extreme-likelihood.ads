@@ -1,5 +1,4 @@
---  Log-likelihood of a sample under GEV or GPD. Float arithmetic uses Ada
---  math and is outside SPARK.
+--  Log-likelihood of a sample under GEV or GPD (float math: no SPARK).
 
 generic
    type Real is digits <>;
@@ -14,9 +13,9 @@ package Ricemath_Extreme.Likelihood with SPARK_Mode => Off, Pure is
    --  observation with 1+shape*z<=0, a nonfinite z or a nonfinite sum.
    function Gev_Log_Likelihood
      (Data : Real_Array; Loc, Scale, Shape : Real) return Types.Result;
-   --  Same sum with the term -ln(scale)-(1+shape)*L, and z=(x-threshold)
-   --  /scale. Errors in order: "data", threshold, scale (>0), shape;
-   --  No_Value for z<0, 1+shape*z<=0, a nonfinite z or a nonfinite sum.
+   --  Same sum with term -ln(scale)-(1+shape)*L, z=(x-threshold)/scale.
+   --  Errors in order: "data", threshold, scale (>0), shape; No_Value for
+   --  z<0, 1+shape*z<=0, a nonfinite z or sum.
    function Gpd_Log_Likelihood
      (Data : Real_Array; Threshold, Scale, Shape : Real) return Types.Result;
 end Ricemath_Extreme.Likelihood;

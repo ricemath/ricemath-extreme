@@ -1,6 +1,5 @@
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
-
 package body Ricemath_Extreme.Likelihood
   with SPARK_Mode => Off
 is
