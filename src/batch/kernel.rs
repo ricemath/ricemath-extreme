@@ -31,7 +31,7 @@ const CHUNK: usize = 64;
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_extreme::batch::batch_kernel(), "scalar");
+/// assert!(matches!(ricemath_extreme::batch::batch_kernel(), "scalar" | "avx2"));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {

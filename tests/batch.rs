@@ -206,7 +206,8 @@ fn default_build_uses_the_scalar_kernel() {
 #[test]
 fn avx2_and_scalar_kernels_have_equal_bits() {
     use ricemath_extreme::batch::force_scalar_kernel;
-    let avx2 = cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx2");
+    let avx2 =
+        cfg!(all(target_arch = "x86_64", feature = "std")) && std::is_x86_feature_detected!("avx2");
     force_scalar_kernel(false);
     assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
     for n in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {

@@ -136,5 +136,9 @@ fn given_gate_when_inspected_then_every_required_lint_step_is_wired() -> io::Res
     }
     assert!(gate.contains("\npython3 -I tools/lint/check_lints.py\n"));
     assert!(gate.contains("\npython3 -I tools/lint/check_lints.py --self-test\n"));
+    assert!(gate.contains("cargo test --offline --locked $J --features simd\n"));
+    assert!(gate.contains(
+        "cargo test --offline --locked $J --no-default-features --features simd --test batch\n"
+    ));
     Ok(())
 }
