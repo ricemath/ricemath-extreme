@@ -69,22 +69,19 @@ is
       return Long_Float'Value (Item);
    end Number;
    package body Checks is
-      package Math is new Ricemath_Extreme.Float_Helpers (Real);
       function Check (Item : Row; Got : Types.Result) return Boolean is
          use Ricemath_Extreme;
          Want             : constant String := Field (Item, 8);
          Y, Oracle, Bound : Long_Float;
       begin
          if Want /= "-" then
-            if Got.Ok then
-               return False;
-            elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:"
-            then
-               return
-                 Got.Failure.Kind = Invalid_Input
-                 and then Image (Got.Failure.Name) = Want (14 .. Want'Last);
-            end if;
-            return Want = "NoValue" and then Got.Failure.Kind = No_Value;
+            return
+              not Got.Ok
+              and then (case Got.Failure.Kind is
+                          when Invalid_Input  =>
+                            Want = "InvalidInput:" & Image (Got.Failure.Name),
+                          when No_Value       => Want = "NoValue",
+                          when No_Convergence => Want = "NoConvergence");
          elsif not Got.Ok then
             return False;
          end if;
@@ -92,7 +89,7 @@ is
          Oracle := Number (Field (Item, 9));
          Bound :=
            Number (Field (Item, 12))
-           * (Long_Float (Math.Epsilon) * Number (Field (Item, 11)));
+           * (Long_Float (Real'Model_Epsilon) * Number (Field (Item, 11)));
          return
            abs (Y - Oracle) <= Bound
            and then (Field (Item, 13) = "-"

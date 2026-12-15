@@ -7,7 +7,6 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    subtype Extended is Long_Long_Float;
    package Wide is new Ada.Numerics.Generic_Elementary_Functions (Extended);
-   function Nonfinite (Numerator : Real) return Real;
    function Nonfinite (Numerator : Real) return Real is
       Z : Real := 0.0;
       pragma Volatile (Z);
@@ -54,6 +53,7 @@ is
          else Ln (U) * (X / (U - 1.0)));
    end Ln_1p;
    function Powf (X, Y : Real) return Real is
+      P : Real;
    begin
       if Y = 0.0 then
          return 1.0;
@@ -62,11 +62,9 @@ is
       elsif X < 0.0 and then Y /= Real'Truncation (Y) then
          return Nan;
       end if;
+      P := Math."**" (abs X, Y);
       return
-        Math."**" (abs X, Y)
-        * (if X < 0.0 and then Real'Remainder (Y, 2.0) /= 0.0
-           then -1.0
-           else 1.0);
+        (if X < 0.0 and then Real'Remainder (Y, 2.0) /= 0.0 then -P else P);
    exception
       when Constraint_Error =>
          return Infinity;

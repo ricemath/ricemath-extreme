@@ -1,15 +1,14 @@
 with Ada.Command_Line;
 with Ada.Text_IO;
-with Ada.Exceptions;    use Ada.Exceptions;
-with Ada.Strings.Fixed; use Ada.Strings.Fixed;
+with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
 with Ricemath_Extreme.Float_Helpers;
-with AUnit.Assertions;  use AUnit.Assertions;
+with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
-with Ricemath_Extreme;  use Ricemath_Extreme;
+with Ricemath_Extreme; use Ricemath_Extreme;
 
 --  Test float arithmetic is outside SPARK.
 
@@ -96,8 +95,7 @@ procedure Test_Runner with SPARK_Mode => Off is
          M.Ln_1p'Access,
          Power'Access,
          M.Ln_Gamma'Access];
-      Ref       : constant Fixtures.Table :=
-        Fixtures.Read ("target/ada/math.tsv");
+      Ref       : constant Table := Read ("target/ada/math.tsv");
       X, Y, Got : Real;
    begin
       for R of Ref.Rows loop
@@ -137,15 +135,13 @@ procedure Test_Runner with SPARK_Mode => Off is
          Assert (False, "bad row passed");
       exception
          when E : Fixture_Error =>
-            Assert (Index (Exception_Message (E), "line 3") > 0, "line");
+            Assert (Exception_Message (E) = "fixture line 3", "line");
       end;
       --  Given a row bound, replay accepts its oracle and rejects corruption.
       Assert (Replay.Check (R, Success (Y)), "oracle");
       Assert (not Replay.Check (R, Success (Y * 1.000001)), "bound");
       Assert (not Replay.Check (R, Success (F64.Nan)), "NaN");
-      Assert
-        (not Replay.Check (R, Failed (No_Value_Error ("test"))),
-         "unexpected error");
+      Assert (not Replay.Check (R, Failed (No_Value_Error (""))), "error");
       Math32;
       Math64;
    end Check_Fixtures;
