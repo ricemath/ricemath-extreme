@@ -1,0 +1,137 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_extreme%b	ricemath_extreme.adb	ec0ca44a NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_extreme%s	ricemath_extreme.ads	b8444db3 NE OO PU PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_extreme.ads	20261215083627 b8444db3 ricemath_extreme%s
+D ricemath_extreme.adb	20261215083627 5448e9f9 ricemath_extreme%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [to_text ricemath_extreme 20 13 none]
+G c Z s b [image ricemath_extreme 23 13 none]
+G c Z s b [invalid ricemath_extreme 40 13 none]
+G c Z s b [no_value_error ricemath_extreme 43 13 none]
+G c Z s b [no_convergence_error ricemath_extreme 46 13 none]
+G c Z s b [message ricemath_extreme 50 13 none]
+G c Z s b [message ricemath_extreme 60 13 none]
+G c Z s s [success ricemath_extreme__float_types 93 16 100_4]
+G c Z s s [failed ricemath_extreme__float_types 95 16 100_4]
+G c Z s s [paramsIP ricemath_extreme__float_types 68 12 100_4]
+G c Z s s [l_momentsIP ricemath_extreme__float_types 75 12 100_4]
+G c Z s s [textIP ricemath_extreme 15 9 none]
+G c Z s s [errorIP ricemath_extreme 29 9 none]
+G c Z s s [resultIP ricemath_extreme__float_types 83 12 100_4]
+G c Z s s [success ricemath_extreme__long_float_types 93 16 101_4]
+G c Z s s [failed ricemath_extreme__long_float_types 95 16 101_4]
+G c Z s s [paramsIP ricemath_extreme__long_float_types 68 12 101_4]
+G c Z s s [l_momentsIP ricemath_extreme__long_float_types 75 12 101_4]
+G c Z s s [resultIP ricemath_extreme__long_float_types 83 12 101_4]
+G c Z s s [batch_errorIP ricemath_extreme 53 9 none]
+G c Z b b [img ricemath_extreme 54 13 none]
+X 4 ricemath_extreme.ads
+4K9*Ricemath_Extreme 103l5 103e21 5|1b14 74l5 74t21
+8a4*Version{string}
+10N4*Max_Text 13r46 17r29 21r31 41r31 41r66 44r33 47r33
+13I12*Text_Length{natural} 16r16
+15R9*Text 18e14 20r44 23r27 30r16 33r20 54r18 5|5r44 6r16 13r27
+16i7*Length{13I12} 24r44 5|8m14 15r35
+17a7*Data{string} 5|9m14 15r19
+20V13*To_Text{15R9} 20>22 5|5b13 11l8 11t15 22s20 23s20 28s43 33s49
+20a22 Item{string} 21r16 5|5b22 8r24 9r25 9r41
+23V13*Image{string} 23>20 24r17 5|13b13 42s17 44s17 47s35 50s41 67s11
+23r20 Item{15R9} 24r39 5|13b20 15r14 15r30
+27E9*Status_Kind 27e65 29r23
+27n25*Invalid_Input{27E9} 29r38 32r15 5|21r20 39r15
+27n40*No_Value{27E9} 35r15 5|28r23 46r15
+27n50*No_Convergence{27E9} 35r26 5|33r23 49r15
+29R9*Error 29d16 38e14 40r52 43r53 46r59 50r29 89r26 95r31 5|18r52 26r53
+. 31r59 36r29
+29e16*Kind{27E9} 31r12 5|21m10 28m15 33m15 38r17
+30r7*Reason{15R9} 5|22m10 28m33 33m39 44r29 47r47 50r53
+33r13*Name{15R9} 5|23m10 42r29
+40V13*Invalid{29R9} 40>22 40>28 5|18b13 24l8 24t15
+40a22 Name{string} 41r16 5|18b22 23r29
+40a28 Reason{string} 41r49 5|18b28 22r29
+43V13*No_Value_Error{29R9} 43>29 5|26b13 29l8 29t22
+43a29 Reason{string} 44r16 5|26b29 28r52
+46V13*No_Convergence_Error{29R9} 46>35 5|31b13 34l8 34t28
+46a35 Reason{string} 47r16 5|31b35 33r58
+50V13*Message{string} 50>22 5|36b13 52l8 52t15
+50r22 Item{29R9} 5|36b22 38r12 42r24 44r24 47r42 50r48
+53R9*Batch_Error 57e14 60r29 5|63r29
+54r7*Name{15R9} 5|67r23
+55i7*Expected{natural} 5|71r21
+56i7*Found{natural} 5|69r21
+60V13*Message{string} 60>22 5|63b13 72l8 72t15
+60r22 Item{53R9} 5|63b22 67r18 69r16 71r16
+64F12 Real 69r18 70r18 71r18 76r15 77r15 78r15 79r15 86r24 93r33 100r46 101r51
+65k12*Generic_Types 64z12 98l8 98e21 100r31 101r36
+68R12*Params 72e17
+69*10 Loc{64F12}
+70*10 Scale{64F12}
+71*10 Shape{64F12}
+75R12*L_Moments 80e17
+76*10 L1{64F12}
+77*10 L2{64F12}
+78*10 L3{64F12}
+79*10 T3{64F12}
+83R12*Result 83d20 91e17 93r46 95r45
+83b20 Ok{boolean} 84r15 94m12 96m12
+86*16 Value{64F12} 94m24
+89r16 Failure{29R9} 96m25
+93V16*Success{83R12} 93>25
+93*25 Value{64F12} 94r33
+95V16*Failed{83R12} 95>24
+95r24 Item{29R9} 96r36
+100K12*Float_Types[65]
+101K12*Long_Float_Types[65]
+X 5 ricemath_extreme.adb
+6r7 Result{4|15R9} 8m7 9m7 10r14
+54V13 Img{string} 54>18 55r17 57b13 69s11 71s11
+54i18 Value{natural} 57b18 58r47
+58a7 Raw{string} 60r14 60r19 60r36
+

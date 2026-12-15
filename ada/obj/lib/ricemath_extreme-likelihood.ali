@@ -1,0 +1,296 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_extreme.likelihood%b  ricemath_extreme-likelihood.adb  32c486cb NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_extreme%s	ricemath_extreme.adb	ricemath_extreme.ali
+W ricemath_extreme.float_helpers%s  ricemath_extreme-float_helpers.adb  ricemath_extreme-float_helpers.ali
+
+U ricemath_extreme.likelihood%s  ricemath_extreme-likelihood.ads  86a39a9c BN NE OO PU PK GE
+W ricemath_extreme%s	ricemath_extreme.adb	ricemath_extreme.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_extreme.ads	20261215083627 b8444db3 ricemath_extreme%s
+D ricemath_extreme.adb	20261215083627 5448e9f9 ricemath_extreme%b
+D ricemath_extreme-float_helpers.ads  20261215083627 70b28512 ricemath_extreme.float_helpers%s
+D ricemath_extreme-float_helpers.adb  20261215083627 6ce57dfb ricemath_extreme.float_helpers%b
+D ricemath_extreme-likelihood.ads  20261215083627 3ee7d72f ricemath_extreme.likelihood%s
+D ricemath_extreme-likelihood.adb  20261215083627 7c91d4f6 ricemath_extreme.likelihood%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [likelihood ricemath_extreme 5 26 none]
+X 13 ricemath_extreme.ads
+4K9*Ricemath_Extreme 103e21 17|5r9 67r5 18|1r6 4r14 7r21 364r5
+29R9*Error 38e14 17|44r23
+40V13*Invalid{29R9} 18|17s25 21s28 31s20 36s23 92s25 112s21 135s15 145s18
+. 177s25 183s18 188s20 311s18
+43V13*No_Value_Error{29R9} 18|10s16 329s18 342s21
+65k12*Generic_Types 98e21 17|6r25
+83R12 Result 17|15r65[6] 20r71[6] 27r20[6] 35r20[6] 18|9r43[17|6] 12r57[17|6]
+. 14r57[17|6] 26r60[17|6] 27r60[17|6] 40r14[17|6] 42r74[17|6] 80r43[17|6]
+. 85r43[17|6] 87r23[17|6] 95r26[17|6] 101r59[17|6] 104r65[17|6] 106r37[17|6]
+. 110r58[17|6] 114r56[17|6] 115r56[17|6] 127r72[17|6] 129r38[17|6] 169r14[17|6]
+. 171r26[17|6] 298r17[17|6]
+83b20 Ok{boolean} 18|89r19[17|6] 97r26[17|6] 138r22[17|6] 149r22[17|6] 155r25[17|6]
+. 174r22[17|6] 191r22[17|6] 196r22[17|6] 202r25[17|6] 306r18[17|6] 315r22[17|6]
+86*16 Value{17|4F9} 18|158r26[17|6] 199r42[17|6] 205r65[17|6]
+89r16 Failure{29R9} 18|316r50[17|6]
+93V16 Success{83R12[17|6]} 18|24s14[17|6] 35s15[17|6] 73s15[17|6] 108s13[17|6]
+. 124s14[17|6]
+95V16 Failed{83R12[17|6]} 18|10s8[17|6] 17s17[17|6] 21s20[17|6] 31s12[17|6]
+. 36s15[17|6] 92s17[17|6] 112s13[17|6] 134s12[17|6] 144s15[17|6] 177s17[17|6]
+. 182s15[17|6] 188s12[17|6] 310s15[17|6]
+X 15 ricemath_extreme-float_helpers.ads
+5k26*Float_Helpers 37e35 18|1w23 7r38
+28V13 Is_Finite{boolean} 18|20s19[7] 29s16[7] 34s15[7] 50s19[7] 72s15[7]
+. 91s19[7] 107s13[7] 111s17[7] 119s16[7] 176s19[7] 186s16[7] 308s22[7] 321s19[7]
+. 322s26[7] 338s22[7]
+31V13 Exp{17|4F9} 18|66s66[7] 161s40[7] 199s28[7] 256s27[7]
+33V13 Ln{17|4F9} 18|44s38[7] 152s22[7] 194s22[7]
+34V13 Ln_1p{17|4F9} 18|64s47[7] 124s55[7] 249s37[7]
+X 17 ricemath_extreme-likelihood.ads
+4F9 Real 6r40 7r52 15r46 20r52 26r59 34r65 36r56 51r46 55r46 60r52 65r52
+. 18|7r53 26r47 27r47 39r46 42r46 44r28 45r19 46r19 78r27 83r27 101r46 104r52
+. 106r24 110r45 114r43 115r43 116r20 117r20 127r59 130r38 168r65 172r26 209r37
+. 210r45 211r44 211r70 212r44 212r70 213r19 214r19 234r28 239r28 244r66 246r66
+. 248r66 250r57 292r46 295r46 302r17 351r46 354r46 357r52 361r52
+5k26*Likelihood 13|4k9 17|4z9 67l22 67e32 18|4b31 364l22 364t32
+6K12*Types[13|65] 15r59 20r65 27r14 35r14 18|8r8
+7A9*Real_Array(4F9)<integer> 15r14 20r14 26r14 34r14 51r14 55r14 60r14 65r14
+. 18|12r14 14r14 39r14 42r14 77r27 82r27 101r14 104r14 127r14 168r14 292r14
+. 295r14 351r14 354r14 357r14 361r14
+14V13*Gev_Log_Likelihood{13|83R12[6]} 15>7 15>26 15>31 15>38 18|100b13
+15a7 Data{7A9} 18|102r17
+15*26 Loc{4F9} 18|102r23
+15*31 Scale{4F9} 18|102r28
+15*38 Shape{4F9} 18|102r35
+19V13*Gpd_Log_Likelihood{13|83R12[6]} 20>7 20>26 20>37 20>44 18|103b13
+20a7 Data{7A9} 18|105r17
+20*26 Threshold{4F9} 18|105r23
+20*37 Scale{4F9} 18|105r34
+20*44 Shape{4F9} 18|105r41
+25V13*Gev_R_Largest_Log_Likelihood{13|83R12[6]} 26>7 26>26 26>39 26>44 26>51
+. 18|126b13 166l8 166t36
+26a7 Data{7A9} 18|127b7 132r24 132r48 137r30 141r16 142r18 142r50 142r65
+. 153r16 154r28 160r18
+26i26 R{natural} 18|127b26 132r10 132r64 142r34 160r38
+26*39 Loc{4F9} 18|127b39 148r30 154r38
+26*44 Scale{4F9} 18|127b44 148r35 152r26 154r43
+26*51 Shape{4F9} 18|127b51 148r42 154r50 159r46
+33V13*Point_Process_Log_Likelihood{13|83R12[6]} 34>7 34>26 34>37 34>45 34>50
+. 34>57 18|167b13 208l8 208t36
+34a7 Data{7A9} 18|168b7 171r48 179r16 200r16
+34*26 Threshold{4F9} 18|168b26 176r30 180r18 195r25
+34*37 Blocks{4F9} 18|168b37 186r27 186r43 199r17
+34*45 Loc{4F9} 18|168b45 190r30 195r36 201r31
+34*50 Scale{4F9} 18|168b50 190r35 194r26 195r41 201r36
+34*57 Shape{4F9} 18|168b57 190r42 195r48 201r43 205r48
+36A9*Components(4F9)<integer> 41r22
+37R9*Derivative_Result 37d28 46e14 51r59 55r59 61r14 66r14 18|293r14 296r14
+. 301r17 351r59 354r59 358r14 362r14
+37b28 Ok{boolean} 38r12 18|316m18 327m16 340m19
+40i13 Length{positive} 18|347m11
+41a13 Values{36A9} 18|337m17 338r37
+44r13 Failure{13|29R9} 18|316m31 328m16 341m19
+50V13*Gev_Score{37R9} 51>7 51>26 51>31 51>38 18|350b13
+51a7 Data{7A9} 18|352r21
+51*26 Loc{4F9} 18|352r27
+51*31 Scale{4F9} 18|352r32
+51*38 Shape{4F9} 18|352r39
+54V13*Gev_Observed_Information{37R9} 55>7 55>26 55>31 55>38 18|353b13
+55a7 Data{7A9} 18|355r21
+55*26 Loc{4F9} 18|355r27
+55*31 Scale{4F9} 18|355r32
+55*38 Shape{4F9} 18|355r39
+59V13*Gpd_Score{37R9} 60>7 60>26 60>37 60>44 18|356b13
+60a7 Data{7A9} 18|359r21
+60*26 Threshold{4F9} 18|359r27
+60*37 Scale{4F9} 18|359r38
+60*44 Shape{4F9} 18|359r45
+64V13*Gpd_Observed_Information{37R9} 65>7 65>26 65>37 65>44 18|360b13
+65a7 Data{7A9} 18|363r21
+65*26 Threshold{4F9} 18|363r27
+65*37 Scale{4F9} 18|363r38
+65*44 Shape{4F9} 18|363r45
+X 18 ricemath_extreme-likelihood.adb
+7K12 M[15|5] 20r17 29r14 34r13 44r36 50r17 64r45 66r64 72r13 91r17 107r11
+. 111r15 119r14 124r53 152r20 161r38 176r17 186r14 194r20 199r26 249r35 256r25
+. 308r20 321r17 322r24 338r20
+9V13 Fail{13|83R12[17|6]} 9>19 52s15 59s15 74s15 109s13 120s17 122s17
+9a19 Reason{string} 10r32
+11V13 Check_Data{13|83R12[17|6]} 12>7 12>26 13b13 25l8 25t18 87s33 137s18
+. 171s36 298s27
+12a7 Data{17|7A9} 14b7 16r10 19r16
+12i26 Minimum{natural} 14b26 16r24
+19*11 X{17|4F9} 20r30
+26V13 Check_Scale_Shape{13|83R12[17|6]} 26>32 26>39 27b13 37l8 37t25 95s36
+. 113s13 313s18
+26*32 Scale{17|4F9} 27b32 29r27 29r42
+26*39 Shape{17|4F9} 27b39 34r26
+38V13 Sum{13|83R12[17|6]} 39>7 39>26 39>31 39>38 39>52 41b13 75l8 75t11 97s34
+39a7 Data{17|7A9} 42b7 48r16
+39*26 Loc{17|4F9} 42b26 49r20
+39*31 Scale{17|4F9} 42b31 44r42 49r27
+39*38 Shape{17|4F9} 42b38 56r15 66r51 68r51
+39b52 Gev{boolean} 42b52 53r22 57r36 61r24 65r13
+44*7 Log_Scale{17|4F9} 66r32 68r32
+45*7 Total{17|4F9} 66m13 66r22 68m13 68r22 72r26 73r24
+46*7 Z{17|4F9} 49m10 50r30 56r23 57r49 64r15
+46*10 U{17|4F9} 56m10 57r13 64r23 64r54 64r59
+46*13 L{17|4F9} 64m10 66r60 66r72 68r60
+48*11 X{17|4F9} 49r16
+76V13 Checked{13|83R12[17|6]} 77>7 78>7 78>12 78>19 79>7 80>7 81b13 99l8
+. 99t15 102s8 105s8
+77a7 Data{17|7A9} 82b7 87r45 97r39
+78*7 Loc{17|4F9} 83b7 91r30 97r45
+78*12 Scale{17|4F9} 83b12 95r55 97r50
+78*19 Shape{17|4F9} 83b19 95r62 97r57
+79a7 Name{string} 84b7 92r34
+80b7 Gev{boolean} 85b7 97r64
+87r7 Head{13|83R12[17|6]} 89r14 90r17
+95r10 Tail{13|83R12[17|6]} 97r21 97r74
+106V13 Value{13|83R12[17|6]} 106>20 165s14 207s14
+106*20 X{17|4F9} 107r24 108r22
+110V13 Parameters{13|83R12[17|6]} 110>25 110>30 110>37 148s18 190s18
+110*25 Loc{17|4F9} 111r28
+110*30 Scale{17|4F9} 113r32
+110*37 Shape{17|4F9} 113r39
+114V13 Level{13|83R12[17|6]} 114>20 114>23 114>28 114>35 115b13 125l8 125t13
+. 154s21 195s18 201s21
+114*20 X{17|4F9} 115b20 116r29
+114*23 Loc{17|4F9} 115b23 116r33
+114*28 Scale{17|4F9} 115b28 116r40
+114*35 Shape{17|4F9} 115b35 117r28
+116*7 Z{17|4F9} 117r36 119r27 124r23
+117*7 U{17|4F9} 121r13 124r31 124r62 124r67
+129r7 Checked{13|83R12[17|6]} 137m7 138r14 139r17 148m7 149r14 150r17 154m10
+. 155r17 156r20 158r18
+130*7 Total{17|4F9} 161m13 161r22 165r21
+130*14 Term{17|4F9} 159m10 159r18 161r31 162m13
+130*20 Last{17|4F9} 158m10 159r55 161r46
+130*26 Log_Scale{17|4F9} 152m7 159r27
+141i11 I{integer} 142r14 142r56 142r71
+153i11 I{integer} 154r34 160r14
+171r7 Checked{13|83R12[17|6]} 174r14 175r17 190m7 191r14 192r17 195m7 196r14
+. 197r17 199r34 201m10 202r17 203r20 205r57
+172*7 Total{17|4F9} 199m7 205m10 205r19 207r21
+172*14 Log_Scale{17|4F9} 194m7 205r29
+179*11 X{17|4F9} 180r13
+200*11 X{17|4F9} 201r28
+209A9 Vector(17|4F9)<integer> 236r35 241r35 251r57 299r17
+210A9 Matrix(17|4F9)<integer><integer> 237r35 242r35 252r57 300r17
+211U14 Ratio_Derivatives 211>33 211>36 211<50 211<57 212b14 232l8 232t25
+. 254s7
+211*33 U{17|4F9} 212b33 218r14 221r30 223r35 228r30 229r35 230r49
+211*36 Ratio{17|4F9} 212b36 229r26
+211*50 First{17|4F9} 212b50 216m7 221m13 221r22 229m10 230r40
+211*57 Second{17|4F9} 212b57 217m7 223m16 223r26 230m10
+213*7 K{17|4F9} 221r41 221r46 223r46 223r51 223r63 225m13 225r18
+214*7 Sign{17|4F9} 220m13 221r34 223r39
+214*13 Inv{17|4F9} 228m10 229r20 230r22 230r28
+219i14 N{integer} 220r25 222r16
+233U14 Accumulate 234>7 234>10 234>13 234>20 235>7 236=7 237=7 238b14 290l8
+. 290t18 332s10
+234*7 Z{17|4F9} 239b7 255r12 258r25 258r38 258r42 261r17 262r17 262r21 265r23
+. 266r19 266r23 266r27 280r25 280r30
+234*10 U{17|4F9} 239b10 247r22 249r13 249r44 249r49 254r26 265r34
+234*13 Scale{17|4F9} 239b13 245r15
+234*20 Shape{17|4F9} 239b20 257r22 264r12
+235b7 Gev{boolean} 240b7 256r16 279r23
+236a7 Score{209A9} 241b7 268m10 269r12
+237a7 Info{210A9} 242b7 287m13 287r28
+244*7 Q{17|4F9} 258r15 258r29 260r13 260r17 261r13 262r13 265r15 265r19 272r32
+. 280r21 286r47 286r51
+246*7 Inv{17|4F9} 258r19 258r33 259r15 259r21
+248*7 Ratio{17|4F9} 254r29 255r16
+250*7 Rp{17|4F9} 254m36 258r46
+250*11 Rpp{17|4F9} 254m40 266r31
+250*16 L{17|4F9} 255m7 256r33 273r32
+250*19 E{17|4F9} 256m7 257r12 284r22
+250*22 A{17|4F9} 257m7 270r15 282r20
+250*25 Inv2{17|4F9} 259m7 260r21 261r21 262r25 265r39 280r41
+250*31 Ms{17|4F9} 260m7 264r20 264r24 265r11
+250*35 Mx{17|4F9} 261m7 264r28 266r11
+250*39 Sx{17|4F9} 262m7 265r45 266r15
+250*43 Cross{17|4F9} 275m13 285r22
+250*50 Term{17|4F9} 278m13 287r42
+251a7 Dl{209A9} 258m7 271r17 276r30 277r32 284r27 284r36
+252a7 Ddl{210A9} 263m7 283r22
+267i11 I{integer} 268r17 269r19 271r21 272r21 273r21 276r19 277r36 279r38
+. 279r59 283r27 284r31 286r26 287r19 287r34
+274i14 J{integer} 276r34 277r21 279r48 279r69 283r30 284r40 286r36 287r22
+. 287r37
+291V13 Derivatives{17|37R9} 292>7 292>26 292>31 292>38 292>52 292>57 294b13
+. 349l8 349t19 352s8 355s8 359s8 363s8
+292a7 Data{17|7A9} 295b7 298r39 318r16
+292*26 Loc{17|4F9} 295b26 308r33 319r20
+292*31 Scale{17|4F9} 295b31 313r37 319r27 332r28
+292*38 Shape{17|4F9} 295b38 313r44 320r15 332r35
+292b52 Gev{boolean} 295b52 303r42 312r25 324r25 332r42
+292b57 Information{boolean} 295b57 335r32 337r35
+298r7 Checked{13|83R12[17|6]} 306r10 307m10 315r14 316r42
+299a7 Score{209A9} 332m47 332r47 337r69
+300a7 Info{210A9} 332m54 332r54 337r52
+301r7 Got{17|37R9} 337m13 338r33 347m7 348r14
+302*7 Z{17|4F9} 319m10 320r23 321r30 324r38 332r22
+302*10 U{17|4F9} 320m10 322r37 323r20 332r25
+303i7 First{positive} 334r16 335r19 335r56
+304i7 N{natural} 336m13 336r18 337r25 338r45 347r21
+318*11 X{17|4F9} 319r16
+334i11 I{integer} 337r58 337r76
+335i14 J{integer} 337r61
+
