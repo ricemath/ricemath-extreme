@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Run from the repository root. Build outputs stay in target/ada.
+set -euo pipefail
+step() { printf '\n== %s\n' "$*"; }
+fail() { printf 'Ada: ERROR: %s\n' "$*" >&2; exit 1; }
+if [ "${1:-}" = "--self-test" ]; then
+  node --input-type=module <<'ADA_GATE_TEST'
+// Exercise the Ada gate with no tools, including a host without gprbuild.
+import assert from 'node:assert/strict';
+import { mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+test('without gprbuild every Ada step skips successfully', () => {
+  const bin = mkdtempSync(join(tmpdir(), 'extreme-ada-gate-'));
+  for (const tool of ['find', 'sort', 'dirname']) {
+    symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
+  }
+  const result = spawnSync('/bin/bash', [resolve('ada/gate.sh')], {
+    env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout.trim().split('\n').at(-1), 'GATE GREEN');
+  assert.deepEqual(result.stdout.split('\n').filter(line => line.startsWith('SKIPPED:')), [
+    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
+    'SKIPPED: gnatprove', 'SKIPPED: gprbuild',
+  ]);
+});
+ADA_GATE_TEST
+  exit 0
+fi
+ADA_OBJ="$PWD/target/ada"
+ADA_X="-XRICEMATH_ADA_OBJ=$ADA_OBJ"
+GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
+before=$(find ada -type f -print | LC_ALL=C sort)
+
+step "Ada: build with warnings as errors (ada/)"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+else
+  gprbuild -j2 -P ada/ricemath_extreme.gpr -p -q "$ADA_X"
+fi
+
+step "Ada: gnatformat --check"
+if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+else
+  gnatformat --check -P ada/ricemath_extreme.gpr "$ADA_X"
+fi
+
+step "Ada: gnatcheck"
+if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+else
+  gnatcheck -P ada/ricemath_extreme.gpr "$ADA_X" --subdirs=check -rules -from=ada/gnatcheck.rules
+fi
+
+step "Ada: gnatprove level 2, silver, SPARK units"
+if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+else
+  gnatprove -P ada/ricemath_extreme.gpr "$ADA_X" --level=2 --mode=all --warnings=error --checks-as-errors=on -j2
+fi
+
+step "Ada: AUnit tests, Float and Long_Float"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+else
+  aunit_found=0
+  for d in /usr/share/gpr ${GPR_PROJECT_PATH//:/ }; do
+    if [ -f "$d/aunit.gpr" ]; then aunit_found=1; fi
+  done
+  if [ "$aunit_found" -eq 0 ]; then echo "SKIPPED: aunit"
+  else
+    mkdir -p "$ADA_OBJ"
+    cat > "$ADA_OBJ/tests.gpr" <<ADA_TEST_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_extreme.gpr";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests");
+   for Object_Dir use "$ADA_OBJ/tests";
+   for Exec_Dir use "$ADA_OBJ/tests";
+   for Main use ("test_runner.adb");
+   package Compiler renames Ricemath_Extreme.Compiler;
+end Tests;
+ADA_TEST_PROJECT
+    gprbuild -j2 -P "$ADA_OBJ/tests.gpr" -p -q "$ADA_X"
+    "$ADA_OBJ/tests/test_runner"
+  fi
+fi
+after=$(find ada -type f -print | LC_ALL=C sort)
+[ "$before" = "$after" ] || fail "the Ada build left a file under ada/"
+echo "GATE GREEN"
