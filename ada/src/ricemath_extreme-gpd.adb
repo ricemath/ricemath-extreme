@@ -1,0 +1,108 @@
+with Ricemath_Extreme.Float_Helpers;
+--  Float arithmetic uses Ada math and is outside SPARK.
+
+package body Ricemath_Extreme.Gpd
+  with SPARK_Mode => Off
+is
+   package M is new Ricemath_Extreme.Float_Helpers (Real);
+   use Types;
+   type Operation is (Pdf, Ln_Pdf, Cdf, Sf);
+   function Fail (Reason : String) return Result
+   is (Failed (No_Value_Error (Reason)));
+   function Value (X : Real) return Result
+   is (if M.Is_Finite (X)
+       then Success (X)
+       else Fail ("the result is not a finite value of the type"));
+   function Check (X, Loc, Scale, Shape : Real; Name : String) return Result;
+   function Evaluate
+     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result;
+   function Check (X, Loc, Scale, Shape : Real; Name : String) return Result is
+   begin
+      if Name = "p" then
+         if not M.Is_Finite (X) or else X < 0.0 or else X > 1.0 then
+            return
+              Failed
+                (Invalid ("p", "must be finite, at least 0 and at most 1"));
+         end if;
+      elsif not M.Is_Finite (X) then
+         return Failed (Invalid ("x", "must be finite"));
+      end if;
+      if not M.Is_Finite (Loc) then
+         return Failed (Invalid ("loc", "must be finite"));
+      elsif not M.Is_Finite (Scale) or else Scale <= 0.0 then
+         return
+           Failed (Invalid ("scale", "must be finite and greater than 0"));
+      elsif not M.Is_Finite (Shape) then
+         return Failed (Invalid ("shape", "must be finite"));
+      end if;
+      return Success (0.0);
+   end Check;
+   function Evaluate
+     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result
+   is
+      Checked : constant Result := Check (X, Loc, Scale, Shape, "x");
+      Z, U, L : Real;
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      Z := (X - Loc) / Scale;
+      if not M.Is_Finite (Z) then
+         return Fail ("(x - loc) / scale is not a finite value of the type");
+      end if;
+      U := Shape * Z;
+      if Z < 0.0 or else U <= -1.0 then
+         if Kind = Ln_Pdf then
+            return Fail ("x is outside the support: the density is 0");
+         end if;
+         --  Below: cdf 0, sf 1. Above the upper end: cdf 1, sf 0.
+         return
+           Success
+             (if (Kind = Cdf and then Z >= 0.0)
+                or else (Kind = Sf and then Z < 0.0)
+              then 1.0
+              else 0.0);
+      end if;
+      L := Z * (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
+      case Kind is
+         when Pdf    =>
+            return Value (M.Exp (-(1.0 + Shape) * L) / Scale);
+
+         when Ln_Pdf =>
+            return Value (-M.Ln (Scale) - (1.0 + Shape) * L);
+
+         when Cdf    =>
+            return Value (-M.Exp_M1 (-L));
+
+         when Sf     =>
+            return Value (M.Exp (-L));
+      end case;
+   end Evaluate;
+   function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Result
+   is (Evaluate (X, Loc, Scale, Shape, Pdf));
+   function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Result
+   is (Evaluate (X, Loc, Scale, Shape, Ln_Pdf));
+   function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Result
+   is (Evaluate (X, Loc, Scale, Shape, Cdf));
+   function Gpd_Sf (X, Loc, Scale, Shape : Real) return Result
+   is (Evaluate (X, Loc, Scale, Shape, Sf));
+   function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Result is
+      Checked : constant Result := Check (P, Loc, Scale, Shape, "p");
+      Y, V    : Real;
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      if P = 1.0 then
+         if Shape < 0.0 then
+            return Value (Loc - Scale / Shape);
+         end if;
+         return Fail ("the support has no upper end");
+      end if;
+      Y := -M.Ln_1p (-P);
+      V := Shape * Y;
+      return
+        Value
+          (Loc + Scale * (Y * (if V = 0.0 then 1.0 else M.Exp_M1 (V) / V)));
+   end Gpd_Quantile;
+end Ricemath_Extreme.Gpd;
