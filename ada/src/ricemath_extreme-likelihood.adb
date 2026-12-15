@@ -1,5 +1,6 @@
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
+
 package body Ricemath_Extreme.Likelihood
   with SPARK_Mode => Off
 is
@@ -7,6 +8,7 @@ is
    use Types;
    function Fail (Reason : String) return Result
    is (Failed (No_Value_Error (Reason)));
+   function Check_Data (Data : Real_Array) return Result;
    function Check_Data (Data : Real_Array) return Result is
    begin
       if Data'Length < 1 then
@@ -19,6 +21,7 @@ is
       end loop;
       return Success (0.0);
    end Check_Data;
+   function Check_Scale_Shape (Scale, Shape : Real) return Result;
    function Check_Scale_Shape (Scale, Shape : Real) return Result is
    begin
       if not M.Is_Finite (Scale) or else Scale <= 0.0 then
@@ -32,7 +35,9 @@ is
    end Check_Scale_Shape;
    function Sum
      (Data : Real_Array; Loc, Scale, Shape : Real; Gev : Boolean)
-      return Result
+      return Result;
+   function Sum
+     (Data : Real_Array; Loc, Scale, Shape : Real; Gev : Boolean) return Result
    is
       Log_Scale : constant Real := M.Ln (Scale);
       Total     : Real := 0.0;
@@ -67,8 +72,15 @@ is
          else Fail ("the result is not a finite value of the type"));
    end Sum;
    function Checked
-     (Data : Real_Array; Loc, Scale, Shape : Real; Name : String; Gev : Boolean)
-      return Result
+     (Data              : Real_Array;
+      Loc, Scale, Shape : Real;
+      Name              : String;
+      Gev               : Boolean) return Result;
+   function Checked
+     (Data              : Real_Array;
+      Loc, Scale, Shape : Real;
+      Name              : String;
+      Gev               : Boolean) return Result
    is
       Head : constant Result := Check_Data (Data);
    begin
