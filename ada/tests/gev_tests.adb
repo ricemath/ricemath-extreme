@@ -198,6 +198,50 @@ is
          "invalid input p: must be finite, at least 0 and at most 1");
    end Ends_And_Errors;
 
+   generic
+      type Real is digits <>;
+   procedure Arithmetic_Errors;
+
+   procedure Arithmetic_Errors is
+      package G is new Ricemath_Extreme.Gev (Real);
+      package H is new Ricemath_Extreme.Float_Helpers (Real);
+      type Operation is
+        access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
+      Ops : constant array (1 .. 4) of Operation :=
+        [G.Gev_Pdf'Access, G.Gev_Ln_Pdf'Access,
+         G.Gev_Cdf'Access, G.Gev_Sf'Access];
+      R : G.Types.Result;
+   begin
+      --  Given finite inputs, when standardization overflows, return an error.
+      for Op of Ops loop
+         R := Op (H.Max_Value, -H.Max_Value, 1.0, 0.0);
+         Assert
+           (not R.Ok and then Message (R.Failure) =
+              "no value: (x - loc) / scale is not a finite value of the type",
+            "standardization overflow");
+         --  Given several invalid inputs, the earlier argument wins.
+         R := Op (0.0, H.Nan, 0.0, H.Nan);
+         Assert
+           (not R.Ok and then Message (R.Failure) =
+              "invalid input loc: must be finite", "location order");
+      end loop;
+      --  Given a finite endpoint calculation that overflows, return No_Value.
+      R := G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5);
+      Assert
+        (not R.Ok and then Message (R.Failure) =
+           "no value: the result is not a finite value of the type",
+         "endpoint overflow");
+      --  Given invalid parameters, check them before unbounded endpoints.
+      R := G.Gev_Quantile (0.0, 0.0, 0.0, 0.0);
+      Assert
+        (not R.Ok and then Message (R.Failure) =
+           "invalid input scale: must be finite and greater than 0",
+         "endpoint parameter order");
+   end Arithmetic_Errors;
+
+   procedure Arithmetic32 is new Arithmetic_Errors (Float);
+   procedure Arithmetic64 is new Arithmetic_Errors (Long_Float);
+
    procedure Run is
    begin
       Replay64;
@@ -206,5 +250,7 @@ is
       Density_And_Order;
       Continuity;
       Ends_And_Errors;
+      Arithmetic32;
+      Arithmetic64;
    end Run;
 end Gev_Tests;
