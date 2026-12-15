@@ -35,12 +35,16 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{Error, gev_return_level};
-    // A return period of 0.5 blocks has no meaning: the period must be above 1.
+    // A return period of 0.5 blocks has no meaning: the period must be
+    // above 1.
     match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
         Ok(level) => println!("return level: {level}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad input {name}: {reason}")
+        }
         Err(error) => return Err(error),
     }
     Ok(())
@@ -164,11 +168,13 @@ fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::sample_l_moments;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
-        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6,
+        18.9,
     ];
     let moments = sample_l_moments(&data)?;
     println!(
@@ -178,11 +184,13 @@ fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_fit_pwm;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
-        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+        8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6,
+        18.9,
     ];
     let fit = gev_fit_pwm(&data)?;
     println!(
@@ -192,9 +200,11 @@ fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_fit_pwm;
-    // Rainfall in mm that passed the threshold of 10 mm, in ascending order.
+    // Rainfall in mm that passed the threshold of 10 mm, in ascending
+    // order.
     let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
     let fit = gpd_fit_pwm(&data, 10.0)?;
     println!(
@@ -204,11 +214,13 @@ fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_fit_mle;
     // Yearly maximum river levels in metres, in any order.
     let data = [
-        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8,
+        11.9,
     ];
     let fit = gev_fit_mle(&data)?;
     println!(
@@ -230,10 +242,12 @@ fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_log_likelihood;
     let data = [
-        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+        11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8,
+        11.9,
     ];
     let score = gev_log_likelihood(&data, 10.0, 2.0, 0.1)?;
     println!("{score:.4}");
@@ -255,9 +269,11 @@ fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gpd_return_level;
-    // 365 observations per year, 5 % of them above the threshold: a 100-year level.
+    // 365 observations per year, 5 % of them above the threshold: a
+    // 100-year level.
     let level = gpd_return_level(36500.0_f64, 0.05, 10.0, 2.0, 0.1)?;
     println!("{level:.4}");
     Ok(())
@@ -353,11 +369,11 @@ fn readme_sections_and_complete_root_function_index() {
     }
     let rows: Vec<_> = readme
         .lines()
-        .filter(|line| line.starts_with("| [`"))
+        .filter(|line| line.starts_with("- [`"))
         .collect();
     assert_eq!(rows.len(), functions.len());
     for name in functions {
-        let prefix = format!("| [`{name}`](#{name}) |");
+        let prefix = format!("- [`{name}`](#{name}): returns ");
         assert_eq!(
             rows.iter().filter(|row| row.starts_with(&prefix)).count(),
             1
@@ -381,6 +397,24 @@ fn readme_sections_and_complete_root_function_index() {
     assert!(readme.contains("U²"));
     assert!(readme.contains("1/U"));
     assert!(readme.contains("dimensionless"));
+}
+
+#[test]
+fn readme_has_no_wide_table_or_long_rust_line() {
+    // Given README.md, when tables and Rust blocks are read, then both fit a narrow column.
+    let readme = include_str!("../README.md");
+    let (mut fence, mut rust) = (false, false);
+    for line in readme.lines() {
+        if let Some(language) = line.strip_prefix("```") {
+            fence = !fence;
+            rust = fence && language == "rust";
+        } else if rust {
+            assert!(line.chars().count() <= 72, "long Rust line: {line}");
+        } else if !fence && line.starts_with('|') {
+            // A table of three columns has four bars.
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
+        }
+    }
 }
 
 #[test]
