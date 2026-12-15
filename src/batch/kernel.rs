@@ -3,10 +3,26 @@
 use crate::error::Error;
 use crate::float::Float;
 
+#[cfg(feature = "simd")]
+pub(crate) use crate::simd::Op;
+
+/// Which scalar function a kernel runs; only the SIMD kernels read it.
+#[cfg(not(feature = "simd"))]
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Op {
+    /// `gpd_mean`.
+    Mean,
+    /// `gpd_variance`.
+    Variance,
+    /// `gpd_mean_excess`.
+    MeanExcess,
+}
+
 /// The largest number of lanes in one chunk.
 const CHUNK: usize = 64;
 
-/// The name of the kernel in use. Today every build uses the scalar kernel.
+/// The name of the kernel in use: `"avx2"` with the feature `simd`, std and a processor with AVX2;
+/// `"scalar"` otherwise.
 ///
 /// # Usage
 /// Call this to report which lane kernel a batch function runs.
@@ -19,16 +35,48 @@ const CHUNK: usize = 64;
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
+}
+
+/// Test hook: `true` forces the scalar kernel, `false` lets the run-time check choose again.
+///
+/// # Usage
+/// Call this in a test to compare the scalar kernel with the AVX2 kernel. Results have the same bits.
+/// # See also
+/// - [`batch_kernel`]: the name of the kernel in use.
+/// # Examples
+///
+/// ```
+/// ricemath_extreme::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_extreme::batch::batch_kernel(), "scalar");
+/// ricemath_extreme::batch::force_scalar_kernel(false);
+/// ```
+#[cfg(feature = "simd")]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 /// Runs `f` for each lane. The caller has checked that every input has `out.len()` lanes.
 /// Each chunk is copied to a stack array, then each lane is computed in order.
 pub(super) fn run<T: Float, const N: usize>(
+    op: Op,
     inputs: [&[T]; N],
     out: &mut [Result<T, Error>],
     f: impl Fn([T; N]) -> Result<T, Error>,
 ) {
+    #[cfg(feature = "simd")]
+    if crate::simd::try_run(op, inputs, out, &f) {
+        return;
+    }
+    #[cfg(not(feature = "simd"))]
+    let _ = op;
     let mut base = 0;
     for out_chunk in out.chunks_mut(CHUNK) {
         let n = out_chunk.len();

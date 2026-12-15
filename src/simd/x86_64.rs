@@ -96,7 +96,8 @@ macro_rules! lane_kernel {
                 }
                 // Mean and Variance read three inputs: the fourth array repeats the first.
                 if N < 4 {
-                    ins[3] = ins[0];
+                    let [first, _, _, last] = &mut ins;
+                    *last = *first;
                 }
                 let mut res = [0.0; $lanes];
                 let mask = if chunk.len() == $lanes {
