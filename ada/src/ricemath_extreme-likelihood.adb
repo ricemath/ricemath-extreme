@@ -82,7 +82,10 @@ is
       elsif Checked.Ok then
          Checked := Check_Scale_Shape (Scale, Shape);
       end if;
-      return (if Checked.Ok then Sum (Data, Loc, Scale, Shape, True) else Checked);
+      return
+        (if Checked.Ok
+         then Sum (Data, Loc, Scale, Shape, True)
+         else Checked);
    end Gev_Log_Likelihood;
    function Gpd_Log_Likelihood
      (Data : Real_Array; Threshold, Scale, Shape : Real) return Result
