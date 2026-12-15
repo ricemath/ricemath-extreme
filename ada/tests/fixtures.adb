@@ -7,8 +7,6 @@ package body Fixtures
 is
    use type Ada.Containers.Count_Type;
    package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
-   function Field (Item : Row; Index : Positive) return String
-   is (Item.Element (Index));
    procedure Add_Line (Result : in out Table; Line : String; N : Positive) is
       Parts : Row;
       Start : Positive := Line'First;
@@ -61,9 +59,9 @@ is
    function Number (Item : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Item);
    begin
-      if Lower = "-" or else Lower = "" or else Lower = "nan" then
+      if Lower in "-" | "" | "nan" then
          return F64.Nan;
-      elsif Lower = "inf" or else Lower = "+inf" then
+      elsif Lower in "inf" | "+inf" then
          return F64.Infinity;
       elsif Lower = "-inf" then
          return -F64.Infinity;

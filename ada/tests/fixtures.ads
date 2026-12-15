@@ -16,7 +16,8 @@ is
    end record;
    procedure Add_Line (Result : in out Table; Line : String; N : Positive);
    function Read (Path : String) return Table;
-   function Field (Item : Row; Index : Positive) return String;
+   function Field (Container : Row; Index : Positive) return String
+   renames Fields.Element;
    function Number (Item : String) return Long_Float;
    generic
       type Real is digits <>;

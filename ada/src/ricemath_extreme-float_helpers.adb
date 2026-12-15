@@ -31,8 +31,7 @@ is
          return Infinity;
    end Exp;
    function Exp_M1 (X : Real) return Real is
-      Term : Real := X;
-      Sum  : Real := X;
+      Term, Sum : Real := X;
    begin
       if abs X > 0.5 then
          return Exp (X) - 1.0;
@@ -60,16 +59,14 @@ is
          return 1.0;
       elsif X = 0.0 then
          return (if Y > 0.0 then 0.0 else Infinity);
-      elsif X < 0.0 then
-         if Y /= Real'Truncation (Y) then
-            return Nan;
-         end if;
-         return
-           (if Real'Remainder (Y, 2.0) = 0.0
-            then Math."**" (-X, Y)
-            else -Math."**" (-X, Y));
+      elsif X < 0.0 and then Y /= Real'Truncation (Y) then
+         return Nan;
       end if;
-      return Math."**" (X, Y);
+      return
+        Math."**" (abs X, Y)
+        * (if X < 0.0 and then Real'Remainder (Y, 2.0) /= 0.0
+           then -1.0
+           else 1.0);
    exception
       when Constraint_Error =>
          return Infinity;
@@ -88,9 +85,10 @@ is
          return 0.0;
       elsif Is_Nan (X) then
          return X;
-      elsif X = 0.0 or else (X < 0.0 and then X = Real'Truncation (X)) then
-         return Infinity;
-      elsif not Is_Finite (X) then
+      elsif not Is_Finite (X)
+        or else X = 0.0
+        or else (X < 0.0 and then X = Real'Truncation (X))
+      then
          return Infinity;
       end if;
       while Y < 32.0 loop
@@ -114,13 +112,9 @@ is
          Series := Series + B (2 * N) * Power / Extended (2 * N * (2 * N - 1));
          Power := Power * V;
       end loop;
-      Answer :=
-        (Y - 0.5)
-        * Wide.Log (Y)
-        - Y
-        + Wide.Log (2.0 * Ada.Numerics.Pi) / 2.0
-        + Series
-        - Shift;
+      Answer := (Y - 0.5) * Wide.Log (Y) - Y;
+      Answer := Answer + Wide.Log (2.0 * Ada.Numerics.Pi) / 2.0;
+      Answer := Answer + Series - Shift;
       if X < 0.0 then
          Answer :=
            Wide.Log (Ada.Numerics.Pi)
