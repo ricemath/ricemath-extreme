@@ -12,7 +12,7 @@ Some events are rare but large: a flood, a storm gust, a day of heavy rain. Peop
 - It gives Hosking probability-weighted moments (PWM, the L-moment method) and maximum likelihood fits.
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: the crate allocates nothing.
-- No unsafe code: the crate forbids unsafe code.
+- The default build forbids unsafe code. The optional SIMD kernels use checked intrinsics.
 - `f32` and `f64`: the sealed `Float` trait supports only these two types.
 - All transcendental math goes through `libm`.
 
@@ -40,6 +40,23 @@ Import the functions from the crate root:
 ```rust
 use ricemath_extreme::{gev_return_level, gev_sf};
 ```
+
+### Optional SIMD batches
+
+Enable the feature in your dependency:
+
+```toml
+ricemath-extreme = { version = "0.1", features = ["simd"] }
+```
+
+The `simd` feature is off by default.
+It selects vector kernels for `batch::gpd_mean_batch`, `batch::gpd_variance_batch` and
+`batch::gpd_mean_excess_batch` on supported processors.
+These functions use AVX2 on x86-64 with `std`, or NEON on ARM64.
+Other targets use the scalar kernel. Without `std`, x86-64 uses the scalar kernel.
+Each result has the same bits as its scalar function. Lane errors are also the same.
+The feature does not change scalar calls.
+See [the measured timings and repeat command](https://github.com/ricemath/ricemath-extreme/blob/main/docs/benchmarks.md).
 
 ### Use the library from other languages
 
