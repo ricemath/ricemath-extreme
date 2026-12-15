@@ -98,37 +98,37 @@ Every `Real` parameter is a finite number in the units of your data. Loc, Scale 
 **In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average. Call: `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Mean (0.0, 1.0, 0.1)`.
 
 ### Gev_Variance
-Tells you how much a GEV curve spreads. Call: `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Variance (0.0, 1.0, 0.1)`.
+**In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year. Call: `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Variance (0.0, 1.0, 0.1)`.
 
 ### Gpd_Mean
-Tells you the average value of a GPD curve. Call: `function Gpd_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Mean (0.0, 1.0, 0.1)`.
+**In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold. Call: `function Gpd_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Mean (0.0, 1.0, 0.1)`.
 
 ### Gpd_Variance
-Tells you how much a GPD curve spreads. Call: `function Gpd_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Variance (0.0, 1.0, 0.1)`.
+**In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other. Call: `function Gpd_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Variance (0.0, 1.0, 0.1)`.
 
 ### Sample_L_Moments
-Tells you the L-moments of your own data. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
+**In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
 
 ### Gpd_Fit_Mle
-Finds the GPD curve with the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
+**In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
 
 ### Gev_Log_Likelihood
-Scores how well a GEV curve fits your block maxima. A higher score is a better fit. Call: `function Gev_Log_Likelihood (Data : Real_Array; Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` if a value is outside the support. Example: `Likelihood.Gev_Log_Likelihood (Data, Loc, Scale, Shape)`.
+**In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit. Call: `function Gev_Log_Likelihood (Data : Real_Array; Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` if a value is outside the support. Example: `Likelihood.Gev_Log_Likelihood (Data, Loc, Scale, Shape)`.
 
 ### Gpd_Log_Likelihood
-Scores how well a GPD curve fits your values above a threshold. Call: `function Gpd_Log_Likelihood (Data : Real_Array; Threshold, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Likelihood.Gpd_Log_Likelihood (Data, Threshold, Scale, Shape)`.
+**In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit. Call: `function Gpd_Log_Likelihood (Data : Real_Array; Threshold, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Likelihood.Gpd_Log_Likelihood (Data, Threshold, Scale, Shape)`.
 
 ### Gev_Return_Level
-Tells you the level that a block maximum passes once in a given number of blocks, such as the 100-year flood. Call: `function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Types.Result`. Period is in blocks. Errors: as above. Example: `Gev.Gev_Return_Level (100.0, 0.0, 1.0, 0.1)`.
+**In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood". Call: `function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Types.Result`. Period is in blocks. Errors: as above. Example: `Gev.Gev_Return_Level (100.0, 0.0, 1.0, 0.1)`.
 
 ### Gpd_Return_Level
-Tells you the level that your data pass once in a given number of observations. Call: `function Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result`. Period is in observations. Errors: as above. Example: `Gev.Gpd_Return_Level (100.0, 0.1, 10.0, 1.0, 0.1)`.
+**In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold. Call: `function Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result`. Period is in observations. Errors: as above. Example: `Gev.Gpd_Return_Level (100.0, 0.1, 10.0, 1.0, 0.1)`.
 
 ### Mean_Excess
-Tells you the average distance of your values above a threshold. Call: `function Mean_Excess (Data : Data_Array; Threshold : Real) return Types.Result`. Data and Threshold are in the units of your data. `Invalid_Input` for bad data or threshold. Example: `Threshold.Mean_Excess (Data, 10.0)`.
+**In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts. Call: `function Mean_Excess (Data : Data_Array; Threshold : Real) return Types.Result`. Data and Threshold are in the units of your data. `Invalid_Input` for bad data or threshold. Example: `Threshold.Mean_Excess (Data, 10.0)`.
 
 ### Gpd_Mean_Excess
-Tells you the average distance above a level for a GPD curve. Call: `function Gpd_Mean_Excess (Level, Threshold, Scale, Shape : Real) return Types.Result`. Level and Threshold are in the units of your data. `Invalid_Input` for a level below the threshold; `No_Value` if the shape is 1 or more. Example: `Threshold.Gpd_Mean_Excess (12.0, 10.0, 1.0, 0.1)`.
+**In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit. Call: `function Gpd_Mean_Excess (Level, Threshold, Scale, Shape : Real) return Types.Result`. Level and Threshold are in the units of your data. `Invalid_Input` for a level below the threshold; `No_Value` if the shape is 1 or more. Example: `Threshold.Gpd_Mean_Excess (12.0, 10.0, 1.0, 0.1)`.
 
 ### Gev_R_Largest_Log_Likelihood
 Scores how well a GEV curve fits the r largest values of each block. Call: `function Gev_R_Largest_Log_Likelihood (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real) return Types.Result`. R counts the values kept for each block. `Invalid_Input` for a bad R or parameter; `No_Value` outside the support. Example: `Likelihood.Gev_R_Largest_Log_Likelihood (Data, 2, Loc, Scale, Shape)`.
