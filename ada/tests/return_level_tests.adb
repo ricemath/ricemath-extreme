@@ -20,6 +20,14 @@ is
       package Replay is new Fixtures.Checks (Real);
       function Arg (R : Row; K : Positive) return Real
       is (Real (Number (Field (R, K + 2))));
+      function To_Replay (Got : Rl.Types.Result) return Replay.Types.Result
+      is (if Got.Ok then Replay.Types.Success (Got.Value)
+          else Replay.Types.Failed (Got.Failure));
+      function Slash (Item : String) return Natural;
+      function Data_Of (Name : String) return Sm.Data_Array;
+      procedure Replay_Levels;
+      procedure Replay_Samples;
+      procedure Rust_Tests;
       function Slash (Item : String) return Natural is
       begin
          for K in Item'Range loop
@@ -62,13 +70,15 @@ is
                G : Replay.Types.Result;
             begin
                if F = "gev_return_level" then
-                  G := Rl.Gev_Return_Level
-                         (Arg (R, 1), Arg (R, 2), Arg (R, 3), Arg (R, 4));
+                  G := To_Replay
+                         (Rl.Gev_Return_Level
+                            (Arg (R, 1), Arg (R, 2), Arg (R, 3), Arg (R, 4)));
                   Counts (1) := Counts (1) + 1;
                elsif F = "gpd_return_level" then
-                  G := Rl.Gpd_Return_Level
-                         (Arg (R, 1), Arg (R, 2), Arg (R, 3), Arg (R, 4),
-                          Arg (R, 5));
+                  G := To_Replay
+                         (Rl.Gpd_Return_Level
+                            (Arg (R, 1), Arg (R, 2), Arg (R, 3), Arg (R, 4),
+                             Arg (R, 5)));
                   Counts (2) := Counts (2) + 1;
                end if;
                if F in "gev_return_level" | "gpd_return_level" then
