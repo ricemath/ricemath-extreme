@@ -30,6 +30,7 @@ is
          G.Gpd_Cdf'Access,
          G.Gpd_Sf'Access,
          G.Gpd_Quantile'Access];
+      procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
@@ -42,6 +43,7 @@ is
       is (if R.Ok
           then Replay.Types.Success (R.Value)
           else Replay.Types.Failed (R.Failure));
+      procedure Replay_Gpd;
       procedure Replay_Gpd is
          Names : constant array (1 .. 5) of String (1 .. 12) :=
            ["gpd_pdf     ",
@@ -75,6 +77,7 @@ is
          end loop;
          Assert (Count = Want, "GPD row count");
       end Replay_Gpd;
+      function Sample (S : Table; Name : String) return L.Real_Array;
       function Sample (S : Table; Name : String) return L.Real_Array is
          Out_Data : L.Real_Array (1 .. Natural (S.Rows.Length));
          N        : Natural := 0;
@@ -87,6 +90,7 @@ is
          end loop;
          return Out_Data (1 .. N);
       end Sample;
+      procedure Replay_Likelihood;
       procedure Replay_Likelihood is
          Data    : constant Table := Read (Path);
          Samples : constant Table := Read ("tests/fixtures/samples.tsv");
@@ -116,8 +120,75 @@ is
          end loop;
          Assert (Count = 46, "likelihood rows");
       end Replay_Likelihood;
+      type Real_Array is array (Positive range <>) of Real;
+      procedure Properties;
+      procedure Properties is
+         C, Sf, D, Ln_D, Back, Want, Near : Real;
+      begin
+         --  Given supported inputs, tails sum to one and quantiles invert CDF.
+         for K of Real_Array'([-1.5, -0.3, -1.0E-9, 0.0, 1.0E-9, 0.3, 2.0])
+         loop
+            Check_Error
+              (G.Gpd_Ln_Pdf (-0.5, 0.0, 1.0, K),
+               "no value: x is outside the support: the density is 0");
+            for X of Real_Array'([0.0, 0.01, 0.7, 3.0]) loop
+               if 1.0 + K * X > 0.0 then
+                  C := G.Gpd_Cdf (X, 0.0, 1.0, K).Value;
+                  Sf := G.Gpd_Sf (X, 0.0, 1.0, K).Value;
+                  Assert (abs (C + Sf - 1.0) <= 4.0 * H.Epsilon, "GPD tails");
+                  Back := G.Gpd_Quantile (C, 0.0, 1.0, K).Value;
+                  Assert
+                    (abs (Back - X)
+                     <= Real'Max (1.0E-9, 32.0 * H.Epsilon) * abs X,
+                     "GPD inverse");
+                  D := G.Gpd_Pdf (X, 0.0, 1.0, K).Value;
+                  Ln_D := G.Gpd_Ln_Pdf (X, 0.0, 1.0, K).Value;
+                  Assert
+                    (abs (H.Exp (Ln_D) - D) <= 4.0 * H.Epsilon * (1.0 + D),
+                     "GPD density");
+               end if;
+            end loop;
+            --  Given any shape, threshold density is the reciprocal scale.
+            for Scale of Real_Array'([1.0, 2.5, 4.0]) loop
+               D := G.Gpd_Pdf (10.0, 10.0, Scale, K).Value;
+               Assert
+                 (abs (D - 1.0 / Scale) <= 4.0 * H.Epsilon / Scale,
+                  "threshold");
+            end loop;
+         end loop;
+         --  Given zero or tiny shape, survival is exponential.
+         --  The CDF is continuous at zero.
+         for X of Real_Array'([0.0, 0.01, 0.7, 3.0]) loop
+            Want := H.Exp (-X / 2.0);
+            Assert
+              (abs (G.Gpd_Sf (X, 0.0, 2.0, 0.0).Value - Want)
+               <= 4.0 * H.Epsilon,
+               "exponential");
+            C := G.Gpd_Cdf (X, 0.0, 1.0, 0.0).Value;
+            for K of Real_Array'([-1.0E-12, 1.0E-12]) loop
+               Near := G.Gpd_Cdf (X, 0.0, 1.0, K).Value;
+               Assert
+                 (abs (Near - C)
+                  <= Real'Max (1.0E-11, 4.0 * H.Epsilon) * abs C,
+                  "GPD continuity");
+            end loop;
+         end loop;
+         --  Given invalid arguments, checks return the first argument error.
+         for Op of Ops (1 .. 4) loop
+            Check_Error
+              (Op (H.Nan, H.Nan, 0.0, H.Nan),
+               "invalid input x: must be finite");
+            Check_Error
+              (Op (0.0, H.Nan, 0.0, H.Nan),
+               "invalid input loc: must be finite");
+            Check_Error
+              (Op (0.0, 0.0, 0.0, H.Nan),
+               "invalid input scale: must be finite and greater than 0");
+         end loop;
+      end Properties;
       procedure Run is
       begin
+         Properties;
          Replay_Gpd;
          Replay_Likelihood;
          --  Finite inputs can overflow; argument checks precede arithmetic.
