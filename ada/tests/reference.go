@@ -7,8 +7,28 @@ import (
 )
 
 func main() {
-	fmt.Println("function\tx\ty")
-	emit := func(kind int, x, y float64) { fmt.Printf("%d\t%.17g\t%.17g\n", kind, x, y) }
+	fmt.Println("function\tx\ty\ty32")
+	emit := func(kind int, x, y float64) {
+		f := float64(float32(x))
+		var v float64
+		switch kind {
+		case 1:
+			v = math.Sqrt(f)
+		case 2:
+			v = math.Exp(f)
+		case 3:
+			v = math.Expm1(f)
+		case 4:
+			v = math.Log(f)
+		case 5:
+			v = math.Log1p(f)
+		case 6:
+			v = math.Pow(f, 10)
+		case 7:
+			v, _ = math.Lgamma(f)
+		}
+		fmt.Printf("%d\t%.17g\t%.17g\t%.17g\n", kind, x, y, float32(v))
+	}
 	emit(1, 4, math.Sqrt(4))
 	for _, x := range []float64{-0.25, -0.1, 0.1, 0.25, 1, 1e-20, -1e-20} {
 		emit(2, x, math.Exp(x))

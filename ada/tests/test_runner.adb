@@ -115,6 +115,7 @@ procedure Test_Runner is
       use Fixtures;
       Ref       : constant Table := Read ("target/ada/math.tsv");
       X, Y, Got : Long_Float;
+      Got32     : Float;
    begin
       --  Given Go test inputs, helpers agree within the fixture factor.
       for R of Ref.Rows loop
@@ -123,24 +124,31 @@ procedure Test_Runner is
          case Natural'Value (Field (R, 1)) is
             when 1      =>
                Got := F64.Sqrt (X);
+               Got32 := F32.Sqrt (Float (X));
 
             when 2      =>
                Got := F64.Exp (X);
+               Got32 := F32.Exp (Float (X));
 
             when 3      =>
                Got := F64.Exp_M1 (X);
+               Got32 := F32.Exp_M1 (Float (X));
 
             when 4      =>
                Got := F64.Ln (X);
+               Got32 := F32.Ln (Float (X));
 
             when 5      =>
                Got := F64.Ln_1p (X);
+               Got32 := F32.Ln_1p (Float (X));
 
             when 6      =>
                Got := F64.Powf (X, 10.0);
+               Got32 := F32.Powf (Float (X), 10.0);
 
             when 7      =>
                Got := F64.Ln_Gamma (X);
+               Got32 := F32.Ln_Gamma (Float (X));
 
             when others =>
                raise Program_Error;
@@ -148,6 +156,10 @@ procedure Test_Runner is
          Assert
            (abs (Got - Y) <= 64.0 * F64.Epsilon * abs Y,
             "Go math helper " & Field (R, 1) & " at " & Field (R, 2));
+         Assert
+           (abs (Long_Float (Got32) - Number (Field (R, 4)))
+            <= 64.0 * Long_Float (F32.Epsilon) * abs Number (Field (R, 4)),
+            "Float Go helper " & Field (R, 1));
       end loop;
       Assert (F32.Sqrt (4.0) = 2.0, "Float sqrt");
       Assert (F32.Powf (2.0, 10.0) = 1024.0, "Float pow");

@@ -7,8 +7,12 @@ package body Fixtures
   with SPARK_Mode => Off
 is
    package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
-   function Field (Item : Row; Index : Positive) return String
-   is (Item.Element (Index));
+   function Field (Item : Row; Index : Positive) return String is
+      Raw    : constant String := Item.Element (Index);
+      Result : constant String (1 .. Raw'Length) := Raw;
+   begin
+      return Result;
+   end Field;
 
    function Column (Item : Table; Name : String) return Natural is
    begin
