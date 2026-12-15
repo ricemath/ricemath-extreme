@@ -29,8 +29,7 @@ is
       Check : Result;
    begin
       if not M.Is_Finite (Period) or else Period <= 1.0 then
-         return
-           Failed (Invalid ("period", "must be finite and greater than 1"));
+         return Failed (Invalid ("period", "must be finite and greater than 1"));
       end if;
       Check := Check_Finite ("loc", Loc);
       if Check.Ok then
