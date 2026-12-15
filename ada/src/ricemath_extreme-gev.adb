@@ -17,6 +17,10 @@ is
        else Fail ("the result is not a finite value of the type"));
 
    function Check
+     (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result;
+   function Evaluate
+     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result;
+   function Check
      (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result is
    begin
       if Probability then
@@ -106,9 +110,11 @@ is
          then
             return Value (Loc - Scale / Shape);
          end if;
-         return Fail
-           (if P = 0.0 then "the support has no lower end"
-            else "the support has no upper end");
+         return
+           Fail
+             (if P = 0.0
+              then "the support has no lower end"
+              else "the support has no upper end");
       end if;
       Ly := M.Ln (-M.Ln (P));
       V := -Shape * Ly;

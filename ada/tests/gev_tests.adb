@@ -22,7 +22,7 @@ is
       package H is new Ricemath_Extreme.Float_Helpers (Real);
       type Operation is
         access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
-      Ops            : constant array (1 .. 5) of Operation :=
+      Ops : constant array (1 .. 5) of Operation :=
         [G.Gev_Pdf'Access,
          G.Gev_Ln_Pdf'Access,
          G.Gev_Cdf'Access,
@@ -31,10 +31,12 @@ is
    end Precision_Tests;
 
    package body Precision_Tests is
+      procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
       end Check_Error;
+      procedure Replay_All;
       procedure Replay_All is
          Names          : constant array (1 .. 5) of String (1 .. 12) :=
            ["gev_pdf     ",
@@ -88,22 +90,50 @@ is
 
       procedure Run is
       begin
-      Replay_All;
-      --  Finite inputs can overflow; argument checks precede arithmetic.
-      for Op of Ops (1 .. 4) loop
+         Replay_All;
+         --  Finite inputs can overflow; argument checks precede arithmetic.
+         for Op of Ops (1 .. 4) loop
+            Check_Error
+              (Op (H.Max_Value, -H.Max_Value, 1.0, 0.0),
+               "no value: (x - loc) / scale is not a finite value of the type");
+            Check_Error
+              (Op (0.0, H.Nan, 0.0, H.Nan),
+               "invalid input loc: must be finite");
+         end loop;
          Check_Error
-           (Op (H.Max_Value, -H.Max_Value, 1.0, 0.0),
-            "no value: (x - loc) / scale is not a finite value of the type");
+           (G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5),
+            "no value: the result is not a finite value of the type");
          Check_Error
-           (Op (0.0, H.Nan, 0.0, H.Nan),
-            "invalid input loc: must be finite");
-      end loop;
-      Check_Error
-        (G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5),
-         "no value: the result is not a finite value of the type");
-      Check_Error
-        (G.Gev_Quantile (0.0, 0.0, 0.0, 0.0),
-         "invalid input scale: must be finite and greater than 0");
+           (G.Gev_Quantile (0.0, 0.0, 0.0, 0.0),
+            "invalid input scale: must be finite and greater than 0");
+
+         --  Given support ends, density is zero and quantiles return finite ends.
+         Assert (G.Gev_Pdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower PDF");
+         Assert (G.Gev_Cdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower CDF");
+         Assert (G.Gev_Sf (-3.0, 0.0, 1.0, 0.5).Value = 1.0, "lower SF");
+         Assert (G.Gev_Cdf (3.0, 0.0, 1.0, -0.5).Value = 1.0, "upper CDF");
+         Assert (G.Gev_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "upper SF");
+         Assert (G.Gev_Quantile (0.0, 1.0, 2.0, 0.5).Value = -3.0, "lower end");
+         Assert (G.Gev_Quantile (1.0, 1.0, 2.0, -0.5).Value = 5.0, "upper end");
+         Check_Error
+           (G.Gev_Ln_Pdf (-3.0, 0.0, 1.0, 0.5),
+            "no value: x is outside the support: the density is 0");
+         Check_Error
+           (G.Gev_Quantile (0.0, 0.0, 1.0, 0.0),
+            "no value: the support has no lower end");
+         Check_Error
+           (G.Gev_Quantile (1.0, 0.0, 1.0, 0.0),
+            "no value: the support has no upper end");
+         --  Given multiple invalid inputs, the first argument error wins.
+         Check_Error
+           (G.Gev_Pdf (H.Nan, H.Nan, 0.0, 0.0),
+            "invalid input x: must be finite");
+         Check_Error
+           (G.Gev_Cdf (0.0, 0.0, -1.0, H.Nan),
+            "invalid input scale: must be finite and greater than 0");
+         Check_Error
+           (G.Gev_Quantile (1.5, 0.0, 1.0, 0.0),
+            "invalid input p: must be finite, at least 0 and at most 1");
       end Run;
    end Precision_Tests;
 
@@ -118,6 +148,7 @@ is
    Shapes : constant array (1 .. 9) of Long_Float :=
      [-1.5, -0.3, -1.0E-9, -1.0E-300, 0.0, 1.0E-300, 1.0E-9, 0.3, 2.0];
 
+   procedure Round_Trips;
    procedure Round_Trips is
       X, C, S, Back : Long_Float;
    begin
@@ -138,6 +169,7 @@ is
       end loop;
    end Round_Trips;
 
+   procedure Density_And_Order;
    procedure Density_And_Order is
       X, C, D, Last : Long_Float;
       L             : G.Types.Result;
@@ -165,6 +197,7 @@ is
       end loop;
    end Density_And_Order;
 
+   procedure Continuity;
    procedure Continuity is
       C, Near : Long_Float;
    begin
@@ -188,40 +221,6 @@ is
       Assert (abs (Near - C) <= M.Epsilon * C, "tiny quantile shape");
    end Continuity;
 
-   procedure Ends_And_Errors is
-      procedure Check_Error (R : G.Types.Result; Want : String) is
-      begin
-         Assert (not R.Ok and then Message (R.Failure) = Want, Want);
-      end Check_Error;
-   begin
-      --  Given support ends, density is zero and quantiles return finite ends.
-      Assert (G.Gev_Pdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower PDF");
-      Assert (G.Gev_Cdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower CDF");
-      Assert (G.Gev_Sf (-3.0, 0.0, 1.0, 0.5).Value = 1.0, "lower SF");
-      Assert (F.Gev_Cdf (3.0, 0.0, 1.0, -0.5).Value = 1.0, "upper CDF");
-      Assert (F.Gev_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "upper SF");
-      Assert (G.Gev_Quantile (0.0, 1.0, 2.0, 0.5).Value = -3.0, "lower end");
-      Assert (G.Gev_Quantile (1.0, 1.0, 2.0, -0.5).Value = 5.0, "upper end");
-      Check_Error
-        (G.Gev_Ln_Pdf (-3.0, 0.0, 1.0, 0.5),
-         "no value: x is outside the support: the density is 0");
-      Check_Error
-        (G.Gev_Quantile (0.0, 0.0, 1.0, 0.0),
-         "no value: the support has no lower end");
-      Check_Error
-        (G.Gev_Quantile (1.0, 0.0, 1.0, 0.0),
-         "no value: the support has no upper end");
-      --  Given multiple invalid inputs, the first argument error wins.
-      Check_Error
-        (G.Gev_Pdf (M.Nan, M.Nan, 0.0, 0.0),
-         "invalid input x: must be finite");
-      Check_Error
-        (G.Gev_Cdf (0.0, 0.0, -1.0, M.Nan),
-         "invalid input scale: must be finite and greater than 0");
-      Check_Error
-        (G.Gev_Quantile (1.5, 0.0, 1.0, 0.0),
-         "invalid input p: must be finite, at least 0 and at most 1");
-   end Ends_And_Errors;
 
    procedure Run is
    begin
@@ -230,6 +229,5 @@ is
       Round_Trips;
       Density_And_Order;
       Continuity;
-      Ends_And_Errors;
    end Run;
 end Gev_Tests;
