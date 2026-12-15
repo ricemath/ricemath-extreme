@@ -27,10 +27,10 @@ is
    procedure Direction
      (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean)
    is
-      H                               : Mat := Hess;
-      B                               : Vec := [for I in Dim => -G (I)];
-      A, Largest, Factor, Sum, V, Tmp : Real;
-      Pivot                           : Dim;
+      H                            : Mat := Hess;
+      B                            : Vec := [for I in Dim => -G (I)];
+      A, Largest, Factor, Sum, Tmp : Real;
+      Pivot                        : Dim;
    begin
       D := [others => 0.0];
       Ok := False;
@@ -68,23 +68,16 @@ is
          for J in I + 1 .. N loop
             Sum := Sum + H (I, J) * D (J);
          end loop;
-         V := (B (I) - Sum) / H (I, I);
-         if not M.Is_Finite (V) then
+         D (I) := (B (I) - Sum) / H (I, I);
+         if not M.Is_Finite (D (I)) then
             D := [others => 0.0];
             return;
          end if;
-         D (I) := V;
       end loop;
       Ok := True;
    end Direction;
-   function Dot (A, B : Vec; N : Dim) return Real is
-      S : Real := 0.0;
-   begin
-      for I in 1 .. N loop
-         S := S + A (I) * B (I);
-      end loop;
-      return S;
-   end Dot;
+   function Dot (A, B : Vec; N : Dim) return Real
+   is (if N = 1 then A (1) * B (1) else A (1) * B (1) + A (2) * B (2));
    --  Damped Newton ascent with gradient fallback (src/newton.rs).
    function Newton_Max
      (Eval    : not null access function (Theta : Vec) return Point;
