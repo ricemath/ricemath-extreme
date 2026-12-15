@@ -76,6 +76,7 @@ procedure Test_Runner is
    package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
    package Replay32 is new Fixtures.Checks (Float);
    package Replay64 is new Fixtures.Checks (Long_Float);
+   procedure Check_Reader;
    procedure Check_Reader is
       use Fixtures;
       S   : constant Table := Read ("tests/fixtures/samples.tsv");
@@ -109,6 +110,7 @@ procedure Test_Runner is
                "bad row must name its physical line");
       end;
    end Check_Reader;
+   procedure Check_Math;
    procedure Check_Math is
       use Fixtures;
       Ref       : constant Table := Read ("target/ada/math.tsv");
@@ -154,6 +156,40 @@ procedure Test_Runner is
       Assert (F64.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
       Assert (F64.Ln_1p (1.0E-20) = 1.0E-20, "small log1p");
    end Check_Math;
+   function Oracle64
+     (Data : Replay64.Values; Args : Replay64.Arguments)
+      return Replay64.Output;
+   Index64      : Positive := 1;
+   Oracle_Table : constant Fixtures.Table :=
+     Fixtures.Read ("tests/fixtures/values.tsv");
+   function Oracle64
+     (Data : Replay64.Values; Args : Replay64.Arguments) return Replay64.Output
+   is
+      use Fixtures;
+      R : constant Row := Oracle_Table.Rows.Element (Index64);
+   begin
+      Index64 := Index64 + 1;
+      for I in Args'Range loop
+         Assert
+           (Args (I) = Number (Field (R, I + 2))
+            or else (F64.Is_Nan (Args (I))
+                     and then F64.Is_Nan (Number (Field (R, I + 2)))),
+            "argument mapping");
+      end loop;
+      Assert (Data'Length = 0, "unexpected sample");
+      if Field (R, 8) = "-" then
+         return (Kind => Replay64.Scalar, Value => Number (Field (R, 9)));
+      elsif Field (R, 8) = "NoValue" then
+         return
+           (Kind => Replay64.Failure, Problem => No_Value_Error ("oracle"));
+      else
+         return
+           (Kind    => Replay64.Failure,
+            Problem =>
+              Invalid (Field (R, 8) (14 .. Field (R, 8)'Length), "oracle"));
+      end if;
+   end Oracle64;
+   procedure Check_Replay;
    procedure Check_Replay is
       use Fixtures;
       use Replay64;
@@ -174,6 +210,16 @@ procedure Test_Runner is
                (R, (Kind => Failure, Problem => No_Value_Error ("test")), P),
          "error passed");
       Assert (not F64.Is_Nan (P.Worst), "NaN poisoned report");
+      P := Replay ("tests/fixtures/values.tsv", "gev_pdf", Oracle64'Access);
+      Assert (P.Rows = 443 and then P.Error_Rows = 14, "replay counts");
+      declare
+         P32 : Replay32.Report;
+      begin
+         Assert
+           (Replay32.Check
+              (R, (Kind => Replay32.Scalar, Value => Float (Y)), P32),
+            "Float replay");
+      end;
    end Check_Replay;
    type Fixture_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding

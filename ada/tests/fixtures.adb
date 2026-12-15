@@ -20,6 +20,7 @@ is
       return 0;
    end Column;
 
+   function Split (Line : String) return Row;
    function Split (Line : String) return Row is
       Result : Row;
       Start  : Positive := Line'First;
@@ -34,6 +35,7 @@ is
       return Result;
    end Split;
 
+   procedure Add_Line (Result : in out Table; Line : String; N : Positive);
    procedure Add_Line (Result : in out Table; Line : String; N : Positive) is
       Parts : Row;
    begin
@@ -111,6 +113,7 @@ is
 
    package body Checks is
       package Math is new Ricemath_Extreme.Float_Helpers (Real);
+      function Selected (Got : Output; Name : String) return Long_Float;
       function Selected (Got : Output; Name : String) return Long_Float is
       begin
          case Got.Kind is
@@ -199,6 +202,7 @@ is
          return True;
       end Check;
 
+      function Sample (Source : Table; Name : String) return Values;
       function Sample (Source : Table; Name : String) return Values is
          Count : Natural := 0;
       begin

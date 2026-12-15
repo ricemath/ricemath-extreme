@@ -104,7 +104,9 @@ is
       Shift             : Long_Long_Float := 0.0;
       V, Series, Answer : Long_Long_Float;
    begin
-      if Is_Nan (X) then
+      if X = 1.0 or else X = 2.0 then
+         return 0.0;
+      elsif Is_Nan (X) then
          return X;
       elsif X = 0.0 or else (X < 0.0 and then X = Real'Truncation (X)) then
          return Infinity;
