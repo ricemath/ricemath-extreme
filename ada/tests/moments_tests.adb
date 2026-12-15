@@ -15,6 +15,9 @@ is
    end Precision_Tests;
    package body Precision_Tests is
       use Fixtures;
+      procedure Replay_Moments;
+      procedure Boundaries;
+      procedure Properties;
       package Mo is new Ricemath_Extreme.Moments (Real);
       package Replay is new Fixtures.Checks (Real);
       package H is new Ricemath_Extreme.Float_Helpers (Real);
