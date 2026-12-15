@@ -25,6 +25,8 @@ is
    Eps : constant Real := M.Epsilon;
    --  Solve H d = -g by partial pivoting on copies (n is 1 or 2).
    procedure Direction
+     (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean);
+   procedure Direction
      (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean)
    is
       H                            : Mat := Hess;
@@ -83,6 +85,11 @@ is
      (Eval    : not null access function (Theta : Vec) return Point;
       Start   : Vec;
       Weights : Vec;
+      N       : Dim) return Newton_Result;
+   function Newton_Max
+     (Eval    : not null access function (Theta : Vec) return Point;
+      Start   : Vec;
+      Weights : Vec;
       N       : Dim) return Newton_Result
    is
       Theta                              : Vec := Start;
@@ -112,7 +119,6 @@ is
          Slack := (8.0 * Eps) * (1.0 + abs Cur.V);
          Accepted := False;
          Full := False;
-         Next := Theta;
          for Halves in 0 .. 60 loop
             Next := [for I in Dim => Theta (I) + D (I)];
             Trial := Eval (Next);
@@ -155,6 +161,7 @@ is
          Failure => No_Convergence_Error ("Newton iteration limit"));
    end Newton_Max;
    --  First two derivatives of ln(1+u)/u, with the series for |u| < 1/8.
+   function Ratio_Derivatives (U, R : Real) return Pair;
    function Ratio_Derivatives (U, R : Real) return Pair is
       First, Second, K, Sign, Inv : Real;
    begin
@@ -176,27 +183,25 @@ is
       First := (Inv - R) / U;
       return [First, (-(Inv * Inv) - 2.0 * First) / U];
    end Ratio_Derivatives;
-   function Profile_Data (Data : Real_Array; Threshold : Real) return Result is
-   begin
-      if not M.Is_Finite (Threshold) then
-         return Failed (Invalid ("threshold", "must be finite"));
-      elsif Data'Length < 3 then
-         return Failed (Invalid ("data", "has too few values"));
-      elsif (for some X of Data => not M.Is_Finite (X)) then
-         return Failed (Invalid ("data", "every value must be finite"));
-      elsif (for some X of Data => X < Threshold) then
-         return Failed (Invalid ("data", "must be at least the threshold"));
-      elsif (for some X of Data => X /= Data (Data'First)) then
-         return Success (0.0);
-      end if;
-      return Failed (No_Value_Error ("constant exceedances"));
-   end Profile_Data;
+   function Profile_Data (Data : Real_Array; Threshold : Real) return Result
+   is (if not M.Is_Finite (Threshold)
+       then Failed (Invalid ("threshold", "must be finite"))
+       elsif Data'Length < 3
+       then Failed (Invalid ("data", "has too few values"))
+       elsif (for some X of Data => not M.Is_Finite (X))
+       then Failed (Invalid ("data", "every value must be finite"))
+       elsif (for some X of Data => X < Threshold)
+       then Failed (Invalid ("data", "must be at least the threshold"))
+       elsif (for some X of Data => X /= Data (Data'First))
+       then Success (0.0)
+       else Failed (No_Value_Error ("constant exceedances")));
    function Gpd_Fit_Mle
      (Data : Real_Array; Threshold : Real) return Fit_Result
    is
       Checked : constant Result := Profile_Data (Data, Threshold);
       Sum, Count, Mean, Variance, D, Shape, Scale : Real := 0.0;
       Bound : constant Real := M.From_F64 (0.4);
+      function Eval (Theta : Vec) return Point;
       function Eval (Theta : Vec) return Point is
          S             : constant Real := Theta (1);
          Xi            : constant Real := Theta (2);

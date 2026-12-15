@@ -46,19 +46,17 @@ is
                   F     : constant G.Fit_Result :=
                     G.Gpd_Fit_Mle (D, Real (Number (Field (R, 3))));
                   Fld   : constant String := Name (Slash + 1 .. Name'Last);
-                  Got   : Replay.Types.Result;
-               begin
-                  if not F.Ok then
-                     Got := Replay.Types.Failed (F.Failure);
-                  else
-                     Got :=
+                  Got   : constant Replay.Types.Result :=
+                    (if not F.Ok
+                     then Replay.Types.Failed (F.Failure)
+                     else
                        Replay.Types.Success
                          (if Fld = "loc"
                           then F.Value.Loc
                           elsif Fld = "scale"
                           then F.Value.Scale
-                          else F.Value.Shape);
-                  end if;
+                          else F.Value.Shape));
+               begin
                   Assert (Replay.Check (R, Got), Path & ": " & Name);
                   Count := Count + 1;
                end;
