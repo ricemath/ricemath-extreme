@@ -14,8 +14,7 @@ is
    is (Failed (Invalid (Name, Text)));
    function From (R : Mo.Types.Result) return Result
    is (if R.Ok then Success (R.Value) else Failed (R.Failure));
-   function Gev_Return_Level
-     (Period, Loc, Scale, Shape : Real) return Result
+   function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Result
    is
       Y, Ly, V : Real;
       Check    : Result;
