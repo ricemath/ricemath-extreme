@@ -1,3 +1,0 @@
-Ada return_level tests: convert result types, add forward specs
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
