@@ -3,7 +3,7 @@ with Ricemath_Extreme.Float_Helpers;
 
 package body Ricemath_Extreme.Special with SPARK_Mode => Off is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
-   --  The next two constants are copied by script from src/generated/consts.rs.
+   --  The next two constants are copied by script from consts.rs.
    Euler : constant Long_Float :=
      0.577_215_664_901_532_9;
    Zeta : constant array (1 .. 59) of Long_Float :=

@@ -7,11 +7,13 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    package S is new Ricemath_Extreme.Special (Real);
    use Types;
+   function A_Term (Xi, C : Real) return Real;
    function A_Term (Xi, C : Real) return Real is
       Ln_C : constant Real := M.Ln (C);
    begin
       return Ln_C * S.Exprel (Xi * Ln_C);
    end A_Term;
+   function Build (L1, L2, T3 : Real) return L_Result;
    function Build (L1, L2, T3 : Real) return L_Result is
       R1 : constant Result := Mo.Finite (L2);
       R2 : constant Result := Mo.Finite (T3);
@@ -30,7 +32,9 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
       if not R3.Ok then
          return (Ok => False, Failure => R3.Failure);
       end if;
-      return (Ok => True, Value => (L1 => L1, L2 => L2, L3 => T3 * L2, T3 => T3));
+      return
+        (Ok    => True,
+         Value => (L1 => L1, L2 => L2, L3 => T3 * L2, T3 => T3));
    end Build;
    function Gev_L_Moments (Loc, Scale, Shape : Real) return L_Result is
       Checked : constant Result := Mo.Check_Params (Loc, Scale, Shape);
@@ -69,6 +73,7 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
            Scale / ((1.0 - Shape) * (2.0 - Shape)),
            (1.0 + Shape) / (3.0 - Shape));
    end Gpd_L_Moments;
+   function Check_Shape (Shape : Real) return Result;
    function Check_Shape (Shape : Real) return Result is
    begin
       if not M.Is_Finite (Shape) then
@@ -81,6 +86,7 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
       return Success (0.0);
    end Check_Shape;
    --  Series of the numerator in the shape, 24 terms (Rust order).
+   function Kurtosis_Series (Shape : Real) return Real;
    function Kurtosis_Series (Shape : Real) return Real is
       package F64 renames Ada.Numerics.Long_Elementary_Functions;
       Ln2    : constant Real := M.Ln (2.0);
