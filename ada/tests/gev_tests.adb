@@ -15,7 +15,8 @@ is
       Is_32 : Boolean;
    package Precision_Tests is
       procedure Run;
-   private
+   end Precision_Tests;
+   package body Precision_Tests is
       use Fixtures;
       package G is new Ricemath_Extreme.Gev (Real);
       package Replay is new Fixtures.Checks (Real);
@@ -28,9 +29,6 @@ is
          G.Gev_Cdf'Access,
          G.Gev_Sf'Access,
          G.Gev_Quantile'Access];
-   end Precision_Tests;
-
-   package body Precision_Tests is
       procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
@@ -87,7 +85,6 @@ is
             Assert (Errors (I) = Want_Errors (I), "GEV error count");
          end loop;
       end Replay_All;
-
       procedure Run is
       begin
          Replay_All;
@@ -106,7 +103,6 @@ is
          Check_Error
            (G.Gev_Quantile (0.0, 0.0, 0.0, 0.0),
             "invalid input scale: must be finite and greater than 0");
-
          --  Given support ends, density is zero and quantiles return finite ends.
          Assert (G.Gev_Pdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower PDF");
          Assert (G.Gev_Cdf (-3.0, 0.0, 1.0, 0.5).Value = 0.0, "lower CDF");
@@ -138,7 +134,6 @@ is
             "invalid input p: must be finite, at least 0 and at most 1");
       end Run;
    end Precision_Tests;
-
    package Cases32 is new
      Precision_Tests (Float, "tests/fixtures/values_f32.tsv", True);
    package Cases64 is new
@@ -149,7 +144,6 @@ is
    type Long_Float_Array is array (Positive range <>) of Long_Float;
    Shapes : constant array (1 .. 9) of Long_Float :=
      [-1.5, -0.3, -1.0E-9, -1.0E-300, 0.0, 1.0E-300, 1.0E-9, 0.3, 2.0];
-
    procedure Round_Trips;
    procedure Round_Trips is
       X, C, S, Back : Long_Float;
@@ -170,7 +164,6 @@ is
          end loop;
       end loop;
    end Round_Trips;
-
    procedure Density_And_Order;
    procedure Density_And_Order is
       X, C, D, Last : Long_Float;
@@ -198,7 +191,6 @@ is
          end loop;
       end loop;
    end Density_And_Order;
-
    procedure Continuity;
    procedure Continuity is
       C, Near : Long_Float;
@@ -222,7 +214,6 @@ is
       Near := G.Gev_Quantile (0.9, 0.0, 1.0, -1.0E-300).Value;
       Assert (abs (Near - C) <= M.Epsilon * C, "tiny quantile shape");
    end Continuity;
-
    procedure Run is
    begin
       Cases64.Run;

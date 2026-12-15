@@ -1,5 +1,4 @@
 with Ricemath_Extreme.Float_Helpers;
-
 --  Float arithmetic uses Ada math and is outside SPARK.
 
 package body Ricemath_Extreme.Gev
@@ -8,14 +7,12 @@ is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    use Types;
    type Operation is (Pdf, Ln_Pdf, Cdf, Sf);
-
    function Fail (Reason : String) return Result
    is (Failed (No_Value_Error (Reason)));
    function Value (X : Real) return Result
    is (if M.Is_Finite (X)
        then Success (X)
        else Fail ("the result is not a finite value of the type"));
-
    function Check
      (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result;
    function Evaluate
@@ -42,7 +39,6 @@ is
       end if;
       return Success (0.0);
    end Check;
-
    function Evaluate
      (X, Loc, Scale, Shape : Real; Kind : Operation) return Result
    is
@@ -84,19 +80,14 @@ is
             return Value (-M.Exp_M1 (-T));
       end case;
    end Evaluate;
-
    function Gev_Pdf (X, Loc, Scale, Shape : Real) return Result
    is (Evaluate (X, Loc, Scale, Shape, Pdf));
-
    function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Result
    is (Evaluate (X, Loc, Scale, Shape, Ln_Pdf));
-
    function Gev_Cdf (X, Loc, Scale, Shape : Real) return Result
    is (Evaluate (X, Loc, Scale, Shape, Cdf));
-
    function Gev_Sf (X, Loc, Scale, Shape : Real) return Result
    is (Evaluate (X, Loc, Scale, Shape, Sf));
-
    function Gev_Quantile (P, Loc, Scale, Shape : Real) return Result is
       Checked      : constant Result := Check (P, Loc, Scale, Shape, True);
       Ly, V, Ratio : Real;
@@ -104,17 +95,16 @@ is
       if not Checked.Ok then
          return Checked;
       end if;
-      if P = 0.0 or else P = 1.0 then
-         if (P = 0.0 and then Shape > 0.0)
-           or else (P = 1.0 and then Shape < 0.0)
-         then
+      if P = 0.0 then
+         if Shape > 0.0 then
             return Value (Loc - Scale / Shape);
          end if;
-         return
-           Fail
-             (if P = 0.0
-              then "the support has no lower end"
-              else "the support has no upper end");
+         return Fail ("the support has no lower end");
+      elsif P = 1.0 then
+         if Shape < 0.0 then
+            return Value (Loc - Scale / Shape);
+         end if;
+         return Fail ("the support has no upper end");
       end if;
       Ly := M.Ln (-M.Ln (P));
       V := -Shape * Ly;
