@@ -12,6 +12,8 @@ is
    use Types;
    function Bad (Name, Text : String) return Result
    is (Failed (Invalid (Name, Text)));
+   function From (R : Mo.Types.Result) return Result
+   is (if R.Ok then Success (R.Value) else Failed (R.Failure));
    function Gev_Return_Level
      (Period, Loc, Scale, Shape : Real) return Result
    is
@@ -21,13 +23,13 @@ is
       if not M.Is_Finite (Period) or else Period <= 1.0 then
          return Bad ("period", "must be finite and greater than 1");
       end if;
-      Check := Mo.Check_Params (Loc, Scale, Shape);
+      Check := From (Mo.Check_Params (Loc, Scale, Shape));
       if not Check.Ok then
          return Check;
       end if;
       Y := -M.Ln_1p (-1.0 / Period);
       Ly := M.Ln (Y);
-      return Mo.Finite (Loc + Scale * (-Ly * S.Exprel (-Shape * Ly)));
+      return From (Mo.Finite (Loc + Scale * (-Ly * S.Exprel (-Shape * Ly))));
    end Gev_Return_Level;
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Real) return Result
@@ -50,6 +52,6 @@ is
          return Failed (No_Value_Error ("the level is below the threshold"));
       end if;
       Lm := M.Ln (Mm);
-      return Mo.Finite (Threshold + Scale * (Lm * S.Exprel (Shape * Lm)));
+      return From (Mo.Finite (Threshold + Scale * (Lm * S.Exprel (Shape * Lm))));
    end Gpd_Return_Level;
 end Ricemath_Extreme.Return_Level;
