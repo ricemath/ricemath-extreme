@@ -117,10 +117,17 @@ is
                Item : Row;
             begin
                --  Map the generated row to the common replay schema.
-               for Text of [Field (R, 1), "t4", Field (R, 2), "-", "-",
-                            "-", "-", Field (R, 3), Field (R, 4), "-",
-                            Field (R, 5), Field (R, 6), Field (R, 7)] loop
-                  Item.Append (Text);
+               Item.Append (Field (R, 1));
+               Item.Append ("t4");
+               Item.Append (Field (R, 2));
+               for K in 1 .. 4 loop
+                  Item.Append ("-");
+               end loop;
+               Item.Append (Field (R, 3));
+               Item.Append (Field (R, 4));
+               Item.Append ("-");
+               for K in 5 .. 7 loop
+                  Item.Append (Field (R, K));
                end loop;
                Assert (Replay.Check (Item, Got), "kurtosis " & Field (R, 2));
                if Got.Ok then
