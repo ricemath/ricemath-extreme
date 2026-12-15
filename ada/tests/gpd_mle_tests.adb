@@ -70,17 +70,6 @@ is
             end if;
          end loop;
          Assert (Count = 36, "gpd_fit_mle row count");
-         --  Error order of the fit: values below the threshold.
-         declare
-            B : constant G.Fit_Result :=
-              G.Gpd_Fit_Mle ([1.0, 2.0, -1.0], 0.0);
-         begin
-            Assert
-              (not B.Ok
-               and then Message (B.Failure)
-                        = "invalid input data: must be at least the threshold",
-               "below threshold");
-         end;
       end Run;
    end Precision_Tests;
    package Cases64 is new

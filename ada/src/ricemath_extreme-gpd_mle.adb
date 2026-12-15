@@ -1,6 +1,5 @@
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
-
 package body Ricemath_Extreme.Gpd_Mle
   with SPARK_Mode => Off
 is
@@ -19,15 +18,11 @@ is
       case Ok is
          when True =>
             Theta : Vec := [others => 0.0];
-
          when False =>
             Failure : Error;
       end case;
    end record;
    Eps : constant Real := M.Epsilon;
-
-   procedure Direction
-     (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean);
    --  Solve H d = -g by partial pivoting on copies (n is 1 or 2).
    procedure Direction
      (Hess : Mat; G : Vec; N : Dim; D : out Vec; Ok : out Boolean)
@@ -82,8 +77,6 @@ is
       end loop;
       Ok := True;
    end Direction;
-
-   function Dot (A, B : Vec; N : Dim) return Real;
    function Dot (A, B : Vec; N : Dim) return Real is
       S : Real := 0.0;
    begin
@@ -92,13 +85,7 @@ is
       end loop;
       return S;
    end Dot;
-
    --  Damped Newton ascent with gradient fallback (src/newton.rs).
-   function Newton_Max
-     (Eval    : not null access function (Theta : Vec) return Point;
-      Start   : Vec;
-      Weights : Vec;
-      N       : Dim) return Newton_Result;
    function Newton_Max
      (Eval    : not null access function (Theta : Vec) return Point;
       Start   : Vec;
@@ -174,12 +161,9 @@ is
         (Ok      => False,
          Failure => No_Convergence_Error ("Newton iteration limit"));
    end Newton_Max;
-
    function Log1p_Ratio (U : Real) return Real
    is (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
-
    --  First two derivatives of ln(1+u)/u, with the series for |u| < 1/8.
-   function Ratio_Derivatives (U, R : Real) return Pair;
    function Ratio_Derivatives (U, R : Real) return Pair is
       First, Second, K, Sign, Inv : Real;
    begin
@@ -201,8 +185,6 @@ is
       First := (Inv - R) / U;
       return [First, (-(Inv * Inv) - 2.0 * First) / U];
    end Ratio_Derivatives;
-
-   function Profile_Data (Data : Real_Array; Threshold : Real) return Result;
    function Profile_Data (Data : Real_Array; Threshold : Real) return Result is
    begin
       if not M.Is_Finite (Threshold) then
@@ -228,14 +210,12 @@ is
       end loop;
       return Failed (No_Value_Error ("constant exceedances"));
    end Profile_Data;
-
    function Gpd_Fit_Mle
      (Data : Real_Array; Threshold : Real) return Fit_Result
    is
       Checked : constant Result := Profile_Data (Data, Threshold);
       Sum, Count, Mean, Variance, D, Shape, Scale : Real := 0.0;
       Bound : constant Real := M.From_F64 (0.4);
-
       function Eval (Theta : Vec) return Point;
       function Eval (Theta : Vec) return Point is
          S             : constant Real := Theta (1);
