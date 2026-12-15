@@ -7,10 +7,9 @@ package Ricemath_Extreme.Gev with SPARK_Mode => Off, Pure is
    package Types is new Generic_Types (Real);
 
    --  With z=(x-loc)/scale, L=z*log1p(shape*z)/(shape*z), L=z at shape=0.
-   --  All functions check arguments in signature order. Invalid_Input denotes
-   --  nonfinite inputs, scale<=0, or p outside [0,1]. No_Value denotes a
-   --  nonfinite standardization or result. x, loc and scale have data units;
-   --  shape and p have no unit. Support is 1+shape*z>0.
+   --  Checks follow signature order: Invalid_Input for nonfinite inputs,
+   --  scale<=0 or p outside [0,1]; No_Value for nonfinite calculations.
+   --  x, loc, scale have data units; shape, p have none. Support: 1+shape*z>0.
 
    --  exp(-(1+shape)*L-exp(-L))/scale, in inverse data units.
    --  Outside support this is zero. Errors are as stated above.
@@ -30,7 +29,6 @@ package Ricemath_Extreme.Gev with SPARK_Mode => Off, Pure is
 
    --  loc+scale*(-ly*exprel(-shape*ly)), ly=ln(-ln(p)), in data units.
    --  exprel(v)=expm1(v)/v, with limit one at zero. Errors are as above;
-   --  An unbounded endpoint also gives No_Value.
-   --  A finite end is loc-scale/shape.
+   --  Finite ends are loc-scale/shape; unbounded ends give No_Value.
    function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result;
 end Ricemath_Extreme.Gev;
