@@ -7,13 +7,8 @@ package body Fixtures
 is
    use type Ada.Containers.Count_Type;
    package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
-   function Field (Item : Row; Index : Positive) return String is
-      Raw    : constant String := Item.Element (Index);
-      Result : constant String (1 .. Raw'Length) := Raw;
-   begin
-      return Result;
-   end Field;
-
+   function Field (Item : Row; Index : Positive) return String
+   is (Item.Element (Index));
    function Column (Item : Table; Name : String) return Natural is
    begin
       for I in Item.Columns.First_Index .. Item.Columns.Last_Index loop
@@ -27,20 +22,21 @@ is
    procedure Add_Line (Result : in out Table; Line : String; N : Positive) is
       Parts : Row;
       Start : Positive := Line'First;
-      Last : constant Integer :=
+      Last  : constant Integer :=
         (if Line'Length > 0 and then Line (Line'Last) = ASCII.CR
-         then Line'Last - 1 else Line'Last);
+         then Line'Last - 1
+         else Line'Last);
    begin
       if Line'Length > 0 and then Line (Line'First) = '#' then
          return;
       end if;
       for I in Line'First .. Last loop
          if Line (I) = ASCII.HT then
-            Parts.Append (Line (Start .. I - 1));
+            Parts.Append ("" & Line (Start .. I - 1));
             Start := I + 1;
          end if;
       end loop;
-      Parts.Append (Line (Start .. Last));
+      Parts.Append ("" & Line (Start .. Last));
       if Result.Columns.Is_Empty then
          Result.Columns := Parts;
       elsif Parts.Length /= Result.Columns.Length then
@@ -91,14 +87,16 @@ is
       package Math is new Ricemath_Extreme.Float_Helpers (Real);
       function Check (Item : Row; Got : Types.Result) return Boolean is
          use Ricemath_Extreme;
-         Want : constant String := Field (Item, 8);
+         Want             : constant String := Field (Item, 8);
          Y, Oracle, Bound : Long_Float;
       begin
          if Want /= "-" then
             if Got.Ok then
                return False;
-            elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:" then
-               return Got.Failure.Kind = Invalid_Input
+            elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:"
+            then
+               return
+                 Got.Failure.Kind = Invalid_Input
                  and then Image (Got.Failure.Name) = Want (14 .. Want'Last);
             end if;
             return Want = "NoValue" and then Got.Failure.Kind = No_Value;
@@ -107,12 +105,15 @@ is
          end if;
          Y := Long_Float (Got.Value);
          Oracle := Number (Field (Item, 9));
-         Bound := Number (Field (Item, 12)) *
-           (Long_Float (Math.Epsilon) * Number (Field (Item, 11)));
-         return abs (Y - Oracle) <= Bound and then
-           (Field (Item, 13) = "-" or else
-            abs (Y - Number (Field (Item, 13))) <=
-              Bound + abs (Number (Field (Item, 13)) - Oracle));
+         Bound :=
+           Number (Field (Item, 12))
+           * (Long_Float (Math.Epsilon) * Number (Field (Item, 11)));
+         return
+           abs (Y - Oracle) <= Bound
+           and then (Field (Item, 13) = "-"
+                     or else abs (Y - Number (Field (Item, 13)))
+                             <= Bound
+                                + abs (Number (Field (Item, 13)) - Oracle));
       end Check;
    end Checks;
 end Fixtures;

@@ -82,19 +82,27 @@ procedure Test_Runner with SPARK_Mode => Off is
    procedure Check_Math;
    procedure Check_Math is
       package M is new Ricemath_Extreme.Float_Helpers (Real);
-      function Power (X : Real) return Real is (M.Powf (X, 10.0));
+      function Power (X : Real) return Real
+      is (M.Powf (X, 10.0));
       type Operation is access function (X : Real) return Real;
-      Ops : constant array (1 .. 7) of Operation :=
-        [M.Sqrt'Access, M.Exp'Access, M.Exp_M1'Access, M.Ln'Access,
-         M.Ln_1p'Access, Power'Access, M.Ln_Gamma'Access];
-      Ref : constant Fixtures.Table := Fixtures.Read ("target/ada/math.tsv");
+      Ops  : constant array (1 .. 7) of Operation :=
+        [M.Sqrt'Access,
+         M.Exp'Access,
+         M.Exp_M1'Access,
+         M.Ln'Access,
+         M.Ln_1p'Access,
+         Power'Access,
+         M.Ln_Gamma'Access];
+      Ref  : constant Fixtures.Table := Fixtures.Read ("target/ada/math.tsv");
       X, Y : Real;
    begin
       for R of Ref.Rows loop
          X := Real (Fixtures.Number (Fixtures.Field (R, 2)));
          Y := Real (Fixtures.Number (Fixtures.Field (R, Expected)));
-         Assert (abs (Ops (Positive'Value (Fixtures.Field (R, 1))) (X) - Y)
-                   <= 64.0 * M.Epsilon * abs Y, "Go math comparison");
+         Assert
+           (abs (Ops (Positive'Value (Fixtures.Field (R, 1))) (X) - Y)
+            <= 64.0 * M.Epsilon * abs Y,
+            "Go math comparison");
       end loop;
       Assert (M.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
       Assert (M.Ln_1p (1.0E-20) = 1.0E-20, "small log1p");
@@ -102,18 +110,21 @@ procedure Test_Runner with SPARK_Mode => Off is
    procedure Math32 is new Check_Math (Float, 4);
    procedure Math64 is new Check_Math (Long_Float, 3);
    type Fixture_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding function Name (T : Fixture_Case) return AUnit.Message_String
+   overriding
+   function Name (T : Fixture_Case) return AUnit.Message_String
    is (AUnit.Format ("Reader counts, math and replay bounds"));
-   overriding procedure Run_Test (T : in out Fixture_Case);
-   overriding procedure Run_Test (T : in out Fixture_Case) is
+   overriding
+   procedure Run_Test (T : in out Fixture_Case);
+   overriding
+   procedure Run_Test (T : in out Fixture_Case) is
       pragma Unreferenced (T);
       use Fixtures;
-      D : constant Table := Read ("tests/fixtures/values.tsv");
-      S : constant Table := Read ("tests/fixtures/samples.tsv");
-      F : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      D   : constant Table := Read ("tests/fixtures/values.tsv");
+      S   : constant Table := Read ("tests/fixtures/samples.tsv");
+      F   : constant Table := Read ("tests/fixtures/values_f32.tsv");
       Bad : Table;
-      R : constant Row := D.Rows.First_Element;
-      Y : constant Long_Float := Number (Field (R, 9));
+      R   : constant Row := D.Rows.First_Element;
+      Y   : constant Long_Float := Number (Field (R, 9));
    begin
       --  Given each fixture, reading it yields the Go reader counts.
       Assert (Natural (S.Rows.Length) = 1748, "Go sample count");
@@ -131,16 +142,20 @@ procedure Test_Runner with SPARK_Mode => Off is
          Assert (False, "bad row passed");
       exception
          when E : Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
-              "bad row must name its line");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 3")
+               > 0,
+               "bad row must name its line");
       end;
       --  Given a row bound, replay accepts its oracle and rejects corruption.
       Assert (Replay.Check (R, Replay.Types.Success (Y)), "oracle");
-      Assert (not Replay.Check (R, Replay.Types.Success (Y * 1.000001)), "bound");
+      Assert
+        (not Replay.Check (R, Replay.Types.Success (Y * 1.000001)), "bound");
       Assert (not Replay.Check (R, Replay.Types.Success (F64.Nan)), "NaN");
-      Assert (not Replay.Check (R, Replay.Types.Failed
-        (No_Value_Error ("test"))), "unexpected error");
+      Assert
+        (not Replay.Check (R, Replay.Types.Failed (No_Value_Error ("test"))),
+         "unexpected error");
       Math32;
       Math64;
    end Run_Test;

@@ -5,32 +5,25 @@ package body Ricemath_Extreme.Float_Helpers
   with SPARK_Mode => Off
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Wide is new
-     Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
+   subtype Extended is Long_Long_Float;
+   package Wide is new Ada.Numerics.Generic_Elementary_Functions (Extended);
 
-   function Infinity return Real is
+   function Nonfinite (Numerator : Real) return Real;
+   function Nonfinite (Numerator : Real) return Real is
       Z : Real := 0.0;
       pragma Volatile (Z);
    begin
       Z := 0.0;
-      return 1.0 / Z;
-   end Infinity;
-
-   function Nan return Real is
-      Z : Real := 0.0;
-      pragma Volatile (Z);
-   begin
-      Z := 0.0;
-      return Z / Z;
-   end Nan;
-
-   function Sqrt (X : Real) return Real is
-   begin
-      if X < 0.0 then
-         return Nan;
-      end if;
-      return Math.Sqrt (X);
-   end Sqrt;
+      return Numerator / Z;
+   end Nonfinite;
+   function Infinity return Real
+   is (Nonfinite (1.0));
+   function Nan return Real
+   is (Nonfinite (0.0));
+   function Sqrt (X : Real) return Real
+   is (if X < 0.0 then Nan else Math.Sqrt (X));
+   function Ln (X : Real) return Real
+   is (if X = 0.0 then -Infinity elsif X < 0.0 then Nan else Math.Log (X));
 
    function Exp (X : Real) return Real is
    begin
@@ -39,16 +32,6 @@ is
       when Constraint_Error =>
          return Infinity;
    end Exp;
-
-   function Ln (X : Real) return Real is
-   begin
-      if X = 0.0 then
-         return -Infinity;
-      elsif X < 0.0 then
-         return Nan;
-      end if;
-      return Math.Log (X);
-   end Ln;
 
    function Exp_M1 (X : Real) return Real is
       Term : Real := X;
@@ -68,11 +51,9 @@ is
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
-      if not Is_Finite (X) then
-         return Ln (U);
-      elsif U = 1.0 then
+      if U = 1.0 then
          return X;
-      elsif U <= 0.0 then
+      elsif U <= 0.0 or else not Is_Finite (X) then
          return Ln (U);
       end if;
       return Ln (U) * (X / (U - 1.0));
@@ -102,12 +83,12 @@ is
    function Ln_Gamma (X : Real) return Real is
       --  Recurrence to 32, then the Stirling series in extra precision.
       --  Coefficients are Bernoulli numbers divided by n * (n - 1).
-      Y                  : Long_Long_Float := Long_Long_Float (abs X);
-      Shift              : Long_Long_Float := 0.0;
-      V, Series, Answer  : Long_Long_Float;
-      B                  : array (Natural range 0 .. 12) of Long_Long_Float :=
+      Y                  : Extended := Extended (abs X);
+      Shift              : Extended := 0.0;
+      V, Series, Answer  : Extended;
+      B                  : array (Natural range 0 .. 12) of Extended :=
         [0 => 1.0, others => 0.0];
-      Choose, Sum, Power : Long_Long_Float;
+      Choose, Sum, Power : Extended;
    begin
       if X = 1.0 or else X = 2.0 then
          return 0.0;
@@ -129,16 +110,14 @@ is
          Sum := 0.0;
          for K in 0 .. N - 1 loop
             Sum := Sum + Choose * B (K);
-            Choose :=
-              Choose * Long_Long_Float (N + 1 - K) / Long_Long_Float (K + 1);
+            Choose := Choose * Extended (N + 1 - K) / Extended (K + 1);
          end loop;
-         B (N) := -Sum / Long_Long_Float (N + 1);
+         B (N) := -Sum / Extended (N + 1);
       end loop;
       Series := 0.0;
       Power := 1.0 / Y;
       for N in 1 .. 6 loop
-         Series :=
-           Series + B (2 * N) * Power / Long_Long_Float (2 * N * (2 * N - 1));
+         Series := Series + B (2 * N) * Power / Extended (2 * N * (2 * N - 1));
          Power := Power * V;
       end loop;
       Answer :=
@@ -151,8 +130,8 @@ is
       if X < 0.0 then
          Answer :=
            Wide.Log (Ada.Numerics.Pi)
-           - Wide.Log (abs Wide.Sin (Long_Long_Float (X), 2.0))
-           - Wide.Log (Long_Long_Float (-X))
+           - Wide.Log (abs Wide.Sin (Extended (X), 2.0))
+           - Wide.Log (Extended (-X))
            - Answer;
       end if;
       return Real (Answer);
