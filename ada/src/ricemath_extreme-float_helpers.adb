@@ -5,13 +5,14 @@ package body Ricemath_Extreme.Float_Helpers
   with SPARK_Mode => Off
 is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Wide is new Ada.Numerics.Generic_Elementary_Functions
-     (Long_Long_Float);
+   package Wide is new
+     Ada.Numerics.Generic_Elementary_Functions (Long_Long_Float);
 
    function Infinity return Real is
       Z : Real := 0.0;
       pragma Volatile (Z);
    begin
+      Z := 0.0;
       return 1.0 / Z;
    end Infinity;
 
@@ -19,6 +20,7 @@ is
       Z : Real := 0.0;
       pragma Volatile (Z);
    begin
+      Z := 0.0;
       return Z / Z;
    end Nan;
 
@@ -34,7 +36,8 @@ is
    begin
       return Math.Exp (X);
    exception
-      when Constraint_Error => return Infinity;
+      when Constraint_Error =>
+         return Infinity;
    end Exp;
 
    function Ln (X : Real) return Real is
@@ -49,7 +52,7 @@ is
 
    function Exp_M1 (X : Real) return Real is
       Term : Real := X;
-      Sum : Real := X;
+      Sum  : Real := X;
    begin
       if abs X > 0.5 then
          return Exp (X) - 1.0;
@@ -83,25 +86,27 @@ is
          if Y /= Real'Truncation (Y) then
             return Nan;
          end if;
-         return (if Real'Remainder (Y, 2.0) = 0.0
-                 then Math."**" (-X, Y) else -Math."**" (-X, Y));
+         return
+           (if Real'Remainder (Y, 2.0) = 0.0
+            then Math."**" (-X, Y)
+            else -Math."**" (-X, Y));
       end if;
       return Math."**" (X, Y);
    exception
-      when Constraint_Error => return Infinity;
+      when Constraint_Error =>
+         return Infinity;
    end Powf;
 
    function Ln_Gamma (X : Real) return Real is
       --  Recurrence to 32, then the Stirling series in extra precision.
       --  Coefficients are Bernoulli numbers divided by n * (n - 1).
-      Y : Long_Long_Float := Long_Long_Float (abs X);
-      Shift : Long_Long_Float := 0.0;
+      Y                 : Long_Long_Float := Long_Long_Float (abs X);
+      Shift             : Long_Long_Float := 0.0;
       V, Series, Answer : Long_Long_Float;
    begin
       if Is_Nan (X) then
          return X;
-      elsif X = 0.0 or else (X < 0.0 and then X = Real'Truncation (X))
-      then
+      elsif X = 0.0 or else (X < 0.0 and then X = Real'Truncation (X)) then
          return Infinity;
       elsif not Is_Finite (X) then
          return Infinity;
@@ -111,15 +116,31 @@ is
          Y := Y + 1.0;
       end loop;
       V := 1.0 / (Y * Y);
-      Series := (1.0 / 12.0 + V * (-1.0 / 360.0
-                 + V * (1.0 / 1260.0 + V * (-1.0 / 1680.0
-                 + V * (1.0 / 1188.0 + V * (-691.0 / 360360.0)))))) / Y;
-      Answer := (Y - 0.5) * Wide.Log (Y) - Y
-        + Wide.Log (2.0 * Ada.Numerics.Pi) / 2.0 + Series - Shift;
+      Series :=
+        (1.0
+         / 12.0
+         + V
+           * (-1.0 / 360.0
+              + V
+                * (1.0
+                   / 1260.0
+                   + V
+                     * (-1.0 / 1680.0
+                        + V * (1.0 / 1188.0 + V * (-691.0 / 360360.0))))))
+        / Y;
+      Answer :=
+        (Y - 0.5)
+        * Wide.Log (Y)
+        - Y
+        + Wide.Log (2.0 * Ada.Numerics.Pi) / 2.0
+        + Series
+        - Shift;
       if X < 0.0 then
-         Answer := Wide.Log (Ada.Numerics.Pi)
+         Answer :=
+           Wide.Log (Ada.Numerics.Pi)
            - Wide.Log (abs Wide.Sin (Long_Long_Float (X), 2.0))
-           - Wide.Log (Long_Long_Float (-X)) - Answer;
+           - Wide.Log (Long_Long_Float (-X))
+           - Answer;
       end if;
       return Real (Answer);
    end Ln_Gamma;
