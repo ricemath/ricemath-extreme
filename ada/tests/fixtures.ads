@@ -15,45 +15,16 @@ is
       Columns : Row;
       Rows    : Fixtures.Rows.Vector;
    end record;
-   function Parse (Content : String) return Table;
+   procedure Add_Line (Result : in out Table; Line : String; N : Positive);
    function Read (Path : String) return Table;
    function Field (Item : Row; Index : Positive) return String;
    function Column (Item : Table; Name : String) return Natural;
-   --  A dash or an empty numeric field denotes an absent value (NaN).
    function Number (Item : String) return Long_Float;
-
    generic
       type Real is digits <>;
    package Checks is
       package Types is new Ricemath_Extreme.Generic_Types (Real);
-      type Output_Kind is (Scalar, Parameters, Moments, Failure);
-      type Output (Kind : Output_Kind := Scalar) is record
-         case Kind is
-            when Scalar =>
-               Value : Real;
-
-            when Parameters =>
-               Params : Types.Params;
-
-            when Moments =>
-               L_Moments : Types.L_Moments;
-
-            when Failure =>
-               Problem : Ricemath_Extreme.Error;
-         end case;
-      end record;
-      type Report is record
-         Rows, Error_Rows, X_Rows : Natural := 0;
-         Worst                    : Long_Float := 0.0;
-      end record;
-      type Values is array (Positive range <>) of Real;
-      subtype Arguments is Values (1 .. 5);
-      type Evaluator is
-        access function (Data : Values; Args : Arguments) return Output;
-      function Check
-        (Item : Row; Got : Output; Summary : in out Report) return Boolean;
-      --  Select all named rows, map samples and fields, and collect failures.
-      function Replay
-        (Path, Name : String; Evaluate : Evaluator) return Report;
+      --  The caller selects the output field named by the fixture variant.
+      function Check (Item : Row; Got : Types.Result) return Boolean;
    end Checks;
 end Fixtures;
