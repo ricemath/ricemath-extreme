@@ -50,7 +50,6 @@ procedure Test_Runner with SPARK_Mode => Off is
       Close (File);
       Assert (Found, "Cargo version is missing");
       Check_Fixtures;
-      Gev_Tests.Run;
       Assert
         (Message (Invalid ("scale", "must be positive"))
          = "invalid input scale: must be positive",
@@ -145,6 +144,20 @@ procedure Test_Runner with SPARK_Mode => Off is
       Math32;
       Math64;
    end Check_Fixtures;
+   type Gev_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Gev_Case) return AUnit.Message_String
+   is (AUnit.Format
+         ("GEV fixtures and Rust properties, Float and Long_Float"));
+   overriding
+   procedure Run_Test (T : in out Gev_Case);
+   overriding
+   procedure Run_Test (T : in out Gev_Case) is
+      pragma Unreferenced (T);
+   begin
+      Gev_Tests.Run;
+   end Run_Test;
+   Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -152,6 +165,7 @@ procedure Test_Runner with SPARK_Mode => Off is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Item'Access);
+      S.Add_Test (Gev_Item'Access);
       return S;
    end Suite;
    function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
