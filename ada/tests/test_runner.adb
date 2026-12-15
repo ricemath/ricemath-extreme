@@ -1,5 +1,9 @@
 with Ada.Command_Line;
 with Ada.Text_IO;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
+with Fixtures;
+with Ricemath_Extreme.Float_Helpers;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -68,6 +72,104 @@ procedure Test_Runner is
          and then Message (S.Failure) = "invalid input p: outside [0, 1]",
          "Long_Float failure");
    end Run_Test;
+   package F32 is new Ricemath_Extreme.Float_Helpers (Float);
+   package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
+   package Replay32 is new Fixtures.Checks (Float);
+   package Replay64 is new Fixtures.Checks (Long_Float);
+   procedure Check_Reader is
+      use Fixtures;
+      S : constant Table := Read ("tests/fixtures/samples.tsv");
+      D : constant Table := Read ("tests/fixtures/values.tsv");
+      F : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      Tab : constant Character := ASCII.HT;
+      Bad : Table;
+   begin
+      --  Given each fixture, reading it yields the Go reader counts.
+      Assert (Natural (S.Rows.Length) = 1748, "sample count");
+      Assert (Natural (D.Rows.Length) = 6851, "f64 count");
+      Assert (Natural (F.Rows.Length) = 6788, "f32 count");
+      Assert (Column (D, "x") = 13, "column lookup");
+      Assert (Column (D, "absent") = 0, "absent column");
+      Bad := Parse ("a" & Tab & "b" & ASCII.LF & Tab);
+      Assert (Field (Bad.Rows.First_Element, 2) = "", "empty field");
+      Assert (F64.Is_Nan (Number ("nan")), "NaN");
+      Assert (not F64.Is_Finite (Number ("inf")), "infinity");
+      Assert (Number ("-inf") < 0.0, "negative infinity");
+      Assert (F64.Is_Nan (Number ("-")), "absent number");
+      begin
+         Bad := Parse ("# comment" & ASCII.LF & "a" & Tab & "b"
+                       & ASCII.LF & "bad");
+         Assert (False, "bad row passed");
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 3") > 0,
+              "bad row must name its physical line");
+      end;
+   end Check_Reader;
+   procedure Check_Math is
+      use Fixtures;
+      Ref : constant Table := Read ("target/ada/math.tsv");
+      X, Y, Got : Long_Float;
+   begin
+      --  Given Go test inputs, helpers agree within the fixture factor.
+      for R of Ref.Rows loop
+         X := Number (Field (R, 2));
+         Y := Number (Field (R, 3));
+         case Natural'Value (Field (R, 1)) is
+            when 1 => Got := F64.Sqrt (X);
+            when 2 => Got := F64.Exp (X);
+            when 3 => Got := F64.Exp_M1 (X);
+            when 4 => Got := F64.Ln (X);
+            when 5 => Got := F64.Ln_1p (X);
+            when 6 => Got := F64.Powf (X, 10.0);
+            when 7 => Got := F64.Ln_Gamma (X);
+            when others => raise Program_Error;
+         end case;
+         Assert (abs (Got - Y) <= 64.0 * F64.Epsilon * abs Y,
+                 "Go math helper " & Field (R, 1) & " at " & Field (R, 2));
+      end loop;
+      Assert (F32.Sqrt (4.0) = 2.0, "Float sqrt");
+      Assert (F32.Powf (2.0, 10.0) = 1024.0, "Float pow");
+      Assert (F64.Min (F64.Nan, 1.0) = 1.0, "min NaN");
+      Assert (F64.Is_Nan (F64.Max (1.0, F64.Nan)), "max NaN");
+      Assert (F64.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
+      Assert (F64.Ln_1p (1.0E-20) = 1.0E-20, "small log1p");
+   end Check_Math;
+   procedure Check_Replay is
+      use Fixtures;
+      use Replay64;
+      D : constant Table := Read ("tests/fixtures/values.tsv");
+      P : Report;
+      R : constant Row := D.Rows.First_Element;
+      Y : constant Long_Float := Number (Field (R, 9));
+   begin
+      --  Given a row bound, replay accepts its oracle and rejects corruption.
+      Assert (Check (R, (Kind => Scalar, Value => Y), P), "oracle");
+      Assert (not Check (R, (Kind => Scalar, Value => Y * 1.000001), P),
+              "wrong value passed");
+      Assert (not Check (R, (Kind => Scalar, Value => F64.Nan), P),
+              "NaN passed");
+      Assert (not Check (R, (Kind => Failure,
+              Problem => No_Value_Error ("test")), P), "error passed");
+      Assert (not F64.Is_Nan (P.Worst), "NaN poisoned report");
+   end Check_Replay;
+   type Fixture_Case is new AUnit.Simple_Test_Cases.Test_Case
+     with null record;
+   overriding
+   function Name (T : Fixture_Case) return AUnit.Message_String
+   is (AUnit.Format ("Fixture reader, math helpers and replay"));
+   overriding
+   procedure Run_Test (T : in out Fixture_Case);
+   overriding
+   procedure Run_Test (T : in out Fixture_Case) is
+      pragma Unreferenced (T);
+   begin
+      Check_Reader;
+      Check_Math;
+      Check_Replay;
+   end Run_Test;
+   Fixture_Item : aliased Fixture_Case;
    Item     : aliased Core_Case;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -75,6 +177,7 @@ procedure Test_Runner is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Item'Access);
+      S.Add_Test (Fixture_Item'Access);
       return S;
    end Suite;
    function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
