@@ -1,15 +1,15 @@
 with Ada.Command_Line;
 with Ada.Text_IO;
-with Ada.Exceptions;
-with Ada.Strings.Fixed;
+with Ada.Exceptions;    use Ada.Exceptions;
+with Ada.Strings.Fixed; use Ada.Strings.Fixed;
 with Fixtures;
 with Ricemath_Extreme.Float_Helpers;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;  use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
-with Ricemath_Extreme; use Ricemath_Extreme;
+with Ricemath_Extreme;  use Ricemath_Extreme;
 
 --  Test float arithmetic is outside SPARK.
 
@@ -83,6 +83,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Expected : Positive;
    procedure Check_Math;
    procedure Check_Math is
+      use Fixtures;
       package M is new Ricemath_Extreme.Float_Helpers (Real);
       function Power (X : Real) return Real
       is (M.Powf (X, 10.0));
@@ -100,9 +101,9 @@ procedure Test_Runner with SPARK_Mode => Off is
       X, Y, Got : Real;
    begin
       for R of Ref.Rows loop
-         X := Real (Fixtures.Number (Fixtures.Field (R, 2)));
-         Y := Real (Fixtures.Number (Fixtures.Field (R, Expected)));
-         Got := Ops (Positive'Value (Fixtures.Field (R, 1))) (X);
+         X := Real (Number (Field (R, 2)));
+         Y := Real (Number (Field (R, Expected)));
+         Got := Ops (Positive'Value (Field (R, 1))) (X);
          Assert (abs (Got - Y) <= 64.0 * M.Epsilon * abs Y, "Go math");
       end loop;
       Assert (M.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
@@ -136,11 +137,7 @@ procedure Test_Runner with SPARK_Mode => Off is
          Assert (False, "bad row passed");
       exception
          when E : Fixture_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 3")
-               > 0,
-               "line number");
+            Assert (Index (Exception_Message (E), "line 3") > 0, "line");
       end;
       --  Given a row bound, replay accepts its oracle and rejects corruption.
       Assert (Replay.Check (R, Success (Y)), "oracle");

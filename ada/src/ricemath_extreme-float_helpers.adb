@@ -46,12 +46,12 @@ is
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
-      if U = 1.0 then
-         return X;
-      elsif U <= 0.0 or else not Is_Finite (X) then
-         return Ln (U);
-      end if;
-      return Ln (U) * (X / (U - 1.0));
+      return
+        (if U = 1.0
+         then X
+         elsif U <= 0.0 or else not Is_Finite (X)
+         then Ln (U)
+         else Ln (U) * (X / (U - 1.0)));
    end Ln_1p;
    function Powf (X, Y : Real) return Real is
    begin
