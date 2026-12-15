@@ -66,22 +66,18 @@ is
       end if;
       U := Shape * Z;
       if U <= -1.0 then
-         case Kind is
-            when Pdf    =>
-               return Success (0.0);
-
-            when Ln_Pdf =>
-               return
-                 Failed
-                   (No_Value_Error
-                      ("x is outside the support: the density is 0"));
-
-            when Cdf    =>
-               return Success (if Shape > 0.0 then 0.0 else 1.0);
-
-            when Sf     =>
-               return Success (if Shape > 0.0 then 1.0 else 0.0);
-         end case;
+         if Kind = Ln_Pdf then
+            return
+              Failed
+                (No_Value_Error
+                   ("x is outside the support: the density is 0"));
+         end if;
+         return
+           Success
+             (if (Kind = Cdf and then Shape < 0.0)
+                or else (Kind = Sf and then Shape > 0.0)
+              then 1.0
+              else 0.0);
       end if;
       L := Z * (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
       T := M.Exp (-L);
@@ -119,16 +115,18 @@ is
       if not Checked.Ok then
          return Checked;
       end if;
-      if P = 0.0 then
-         if Shape > 0.0 then
+      if P = 0.0 or else P = 1.0 then
+         if (P = 0.0 and then Shape > 0.0)
+           or else (P = 1.0 and then Shape < 0.0)
+         then
             return Value (Loc - Scale / Shape);
          end if;
-         return Failed (No_Value_Error ("the support has no lower end"));
-      elsif P = 1.0 then
-         if Shape < 0.0 then
-            return Value (Loc - Scale / Shape);
-         end if;
-         return Failed (No_Value_Error ("the support has no upper end"));
+         return
+           Failed
+             (No_Value_Error
+                (if P = 0.0
+                 then "the support has no lower end"
+                 else "the support has no upper end"));
       end if;
       Ly := M.Ln (-M.Ln (P));
       V := -Shape * Ly;
