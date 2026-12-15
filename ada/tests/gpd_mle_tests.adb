@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
-with Ricemath_Extreme; use Ricemath_Extreme;
 with Ricemath_Extreme.Gpd_Mle;
 
 package body Gpd_Mle_Tests
@@ -17,6 +16,7 @@ is
       use Fixtures;
       package G is new Ricemath_Extreme.Gpd_Mle (Real);
       package Replay is new Fixtures.Checks (Real);
+      function Sample (S : Table; Name : String) return G.Real_Array;
       function Sample (S : Table; Name : String) return G.Real_Array is
          Out_Data : G.Real_Array (1 .. Natural (S.Rows.Length));
          N        : Natural := 0;
