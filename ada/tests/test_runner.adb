@@ -1,5 +1,9 @@
 with Ada.Command_Line;
 with Ada.Text_IO;
+with Ada.Exceptions;   use Ada.Exceptions;
+with Fixtures;
+with Gev_Tests;
+with Ricemath_Extreme.Float_Helpers;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -7,8 +11,11 @@ with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Extreme; use Ricemath_Extreme;
 
-procedure Test_Runner is
+--  Test float arithmetic is outside SPARK.
+
+procedure Test_Runner with SPARK_Mode => Off is
    use type AUnit.Status;
+   procedure Check_Fixtures;
    type Core_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding
    function Name (T : Core_Case) return AUnit.Message_String
@@ -42,6 +49,7 @@ procedure Test_Runner is
       end loop;
       Close (File);
       Assert (Found, "Cargo version is missing");
+      Check_Fixtures;
       Assert
         (Message (Invalid ("scale", "must be positive"))
          = "invalid input scale: must be positive",
@@ -68,6 +76,88 @@ procedure Test_Runner is
          and then Message (S.Failure) = "invalid input p: outside [0, 1]",
          "Long_Float failure");
    end Run_Test;
+   package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
+   package Replay is new Fixtures.Checks (Long_Float);
+   generic
+      type Real is digits <>;
+      Expected : Positive;
+   procedure Check_Math;
+   procedure Check_Math is
+      use Fixtures;
+      package M is new Ricemath_Extreme.Float_Helpers (Real);
+      function Power (X : Real) return Real
+      is (M.Powf (X, 10.0));
+      type Operation is access function (X : Real) return Real;
+      Ops       : constant array (1 .. 7) of Operation :=
+        [M.Sqrt'Access,
+         M.Exp'Access,
+         M.Exp_M1'Access,
+         M.Ln'Access,
+         M.Ln_1p'Access,
+         Power'Access,
+         M.Ln_Gamma'Access];
+      Ref       : constant Table := Read ("target/ada/math.tsv");
+      X, Y, Got : Real;
+   begin
+      for R of Ref.Rows loop
+         X := Real (Number (Field (R, 2)));
+         Y := Real (Number (Field (R, Expected)));
+         Got := Ops (Positive'Value (Field (R, 1))) (X);
+         Assert (abs (Got - Y) <= 64.0 * M.Epsilon * abs Y, "Go math");
+      end loop;
+   end Check_Math;
+   procedure Math32 is new Check_Math (Float, 4);
+   procedure Math64 is new Check_Math (Long_Float, 3);
+   procedure Check_Fixtures is
+      use Fixtures;
+      use Replay.Types;
+      D   : constant Table := Read ("tests/fixtures/values.tsv");
+      S   : constant Table := Read ("tests/fixtures/samples.tsv");
+      F   : constant Table := Read ("tests/fixtures/values_f32.tsv");
+      Bad : Table;
+      R   : constant Row := D.Rows.First_Element;
+      Y   : constant Long_Float := Number (Field (R, 9));
+   begin
+      --  Given each fixture, reading it yields the Go reader counts.
+      Assert (Natural (S.Rows.Length) = 1748, "Go sample count");
+      Assert (Natural (D.Rows.Length) = 6851, "Go f64 count");
+      Assert (Natural (F.Rows.Length) = 6788, "Go f32 count");
+      Assert (Field (D.Columns, 13) = "x", "column names");
+      Add_Line (Bad, "a" & ASCII.HT & "b", 1);
+      Add_Line (Bad, ASCII.HT & "", 2);
+      Assert (Field (Bad.Rows.First_Element, 2) = "", "empty field");
+      Assert (F64.Is_Nan (Number ("nan")), "NaN");
+      Assert (not F64.Is_Finite (Number ("inf")), "infinity");
+      Assert (Number ("-inf") < 0.0, "negative infinity");
+      begin
+         Add_Line (Bad, "bad", 3);
+         Assert (False, "bad row passed");
+      exception
+         when E : Fixture_Error =>
+            Assert (Exception_Message (E) = "fixture line 3", "line");
+      end;
+      --  Given a row bound, replay accepts its oracle and rejects corruption.
+      Assert (Replay.Check (R, Success (Y)), "oracle");
+      Assert (not Replay.Check (R, Success (Y * 1.000001)), "bound");
+      Assert (not Replay.Check (R, Success (F64.Nan)), "NaN");
+      Assert (not Replay.Check (R, Failed (No_Value_Error (""))), "error");
+      Math32;
+      Math64;
+   end Check_Fixtures;
+   type Gev_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Gev_Case) return AUnit.Message_String
+   is (AUnit.Format
+         ("GEV fixtures and Rust properties, Float and Long_Float"));
+   overriding
+   procedure Run_Test (T : in out Gev_Case);
+   overriding
+   procedure Run_Test (T : in out Gev_Case) is
+      pragma Unreferenced (T);
+   begin
+      Gev_Tests.Run;
+   end Run_Test;
+   Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -75,6 +165,7 @@ procedure Test_Runner is
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Item'Access);
+      S.Add_Test (Gev_Item'Access);
       return S;
    end Suite;
    function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
