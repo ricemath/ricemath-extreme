@@ -3,7 +3,12 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
+use File::Temp qw(tempfile);
+
+if ( !-e "$Bin/../../.git" ) {
+    plan skip_all => q{repository checkout required};
+}
 
 my $perl_dir = "$Bin/..";
 my $doc_path = "$perl_dir/../docs/perl.md";
@@ -45,8 +50,24 @@ for my $i ( 0 .. ( @got > @want ? $#got : $#want ) ) {
 }
 
 # Given the document, when its perl block is read, then it equals the script.
-my ($block) = $doc =~ m{```perl\n(.*?)```}xms;
+my ($block) = $doc =~ m{```perl\n((?:(?!```).)*)```\n\n\Q$marker\E}xms;
 is( $block, slurp($script), 'the perl block equals perl/examples/example.pl' );
+
+# Given an example block of the page, when it runs, then its output equals the text block after it.
+my $pair  = qr{```perl\n((?:(?!```).)*)```\n\n```text\n((?:(?!```).)*)```}xms;
+my $count = 0;
+while ( $doc =~ m{$pair}xmsg ) {
+    my ( $code, $expect ) = ( $1, $2 );
+    $count++;
+    my ( $tmp_fh, $tmp ) = tempfile( SUFFIX => q{.pl}, UNLINK => 1 );
+    print {$tmp_fh} $code or croak "write: $!";
+    close $tmp_fh         or croak "close: $!";
+    open my $run, '-|', $^X, "-I$perl_dir/lib", $tmp or croak "run: $!";
+    my $out = <$run>;
+    close $run or croak "example $count failed: $?";
+    is( $out, $expect, "example block $count prints the text block after it" );
+}
+cmp_ok( $count, q{>=}, 50, 'the page has an example for every function' );
 
 # Given the module, when the export list is read, then the document names every name.
 require Math::RiceMath::Extreme;

@@ -1,11 +1,15 @@
 # ricemath-extreme
 
-This crate calculates extreme value statistics in Rust.
-It is for engineers and scientists who study rare high values, such as floods, wind speeds or loads.
-It gives the generalized extreme value (GEV) distribution for block maxima.
-It gives the generalized Pareto distribution (GPD) for threshold exceedances.
-It also gives return levels in data units, Hosking probability-weighted moments (PWM, the L-moment method) and maximum likelihood fits.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#vb)
 
+Some events are rare but large: a flood, a storm gust, a day of heavy rain. People must plan for them, but they have seen only a few in their records. This library helps you answer questions such as "How high must the wall be to hold the worst flood in 100 years?" It fits a simple curve to your measured data. Then it uses the curve to give you numbers about the rare events. Engineers, water scientists, climate scientists and insurers do this kind of work. For example, you give the library 40 yearly peak river heights. It tells you the height that a flood passes only once in 100 years, on average.
+
+`ricemath-extreme` is a Rust crate. It calculates extreme value statistics for engineers and scientists who study rare high values, such as floods, wind speeds or loads.
+
+- It gives the generalized extreme value (GEV) distribution for block maxima.
+- It gives the generalized Pareto distribution (GPD) for threshold exceedances.
+- It gives return levels in data units.
+- It gives Hosking probability-weighted moments (PWM, the L-moment method) and maximum likelihood fits.
 - `no_std`: the default feature is `std`, and you can disable it.
 - No allocation: the crate allocates nothing.
 - No unsafe code: the crate forbids unsafe code.
@@ -13,6 +17,8 @@ It also gives return levels in data units, Hosking probability-weighted moments 
 - All transcendental math goes through `libm`.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-extreme
@@ -24,15 +30,35 @@ Or add this line to the `[dependencies]` section of Cargo.toml:
 ricemath-extreme = "0.1"
 ```
 
-For `no_std`, set `default-features = false` on the dependency.
+- The crate needs Rust 1.85 or later (edition 2024).
+- The crate has no code for one platform only. It builds for each target that Rust supports, also for targets without the standard library.
+- For `no_std`, set `default-features = false` on the dependency.
+- The only dependency is the `libm` crate.
 
-## Example
+Import the functions from the crate root:
+
+```rust
+use ricemath_extreme::{gev_return_level, gev_sf};
+```
+
+### Use the library from other languages
+
+- Python: `pip install pyrmathextreme` (PyPI, release 0.1.1 of 2026-12-11). See [the Python page](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md).
+- JavaScript and TypeScript: `npm install @ricemath/extreme` (npm, release 0.1.1 of 2026-12-12). See [the JavaScript page](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md).
+- Go: no release yet, and `go get` does not work yet. Build from a checkout: run `cargo build --release -p ricemath-extreme-capi` and then `cd go && go test ./cgo/`. See [the Go page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/go.md).
+- C: no package. Build from a checkout with `cargo build --release -p ricemath-extreme-capi`. See [the C page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md).
+- Perl: install with `cpanm Math::RiceMath::Extreme`. See [the Perl page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md).
+- MATLAB and Octave: no package. Build from a checkout. See [the MATLAB page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md).
+- Excel: no package. Build from a checkout. See [the Excel page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md).
+
+## Quick start
+
+Put each example in a function that returns `Result<(), ricemath_extreme::Error>`, and call it from `main`.
+The `?` sign passes an error to the caller.
 
 This example calculates the level that a block maximum exceeds with probability `1 / period`.
 If each block is one year, the period counts years.
 The level keeps the unit of the data.
-The example uses the public crate root and runs in [tests/doc_examples.rs](tests/doc_examples.rs).
-Put it in a function that returns `Result<(), ricemath_extreme::Error>`:
 
 ```rust
 use ricemath_extreme::{gev_return_level, gev_sf};
@@ -45,22 +71,46 @@ let level = gev_return_level(period, loc, scale, shape)?;
 let exceedance = gev_sf(level, loc, scale, shape)?;
 assert!((exceedance * period - 1.0).abs() < 1e-12);
 assert!(level > loc);
+println!("100-block return level: {level:.4}");
+println!("exceedance probability: {exceedance:.4}");
 ```
 
-## What you can calculate
+```text
+100-block return level: 21.6820
+exceedance probability: 0.0100
+```
 
-- [Compute GEV and GPD densities, probabilities, and quantiles](docs/guide/gev-gpd-probabilities-and-quantiles.md).
-- [Compute return levels from return periods](docs/guide/return-levels-from-return-periods.md).
-- [Compute means, variances, and sample or distribution L-moments](docs/guide/moments-and-l-moments.md).
-- [Fit GEV and GPD parameters with PWM or maximum likelihood](docs/guide/fit-gev-gpd-parameters.md).
-- [Compute mean excess to assess a threshold](docs/guide/mean-excess-for-threshold-selection.md).
+This example shows an error. The period must be above 1, so the call gives `Error::InvalidInput`.
 
-To choose a page, use the [guide index and “Which function do I need?” map](docs/guide/index.md).
-The function table below shows the full API.
+```rust
+use ricemath_extreme::{Error, gev_return_level};
+// A return period of 0.5 blocks has no meaning: the period must be above 1.
+match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
+    Ok(level) => println!("return level: {level}"),
+    Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+    Err(error) => return Err(error),
+}
+```
 
-## Find a function
+```text
+bad input period: must be finite and greater than 1
+```
 
-[src/lib.rs](src/lib.rs) re-exports every function below.
+## Functions
+
+### Guides by task
+
+- [Compute GEV and GPD densities, probabilities, and quantiles](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/gev-gpd-probabilities-and-quantiles.md).
+- [Compute return levels from return periods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/return-levels-from-return-periods.md).
+- [Compute means, variances, and sample or distribution L-moments](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/moments-and-l-moments.md).
+- [Fit GEV and GPD parameters with PWM or maximum likelihood](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/fit-gev-gpd-parameters.md).
+- [Compute mean excess to assess a threshold](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/mean-excess-for-threshold-selection.md).
+
+To choose a page, use the [guide index and "Which function do I need?" map](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/index.md).
+
+### Index of functions
+
+[src/lib.rs](https://github.com/ricemath/ricemath-extreme/blob/main/src/lib.rs) re-exports every function below.
 All functions return `Result<_, Error>`.
 `U` is the data unit of the caller. The crate does no unit conversion.
 `x`, `loc`, `scale`, `threshold`, `level` and sample values have the unit `U`.
@@ -72,45 +122,1173 @@ Log densities use the density in the unit `1/U`. If you change the unit, their v
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `gev_cdf` | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Lower-tail probability. |
-| `gev_fit_mle` | Params (U; shape dimensionless) | data (U) | GEV: Maximum likelihood; at least 3 values, any order. |
-| `gev_fit_pwm` | Params (U; shape dimensionless) | sorted data (U) | GEV: Hosking PWM / L-moment method; at least 3 values. |
-| `gev_l_moments` | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
-| `gev_ln_pdf` | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GEV: NoValue outside support. |
-| `gev_log_likelihood` | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GEV: At least 1 value, any order; support required. |
-| `gev_mean` | Mean (U) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
-| `gev_pdf` | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GEV: Zero outside support. |
-| `gev_quantile` | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GEV: Unbounded endpoints return NoValue. |
-| `gev_return_level` | Return level (U) | period (blocks); loc, scale (U); shape (dimensionless) | Exceedance probability 1 / period; period > 1. |
-| `gev_sf` | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Compute the upper tail directly. |
-| `gev_variance` | Variance (U²) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1/2. |
-| `gpd_cdf` | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Lower-tail probability. |
-| `gpd_fit_mle` | Params (U; shape dimensionless) | data (U); threshold (U) | GPD: Maximum likelihood; at least 3 values, any order. |
-| `gpd_fit_pwm` | Params (U; shape dimensionless) | sorted data (U); threshold (U) | GPD: Hosking PWM / L-moment method; at least 3 values. |
-| `gpd_l_moments` | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
-| `gpd_ln_pdf` | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GPD: NoValue outside support. |
-| `gpd_log_likelihood` | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GPD: At least 1 value, any order; support required. |
-| `gpd_mean` | Mean (U) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
-| `gpd_mean_excess` | Conditional mean excess (U) | level, threshold, scale (U); shape (dimensionless) | Mean residual life; level >= threshold, shape < 1. |
-| `gpd_pdf` | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GPD: Zero outside support. |
-| `gpd_quantile` | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GPD: Unbounded endpoints return NoValue. |
-| `gpd_return_level` | Return level (U) | period (observations), rate (dimensionless); threshold, scale (U); shape (dimensionless) | Requires period > 0, 0 < rate <= 1, period * rate >= 1. |
-| `gpd_sf` | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Compute the upper tail directly. |
-| `gpd_variance` | Variance (U²) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1/2. |
-| `mean_excess` | Sample mean excess (U) | data, threshold (U) | Mean of x - threshold for x > threshold; any order. |
-| `sample_l_moments` | LMoments (U; t3 dimensionless) | sorted data (U) | Unbiased sample L-moments; at least 3 values. |
+| [`gev_cdf`](#gev_cdf) | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Lower-tail probability. |
+| [`gev_fit_mle`](#gev_fit_mle) | Params (U; shape dimensionless) | data (U) | GEV: Maximum likelihood; at least 3 values, any order. |
+| [`gev_fit_pwm`](#gev_fit_pwm) | Params (U; shape dimensionless) | sorted data (U) | GEV: Hosking PWM / L-moment method; at least 3 values. |
+| [`gev_l_moments`](#gev_l_moments) | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
+| [`gev_ln_pdf`](#gev_ln_pdf) | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GEV: NoValue outside support. |
+| [`gev_log_likelihood`](#gev_log_likelihood) | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GEV: At least 1 value, any order; support required. |
+| [`gev_mean`](#gev_mean) | Mean (U) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
+| [`gev_pdf`](#gev_pdf) | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GEV: Zero outside support. |
+| [`gev_quantile`](#gev_quantile) | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GEV: Unbounded endpoints return NoValue. |
+| [`gev_return_level`](#gev_return_level) | Return level (U) | period (blocks); loc, scale (U); shape (dimensionless) | Exceedance probability 1 / period; period > 1. |
+| [`gev_sf`](#gev_sf) | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Compute the upper tail directly. |
+| [`gev_variance`](#gev_variance) | Variance (U²) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1/2. |
+| [`gpd_cdf`](#gpd_cdf) | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Lower-tail probability. |
+| [`gpd_fit_mle`](#gpd_fit_mle) | Params (U; shape dimensionless) | data (U); threshold (U) | GPD: Maximum likelihood; at least 3 values, any order. |
+| [`gpd_fit_pwm`](#gpd_fit_pwm) | Params (U; shape dimensionless) | sorted data (U); threshold (U) | GPD: Hosking PWM / L-moment method; at least 3 values. |
+| [`gpd_l_moments`](#gpd_l_moments) | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
+| [`gpd_ln_pdf`](#gpd_ln_pdf) | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GPD: NoValue outside support. |
+| [`gpd_log_likelihood`](#gpd_log_likelihood) | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GPD: At least 1 value, any order; support required. |
+| [`gpd_mean`](#gpd_mean) | Mean (U) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
+| [`gpd_mean_excess`](#gpd_mean_excess) | Conditional mean excess (U) | level, threshold, scale (U); shape (dimensionless) | Mean residual life; level >= threshold, shape < 1. |
+| [`gpd_pdf`](#gpd_pdf) | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GPD: Zero outside support. |
+| [`gpd_quantile`](#gpd_quantile) | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GPD: Unbounded endpoints return NoValue. |
+| [`gpd_return_level`](#gpd_return_level) | Return level (U) | period (observations), rate (dimensionless); threshold, scale (U); shape (dimensionless) | Requires period > 0, 0 < rate <= 1, period * rate >= 1. |
+| [`gpd_sf`](#gpd_sf) | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Compute the upper tail directly. |
+| [`gpd_variance`](#gpd_variance) | Variance (U²) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1/2. |
+| [`mean_excess`](#mean_excess) | Sample mean excess (U) | data, threshold (U) | Mean of x - threshold for x > threshold; any order. |
+| [`sample_l_moments`](#sample_l_moments) | LMoments (U; t3 dimensionless) | sorted data (U) | Unbiased sample L-moments; at least 3 values. |
 
 The shape follows Coles: `xi > 0` gives a heavy upper tail.
 At `xi = 0`, the GEV is Gumbel and the GPD is exponential.
 For scipy comparisons, `genextreme` uses `c = -xi` and `genpareto` uses `c = xi`.
 For the GPD, `loc` is the known threshold. The fitted `Params.loc` keeps that threshold.
 
-## Check errors and input rules
+### Words to know
+
+- **Extreme value:** a very large (or very small) value in your data, such as the highest river level of a year.
+- **Block maximum:** the largest value in a block of time, for example the highest level in one year.
+- **Distribution:** a rule that tells how likely each value is. You can draw it as a curve.
+- **GEV (generalised extreme value) distribution:** a curve for block maxima. It has three numbers: location, scale and shape.
+- **GPD (generalised Pareto distribution):** a curve for the excesses above a high threshold. It has a threshold, a scale and a shape.
+- **Location (`loc`):** where the curve sits on the number line. It uses the unit of your data.
+- **Scale:** how wide the curve is. It uses the unit of your data and must be above 0.
+- **Shape:** how heavy the tail is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
+- **Tail:** the far end of the curve, where the rare large values are.
+- **Threshold:** a high value. For the GPD, only the data above it count.
+- **Excess:** how far a value is above the threshold.
+- **Density (PDF):** how tightly the probability is packed near a value.
+- **Cumulative probability (CDF):** the chance that a value is at most `x`.
+- **Survival probability (SF):** the chance that a value is above `x`. It is 1 minus the cumulative probability.
+- **Quantile:** the value that has a given cumulative probability.
+- **Return period:** the average time between events that pass a level. A 100-year level is passed once in 100 years, on average.
+- **Return level:** the level that goes with a return period.
+- **Rate:** the share of your observations that are above the threshold. It is above 0 and at most 1.
+- **Log-likelihood:** a score of how well a curve fits your data. A higher score is a better fit.
+- **L-moments:** a few numbers that sum up a sample. Odd large values disturb them less than they disturb the usual moments.
+- **PWM (probability-weighted moments):** a way to fit a curve from the L-moments.
+- **Maximum likelihood:** a way to fit a curve by looking for the numbers with the best log-likelihood score.
+- **Mean excess:** the average of the excesses above a threshold. You use it to choose a threshold.
+- **Sorted data:** values in ascending order, smallest first.
+
+### `gev_pdf`
+
+- **In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The density, in 1 / (data unit). It is 0 beyond the end of the curve.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when the result is too large for the number type. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_pdf;
+let density = gev_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{density:.6}");
+```
+
+```text
+0.119182
+```
+
+- **Method:** Evaluates the GEV density formula.
+
+### `gev_ln_pdf`
+
+- **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The log of the density (no unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `x` is outside the range of the curve, because the density is 0 there. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_ln_pdf;
+let score = gev_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{score:.6}");
+```
+
+```text
+-2.127102
+```
+
+- **Method:** Takes the log of the GEV density in one step, so no precision is lost.
+
+### `gev_cdf`
+
+- **In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** A probability from 0 to 1.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_cdf;
+let probability = gev_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{probability:.6}");
+```
+
+```text
+0.680081
+```
+
+- **Method:** Evaluates the GEV cumulative formula.
+
+### `gev_sf`
+
+- **In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** A probability from 0 to 1.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_sf;
+let probability = gev_sf(18.0_f64, 10.0, 2.0, 0.1)?;
+println!("{probability:.6}");
+```
+
+```text
+0.033981
+```
+
+- **Method:** Evaluates the GEV survival formula in a way that keeps small chances exact.
+
+### `gev_quantile`
+
+- **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | none | The cumulative probability. | From 0 to 1, with 0 and 1 allowed. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The value (data unit) that a block maximum stays below with probability `p`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when the curve has no end at that `p`: `p` of 0 with a shape of 0 or below, and `p` of 1 with a shape of 0 or above. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_quantile;
+let value = gev_quantile(0.5_f64, 10.0, 2.0, 0.1)?;
+println!("{value:.6}");
+```
+
+```text
+10.746625
+```
+
+- **Method:** Inverts the GEV cumulative formula.
+
+### `gpd_pdf`
+
+- **In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The density, in 1 / (data unit). It is 0 below `loc` and beyond the top limit.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_pdf;
+let density = gpd_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{density:.6}");
+```
+
+```text
+0.175247
+```
+
+- **Method:** Evaluates the GPD density formula.
+
+### `gpd_ln_pdf`
+
+- **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The log of the density (no unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `x` is outside the range of the curve, because the density is 0 there. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_ln_pdf;
+let score = gpd_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{score:.6}");
+```
+
+```text
+-1.741559
+```
+
+- **Method:** Takes the log of the GPD density in one step.
+
+### `gpd_cdf`
+
+- **In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** A probability from 0 to 1. It is 0 below `loc` and 1 beyond the top limit.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_cdf;
+let probability = gpd_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
+println!("{probability:.6}");
+```
+
+```text
+0.614457
+```
+
+- **Method:** Evaluates the GPD cumulative formula.
+
+### `gpd_sf`
+
+- **In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `T` | data unit | The value to look at. | Finite. |
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** A probability from 0 to 1. It is 1 below `loc` and 0 beyond the top limit.
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_sf;
+let probability = gpd_sf(18.0_f64, 10.0, 2.0, 0.1)?;
+println!("{probability:.6}");
+```
+
+```text
+0.034572
+```
+
+- **Method:** Evaluates the GPD survival formula.
+
+### `gpd_quantile`
+
+- **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `T` | none | The cumulative probability. | From 0 to 1, with 0 and 1 allowed. |
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The value (data unit) that an excess stays below with probability `p`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `p` is 1 and the curve has no top limit (shape of 0 or above). The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_quantile;
+let value = gpd_quantile(0.9_f64, 10.0, 2.0, 0.1)?;
+println!("{value:.6}");
+```
+
+```text
+15.178508
+```
+
+- **Method:** Inverts the GPD cumulative formula.
+
+### `gev_mean`
+
+- **In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+
+- **Result:** The mean (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1 or above, because the mean is then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_mean;
+let mean = gev_mean(10.0_f64, 2.0, 0.1)?;
+println!("{mean:.6}");
+```
+
+```text
+11.372574
+```
+
+- **Method:** Evaluates the closed formula for the GEV mean, which uses the gamma function.
+
+### `gev_variance`
+
+- **In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1/2. |
+
+- **Result:** The variance (data unit squared).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1/2 or above, because the variance is then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_variance;
+let variance = gev_variance(10.0_f64, 2.0, 0.1)?;
+println!("{variance:.6}");
+```
+
+```text
+8.904964
+```
+
+- **Method:** Evaluates the closed formula for the GEV variance, which uses the gamma function.
+
+### `gpd_mean`
+
+- **In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+
+- **Result:** The mean (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1 or above, because the mean is then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_mean;
+let mean = gpd_mean(10.0_f64, 2.0, 0.1)?;
+println!("{mean:.6}");
+```
+
+```text
+12.222222
+```
+
+- **Method:** Evaluates the closed formula `loc + scale / (1 - shape)`.
+
+### `gpd_variance`
+
+- **In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1/2. |
+
+- **Result:** The variance (data unit squared).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1/2 or above, because the variance is then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_variance;
+let variance = gpd_variance(10.0_f64, 2.0, 0.1)?;
+println!("{variance:.6}");
+```
+
+```text
+6.172840
+```
+
+- **Method:** Evaluates the closed formula for the GPD variance.
+
+### `gev_l_moments`
+
+- **In plain words:** Tells you the L-moments of a GEV curve. Use it to compare a curve with the L-moments of your data.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+
+- **Result:** The four L-moment fields, in data units except `t3`.
+
+`LMoments<T>` has four public fields:
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `l1` | `T` | data unit | The first L-moment, which is the mean. |
+| `l2` | `T` | data unit | The second L-moment, which is the L-scale. It is above 0. |
+| `l3` | `T` | data unit | The third L-moment. |
+| `t3` | `T` | none | The L-skewness, between -1 and 1. |
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1 or above, because the L-moments are then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_l_moments;
+let moments = gev_l_moments(10.0_f64, 2.0, 0.1)?;
+println!(
+    "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+    moments.l1, moments.l2, moments.l3, moments.t3
+);
+```
+
+```text
+l1=11.3726 l2=1.5340 l3=0.3618 t3=0.2358
+```
+
+- **Method:** Evaluates the closed formulas for the GEV L-moments.
+
+### `gpd_l_moments`
+
+- **In plain words:** Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `loc` | `T` | data unit | The threshold. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+
+- **Result:** The four L-moment fields, in data units except `t3`.
+
+The fields of `LMoments<T>` are in the section of [`gev_l_moments`](#gev_l_moments).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, or `scale` is 0 or below. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1 or above, because the L-moments are then infinite. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_l_moments;
+let moments = gpd_l_moments(10.0_f64, 2.0, 0.1)?;
+println!(
+    "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+    moments.l1, moments.l2, moments.l3, moments.t3
+);
+```
+
+```text
+l1=12.2222 l2=1.1696 l3=0.4436 t3=0.3793
+```
+
+- **Method:** Evaluates the closed formulas for the GPD L-moments.
+
+### `sample_l_moments`
+
+- **In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your sample, in ascending order. | At least 3 values, all finite. |
+
+- **Result:** The four L-moment fields.
+
+The fields of `LMoments<T>` are in the section of [`gev_l_moments`](#gev_l_moments).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. Correct the input that the error names.
+- `Error::NoValue`: the call fails when all values are equal. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::sample_l_moments;
+// Yearly maximum river levels in metres, in ascending order.
+let data = [
+    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+];
+let moments = sample_l_moments(&data)?;
+println!(
+    "l1={:.4} l2={:.4} l3={:.4} t3={:.4}",
+    moments.l1, moments.l2, moments.l3, moments.t3
+);
+```
+
+```text
+l1=11.8000 l2=1.7288 l3=0.4927 t3=0.2850
+```
+
+- **Method:** Computes the sample L-moments from weighted sums of the sorted data.
+
+### `gev_fit_pwm`
+
+- **In plain words:** Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your block maxima, in ascending order. | At least 3 values, all finite. |
+
+- **Result:** The fitted `loc`, `scale` and `shape`.
+
+`Params<T>` has three public fields:
+
+| Field | Type | Unit | Meaning |
+|---|---|---|---|
+| `loc` | `T` | data unit | The location. For a GPD it is the threshold. |
+| `scale` | `T` | data unit | The scale. It is above 0. |
+| `shape` | `T` | none | The shape `xi`. |
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. Correct the input that the error names.
+- `Error::NoValue`: the call fails when the spread of the data is 0, or when the fit has no solution. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_fit_pwm;
+// Yearly maximum river levels in metres, in ascending order.
+let data = [
+    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+];
+let fit = gev_fit_pwm(&data)?;
+println!(
+    "loc={:.4} scale={:.4} shape={:.4}",
+    fit.loc, fit.scale, fit.shape
+);
+```
+
+```text
+loc=10.1850 scale=2.0718 shape=0.1715
+```
+
+- **Method:** Matches the sample L-moments to the curve L-moments (probability-weighted moments).
+
+### `gpd_fit_pwm`
+
+- **In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your values, in ascending order. | At least 3 values, all finite and all at least the threshold. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+
+- **Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
+
+The fields of `Params<T>` are in the section of [`gev_fit_pwm`](#gev_fit_pwm).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `threshold` is not finite, `data` has fewer than 3 values, has a value that is not finite or is not in ascending order, or a value is below the threshold. Correct the input that the error names.
+- `Error::NoValue`: the call fails when the spread of the excesses is 0, or when the fitted shape is 1 or above. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_fit_pwm;
+// Rainfall in mm that passed the threshold of 10 mm, in ascending order.
+let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
+let fit = gpd_fit_pwm(&data, 10.0)?;
+println!(
+    "loc={:.4} scale={:.4} shape={:.4}",
+    fit.loc, fit.scale, fit.shape
+);
+```
+
+```text
+loc=10.0000 scale=3.4643 shape=-0.0041
+```
+
+- **Method:** Matches the sample L-moments of the excesses to the curve L-moments (probability-weighted moments).
+
+### `gev_fit_mle`
+
+- **In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your block maxima, in any order. | At least 3 values, all finite, not all equal. |
+
+- **Result:** The fitted `loc`, `scale` and `shape`.
+
+The fields of `Params<T>` are in the section of [`gev_fit_pwm`](#gev_fit_pwm).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` has fewer than 3 values or has a value that is not finite. Correct the input that the error names.
+- `Error::NoValue`: the call fails when all values are equal. Use other data.
+- `Error::NoConvergence`: the call fails when the search does not converge. Use a PWM fit, or use other data.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_fit_mle;
+// Yearly maximum river levels in metres, in any order.
+let data = [
+    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+];
+let fit = gev_fit_mle(&data)?;
+println!(
+    "loc={:.4} scale={:.4} shape={:.4}",
+    fit.loc, fit.scale, fit.shape
+);
+```
+
+```text
+loc=10.3078 scale=1.9512 shape=0.1723
+```
+
+- **Method:** Maximum likelihood, with a numerical search.
+
+### `gpd_fit_mle`
+
+- **In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your values, in any order. | At least 3 values, all finite and all at least the threshold, not all equal. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+
+- **Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
+
+The fields of `Params<T>` are in the section of [`gev_fit_pwm`](#gev_fit_pwm).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `threshold` is not finite, `data` has fewer than 3 values or has a value that is not finite, or a value is below the threshold. Correct the input that the error names.
+- `Error::NoValue`: the call fails when all values are equal. Use other data.
+- `Error::NoConvergence`: the call fails when the search does not converge. Use a PWM fit, or use other data.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_fit_mle;
+// Rainfall in mm that passed the threshold of 10 mm, in any order.
+let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+let fit = gpd_fit_mle(&data, 10.0)?;
+println!(
+    "loc={:.4} scale={:.4} shape={:.4}",
+    fit.loc, fit.scale, fit.shape
+);
+```
+
+```text
+loc=10.0000 scale=5.1308 shape=-0.4417
+```
+
+- **Method:** Maximum likelihood, with a numerical search.
+
+### `gev_log_likelihood`
+
+- **In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your block maxima, in any order. | At least 1 value, all finite. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The score (no unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` is empty or has a value that is not finite, or a curve number is not valid. Correct the input that the error names.
+- `Error::NoValue`: the call fails when a value is outside the range of the curve. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_log_likelihood;
+let data = [
+    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+];
+let score = gev_log_likelihood(&data, 10.0, 2.0, 0.1)?;
+println!("{score:.4}");
+```
+
+```text
+-28.4285
+```
+
+- **Method:** Adds up the log density of each value.
+
+### `gpd_log_likelihood`
+
+- **In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_log_likelihood<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your values, in any order. | At least 1 value, all finite and all inside the range of the curve. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The score (no unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` is empty or has a value that is not finite, or a curve number is not valid. Correct the input that the error names.
+- `Error::NoValue`: the call fails when a value is below the threshold or beyond the top limit of the curve. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_log_likelihood;
+let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+let score = gpd_log_likelihood(&data, 10.0, 2.0, 0.1)?;
+println!("{score:.4}");
+```
+
+```text
+-18.9668
+```
+
+- **Method:** Adds up the log density of each value.
+
+### `gev_return_level`
+
+- **In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood".
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | `T` | number of blocks, such as years | The return period, as a count of blocks. | Finite, above 1. |
+| `loc` | `T` | data unit | Where the curve sits. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The return level (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `period` is not finite or is 1 or below, or a curve number is not valid. Correct the input that the error names.
+- `Error::NoValue`: the call fails when the result is too large for the number type. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gev_return_level;
+let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+println!("{level:.4}");
+```
+
+```text
+21.6820
+```
+
+- **Method:** Takes the quantile at `1 - 1 / period`.
+
+### `gpd_return_level`
+
+- **In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `period` | `T` | number of observations | The return period, as a count of observations. | Finite, above 0. |
+| `rate` | `T` | none | The share of observations above the threshold. | Finite, above 0, at most 1. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite. |
+
+- **Result:** The return level (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not valid. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `period` times `rate` is below 1, because the level would be below the threshold. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_return_level;
+// 365 observations per year, 5 % of them above the threshold: a 100-year level.
+let level = gpd_return_level(36500.0_f64, 0.05, 10.0, 2.0, 0.1)?;
+println!("{level:.4}");
+```
+
+```text
+32.3795
+```
+
+- **Method:** Evaluates the GPD quantile for the chance `1 / (period * rate)`.
+
+### `mean_excess`
+
+- **In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | data unit | Your values, in any order. | At least 1 value, all finite. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+
+- **Result:** The average excess (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: `data` is empty or has a value that is not finite, or `threshold` is not finite. Correct the input that the error names.
+- `Error::NoValue`: the call fails when no value is above the threshold. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::mean_excess;
+let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
+let excess = mean_excess(&data, 12.0)?;
+println!("{excess:.4}");
+```
+
+```text
+2.9600
+```
+
+- **Method:** Averages `x - threshold` over the values above the threshold.
+
+### `gpd_mean_excess`
+
+- **In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
+- **Call:** the Rust signature. `T` is `f32` or `f64`.
+
+```rust
+pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `level` | `T` | data unit | The level above which the excess is measured. | Finite, at least the threshold. |
+| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
+| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+
+- **Result:** The average excess (data unit).
+
+- **Errors:**
+
+- `Error::InvalidInput`: An input is not finite, `scale` is 0 or below, or `level` is below `threshold`. Correct the input that the error names.
+- `Error::NoValue`: the call fails when `shape` is 1 or above, or when the curve has no values above `level`. The inputs are valid, but no finite result exists. Use other inputs.
+
+- **Example:**
+
+```rust
+use ricemath_extreme::gpd_mean_excess;
+let excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;
+println!("{excess:.4}");
+```
+
+```text
+2.6667
+```
+
+- **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
+
+
+## Errors
 
 Every numeric input must be finite. Scale must be positive. Probabilities must be in `[0, 1]`.
-The functions check inputs in signature order. [Error](src/error.rs) is a non-exhaustive enum:
+The functions check inputs in signature order. [Error](https://github.com/ricemath/ricemath-extreme/blob/main/src/error.rs) is a non-exhaustive enum:
 
-- `InvalidInput { name, reason }`: a non-finite argument, an incorrect scale or probability, an incorrect period or rate, too few observations, unsorted PWM or L-moment data, or GPD fit data below the threshold.
+- `InvalidInput { name, reason }`: a non-finite argument, an incorrect scale or probability, an incorrect period or rate, too few observations, unsorted PWM or L-moment data, or GPD fit data below the threshold. Correct the input that `name` shows.
 - `NoValue { reason }`: the inputs are valid, but no finite result exists. Examples are overflow, unbounded quantile endpoints, log densities or likelihood observations outside support, divergent moments, and degenerate fits or L-moments. Mean excess also returns this when no sample value is above the threshold, or when the GPD conditioning level reaches its upper end. A GPD return level below its threshold (`period * rate < 1`) has no value.
 - `NoConvergence { reason }`: an iterative solver reaches its step limit before it meets its stop rule.
 
@@ -120,85 +1298,82 @@ For constant data, sample L-moments and maximum likelihood fits return `NoValue`
 PWM fits require a positive sample L-scale. GEV PWM also needs a shape root, and GPD PWM needs shape < 1.
 The caller selects the threshold. Mean excess is only a diagnostic.
 
+## Number types
+
+Each function takes `f32` or `f64`. The type `T` of all number inputs of one call must be the same.
 Use a suffix such as `100.0_f32` or `100.0_f64` to select the number type.
+The sealed `Float` trait allows only these two types. The result has the same type as the inputs.
+`Params<T>` and `LMoments<T>` hold numbers of the type `T`.
+A `f32` result has less precision than an `f64` result. Choose `f64` when you do not know which type to use.
 
-## Understand accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 27 functions.
-For f64, it has 5,909 value rows and 924 error rows. For f32, it has 5,728 value rows and 1,042 error rows. All expected errors match.
-Route O checks reference values from mpmath at 60 digits. Sample L-moments use exact rational arithmetic.
-An independent route S cross-checks the oracle.
-Route X has 5,210 f64 and 5,026 f32 comparison rows from scipy and numpy float64.
-Distribution L-moments, PWM fits and GPD mean excess use route S instead.
-Route P checks identities and properties in Rust tests. The report does not count these tests or the route S calculations separately.
-`worst` is the absolute oracle error divided by machine epsilon and the condition scale from [PLAN.md, C9](PLAN.md#design-points). Each fixture sets its factor `k`.
-These are measured fixture results, not error bounds over the full input domain. Speed is not measured.
+The [validation report](https://github.com/ricemath/ricemath-extreme/blob/main/docs/validation-report.json) covers 27 functions.
+For each function, the authors compared the results of the crate with reference values from independent software. The reference values come from mpmath at 60 digits, and from scipy and numpy.
+Sample L-moments were compared with exact fractions.
+- `f64`: 5,918 value rows and 933 error rows. 5,219 rows were compared with scipy and numpy.
+- `f32`: 5,737 value rows and 1,051 error rows. 5,035 rows were compared with scipy and numpy.
+- All expected errors match: each bad input gives the expected error kind.
 
-Per-function rustdoc evaluation links describe f32 and f64 arithmetic, units and provenance.
-The [scope ledger](docs/sverif/expansion.md) shows which additions are implemented and which are excluded.
+The error of one row is the absolute difference from the reference value. The report divides it by the machine epsilon (the smallest relative step of the number type) and by a scale for how hard the input is.
+The largest result is 32.4 for `f64` (`gev_l_moments`) and 65.6 for `f32` (`gev_fit_mle`).
+Each function has its own limit for this number. The tests keep every row below its limit.
+These are results for the tested inputs. They are not error bounds for all inputs. The report does not measure speed.
 
-## Other languages
+The rustdoc of each function describes f32 and f64 arithmetic, units and sources.
+The [scope ledger](https://github.com/ricemath/ricemath-extreme/blob/main/docs/sverif/expansion.md) shows which additions the crate has and which it leaves out.
 
-### Python
+## Sources
 
-The repository of this crate also contains a binding over the C library for Python (`python/pyrmathextreme`, through ctypes).
-Its PyPI package name is `pyrmathextreme` (platform wheels with the C library inside).
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+The formulas come from the mathematical definitions of the GEV and GPD distributions. No source text was read to write the code.
 
-### C
+- Shape and tail: Coles, *An Introduction to Statistical Modeling of Extreme Values* (2001).
+- PWM fits and L-moments: three papers of Hosking, and of Hosking with Wallis and Wood (1985, 1987, 1990).
+- Reference values: mpmath, numpy and scipy gave values for the comparison. Their source code was not read.
 
-The repository of this crate also contains the C library for C (`capi/`, 31 functions with the bits of the Rust result, `unsafe` only at the C boundary).
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+[PROVENANCE.md](https://github.com/ricemath/ricemath-extreme/blob/main/PROVENANCE.md) gives each source, its licence and what was read. The [specs](https://github.com/ricemath/ricemath-extreme/blob/main/spec) give the formulas.
 
-### WebAssembly and JavaScript
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-extreme/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-extreme/blob/main/NOTICE) for third-party material.
 
-Status: complete, not yet published.
+## Release notes
 
-The repository of this crate also contains a binding over a WebAssembly module for JavaScript, in f64 and f32.
-Install from npm: `npm install @ricemath/extreme`.
-See [docs/wasm.md](docs/wasm.md).
+### 0.1.2 (2026-12-14)
 
-### Go
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the scalar function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
 
-The repository of this crate also contains a complete port for Go (package `extreme`, standard library only).
-Status: complete, not yet published.
-See [docs/go.md](docs/go.md).
+### 0.1.1 (2026-12-08)
 
-### Perl
+Maintenance release. The functions stay the same as in 0.1.0.
 
-The repository of this crate also contains a binding over the C library for Perl, through FFI::Platypus.
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+### 0.1.0 (2026-12-08)
 
-### Excel (Office add-in)
+First release of the crate `ricemath-extreme`. It needs only the `libm` crate and works without the standard library.
 
-The repository of this crate also contains a binding over the WebAssembly module for Excel, as an Office add-in.
-Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
+- GEV curve: `gev_pdf`, `gev_ln_pdf`, `gev_cdf`, `gev_sf`, `gev_quantile`.
+- GPD curve: `gpd_pdf`, `gpd_ln_pdf`, `gpd_cdf`, `gpd_sf`, `gpd_quantile`.
+- Means and variances: `gev_mean`, `gev_variance`, `gpd_mean`, `gpd_variance`.
+- L-moments: `gev_l_moments`, `gpd_l_moments`, `sample_l_moments`.
+- Fits with probability-weighted moments: `gev_fit_pwm`, `gpd_fit_pwm`.
+- Fits with maximum likelihood: `gev_fit_mle`, `gpd_fit_mle`.
+- Log-likelihood scores: `gev_log_likelihood`, `gpd_log_likelihood`.
+- Return levels: `gev_return_level`, `gpd_return_level`.
+- Mean excess for the choice of a threshold: `mean_excess`, `gpd_mean_excess`.
+- All functions work with `f32` and `f64` numbers.
+- Bad input gives an `Error` that names the input and the reason.
+- Values for a shape near 0 stay exact.
+- The README gives the range of each function and the measured agreement with independent reference values.
 
-### Excel (XLL add-in)
+The [full list of release notes](https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md) has the notes of all languages.
 
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows, as an XLL add-in.
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
+## Help
 
-### MATLAB and Octave
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-extreme/issues).
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, through a MEX gateway.
-Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-## Citations and licence
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
 
-The [specs](spec/) and the [provenance record](PROVENANCE.md) record these sources.
-The formulas come from mathematical definitions. No source text was read for the seed.
-
-- Coles, S. (2001), *An Introduction to Statistical Modeling of Extreme Values*. Springer. `read: none`; locator: `missing`.
-- Hosking, J. R. M., Wallis, J. R. and Wood, E. F. (1985), *Estimation of the generalized extreme-value distribution by the method of probability-weighted moments*. Technometrics 27. `read: none`; locator: `missing`.
-- Hosking, J. R. M. and Wallis, J. R. (1987), *Parameter and quantile estimation for the generalized Pareto distribution*. Technometrics 29. `read: none`; locator: `missing`.
-- Hosking, J. R. M. (1990), *L-moments: analysis and estimation of distributions using linear combinations of order statistics*. J. R. Statist. Soc. B 52. `read: none`; locator: `missing`.
-- mpmath 1.4.1, numpy 2.5.5, and scipy 1.18.1 (BSD-3-Clause): oracle and comparison values only; source code not read. Specs record scipy/numpy citations as `read: none`, with locator `route X values only; source not read`.
-
-Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material.
+<!-- user-page -->

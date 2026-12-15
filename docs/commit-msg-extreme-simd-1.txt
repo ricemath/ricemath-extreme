@@ -1,0 +1,18 @@
+EXTREME-SIMD-1: batch API with scalar lane kernels
+
+Chosen (a fixed sequence of add, multiply and divide, no exp, log or pow):
+- gpd_mean: loc + scale / (1 - shape).
+- gpd_variance: (scale / (1 - shape))^2 / (1 - 2 shape).
+- gpd_mean_excess: (scale + shape (level - threshold)) / (1 - shape).
+
+Left out:
+- gev_mean, gev_variance: the time is in the gamma function (libm).
+- gev and gpd cdf, sf, pdf, ln_pdf, quantile, return level, return period: exp, log or pow.
+- gev and gpd l-moments, kurtosis: gamma function and series.
+- fits (pwm, mle), likelihoods, score, information: iteration or a sum over data.
+- threshold estimators, extremal index, hill, pickands: sort order, search or early stop.
+
+Each lane calls the scalar function, so the bits and errors are the same.
+Chunks of 64 lanes on the stack; no allocation. batch_kernel() returns "scalar".
+tests/doc_examples.rs: the counts of public functions (51 to 54, 80 to 83) and the
+example map have the three new functions.

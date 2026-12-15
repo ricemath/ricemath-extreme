@@ -57,8 +57,6 @@ sub define {
 
 package Math::RiceMath::Extreme::FFI;                ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 #>>>
-use File::Basename qw(dirname);
-use File::Spec;
 use Carp qw(croak);
 use Math::RiceMath::Extreme::Error;
 
@@ -66,17 +64,8 @@ my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $root     = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-    my $suffix   = $^O eq q{darwin} ? q{dylib} : q{so};
-    my $default  = File::Spec->rel2abs("$root/target/release/libricemath_extreme_capi.$suffix");
-    my $override = $ENV{RICEMATH_EXTREME_LIB};
-    my $path     = $override // $default;
-    if ( !-f $path ) {
-        Math::RiceMath::Extreme::Error::LibraryNotFound->throw(
-                  reason => "C library not found: RICEMATH_EXTREME_LIB="
-                . ( $override // q{unset} )
-                . "; repository default=$default", );
-    }
+    require Math::RiceMath::Extreme;
+    my $path = Math::RiceMath::Extreme::find_library();
     require FFI::Platypus;
     for my $class (qw(Detail Params Params32 LMoments LMoments32)) {
         my $define = __PACKAGE__ . "::${class}::define";
@@ -170,7 +159,7 @@ __END__
 
 Math::RiceMath::Extreme::FFI - internal C loader and record layouts
 
-Uses C<RICEMATH_EXTREME_LIB> or the repository release library. Each call owns its
+Uses the cross-platform discovery in L<Math::RiceMath::Extreme>. Each call owns its
 result and error storage; samples are array references.
 
 =cut

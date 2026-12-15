@@ -100,3 +100,6 @@ map and the example files (`public_items_document_range_unit_and_provenance`,
 | `Float::MAX` | `public_types_fields_and_constants_example` | - | - | - | - |
 | `Float::MIN_POSITIVE` | `public_types_fields_and_constants_example` | - | - | - | - |
 | `Float::MANTISSA_DIGITS` | `public_types_fields_and_constants_example` | - | - | - | - |
+| `gpd_mean_batch` | doctest `src/batch.rs` | - | - | - | - |
+| `gpd_variance_batch` | doctest `src/batch.rs` | - | - | - | - |
+| `gpd_mean_excess_batch` | doctest `src/batch.rs` | - | - | - | - |

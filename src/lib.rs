@@ -53,6 +53,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod batch;
 pub mod gev;
 pub mod gev_mle;
 pub mod gpd;
@@ -85,7 +86,7 @@ pub use threshold::{gpd_mean_excess, mean_excess};
 
 /// The crate version, from `Cargo.toml`.
 ///
-/// Range: a semantic version text such as `0.1.1`. Unit: not applicable.
+/// Range: a semantic version text such as `0.1.2`. Unit: not applicable.
 /// Provenance: the `version` key of `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

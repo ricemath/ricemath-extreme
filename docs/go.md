@@ -21,12 +21,13 @@ A pure Go port of every function of the Rust crate. The package is `extreme` in 
 Module path: `ricemath.com/extreme`. Package name: `extreme`.
 Go 1.24 or newer. The package uses the standard library only.
 
-The module is not published. Use it from a clone. Add a `replace` line to your `go.mod`:
+Install from the module proxy:
 
-```text
-require ricemath.com/extreme v0.0.0
-replace ricemath.com/extreme => ../ricemath-extreme-rust/go
+```sh
+go get ricemath.com/extreme@latest
 ```
+
+See [go/README.md](../go/README.md).
 
 ## API
 

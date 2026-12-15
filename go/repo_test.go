@@ -69,7 +69,7 @@ func TestFixtureCopiesEqualRepositoryFixtures(t *testing.T) {
 		if err != nil {
 			t.Fatalf("tests/fixtures/%s: %v", e.Name(), err)
 		}
-		got, err := os.ReadFile(filepath.Join("testdata/fixtures", e.Name()))
+		got, err := os.ReadFile(filepath.Join("testdata", "fixtures", e.Name()))
 		if err != nil || !bytes.Equal(got, want) {
 			t.Fatalf("testdata/fixtures/%s differs from tests/fixtures/%s (%v)", e.Name(), e.Name(), err)
 		}

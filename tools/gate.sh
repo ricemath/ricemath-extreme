@@ -267,6 +267,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -360,9 +364,9 @@ else
   python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
 rm -rf python/pyrmathextreme/_lib
-wheels=(target/wheels/pyrmathextreme-0.1.1-cp311-abi3-*.whl)
+wheels=(target/wheels/pyrmathextreme-0.1.2-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
-  fail "expected exactly one pyrmathextreme-0.1.1-cp311-abi3-*.whl in target/wheels"
+  fail "expected exactly one pyrmathextreme-0.1.2-cp311-abi3-*.whl in target/wheels"
 fi
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"
@@ -474,12 +478,16 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if true; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cp -R go "$tmp/go"
   (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
     && test "$(go list -m)" = ricemath.com/extreme \
     && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
   rm -rf "$tmp"
 fi
+
+step "Ada: library, style, proof and AUnit tests"
+bash ada/gate.sh --self-test
+bash ada/gate.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
@@ -529,11 +537,19 @@ for f in $perl_files; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball outside the repository"
 cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
 mkdir -p target/perl
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" RICEMATH_EXTREME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone tarball built and tested outside the repository"
+PERL_SRC_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl/. "$PERL_SRC_TMP/"
+(cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Extreme-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-Extreme-v0.1.2" && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" perl Makefile.PL && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" make test)
 
 MATLAB_START=$SECONDS
 step "MATLAB: generated files match the C header"

@@ -14,11 +14,11 @@ import (
 )
 
 func TestModuleAndVersion(t *testing.T) {
-	data, err := repoFile(t, "Cargo.toml"), error(nil)
-	if err != nil || !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
-		t.Fatalf("Cargo version mismatch: %v", err)
+	data := repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("Cargo version mismatch")
 	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil || string(data) != "module ricemath.com/extreme\n\ngo 1.24\n" {
 		t.Fatalf("unexpected go.mod: %s (%v)", data, err)
 	}

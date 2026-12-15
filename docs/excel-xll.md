@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page has the install and technical text for the XLL. The [Excel page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) is the main page: it describes every function in plain words.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not

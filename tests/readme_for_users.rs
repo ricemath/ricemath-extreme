@@ -14,30 +14,43 @@ fn heading_position(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn readme_starts_with_the_crate_name_and_a_description() {
-    // Given the README, when the first lines are read, then the name and a description come first.
+fn readme_starts_with_the_crate_name_languages_and_a_description() {
+    // Given the README, when the first lines are read, then the name, the Languages line and the description come before Install.
     assert_eq!(README.lines().next(), Some("# ricemath-extreme"));
-    let first_paragraph = README.lines().skip(1).find(|line| !line.trim().is_empty());
-    assert!(
-        first_paragraph.is_some_and(|line| !line.starts_with('#') && line.contains("calculates")),
-        "the first paragraph must describe what the crate calculates"
-    );
+    let languages = README.find("**Languages:**");
+    let description = README.find("`ricemath-extreme` is a Rust crate. It calculates");
+    let install = heading_position("## Install");
+    assert!(languages.is_some() && description.is_some() && install.is_some());
+    assert!(languages < description && description < install);
 }
 
 #[test]
-fn readme_install_example_and_citations_are_in_order() {
-    // Given the README, when the headings are read, then Install, Example and Citations are in order.
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    assert!(README.contains("cargo add ricemath-extreme"));
-    let install_at = install.unwrap_or(0);
+fn readme_sections_are_in_order() {
+    // Given the README, when the headings are read, then they follow the planned order.
+    let headings = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for heading in headings {
+        let at = heading_position(heading);
+        assert!(at.is_some(), "missing {heading}");
+        let at = at.unwrap_or(0);
+        assert!(at > previous, "{heading} is out of order");
+        previous = at;
+    }
+    let install = heading_position("## Install").unwrap_or(0);
     let add_at = README
         .find("cargo add ricemath-extreme")
         .unwrap_or(usize::MAX);
-    assert!(install_at < add_at && Some(add_at) < example);
+    assert!(install < add_at && add_at < heading_position("## Quick start").unwrap_or(0));
 }
 
 #[test]
@@ -59,51 +72,38 @@ fn readme_has_no_repository_work_text() {
 }
 
 #[test]
-fn readme_other_languages_follow_the_example() {
-    // Given the README, when Other languages exists, then it comes after Example.
-    if let Some(other) = heading_position("## Other languages") {
-        assert!(heading_position("## Example").is_some_and(|example| example < other));
-    }
+fn readme_has_no_other_languages_section_and_no_progress_status() {
+    // Given the README, when it is searched, then the old section and its status text are gone.
+    assert!(heading_position("## Other languages").is_none());
+    assert!(!README.contains("not yet published"));
 }
 
 #[test]
-fn readme_other_languages_have_a_header_status_and_link() {
-    // Given the README, when Other languages is read, then each language has a header, status and link.
-    let section = README
-        .split_once("\n## Other languages\n")
-        .and_then(|(_, rest)| rest.split_once("\n## ").map(|(section, _)| section))
-        .unwrap_or_default();
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut previous = 0;
-    for (header, document) in languages {
-        let found = section.find(&format!("{header}\n"));
-        assert!(found.is_some(), "missing {header}");
-        let start = found.unwrap_or(0);
-        assert!(start >= previous, "{header} is out of order");
-        previous = start;
-        let body = section
-            .get(start + header.len()..)
-            .unwrap_or_default()
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
+fn readme_release_notes_have_dates_and_the_footer_is_complete() {
+    // Given the README, when the end is read, then dates, home page, licence and the page marker are there.
+    let notes = README
+        .split_once("\n## Release notes\n")
+        .and_then(|(_, rest)| rest.split_once("\n## "))
+        .map_or("", |(notes, _)| notes);
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
+    assert!(notes.contains("### 0.1.1 (2026-12-08)"));
+    assert!(notes.contains("### 0.1.0 (2026-12-08)"));
+    assert!(notes.find("0.1.1") < notes.find("0.1.0"), "newest first");
+    assert!(notes.contains("/blob/main/CHANGELOG.md"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given the README, when its links are read, then each is an https link or a # link.
+    for rest in README.split("](").skip(1) {
+        let link = rest.split_once(')').map_or("", |(link, _)| link);
         assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link"
+            link.starts_with("https://") || link.starts_with('#'),
+            "relative link {link:?}"
         );
     }
 }
