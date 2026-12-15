@@ -1,5 +1,5 @@
 with Ada.Characters.Handling;
-with Ada.Text_IO;
+with Ada.Text_IO; use Ada.Text_IO;
 with Ricemath_Extreme.Float_Helpers;
 
 package body Fixtures
@@ -34,7 +34,6 @@ is
       end if;
    end Add_Line;
    function Read (Path : String) return Table is
-      use Ada.Text_IO;
       File   : File_Type;
       Result : Table;
       N      : Positive := 1;

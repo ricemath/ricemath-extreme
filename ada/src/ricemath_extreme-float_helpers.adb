@@ -7,6 +7,7 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    subtype Extended is Long_Long_Float;
    package Wide is new Ada.Numerics.Generic_Elementary_Functions (Extended);
+   function Nonfinite (Numerator : Real) return Real;
    function Nonfinite (Numerator : Real) return Real is
       Z : Real := 0.0;
       pragma Volatile (Z);
@@ -71,7 +72,6 @@ is
    end Powf;
    function Ln_Gamma (X : Real) return Real is
       --  Recurrence to 32, then the Stirling series in extra precision.
-      --  Coefficients are Bernoulli numbers divided by n * (n - 1).
       Y                  : Extended := Extended (abs X);
       Shift              : Extended := 0.0;
       V, Series, Answer  : Extended;

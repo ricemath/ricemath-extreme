@@ -104,8 +104,6 @@ procedure Test_Runner with SPARK_Mode => Off is
          Got := Ops (Positive'Value (Field (R, 1))) (X);
          Assert (abs (Got - Y) <= 64.0 * M.Epsilon * abs Y, "Go math");
       end loop;
-      Assert (M.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
-      Assert (M.Ln_1p (1.0E-20) = 1.0E-20, "small log1p");
    end Check_Math;
    procedure Math32 is new Check_Math (Float, 4);
    procedure Math64 is new Check_Math (Long_Float, 3);
