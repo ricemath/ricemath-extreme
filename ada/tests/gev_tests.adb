@@ -113,8 +113,10 @@ is
          Assert (G.Gev_Sf (-3.0, 0.0, 1.0, 0.5).Value = 1.0, "lower SF");
          Assert (G.Gev_Cdf (3.0, 0.0, 1.0, -0.5).Value = 1.0, "upper CDF");
          Assert (G.Gev_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "upper SF");
-         Assert (G.Gev_Quantile (0.0, 1.0, 2.0, 0.5).Value = -3.0, "lower end");
-         Assert (G.Gev_Quantile (1.0, 1.0, 2.0, -0.5).Value = 5.0, "upper end");
+         Assert
+           (G.Gev_Quantile (0.0, 1.0, 2.0, 0.5).Value = -3.0, "lower end");
+         Assert
+           (G.Gev_Quantile (1.0, 1.0, 2.0, -0.5).Value = 5.0, "upper end");
          Check_Error
            (G.Gev_Ln_Pdf (-3.0, 0.0, 1.0, 0.5),
             "no value: x is outside the support: the density is 0");
@@ -220,7 +222,6 @@ is
       Near := G.Gev_Quantile (0.9, 0.0, 1.0, -1.0E-300).Value;
       Assert (abs (Near - C) <= M.Epsilon * C, "tiny quantile shape");
    end Continuity;
-
 
    procedure Run is
    begin
