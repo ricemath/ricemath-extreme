@@ -68,7 +68,9 @@ is
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
-      if U = 1.0 then
+      if not Is_Finite (X) then
+         return Ln (U);
+      elsif U = 1.0 then
          return X;
       elsif U <= 0.0 then
          return Ln (U);

@@ -46,7 +46,11 @@ is
       if Line'Length > 0 and then Line (Line'First) = '#' then
          return;
       end if;
-      Parts := Split (Line);
+      Parts :=
+        Split
+          (if Line'Length > 0 and then Line (Line'Last) = ASCII.CR
+           then Line (Line'First .. Line'Last - 1)
+           else Line);
       if Result.Columns.Is_Empty then
          Result.Columns := Parts;
       elsif Natural (Parts.Length) /= Natural (Result.Columns.Length) then
@@ -117,6 +121,17 @@ is
 
    package body Checks is
       package Math is new Ricemath_Extreme.Float_Helpers (Real);
+      Samples : constant Table := Read ("tests/fixtures/samples.tsv");
+      function Known_Sample (Name : String) return Boolean;
+      function Known_Sample (Name : String) return Boolean is
+      begin
+         for R of Samples.Rows loop
+            if Field (R, 1) = Name then
+               return True;
+            end if;
+         end loop;
+         return False;
+      end Known_Sample;
       function Selected (Got : Output; Name : String) return Long_Float;
       function Selected (Got : Output; Name : String) return Long_Float is
       begin
@@ -229,7 +244,6 @@ is
       function Replay (Path, Name : String; Evaluate : Evaluator) return Report
       is
          Source  : constant Table := Read (Path);
-         Samples : constant Table := Read ("tests/fixtures/samples.tsv");
          Summary : Report;
          Failed  : Natural := 0;
       begin

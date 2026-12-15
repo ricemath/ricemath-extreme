@@ -226,6 +226,13 @@ procedure Test_Runner is
                (R, (Kind => Failure, Problem => No_Value_Error ("test")), P),
          "error passed");
       Assert (not F64.Is_Nan (P.Worst), "NaN poisoned report");
+      begin
+         P := Replay ("tests/fixtures/values.tsv", "missing", Oracle64'Access);
+         Assert (False, "missing function passed");
+      exception
+         when Fixture_Error =>
+            null;
+      end;
       P := Replay ("tests/fixtures/values.tsv", "gev_pdf", Oracle64'Access);
       Assert (P.Rows = 443 and then P.Error_Rows = 14, "replay counts");
       declare
