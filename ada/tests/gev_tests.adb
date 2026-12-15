@@ -208,34 +208,40 @@ is
       type Operation is
         access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
       Ops : constant array (1 .. 4) of Operation :=
-        [G.Gev_Pdf'Access, G.Gev_Ln_Pdf'Access,
-         G.Gev_Cdf'Access, G.Gev_Sf'Access];
-      R : G.Types.Result;
+        [G.Gev_Pdf'Access,
+         G.Gev_Ln_Pdf'Access,
+         G.Gev_Cdf'Access,
+         G.Gev_Sf'Access];
+      R   : G.Types.Result;
    begin
       --  Given finite inputs, when standardization overflows, return an error.
       for Op of Ops loop
          R := Op (H.Max_Value, -H.Max_Value, 1.0, 0.0);
          Assert
-           (not R.Ok and then Message (R.Failure) =
-              "no value: (x - loc) / scale is not a finite value of the type",
+           (not R.Ok
+            and then Message (R.Failure)
+                     = "no value: (x - loc) / scale is not a finite value of the type",
             "standardization overflow");
          --  Given several invalid inputs, the earlier argument wins.
          R := Op (0.0, H.Nan, 0.0, H.Nan);
          Assert
-           (not R.Ok and then Message (R.Failure) =
-              "invalid input loc: must be finite", "location order");
+           (not R.Ok
+            and then Message (R.Failure) = "invalid input loc: must be finite",
+            "location order");
       end loop;
       --  Given a finite endpoint calculation that overflows, return No_Value.
       R := G.Gev_Quantile (0.0, 0.0, H.Max_Value, 0.5);
       Assert
-        (not R.Ok and then Message (R.Failure) =
-           "no value: the result is not a finite value of the type",
+        (not R.Ok
+         and then Message (R.Failure)
+                  = "no value: the result is not a finite value of the type",
          "endpoint overflow");
       --  Given invalid parameters, check them before unbounded endpoints.
       R := G.Gev_Quantile (0.0, 0.0, 0.0, 0.0);
       Assert
-        (not R.Ok and then Message (R.Failure) =
-           "invalid input scale: must be finite and greater than 0",
+        (not R.Ok
+         and then Message (R.Failure)
+                  = "invalid input scale: must be finite and greater than 0",
          "endpoint parameter order");
    end Arithmetic_Errors;
 
