@@ -76,6 +76,7 @@ package body Gev_Tests with SPARK_Mode => Off is
    Shapes : constant array (1 .. 9) of Long_Float :=
      [-1.5, -0.3, -1.0E-9, -1.0E-300, 0.0, 1.0E-300, 1.0E-9, 0.3, 2.0];
 
+   procedure Round_Trips;
    procedure Round_Trips is
       X, C, S, Back : Long_Float;
    begin
@@ -95,6 +96,7 @@ package body Gev_Tests with SPARK_Mode => Off is
       end loop;
    end Round_Trips;
 
+   procedure Density_And_Order;
    procedure Density_And_Order is
       X, C, D, Last : Long_Float;
    begin
@@ -122,6 +124,7 @@ package body Gev_Tests with SPARK_Mode => Off is
       end loop;
    end Density_And_Order;
 
+   procedure Continuity;
    procedure Continuity is
       C, Near : Long_Float;
    begin
@@ -144,7 +147,9 @@ package body Gev_Tests with SPARK_Mode => Off is
       Assert (abs (Near - C) <= M.Epsilon * C, "tiny quantile shape");
    end Continuity;
 
+   procedure Ends_And_Errors;
    procedure Ends_And_Errors is
+      procedure Check_Error (R : G.Types.Result; Want : String);
       procedure Check_Error (R : G.Types.Result; Want : String) is
       begin
          Assert (not R.Ok and then Message (R.Failure) = Want, Want);
