@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Extreme; use Ricemath_Extreme;
@@ -16,7 +17,6 @@ is
       use Fixtures;
       package G is new Ricemath_Extreme.Gpd_Mle (Real);
       package Replay is new Fixtures.Checks (Real);
-      function Sample (S : Table; Name : String) return G.Real_Array;
       function Sample (S : Table; Name : String) return G.Real_Array is
          Out_Data : G.Real_Array (1 .. Natural (S.Rows.Length));
          N        : Natural := 0;
@@ -39,33 +39,28 @@ is
             if Field (R, 1) = "gpd_fit_mle" then
                declare
                   Name  : constant String := Field (R, 2);
-                  Slash : Natural := Name'First;
+                  Slash : constant Natural :=
+                    Ada.Strings.Fixed.Index (Name, "/");
+                  D     : constant G.Real_Array :=
+                    Sample (Samples, Name (Name'First .. Slash - 1));
+                  F     : constant G.Fit_Result :=
+                    G.Gpd_Fit_Mle (D, Real (Number (Field (R, 3))));
+                  Fld   : constant String := Name (Slash + 1 .. Name'Last);
+                  Got   : Replay.Types.Result;
                begin
-                  while Name (Slash) /= '/' loop
-                     Slash := Slash + 1;
-                  end loop;
-                  declare
-                     D   : constant G.Real_Array :=
-                       Sample (Samples, Name (Name'First .. Slash - 1));
-                     F   : constant G.Fit_Result :=
-                       G.Gpd_Fit_Mle (D, Real (Number (Field (R, 3))));
-                     Fld : constant String := Name (Slash + 1 .. Name'Last);
-                     Got : Replay.Types.Result;
-                  begin
-                     if not F.Ok then
-                        Got := Replay.Types.Failed (F.Failure);
-                     else
-                        Got :=
-                          Replay.Types.Success
-                            (if Fld = "loc"
-                             then F.Value.Loc
-                             elsif Fld = "scale"
-                             then F.Value.Scale
-                             else F.Value.Shape);
-                     end if;
-                     Assert (Replay.Check (R, Got), Path & ": " & Name);
-                     Count := Count + 1;
-                  end;
+                  if not F.Ok then
+                     Got := Replay.Types.Failed (F.Failure);
+                  else
+                     Got :=
+                       Replay.Types.Success
+                         (if Fld = "loc"
+                          then F.Value.Loc
+                          elsif Fld = "scale"
+                          then F.Value.Scale
+                          else F.Value.Shape);
+                  end if;
+                  Assert (Replay.Check (R, Got), Path & ": " & Name);
+                  Count := Count + 1;
                end;
             end if;
          end loop;

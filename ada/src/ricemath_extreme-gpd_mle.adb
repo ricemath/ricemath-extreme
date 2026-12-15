@@ -161,8 +161,6 @@ is
         (Ok      => False,
          Failure => No_Convergence_Error ("Newton iteration limit"));
    end Newton_Max;
-   function Log1p_Ratio (U : Real) return Real
-   is (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
    --  First two derivatives of ln(1+u)/u, with the series for |u| < 1/8.
    function Ratio_Derivatives (U, R : Real) return Pair is
       First, Second, K, Sign, Inv : Real;
@@ -191,23 +189,13 @@ is
          return Failed (Invalid ("threshold", "must be finite"));
       elsif Data'Length < 3 then
          return Failed (Invalid ("data", "has too few values"));
+      elsif (for some X of Data => not M.Is_Finite (X)) then
+         return Failed (Invalid ("data", "every value must be finite"));
+      elsif (for some X of Data => X < Threshold) then
+         return Failed (Invalid ("data", "must be at least the threshold"));
+      elsif (for some X of Data => X /= Data (Data'First)) then
+         return Success (0.0);
       end if;
-      for X of Data loop
-         if not M.Is_Finite (X) then
-            return Failed (Invalid ("data", "every value must be finite"));
-         end if;
-      end loop;
-      for X of Data loop
-         if X < Threshold then
-            return
-              Failed (Invalid ("data", "must be at least the threshold"));
-         end if;
-      end loop;
-      for X of Data loop
-         if X /= Data (Data'First) then
-            return Success (0.0);
-         end if;
-      end loop;
       return Failed (No_Value_Error ("constant exceedances"));
    end Profile_Data;
    function Gpd_Fit_Mle
@@ -216,7 +204,6 @@ is
       Checked : constant Result := Profile_Data (Data, Threshold);
       Sum, Count, Mean, Variance, D, Shape, Scale : Real := 0.0;
       Bound : constant Real := M.From_F64 (0.4);
-      function Eval (Theta : Vec) return Point;
       function Eval (Theta : Vec) return Point is
          S             : constant Real := Theta (1);
          Xi            : constant Real := Theta (2);
@@ -231,7 +218,7 @@ is
             if not M.Is_Finite (U) or else 1.0 + U <= 0.0 then
                return (Ok => False, others => <>);
             end if;
-            R := Log1p_Ratio (U);
+            R := (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
             Deriv := Ratio_Derivatives (U, R);
             T := 1.0 / (1.0 + U);
             A := 1.0 + Xi;
@@ -256,8 +243,8 @@ is
       end if;
       for X of Data loop
          Sum := Sum + (X - Threshold);
-         Count := Count + 1.0;
       end loop;
+      Count := Real (Data'Length);
       Mean := Sum / Count;
       for X of Data loop
          D := (X - Threshold) - Mean;

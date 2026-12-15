@@ -26,6 +26,4 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
    --  No_Convergence (no Newton step, or 100 steps).
    function Gpd_Fit_Mle
      (Data : Real_Array; Threshold : Real) return Fit_Result;
-   --  Left for a continuation row: Gpd_Profile_Log_Likelihood and
-   --  Gpd_Shape_Profile_Interval.
 end Ricemath_Extreme.Gpd_Mle;
