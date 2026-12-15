@@ -324,6 +324,114 @@ no value: x is outside the support: the density is 0
 
 **Example:** `Gev.Gpd_Mean_Excess (...)` with the arguments of your data, then test `.Ok`.
 
+### Gev_R_Largest_Log_Likelihood
+
+**In plain words:** Scores how well a GEV curve fits the r largest values of each block. A higher score is a better fit.
+
+**Ada call:** `function Gev_R_Largest_Log_Likelihood (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real) return Types.Result`
+
+**Parameters and units:** Data, Loc and Scale are in the units of your data. R counts the values kept for each block. Shape has no unit.
+
+**Result and errors:** the result is a `Result`. `Invalid_Input` for a bad R, data, Loc, Scale or Shape. `No_Value` if a value is outside the support. No exception is raised.
+
+**Example:** `Likelihood.Gev_R_Largest_Log_Likelihood (Data, 2, Loc, Scale, Shape)`, then test `.Ok`.
+
+### Point_Process_Log_Likelihood
+
+**In plain words:** Scores how well a point-process model fits the values above a threshold. A higher score is a better fit.
+
+**Ada call:** `function Point_Process_Log_Likelihood (Data : Real_Array; Threshold, Blocks, Loc, Scale, Shape : Real) return Types.Result`
+
+**Parameters and units:** Data, Threshold, Loc and Scale are in the units of your data. Blocks is the number of blocks. Shape has no unit.
+
+**Result and errors:** the result is a `Result`. `Invalid_Input` for a bad parameter. `No_Value` if a value is outside the support. Empty data is valid. No exception is raised.
+
+**Example:** `Likelihood.Point_Process_Log_Likelihood (Data, Threshold, Blocks, Loc, Scale, Shape)`, then test `.Ok`.
+
+### Gev_Score
+
+**In plain words:** Gives the slope of the GEV log-likelihood for Loc, Scale and Shape.
+
+**Ada call:** `function Gev_Score (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`
+
+**Parameters and units:** Data, Loc and Scale are in the units of your data. The three values are per unit of each parameter.
+
+**Result and errors:** a `Derivative_Result`. If `Ok` is false, `Failure` names `Invalid_Input` or `No_Value`. No exception is raised.
+
+**Example:** `Likelihood.Gev_Score (Data, Loc, Scale, Shape)`, then test `.Ok`.
+
+### Gev_Observed_Information
+
+**In plain words:** Gives the negative second derivatives of the GEV log-likelihood. Use it for standard errors.
+
+**Ada call:** `function Gev_Observed_Information (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`
+
+**Parameters and units:** as for `Gev_Score`. The nine values are in row order: Loc, Scale, Shape.
+
+**Result and errors:** a `Derivative_Result`. Errors are as for `Gev_Score`. No exception is raised.
+
+**Example:** `Likelihood.Gev_Observed_Information (Data, Loc, Scale, Shape)`, then test `.Ok`.
+
+### Gpd_Score
+
+**In plain words:** Gives the slope of the GPD log-likelihood for Scale and Shape.
+
+**Ada call:** `function Gpd_Score (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`
+
+**Parameters and units:** Data, Threshold and Scale are in the units of your data.
+
+**Result and errors:** a `Derivative_Result`. If `Ok` is false, `Failure` names `Invalid_Input` or `No_Value`. No exception is raised.
+
+**Example:** `Likelihood.Gpd_Score (Data, Threshold, Scale, Shape)`, then test `.Ok`.
+
+### Gpd_Observed_Information
+
+**In plain words:** Gives the negative second derivatives of the GPD log-likelihood. Use it for standard errors.
+
+**Ada call:** `function Gpd_Observed_Information (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`
+
+**Parameters and units:** as for `Gpd_Score`. The four values are in row order: Scale, Shape.
+
+**Result and errors:** a `Derivative_Result`. Errors are as for `Gpd_Score`. No exception is raised.
+
+**Example:** `Likelihood.Gpd_Observed_Information (Data, Threshold, Scale, Shape)`, then test `.Ok`.
+
+### Runs_Cluster_Count
+
+**In plain words:** Counts the clusters of values above a threshold. A run of Run values below the threshold ends a cluster.
+
+**Ada call:** `function Runs_Cluster_Count (Data : Data_Array; Threshold : Real; Run : Natural) return Count_Result`
+
+**Parameters and units:** Data and Threshold are in the units of your data. Run is a count.
+
+**Result and errors:** a `Count_Result`. `Invalid_Input` for bad data or threshold. No exception is raised.
+
+**Example:** `Threshold.Runs_Cluster_Count (Data, 10.0, 2)`, then test `.Ok`.
+
+### Runs_Extremal_Index
+
+**In plain words:** Estimates the extremal index with the runs method. It is the clusters divided by the exceedances.
+
+**Ada call:** `function Runs_Extremal_Index (Data : Data_Array; Threshold : Real; Run : Natural) return Types.Result`
+
+**Parameters and units:** as for `Runs_Cluster_Count`. The result has no unit.
+
+**Result and errors:** a `Result`. `Invalid_Input` for bad data or threshold. `No_Value` if there is no exceedance. No exception is raised.
+
+**Example:** `Threshold.Runs_Extremal_Index (Data, 10.0, 2)`, then test `.Ok`.
+
+### Intervals_Extremal_Index
+
+**In plain words:** Estimates the extremal index with the intervals method. The result is at most 1.
+
+**Ada call:** `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`
+
+**Parameters and units:** Data and Threshold are in the units of your data. The result has no unit.
+
+**Result and errors:** a `Result`. `Invalid_Input` for bad data or threshold. `No_Value` for fewer than two exceedances. No exception is raised.
+
+**Example:** `Threshold.Intervals_Extremal_Index (Data, 10.0)`, then test `.Ok`.
+
 Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle
 
 ## Release notes
