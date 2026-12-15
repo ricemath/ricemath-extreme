@@ -3,7 +3,9 @@ with Ricemath_Extreme.Float_Helpers;
 with Ricemath_Extreme.Special;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
-package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
+package body Ricemath_Extreme.Lmoments
+  with SPARK_Mode => Off
+is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    package S is new Ricemath_Extreme.Special (Real);
    use Types;
@@ -33,8 +35,7 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
          return (Ok => False, Failure => R3.Failure);
       end if;
       return
-        (Ok    => True,
-         Value => (L1 => L1, L2 => L2, L3 => T3 * L2, T3 => T3));
+        (Ok => True, Value => (L1 => L1, L2 => L2, L3 => T3 * L2, T3 => T3));
    end Build;
    function Gev_L_Moments (Loc, Scale, Shape : Real) return L_Result is
       Checked : constant Result := Mo.Check_Params (Loc, Scale, Shape);
@@ -89,17 +90,16 @@ package body Ricemath_Extreme.Lmoments with SPARK_Mode => Off is
    function Kurtosis_Series (Shape : Real) return Real;
    function Kurtosis_Series (Shape : Real) return Real is
       package F64 renames Ada.Numerics.Long_Elementary_Functions;
-      Ln2    : constant Real := M.Ln (2.0);
-      Ln3    : constant Real := M.Ln (3.0);
-      Ln4    : constant Real := 2.0 * Ln2;
-      Num    : Real :=
-        Real (6.0 * F64.Log (2.0) - 10.0 * F64.Log (1.5));
-      Pow    : Real := 1.0;
-      Fact   : Real := 1.0;
-      P2     : Real := Ln2;
-      P3     : Real := Ln3;
-      P4     : Real := Ln4;
-      N      : Real := 2.0;
+      Ln2  : constant Real := M.Ln (2.0);
+      Ln3  : constant Real := M.Ln (3.0);
+      Ln4  : constant Real := 2.0 * Ln2;
+      Num  : Real := Real (6.0 * F64.Log (2.0) - 10.0 * F64.Log (1.5));
+      Pow  : Real := 1.0;
+      Fact : Real := 1.0;
+      P2   : Real := Ln2;
+      P3   : Real := Ln3;
+      P4   : Real := Ln4;
+      N    : Real := 2.0;
    begin
       for K in 2 .. 24 loop
          Pow := Pow * Shape;

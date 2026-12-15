@@ -1,14 +1,14 @@
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
-package body Ricemath_Extreme.Special with SPARK_Mode => Off is
+package body Ricemath_Extreme.Special
+  with SPARK_Mode => Off
+is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    --  The next two constants are copied by script from consts.rs.
-   Euler : constant Long_Float :=
-     0.577_215_664_901_532_9;
-   Zeta : constant array (1 .. 59) of Long_Float :=
-     [
-      1.644_934_066_848_226_4,
+   Euler : constant Long_Float := 0.577_215_664_901_532_9;
+   Zeta  : constant array (1 .. 59) of Long_Float :=
+     [1.644_934_066_848_226_4,
       1.202_056_903_159_594_2,
       1.082_323_233_711_138_1,
       1.036_927_755_143_37,
@@ -66,8 +66,7 @@ package body Ricemath_Extreme.Special with SPARK_Mode => Off is
       1.0,
       1.0,
       1.0,
-      1.0
-     ];
+      1.0];
    function Exprel (V : Real) return Real
    is (if V = 0.0 then 1.0 else M.Exp_M1 (V) / V);
    function Ln_Gamma_1p_Ratio (X : Real) return Real is
@@ -91,7 +90,7 @@ package body Ricemath_Extreme.Special with SPARK_Mode => Off is
    function Gamma_Variance_Ratio (Xi : Real) return Real is
       Acc   : Real := 0.0;
       N     : Real := 61.0;
-      Two_N : Real := 2.0 ** 61;
+      Two_N : Real := 2.0**61;
    begin
       for I in reverse Zeta'Range loop
          N := N - 1.0;

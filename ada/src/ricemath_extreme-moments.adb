@@ -2,7 +2,9 @@ with Ricemath_Extreme.Float_Helpers;
 with Ricemath_Extreme.Special;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
-package body Ricemath_Extreme.Moments with SPARK_Mode => Off is
+package body Ricemath_Extreme.Moments
+  with SPARK_Mode => Off
+is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    package S is new Ricemath_Extreme.Special (Real);
    use Types;
@@ -46,7 +48,7 @@ package body Ricemath_Extreme.Moments with SPARK_Mode => Off is
       return Finite (Loc + Scale * Gamma_Mean_Term (Shape));
    end Gev_Mean;
    function Gev_Variance (Loc, Scale, Shape : Real) return Result is
-      Checked : constant Result := Check_Params (Loc, Scale, Shape);
+      Checked         : constant Result := Check_Params (Loc, Scale, Shape);
       L, Ratio, D, D2 : Real;
    begin
       if not Checked.Ok then
