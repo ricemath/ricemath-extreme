@@ -166,8 +166,12 @@ procedure Test_Runner is
      (Data : Replay64.Values; Args : Replay64.Arguments) return Replay64.Output
    is
       use Fixtures;
-      R : constant Row := Oracle_Table.Rows.Element (Index64);
+      R : Row;
    begin
+      while Field (Oracle_Table.Rows.Element (Index64), 1) /= "gev_pdf" loop
+         Index64 := Index64 + 1;
+      end loop;
+      R := Oracle_Table.Rows.Element (Index64);
       Index64 := Index64 + 1;
       for I in Args'Range loop
          Assert

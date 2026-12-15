@@ -100,9 +100,12 @@ is
    function Ln_Gamma (X : Real) return Real is
       --  Recurrence to 32, then the Stirling series in extra precision.
       --  Coefficients are Bernoulli numbers divided by n * (n - 1).
-      Y                 : Long_Long_Float := Long_Long_Float (abs X);
-      Shift             : Long_Long_Float := 0.0;
-      V, Series, Answer : Long_Long_Float;
+      Y                  : Long_Long_Float := Long_Long_Float (abs X);
+      Shift              : Long_Long_Float := 0.0;
+      V, Series, Answer  : Long_Long_Float;
+      B                  : array (Natural range 0 .. 12) of Long_Long_Float :=
+        [0 => 1.0, others => 0.0];
+      Choose, Sum, Power : Long_Long_Float;
    begin
       if X = 1.0 or else X = 2.0 then
          return 0.0;
@@ -118,18 +121,24 @@ is
          Y := Y + 1.0;
       end loop;
       V := 1.0 / (Y * Y);
-      Series :=
-        (1.0
-         / 12.0
-         + V
-           * (-1.0 / 360.0
-              + V
-                * (1.0
-                   / 1260.0
-                   + V
-                     * (-1.0 / 1680.0
-                        + V * (1.0 / 1188.0 + V * (-691.0 / 360360.0))))))
-        / Y;
+      --  Compute Bernoulli numbers from their defining recurrence.
+      for N in 1 .. B'Last loop
+         Choose := 1.0;
+         Sum := 0.0;
+         for K in 0 .. N - 1 loop
+            Sum := Sum + Choose * B (K);
+            Choose :=
+              Choose * Long_Long_Float (N + 1 - K) / Long_Long_Float (K + 1);
+         end loop;
+         B (N) := -Sum / Long_Long_Float (N + 1);
+      end loop;
+      Series := 0.0;
+      Power := 1.0 / Y;
+      for N in 1 .. 6 loop
+         Series :=
+           Series + B (2 * N) * Power / Long_Long_Float (2 * N * (2 * N - 1));
+         Power := Power * V;
+      end loop;
       Answer :=
         (Y - 0.5)
         * Wide.Log (Y)
