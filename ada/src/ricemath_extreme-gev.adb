@@ -10,10 +10,10 @@ is
    type Operation is (Pdf, Ln_Pdf, Cdf, Sf);
 
    function Value (X : Real) return Result;
-   function Check (X, Loc, Scale, Shape : Real; Probability : Boolean)
-     return Result;
-   function Evaluate (X, Loc, Scale, Shape : Real; Kind : Operation)
-     return Result;
+   function Check
+     (X, Loc, Scale, Shape : Real; Probability : Boolean) return Result;
+   function Evaluate
+     (X, Loc, Scale, Shape : Real; Kind : Operation) return Result;
 
    function Value (X : Real) return Result is
    begin

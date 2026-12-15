@@ -6,7 +6,9 @@ with Ricemath_Extreme.Float_Gev;
 with Ricemath_Extreme.Long_Float_Gev;
 with Ricemath_Extreme.Float_Helpers;
 
-package body Gev_Tests with SPARK_Mode => Off is
+package body Gev_Tests
+  with SPARK_Mode => Off
+is
    generic
       type Real is digits <>;
       Path : String;
@@ -17,40 +19,50 @@ package body Gev_Tests with SPARK_Mode => Off is
       use Fixtures;
       package G is new Ricemath_Extreme.Gev (Real);
       package Replay is new Fixtures.Checks (Real);
-      type Operation is access function (X, Loc, Scale, Shape : Real)
-        return G.Types.Result;
-      Ops : constant array (1 .. 5) of Operation :=
-        [G.Gev_Pdf'Access, G.Gev_Ln_Pdf'Access, G.Gev_Cdf'Access,
-         G.Gev_Sf'Access, G.Gev_Quantile'Access];
-      Names : constant array (1 .. 5) of String (1 .. 12) :=
-        ["gev_pdf     ", "gev_ln_pdf  ", "gev_cdf     ",
-         "gev_sf      ", "gev_quantile"];
-      Lengths : constant array (1 .. 5) of Positive := [7, 10, 7, 6, 12];
+      type Operation is
+        access function (X, Loc, Scale, Shape : Real) return G.Types.Result;
+      Ops            : constant array (1 .. 5) of Operation :=
+        [G.Gev_Pdf'Access,
+         G.Gev_Ln_Pdf'Access,
+         G.Gev_Cdf'Access,
+         G.Gev_Sf'Access,
+         G.Gev_Quantile'Access];
+      Names          : constant array (1 .. 5) of String (1 .. 12) :=
+        ["gev_pdf     ",
+         "gev_ln_pdf  ",
+         "gev_cdf     ",
+         "gev_sf      ",
+         "gev_quantile"];
+      Lengths        : constant array (1 .. 5) of Positive :=
+        [7, 10, 7, 6, 12];
       Counts, Errors : array (1 .. 5) of Natural := [others => 0];
-      Want : constant array (1 .. 5) of Natural :=
-        (if Is_32 then [429, 452, 445, 435, 484]
+      Want           : constant array (1 .. 5) of Natural :=
+        (if Is_32
+         then [429, 452, 445, 435, 484]
          else [443, 452, 443, 452, 484]);
-      Want_Errors : constant array (1 .. 5) of Natural :=
-        (if Is_32 then [14, 113, 14, 14, 121]
-         else [14, 104, 14, 14, 58]);
-      Data : constant Table := Read (Path);
+      Want_Errors    : constant array (1 .. 5) of Natural :=
+        (if Is_32 then [14, 113, 14, 14, 121] else [14, 104, 14, 14, 58]);
+      Data           : constant Table := Read (Path);
    begin
       --  Given the GEV rows, replay checks every bound and error input name.
       for R of Data.Rows loop
          for I in Ops'Range loop
             if Field (R, 1) = Names (I) (1 .. Lengths (I)) then
                declare
-                  Got : constant G.Types.Result := Ops (I)
-                    (Real (Number (Field (R, 3))),
-                     Real (Number (Field (R, 4))),
-                     Real (Number (Field (R, 5))),
-                     Real (Number (Field (R, 6))));
+                  Got   : constant G.Types.Result :=
+                    Ops (I)
+                      (Real (Number (Field (R, 3))),
+                       Real (Number (Field (R, 4))),
+                       Real (Number (Field (R, 5))),
+                       Real (Number (Field (R, 6))));
                   Value : constant Replay.Types.Result :=
-                    (if Got.Ok then Replay.Types.Success (Got.Value)
+                    (if Got.Ok
+                     then Replay.Types.Success (Got.Value)
                      else Replay.Types.Failed (Got.Failure));
                begin
-                  Assert (Replay.Check (R, Value),
-                          Path & ": " & Field (R, 1) & " " & Field (R, 2));
+                  Assert
+                    (Replay.Check (R, Value),
+                     Path & ": " & Field (R, 1) & " " & Field (R, 2));
                   Counts (I) := Counts (I) + 1;
                   if not Got.Ok then
                      Errors (I) := Errors (I) + 1;
@@ -65,10 +77,10 @@ package body Gev_Tests with SPARK_Mode => Off is
       end loop;
    end Replay_All;
 
-   procedure Replay32 is new Replay_All
-     (Float, "tests/fixtures/values_f32.tsv", True);
-   procedure Replay64 is new Replay_All
-     (Long_Float, "tests/fixtures/values.tsv", False);
+   procedure Replay32 is new
+     Replay_All (Float, "tests/fixtures/values_f32.tsv", True);
+   procedure Replay64 is new
+     Replay_All (Long_Float, "tests/fixtures/values.tsv", False);
    package G renames Ricemath_Extreme.Long_Float_Gev;
    package F renames Ricemath_Extreme.Float_Gev;
    package M is new Ricemath_Extreme.Float_Helpers (Long_Float);
@@ -89,8 +101,9 @@ package body Gev_Tests with SPARK_Mode => Off is
             Assert (abs (C + S - 1.0) <= 4.0 * M.Epsilon, "CDF + SF");
             if C > 0.0 and then C < 1.0 then
                Back := G.Gev_Quantile (C, 5.0, 2.0, K).Value;
-               Assert (abs (Back - X) <= 1.0E-9 * (1.0 + abs X),
-                       "quantile round trip");
+               Assert
+                 (abs (Back - X) <= 1.0E-9 * (1.0 + abs X),
+                  "quantile round trip");
             end if;
          end loop;
       end loop;
@@ -113,11 +126,13 @@ package body Gev_Tests with SPARK_Mode => Off is
                L : constant G.Types.Result := G.Gev_Ln_Pdf (X, 0.0, 1.0, K);
             begin
                if L.Ok then
-                  Assert (abs (M.Exp (L.Value) - D)
-                          <= 1.0E-14 * (D + 1.0E-300), "density");
+                  Assert
+                    (abs (M.Exp (L.Value) - D) <= 1.0E-14 * (D + 1.0E-300),
+                     "density");
                else
-                  Assert (L.Failure.Kind = No_Value and then D = 0.0,
-                          "outside support");
+                  Assert
+                    (L.Failure.Kind = No_Value and then D = 0.0,
+                     "outside support");
                end if;
             end;
          end loop;
@@ -136,8 +151,9 @@ package body Gev_Tests with SPARK_Mode => Off is
             Assert (abs (Near - C) <= 1.0E-11 * C, "shape continuity");
          end loop;
          Near := Long_Float (F.Gev_Cdf (Float (X), 0.0, 1.0, 0.0).Value);
-         Assert (abs (Near - C) <= 4.0 * Long_Float (Float'Model_Epsilon) * C,
-                 "Float agreement");
+         Assert
+           (abs (Near - C) <= 4.0 * Long_Float (Float'Model_Epsilon) * C,
+            "Float agreement");
       end loop;
       C := G.Gev_Cdf (2.0, 0.0, 1.0, 0.0).Value;
       Near := G.Gev_Cdf (2.0, 0.0, 1.0, 1.0E-300).Value;
@@ -163,19 +179,25 @@ package body Gev_Tests with SPARK_Mode => Off is
       Assert (F.Gev_Sf (3.0, 0.0, 1.0, -0.5).Value = 0.0, "upper SF");
       Assert (G.Gev_Quantile (0.0, 1.0, 2.0, 0.5).Value = -3.0, "lower end");
       Assert (G.Gev_Quantile (1.0, 1.0, 2.0, -0.5).Value = 5.0, "upper end");
-      Check_Error (G.Gev_Ln_Pdf (-3.0, 0.0, 1.0, 0.5),
-                   "no value: x is outside the support: the density is 0");
-      Check_Error (G.Gev_Quantile (0.0, 0.0, 1.0, 0.0),
-                   "no value: the support has no lower end");
-      Check_Error (G.Gev_Quantile (1.0, 0.0, 1.0, 0.0),
-                   "no value: the support has no upper end");
+      Check_Error
+        (G.Gev_Ln_Pdf (-3.0, 0.0, 1.0, 0.5),
+         "no value: x is outside the support: the density is 0");
+      Check_Error
+        (G.Gev_Quantile (0.0, 0.0, 1.0, 0.0),
+         "no value: the support has no lower end");
+      Check_Error
+        (G.Gev_Quantile (1.0, 0.0, 1.0, 0.0),
+         "no value: the support has no upper end");
       --  Given multiple invalid inputs, the first argument error wins.
-      Check_Error (G.Gev_Pdf (M.Nan, M.Nan, 0.0, 0.0),
-                   "invalid input x: must be finite");
-      Check_Error (G.Gev_Cdf (0.0, 0.0, -1.0, M.Nan),
-                   "invalid input scale: must be finite and greater than 0");
-      Check_Error (G.Gev_Quantile (1.5, 0.0, 1.0, 0.0),
-                   "invalid input p: must be finite, at least 0 and at most 1");
+      Check_Error
+        (G.Gev_Pdf (M.Nan, M.Nan, 0.0, 0.0),
+         "invalid input x: must be finite");
+      Check_Error
+        (G.Gev_Cdf (0.0, 0.0, -1.0, M.Nan),
+         "invalid input scale: must be finite and greater than 0");
+      Check_Error
+        (G.Gev_Quantile (1.5, 0.0, 1.0, 0.0),
+         "invalid input p: must be finite, at least 0 and at most 1");
    end Ends_And_Errors;
 
    procedure Run is
