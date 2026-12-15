@@ -46,6 +46,8 @@ is
       Ly := M.Ln (Y);
       return Finite (Loc + Scale * (-Ly * S.Exprel (-Shape * Ly)));
    end Gev_Return_Level;
+   Rate_Text : constant String :=
+     "must be finite, greater than 0 and at most 1";
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Real) return Result
    is
@@ -57,10 +59,7 @@ is
                   or else Rate <= 0.0
                   or else Rate > 1.0)
       then
-         return
-           Failed
-             (Invalid
-                ("rate", "must be finite, greater than 0 and at most 1"));
+         return Failed (Invalid ("rate", Rate_Text));
       end if;
       if Check.Ok then
          Check := Check_Finite ("threshold", Threshold);
