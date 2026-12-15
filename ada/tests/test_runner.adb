@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Text_IO;
 with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
+with Gev_Tests;
 with Ricemath_Extreme.Float_Helpers;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -49,6 +50,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Close (File);
       Assert (Found, "Cargo version is missing");
       Check_Fixtures;
+      Gev_Tests.Run;
       Assert
         (Message (Invalid ("scale", "must be positive"))
          = "invalid input scale: must be positive",
