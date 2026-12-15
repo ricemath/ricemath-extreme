@@ -75,7 +75,7 @@ else
 with "aunit";
 with "$PWD/ada/ricemath_extreme.gpr";
 project Tests is
-   for Source_Dirs use ("$PWD/ada/tests");
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
    for Object_Dir use "$ADA_OBJ/tests";
    for Exec_Dir use "$ADA_OBJ/tests";
    for Main use ("test_runner.adb");
