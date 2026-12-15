@@ -101,6 +101,7 @@ is
           or else Starts (Name, "Intervals_")
           or else Starts (Name, "Mean_Excess")
           or else Starts (Name, "Point_Process"));
+      procedure Scan (Path : String);
       procedure Scan (Path : String) is
          Spec : constant Lines.Vector := Read_Lines (Path);
       begin
