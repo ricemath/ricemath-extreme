@@ -639,10 +639,7 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --force --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/xll/fixture_results.tsv
-# Wine's server needs a writable, private runtime directory.
-mkdir -p target/xll/runtime
-chmod 700 target/xll/runtime
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_extreme.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_extreme.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps took $((SECONDS - XLL_START)) seconds"
 
 printf '\nGATE GREEN\n'
