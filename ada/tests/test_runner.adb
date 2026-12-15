@@ -15,6 +15,7 @@ with Ricemath_Extreme; use Ricemath_Extreme;
 
 procedure Test_Runner with SPARK_Mode => Off is
    use type AUnit.Status;
+   procedure Check_Fixtures;
    type Core_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding
    function Name (T : Core_Case) return AUnit.Message_String
@@ -48,6 +49,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       end loop;
       Close (File);
       Assert (Found, "Cargo version is missing");
+      Check_Fixtures;
       Assert
         (Message (Invalid ("scale", "must be positive"))
          = "invalid input scale: must be positive",
@@ -85,7 +87,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       function Power (X : Real) return Real
       is (M.Powf (X, 10.0));
       type Operation is access function (X : Real) return Real;
-      Ops  : constant array (1 .. 7) of Operation :=
+      Ops       : constant array (1 .. 7) of Operation :=
         [M.Sqrt'Access,
          M.Exp'Access,
          M.Exp_M1'Access,
@@ -93,32 +95,24 @@ procedure Test_Runner with SPARK_Mode => Off is
          M.Ln_1p'Access,
          Power'Access,
          M.Ln_Gamma'Access];
-      Ref  : constant Fixtures.Table := Fixtures.Read ("target/ada/math.tsv");
-      X, Y : Real;
+      Ref       : constant Fixtures.Table :=
+        Fixtures.Read ("target/ada/math.tsv");
+      X, Y, Got : Real;
    begin
       for R of Ref.Rows loop
          X := Real (Fixtures.Number (Fixtures.Field (R, 2)));
          Y := Real (Fixtures.Number (Fixtures.Field (R, Expected)));
-         Assert
-           (abs (Ops (Positive'Value (Fixtures.Field (R, 1))) (X) - Y)
-            <= 64.0 * M.Epsilon * abs Y,
-            "Go math comparison");
+         Got := Ops (Positive'Value (Fixtures.Field (R, 1))) (X);
+         Assert (abs (Got - Y) <= 64.0 * M.Epsilon * abs Y, "Go math");
       end loop;
       Assert (M.Exp_M1 (1.0E-20) = 1.0E-20, "small expm1");
       Assert (M.Ln_1p (1.0E-20) = 1.0E-20, "small log1p");
    end Check_Math;
    procedure Math32 is new Check_Math (Float, 4);
    procedure Math64 is new Check_Math (Long_Float, 3);
-   type Fixture_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding
-   function Name (T : Fixture_Case) return AUnit.Message_String
-   is (AUnit.Format ("Reader counts, math and replay bounds"));
-   overriding
-   procedure Run_Test (T : in out Fixture_Case);
-   overriding
-   procedure Run_Test (T : in out Fixture_Case) is
-      pragma Unreferenced (T);
+   procedure Check_Fixtures is
       use Fixtures;
+      use Replay.Types;
       D   : constant Table := Read ("tests/fixtures/values.tsv");
       S   : constant Table := Read ("tests/fixtures/samples.tsv");
       F   : constant Table := Read ("tests/fixtures/values_f32.tsv");
@@ -130,7 +124,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Assert (Natural (S.Rows.Length) = 1748, "Go sample count");
       Assert (Natural (D.Rows.Length) = 6851, "Go f64 count");
       Assert (Natural (F.Rows.Length) = 6788, "Go f32 count");
-      Assert (Column (D, "x") = 13, "column names");
+      Assert (Field (D.Columns, 13) = "x", "column names");
       Add_Line (Bad, "a" & ASCII.HT & "b", 1);
       Add_Line (Bad, ASCII.HT & "", 2);
       Assert (Field (Bad.Rows.First_Element, 2) = "", "empty field");
@@ -146,32 +140,29 @@ procedure Test_Runner with SPARK_Mode => Off is
               (Ada.Strings.Fixed.Index
                  (Ada.Exceptions.Exception_Message (E), "line 3")
                > 0,
-               "bad row must name its line");
+               "line number");
       end;
       --  Given a row bound, replay accepts its oracle and rejects corruption.
-      Assert (Replay.Check (R, Replay.Types.Success (Y)), "oracle");
+      Assert (Replay.Check (R, Success (Y)), "oracle");
+      Assert (not Replay.Check (R, Success (Y * 1.000001)), "bound");
+      Assert (not Replay.Check (R, Success (F64.Nan)), "NaN");
       Assert
-        (not Replay.Check (R, Replay.Types.Success (Y * 1.000001)), "bound");
-      Assert (not Replay.Check (R, Replay.Types.Success (F64.Nan)), "NaN");
-      Assert
-        (not Replay.Check (R, Replay.Types.Failed (No_Value_Error ("test"))),
+        (not Replay.Check (R, Failed (No_Value_Error ("test"))),
          "unexpected error");
       Math32;
       Math64;
-   end Run_Test;
-   Fixture_Item : aliased Fixture_Case;
-   Item         : aliased Core_Case;
+   end Check_Fixtures;
+   Item     : aliased Core_Case;
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (Item'Access);
-      S.Add_Test (Fixture_Item'Access);
       return S;
    end Suite;
    function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
-   Reporter     : AUnit.Reporter.Text.Text_Reporter;
+   Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
    if Runner (Reporter) /= AUnit.Success then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);

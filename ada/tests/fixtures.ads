@@ -1,6 +1,5 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ricemath_Extreme;
-
 --  Test-only TSV reader and replay. Float arithmetic is outside SPARK.
 
 package Fixtures
@@ -18,7 +17,6 @@ is
    procedure Add_Line (Result : in out Table; Line : String; N : Positive);
    function Read (Path : String) return Table;
    function Field (Item : Row; Index : Positive) return String;
-   function Column (Item : Table; Name : String) return Natural;
    function Number (Item : String) return Long_Float;
    generic
       type Real is digits <>;

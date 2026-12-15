@@ -9,16 +9,6 @@ is
    package F64 is new Ricemath_Extreme.Float_Helpers (Long_Float);
    function Field (Item : Row; Index : Positive) return String
    is (Item.Element (Index));
-   function Column (Item : Table; Name : String) return Natural is
-   begin
-      for I in Item.Columns.First_Index .. Item.Columns.Last_Index loop
-         if Field (Item.Columns, I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Column;
-
    procedure Add_Line (Result : in out Table; Line : String; N : Positive) is
       Parts : Row;
       Start : Positive := Line'First;
@@ -45,7 +35,6 @@ is
          Result.Rows.Append (Parts);
       end if;
    end Add_Line;
-
    function Read (Path : String) return Table is
       use Ada.Text_IO;
       File   : File_Type;
@@ -69,7 +58,6 @@ is
          end if;
          raise;
    end Read;
-
    function Number (Item : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Item);
    begin
@@ -82,7 +70,6 @@ is
       end if;
       return Long_Float'Value (Item);
    end Number;
-
    package body Checks is
       package Math is new Ricemath_Extreme.Float_Helpers (Real);
       function Check (Item : Row; Got : Types.Result) return Boolean is

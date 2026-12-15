@@ -7,7 +7,6 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    subtype Extended is Long_Long_Float;
    package Wide is new Ada.Numerics.Generic_Elementary_Functions (Extended);
-
    function Nonfinite (Numerator : Real) return Real;
    function Nonfinite (Numerator : Real) return Real is
       Z : Real := 0.0;
@@ -24,7 +23,6 @@ is
    is (if X < 0.0 then Nan else Math.Sqrt (X));
    function Ln (X : Real) return Real
    is (if X = 0.0 then -Infinity elsif X < 0.0 then Nan else Math.Log (X));
-
    function Exp (X : Real) return Real is
    begin
       return Math.Exp (X);
@@ -32,7 +30,6 @@ is
       when Constraint_Error =>
          return Infinity;
    end Exp;
-
    function Exp_M1 (X : Real) return Real is
       Term : Real := X;
       Sum  : Real := X;
@@ -47,7 +44,6 @@ is
       end loop;
       return Sum;
    end Exp_M1;
-
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
@@ -58,7 +54,6 @@ is
       end if;
       return Ln (U) * (X / (U - 1.0));
    end Ln_1p;
-
    function Powf (X, Y : Real) return Real is
    begin
       if Y = 0.0 then
@@ -79,7 +74,6 @@ is
       when Constraint_Error =>
          return Infinity;
    end Powf;
-
    function Ln_Gamma (X : Real) return Real is
       --  Recurrence to 32, then the Stirling series in extra precision.
       --  Coefficients are Bernoulli numbers divided by n * (n - 1).
