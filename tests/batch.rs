@@ -194,6 +194,13 @@ fn edge_lanes_have_scalar_bits() {
     edge_lanes::<f32>();
 }
 
+/// Without the feature the kernel is the scalar kernel.
+#[cfg(not(feature = "simd"))]
+#[test]
+fn default_build_uses_the_scalar_kernel() {
+    assert_eq!(batch_kernel(), "scalar");
+}
+
 /// Both kernels give the bits of the scalar function. Only this test uses the hook.
 #[cfg(feature = "simd")]
 #[test]
