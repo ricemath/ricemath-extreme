@@ -103,10 +103,13 @@ This example shows an error. The period must be above 1, so the call gives `Erro
 
 ```rust
 use ricemath_extreme::{Error, gev_return_level};
-// A return period of 0.5 blocks has no meaning: the period must be above 1.
+// A return period of 0.5 blocks has no meaning: the period must be
+// above 1.
 match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
     Ok(level) => println!("return level: {level}"),
-    Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+    Err(Error::InvalidInput { name, reason }) => {
+        println!("bad input {name}: {reason}");
+    }
     Err(error) => return Err(error),
 }
 ```
@@ -139,35 +142,33 @@ All functions return `Result<_, Error>`.
 `LMoments` contains `l1`, `l2` and `l3` in `U`, and the dimensionless L-skewness `t3`.
 Log densities use the density in the unit `1/U`. If you change the unit, their values change.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`gev_cdf`](#gev_cdf) | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Lower-tail probability. |
-| [`gev_fit_mle`](#gev_fit_mle) | Params (U; shape dimensionless) | data (U) | GEV: Maximum likelihood; at least 3 values, any order. |
-| [`gev_fit_pwm`](#gev_fit_pwm) | Params (U; shape dimensionless) | sorted data (U) | GEV: Hosking PWM / L-moment method; at least 3 values. |
-| [`gev_l_moments`](#gev_l_moments) | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
-| [`gev_ln_pdf`](#gev_ln_pdf) | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GEV: NoValue outside support. |
-| [`gev_log_likelihood`](#gev_log_likelihood) | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GEV: At least 1 value, any order; support required. |
-| [`gev_mean`](#gev_mean) | Mean (U) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1. |
-| [`gev_pdf`](#gev_pdf) | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GEV: Zero outside support. |
-| [`gev_quantile`](#gev_quantile) | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GEV: Unbounded endpoints return NoValue. |
-| [`gev_return_level`](#gev_return_level) | Return level (U) | period (blocks); loc, scale (U); shape (dimensionless) | Exceedance probability 1 / period; period > 1. |
-| [`gev_sf`](#gev_sf) | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GEV: Compute the upper tail directly. |
-| [`gev_variance`](#gev_variance) | Variance (U²) | loc, scale (U); shape (dimensionless) | GEV: Finite only for shape < 1/2. |
-| [`gpd_cdf`](#gpd_cdf) | Cumulative probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Lower-tail probability. |
-| [`gpd_fit_mle`](#gpd_fit_mle) | Params (U; shape dimensionless) | data (U); threshold (U) | GPD: Maximum likelihood; at least 3 values, any order. |
-| [`gpd_fit_pwm`](#gpd_fit_pwm) | Params (U; shape dimensionless) | sorted data (U); threshold (U) | GPD: Hosking PWM / L-moment method; at least 3 values. |
-| [`gpd_l_moments`](#gpd_l_moments) | LMoments (U; t3 dimensionless) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
-| [`gpd_ln_pdf`](#gpd_ln_pdf) | Log density (ln of density in 1/U) | x, loc, scale (U); shape (dimensionless) | GPD: NoValue outside support. |
-| [`gpd_log_likelihood`](#gpd_log_likelihood) | Sum of log densities (ln of densities in 1/U) | data, loc, scale (U); shape (dimensionless) | GPD: At least 1 value, any order; support required. |
-| [`gpd_mean`](#gpd_mean) | Mean (U) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1. |
-| [`gpd_mean_excess`](#gpd_mean_excess) | Conditional mean excess (U) | level, threshold, scale (U); shape (dimensionless) | Mean residual life; level >= threshold, shape < 1. |
-| [`gpd_pdf`](#gpd_pdf) | Density (1/U) | x, loc, scale (U); shape (dimensionless) | GPD: Zero outside support. |
-| [`gpd_quantile`](#gpd_quantile) | Quantile (U) | p (dimensionless); loc, scale (U); shape (dimensionless) | GPD: Unbounded endpoints return NoValue. |
-| [`gpd_return_level`](#gpd_return_level) | Return level (U) | period (observations), rate (dimensionless); threshold, scale (U); shape (dimensionless) | Requires period > 0, 0 < rate <= 1, period * rate >= 1. |
-| [`gpd_sf`](#gpd_sf) | Survival probability (dimensionless) | x, loc, scale (U); shape (dimensionless) | GPD: Compute the upper tail directly. |
-| [`gpd_variance`](#gpd_variance) | Variance (U²) | loc, scale (U); shape (dimensionless) | GPD: Finite only for shape < 1/2. |
-| [`mean_excess`](#mean_excess) | Sample mean excess (U) | data, threshold (U) | Mean of x - threshold for x > threshold; any order. |
-| [`sample_l_moments`](#sample_l_moments) | LMoments (U; t3 dimensionless) | sorted data (U) | Unbiased sample L-moments; at least 3 values. |
+- [`gev_cdf`](#gev_cdf): returns Cumulative probability (dimensionless); inputs x, loc, scale (U); shape (dimensionless). GEV: Lower-tail probability.
+- [`gev_fit_mle`](#gev_fit_mle): returns Params (U; shape dimensionless); inputs data (U). GEV: Maximum likelihood; at least 3 values, any order.
+- [`gev_fit_pwm`](#gev_fit_pwm): returns Params (U; shape dimensionless); inputs sorted data (U). GEV: Hosking PWM / L-moment method; at least 3 values.
+- [`gev_l_moments`](#gev_l_moments): returns LMoments (U; t3 dimensionless); inputs loc, scale (U); shape (dimensionless). GEV: Finite only for shape < 1.
+- [`gev_ln_pdf`](#gev_ln_pdf): returns Log density (ln of density in 1/U); inputs x, loc, scale (U); shape (dimensionless). GEV: NoValue outside support.
+- [`gev_log_likelihood`](#gev_log_likelihood): returns Sum of log densities (ln of densities in 1/U); inputs data, loc, scale (U); shape (dimensionless). GEV: At least 1 value, any order; support required.
+- [`gev_mean`](#gev_mean): returns Mean (U); inputs loc, scale (U); shape (dimensionless). GEV: Finite only for shape < 1.
+- [`gev_pdf`](#gev_pdf): returns Density (1/U); inputs x, loc, scale (U); shape (dimensionless). GEV: Zero outside support.
+- [`gev_quantile`](#gev_quantile): returns Quantile (U); inputs p (dimensionless); loc, scale (U); shape (dimensionless). GEV: Unbounded endpoints return NoValue.
+- [`gev_return_level`](#gev_return_level): returns Return level (U); inputs period (blocks); loc, scale (U); shape (dimensionless). Exceedance probability 1 / period; period > 1.
+- [`gev_sf`](#gev_sf): returns Survival probability (dimensionless); inputs x, loc, scale (U); shape (dimensionless). GEV: Compute the upper tail directly.
+- [`gev_variance`](#gev_variance): returns Variance (U²); inputs loc, scale (U); shape (dimensionless). GEV: Finite only for shape < 1/2.
+- [`gpd_cdf`](#gpd_cdf): returns Cumulative probability (dimensionless); inputs x, loc, scale (U); shape (dimensionless). GPD: Lower-tail probability.
+- [`gpd_fit_mle`](#gpd_fit_mle): returns Params (U; shape dimensionless); inputs data (U); threshold (U). GPD: Maximum likelihood; at least 3 values, any order.
+- [`gpd_fit_pwm`](#gpd_fit_pwm): returns Params (U; shape dimensionless); inputs sorted data (U); threshold (U). GPD: Hosking PWM / L-moment method; at least 3 values.
+- [`gpd_l_moments`](#gpd_l_moments): returns LMoments (U; t3 dimensionless); inputs loc, scale (U); shape (dimensionless). GPD: Finite only for shape < 1.
+- [`gpd_ln_pdf`](#gpd_ln_pdf): returns Log density (ln of density in 1/U); inputs x, loc, scale (U); shape (dimensionless). GPD: NoValue outside support.
+- [`gpd_log_likelihood`](#gpd_log_likelihood): returns Sum of log densities (ln of densities in 1/U); inputs data, loc, scale (U); shape (dimensionless). GPD: At least 1 value, any order; support required.
+- [`gpd_mean`](#gpd_mean): returns Mean (U); inputs loc, scale (U); shape (dimensionless). GPD: Finite only for shape < 1.
+- [`gpd_mean_excess`](#gpd_mean_excess): returns Conditional mean excess (U); inputs level, threshold, scale (U); shape (dimensionless). Mean residual life; level >= threshold, shape < 1.
+- [`gpd_pdf`](#gpd_pdf): returns Density (1/U); inputs x, loc, scale (U); shape (dimensionless). GPD: Zero outside support.
+- [`gpd_quantile`](#gpd_quantile): returns Quantile (U); inputs p (dimensionless); loc, scale (U); shape (dimensionless). GPD: Unbounded endpoints return NoValue.
+- [`gpd_return_level`](#gpd_return_level): returns Return level (U); inputs period (observations), rate (dimensionless); threshold, scale (U); shape (dimensionless). Requires period > 0, 0 < rate <= 1, period * rate >= 1.
+- [`gpd_sf`](#gpd_sf): returns Survival probability (dimensionless); inputs x, loc, scale (U); shape (dimensionless). GPD: Compute the upper tail directly.
+- [`gpd_variance`](#gpd_variance): returns Variance (U²); inputs loc, scale (U); shape (dimensionless). GPD: Finite only for shape < 1/2.
+- [`mean_excess`](#mean_excess): returns Sample mean excess (U); inputs data, threshold (U). Mean of x - threshold for x > threshold; any order.
+- [`sample_l_moments`](#sample_l_moments): returns LMoments (U; t3 dimensionless); inputs sorted data (U). Unbiased sample L-moments; at least 3 values.
 
 The shape follows Coles: `xi > 0` gives a heavy upper tail.
 At `xi = 0`, the GEV is Gumbel and the GPD is exponential.
@@ -207,17 +208,20 @@ For the GPD, `loc` is the known threshold. The fitted `Params.loc` keeps that th
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_pdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The density, in 1 / (data unit). It is 0 beyond the end of the curve.
 
@@ -246,17 +250,20 @@ println!("{density:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_ln_pdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The log of the density (no unit).
 
@@ -285,17 +292,20 @@ println!("{score:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_cdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** A probability from 0 to 1.
 
@@ -323,17 +333,20 @@ println!("{probability:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_sf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** A probability from 0 to 1.
 
@@ -361,17 +374,20 @@ println!("{probability:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_quantile<T: Float>(
+    p: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | none | The cumulative probability. | From 0 to 1, with 0 and 1 allowed. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `p`: type `T`; unit: none. The cumulative probability. Limits: From 0 to 1, with 0 and 1 allowed.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The value (data unit) that a block maximum stays below with probability `p`.
 
@@ -400,17 +416,20 @@ println!("{value:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_pdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The density, in 1 / (data unit). It is 0 below `loc` and beyond the top limit.
 
@@ -438,17 +457,20 @@ println!("{density:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_ln_pdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The log of the density (no unit).
 
@@ -477,17 +499,20 @@ println!("{score:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_cdf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** A probability from 0 to 1. It is 0 below `loc` and 1 beyond the top limit.
 
@@ -515,17 +540,20 @@ println!("{probability:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_sf<T: Float>(
+    x: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` | data unit | The value to look at. | Finite. |
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `x`: type `T`; unit: data unit. The value to look at. Limits: Finite.
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** A probability from 0 to 1. It is 1 below `loc` and 0 beyond the top limit.
 
@@ -553,17 +581,20 @@ println!("{probability:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_quantile<T: Float>(
+    p: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | none | The cumulative probability. | From 0 to 1, with 0 and 1 allowed. |
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `p`: type `T`; unit: none. The cumulative probability. Limits: From 0 to 1, with 0 and 1 allowed.
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The value (data unit) that an excess stays below with probability `p`.
 
@@ -592,16 +623,18 @@ println!("{value:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_mean<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1.
 
 - **Result:** The mean (data unit).
 
@@ -630,16 +663,18 @@ println!("{mean:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_variance<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1/2. |
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1/2.
 
 - **Result:** The variance (data unit squared).
 
@@ -668,16 +703,18 @@ println!("{variance:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_mean<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1.
 
 - **Result:** The mean (data unit).
 
@@ -706,16 +743,18 @@ println!("{mean:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_variance<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1/2. |
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1/2.
 
 - **Result:** The variance (data unit squared).
 
@@ -744,27 +783,27 @@ println!("{variance:.6}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+pub fn gev_l_moments<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<LMoments<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1.
 
 - **Result:** The four L-moment fields, in data units except `t3`.
 
 `LMoments<T>` has four public fields:
 
-| Field | Type | Unit | Meaning |
-|---|---|---|---|
-| `l1` | `T` | data unit | The first L-moment, which is the mean. |
-| `l2` | `T` | data unit | The second L-moment, which is the L-scale. It is above 0. |
-| `l3` | `T` | data unit | The third L-moment. |
-| `t3` | `T` | none | The L-skewness, between -1 and 1. |
+- `l1`: type `T`; unit: data unit. The first L-moment, which is the mean.
+- `l2`: type `T`; unit: data unit. The second L-moment, which is the L-scale. It is above 0.
+- `l3`: type `T`; unit: data unit. The third L-moment.
+- `t3`: type `T`; unit: none. The L-skewness, between -1 and 1.
 
 - **Errors:**
 
@@ -794,16 +833,18 @@ l1=11.3726 l2=1.5340 l3=0.3618 t3=0.2358
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error>
+pub fn gpd_l_moments<T: Float>(
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<LMoments<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `loc` | `T` | data unit | The threshold. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+- `loc`: type `T`; unit: data unit. The threshold. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1.
 
 - **Result:** The four L-moment fields, in data units except `t3`.
 
@@ -837,14 +878,14 @@ l1=12.2222 l2=1.1696 l3=0.4436 t3=0.3793
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error>
+pub fn sample_l_moments<T: Float>(
+    data: &[T],
+) -> Result<LMoments<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your sample, in ascending order. | At least 3 values, all finite. |
+- `data`: type `&[T]`; unit: data unit. Your sample, in ascending order. Limits: At least 3 values, all finite.
 
 - **Result:** The four L-moment fields.
 
@@ -861,7 +902,8 @@ The fields of `LMoments<T>` are in the section of [`gev_l_moments`](#gev_l_momen
 use ricemath_extreme::sample_l_moments;
 // Yearly maximum river levels in metres, in ascending order.
 let data = [
-    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6,
+    18.9,
 ];
 let moments = sample_l_moments(&data)?;
 println!(
@@ -887,19 +929,15 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your block maxima, in ascending order. | At least 3 values, all finite. |
+- `data`: type `&[T]`; unit: data unit. Your block maxima, in ascending order. Limits: At least 3 values, all finite.
 
 - **Result:** The fitted `loc`, `scale` and `shape`.
 
 `Params<T>` has three public fields:
 
-| Field | Type | Unit | Meaning |
-|---|---|---|---|
-| `loc` | `T` | data unit | The location. For a GPD it is the threshold. |
-| `scale` | `T` | data unit | The scale. It is above 0. |
-| `shape` | `T` | none | The shape `xi`. |
+- `loc`: type `T`; unit: data unit. The location. For a GPD it is the threshold.
+- `scale`: type `T`; unit: data unit. The scale. It is above 0.
+- `shape`: type `T`; unit: none. The shape `xi`.
 
 - **Errors:**
 
@@ -912,7 +950,8 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 use ricemath_extreme::gev_fit_pwm;
 // Yearly maximum river levels in metres, in ascending order.
 let data = [
-    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6, 18.9,
+    8.1_f64, 9.0, 9.4, 9.9, 10.3, 10.8, 11.2, 11.9, 12.7, 13.8, 15.6,
+    18.9,
 ];
 let fit = gev_fit_pwm(&data)?;
 println!(
@@ -933,15 +972,16 @@ loc=10.1850 scale=2.0718 shape=0.1715
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+pub fn gpd_fit_pwm<T: Float>(
+    data: &[T],
+    threshold: T,
+) -> Result<Params<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your values, in ascending order. | At least 3 values, all finite and all at least the threshold. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+- `data`: type `&[T]`; unit: data unit. Your values, in ascending order. Limits: At least 3 values, all finite and all at least the threshold.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
 
 - **Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
 
@@ -956,7 +996,8 @@ The fields of `Params<T>` are in the section of [`gev_fit_pwm`](#gev_fit_pwm).
 
 ```rust
 use ricemath_extreme::gpd_fit_pwm;
-// Rainfall in mm that passed the threshold of 10 mm, in ascending order.
+// Rainfall in mm that passed the threshold of 10 mm, in ascending
+// order.
 let data = [10.4_f64, 10.9, 11.5, 12.2, 13.1, 14.3, 16.0, 19.2];
 let fit = gpd_fit_pwm(&data, 10.0)?;
 println!(
@@ -982,9 +1023,7 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your block maxima, in any order. | At least 3 values, all finite, not all equal. |
+- `data`: type `&[T]`; unit: data unit. Your block maxima, in any order. Limits: At least 3 values, all finite, not all equal.
 
 - **Result:** The fitted `loc`, `scale` and `shape`.
 
@@ -1002,7 +1041,8 @@ The fields of `Params<T>` are in the section of [`gev_fit_pwm`](#gev_fit_pwm).
 use ricemath_extreme::gev_fit_mle;
 // Yearly maximum river levels in metres, in any order.
 let data = [
-    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8,
+    11.9,
 ];
 let fit = gev_fit_mle(&data)?;
 println!(
@@ -1023,15 +1063,16 @@ loc=10.3078 scale=1.9512 shape=0.1723
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error>
+pub fn gpd_fit_mle<T: Float>(
+    data: &[T],
+    threshold: T,
+) -> Result<Params<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your values, in any order. | At least 3 values, all finite and all at least the threshold, not all equal. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+- `data`: type `&[T]`; unit: data unit. Your values, in any order. Limits: At least 3 values, all finite and all at least the threshold, not all equal.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
 
 - **Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
 
@@ -1068,17 +1109,20 @@ loc=10.0000 scale=5.1308 shape=-0.4417
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_log_likelihood<T: Float>(
+    data: &[T],
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your block maxima, in any order. | At least 1 value, all finite. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `data`: type `&[T]`; unit: data unit. Your block maxima, in any order. Limits: At least 1 value, all finite.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The score (no unit).
 
@@ -1092,7 +1136,8 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 ```rust
 use ricemath_extreme::gev_log_likelihood;
 let data = [
-    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8, 11.9,
+    11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8,
+    11.9,
 ];
 let score = gev_log_likelihood(&data, 10.0, 2.0, 0.1)?;
 println!("{score:.4}");
@@ -1110,17 +1155,20 @@ println!("{score:.4}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_log_likelihood<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_log_likelihood<T: Float>(
+    data: &[T],
+    threshold: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your values, in any order. | At least 1 value, all finite and all inside the range of the curve. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `data`: type `&[T]`; unit: data unit. Your values, in any order. Limits: At least 1 value, all finite and all inside the range of the curve.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The score (no unit).
 
@@ -1150,17 +1198,20 @@ println!("{score:.4}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gev_return_level<T: Float>(
+    period: T,
+    loc: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `period` | `T` | number of blocks, such as years | The return period, as a count of blocks. | Finite, above 1. |
-| `loc` | `T` | data unit | Where the curve sits. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `period`: type `T`; unit: number of blocks, such as years. The return period, as a count of blocks. Limits: Finite, above 1.
+- `loc`: type `T`; unit: data unit. Where the curve sits. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The return level (data unit).
 
@@ -1189,18 +1240,22 @@ println!("{level:.4}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_return_level<T: Float>(
+    period: T,
+    rate: T,
+    threshold: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `period` | `T` | number of observations | The return period, as a count of observations. | Finite, above 0. |
-| `rate` | `T` | none | The share of observations above the threshold. | Finite, above 0, at most 1. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite. |
+- `period`: type `T`; unit: number of observations. The return period, as a count of observations. Limits: Finite, above 0.
+- `rate`: type `T`; unit: none. The share of observations above the threshold. Limits: Finite, above 0, at most 1.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite.
 
 - **Result:** The return level (data unit).
 
@@ -1213,7 +1268,8 @@ pub fn gpd_return_level<T: Float>(period: T, rate: T, threshold: T, scale: T, sh
 
 ```rust
 use ricemath_extreme::gpd_return_level;
-// 365 observations per year, 5 % of them above the threshold: a 100-year level.
+// 365 observations per year, 5 % of them above the threshold: a
+// 100-year level.
 let level = gpd_return_level(36500.0_f64, 0.05, 10.0, 2.0, 0.1)?;
 println!("{level:.4}");
 ```
@@ -1230,15 +1286,16 @@ println!("{level:.4}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error>
+pub fn mean_excess<T: Float>(
+    data: &[T],
+    threshold: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | data unit | Your values, in any order. | At least 1 value, all finite. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
+- `data`: type `&[T]`; unit: data unit. Your values, in any order. Limits: At least 1 value, all finite.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
 
 - **Result:** The average excess (data unit).
 
@@ -1268,17 +1325,20 @@ println!("{excess:.4}");
 - **Call:** the Rust signature. `T` is `f32` or `f64`.
 
 ```rust
-pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error>
+pub fn gpd_mean_excess<T: Float>(
+    level: T,
+    threshold: T,
+    scale: T,
+    shape: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `level` | `T` | data unit | The level above which the excess is measured. | Finite, at least the threshold. |
-| `threshold` | `T` | data unit | The high value that you chose. | Finite. |
-| `scale` | `T` | data unit | How wide the curve is. | Finite, above 0. |
-| `shape` | `T` | none | How heavy the tail is. | Finite, below 1. |
+- `level`: type `T`; unit: data unit. The level above which the excess is measured. Limits: Finite, at least the threshold.
+- `threshold`: type `T`; unit: data unit. The high value that you chose. Limits: Finite.
+- `scale`: type `T`; unit: data unit. How wide the curve is. Limits: Finite, above 0.
+- `shape`: type `T`; unit: none. How heavy the tail is. Limits: Finite, below 1.
 
 - **Result:** The average excess (data unit).
 
