@@ -1,11 +1,11 @@
 """One-off: build the tested copies of the README Rust examples inside tests/doc_examples.rs."""
-import re
 import sys
+from pathlib import Path
 
 root = sys.argv[1]
-readme = open(root + "/README.md", encoding="utf-8").read()
+readme = Path(root + "/README.md").read_text(encoding="utf-8")
 path = root + "/tests/doc_examples.rs"
-src = open(path, encoding="utf-8").read()
+src = Path(path).read_text(encoding="utf-8")
 
 marker_start = "// README-EXAMPLES-BEGIN\n"
 marker_end = "// README-EXAMPLES-END\n"
@@ -13,13 +13,16 @@ marker_end = "// README-EXAMPLES-END\n"
 blocks = [b.split("```", 1)[0] for b in readme.split("```rust\n")[1:]]
 out = [marker_start]
 out.append(
-    "// Each README Rust example has a copy here. `println!` writes to a buffer, so a test can compare\n"
+    "// Each README Rust example has a copy here. `println!` writes to a buffer, so a test can "
+    "compare\n"
     "// the printed text with the text block that follows the example in the README.\n"
     "use core::cell::RefCell;\n\n"
-    "thread_local! {\n    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };\n}\n\n"
+    "thread_local! {\n"
+    "    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };\n}\n\n"
     "macro_rules! println {\n    ($($arg:tt)*) => {{\n"
     "        PRINTED.with(|printed| {\n            let mut printed = printed.borrow_mut();\n"
-    "            printed.push_str(&format!($($arg)*));\n            printed.push('\\n');\n        })\n    }};\n}\n\n"
+    "            printed.push_str(&format!($($arg)*));\n"
+    "            printed.push('\\n');\n        })\n    }};\n}\n\n"
 )
 table = []
 for index, body in enumerate(blocks, start=1):
@@ -29,7 +32,8 @@ for index, body in enumerate(blocks, start=1):
         continue
     indented = "".join("    " + line + "\n" for line in body.splitlines())
     out.append(
-        f"pub fn readme_block_{index}() -> Result<(), ricemath_extreme::Error> {{\n{indented}    Ok(())\n}}\n\n"
+        f"pub fn readme_block_{index}() -> Result<(), ricemath_extreme::Error> "
+        f"{{\n{indented}    Ok(())\n}}\n\n"
     )
     table.append(index)
 out.append(
@@ -49,5 +53,5 @@ else:
     old_start = src.index("#[test]\nfn readme_block_1()")
     old_end = src.index("#[test]\nfn readme_sections_and_complete_root_function_index")
     src = src[:old_start] + generated + src[old_end:]
-open(path, "w", encoding="utf-8").write(src)
+Path(path).write_text(src, encoding="utf-8")
 print(len(table), "examples")
