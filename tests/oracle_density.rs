@@ -4,10 +4,7 @@ use std::process::Command;
 
 /// True when `python3` runs; the tests of the repository tools skip with a reason when it does not.
 fn python_available() -> bool {
-    std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok()
+    Command::new("python3").arg("--version").output().is_ok()
 }
 
 #[test]
