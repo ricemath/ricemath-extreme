@@ -75,7 +75,7 @@ else
 with "aunit";
 with "$PWD/ada/ricemath_extreme.gpr";
 project Tests is
-   for Source_Dirs use ("$PWD/ada/tests");
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/examples");
    for Object_Dir use "$ADA_OBJ/tests";
    for Exec_Dir use "$ADA_OBJ/tests";
    for Main use ("test_runner.adb");
@@ -83,6 +83,11 @@ project Tests is
 end Tests;
 ADA_TEST_PROJECT
     gprbuild -j2 -P "$ADA_OBJ/tests.gpr" -p -q "$ADA_X"
+    if command -v go >/dev/null 2>&1; then
+      GOMAXPROCS=2 go run -p=2 ada/tests/reference.go > "$ADA_OBJ/math.tsv"
+    else
+      fail "Go is required for the independent Ada math checks"
+    fi
     "$ADA_OBJ/tests/test_runner"
   fi
 fi
