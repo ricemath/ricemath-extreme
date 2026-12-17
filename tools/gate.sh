@@ -5,7 +5,7 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 # Tool caches live in the build tree: a home cache can reject writes.
@@ -63,7 +63,7 @@ step() { printf '\n== %s\n' "$*"; }
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$tool"
 done
@@ -73,6 +73,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'quit(status=if (requireNamespace("testthat", quietly=TRUE)) 0L else 1L)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
@@ -669,5 +670,17 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_extreme.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps took $((SECONDS - XLL_START)) seconds"
+
+step "R: build the package and replay native results with testthat (r/)"
+cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+mkdir -p target/r/lib
+cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/r/fixture_results.tsv
+export RICEMATH_CAPI_INCLUDE="$PWD/capi/include"
+export RICEMATH_CAPI_LIBDIR="$PWD/target/release"
+R CMD INSTALL --library="$PWD/target/r/lib" r
+export R_LIBS="$PWD/target/r/lib${R_LIBS:+:$R_LIBS}"
+export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RICEMATH_EXTREME_RESULTS="$PWD/target/r/fixture_results.tsv"
+Rscript r/tests/run.R
 
 printf '\nGATE GREEN\n'
