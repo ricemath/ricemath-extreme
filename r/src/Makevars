@@ -1,0 +1,4 @@
+RICEMATH_CAPI_INCLUDE ?= ../../capi/include
+RICEMATH_CAPI_LIBDIR ?= ../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = -L$(RICEMATH_CAPI_LIBDIR) -Wl,-rpath,$(abspath $(RICEMATH_CAPI_LIBDIR)) -lricemath_extreme_capi
