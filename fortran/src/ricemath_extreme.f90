@@ -2161,6 +2161,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_double, ieee_quiet_nan)
+    if (r < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'r', status, detail)
+      return
+    end if
     status = int(c_gev_r_largest_log_likelihood(data, size(data, kind=c_size_t), int(r, &
         c_size_t), loc, scale, shape, out, detail))
   end subroutine gev_r_largest_log_likelihood
@@ -2176,6 +2180,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_float, ieee_quiet_nan)
+    if (r < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'r', status, detail)
+      return
+    end if
     status = int(c_gev_r_largest_log_likelihood_f32(data, size(data, kind=c_size_t), int(r, &
         c_size_t), loc, scale, shape, out, detail))
   end subroutine gev_r_largest_log_likelihood_f32
@@ -2546,6 +2554,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = 0_c_size_t
+    if (run < 0) then
+      call reject(rm_invalid_input + 256 * 4, 'run', status, detail)
+      return
+    end if
     status = int(c_runs_cluster_count(data, size(data, kind=c_size_t), threshold, int(run, &
         c_size_t), out, detail))
   end subroutine runs_cluster_count
@@ -2559,6 +2571,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = 0_c_size_t
+    if (run < 0) then
+      call reject(rm_invalid_input + 256 * 4, 'run', status, detail)
+      return
+    end if
     status = int(c_runs_cluster_count_f32(data, size(data, kind=c_size_t), threshold, int(run, &
         c_size_t), out, detail))
   end subroutine runs_cluster_count_f32
@@ -2572,6 +2588,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_double, ieee_quiet_nan)
+    if (run < 0) then
+      call reject(rm_invalid_input + 256 * 4, 'run', status, detail)
+      return
+    end if
     status = int(c_runs_extremal_index(data, size(data, kind=c_size_t), threshold, int(run, &
         c_size_t), out, detail))
   end subroutine runs_extremal_index
@@ -2585,6 +2605,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_float, ieee_quiet_nan)
+    if (run < 0) then
+      call reject(rm_invalid_input + 256 * 4, 'run', status, detail)
+      return
+    end if
     status = int(c_runs_extremal_index_f32(data, size(data, kind=c_size_t), threshold, int(run, &
         c_size_t), out, detail))
   end subroutine runs_extremal_index_f32
@@ -2621,6 +2645,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_double, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_hill_estimator(data, size(data, kind=c_size_t), int(k, c_size_t), out, detail))
   end subroutine hill_estimator
 
@@ -2632,6 +2660,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_float, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_hill_estimator_f32(data, size(data, kind=c_size_t), int(k, c_size_t), out, &
         detail))
   end subroutine hill_estimator_f32
@@ -2644,6 +2676,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_double, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_moment_estimator(data, size(data, kind=c_size_t), int(k, c_size_t), out, detail))
   end subroutine moment_estimator
 
@@ -2655,6 +2691,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_float, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_moment_estimator_f32(data, size(data, kind=c_size_t), int(k, c_size_t), out, &
         detail))
   end subroutine moment_estimator_f32
@@ -2667,6 +2707,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_double, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_pickands_estimator(data, size(data, kind=c_size_t), int(k, c_size_t), out, &
         detail))
   end subroutine pickands_estimator
@@ -2679,6 +2723,10 @@ contains
     integer, intent(out) :: status
     type(error_detail), intent(inout), optional :: detail
     out = ieee_value(0.0_c_float, ieee_quiet_nan)
+    if (k < 0) then
+      call reject(rm_invalid_input + 256 * 3, 'k', status, detail)
+      return
+    end if
     status = int(c_pickands_estimator_f32(data, size(data, kind=c_size_t), int(k, c_size_t), out, &
         detail))
   end subroutine pickands_estimator_f32
@@ -2715,6 +2763,26 @@ contains
     character(len=:), allocatable :: text
     text = from_pointer(c_version())
   end function library_version
+
+  ! A negative count never reaches the library: size_t has no sign.
+  subroutine reject(code, name, status, detail)
+    integer, intent(in) :: code
+    character(len=*), intent(in) :: name
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    character(len=*), parameter :: text = 'must not be negative'
+    integer :: i
+    status = code
+    if (.not. present(detail)) return
+    detail = error_detail()
+    detail%code = int(code, c_int32_t)
+    do i = 1, len(name)
+      detail%field(i) = name(i:i)
+    end do
+    do i = 1, len(text)
+      detail%reason(i) = text(i:i)
+    end do
+  end subroutine reject
 
   function from_chars(chars) result(text)
     character(kind=c_char), intent(in) :: chars(:)

@@ -538,18 +538,18 @@ An information matrix is a 2 by 2 or 3 by 3 array.
 | `call gpd_observed_information(data, threshold, scale, shape, out, status [, detail])` | The GPD observed information, 4 values row by row in scale, shape order. |
 | `call gpd_profile_log_likelihood(data, threshold, shape, out, status [, detail])` | The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood. |
 | `call gpd_shape_profile_interval(data, threshold, critical, out, status [, detail])` | The GPD shape profile interval, 2 values: lower and upper shape. |
-| `call gev_l_kurtosis(shape, out, status [, detail])` | The gev l kurtosis result. |
-| `call gpd_l_kurtosis(shape, out, status [, detail])` | The gpd l kurtosis result. |
-| `call gev_return_period(level, loc, scale, shape, out, status [, detail])` | The gev return period result. |
-| `call gpd_return_period(level, rate, threshold, scale, shape, out, status [, detail])` | The gpd return period result. |
-| `call gev_return_level_interval(period, loc, scale, shape, cov, z, out, status [, detail])` | The gev return level interval result. |
-| `call gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z, out, status [, detail])` | The gpd return level interval result. |
-| `call runs_cluster_count(data, threshold, run, out, status [, detail])` | The runs cluster count result. |
-| `call runs_extremal_index(data, threshold, run, out, status [, detail])` | The runs extremal index result. |
-| `call intervals_extremal_index(data, threshold, out, status [, detail])` | The intervals extremal index result. |
-| `call hill_estimator(data, k, out, status [, detail])` | The hill estimator result. |
-| `call moment_estimator(data, k, out, status [, detail])` | The moment estimator result. |
-| `call pickands_estimator(data, k, out, status [, detail])` | The pickands estimator result. |
+| `call gev_l_kurtosis(shape, out, status [, detail])` | The L-kurtosis of a GEV curve (no unit). The shape must be below 1. |
+| `call gpd_l_kurtosis(shape, out, status [, detail])` | The L-kurtosis of a GPD curve (no unit). The shape must be below 1. |
+| `call gev_return_period(level, loc, scale, shape, out, status [, detail])` | The number of blocks between block maxima that pass a level. |
+| `call gpd_return_period(level, rate, threshold, scale, shape, out, status [, detail])` | The number of observations between values that pass a level. |
+| `call gev_return_level_interval(period, loc, scale, shape, cov, z, out, status [, detail])` | The lower and upper end of an interval around a GEV return level. |
+| `call gpd_return_level_interval(period, rate, threshold, scale, shape, cov, z, out, status [, detail])` | The lower and upper end of an interval around a GPD return level. |
+| `call runs_cluster_count(data, threshold, run, out, status [, detail])` | The number of clusters above the threshold, by the runs method. |
+| `call runs_extremal_index(data, threshold, run, out, status [, detail])` | The extremal index (how much large values cluster), by the runs method. |
+| `call intervals_extremal_index(data, threshold, out, status [, detail])` | The extremal index, from the times between large values. |
+| `call hill_estimator(data, k, out, status [, detail])` | The Hill estimate of the tail shape from the k largest values. |
+| `call moment_estimator(data, k, out, status [, detail])` | The moment estimate of the tail shape from the k largest values. |
+| `call pickands_estimator(data, k, out, status [, detail])` | The Pickands estimate of the tail shape from the k largest values. |
 
 `library_version()` gives the version of the C library.
 
