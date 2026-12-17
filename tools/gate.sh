@@ -694,8 +694,8 @@ cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example f
   cd fortran
   export LIBRARY_PATH="$PWD/../target/release" LD_LIBRARY_PATH="$PWD/../target/release"
   export RICEMATH_EXTREME_RESULTS="$PWD/../target/fortran/fixture_results.tsv"
-  fpm test --build-dir ../target/fortran/build --flag "-Wall -Werror"
-  fpm run --build-dir ../target/fortran/build --flag "-Wall -Werror" --example quickstart > ../target/fortran/example.actual
+  fpm test --flag "-Wall -Werror"
+  fpm run --flag "-Wall -Werror" --example quickstart > ../target/fortran/example.actual
 )
 # The README shows the example and its output as they are.
 for block in source:fortran expected\ output:text; do
