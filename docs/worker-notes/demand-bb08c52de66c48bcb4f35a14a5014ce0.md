@@ -4,3 +4,4 @@ Find tracked compiler output, built libraries, scratch files, run logs, and abso
 Remove those generated files from the tree and ignore the same kinds in `.gitignore`.
 Keep sources and hand-written summaries. If a script or the gate reads a removed file, point it at a rebuild or drop the read.
 Do not copy lines from removed files into new text. Then run `tools/gate.sh`.
+- 2026-12-17T15:24:23Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-bb08c52de66c48bcb4f35a14a5014ce0.md.
