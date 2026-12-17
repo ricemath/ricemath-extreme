@@ -31,6 +31,26 @@
     text = from_pointer(c_version())
   end function library_version
 
+  ! A negative count never reaches the library: size_t has no sign.
+  subroutine reject(code, name, status, detail)
+    integer, intent(in) :: code
+    character(len=*), intent(in) :: name
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    character(len=*), parameter :: text = 'must not be negative'
+    integer :: i
+    status = code
+    if (.not. present(detail)) return
+    detail = error_detail()
+    detail%code = int(code, c_int32_t)
+    do i = 1, len(name)
+      detail%field(i) = name(i:i)
+    end do
+    do i = 1, len(text)
+      detail%reason(i) = text(i:i)
+    end do
+  end subroutine reject
+
   function from_chars(chars) result(text)
     character(kind=c_char), intent(in) :: chars(:)
     character(len=:), allocatable :: text

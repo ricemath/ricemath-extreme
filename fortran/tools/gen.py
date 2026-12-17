@@ -100,6 +100,12 @@ def wrapper(comment: str, name: str, params: list) -> tuple[str, str]:
                 init.append(f"{arg} = 0_c_size_t")
             else:
                 init.append(f"{arg} = ieee_value(0.0_{kind[5:-1]}, ieee_quiet_nan)")
+    for position, (ctype, arg, pointer, _) in enumerate(params):
+        if ctype == "size_t" and not pointer and arg != "data_len":
+            code = f"rm_invalid_input + 256 * {position + 1}"
+            init += [f"if ({arg} < 0) then",
+                     f"  call reject({code}, '{arg}', status, detail)",
+                     "  return", "end if"]
     cnames = [p[1] for p in params] + ["detail"]
     interface = [
         f"    function c_{name}({', '.join(cnames)}) result(code) &",

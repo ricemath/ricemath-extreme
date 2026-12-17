@@ -27,14 +27,15 @@ program errors
   call check(ieee_is_nan(fit%loc) .and. ieee_is_nan(fit%shape), 'empty sample: NaN')
 
   unsorted = [3.0_c_double, 1.0_c_double, 2.0_c_double]
-  call gpd_fit_mle(unsorted, 0.0_c_double, fit, status)
+  call gev_fit_pwm(unsorted, fit, status)
   call check(status /= rm_ok, 'unsorted sample')
 
   call gev_observed_information(empty, 0.0_c_double, 1.0_c_double, 0.0_c_double, info, status)
   call check(status /= rm_ok .and. all(ieee_is_nan(info)), 'empty sample: matrix')
 
-  call runs_cluster_count(unsorted, 0.0_c_double, -1, clusters, status)
-  call check(status == rm_ok .or. clusters == 0, 'negative run length')
+  call runs_cluster_count(unsorted, 0.0_c_double, -1, clusters, status, detail)
+  call check(error_kind(status) == rm_invalid_input .and. clusters == 0, 'negative run: kind')
+  call check(error_field(detail) == 'run', 'negative run: field')
 
   call gev_cdf(12.0_c_double, 10.0_c_double, 2.0_c_double, 0.1_c_double, p, status, detail)
   call check(status == rm_ok .and. p > 0 .and. p < 1, 'a good call after the errors')
