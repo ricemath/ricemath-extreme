@@ -2323,8 +2323,7 @@ contains
         scale, shape, out, detail))
   end subroutine gpd_observed_information_f32
 
-  !> The GPD profile at a fixed shape, &
-      2 values: the maximizing scale and the profile log-likelihood.
+  !> The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood.
   subroutine gpd_profile_log_likelihood(data, threshold, shape, out, status, detail)
     real(c_double), intent(in) :: data(:)
     real(c_double), intent(in) :: threshold
@@ -2337,8 +2336,7 @@ contains
         out, detail))
   end subroutine gpd_profile_log_likelihood
 
-  !> The GPD profile at a fixed shape, &
-      2 values: the maximizing scale and the profile log-likelihood.
+  !> The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood.
   subroutine gpd_profile_log_likelihood_f32(data, threshold, shape, out, status, detail)
     real(c_float), intent(in) :: data(:)
     real(c_float), intent(in) :: threshold

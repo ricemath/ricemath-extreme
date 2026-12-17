@@ -24,7 +24,9 @@ KIND = {"double": "real(c_double)", "float": "real(c_float)", "size_t": "integer
 
 
 def wrap(line: str) -> str:
-    """Break a long free-form Fortran line at commas or blanks."""
+    """Break a long free-form Fortran line at commas or blanks. A comment stays whole."""
+    if line.lstrip().startswith("!"):
+        return line
     out = []
     indent = " " * (len(line) - len(line.lstrip()) + 4)
     while len(line) > 100:
