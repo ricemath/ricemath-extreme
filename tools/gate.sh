@@ -5,7 +5,7 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 # Tool caches live in the build tree: a home cache can reject writes.
