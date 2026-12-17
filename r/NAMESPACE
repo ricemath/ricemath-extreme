@@ -1,4 +1,4 @@
-useDynLib(ricemathextreme, .registration = FALSE)
+useDynLib(ricemathextreme, rm_call, rm_version, rm_names)
 export(ricemath_version)
 export(ricemath_function_names)
 export(sample_l_moments)

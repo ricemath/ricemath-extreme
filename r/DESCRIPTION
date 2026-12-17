@@ -1,0 +1,11 @@
+Package: ricemathextreme
+Type: Package
+Title: Extreme Value Distributions and Moments
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Description: Generalized extreme value and generalized Pareto distributions: density, distribution and quantile functions, return levels, L-moments, fits by probability weighted moments and by maximum likelihood, and tail index estimators. It calls the C library of ricemath-extreme.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: GNU make; the shared C library ricemath_extreme_capi
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
