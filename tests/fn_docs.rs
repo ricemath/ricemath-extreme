@@ -5,6 +5,14 @@ use std::io;
 use std::path::Path;
 use std::process::{Command, Output};
 
+/// True when `python3` runs; the tests of the repository tools skip with a reason when it does not.
+fn python_available() -> bool {
+    std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok()
+}
+
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 fn check(root: &Path) -> io::Result<Output> {
@@ -31,6 +39,10 @@ const FULL: &str = "/// A.\n/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let (ok, report) = check_source("bare", "/// A.\npub fn bare() {}\n")?;
     assert!(!ok);
     assert_eq!(
@@ -42,6 +54,10 @@ fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
 
 #[test]
 fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let source = format!(
         "{FULL}#[expect(\n    unused,\n    reason = \"x\"\n)]\npub fn f<F: Fn(u8) -> u8>(\n    \
          g: F,\n) -> Result<[u8; 2], ()> {{}}\n"
@@ -56,6 +72,10 @@ fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
 
 #[test]
 fn only_the_return_type_asks_for_errors() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let source = format!("{FULL}pub const fn f(g: fn() -> Result<(), ()>) -> u8 {{}}\n");
     let (ok, report) = check_source("argument", &source)?;
     assert!(ok, "{report}");
@@ -64,6 +84,10 @@ fn only_the_return_type_asks_for_errors() -> io::Result<()> {
 
 #[test]
 fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let fenced = "/// ```\n/// # Usage\n/// ```\n/// # Examples\n/// # See also\npub fn f() {}\n";
     let (ok, report) = check_source("fence", fenced)?;
     assert!(!ok);
@@ -76,6 +100,10 @@ fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<(
 
 #[test]
 fn a_tree_without_public_functions_fails() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let (ok, _) = check_source("empty", "pub(crate) fn f() {}\n")?;
     assert!(!ok);
     Ok(())
@@ -83,6 +111,10 @@ fn a_tree_without_public_functions_fails() -> io::Result<()> {
 
 #[test]
 fn the_crate_passes() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let out = check(Path::new(ROOT))?;
     let report = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{report}");

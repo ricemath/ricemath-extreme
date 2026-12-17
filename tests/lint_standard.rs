@@ -4,6 +4,14 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
+/// True when `python3` runs; the tests of the repository tools skip with a reason when it does not.
+fn python_available() -> bool {
+    std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok()
+}
+
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
 fn checker(self_test: bool) -> io::Result<Output> {
@@ -19,6 +27,10 @@ fn checker(self_test: bool) -> io::Result<Output> {
 
 #[test]
 fn given_repository_when_checked_then_configs_and_baselines_match() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let output = checker(false)?;
     assert!(
         output.status.success(),
@@ -32,6 +44,10 @@ fn given_repository_when_checked_then_configs_and_baselines_match() -> io::Resul
 
 #[test]
 fn given_valid_copy_when_mutated_then_lint_regressions_fail() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let output = checker(true)?;
     assert!(
         output.status.success(),
@@ -68,6 +84,10 @@ fn python_scan(source: &str, script: &str) -> io::Result<String> {
 
 #[test]
 fn given_simd_policy_when_formatted_then_only_the_guarded_exception_passes() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     let source = std::fs::read_to_string(Path::new(ROOT).join("src/lib.rs"))?;
     let script = "import pathlib, runpy, sys, tempfile; m = runpy.run_path(sys.argv[1]); \
                   directory = tempfile.TemporaryDirectory(); root = pathlib.Path(directory.name); \
@@ -92,6 +112,10 @@ fn given_simd_policy_when_formatted_then_only_the_guarded_exception_passes() -> 
 
 #[test]
 fn given_lint_attributes_when_scanned_then_count_lints_and_require_reasons() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     assert_eq!(
         scan("#![expect(dead_code, clippy::unwrap_used, reason = \"helper()\")]")?,
         "2\n"
@@ -107,6 +131,10 @@ fn given_lint_attributes_when_scanned_then_count_lints_and_require_reasons() -> 
 
 #[test]
 fn given_attribute_strings_when_scanned_then_only_lint_syntax_counts() -> io::Result<()> {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     for source in [
         "#[doc = \"allow(dead_code) and expect(dead_code)\"]",
         "#[doc = r#\"allow(dead_code) and expect(dead_code)\"#]",

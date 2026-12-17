@@ -2,9 +2,21 @@
 
 use std::process::Command;
 
+/// True when `python3` runs; the tests of the repository tools skip with a reason when it does not.
+fn python_available() -> bool {
+    std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok()
+}
+
 #[test]
 fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
 {
+    if !python_available() {
+        eprintln!("skipped: python3 is not available");
+        return Ok(());
+    }
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = SCRIPT;
