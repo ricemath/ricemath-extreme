@@ -64,7 +64,7 @@ call_row <- function(fun, row, native) {
       off <- off + 1L
     }
   }
-  if ("data" %in% argn) args[["data"]] <- vals[-seq_len(nfixed)]
+  if ("data" %in% argn) args[["data"]] <- vals[seq_along(vals) > nfixed]
   do.call(f, args[argn])
 }
 
