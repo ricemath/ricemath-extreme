@@ -6,6 +6,9 @@ mod edge_grid;
 mod iteration_limit_witness;
 use ricemath_extreme::{Error, Float, LMoments, Params};
 use ricemath_extreme::{
+    gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
+    return_level::*, sample::*, threshold::*,
+};
 
 /// True when `python3` runs; the tests of the repository tools skip with a reason when it does not.
 fn python_available() -> bool {
@@ -14,9 +17,6 @@ fn python_available() -> bool {
         .output()
         .is_ok()
 }
-    gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
-    return_level::*, sample::*, threshold::*,
-};
 macro_rules! component_types {
     () => {
         trait Components<T> {
