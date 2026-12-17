@@ -6,3 +6,4 @@ Why: owner asked for R support in this repo only, matching python/ and go/, with
 
 Next: read AGENTS.md, PLAN.md, the C header, an existing language binding, gate.sh, and the user-page checker.
 - 2026-12-17T05:18:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f0f630284b5f4fdbb6abcac20bb9adf7.md.
+- 2026-12-17T05:19:10Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f0f630284b5f4fdbb6abcac20bb9adf7.md.
