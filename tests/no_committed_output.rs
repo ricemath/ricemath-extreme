@@ -61,11 +61,15 @@ fn home_markers() -> Vec<Vec<u8>> {
 }
 
 fn contains_slice(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.windows(needle.len()).any(|window| window == needle)
+    haystack
+        .windows(needle.len())
+        .any(|window| window == needle)
 }
 
 fn contains_home_dir(bytes: &[u8]) -> bool {
-    home_markers().iter().any(|mark| contains_slice(bytes, mark))
+    home_markers()
+        .iter()
+        .any(|mark| contains_slice(bytes, mark))
 }
 
 fn file_name(path: &str) -> &str {
@@ -115,8 +119,8 @@ impl Drop for Cleanup {
 }
 
 #[test]
-fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path() -> io::Result<()>
-{
+fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path()
+-> io::Result<()> {
     let markers = home_markers();
     assert!(markers.iter().all(|mark| mark.len() > 1));
     assert!(contains_home_dir(&marker("/ho", "me/")));
@@ -189,8 +193,8 @@ fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() 
 }
 
 #[test]
-fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible() -> io::Result<()>
-{
+fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible()
+-> io::Result<()> {
     let kept = [
         "src/lib.rs",
         "ada/src/ricemath_extreme.adb",
