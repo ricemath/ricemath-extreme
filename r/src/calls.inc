@@ -1362,12 +1362,12 @@ static int w_gev_return_level_interval_64(const double *a, size_t na, double *o,
   double v_shape = (double)a[3];
   const double *cv = a + 4;
   double v_z = (double)a[13];
-  double ov0 = 0;
-  rc = (int)rm_extreme_gev_return_level_interval(v_period, v_loc, v_scale, v_shape, cv, v_z, &ov0, d);
+  double iv[2] = {0, 0};
+  rc = (int)rm_extreme_gev_return_level_interval(v_period, v_loc, v_scale, v_shape, cv, v_z, iv, d);
   if (rc != 0) return rc;
-  ov[0] = ov0;
-  for (int j = 0; j < 1; j++) o[j] = ov[j];
-  *no = 1;
+  ov[0] = iv[0]; ov[1] = iv[1];
+  for (int j = 0; j < 2; j++) o[j] = ov[j];
+  *no = 2;
   return 0;
 }
 
@@ -1380,12 +1380,12 @@ static int w_gev_return_level_interval_32(const double *a, size_t na, double *o,
   float v_shape = (float)a[3];
   float cv[9]; for (int j = 0; j < 9; j++) cv[j] = (float)a[4 + j];
   float v_z = (float)a[13];
-  float ov0 = 0;
-  rc = (int)rm_extreme_gev_return_level_interval_f32(v_period, v_loc, v_scale, v_shape, cv, v_z, &ov0, d);
+  float iv[2] = {0, 0};
+  rc = (int)rm_extreme_gev_return_level_interval_f32(v_period, v_loc, v_scale, v_shape, cv, v_z, iv, d);
   if (rc != 0) return rc;
-  ov[0] = ov0;
-  for (int j = 0; j < 1; j++) o[j] = ov[j];
-  *no = 1;
+  ov[0] = iv[0]; ov[1] = iv[1];
+  for (int j = 0; j < 2; j++) o[j] = ov[j];
+  *no = 2;
   return 0;
 }
 
@@ -1399,12 +1399,12 @@ static int w_gpd_return_level_interval_64(const double *a, size_t na, double *o,
   double v_shape = (double)a[4];
   const double *cv = a + 5;
   double v_z = (double)a[14];
-  double ov0 = 0;
-  rc = (int)rm_extreme_gpd_return_level_interval(v_period, v_rate, v_threshold, v_scale, v_shape, cv, v_z, &ov0, d);
+  double iv[2] = {0, 0};
+  rc = (int)rm_extreme_gpd_return_level_interval(v_period, v_rate, v_threshold, v_scale, v_shape, cv, v_z, iv, d);
   if (rc != 0) return rc;
-  ov[0] = ov0;
-  for (int j = 0; j < 1; j++) o[j] = ov[j];
-  *no = 1;
+  ov[0] = iv[0]; ov[1] = iv[1];
+  for (int j = 0; j < 2; j++) o[j] = ov[j];
+  *no = 2;
   return 0;
 }
 
@@ -1418,12 +1418,12 @@ static int w_gpd_return_level_interval_32(const double *a, size_t na, double *o,
   float v_shape = (float)a[4];
   float cv[9]; for (int j = 0; j < 9; j++) cv[j] = (float)a[5 + j];
   float v_z = (float)a[14];
-  float ov0 = 0;
-  rc = (int)rm_extreme_gpd_return_level_interval_f32(v_period, v_rate, v_threshold, v_scale, v_shape, cv, v_z, &ov0, d);
+  float iv[2] = {0, 0};
+  rc = (int)rm_extreme_gpd_return_level_interval_f32(v_period, v_rate, v_threshold, v_scale, v_shape, cv, v_z, iv, d);
   if (rc != 0) return rc;
-  ov[0] = ov0;
-  for (int j = 0; j < 1; j++) o[j] = ov[j];
-  *no = 1;
+  ov[0] = iv[0]; ov[1] = iv[1];
+  for (int j = 0; j < 2; j++) o[j] = ov[j];
+  *no = 2;
   return 0;
 }
 

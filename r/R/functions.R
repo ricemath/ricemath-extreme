@@ -345,19 +345,19 @@ gpd_return_period_f32 <- function(level, rate, threshold, scale, shape) {
 }
 
 gev_return_level_interval <- function(period, loc, scale, shape, cov, z) {
-  .rm_run(43L, 64L, "gev_return_level_interval", c(.rm_scalar(period, "period"), .rm_scalar(loc, "loc"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "scalar", NULL)
+  .rm_run(43L, 64L, "gev_return_level_interval", c(.rm_scalar(period, "period"), .rm_scalar(loc, "loc"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "vector", c("lower", "upper"))
 }
 
 gev_return_level_interval_f32 <- function(period, loc, scale, shape, cov, z) {
-  .rm_run(43L, 32L, "gev_return_level_interval_f32", c(.rm_scalar(period, "period"), .rm_scalar(loc, "loc"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "scalar", NULL)
+  .rm_run(43L, 32L, "gev_return_level_interval_f32", c(.rm_scalar(period, "period"), .rm_scalar(loc, "loc"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "vector", c("lower", "upper"))
 }
 
 gpd_return_level_interval <- function(period, rate, threshold, scale, shape, cov, z) {
-  .rm_run(44L, 64L, "gpd_return_level_interval", c(.rm_scalar(period, "period"), .rm_scalar(rate, "rate"), .rm_scalar(threshold, "threshold"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "scalar", NULL)
+  .rm_run(44L, 64L, "gpd_return_level_interval", c(.rm_scalar(period, "period"), .rm_scalar(rate, "rate"), .rm_scalar(threshold, "threshold"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "vector", c("lower", "upper"))
 }
 
 gpd_return_level_interval_f32 <- function(period, rate, threshold, scale, shape, cov, z) {
-  .rm_run(44L, 32L, "gpd_return_level_interval_f32", c(.rm_scalar(period, "period"), .rm_scalar(rate, "rate"), .rm_scalar(threshold, "threshold"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "scalar", NULL)
+  .rm_run(44L, 32L, "gpd_return_level_interval_f32", c(.rm_scalar(period, "period"), .rm_scalar(rate, "rate"), .rm_scalar(threshold, "threshold"), .rm_scalar(scale, "scale"), .rm_scalar(shape, "shape"), .rm_cov(cov), .rm_scalar(z, "z")), "vector", c("lower", "upper"))
 }
 
 runs_cluster_count <- function(data, threshold, run) {
