@@ -12,3 +12,24 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+
+# Compiler objects, built libraries, binder exchange files and compile or run logs.
+# A new build must leave git status clean.
+ada/obj/
+*.o
+*.obj
+*.ali
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.lexch
+*.bexch
+*.stdout
+*.stderr
+*.log
+
+# Scratch generators and temporary files. Sources stay tracked.
+.scratch-gen/
+*_tmp.py
