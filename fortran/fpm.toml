@@ -1,0 +1,13 @@
+name = "ricemath-extreme"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Extreme value statistics: a Fortran binding of the ricemath-extreme C library"
+
+[build]
+link = ["ricemath_extreme_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
