@@ -12,6 +12,9 @@ This file lists what is new in each release, newest first.
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
 - New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the scalar function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`. The batch functions are in the Rust library only.
 - No change to the other functions or their results.
+The optional `simd` feature now uses NEON on ARM64 for the three GPD batch functions. Results have the same bits as the scalar functions. The gate requires the ARM64 Rust target, cross compiler and QEMU.
+
+New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits as the scalar function. The batch functions are in the Rust library only.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 

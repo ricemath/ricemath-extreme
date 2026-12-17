@@ -5,7 +5,7 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 # Tool caches live in the build tree: a home cache can reject writes.
@@ -63,7 +63,7 @@ step() { printf '\n== %s\n' "$*"; }
 for tool in \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
 do
   require_tool "$tool"
 done
@@ -73,6 +73,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'quit(status=if (requireNamespace("testthat", quietly=TRUE)) 0L else 1L)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
@@ -80,6 +81,23 @@ mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+node --test tests/neon_gate.mjs
+
+# ARM64 prerequisites follow the existing prerequisite regression suite.
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  if command -v qemu-aarch64-static >/dev/null 2>&1; then
+    QEMU_AARCH64=qemu-aarch64-static
+  fi
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
 
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
@@ -310,6 +328,17 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+cargo test --offline --locked $J --bench batch
+
+step "SIMD: clippy and tests with the feature enabled"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 NEON: clippy and batch tests under QEMU"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "docs/validation-report.json is what examples/validation_report.rs writes"
 REPORT="${CARGO_TARGET_DIR:-$PWD/target}/validation-report.json"
@@ -641,5 +670,17 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_extreme.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps took $((SECONDS - XLL_START)) seconds"
+
+step "R: build the package and replay native results with testthat (r/)"
+cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+mkdir -p target/r/lib
+cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/r/fixture_results.tsv
+export RICEMATH_CAPI_INCLUDE="$PWD/capi/include"
+export RICEMATH_CAPI_LIBDIR="$PWD/target/release"
+R CMD INSTALL --library="$PWD/target/r/lib" r
+export R_LIBS="$PWD/target/r/lib${R_LIBS:+:$R_LIBS}"
+export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export RICEMATH_EXTREME_RESULTS="$PWD/target/r/fixture_results.tsv"
+Rscript r/tests/run.R
 
 printf '\nGATE GREEN\n'

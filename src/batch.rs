@@ -12,7 +12,10 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
+use kernel::Op;
 pub use kernel::batch_kernel;
+#[cfg(feature = "simd")]
+pub use kernel::force_scalar_kernel;
 
 /// A batch call failed before any lane ran: an input slice and the output slice differ in length.
 ///
@@ -101,7 +104,7 @@ pub fn gpd_mean_batch<T: Float>(
         [("loc", loc), ("scale", scale), ("shape", shape)],
         out.len(),
     )?;
-    kernel::run([loc, scale, shape], out, |[a, b, c]| {
+    kernel::run(Op::Mean, [loc, scale, shape], out, |[a, b, c]| {
         crate::gpd_mean(a, b, c)
     });
     Ok(())
@@ -141,7 +144,7 @@ pub fn gpd_variance_batch<T: Float>(
         [("loc", loc), ("scale", scale), ("shape", shape)],
         out.len(),
     )?;
-    kernel::run([loc, scale, shape], out, |[a, b, c]| {
+    kernel::run(Op::Variance, [loc, scale, shape], out, |[a, b, c]| {
         crate::gpd_variance(a, b, c)
     });
     Ok(())
@@ -187,8 +190,11 @@ pub fn gpd_mean_excess_batch<T: Float>(
         ],
         out.len(),
     )?;
-    kernel::run([level, threshold, scale, shape], out, |[a, b, c, d]| {
-        crate::gpd_mean_excess(a, b, c, d)
-    });
+    kernel::run(
+        Op::MeanExcess,
+        [level, threshold, scale, shape],
+        out,
+        |[a, b, c, d]| crate::gpd_mean_excess(a, b, c, d),
+    );
     Ok(())
 }

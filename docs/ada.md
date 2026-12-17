@@ -1,0 +1,175 @@
+# Ada library `ricemath_extreme`
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-extreme/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#vb)
+
+A native Ada 2022 port of the Rust crate, in the folder `ada/`. It works with `Float` and `Long_Float`. Each function gives a `Result`: a value, or an error that says what is wrong.
+
+## Install
+
+With Alire:
+
+```sh
+alr with ricemath_extreme
+```
+
+From a clone of the repository: add `with "ada/ricemath_extreme.gpr";` to your project file.
+
+## Use
+
+Pick one instance: `Ricemath_Extreme.Long_Float_Gev` (also `Float_Gev`, `Long_Float_Gpd`, `Long_Float_Gpd_Mle`, `Long_Float_Likelihood`). Call a function. Test `Result.Ok`. If it is false, `Result.Failure` holds the error and `Ricemath_Extreme.Message` gives its text. Parameters are `Loc`, `Scale` and `Shape`. Scale must be above 0. A `Float` instance and a `Long_Float` instance give the same answers within the type precision.
+
+## Example
+
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Text_IO;
+with Ricemath_Extreme;
+with Ricemath_Extreme.Long_Float_Gev;
+
+--  Example of the user page docs/ada.md. A test keeps both equal.
+
+procedure Example is
+   use type Ricemath_Extreme.Status_Kind;
+   package Gev renames Ricemath_Extreme.Long_Float_Gev;
+   Density : constant Gev.Types.Result :=
+     Gev.Gev_Pdf (-3.0, 0.0, 1.0, -2.0);
+   Failure : constant Gev.Types.Result :=
+     Gev.Gev_Ln_Pdf (0.5, 0.0, 1.0, -2.0);
+begin
+   if Density.Ok then
+      Ada.Text_IO.Put ("gev_pdf = ");
+      Ada.Long_Float_Text_IO.Put
+        (Density.Value, Fore => 1, Aft => 10, Exp => 0);
+      Ada.Text_IO.New_Line;
+   end if;
+   if not Failure.Ok then
+      Ada.Text_IO.Put_Line
+        (Boolean'Image (Failure.Failure.Kind = Ricemath_Extreme.No_Value));
+      Ada.Text_IO.Put_Line (Ricemath_Extreme.Message (Failure.Failure));
+   end if;
+end Example;
+```
+
+Output:
+
+```text
+gev_pdf = 0.0268173454
+TRUE
+no value: x is outside the support: the density is 0
+```
+
+## Units and errors
+
+Every `Real` parameter is a finite number in the units of your data. Loc, Scale and Shape are the location, the scale (above 0) and the shape of the distribution. A probability is between 0 and 1. A function gives a `Result`, or a `Moments_Result`, `Fit_Result`, `Derivative_Result` or `Count_Result`. If a parameter is not valid, or the answer is not defined, `Ok` is false and `Failure` names the error kind: `Invalid_Input`, `No_Value` or `No_Convergence`. No exception is raised. Each section below gives the call, units, errors and an example. A section that says "as above" uses this text.
+
+## Functions
+
+### Gev_Pdf
+**In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve. Call: `function Gev_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Pdf (-3.0, 0.0, 1.0, -2.0)`.
+
+### Gev_Ln_Pdf
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: `function Gev_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` outside the support. Example: `Gev.Gev_Ln_Pdf (0.5, 0.0, 1.0, -2.0)`.
+
+### Gev_Cdf
+**In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is. Call: `function Gev_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Cdf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gev_Sf
+**In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level. Call: `function Gev_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Sf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gev_Quantile
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: `function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. P is between 0 and 1. Example: `Gev.Gev_Quantile (0.9, 0.0, 1.0, 0.1)`.
+
+### Gpd_Pdf
+**In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve. Call: `function Gpd_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Pdf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gpd_Ln_Pdf
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values. Call: `function Gpd_Ln_Pdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Ln_Pdf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gpd_Cdf
+**In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is. Call: `function Gpd_Cdf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Cdf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gpd_Sf
+**In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is. Call: `function Gpd_Sf (X, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Sf (1.0, 0.0, 1.0, 0.1)`.
+
+### Gpd_Quantile
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level. Call: `function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Quantile (0.9, 0.0, 1.0, 0.1)`.
+
+### Gev_Mean
+**In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average. Call: `function Gev_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Mean (0.0, 1.0, 0.1)`.
+
+### Gev_Variance
+**In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year. Call: `function Gev_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gev_Variance (0.0, 1.0, 0.1)`.
+
+### Gpd_Mean
+**In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold. Call: `function Gpd_Mean (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Mean (0.0, 1.0, 0.1)`.
+
+### Gpd_Variance
+**In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other. Call: `function Gpd_Variance (Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Gev.Gpd_Variance (0.0, 1.0, 0.1)`.
+
+### Sample_L_Moments
+**In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
+
+### Gpd_Fit_Mle
+**In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
+
+### Gev_Log_Likelihood
+**In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit. Call: `function Gev_Log_Likelihood (Data : Real_Array; Loc, Scale, Shape : Real) return Types.Result`. Units and errors: as above. `No_Value` if a value is outside the support. Example: `Likelihood.Gev_Log_Likelihood (Data, Loc, Scale, Shape)`.
+
+### Gpd_Log_Likelihood
+**In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit. Call: `function Gpd_Log_Likelihood (Data : Real_Array; Threshold, Scale, Shape : Real) return Types.Result`. Units and errors: as above. Example: `Likelihood.Gpd_Log_Likelihood (Data, Threshold, Scale, Shape)`.
+
+### Gev_Return_Level
+**In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood". Call: `function Gev_Return_Level (Period, Loc, Scale, Shape : Real) return Types.Result`. Period is in blocks. Errors: as above. Example: `Gev.Gev_Return_Level (100.0, 0.0, 1.0, 0.1)`.
+
+### Gpd_Return_Level
+**In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold. Call: `function Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result`. Period is in observations. Errors: as above. Example: `Gev.Gpd_Return_Level (100.0, 0.1, 10.0, 1.0, 0.1)`.
+
+### Mean_Excess
+**In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts. Call: `function Mean_Excess (Data : Data_Array; Threshold : Real) return Types.Result`. Data and Threshold are in the units of your data. `Invalid_Input` for bad data or threshold. Example: `Threshold.Mean_Excess (Data, 10.0)`.
+
+### Gpd_Mean_Excess
+**In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit. Call: `function Gpd_Mean_Excess (Level, Threshold, Scale, Shape : Real) return Types.Result`. Level and Threshold are in the units of your data. `Invalid_Input` for a level below the threshold; `No_Value` if the shape is 1 or more. Example: `Threshold.Gpd_Mean_Excess (12.0, 10.0, 1.0, 0.1)`.
+
+### Gev_R_Largest_Log_Likelihood
+Scores how well a GEV curve fits the r largest values of each block. Call: `function Gev_R_Largest_Log_Likelihood (Data : Real_Array; R : Natural; Loc, Scale, Shape : Real) return Types.Result`. R counts the values kept for each block. `Invalid_Input` for a bad R or parameter; `No_Value` outside the support. Example: `Likelihood.Gev_R_Largest_Log_Likelihood (Data, 2, Loc, Scale, Shape)`.
+
+### Point_Process_Log_Likelihood
+Scores how well a point-process model fits the values above a threshold. Call: `function Point_Process_Log_Likelihood (Data : Real_Array; Threshold, Blocks, Loc, Scale, Shape : Real) return Types.Result`. Blocks is the number of blocks. Empty data is valid. Errors as for the GEV likelihood. Example: `Likelihood.Point_Process_Log_Likelihood (Data, Threshold, Blocks, Loc, Scale, Shape)`.
+
+### Gev_Score
+Gives the slope of the GEV log-likelihood for Loc, Scale and Shape. Call: `function Gev_Score (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`. The three values are per unit of each parameter. `Invalid_Input` or `No_Value`. Example: `Likelihood.Gev_Score (Data, Loc, Scale, Shape)`.
+
+### Gev_Observed_Information
+Gives the negative second derivatives of the GEV log-likelihood, for standard errors. Call: `function Gev_Observed_Information (Data : Real_Array; Loc, Scale, Shape : Real) return Derivative_Result`. Nine values in row order: Loc, Scale, Shape. Errors as for `Gev_Score`. Example: `Likelihood.Gev_Observed_Information (Data, Loc, Scale, Shape)`.
+
+### Gpd_Score
+Gives the slope of the GPD log-likelihood for Scale and Shape. Call: `function Gpd_Score (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`. Data, Threshold and Scale are in the units of your data. `Invalid_Input` or `No_Value`. Example: `Likelihood.Gpd_Score (Data, Threshold, Scale, Shape)`.
+
+### Gpd_Observed_Information
+Gives the negative second derivatives of the GPD log-likelihood, for standard errors. Call: `function Gpd_Observed_Information (Data : Real_Array; Threshold, Scale, Shape : Real) return Derivative_Result`. Four values in row order: Scale, Shape. Errors as for `Gpd_Score`. Example: `Likelihood.Gpd_Observed_Information (Data, Threshold, Scale, Shape)`.
+
+### Runs_Cluster_Count
+Counts the clusters of values above a threshold. A run of Run values below the threshold ends a cluster. Call: `function Runs_Cluster_Count (Data : Data_Array; Threshold : Real; Run : Natural) return Count_Result`. Run is a count. `Invalid_Input` for bad data or threshold. Example: `Threshold.Runs_Cluster_Count (Data, 10.0, 2)`.
+
+### Runs_Extremal_Index
+Estimates the extremal index with the runs method: the clusters divided by the exceedances. Call: `function Runs_Extremal_Index (Data : Data_Array; Threshold : Real; Run : Natural) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` if there is no exceedance. Example: `Threshold.Runs_Extremal_Index (Data, 10.0, 2)`.
+
+### Intervals_Extremal_Index
+Estimates the extremal index with the intervals method. The result is at most 1. Call: `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` for fewer than two exceedances. Example: `Threshold.Intervals_Extremal_Index (Data, 10.0)`.
+
+Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle
+
+## Release notes
+
+Version 0.1.1: the first Ada release. It has the distributions, moments, likelihoods and return levels, and the maximum likelihood fits.
+
+## Licence
+
+MIT or Apache Licence 2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
