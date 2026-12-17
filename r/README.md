@@ -67,7 +67,7 @@ print(result)
 Output:
 
 ```text
-ERRORLINE
+[1] "gev_cdf: scale must be finite and greater than 0"
 ```
 
 If an input is not a number of the right size, the call stops with a plain R error before it reaches the library.
