@@ -683,4 +683,31 @@ export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export RICEMATH_EXTREME_RESULTS="$PWD/target/r/fixture_results.tsv"
 Rscript r/tests/run.R
 
+step "Fortran: generated module matches the header; build, tests and example (fortran/)"
+require_tool gfortran
+require_tool fpm
+python3 -I fortran/tools/gen.py --check
+cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+mkdir -p target/fortran
+cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/fortran/fixture_results.tsv
+(
+  cd fortran
+  export LIBRARY_PATH="$PWD/../target/release" LD_LIBRARY_PATH="$PWD/../target/release"
+  export RICEMATH_EXTREME_RESULTS="$PWD/../target/fortran/fixture_results.tsv"
+  fpm test --flag "-Wall -Werror"
+  fpm run --flag "-Wall -Werror" --example quickstart > ../target/fortran/example.actual
+)
+# The README shows the example and its output as they are.
+for block in source:fortran expected\ output:text; do
+  awk -v marker="<!-- ${block%:*} of fortran/example/quickstart.f90 -->" -v fence="\`\`\`${block#*:}" '
+    $0 == marker { found = 1; next }
+    found && $0 == fence { inside = 1; found = 0; next }
+    inside && $0 == "```" { exit }
+    inside { print }
+  ' fortran/README.md > "target/fortran/readme.${block#*:}"
+  test -s "target/fortran/readme.${block#*:}"
+done
+diff -u target/fortran/readme.fortran fortran/example/quickstart.f90
+diff -u target/fortran/readme.text target/fortran/example.actual
+
 printf '\nGATE GREEN\n'
