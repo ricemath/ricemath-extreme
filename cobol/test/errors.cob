@@ -22,13 +22,14 @@ copy rmparamf.
 01 locf comp-1.
 01 scalef comp-1.
 01 shapef comp-1.
-01 pf comp-1.
+01 outf1 comp-1.
 01 rc binary-long.
 01 kind binary-long.
 01 ptr usage pointer.
+01 nullp usage pointer value null.
 01 expected-code binary-long.
 linkage section.
-01 text pic x(64).
+01 name-txt pic x(64).
 
 procedure division.
 main.
@@ -55,8 +56,8 @@ main.
         stop run returning 1
     end-if
     call "rm_extreme_error_kind_name" using by value rc returning ptr end-call
-    set address of text to ptr
-    if text(1:13) not = "invalid_input" or text(14:1) not = low-value
+    set address of name-txt to ptr
+    if name-txt(1:13) not = "invalid_input" or name-txt(14:1) not = low-value
         display "FAIL kind name"
         stop run returning 1
     end-if
@@ -67,7 +68,7 @@ main.
     move 0 to scalef
     move 0.1 to shapef
     call "rm_extreme_gev_cdf_f32" using by value xf locf scalef shapef
-        by reference pf by reference rm-extreme-error-detail returning rc
+        by reference outf1 by reference rm-extreme-error-detail returning rc
     end-call
     perform kind-of
     perform check-invalid-input
@@ -85,7 +86,7 @@ main.
     *> A null output pointer gives kind null_pointer and the position of the pointer (4).
     move 2 to scale
     call "rm_extreme_gev_cdf" using by value x loc scale shape
-        by value null by reference rm-extreme-error-detail returning rc
+        by value nullp by reference rm-extreme-error-detail returning rc
     end-call
     perform kind-of
     compute expected-code = RM-EXTREME-NULL-POINTER + 256 * 5
@@ -106,7 +107,7 @@ main.
     end-if
     move 0 to p
     call "rm_extreme_gev_cdf" using by value x loc scale shape
-        by reference p by value null returning rc
+        by reference p by value nullp returning rc
     end-call
     if rc not = RM-EXTREME-OK or p <= 0
         display "FAIL null detail: " rc
