@@ -167,8 +167,7 @@ def case(full: str, params: list, single: int) -> list:
             call.append(f"by reference {outs}({slot})")
             count = ARRAYS[base] if arg == "out" and base in ARRAYS else count + 1
             slot += 1
-    lines.append(data_line(call, arr, offset))
-    lines.append(f'        call "rm_extreme_{full}" using')
+    lines.extend((data_line(call, arr, offset), f'        call "rm_extreme_{full}" using'))
     lines += [f"            {c}" for c in call]
     lines += ["            by reference rm-extreme-error-detail", "            returning l-status",
               "        end-call", f"        move {count} to l-n"]
