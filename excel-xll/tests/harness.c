@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit with shared replay helpers.
+#include "replay.h"
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
