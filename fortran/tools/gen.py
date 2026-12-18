@@ -159,7 +159,7 @@ def module(funcs: list) -> str:
 
 def head_interfaces() -> str:
     """Return the interfaces of the functions that return text or a kind."""
-    return "\n".join([
+    lines = [
         "    function c_error_kind(code) result(kind) bind(c, name='rm_extreme_error_kind')",
         "      import",
         "      integer(c_int32_t), value :: code",
@@ -180,7 +180,8 @@ def head_interfaces() -> str:
         "      type(c_ptr), value :: text",
         "      integer(c_size_t) :: length",
         "    end function c_strlen",
-    ])
+    ]
+    return "\n".join(lines)
 
 
 def output_argument(name: str, ctype: str, arg: str, real: str, start: int) -> tuple:
