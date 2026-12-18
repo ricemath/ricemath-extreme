@@ -40,7 +40,8 @@ def functions() -> list[tuple[str, str, list[tuple[str, str, bool, bool]]]]:
     """Return (comment, name, [(C type, name, is pointer, is const)]) of each function."""
     header = (ROOT / "capi/include/ricemath_extreme.h").read_text(encoding="utf-8")
     found = []
-    pattern = r"(?:/\* ([^\n]*?) \*/\n)?int32_t rm_extreme_(\w+)\(([^)]*rm_extreme_error_detail \*detail)\);"
+    pattern = (r"(?:/\* ([^\n]*?) \*/\n)?int32_t rm_extreme_(\w+)"
+               r"\(([^)]*rm_extreme_error_detail \*detail)\);")
     comment = ""
     for match in re.finditer(pattern, header):
         comment = match[1] or comment
@@ -57,6 +58,22 @@ def functions() -> list[tuple[str, str, list[tuple[str, str, bool, bool]]]]:
 def base(name: str) -> str:
     """Return the name without the f32 suffix."""
     return name.removesuffix("_f32")
+
+
+def output_lines(name: str, ctype: str, arg: str, kind: str) -> tuple[str, str]:
+    """Return the declaration and the initialisation of one output argument."""
+    struct = STRUCTS.get(ctype)
+    dims = ARRAYS.get(base(name)) if arg == "out" else None
+    shape_text = "(" + ", ".join(map(str, dims)) + ")" if dims else ""
+    declaration = f"{kind}, intent(out) :: {arg}{shape_text}"
+    if struct:
+        real = KIND[struct[1]]
+        nan = f"ieee_value(0.0_{real[5:-1]}, ieee_quiet_nan)"
+        nans = ", ".join([nan] * len(struct[2].split()))
+        return declaration, f"{arg} = {struct[0]}({nans})"
+    if ctype == "size_t":
+        return declaration, f"{arg} = 0_c_size_t"
+    return declaration, f"{arg} = ieee_value(0.0_{kind[5:-1]}, ieee_quiet_nan)"
 
 
 def wrapper(comment: str, name: str, params: list) -> tuple[str, str]:
@@ -89,17 +106,9 @@ def wrapper(comment: str, name: str, params: list) -> tuple[str, str]:
             decl.append(f"{kind}, intent(in) :: cov(3, 3)")
             call[-1] = "reshape(transpose(cov), [9])"
         else:
-            dims = ARRAYS.get(base(name)) if arg == "out" else None
-            shape_text = "(" + ", ".join(map(str, dims)) + ")" if dims else ""
-            decl.append(f"{kind}, intent(out) :: {arg}{shape_text}")
-            if struct:
-                real = KIND[struct[1]]
-                nans = ", ".join([f"ieee_value(0.0_{real[5:-1]}, ieee_quiet_nan)"] * len(struct[2].split()))
-                init.append(f"{arg} = {struct[0]}({nans})")
-            elif ctype == "size_t":
-                init.append(f"{arg} = 0_c_size_t")
-            else:
-                init.append(f"{arg} = ieee_value(0.0_{kind[5:-1]}, ieee_quiet_nan)")
+            out_decl, out_init = output_lines(name, ctype, arg, kind)
+            decl.append(out_decl)
+            init.append(out_init)
     for position, (ctype, arg, pointer, _) in enumerate(params):
         if ctype == "size_t" and not pointer and arg != "data_len":
             code = f"rm_invalid_input + 256 * {position + 1}"
@@ -150,7 +159,7 @@ def module(funcs: list) -> str:
 
 def head_interfaces() -> str:
     """Return the interfaces of the functions that return text or a kind."""
-    return "\n".join([
+    lines = [
         "    function c_error_kind(code) result(kind) bind(c, name='rm_extreme_error_kind')",
         "      import",
         "      integer(c_int32_t), value :: code",
@@ -171,7 +180,64 @@ def head_interfaces() -> str:
         "      type(c_ptr), value :: text",
         "      integer(c_size_t) :: length",
         "    end function c_strlen",
-    ])
+    ]
+    return "\n".join(lines)
+
+
+def output_argument(name: str, ctype: str, arg: str, real: str, start: int) -> tuple:
+    """Return (declaration, store count, store line) of one output argument."""
+    struct = STRUCTS.get(ctype)
+    dims = ARRAYS.get(name) if arg == "out" else None
+    if struct:
+        fields = struct[2].split()
+        declaration = f"type({struct[0]}) :: {arg}"
+        values = [f"real({arg}%{f}, c_double)" for f in fields]
+    elif dims:
+        size = 1
+        for d in dims:
+            size *= d
+        declaration = f"{real} :: {arg}({', '.join(map(str, dims))})"
+        values = [f"real(reshape({arg}, [{size}]), c_double)"]
+        fields = range(size)
+    else:
+        declaration = f"{KIND[ctype] if ctype == 'size_t' else real} :: {arg}"
+        values = [f"real({arg}, c_double)"]
+        fields = [arg]
+    count = len(fields)
+    return declaration, count, f"res({start + 1}:{start + count}) = [{', '.join(values)}]"
+
+
+def case_block(name: str, full: str, params: list, single: int) -> list[str]:
+    """Return the lines of one case of the dispatcher."""
+    cast = "real({}, c_float)" if single else "{}"
+    real = "real(c_float)" if single else "real(c_double)"
+    decl, args, store, offset, data = [], [], [], 1, False
+    for ctype, arg, pointer, _const in params:
+        if arg == "data_len":
+            continue
+        if arg == "data":
+            data = True
+            args.append("DATA")
+        elif arg == "cov":
+            part = f"v({offset}:{offset + 8})"
+            args.append(f"transpose(reshape({cast.format(part)}, [3, 3]))")
+            offset += 9
+        elif not pointer:
+            scalar = f"int(v({offset}))" if ctype == "size_t" else cast.format(f"v({offset})")
+            args.append(scalar)
+            offset += 1
+        else:
+            args.append(arg)
+            start = sum(s[0] for s in store)
+            declaration, count, line = output_argument(name, ctype, arg, real, start)
+            decl.append(declaration)
+            store.append((count, line))
+    if data:
+        args[args.index("DATA")] = cast.format(f"v({offset}:)")
+    return [*("      " + d for d in decl),
+            f"      call {full}({', '.join([*args, 'status', 'detail'])})",
+            *("      " + s[1] for s in store),
+            f"      n = {sum(s[0] for s in store)}", "    end block"]
 
 
 def dispatcher(funcs: list) -> str:
@@ -181,7 +247,8 @@ def dispatcher(funcs: list) -> str:
     order = re.findall(r'c"(\w+)"', block)
     by_name = {f[1]: f[2] for f in funcs}
     if sorted(by_name) != sorted(order + [n + "_f32" for n in order]):
-        raise SystemExit("gen.py: the header and FUNCTION_NAMES name different functions")
+        message = "gen.py: the header and FUNCTION_NAMES name different functions"
+        raise SystemExit(message)
     lines = ["! Generated by python3 -I fortran/tools/gen.py. Do not edit by hand.",
              f"integer, parameter :: function_count = {len(order)}",
              "contains",
@@ -198,49 +265,7 @@ def dispatcher(funcs: list) -> str:
     for number, name in enumerate(order):
         for single, full in enumerate((name, name + "_f32")):
             lines += [f"  case ({number * 2 + single})", "    block"]
-            cast = "real({}, c_float)" if single else "{}"
-            real = "real(c_float)" if single else "real(c_double)"
-            decl, args, store, offset, data = [], [], [], 1, False
-            for ctype, arg, pointer, const in by_name[full]:
-                if arg == "data_len":
-                    continue
-                if arg == "data":
-                    data = True
-                    args.append("DATA")
-                elif arg == "cov":
-                    part = f"v({offset}:{offset + 8})"
-                    args.append(f"transpose(reshape({cast.format(part)}, [3, 3]))")
-                    offset += 9
-                elif not pointer:
-                    args.append(f"int(v({offset}))" if ctype == "size_t" else cast.format(f"v({offset})"))
-                    offset += 1
-                else:
-                    struct = STRUCTS.get(ctype)
-                    dims = ARRAYS.get(name) if arg == "out" else None
-                    args.append(arg)
-                    if struct:
-                        fields = struct[2].split()
-                        decl.append(f"type({struct[0]}) :: {arg}")
-                        values = [f"real({arg}%{f}, c_double)" for f in fields]
-                    elif dims:
-                        size = 1
-                        for d in dims:
-                            size *= d
-                        decl.append(f"{real} :: {arg}({', '.join(map(str, dims))})")
-                        values = [f"real(reshape({arg}, [{size}]), c_double)"]
-                        fields = range(size)
-                    else:
-                        decl.append(f"{KIND[ctype] if ctype == 'size_t' else real} :: {arg}")
-                        values = [f"real({arg}, c_double)"]
-                        fields = [arg]
-                    start = sum(s[0] for s in store)
-                    store.append((len(fields), f"res({start + 1}:{start + len(fields)}) = [{', '.join(values)}]"))
-            if data:
-                args[args.index("DATA")] = cast.format(f"v({offset}:)")
-            lines += ["      " + d for d in decl]
-            lines.append(f"      call {full}({', '.join([*args, 'status', 'detail'])})")
-            lines += ["      " + s[1] for s in store]
-            lines += [f"      n = {sum(s[0] for s in store)}", "    end block"]
+            lines += case_block(name, full, by_name[full], single)
     lines += ["  end select", "end subroutine dispatch"]
     return "\n".join(map(wrap, lines)) + "\n"
 
