@@ -85,6 +85,7 @@ fn readme_release_notes_have_dates_and_the_footer_is_complete() {
         .split_once("\n## Release notes\n")
         .and_then(|(_, rest)| rest.split_once("\n## "))
         .map_or("", |(notes, _)| notes);
+    assert!(notes.contains("### 0.1.2 (2026-12-14)"));
     assert!(notes.contains("### 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### 0.1.0 (2026-12-08)"));
     assert!(notes.find("0.1.1") < notes.find("0.1.0"), "newest first");
