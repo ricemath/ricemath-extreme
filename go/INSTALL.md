@@ -11,7 +11,7 @@
 go get ricemath.com/extreme@latest
 ```
 
-To fix a version, use `go get ricemath.com/extreme@v0.1.1`.
+To fix a version, use `go get ricemath.com/extreme@v0.1.2`.
 
 Import the package:
 

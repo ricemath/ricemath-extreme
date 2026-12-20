@@ -1416,6 +1416,12 @@ Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](https://github.com/ric
 
 ## Release notes
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the scalar function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
+
 ### 0.1.1 (2026-12-08)
 
 Maintenance release. The functions stay the same as in 0.1.0.

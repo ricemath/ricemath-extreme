@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathextreme"
-version = "0.1.1"
+version = "0.1.2"
 description = "Estimate rare events, such as a 100-year flood, from your data. Fits GEV and GPD curves."
 keywords = ["extreme value", "GEV", "GPD", "return level", "L-moments", "statistics", "flood", "risk"]
 readme = "README.md"

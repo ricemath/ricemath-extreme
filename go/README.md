@@ -1713,7 +1713,7 @@ The Go tests compare each result with independent reference values from a high-p
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md).
 
-- **Go:** there is no Go release today. The first Go release will use the version of the Rust crate, 0.1.1. Build from a checkout, as the section "Install" shows. The package holds all functions of this page.
+- **Go:** there is no Go release today. The first Go release will use the version of the Rust crate, 0.1.2. Build from a checkout, as the section "Install" shows. The package holds all functions of this page.
 - **Rust 0.1.1 (2026-12-08):** maintenance release of the crate. The functions of the crate stay the same as in 0.1.0.
 - **Rust 0.1.0 (2026-12-08):** first release of the crate `ricemath-extreme`. The Go package follows its functions and its error messages.
 
