@@ -7,7 +7,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Extreme::FFI;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Discovery is separate from FFI initialization so importing needs no native library.
 sub library_names {
@@ -197,7 +197,7 @@ Math::RiceMath::Extreme - extreme value distributions, fits, return levels and t
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

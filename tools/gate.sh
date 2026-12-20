@@ -393,9 +393,9 @@ else
   python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
 rm -rf python/pyrmathextreme/_lib
-wheels=(target/wheels/pyrmathextreme-0.1.1-cp311-abi3-*.whl)
+wheels=(target/wheels/pyrmathextreme-0.1.2-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
-  fail "expected exactly one pyrmathextreme-0.1.1-cp311-abi3-*.whl in target/wheels"
+  fail "expected exactly one pyrmathextreme-0.1.2-cp311-abi3-*.whl in target/wheels"
 fi
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"
@@ -577,8 +577,8 @@ PERL_SRC_TMP=$(mktemp -d)
 PERL_UNPACK_TMP=$(mktemp -d)
 cp -R perl/. "$PERL_SRC_TMP/"
 (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Extreme-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
-(cd "$PERL_UNPACK_TMP/Math-RiceMath-Extreme-v0.1.1" && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" perl Makefile.PL && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" make test)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-Extreme-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(cd "$PERL_UNPACK_TMP/Math-RiceMath-Extreme-v0.1.2" && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" perl Makefile.PL && RICEMATH_EXTREME_LIB="$OLDPWD/target/release/libricemath_extreme_capi.so" make test)
 
 MATLAB_START=$SECONDS
 step "MATLAB: generated files match the C header"

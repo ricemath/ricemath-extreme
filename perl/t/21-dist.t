@@ -48,7 +48,7 @@ unlike( $output, qr/Not\ in\ MANIFEST|No\ such\ file/xms, 'distcheck reports no 
 # Given distribution metadata, when validated, then spec 2 and all release fields agree.
 ( $status, $output ) = run( $make, q{distmeta} );
 is( $status, 0, 'make distmeta works' ) or diag $output;
-my $meta      = CPAN::Meta->load_file(q{Math-RiceMath-Extreme-v0.1.1/META.json});
+my $meta      = CPAN::Meta->load_file(q{Math-RiceMath-Extreme-v0.1.2/META.json});
 my $data      = $meta->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'metadata validates' ) or diag [ $validator->errors ];
@@ -64,12 +64,12 @@ is( $data->{resources}{bugtracker}{web}, "$web/issues", 'bugtracker' );
 ( $status, $output ) = run( $make, q{dist} );
 is( $status, 0, 'make dist works' ) or diag $output;
 my @tarballs = glob q{Math-RiceMath-Extreme-*.tar.gz};
-is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.1.tar.gz}], 'release tarball name' );
+is( \@tarballs, [q{Math-RiceMath-Extreme-v0.1.2.tar.gz}], 'release tarball name' );
 
 # Given the release tarball, when tested outside the checkout, then its tests pass.
 chdir tempdir( CLEANUP => 1 ) or croak "chdir: $!";
 ok( Archive::Tar->extract_archive( File::Spec->catfile( $copy, $tarballs[0] ) ), 'unpack tarball' );
-chdir q{Math-RiceMath-Extreme-v0.1.1} or croak "chdir: $!";
+chdir q{Math-RiceMath-Extreme-v0.1.2} or croak "chdir: $!";
 local $ENV{RICEMATH_EXTREME_RESULTS} = undef;
 delete $ENV{RICEMATH_EXTREME_RESULTS};
 for my $command ( [ $^X, q{Makefile.PL} ], [ $make, q{test} ] ) {

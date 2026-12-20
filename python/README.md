@@ -2274,6 +2274,11 @@ These are measured test results. They are not error limits for all inputs.
 
 Newest first. The [full CHANGELOG](https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md) lists all languages.
 
+### Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1 (2026-12-11)
 
 First release of the PyPI package `pyrmathextreme`.
