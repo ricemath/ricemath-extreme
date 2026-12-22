@@ -5,6 +5,11 @@ use std::process::Command;
 #[test]
 fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
 {
+    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+        eprintln!("SKIP: python3 cannot start: {error}");
+        return Ok(());
+    }
+
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = SCRIPT;

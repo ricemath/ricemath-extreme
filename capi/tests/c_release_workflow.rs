@@ -58,11 +58,11 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() -> std::io::Resu
     }
     for required in [
         "cargo build --offline --locked --release --target",
-        "-p ricemath-extreme-capi -j 2",
-        "capi/include/ricemath_extreme.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
         "LICENSE-MIT LICENSE-APACHE NOTICE",
-        "ricemath_extreme_capi.dll.lib",
-        "ricemath_extreme_capi.lib",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "${LIB_CAPI_FILE}.${{ matrix.static }}",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
@@ -119,10 +119,18 @@ fn page_documents_archives_and_checksum_verification() -> std::io::Result<()> {
 
 #[test]
 fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::error::Error>> {
+    if let Err(error) = std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+    {
+        eprintln!("SKIP: python3 cannot start: {error}");
+        return Ok(());
+    }
+
     // Given staged files, when packed twice, then tar.gz and zip bytes are stable.
     let workflow = read_repo(".github/workflows/c-release.yml")?;
     let script = workflow
-        .split_once("          python3 - <<'PY'\n")
+        .split_once("          python - <<'PY'\n")
         .and_then(|(_, tail)| tail.split_once("\n          PY"))
         .map(|(script, _)| script.trim_start().replace("\n          ", "\n"))
         .ok_or("missing archive packer")?;
@@ -137,7 +145,7 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
         let run = || {
             std::process::Command::new("python3")
                 .args(["-c", &script])
-                .env("ARCHIVE_ROOT", "package")
+                .env("PACKAGE", "package")
                 .env("SOURCE_DATE_EPOCH", "1700000000")
                 .env("RUNNER_OS", os)
                 .current_dir(&root)
@@ -173,8 +181,13 @@ fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Resul
         assert!(release.contains(&format!("\n  {job}:\n")));
     }
     let wheels = read_repo(".github/workflows/wheels.yml")?;
-    for required in ["test_replay.py", "test_import_switch.py", "fixture_results.tsv",
-        "RICEMATH_EXTREME_BACKEND", "LIB_PYTHON_PACKAGE: pyrmathextreme"] {
+    for required in [
+        "test_replay.py",
+        "test_import_switch.py",
+        "fixture_results.tsv",
+        "RICEMATH_EXTREME_BACKEND",
+        "LIB_PYTHON_PACKAGE: pyrmathextreme",
+    ] {
         assert!(wheels.contains(required), "missing {required}");
     }
     assert!(!wheels.contains("--features catalog"));

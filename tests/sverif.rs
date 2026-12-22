@@ -352,7 +352,7 @@ fn rule_generator_is_reproducible() {
     };
     let Some(first) = run() else {
         eprintln!(
-            "rule generator not runnable here (needs mpmath, numpy, scipy); checked rows only"
+            "SKIP: rule generator not runnable here (needs python3, mpmath, numpy, scipy); checked rows only"
         );
         assert!(committed.lines().count() > 2);
         return;

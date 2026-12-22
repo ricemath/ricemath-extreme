@@ -177,6 +177,11 @@ fn generator_header_must_precede_columns() {
 
 #[test]
 fn fixture_checker_accepts_density_metadata_and_keeps_integrity_checks() {
+    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+        eprintln!("SKIP: python3 cannot start: {error}");
+        return;
+    }
+
     // Given density metadata, the gate must accept provenance only before the columns.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let scratch = root
