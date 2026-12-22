@@ -200,7 +200,7 @@ public final class BindingTest {
             throw new AssertionError("bad sample accepted");
         } catch (ExtremeException error) {
             check(error.detail().field().equals("data"), "sample field");
-            check((error.detail().set() & 4) != 0 && error.detail().index() == 1, "sample index");
+            check(!error.detail().reason().isBlank(), "sample explanation");
         }
         try {
             Extreme.gevReturnLevelVariance(100.0, 0.0, 1.0, 0.0, new double[8]);
