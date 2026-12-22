@@ -31,7 +31,7 @@ const FULL: &str = "/// A.\n/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -47,7 +47,7 @@ fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
 
 #[test]
 fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -66,7 +66,7 @@ fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
 
 #[test]
 fn only_the_return_type_asks_for_errors() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -79,7 +79,7 @@ fn only_the_return_type_asks_for_errors() -> io::Result<()> {
 
 #[test]
 fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -96,7 +96,7 @@ fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<(
 
 #[test]
 fn a_tree_without_public_functions_fails() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -108,7 +108,7 @@ fn a_tree_without_public_functions_fails() -> io::Result<()> {
 
 #[test]
 fn the_crate_passes() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }

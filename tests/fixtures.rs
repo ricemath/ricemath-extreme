@@ -177,7 +177,7 @@ fn generator_header_must_precede_columns() {
 
 #[test]
 fn fixture_checker_accepts_density_metadata_and_keeps_integrity_checks() {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return;
     }

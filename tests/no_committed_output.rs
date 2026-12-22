@@ -121,7 +121,7 @@ impl Drop for Cleanup {
 #[test]
 fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path()
 -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("git").arg("--version").output() {
+    if let Err(error) = Command::new("git").arg("--version").output() {
         eprintln!("SKIP: git cannot start: {error}");
         return Ok(());
     }
@@ -163,7 +163,7 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
 
 #[test]
 fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("git").arg("--version").output() {
+    if let Err(error) = Command::new("git").arg("--version").output() {
         eprintln!("SKIP: git cannot start: {error}");
         return Ok(());
     }
@@ -205,7 +205,7 @@ fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() 
 #[test]
 fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible()
 -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("git").arg("--version").output() {
+    if let Err(error) = Command::new("git").arg("--version").output() {
         eprintln!("SKIP: git cannot start: {error}");
         return Ok(());
     }

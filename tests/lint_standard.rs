@@ -19,7 +19,7 @@ fn checker(self_test: bool) -> io::Result<Output> {
 
 #[test]
 fn given_repository_when_checked_then_configs_and_baselines_match() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -37,7 +37,7 @@ fn given_repository_when_checked_then_configs_and_baselines_match() -> io::Resul
 
 #[test]
 fn given_valid_copy_when_mutated_then_lint_regressions_fail() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -78,7 +78,7 @@ fn python_scan(source: &str, script: &str) -> io::Result<String> {
 
 #[test]
 fn given_simd_policy_when_formatted_then_only_the_guarded_exception_passes() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -107,7 +107,7 @@ fn given_simd_policy_when_formatted_then_only_the_guarded_exception_passes() -> 
 
 #[test]
 fn given_lint_attributes_when_scanned_then_count_lints_and_require_reasons() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
@@ -127,7 +127,7 @@ fn given_lint_attributes_when_scanned_then_count_lints_and_require_reasons() -> 
 
 #[test]
 fn given_attribute_strings_when_scanned_then_only_lint_syntax_counts() -> io::Result<()> {
-    if let Err(error) = std::process::Command::new("python3").arg("--version").output() {
+    if let Err(error) = Command::new("python3").arg("--version").output() {
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
