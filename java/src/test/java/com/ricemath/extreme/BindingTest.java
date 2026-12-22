@@ -321,7 +321,7 @@ public final class BindingTest {
         errors();
         page(functions);
         threads();
-        loaders();
+        if (args.length < 2 || !args[1].equals("jar")) loaders();
         check(System.nanoTime() - start < TimeUnit.MINUTES.toNanos(1), "Java tests exceeded one minute");
         System.out.println("Java binding tests passed");
     }
