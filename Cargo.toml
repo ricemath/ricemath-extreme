@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-extreme"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/java/tests/java_packaging.rs",
     # Tests of the repository (documents, tools, other folders), not of the crate's functions.
     "!/tests/doc_examples.rs", "!/tests/fixtures.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
@@ -74,3 +74,7 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+[[test]]
+name = "java_packaging"
+path = "java/tests/java_packaging.rs"
