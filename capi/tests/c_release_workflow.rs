@@ -151,3 +151,33 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
     }
     Ok(())
 }
+
+#[test]
+fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Result<()> {
+    // Given the platform files, when inspected, then local jobs use this library and current runners.
+    for name in ["release-ci.yml", "wheels.yml", "c-release.yml"] {
+        let workflow = read_repo(&format!(".github/workflows/{name}"))?;
+        assert!(pinned_actions(&workflow));
+        assert!(!workflow.contains("ricemath-roots"));
+        assert!(!workflow.contains("macos-13"));
+        assert!(!workflow.contains("macos-14"));
+        assert!(!workflow.contains("-march=native"));
+        assert!(!workflow.contains("target-cpu=native"));
+        for line in workflow.lines().filter(|line| line.contains("uses:")) {
+            assert!(!line.contains("/.github/workflows/"));
+        }
+        assert!(workflow.contains("GIT_CONFIG_VALUE_1: lf"));
+    }
+    let release = read_repo(".github/workflows/release-ci.yml")?;
+    for job in ["native", "musl", "emulated"] {
+        assert!(release.contains(&format!("\n  {job}:\n")));
+    }
+    let wheels = read_repo(".github/workflows/wheels.yml")?;
+    for required in ["test_replay.py", "test_import_switch.py", "fixture_results.tsv",
+        "RICEMATH_EXTREME_BACKEND", "LIB_PYTHON_PACKAGE: pyrmathextreme"] {
+        assert!(wheels.contains(required), "missing {required}");
+    }
+    assert!(!wheels.contains("--features catalog"));
+    assert!(!wheels.contains("wheel_replay.py"));
+    Ok(())
+}
