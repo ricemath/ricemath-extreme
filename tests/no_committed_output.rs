@@ -121,11 +121,6 @@ impl Drop for Cleanup {
 #[test]
 fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path()
 -> io::Result<()> {
-    if let Err(error) = Command::new("git").arg("--version").output() {
-        eprintln!("SKIP: git cannot start: {error}");
-        return Ok(());
-    }
-
     let markers = home_markers();
     assert!(markers.iter().all(|mark| mark.len() > 1));
     assert!(contains_home_dir(&marker("/ho", "me/")));
@@ -163,11 +158,6 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
 
 #[test]
 fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() -> io::Result<()> {
-    if let Err(error) = Command::new("git").arg("--version").output() {
-        eprintln!("SKIP: git cannot start: {error}");
-        return Ok(());
-    }
-
     let probes = [
         "ada/obj/new-compile.o",
         "ada/obj/lib/new-lib.a",
@@ -205,11 +195,6 @@ fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() 
 #[test]
 fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible()
 -> io::Result<()> {
-    if let Err(error) = Command::new("git").arg("--version").output() {
-        eprintln!("SKIP: git cannot start: {error}");
-        return Ok(());
-    }
-
     let kept = [
         "src/lib.rs",
         "ada/src/ricemath_extreme.adb",
