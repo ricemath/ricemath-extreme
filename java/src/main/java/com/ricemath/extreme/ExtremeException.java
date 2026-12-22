@@ -36,8 +36,11 @@ public final class ExtremeException extends RuntimeException {
      * @param reason explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
-                         double expectedValue, double foundValue, String field, String reason) {}
+                         double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
+    /** The complete copied error.
+     * @serial native detail without any native pointer
+     */
     private final Detail detail;
 
     ExtremeException(MemorySegment memory) { this(read(memory)); }

@@ -26,6 +26,8 @@ final class Native {
 
     private Native() {}
 
+    // FFM loads only the selected library; its handles live for the process lifetime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_extreme_capi");
         String property = System.getProperty("ricemath.extreme.lib");
@@ -69,6 +71,8 @@ final class Native {
         };
     }
 
+    // Descriptors are fixed by the typed wrappers and the checked C header.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, String signature, MemoryLayout result) {
         return HANDLES.computeIfAbsent(name, ignored -> {
             MemoryLayout[] args = new MemoryLayout[signature.length()];
@@ -89,6 +93,8 @@ final class Native {
         }
     }
 
+    // Only the two static, NUL-terminated metadata strings use this conversion.
+    @SuppressWarnings("restricted")
     static String string(String name, Object... args) {
         MemorySegment pointer = (MemorySegment) invoke(handle(name, "i".repeat(args.length), ADDRESS),
                 List.of(args));
@@ -106,6 +112,7 @@ final class Native {
     }
 
     private static Object size(long value) {
+        if (value < 0) throw new IllegalArgumentException("count must be nonnegative");
         if (SIZE.byteSize() == 8) return Long.valueOf(value);
         if (value < 0 || value > 0xffff_ffffL) {
             throw new IllegalArgumentException("count does not fit size_t");
