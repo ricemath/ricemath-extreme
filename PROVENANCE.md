@@ -7,7 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py`; called for values, source not read |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the random samples of `samples.tsv` (PCG64) and route X of the mean excess; called for values, source not read |
 | scipy (`scipy.stats.genextreme`, `genpareto`, `lmoment`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called for values, source not read |
-| Coles, S., An Introduction to Statistical Modeling of Extreme Values (2001) | as published | book (cite, no text copied) | text | named by the plan (row STAT-5) as the source; not read for the seed (`read: none`), not on the machine of th <<cut 16 chars by kit>>
+| Coles, S., An Introduction to Statistical Modeling of Extreme Values (2001) | as published | book (cite, no text copied) | text | named by the plan (row STAT-5) as the source; not read for the seed (`read: none`), not on the machine of the seed session |
 | Hosking, J. R. M., papers on L-moments and PWM (1985, 1987, 1990) | as published | papers (cite, no text copied) | text | the L-moment and PWM estimators; not read for the seed (`read: none`) |
 
 The oracle ran in a private Python environment (Python 3.14.4, scipy 1.18.1, mpmath 1.4.1, numpy 2.5.5).
@@ -29,5 +29,3 @@ code. Their existence may be named; their text and code may not be read or copie
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or of
 Numerical Recipes while writing this repository. Nothing was downloaded.
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -8 bytes)
