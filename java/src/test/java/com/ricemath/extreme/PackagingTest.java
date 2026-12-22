@@ -32,6 +32,23 @@ public final class PackagingTest {
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("loaded")) {
             check(!Extreme.version().isBlank(), "empty native version");
+            String os = System.getProperty("os.name"), arch = System.getProperty("os.arch");
+            try {
+                for (String[] platform : new String[][] {
+                        {"Linux", "amd64", "linux-x86_64"},
+                        {"Linux", "aarch64", "linux-aarch64"},
+                        {"Mac OS X", "x86_64", "macos-x86_64"},
+                        {"Darwin", "arm64", "macos-aarch64"},
+                        {"Windows 11", "amd64", "windows-x86_64"},
+                        {"Windows 11", "arm64", "windows-aarch64"}}) {
+                    System.setProperty("os.name", platform[0]);
+                    System.setProperty("os.arch", platform[1]);
+                    check(Native.platform().equals(platform[2]), "platform alias " + platform[2]);
+                }
+            } finally {
+                System.setProperty("os.name", os);
+                System.setProperty("os.arch", arch);
+            }
             try (var directories = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
                 var entries = directories.toList();
                 check(entries.size() == 1 && Files.isDirectory(entries.get(0)), "private extraction folder");

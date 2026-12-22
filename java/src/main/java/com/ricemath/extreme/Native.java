@@ -55,8 +55,8 @@ final class Native {
                                     Files.deleteIfExists(directory);
                                 } catch (IOException ignored) {
                                     // A host may deny deletion during shutdown.
-                                    extracted.toFile().deleteOnExit();
                                     directory.toFile().deleteOnExit();
+                                    extracted.toFile().deleteOnExit();
                                 }
                             }, "ricemath-extreme-cleanup"));
                             return lookup;
