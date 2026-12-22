@@ -384,6 +384,54 @@ nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
   -cp target/java/classes com.ricemath.extreme.BindingTest target/python/fixture_results.tsv
 
+step "Java: offline jar packaging, Maven metadata and bundled native replay"
+require_tool jar
+nice -n 10 java -cp target/java/classes com.ricemath.extreme.PackagingTest
+case "$(uname -s)" in
+  Linux) java_os=linux; java_file=libricemath_extreme_capi.so ;;
+  Darwin) java_os=macos; java_file=libricemath_extreme_capi.dylib ;;
+  MINGW*|MSYS*) java_os=windows; java_file=ricemath_extreme_capi.dll ;;
+  *) fail "unsupported Java gate operating system" ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java gate architecture" ;;
+esac
+mkdir -p "target/java/resources/native/$java_os-$java_arch" target/java/api target/java/tests
+cp "target/release/$java_file" "target/java/resources/native/$java_os-$java_arch/"
+nice -n 10 javac --release 22 -Xlint:all -Werror -d target/java/api \
+  java/src/main/java/com/ricemath/extreme/*.java
+nice -n 10 javac --release 22 -Xlint:all -Werror -cp target/java/api -d target/java/tests \
+  java/src/test/java/com/ricemath/extreme/*.java
+jar --create --file target/java/ricemath-extreme.jar -C target/java/api . -C target/java/resources .
+env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-extreme.jar:target/java/tests \
+  com.ricemath.extreme.BindingTest target/python/fixture_results.tsv jar
+env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest missing
+env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest cleanup
+
+mw=.github/workflows/maven.yml
+if test -d .github/workflows; then
+  grep -q "^  workflow_dispatch:" "$mw" || fail "maven.yml: no manual start"
+  grep -q "tags: \['v\*'\]" "$mw" || fail "maven.yml: no v* tag trigger"
+  grep -q "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" "$mw" || fail "maven.yml: publish is not tag-only"
+  grep -q "environment: maven-central" "$mw" || fail "maven.yml: no maven-central environment"
+  grep -q "already on Maven Central; nothing to publish." "$mw" || fail "maven.yml: no already-published stop"
+  grep -q "publishing secret .variable is not set" "$mw" || fail "maven.yml: no missing-secret message"
+  if grep "uses:" "$mw" | grep -Ev 'uses: [^@ ]+@[0-9a-f]{40} # ' | grep -q .; then fail "maven.yml: an action is not pinned to a full commit id"; fi
+  if grep "uses:" "$mw" | grep -Eq 'uses: ricemath/|/\.github/workflows/'; then fail "maven.yml: uses a workflow of another repository"; fi
+  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml); do
+    test "$(grep -c -- "- target: $t\$" "$mw")" = 2 || fail "maven.yml: matrix lacks target $t"
+  done
+fi
+
 step "Java: user-page example and warning-free API documentation"
 nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \

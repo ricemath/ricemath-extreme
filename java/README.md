@@ -10,24 +10,38 @@ It needs Java 22 or later. It has no third-party dependency and uses no JNI.
 
 ## Install
 
-Get the [Java sources](https://github.com/ricemath/ricemath-extreme/tree/main/java)
-and a C shared library for your operating system and processor.
-Build the C library from the repository with `cargo build --release -p ricemath-extreme-capi` if needed.
-The file is `libricemath_extreme_capi.so` on Linux,
-`libricemath_extreme_capi.dylib` on macOS, or `ricemath_extreme_capi.dll` on Windows.
+Add the dependency (Java 22 or later):
 
-From the repository root, compile the package and make a jar:
-
-```sh
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/extreme/*.java
-jar --create --file target/ricemath-extreme.jar -C target/java/classes .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-extreme</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put the jar on your class path. Enable native access when you run Java.
-Use `-Dricemath.extreme.lib=/absolute/path/to/the/library` to select the shared library.
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-extreme:0.1.2'
+```
+
+The jar includes the C shared library for Linux x86_64 and aarch64,
+macOS x86_64 and aarch64, and Windows x86_64. No separate C installation is needed.
+Windows aarch64 is not bundled. The loader reads `native/<os>-<arch>/<file>`,
+extracts it to a private process temporary directory, and removes it at shutdown
+(after unloading the library). The temporary directory must permit native library loading.
+
+Enable native access with `--enable-native-access=ALL-UNNAMED` when running Java.
+For an external library, set `-Dricemath.extreme.lib=/absolute/path/to/the/library`.
 If that property is absent, the loader uses `RICEMATH_EXTREME_LIB`.
-If both are absent, it looks for a library inside the jar, then on `java.library.path`.
-An explicit path that cannot load gives an error that names the property and expected file.
+If both are absent, it tries the jar, then `java.library.path`.
+A missing platform error names the platform and `ricemath.extreme.lib`.
+
+The [Java sources](https://github.com/ricemath/ricemath-extreme/tree/main/java)
+can also be built with `mvn -f java/pom.xml package`. Release builds stage the
+native files under `java/target/native/` before packaging; a source-only build
+needs an external library. The offline project gate builds its local jar with `jar`.
 
 ## Quick start
 
@@ -52,11 +66,11 @@ public final class Example {
 }
 ```
 
-Compile and run it, replacing the library path with your own:
+Compile and run it with the downloaded jar at `target/ricemath-extreme.jar`:
 
 ```sh
 javac --release 22 -cp target/ricemath-extreme.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.extreme.lib=/absolute/path/to/libricemath_extreme_capi.so -cp target/ricemath-extreme.jar:. Example
+java --enable-native-access=ALL-UNNAMED -cp target/ricemath-extreme.jar:. Example
 ```
 
 On Windows, use `;` in place of `:` in the class path.

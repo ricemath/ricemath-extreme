@@ -1,0 +1,281 @@
+name: Maven Central jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_extreme_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_extreme_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_extreme_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_extreme_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_extreme_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build native library and independent replay values
+        env:
+          TARGET: ${{ matrix.target }}
+          PLATFORM: ${{ matrix.platform }}
+          FILE: ${{ matrix.file }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          nice -n 10 cargo build --offline --locked -j 2 --release --target "$TARGET" -p ricemath-extreme-capi
+          mkdir -p "native/$PLATFORM" replay
+          cp "target/$TARGET/release/$FILE" "native/$PLATFORM/"
+          cargo run --offline --locked -j 2 --quiet -p ricemath-extreme-wasm --example fixture_results > replay/fixture_results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.target }}
+          path: native/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-replay-${{ matrix.target }}
+          path: replay/
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/target/native
+      - name: Select Java 22 or later from the runner
+        run: |
+          for version in 25 24 23 22; do
+            for arch in X64 ARM64; do
+              variable="JAVA_HOME_${version}_${arch}"
+              if [[ -n "${!variable:-}" ]]; then
+                echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
+                echo "${!variable}/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            done
+          done
+          echo 'ERROR: runner needs Java 22 or later' >&2
+          exit 1
+      - name: Build one jar with every platform and API jars
+        run: |
+          mvn -B -f java/pom.xml package
+          javac --release 22 -Xlint:all -Werror -cp java/target/classes -d target/java-tests java/src/test/java/com/ricemath/extreme/*.java
+          java -cp java/target/classes:target/java-tests com.ricemath.extreme.PackagingTest
+          python3 - <<'PY'
+          import pathlib
+          import zipfile
+          root = pathlib.Path('java/target')
+          jar = next(p for p in root.glob('ricemath-extreme-*.jar') if not p.stem.endswith(('-sources', '-javadoc')))
+          expected = {f'native/{p.relative_to(root / "native").as_posix()}' for p in (root / 'native').glob('*/*')}
+          assert len(expected) == 5, expected
+          with zipfile.ZipFile(jar) as archive:
+              assert expected <= set(archive.namelist())
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+          - target: aarch64-apple-darwin
+            os: macos-15
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: java/target
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-replay-${{ matrix.target }}
+          path: replay
+      - name: Select Java 22 or later from the runner
+        run: |
+          for version in 25 24 23 22; do
+            for arch in X64 ARM64; do
+              variable="JAVA_HOME_${version}_${arch}"
+              if [[ -n "${!variable:-}" ]]; then
+                echo "JAVA_HOME=${!variable}" >> "$GITHUB_ENV"
+                echo "${!variable}/bin" >> "$GITHUB_PATH"
+                exit 0
+              fi
+            done
+          done
+          echo 'ERROR: runner needs Java 22 or later' >&2
+          exit 1
+      - name: Replay from the assembled jar without an external library
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          jar="java/target/ricemath-extreme-$version.jar"
+          javac --release 22 -Xlint:all -Werror -cp "$jar" -d target/java-tests java/src/test/java/com/ricemath/extreme/*.java
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          unset RICEMATH_EXTREME_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.BindingTest replay/fixture_results.tsv jar
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.PackagingTest missing
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.PackagingTest cleanup
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check tag and existing Central version
+        id: exists
+        run: |
+          python3 - <<'PY'
+          import os
+          import tomllib
+          import urllib.error
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{http://maven.apache.org/POM/4.0.0}version') == version
+          assert os.environ['GITHUB_REF_NAME'] == f'v{version}', 'Tag and POM version differ'
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-extreme/{version}/ricemath-extreme-{version}.pom'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=30):
+                  found = True
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              found = False
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'found={str(found).lower()}\n')
+          if found:
+              print(f'Version {version} is already on Maven Central; nothing to publish.')
+          PY
+      - name: Check publishing secrets
+        if: steps.exists.outputs.found == 'false'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for variable in CENTRAL_USERNAME CENTRAL_PASSWORD SIGNING_KEY SIGNING_PASSWORD; do
+            if [[ -z "${!variable}" ]]; then
+              echo "ERROR: Maven Central publishing secret $variable is not set" >&2
+              exit 1
+            fi
+          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.exists.outputs.found == 'false'
+        with:
+          name: java-jars
+          path: java/target
+      - name: Sign and publish the tested jars
+        if: steps.exists.outputs.found == 'false'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/java-signing"
+          mkdir -m 700 -p "$GNUPGHOME"
+          printf '%s' "$SIGNING_KEY" | gpg --batch --import
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import subprocess
+          import tomllib
+          import urllib.request
+          import base64
+          import zipfile
+          from pathlib import Path
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          root = Path('java/target')
+          pom = root / f'ricemath-extreme-{version}.pom'
+          pom.write_bytes(Path('java/pom.xml').read_bytes())
+          files = [pom, *(root / f'ricemath-extreme-{version}{suffix}.jar' for suffix in ('', '-sources', '-javadoc'))]
+          bundle = root / 'central-bundle.zip'
+          with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as archive:
+              for path in files:
+                  subprocess.run(['gpg', '--batch', '--yes', '--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--armor', '--detach-sign', str(path)], input=os.environ['SIGNING_PASSWORD'].encode(), check=True)
+                  for item in (path, Path(str(path) + '.asc')):
+                      data = item.read_bytes()
+                      entry = f'com/ricemath/ricemath-extreme/{version}/{item.name}'
+                      archive.writestr(entry, data)
+                      archive.writestr(entry + '.md5', hashlib.md5(data).hexdigest())
+                      archive.writestr(entry + '.sha1', hashlib.sha1(data).hexdigest())
+          boundary = 'ricemath-central-bundle'
+          payload = (f'--{boundary}\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"\r\nContent-Type: application/zip\r\n\r\n'.encode() + bundle.read_bytes() + f'\r\n--{boundary}--\r\n'.encode())
+          token = base64.b64encode(f'{os.environ["CENTRAL_USERNAME"]}:{os.environ["CENTRAL_PASSWORD"]}'.encode()).decode()
+          request = urllib.request.Request('https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC', data=payload, headers={'Authorization': f'Bearer {token}', 'Content-Type': f'multipart/form-data; boundary={boundary}'})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              print('Maven Central deployment accepted:', response.read().decode())
+          PY

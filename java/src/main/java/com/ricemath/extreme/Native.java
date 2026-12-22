@@ -37,28 +37,61 @@ final class Native {
             if (selected != null) {
                 return SymbolLookup.libraryLookup(Path.of(selected).toAbsolutePath(), Arena.global());
             }
-            String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                    .replaceAll("[^a-z0-9]+", "-") + "-" + System.getProperty("os.arch");
-            for (String resource : List.of("/com/ricemath/extreme/native/" + platform + "/" + file,
+            String platform = platform();
+            for (String resource : List.of("/native/" + platform + "/" + file,
                                           "/" + file)) {
                 try (InputStream stream = Native.class.getResourceAsStream(resource)) {
                     if (stream != null) {
-                        Path extracted = Files.createTempFile("ricemath-extreme-", "-" + file);
-                        extracted.toFile().deleteOnExit();
-                        Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
-                        return SymbolLookup.libraryLookup(extracted, Arena.global());
+                        Path directory = Files.createTempDirectory("ricemath-extreme-");
+                        Path extracted = directory.resolve(file);
+                        Arena arena = Arena.ofShared();
+                        try {
+                            Files.copy(stream, extracted, StandardCopyOption.REPLACE_EXISTING);
+                            SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, arena);
+                            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                                arena.close();
+                                try {
+                                    Files.deleteIfExists(extracted);
+                                    Files.deleteIfExists(directory);
+                                } catch (IOException ignored) {
+                                    // A host may deny deletion during shutdown.
+                                    directory.toFile().deleteOnExit();
+                                    extracted.toFile().deleteOnExit();
+                                }
+                            }, "ricemath-extreme-cleanup"));
+                            return lookup;
+                        } catch (IOException | RuntimeException | UnsatisfiedLinkError error) {
+                            arena.close();
+                            Files.deleteIfExists(extracted);
+                            Files.deleteIfExists(directory);
+                            throw error;
+                        }
                     }
                 }
             }
             System.loadLibrary("ricemath_extreme_capi");
             return SymbolLookup.loaderLookup();
         } catch (IOException | RuntimeException | UnsatisfiedLinkError error) {
-            UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + file
+            UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + platform() + "/" + file
                     + "; set -Dricemath.extreme.lib=/path/to/" + file
                     + " or RICEMATH_EXTREME_LIB (selected: " + selected + ")");
             failure.initCause(error);
             throw failure;
         }
+    }
+
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows"
+                : os.startsWith("mac") || os.startsWith("darwin") ? "macos"
+                : os.startsWith("linux") ? "linux" : os.replaceAll("[^a-z0-9]+", "-");
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
     }
 
     private static MemoryLayout layout(char kind) {
