@@ -13,7 +13,7 @@ Each file has one `env` block at the top. Change only these values for another l
 | --- | --- | --- |
 | `LIB_CRATE` | `ricemath-extreme` | `release-ci.yml` |
 | `LIB_CAPI_PACKAGE` | `ricemath-extreme-capi` | all three |
-| `LIB_CAPI_FILE` | `ricemath_extreme_capi` | `release-ci.yml`, `c-release.yml` |
+| `LIB_CAPI_FILE` | `ricemath_extreme_capi` | all three |
 | `LIB_HEADER` | `ricemath_extreme.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-extreme-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathextreme` | `release-ci.yml`, `wheels.yml` |

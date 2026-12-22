@@ -194,3 +194,56 @@ fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Resul
     assert!(!wheels.contains("wheel_replay.py"));
     Ok(())
 }
+
+#[test]
+fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result<()> {
+    // Given the pinned sources, when adapted, then only library names change in platform and C jobs.
+    for name in ["release-ci.yml", "c-release.yml"] {
+        let source = read_repo(&format!("docs/sources/ci-template/{name}"))?;
+        let expected = source
+            .replace("ricemath-roots", "ricemath-extreme")
+            .replace("ricemath_roots", "ricemath_extreme")
+            .replace("pyrmathroots", "pyrmathextreme")
+            .replace("catalog_results", "fixture_results");
+        assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
+    }
+    let source = read_repo("docs/sources/ci-template/wheels.yml")?;
+    let wheels = read_repo(".github/workflows/wheels.yml")?;
+    let matrix = |text: &str| {
+        text.split_once("      matrix:\n")
+            .and_then(|(_, tail)| tail.split_once("    steps:\n"))
+            .map(|(matrix, _)| matrix.to_owned())
+    };
+    assert!(matrix(&source).is_some());
+    assert_eq!(matrix(&source), matrix(&wheels));
+    Ok(())
+}
+
+#[test]
+fn every_workflow_uses_current_runners_and_pinned_actions() -> std::io::Result<()> {
+    // Given every workflow, when checked, then all action pins and runner names meet the platform rules.
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows");
+    for entry in std::fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|extension| extension != "yml") {
+            continue;
+        }
+        let workflow = std::fs::read_to_string(path)?;
+        for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+            assert!(!workflow.contains(forbidden), "found {forbidden}");
+        }
+        for action in workflow
+            .lines()
+            .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        {
+            assert!(!action.contains("/.github/workflows/"));
+            let pin = action
+                .split_once('@')
+                .map(|(_, tail)| tail.split_whitespace().next().unwrap_or_default());
+            assert!(pin.is_some_and(|pin| {
+                pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
+            }));
+        }
+    }
+    Ok(())
+}
