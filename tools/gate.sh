@@ -413,6 +413,9 @@ env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OP
 env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
   nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest missing
+env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest cleanup
 
 step "Java: user-page example and warning-free API documentation"
 nice -n 10 java --enable-native-access=ALL-UNNAMED \

@@ -3,6 +3,8 @@ package com.ricemath.extreme;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
@@ -28,6 +30,44 @@ public final class PackagingTest {
      * @throws Exception if metadata is invalid
      */
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("loaded")) {
+            check(!Extreme.version().isBlank(), "empty native version");
+            try (var directories = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+                var entries = directories.toList();
+                check(entries.size() == 1 && Files.isDirectory(entries.get(0)), "private extraction folder");
+                try (var libraries = Files.list(entries.get(0))) {
+                    check(libraries.count() == 1, "one extracted native library");
+                }
+            }
+            return;
+        }
+        if (args.length > 0 && args[0].equals("cleanup")) {
+            // Given a bundled library, when its VM exits, then its private extraction folder is removed.
+            Path temporary = Files.createTempDirectory("ricemath-java-cleanup-");
+            try {
+                var builder = new ProcessBuilder(List.of(
+                        Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                        "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=",
+                        "-Djava.io.tmpdir=" + temporary.toAbsolutePath(),
+                        "-cp", System.getProperty("java.class.path"), PackagingTest.class.getName(), "loaded"))
+                        .inheritIO();
+                for (String key : List.of("RICEMATH_EXTREME_LIB", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
+                        "_JAVA_OPTIONS", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")) {
+                    builder.environment().remove(key);
+                }
+                Process process = builder.start();
+                boolean finished = process.waitFor(10, TimeUnit.SECONDS);
+                if (!finished) process.destroyForcibly();
+                check(finished && process.exitValue() == 0, "bundled loader child failed");
+                try (var directories = Files.list(temporary)) {
+                    check(directories.findAny().isEmpty(), "extracted library remains after VM shutdown");
+                }
+            } finally {
+                Files.delete(temporary);
+            }
+            System.out.println("Java bundled-library extraction and cleanup: PASS");
+            return;
+        }
         if (args.length > 0 && args[0].equals("missing")) {
             System.setProperty("os.name", "Unavailable OS");
             System.setProperty("os.arch", "unavailable-cpu");
@@ -56,6 +96,11 @@ public final class PackagingTest {
         for (String field : new String[] {"name", "description", "url", "developers", "scm"}) {
             text(pom, field);
         }
+        String licenses = text(pom, "licenses");
+        check(licenses.contains("MIT") && licenses.contains("Apache-2.0"), "license names");
+        for (String field : new String[] {"connection", "developerConnection", "organization"}) {
+            text(pom, field);
+        }
         check(text(pom, "url").equals("https://ricemath.com"), "project URL");
         check(pom.getElementsByTagName("license").getLength() == 2, "two licenses required");
         check(pom.getElementsByTagName("dependency").getLength() == 0, "no dependencies");
@@ -66,6 +111,9 @@ public final class PackagingTest {
         check(workflow.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"),
                 "tag-only publish");
         check(workflow.contains("environment: maven-central"), "protected environment");
+        check(workflow.contains("needs: replay"), "publish waits for every native replay");
+        check(workflow.contains("already on Maven Central; nothing to publish."), "idempotent publication");
+        check(workflow.contains("publishing secret $variable is not set"), "missing-secret diagnostic");
         check(workflow.contains("workflow_dispatch:") && workflow.contains("tags: ['v*']"), "triggers");
         for (String line : workflow.lines().toList()) {
             if (line.stripLeading().startsWith("- uses:")) {

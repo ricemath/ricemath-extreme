@@ -179,6 +179,7 @@ jobs:
           unset RICEMATH_EXTREME_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.BindingTest replay/fixture_results.tsv jar
           java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.PackagingTest missing
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "$jar${separator}target/java-tests" com.ricemath.extreme.PackagingTest cleanup
 
   publish:
     needs: replay
