@@ -819,7 +819,7 @@ public final class Extreme {
     /** The point process log-likelihood of exceedances in log inverse data units.
      * @param data sample values in data units; ascending for PWM, L-moments and tail estimators
      * @param threshold finite value in data units
-     * @param blocks finite unitless value
+     * @param blocks finite exposure in blocks
      * @param loc finite value in data units
      * @param scale finite value in data units
      * @param shape finite unitless value
@@ -833,7 +833,7 @@ public final class Extreme {
     /** The point process log-likelihood of exceedances in log inverse data units.
      * @param data sample values in data units; ascending for PWM, L-moments and tail estimators
      * @param threshold finite value in data units
-     * @param blocks finite unitless value
+     * @param blocks finite exposure in blocks
      * @param loc finite value in data units
      * @param scale finite value in data units
      * @param shape finite unitless value

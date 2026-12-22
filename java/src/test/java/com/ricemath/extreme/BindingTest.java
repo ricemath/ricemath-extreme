@@ -247,11 +247,16 @@ public final class BindingTest {
     }
 
     private static void child(String mode, String library, String... properties) throws Exception {
+        childWithPath(mode, library, System.getProperty("java.class.path"), properties);
+    }
+
+    private static void childWithPath(String mode, String library, String classPath,
+                                      String... properties) throws Exception {
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "--enable-native-access=ALL-UNNAMED"));
         command.addAll(List.of(properties));
-        command.addAll(List.of("-cp", System.getProperty("java.class.path"), BindingTest.class.getName(), mode));
+        command.addAll(List.of("-cp", classPath, BindingTest.class.getName(), mode));
         ProcessBuilder builder = new ProcessBuilder(command).inheritIO();
         builder.environment().remove("RICEMATH_EXTREME_LIB");
         if (library != null) builder.environment().put("RICEMATH_EXTREME_LIB", library);
@@ -261,6 +266,22 @@ public final class BindingTest {
         check(finished && process.exitValue() == 0, "loader child " + mode);
     }
 
+    // Given the user page, when checked, then every method and the runnable example are documented.
+    private static void page(Map<String, Function> functions) throws Exception {
+        String page = Files.readString(Path.of("java/README.md"));
+        for (Function function : functions.values()) {
+            check(page.contains("### " + function.method().getName() + "\n"),
+                    "undocumented method " + function.method().getName());
+        }
+        String example = Files.readString(Path.of("java/src/test/java/com/ricemath/extreme/Example.java"));
+        example = "import com.ricemath.extreme.Extreme;\n\n" + example.split("\n\n", 2)[1];
+        check(page.contains("```java\n" + example.stripTrailing() + "\n```"), "example source differs");
+        check(page.contains("catch (com.ricemath.extreme.ExtremeException error)"), "missing error example");
+        check(page.contains("## Release notes") && page.contains("<!-- user-page -->"), "page frame");
+        check(page.contains("https://github.com/ricemath/ricemath-extreme/tree/main/java"), "source link");
+        System.out.println("Java user page: all functions, runnable example and error example passed");
+    }
+
     private static void loaders() throws Exception {
         String library = Path.of(System.getProperty("ricemath.extreme.lib")).toAbsolutePath().toString();
         child("version", library);
@@ -268,7 +289,15 @@ public final class BindingTest {
         child("version", null, "-Djava.library.path=" + Path.of(library).getParent());
         child("missing", library, "-Dricemath.extreme.lib=does-not-exist");
         child("missing", null, "-Djava.library.path=does-not-exist");
-        System.out.println("Java loader: property, environment, system path and missing-file diagnostics passed");
+        Path packed = Files.createTempFile(Path.of("target/java"), "packed-", ".jar");
+        try (var jar = new java.util.jar.JarOutputStream(Files.newOutputStream(packed))) {
+            jar.putNextEntry(new java.util.jar.JarEntry(System.mapLibraryName("ricemath_extreme_capi")));
+            Files.copy(Path.of(library), jar);
+            jar.closeEntry();
+        }
+        childWithPath("version", null, packed + java.io.File.pathSeparator
+                + System.getProperty("java.class.path"), "-Djava.library.path=does-not-exist");
+        System.out.println("Java loader: property, environment, packed jar, system path and missing-file diagnostics passed");
     }
 
     /** Run all checks from the repository root.
@@ -290,6 +319,7 @@ public final class BindingTest {
         Map<String, Function> functions = coverage();
         replay(functions, Path.of(args[0]));
         errors();
+        page(functions);
         threads();
         loaders();
         check(System.nanoTime() - start < TimeUnit.MINUTES.toNanos(1), "Java tests exceeded one minute");
