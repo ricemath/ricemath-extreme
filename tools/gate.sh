@@ -417,6 +417,21 @@ env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OP
   nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest cleanup
 
+mw=.github/workflows/maven.yml
+if test -d .github/workflows; then
+  grep -q "^  workflow_dispatch:" "$mw" || fail "maven.yml: no manual start"
+  grep -q "tags: \['v\*'\]" "$mw" || fail "maven.yml: no v* tag trigger"
+  grep -q "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" "$mw" || fail "maven.yml: publish is not tag-only"
+  grep -q "environment: maven-central" "$mw" || fail "maven.yml: no maven-central environment"
+  grep -q "already on Maven Central; nothing to publish." "$mw" || fail "maven.yml: no already-published stop"
+  grep -q "publishing secret .variable is not set" "$mw" || fail "maven.yml: no missing-secret message"
+  if grep "uses:" "$mw" | grep -Ev 'uses: [^@ ]+@[0-9a-f]{40} # ' | grep -q .; then fail "maven.yml: an action is not pinned to a full commit id"; fi
+  if grep "uses:" "$mw" | grep -Eq 'uses: ricemath/|/\.github/workflows/'; then fail "maven.yml: uses a workflow of another repository"; fi
+  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml); do
+    test "$(grep -c -- "- target: $t\$" "$mw")" = 2 || fail "maven.yml: matrix lacks target $t"
+  done
+fi
+
 step "Java: user-page example and warning-free API documentation"
 nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
