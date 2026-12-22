@@ -373,6 +373,31 @@ mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
 
+step "Java: required tools, Java 22 FFM compile, header coverage and native replay"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java/classes
+nice -n 10 javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/extreme/*.java java/src/test/java/com/ricemath/extreme/*.java
+nice -n 10 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
+  -cp target/java/classes com.ricemath.extreme.BindingTest target/python/fixture_results.tsv
+
+step "Java: user-page example and warning-free API documentation"
+nice -n 10 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
+  -cp target/java/classes com.ricemath.extreme.Example > target/java/example.actual
+awk '
+  /^```text$/ { capture = 1; next }
+  capture && /^```$/ { exit }
+  capture { print }
+' java/README.md > target/java/example.expected
+test -s target/java/example.expected
+diff -u target/java/example.expected target/java/example.actual
+nice -n 10 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc \
+  java/src/main/java/com/ricemath/extreme/*.java
+
 step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
