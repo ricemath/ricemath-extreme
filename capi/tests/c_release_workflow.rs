@@ -58,11 +58,11 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() -> std::io::Resu
     }
     for required in [
         "cargo build --offline --locked --release --target",
-        "-p ricemath-extreme-capi -j 2",
-        "capi/include/ricemath_extreme.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
         "LICENSE-MIT LICENSE-APACHE NOTICE",
-        "ricemath_extreme_capi.dll.lib",
-        "ricemath_extreme_capi.lib",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "${LIB_CAPI_FILE}.${{ matrix.static }}",
         "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
         "gh release view",
@@ -119,10 +119,18 @@ fn page_documents_archives_and_checksum_verification() -> std::io::Result<()> {
 
 #[test]
 fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::error::Error>> {
+    if let Err(error) = std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+    {
+        eprintln!("SKIP: python3 cannot start: {error}");
+        return Ok(());
+    }
+
     // Given staged files, when packed twice, then tar.gz and zip bytes are stable.
     let workflow = read_repo(".github/workflows/c-release.yml")?;
     let script = workflow
-        .split_once("          python3 - <<'PY'\n")
+        .split_once("          python - <<'PY'\n")
         .and_then(|(_, tail)| tail.split_once("\n          PY"))
         .map(|(script, _)| script.trim_start().replace("\n          ", "\n"))
         .ok_or("missing archive packer")?;
@@ -137,7 +145,7 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
         let run = || {
             std::process::Command::new("python3")
                 .args(["-c", &script])
-                .env("ARCHIVE_ROOT", "package")
+                .env("PACKAGE", "package")
                 .env("SOURCE_DATE_EPOCH", "1700000000")
                 .env("RUNNER_OS", os)
                 .current_dir(&root)
@@ -148,6 +156,94 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
         let first = std::fs::read(&archive)?;
         assert!(run()?.status.success());
         assert_eq!(first, std::fs::read(archive)?);
+    }
+    Ok(())
+}
+
+#[test]
+fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Result<()> {
+    // Given the platform files, when inspected, then local jobs use this library and current runners.
+    for name in ["release-ci.yml", "wheels.yml", "c-release.yml"] {
+        let workflow = read_repo(&format!(".github/workflows/{name}"))?;
+        assert!(pinned_actions(&workflow));
+        assert!(!workflow.contains("ricemath-roots"));
+        assert!(!workflow.contains("macos-13"));
+        assert!(!workflow.contains("macos-14"));
+        assert!(!workflow.contains("-march=native"));
+        assert!(!workflow.contains("target-cpu=native"));
+        for line in workflow.lines().filter(|line| line.contains("uses:")) {
+            assert!(!line.contains("/.github/workflows/"));
+        }
+        assert!(workflow.contains("GIT_CONFIG_VALUE_1: lf"));
+    }
+    let release = read_repo(".github/workflows/release-ci.yml")?;
+    for job in ["native", "musl", "emulated"] {
+        assert!(release.contains(&format!("\n  {job}:\n")));
+    }
+    let wheels = read_repo(".github/workflows/wheels.yml")?;
+    for required in [
+        "test_replay.py",
+        "test_import_switch.py",
+        "fixture_results.tsv",
+        "RICEMATH_EXTREME_BACKEND",
+        "LIB_PYTHON_PACKAGE: pyrmathextreme",
+    ] {
+        assert!(wheels.contains(required), "missing {required}");
+    }
+    assert!(!wheels.contains("--features catalog"));
+    assert!(!wheels.contains("wheel_replay.py"));
+    Ok(())
+}
+
+#[test]
+fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result<()> {
+    // Given the pinned sources, when adapted, then only library names change in platform and C jobs.
+    for name in ["release-ci.yml", "c-release.yml"] {
+        let source = read_repo(&format!("docs/sources/ci-template/{name}"))?;
+        let expected = source
+            .replace("ricemath-roots", "ricemath-extreme")
+            .replace("ricemath_roots", "ricemath_extreme")
+            .replace("pyrmathroots", "pyrmathextreme")
+            .replace("catalog_results", "fixture_results");
+        assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
+    }
+    let source = read_repo("docs/sources/ci-template/wheels.yml")?;
+    let wheels = read_repo(".github/workflows/wheels.yml")?;
+    let matrix = |text: &str| {
+        text.split_once("      matrix:\n")
+            .and_then(|(_, tail)| tail.split_once("    steps:\n"))
+            .map(|(matrix, _)| matrix.to_owned())
+    };
+    assert!(matrix(&source).is_some());
+    assert_eq!(matrix(&source), matrix(&wheels));
+    Ok(())
+}
+
+#[test]
+fn every_workflow_uses_current_runners_and_pinned_actions() -> std::io::Result<()> {
+    // Given every workflow, when checked, then all action pins and runner names meet the platform rules.
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows");
+    for entry in std::fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|extension| extension != "yml") {
+            continue;
+        }
+        let workflow = std::fs::read_to_string(path)?;
+        for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+            assert!(!workflow.contains(forbidden), "found {forbidden}");
+        }
+        for action in workflow
+            .lines()
+            .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        {
+            assert!(!action.contains("/.github/workflows/"));
+            let pin = action
+                .split_once('@')
+                .map(|(_, tail)| tail.split_whitespace().next().unwrap_or_default());
+            assert!(pin.is_some_and(|pin| {
+                pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
+            }));
+        }
     }
     Ok(())
 }
