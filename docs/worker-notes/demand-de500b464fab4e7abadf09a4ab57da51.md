@@ -8,3 +8,4 @@ The gate has passed Rust workspace tests, doctests, SIMD parity, and ARM64/QEMU 
 No-std tests and builds, Python binding tests, and Java native replay have passed; the gate continues through packaging and remaining bindings without failures.
 Wheel installation/replay, 989 pyo3 tests, C smoke checks, and C no-std builds pass; Go validation is running, and no additional edits are needed.
 C, Go, Ada proof/AUnit, and WebAssembly replay passed; Perl lint and smoke/replay checks are passing as the full gate proceeds.
+Perl passed 53,693 checks plus standalone package tests; MATLAB formatting, lint, MEX build, and initial Octave tests pass, with remaining Octave replay and binding checks in progress.
