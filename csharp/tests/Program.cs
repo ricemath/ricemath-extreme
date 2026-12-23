@@ -18,7 +18,9 @@ internal static class Program
         Run("header coverage", Coverage);
         Run("fixture replay", () => Replay(stream));
         Run("error details", ErrorDetails);
+#if !PACKAGE_REPLAY
         Run("loader message", LoaderMessage);
+#endif
         Run("page example", PageExample);
         Run("four threads", Threads);
         Console.WriteLine(failures == 0 ? "C# tests: all passed" : $"C# tests: {failures} failed");
@@ -183,12 +185,14 @@ internal static class Program
         throw new InvalidOperationException("expected " + typeof(T).Name);
     }
 
+#if !PACKAGE_REPLAY
     // Given a missing library, when the loader fails, then the message names the variable and the file.
     private static void LoaderMessage()
     {
         string message = Loader.MissingMessage();
         Check(message.Contains("RICEMATH_EXTREME_LIB", StringComparison.Ordinal) && message.Contains(Loader.FileName, StringComparison.Ordinal), "message");
     }
+#endif
 
     // Given the example of the page, when it runs, then it prints the output that the page shows.
     private static void PageExample()
