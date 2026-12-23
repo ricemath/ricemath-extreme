@@ -1,0 +1,178 @@
+//! Pin plain calls without changing their evaluation or the independent accuracy tests.
+//!
+//! Regenerate deliberately: `python3 -I tools/oracle/gen_plain_api.py`.
+//! The generator captures the ignored emitter; tests only read the baseline.
+
+use core::fmt::Write as _;
+use ricemath_extreme::{Error, Float};
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+type Check = Result<(), Box<dyn core::error::Error>>;
+
+fn compact(text: &str) -> String {
+    text.split_whitespace().collect()
+}
+
+fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
+    for entry in fs::read_dir(path)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            rust_signatures(&path, out)?;
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            let source = fs::read_to_string(&path)?;
+            let module = path.strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR")))?.display();
+            for part in source.split("\npub fn ").skip(1) {
+                let signature = part.split_once('{').ok_or("function without body")?.0;
+                let name = signature.split(['<', '(']).next().ok_or("missing name")?;
+                out.insert(format!("rust:{module}:{name}"), compact(signature));
+            }
+            if path.ends_with("float.rs") {
+                let body = source.split_once("pub trait Float:").ok_or("Float missing")?.1;
+                let body = body.split_once("\n}").ok_or("Float end missing")?.0;
+                for part in body.split("\n    fn ").skip(1) {
+                    let signature = part.split_once(';').ok_or("method end missing")?.0;
+                    let name = signature.split('(').next().ok_or("method name missing")?;
+                    out.insert(format!("trait:Float:{name}"), compact(signature));
+                }
+            }
+            for line in source.lines().filter(|line| line.starts_with("pub use ")) {
+                out.insert(format!("export:{module}:{}", compact(line)), compact(line));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut out = BTreeMap::new();
+    rust_signatures(&root.join("src"), &mut out)?;
+    let header = fs::read_to_string(root.join("capi/include/ricemath_extreme.h"))?;
+    for line in header.lines().filter(|line| line.contains("rm_extreme_") && line.ends_with(");")) {
+        let name = line.split_once("rm_extreme_").ok_or("C name missing")?.1;
+        let name = name.split('(').next().ok_or("C function missing")?;
+        out.insert(format!("c:rm_extreme_{name}"), compact(line));
+    }
+    Ok(out)
+}
+
+fn scalar_values<T: Float>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
+    macro_rules! pin {
+        ($name:ident, $point:expr, $value:expr) => {{
+            let values: Vec<T> = $value?;
+            let mut bits = String::new();
+            for value in values {
+                // f32 -> f64 is exact: this preserves every f32 bit including signed zero.
+                write!(bits, "{:016x},", value.to_f64().to_bits())?;
+            }
+            out.insert(format!("bits:{}:{width}:{}", stringify!($name), $point), bits);
+        }};
+    }
+    macro_rules! one {
+        ($module:ident, $name:ident, $point:expr, $($arg:expr),+) => {
+            pin!($name, $point, ricemath_extreme::$module::$name($($arg),+).map(|v| vec![v]));
+        };
+    }
+    for (point, shape) in [-0.2, 0.0, 0.2].into_iter().enumerate() {
+        let [x, loc, scale, shape, p, period, rate] =
+            [3.0, 1.0, 2.0, shape, 0.25 + f64::from(u32::try_from(point)?) * 0.25,
+             10.0 + f64::from(u32::try_from(point)?) * 20.0, 0.5].map(T::from_f64);
+        one!(gev, gev_pdf, point, x, loc, scale, shape);
+        one!(gev, gev_ln_pdf, point, x, loc, scale, shape);
+        one!(gev, gev_cdf, point, x, loc, scale, shape);
+        one!(gev, gev_sf, point, x, loc, scale, shape);
+        one!(gev, gev_quantile, point, p, loc, scale, shape);
+        one!(gpd, gpd_pdf, point, x, loc, scale, shape);
+        one!(gpd, gpd_ln_pdf, point, x, loc, scale, shape);
+        one!(gpd, gpd_cdf, point, x, loc, scale, shape);
+        one!(gpd, gpd_sf, point, x, loc, scale, shape);
+        one!(gpd, gpd_quantile, point, p, loc, scale, shape);
+        one!(moments, gev_mean, point, loc, scale, shape);
+        one!(moments, gev_variance, point, loc, scale, shape);
+        one!(moments, gpd_mean, point, loc, scale, shape);
+        one!(moments, gpd_variance, point, loc, scale, shape);
+        one!(lmoments, gev_l_kurtosis, point, shape);
+        one!(lmoments, gpd_l_kurtosis, point, shape);
+        one!(threshold, gpd_mean_excess, point, x, loc, scale, shape);
+        one!(return_level, gev_return_level, point, period, loc, scale, shape);
+        one!(return_level, gpd_return_level, point, period, rate, loc, scale, shape);
+        one!(return_level, gev_return_period, point, x, loc, scale, shape);
+        one!(return_level, gpd_return_period, point, x, rate, loc, scale, shape);
+        pin!(gev_return_level_gradient, point,
+            ricemath_extreme::return_level::gev_return_level_gradient(period, loc, scale, shape).map(Vec::from));
+        pin!(gpd_return_level_gradient, point,
+            ricemath_extreme::return_level::gpd_return_level_gradient(period, rate, loc, scale, shape).map(Vec::from));
+        for (name, result) in [
+            ("gev_l_moments", ricemath_extreme::gev_l_moments(loc, scale, shape)),
+            ("gpd_l_moments", ricemath_extreme::gpd_l_moments(loc, scale, shape)),
+        ] {
+            let v = result?;
+            let bits: Vec<_> = [v.l1, v.l2, v.l3, v.t3].map(|v| format!("{:016x}", v.to_f64().to_bits())).into();
+            out.insert(format!("bits:{name}:{width}:{point}"), bits.join(","));
+        }
+    }
+    Ok(())
+}
+
+fn current() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
+    let mut out = signatures()?;
+    scalar_values::<f64>("f64", &mut out)?;
+    scalar_values::<f32>("f32", &mut out)?;
+    Ok(out)
+}
+
+fn differences(pinned: &BTreeMap<String, String>, actual: &BTreeMap<String, String>) -> Vec<String> {
+    pinned.iter().filter(|(key, value)| actual.get(*key) != Some(*value))
+        .map(|(key, _)| key.clone()).collect()
+}
+
+#[test]
+fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/plain_api.txt"))?;
+    let mut pinned = BTreeMap::new();
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let (key, value) = line.split_once('\t').ok_or("invalid pin row")?;
+        assert!(pinned.insert(key.to_owned(), value.to_owned()).is_none(), "duplicate {key}");
+    }
+    assert!(!pinned.is_empty());
+    let faults = differences(&pinned, &current()?);
+    assert!(faults.is_empty(), "plain API changed or missing: {faults:?}");
+    Ok(())
+}
+
+#[test]
+fn given_changed_or_missing_pin_when_compared_then_function_is_named() {
+    let pinned = BTreeMap::from([("bits:gev_cdf:f64:0".to_owned(), "original".to_owned())]);
+    let mut actual = pinned.clone();
+    actual.insert("bits:gev_cdf:f64:0".to_owned(), "changed".to_owned());
+    assert_eq!(differences(&pinned, &actual), ["bits:gev_cdf:f64:0"]);
+    actual.clear();
+    assert_eq!(differences(&pinned, &actual), ["bits:gev_cdf:f64:0"]);
+    actual = pinned.clone();
+    actual.insert("new_function".to_owned(), "new".to_owned());
+    assert!(differences(&pinned, &actual).is_empty());
+}
+
+#[test]
+fn given_scope_document_when_compared_then_every_public_function_is_classified() -> Check {
+    let document = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/uncertainty-scope.md"))?;
+    for key in signatures()?.keys().filter(|key| key.starts_with("rust:") || key.starts_with("trait:")) {
+        let row = document.lines().find(|line| line.starts_with(&format!("| `{key}` |")));
+        let row = row.ok_or_else(|| format!("scope table missing {key}"))?;
+        assert!(row.contains("| in scope |") || row.contains("| out: "), "unclassified {key}");
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "explicit baseline generator; writes only stdout"]
+fn emit_plain_api() -> Check {
+    use std::io::Write as _;
+    let mut stdout = std::io::stdout().lock();
+    for (key, value) in current()? {
+        writeln!(stdout, "PIN\t{key}\t{value}")?;
+    }
+    Ok(())
+}
