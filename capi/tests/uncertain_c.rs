@@ -13,7 +13,13 @@ fn library_dir() -> std::io::Result<PathBuf> {
         .join("target")
         .join(if release { "release" } else { "debug" });
     let mut build = Command::new("cargo");
-    build.args(["build", "--offline", "--locked", "-p", "ricemath-extreme-capi"]);
+    build.args([
+        "build",
+        "--offline",
+        "--locked",
+        "-p",
+        "ricemath-extreme-capi",
+    ]);
     if release {
         build.arg("--release");
     }

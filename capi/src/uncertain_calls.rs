@@ -6,7 +6,7 @@ use super::{
     RmExtremeErrorDetail, code, copy_text, fault_of, finish, not_null, run,
 };
 use ricemath_extreme::uncertain::{
-    Field, Measured, Propagated, Uncertain, Unavailable, UncertainError,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError,
 };
 use ricemath_extreme::{Float, GradientU, LMomentsU};
 
