@@ -44,6 +44,7 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
+mod extreme_u;
 mod float;
 mod newton;
 mod solve;
@@ -65,6 +66,7 @@ mod generated {
 mod simd;
 
 pub mod batch;
+pub mod uncertain;
 pub mod gev;
 pub mod gev_mle;
 pub mod gpd;
@@ -78,6 +80,14 @@ pub mod sample;
 pub mod threshold;
 
 pub use error::Error;
+pub use extreme_u::{
+    gev_cdf_propagate, gev_cdf_u, gev_ln_pdf_propagate, gev_ln_pdf_u, gev_mean_propagate,
+    gev_mean_u, gev_pdf_propagate, gev_pdf_u, gev_quantile_propagate, gev_quantile_u,
+    gev_sf_propagate, gev_sf_u, gev_variance_propagate, gev_variance_u, gpd_cdf_propagate,
+    gpd_cdf_u, gpd_ln_pdf_propagate, gpd_ln_pdf_u, gpd_mean_propagate, gpd_mean_u,
+    gpd_pdf_propagate, gpd_pdf_u, gpd_quantile_propagate, gpd_quantile_u, gpd_sf_propagate,
+    gpd_sf_u,
+};
 pub use float::Float;
 pub use types::{LMoments, Params};
 

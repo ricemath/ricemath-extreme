@@ -90,11 +90,8 @@ fn digamma(mut y: f64) -> f64 {
 fn psi_1p(x: f64) -> f64 {
     if x.abs() <= SERIES {
         let mut acc = 0.0;
-        let mut n = 61.0_f64;
         let mut even = true;
         for z in ZETA.iter().rev() {
-            n -= 1.0;
-            let _ = n;
             acc = acc * x + if even { *z } else { -*z };
             even = !even;
         }
@@ -118,20 +115,14 @@ fn ln_gamma_ratio_prime(x: f64) -> f64 {
     acc
 }
 
-/// `d/dxi` of `gamma_variance_ratio(xi)`, `|xi| <= 1/4`.
+/// `d/dxi` of `gamma_variance_ratio(xi)`, `|xi| <= 1/4`: the sum over `n >= 3` of
+/// `zeta(n) (2^n - 2) (n - 2) xi^(n-3) / n`.
 fn gamma_variance_ratio_prime(xi: f64) -> f64 {
     let mut acc = 0.0;
-    let mut n = 61.0_f64;
-    let mut two_n = libm::ldexp(1.0, 61);
-    for z in ZETA.iter().rev() {
-        n -= 1.0;
-        two_n *= 0.5;
-        // coefficient of xi^(n-3); the n = 2 term has no derivative.
-        let c = if n >= 3.0 {
-            *z * (two_n - 2.0) * (n - 2.0) / n
-        } else {
-            0.0
-        };
+    for i in (0..58).rev() {
+        // ZETA[i + 1] is zeta(n) with n = i + 3, the coefficient of xi^i.
+        let n = (i + 3) as f64;
+        let c = ZETA[i + 1] * (libm::ldexp(1.0, i as i32 + 3) - 2.0) * (n - 2.0) / n;
         acc = acc * xi + c;
     }
     acc
