@@ -1000,6 +1000,8 @@ The reason: a C# method never returns a status code. `ExtremeException.Kind` giv
 Every other function of `ricemath_extreme.h` has a method.
 The current header declares no C callback function, so no function takes a delegate.
 
+Not in this language: gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate
+
 ## Release notes
 
 ### 0.1.2
