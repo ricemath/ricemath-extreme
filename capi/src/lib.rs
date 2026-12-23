@@ -2,6 +2,8 @@
 //! The reason and core field name cross the boundary in the caller-owned error detail struct.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod uncertain;
+pub use uncertain::*;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
 use ricemath_extreme::{gev_mle, gpd_mle, likelihood, pwm_fit, return_level, sample, threshold};
 // The core functions return errors and do not panic; a static library is the last Rust artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
@@ -544,7 +546,7 @@ pub extern "C" fn rm_extreme_error_kind_name(code: i32) -> *const c_char {
         4 => c"null_pointer",
         5 => c"panic",
         6 => c"unknown_error",
-        _ => c"unknown",
+        k => kind_name(k).unwrap_or(c"unknown"),
     }
     .as_ptr()
 }
