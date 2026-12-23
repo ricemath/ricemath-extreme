@@ -10,3 +10,4 @@ Wheel installation/replay, 989 pyo3 tests, C smoke checks, and C no-std builds p
 C, Go, Ada proof/AUnit, and WebAssembly replay passed; Perl lint and smoke/replay checks are passing as the full gate proceeds.
 Perl passed 53,693 checks plus standalone package tests; MATLAB formatting, lint, MEX build, and initial Octave tests pass, with remaining Octave replay and binding checks in progress.
 MATLAB replay matched all 15,447 rows, Excel's 24 tests passed, and XLL compiled and passed lint; Wine harness validation is now running.
+Finished: all three requested analyzer findings are fixed; scope regeneration is byte-identical, focused Rust tests and page checks pass, and tools/gate.sh exited 0 with final line GATE GREEN. No library source changed.
