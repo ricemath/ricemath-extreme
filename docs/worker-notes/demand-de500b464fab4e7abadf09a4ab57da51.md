@@ -6,3 +6,4 @@ Run focused Rust tests, page checks, and the configured full gate.
 Added the read-only regression tests first; missing baseline and scope document should fail before generation.
 Confirmed the baseline and scope tests fail when their files are absent. Generated compatibility bits from Rust calls; now adding the source-based seam inventory and benchmark.
 - 2026-12-23T09:53:15Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
+- 2026-12-23T09:54:15Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
