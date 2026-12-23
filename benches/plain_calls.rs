@@ -23,13 +23,12 @@ fn elapsed(mut call: impl FnMut()) -> f64 {
     }
 }
 
+type Scalar<T> = fn(T, T, T, T) -> Result<T, Error>;
+
 fn measure<T: Float>(width: &str, output: &mut impl Write) -> io::Result<()> {
     let [x, loc, scale, shape] = [3.0, 1.0, 2.0, 0.2].map(T::from_f64);
-    let functions = [
-        (
-            "gev_cdf",
-            ricemath_extreme::gev_cdf::<T> as fn(T, T, T, T) -> Result<T, Error>,
-        ),
+    let functions: [(&str, Scalar<T>); 3] = [
+        ("gev_cdf", ricemath_extreme::gev_cdf::<T>),
         ("gev_sf", ricemath_extreme::gev_sf::<T>),
         ("gpd_mean_excess", ricemath_extreme::gpd_mean_excess::<T>),
     ];

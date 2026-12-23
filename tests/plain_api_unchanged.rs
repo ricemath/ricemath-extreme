@@ -44,7 +44,21 @@ fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
                 }
             }
             for line in source.lines().filter(|line| line.starts_with("pub use ")) {
-                out.insert(format!("export:{module}:{}", compact(line)), compact(line));
+                let declaration = line.trim_start_matches("pub use ").trim_end_matches(';');
+                if let Some((prefix, names)) = declaration.split_once("::{") {
+                    for name in names.trim_end_matches('}').split(',').map(str::trim) {
+                        out.insert(
+                            format!("export:{module}:{name}"),
+                            format!("{prefix}::{name}"),
+                        );
+                    }
+                } else {
+                    let name = declaration
+                        .rsplit("::")
+                        .next()
+                        .ok_or("export name missing")?;
+                    out.insert(format!("export:{module}:{name}"), compact(declaration));
+                }
             }
         }
     }
@@ -306,6 +320,24 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
         );
     }
     assert!(!pinned.is_empty());
+    for (key, signature) in pinned.iter().filter(|(key, signature)| {
+        key.starts_with("rust:")
+            && signature.starts_with("<T:Float>")
+            && signature
+                .split("->")
+                .next()
+                .is_some_and(|inputs| !inputs.contains('['))
+    }) {
+        let name = key.rsplit(':').next().ok_or("missing pinned name")?;
+        for width in ["f32", "f64"] {
+            for point in 0..3 {
+                assert!(
+                    pinned.contains_key(&format!("bits:{name}:{width}:{point}")),
+                    "missing normal point {point} for {name} {width}: {signature}"
+                );
+            }
+        }
+    }
     let faults = differences(&pinned, &current()?);
     assert!(
         faults.is_empty(),
@@ -315,7 +347,20 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
 }
 
 #[test]
-fn given_changed_or_missing_pin_when_compared_then_function_is_named() {
+fn given_changed_or_missing_pin_when_compared_then_function_is_named() -> Check {
+    let original = current()?;
+    for key in [
+        "rust:src/gev.rs:gev_cdf",
+        "bits:gev_cdf:f64:0",
+        "bits:gev_cdf:f32:0",
+        "c:rm_extreme_gev_cdf",
+    ] {
+        let mut changed = original.clone();
+        changed.insert(key.to_owned(), "changed".to_owned());
+        assert_eq!(differences(&original, &changed), [key]);
+        changed.remove(key);
+        assert_eq!(differences(&original, &changed), [key]);
+    }
     let pinned = BTreeMap::from([("bits:gev_cdf:f64:0".to_owned(), "original".to_owned())]);
     let mut actual = pinned.clone();
     actual.insert("bits:gev_cdf:f64:0".to_owned(), "changed".to_owned());
@@ -325,6 +370,7 @@ fn given_changed_or_missing_pin_when_compared_then_function_is_named() {
     actual = pinned.clone();
     actual.insert("new_function".to_owned(), "new".to_owned());
     assert_eq!(differences(&pinned, &actual), Vec::<String>::new());
+    Ok(())
 }
 
 #[test]
