@@ -46,7 +46,7 @@ func (e *UnavailableError) Error() string { return "unavailable: " + e.Reason }
 // WarningKind is the kind of a Warning.
 type WarningKind string
 
-// WarnNearLimit: an input is within 2 standard deviations of its range, or a seam is near.
+// WarnNearLimit marks that an input is within 2 standard deviations of its range, or a seam is near.
 const WarnNearLimit WarningKind = "near_limit"
 
 // Warning names the input that caused it.

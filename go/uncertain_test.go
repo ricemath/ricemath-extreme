@@ -17,7 +17,7 @@ func linearOutput() Output {
 			}
 			return 2*v[0] - 3*v[1] + 0.5*v[2], nil
 		},
-		Eval: func(v []float64) Eval {
+		Eval: func(_ []float64) Eval {
 			return Eval{
 				G:   []float64{2, -3, 0.5},
 				Lim: [][2]float64{{0, math.Inf(1)}, NoLimit, NoLimit},
@@ -48,7 +48,8 @@ func TestUncertainIndependent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := math.Sqrt(math.Pow(2*0.1, 2) + math.Pow(3*0.2, 2) + math.Pow(0.5*0.4, 2))
+	a, b, c := 2*0.1, 3*0.2, 0.5*0.4
+	want := math.Sqrt(a*a + b*b + c*c)
 	for _, r := range []Result{r1[0], r2[0]} {
 		if !uClose(r.StdDev, want) || r.Warning != nil {
 			t.Fatalf("std %v want %v warning %v", r.StdDev, want, r.Warning)
@@ -134,8 +135,8 @@ func TestUncertainRange(t *testing.T) {
 // seamOutput has a jump of size step at w = v[0]; side A has gradient ga, side B gb.
 func seamOutput(w, step float64, ga, gb []float64) Output {
 	return Output{
-		Plain: func(v []float64) (float64, error) { return 1, nil },
-		Eval: func(v []float64) Eval {
+		Plain: func(_ []float64) (float64, error) { return 1, nil },
+		Eval: func(_ []float64) Eval {
 			return Eval{
 				G:   ga,
 				Lim: [][2]float64{NoLimit, NoLimit},
@@ -183,8 +184,8 @@ func TestUncertainSeamJump(t *testing.T) {
 	in := []Measured{{0.1, 0.1}, Exact(5)}
 	ga, gb := []float64{1, 1}, []float64{3, 2}
 	ok := Output{
-		Plain: func(v []float64) (float64, error) { return 7, nil },
-		Eval:  func(v []float64) Eval { return Eval{G: []float64{1, 0}, Lim: [][2]float64{NoLimit, NoLimit}} },
+		Plain: func(_ []float64) (float64, error) { return 7, nil },
+		Eval:  func(_ []float64) Eval { return Eval{G: []float64{1, 0}, Lim: [][2]float64{NoLimit, NoLimit}} },
 	}
 	r, err := Propagate(names, in, nil, []Output{seamOutput(0.1, 0.5, ga, gb), ok})
 	if err != nil {
