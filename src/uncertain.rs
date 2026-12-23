@@ -40,8 +40,25 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// A measured number. `std_dev` must be finite and not negative.
     ///
+    /// # Usage
+    ///
+    /// Pair a value with its standard deviation; `value` is not checked here.
+    ///
     /// # Errors
+    ///
     /// [`UncertainError::BadStdDev`] with an empty input name.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_extreme::Measured;
+    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
+    /// assert!(Measured::new(1.0_f64, -0.1).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] makes a number with `std_dev` 0.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -51,6 +68,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (`std_dev` 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_extreme::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] checks a `std_dev`.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -60,12 +92,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Read the stored value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_extreme::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`] reads the spread.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the stored standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_extreme::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`] reads the value.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
