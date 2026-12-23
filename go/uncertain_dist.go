@@ -239,14 +239,6 @@ func plainOutput(plain func(a, b, c, d float64) (float64, error), eval func(v []
 	}
 }
 
-func measuredSlices(in []Measured) (v, sd []float64) {
-	v, sd = make([]float64, len(in)), make([]float64, len(in))
-	for i, m := range in {
-		v[i], sd[i] = m.Value, m.StdDev
-	}
-	return v, sd
-}
-
 // runU runs one output for a U form: a call error is returned with the Result.
 func runU(names []string, in []Measured, o Output) (Result, error) {
 	res, err := Propagate(names, in, nil, []Output{o})
