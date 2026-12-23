@@ -418,6 +418,19 @@ env -u RICEMATH_EXTREME_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OP
   nice -n 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/java/ricemath-extreme.jar:target/java/tests com.ricemath.extreme.PackagingTest cleanup
 
+step "C#: required tool, offline build, format check and tests"
+require_tool dotnet
+mkdir -p target/csharp/no-source
+for cs_project in csharp/src/RiceMath.Extreme.csproj csharp/tests/RiceMath.Extreme.Tests.csproj; do
+  nice -n 10 dotnet restore "$cs_project" -p:RestoreSources="$PWD/target/csharp/no-source" --verbosity quiet
+done
+nice -n 10 dotnet build csharp/tests/RiceMath.Extreme.Tests.csproj --no-restore --verbosity quiet
+for cs_project in csharp/src/RiceMath.Extreme.csproj csharp/tests/RiceMath.Extreme.Tests.csproj; do
+  nice -n 10 dotnet format --verify-no-changes --no-restore "$cs_project"
+done
+RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" \
+  nice -n 10 dotnet target/csharp/bin/RiceMath.Extreme.Tests/Debug/net10.0/RiceMath.Extreme.Tests.dll target/python/fixture_results.tsv
+
 mw=.github/workflows/maven.yml
 if test -d .github/workflows; then
   grep -q "^  workflow_dispatch:" "$mw" || fail "maven.yml: no manual start"

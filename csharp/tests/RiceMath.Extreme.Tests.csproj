@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Extreme.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Extreme.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.Extreme.csproj" />
+  </ItemGroup>
+</Project>
