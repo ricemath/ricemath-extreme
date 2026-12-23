@@ -1,10 +1,22 @@
 //! Check the approachable page structure and its accessible drawing.
 
-const PAGE: &str = include_str!("../docs/pages/functions.md");
+fn page() -> Option<String> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/pages/functions.md");
+    if path.exists() {
+        Some(std::fs::read_to_string(path).unwrap())
+    } else {
+        assert!(
+            std::env::var_os("RICEMATH_REPO_TESTS").is_none(),
+            "repository page missing"
+        );
+        None
+    }
+}
 
 #[test]
 fn overview_has_tasks_audience_topics_and_call_map() {
-    let overview = PAGE.split("## Words to know").next().unwrap();
+    let Some(page) = page() else { return };
+    let overview = page.split("## Words to know").next().unwrap();
     for label in [
         "**What you can do with it:**",
         "**Who uses it:**",
@@ -44,12 +56,13 @@ fn overview_has_tasks_audience_topics_and_call_map() {
         assert!(line.contains("https://en.wikipedia.org/wiki/"), "{line}");
     }
     assert!(overview.contains("<abbr title=\""));
-    assert!(PAGE.contains("## How the parts fit together"));
+    assert!(page.contains("## How the parts fit together"));
 }
 
 #[test]
 fn every_function_has_detail_and_links_to_another_function() {
-    for section in PAGE.split("\n### ").skip(1) {
+    let Some(page) = page() else { return };
+    for section in page.split("\n### ").skip(1) {
         let (name, body) = section.split_once('\n').unwrap();
         for label in [
             "In plain words",
@@ -89,8 +102,9 @@ fn every_function_has_detail_and_links_to_another_function() {
 
 #[test]
 fn drawings_have_accessibility_text_and_safe_local_markup() {
+    let Some(page) = page() else { return };
     for name in ["extreme-workflow", "event-selection"] {
-        let path = format!("docs/images/{name}.svg");
+        let path = format!("{}/docs/images/{name}.svg", env!("CARGO_MANIFEST_DIR"));
         let svg = std::fs::read_to_string(&path).unwrap();
         assert!(svg.len() <= 40 * 1024, "{path}: too large");
         assert!(
@@ -108,7 +122,7 @@ fn drawings_have_accessibility_text_and_safe_local_markup() {
             );
         }
         assert!(
-            PAGE.contains(&format!("](../images/{name}.svg)")),
+            page.contains(&format!("](../images/{name}.svg)")),
             "{path}: reference"
         );
     }
@@ -116,7 +130,8 @@ fn drawings_have_accessibility_text_and_safe_local_markup() {
 
 #[test]
 fn glossary_entries_have_reading_links_or_hover_definitions() {
-    let glossary = PAGE
+    let Some(page) = page() else { return };
+    let glossary = page
         .split("## Words to know")
         .nth(1)
         .unwrap()
@@ -129,10 +144,10 @@ fn glossary_entries_have_reading_links_or_hover_definitions() {
             "{line}"
         );
     }
-    for tail in PAGE.split("](#").skip(1) {
+    for tail in page.split("](#").skip(1) {
         let anchor = tail.split(')').next().unwrap();
         assert!(
-            PAGE.contains(&format!("### {anchor}\n")),
+            page.contains(&format!("### {anchor}\n")),
             "missing {anchor}"
         );
     }
