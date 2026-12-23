@@ -4,3 +4,4 @@ Implement only missing task work, keeping library sources unchanged.
 Run focused Rust tests, page checks, and the configured full gate.
 - 2026-12-23T09:50:41Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md.
 Added the read-only regression tests first; missing baseline and scope document should fail before generation.
+Confirmed the baseline and scope tests fail when their files are absent. Generated compatibility bits from Rust calls; now adding the source-based seam inventory and benchmark.
