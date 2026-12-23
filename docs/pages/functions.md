@@ -39,7 +39,7 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[Block maximum](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution):** the largest value in a block of time, for example the highest level in one year.
 - **[Distribution](https://en.wikipedia.org/wiki/Probability_distribution):** a rule that tells how likely each value is. You can draw it as a curve.
 - **[GEV (generalised extreme value) distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution):** a curve for block maxima. It has three numbers: [location](https://en.wikipedia.org/wiki/Location_parameter), [scale](https://en.wikipedia.org/wiki/Scale_parameter) and [shape](https://en.wikipedia.org/wiki/Shape_parameter).
-- **[GPD (generalised Pareto distribution)](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution):** a curve for the excesses above a high threshold. It has a <abbr title="A chosen value above which observations are studied.">threshold</abbr>, a scale and a shape.
+- **[GPD (generalised Pareto distribution)](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution):** a curve for the <abbr title="The distances of observations above a threshold.">excesses</abbr> above a high <abbr title="A chosen value above which observations are studied.">threshold</abbr>. It has a <abbr title="A chosen value above which observations are studied.">threshold</abbr>, a scale and a shape.
 - **[Location (`loc`)](https://en.wikipedia.org/wiki/Location_parameter):** where the curve sits on the number line. It uses the unit of your data.
 - **[Scale](https://en.wikipedia.org/wiki/Scale_parameter):** how wide the curve is. It uses the unit of your data and must be above 0.
 - **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** how heavy the [tail](https://en.wikipedia.org/wiki/Tail_distribution) is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
@@ -66,7 +66,7 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[Gamma function](https://en.wikipedia.org/wiki/Gamma_function):** a function that extends factorials beyond whole numbers.
 - **[Probability](https://en.wikipedia.org/wiki/Probability):** a chance expressed from 0 to 1.
 - **<abbr title="A number that is neither infinite nor undefined.">Finite</abbr>:** a requirement for all numerical inputs.
-- **[Weighted sum](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean):** a sum in which each value has its own multiplier.
+- **[Weighted sum](https://en.wikipedia.org/wiki/Linear_combination):** a sum in which each value has its own multiplier.
 - **[Numerical stability](https://en.wikipedia.org/wiki/Numerical_stability):** how a calculation controls errors from rounding.
 - **[Convergence](https://en.wikipedia.org/wiki/Iterative_method):** when repeated search steps approach a solution.
 - **[Gumbel distribution](https://en.wikipedia.org/wiki/Gumbel_distribution):** the GEV curve with shape 0.
