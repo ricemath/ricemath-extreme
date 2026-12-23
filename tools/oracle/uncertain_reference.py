@@ -53,7 +53,7 @@ QP = ["0.2", "0.9", "0.99"]
 MOM_XI = ["-0.7", "-0.3", "-0.01", "0.001", "0.1", "0.3", "0.45"]
 
 
-def grad(f: Callable[..., mpf], args: tuple) -> list[Num]:
+def grad(f: Callable[..., Num], args: tuple) -> list[Num]:
     """Return the partial derivatives of f at args."""
     out = []
     for i in range(len(args)):
