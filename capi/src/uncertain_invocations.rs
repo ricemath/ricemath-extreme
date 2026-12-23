@@ -1,4 +1,4 @@
-// The invocations of the measured call macros, written by tools/gen_capi_uncertain.py.
+// Invocations of the measured call macros, written by tools/gen_capi_uncertain.py.
 // Generated: do not edit by hand.
 
 one_fn! { rm_extreme_gev_pdf_u, rm_extreme_gev_pdf_f32_u, rm_extreme_gev_pdf_propagate, rm_extreme_gev_pdf_f32_propagate, gev_pdf_u, gev_pdf_propagate, 4, [x, loc, scale, shape] }
