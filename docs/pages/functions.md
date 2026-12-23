@@ -683,6 +683,110 @@ Each also has a `_propagate` form. It takes arrays of values and standard deviat
 
 **Jumps.** Where the answer is not a single smooth number the call is an error and the reason says why: the GPD density at its threshold (it jumps from 0 to 1/scale), the log density near an end of the support, a density that is infinite at the upper end (shape below -1/2 with the point on the end), and a quantile at p = 0 or p = 1 when `p` has a `std_dev` above 0 (the slope in `p` is infinite). When two such places are both near, the call is also an error.
 
+### gev_pdf_u
+
+**In plain words:** Same as [gev_pdf](#gev_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_pdf_propagate
+
+**In plain words:** Same as [gev_pdf_u](#gev_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_ln_pdf_u
+
+**In plain words:** Same as [gev_ln_pdf](#gev_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_ln_pdf_propagate
+
+**In plain words:** Same as [gev_ln_pdf_u](#gev_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_cdf_u
+
+**In plain words:** Same as [gev_cdf](#gev_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_cdf_propagate
+
+**In plain words:** Same as [gev_cdf_u](#gev_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_sf_u
+
+**In plain words:** Same as [gev_sf](#gev_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_sf_propagate
+
+**In plain words:** Same as [gev_sf_u](#gev_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_quantile_u
+
+**In plain words:** Same as [gev_quantile](#gev_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_quantile_propagate
+
+**In plain words:** Same as [gev_quantile_u](#gev_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_mean_u
+
+**In plain words:** Same as [gev_mean](#gev_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_mean_propagate
+
+**In plain words:** Same as [gev_mean_u](#gev_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_variance_u
+
+**In plain words:** Same as [gev_variance](#gev_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_variance_propagate
+
+**In plain words:** Same as [gev_variance_u](#gev_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_pdf_u
+
+**In plain words:** Same as [gpd_pdf](#gpd_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_pdf_propagate
+
+**In plain words:** Same as [gpd_pdf_u](#gpd_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_ln_pdf_u
+
+**In plain words:** Same as [gpd_ln_pdf](#gpd_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_ln_pdf_propagate
+
+**In plain words:** Same as [gpd_ln_pdf_u](#gpd_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_cdf_u
+
+**In plain words:** Same as [gpd_cdf](#gpd_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_cdf_propagate
+
+**In plain words:** Same as [gpd_cdf_u](#gpd_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_sf_u
+
+**In plain words:** Same as [gpd_sf](#gpd_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_sf_propagate
+
+**In plain words:** Same as [gpd_sf_u](#gpd_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_quantile_u
+
+**In plain words:** Same as [gpd_quantile](#gpd_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_quantile_propagate
+
+**In plain words:** Same as [gpd_quantile_u](#gpd_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_mean_u
+
+**In plain words:** Same as [gpd_mean](#gpd_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_mean_propagate
+
+**In plain words:** Same as [gpd_mean_u](#gpd_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
