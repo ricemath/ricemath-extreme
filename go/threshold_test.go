@@ -107,3 +107,41 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 
 	require(t, len(names) == 51 && len(ports) == 51, len(names), len(ports))
 }
+
+// pendingGo lists the `_u` and `_propagate` functions of Rust (the `pub use extreme_u` block of
+// src/lib.rs) that Go does not have yet. The Go row for uncertain numbers empties it.
+var pendingGo = []string{
+	"gev_cdf_propagate", "gev_cdf_u", "gev_l_kurtosis_propagate", "gev_l_kurtosis_u",
+	"gev_l_moments_propagate", "gev_l_moments_u", "gev_ln_pdf_propagate", "gev_ln_pdf_u",
+	"gev_mean_propagate", "gev_mean_u", "gev_pdf_propagate", "gev_pdf_u",
+	"gev_quantile_propagate", "gev_quantile_u", "gev_return_level_propagate", "gev_return_level_u",
+	"gev_return_period_propagate", "gev_return_period_u", "gev_sf_propagate", "gev_sf_u",
+	"gev_variance_propagate", "gev_variance_u", "gpd_cdf_propagate", "gpd_cdf_u",
+	"gpd_l_kurtosis_propagate", "gpd_l_kurtosis_u", "gpd_l_moments_propagate", "gpd_l_moments_u",
+	"gpd_ln_pdf_propagate", "gpd_ln_pdf_u", "gpd_mean_excess_propagate", "gpd_mean_excess_u",
+	"gpd_mean_propagate", "gpd_mean_u", "gpd_pdf_propagate", "gpd_pdf_u",
+	"gpd_quantile_propagate", "gpd_quantile_u", "gpd_return_level_propagate", "gpd_return_level_u",
+	"gpd_return_period_propagate", "gpd_return_period_u", "gpd_sf_propagate", "gpd_sf_u",
+	"gpd_variance_propagate", "gpd_variance_u",
+}
+
+func TestEveryRustUncertainFunctionHasAGoFunctionOrIsPending(t *testing.T) {
+	text := string(repoFile(t, "src/lib.rs"))
+	block := regexp.MustCompile(`(?s)pub use extreme_u::\{(.*?)\};`).FindStringSubmatch(text)
+	require(t, block != nil, "no extreme_u re-export block")
+	rust := map[string]bool{}
+	for _, name := range regexp.MustCompile(`[a-z0-9_]+`).FindAllString(block[1], -1) {
+		if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			rust[name] = true
+		}
+	}
+	pending := map[string]bool{}
+	for _, name := range pendingGo {
+		pending[name] = true
+		require(t, rust[name], "pendingGo name is no longer in Rust", name)
+	}
+	require(t, len(pending) == len(pendingGo), "pendingGo has a duplicate")
+	for name := range rust {
+		require(t, pending[name], "Rust function has no Go function and is not in pendingGo", name)
+	}
+}
