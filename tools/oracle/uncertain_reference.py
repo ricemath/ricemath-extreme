@@ -79,19 +79,15 @@ def p2_rows(name: str) -> list[tuple]:
     """Return the input points of a part 2 function."""
     ks = [mpf(k) for k in MOM_XI]
     xs = ("0.9", "2.5", "4.0")
-    if name == "gpd_variance":
-        return [(mpf("0.5"), mpf("1.5"), k) for k in ks]
     if name.endswith("_l_kurtosis"):
         return [(k,) for k in ks]
-    if name.startswith(("gev_l", "gpd_l")):
+    if name == "gpd_variance" or name.startswith(("gev_l", "gpd_l")):
         return [(mpf("0.5"), mpf("1.5"), k) for k in ks if name.startswith("gev") or k < 1]
     if name == "gev_return_level":
         return [(mpf(p), mpf("0.5"), mpf("1.5"), mpf(k)) for p in ("2.5", "50", "1000") for k in XI]
     if name == "gpd_return_level":
         return [(mpf(p), mpf(r), mpf("0.5"), mpf("1.5"), mpf(k))
                 for p in ("20", "300") for r in ("0.3", "0.9") for k in XI]
-    if name == "gev_return_period":
-        return [(mpf(x), mpf("0.5"), mpf("1.5"), mpf(k)) for x in xs for k in XI if inside(x, k)]
     if name == "gpd_return_period":
         return [(mpf(x), mpf(r), mpf("0.5"), mpf("1.5"), mpf(k))
                 for x in xs for r in ("0.3", "0.9") for k in XI if inside(x, k)]
@@ -116,26 +112,32 @@ def grad(f: Callable[..., Num], args: tuple) -> list[Num]:
     return out
 
 
+def p1_rows(name: str) -> list[tuple]:
+    """Return the input points of a part 1 function."""
+    rows: list[tuple] = []
+    if name.endswith("quantile"):
+        rows = [(mpf(p), mpf("0.5"), mpf("1.5"), mpf(k)) for p in QP for k in XI]
+    elif name.endswith(("mean", "variance")):
+        ks = [k for k in MOM_XI if name != "gpd_mean" or mpf(k) < 1]
+        rows = [(mpf("0.5"), mpf("1.5"), mpf(k)) for k in ks]
+    else:
+        for k in XI:
+            for xs, ms, ss in DIST:
+                x, m, s, kk = mpf(xs), mpf(ms), mpf(ss), mpf(k)
+                if name.startswith("gpd") and x < m:
+                    x = m + mpf("0.7")
+                w = 1 + kk * (x - m) / s
+                if w <= mpf("0.05"):
+                    continue
+                rows.append((x, m, s, kk))
+    return rows
+
+
 def main() -> None:
     """Print the reference table."""
     print(f"# fn\tinputs...\tgradient... (mpmath, {mp.dps} digits, see uncertain_reference.py)")
     for name, f in F.items():
-        rows = []
-        if name.endswith("quantile"):
-            rows = [(mpf(p), mpf("0.5"), mpf("1.5"), mpf(k)) for p in QP for k in XI]
-        elif name.endswith(("mean", "variance")):
-            ks = [k for k in MOM_XI if name != "gpd_mean" or mpf(k) < 1]
-            rows = [(mpf("0.5"), mpf("1.5"), mpf(k)) for k in ks]
-        else:
-            for k in XI:
-                for xs, ms, ss in DIST:
-                    x, m, s, kk = mpf(xs), mpf(ms), mpf(ss), mpf(k)
-                    if name.startswith("gpd") and x < m:
-                        x = m + mpf("0.7")
-                    w = 1 + kk * (x - m) / s
-                    if w <= mpf("0.05"):
-                        continue
-                    rows.append((x, m, s, kk))
+        rows = p1_rows(name)
         for r in rows:
             g = grad(f, r)
             print(name + "\t" + "\t".join(str(mp.nstr(v, 20)) for v in list(r) + g))
