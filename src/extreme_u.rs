@@ -11,7 +11,7 @@ use crate::float::Float;
 use crate::generated::consts::{EULER, ZETA};
 use crate::special::{exprel, gamma_variance_ratio, ln_gamma_1p, ln_gamma_1p_ratio, log1p_ratio};
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     check_correlation,
 };
 use crate::{gev, gpd, moments};
@@ -163,11 +163,7 @@ fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
 
-fn variance_sd<const N: usize>(
-    g: &[f64; N],
-    sd: &[f64; N],
-    corr: Option<&[[f64; N]; N]>,
-) -> f64 {
+fn variance_sd<const N: usize>(g: &[f64; N], sd: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
     let mut var = 0.0;
     for i in 0..N {
         if sd[i] == 0.0 {
@@ -313,7 +309,12 @@ fn inside(kind: Kind, is_gpd: bool, x: f64, loc: f64, sc: f64, xi: f64) -> [f64;
     let z = (x - loc) / sc;
     let w = 1.0 + xi * z;
     let l = z * log1p_ratio(xi * z);
-    let dl = [1.0 / (w * sc), -1.0 / (w * sc), -z / (w * sc), dl_dxi(z, xi)];
+    let dl = [
+        1.0 / (w * sc),
+        -1.0 / (w * sc),
+        -z / (w * sc),
+        dl_dxi(z, xi),
+    ];
     let t = libm::exp(-l);
     let mut out = [0.0; 4];
     match (kind, is_gpd) {
@@ -465,7 +466,11 @@ fn quantile_eval(is_gpd: bool, v: [f64; 4]) -> Eval<4> {
     let [p, loc, sc, xi] = v;
     let _ = loc;
     let lim = [(0.0, 1.0), NO_LIM, POS_LIM, NO_LIM];
-    let at_end = if is_gpd { p == 1.0 } else { p == 0.0 || p == 1.0 };
+    let at_end = if is_gpd {
+        p == 1.0
+    } else {
+        p == 0.0 || p == 1.0
+    };
     let g = if at_end {
         [
             end_slope_p(xi, sc, !is_gpd && p == 0.0),
@@ -509,10 +514,7 @@ fn gev_mean_term(xi: f64) -> (f64, f64) {
         let r = -ln_gamma_1p_ratio(-xi);
         let rp = ln_gamma_ratio_prime(-xi);
         let l = xi * r;
-        (
-            r * exprel(l),
-            rp * exprel(l) + r * exprel_prime(l) * lprime,
-        )
+        (r * exprel(l), rp * exprel(l) + r * exprel_prime(l) * lprime)
     } else {
         let l = ln_gamma_1p(-xi);
         (
@@ -635,26 +637,96 @@ macro_rules! four {
     };
 }
 
-four!(gev_pdf_u, gev_pdf_propagate, gev::gev_pdf, N4, "1.0",
-    |v| dist_eval(Kind::Pdf, false, v), "the density");
-four!(gev_ln_pdf_u, gev_ln_pdf_propagate, gev::gev_ln_pdf, N4, "1.0",
-    |v| dist_eval(Kind::LnPdf, false, v), "the log density");
-four!(gev_cdf_u, gev_cdf_propagate, gev::gev_cdf, N4, "1.0",
-    |v| dist_eval(Kind::Cdf, false, v), "the distribution function");
-four!(gev_sf_u, gev_sf_propagate, gev::gev_sf, N4, "1.0",
-    |v| dist_eval(Kind::Sf, false, v), "the survival function");
-four!(gev_quantile_u, gev_quantile_propagate, gev::gev_quantile, NQ, "0.9",
-    |v| quantile_eval(false, v), "the quantile");
-four!(gpd_pdf_u, gpd_pdf_propagate, gpd::gpd_pdf, N4, "1.0",
-    |v| dist_eval(Kind::Pdf, true, v), "the density");
-four!(gpd_ln_pdf_u, gpd_ln_pdf_propagate, gpd::gpd_ln_pdf, N4, "1.0",
-    |v| dist_eval(Kind::LnPdf, true, v), "the log density");
-four!(gpd_cdf_u, gpd_cdf_propagate, gpd::gpd_cdf, N4, "1.0",
-    |v| dist_eval(Kind::Cdf, true, v), "the distribution function");
-four!(gpd_sf_u, gpd_sf_propagate, gpd::gpd_sf, N4, "1.0",
-    |v| dist_eval(Kind::Sf, true, v), "the survival function");
-four!(gpd_quantile_u, gpd_quantile_propagate, gpd::gpd_quantile, NQ, "0.9",
-    |v| quantile_eval(true, v), "the quantile");
+four!(
+    gev_pdf_u,
+    gev_pdf_propagate,
+    gev::gev_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Pdf, false, v),
+    "the density"
+);
+four!(
+    gev_ln_pdf_u,
+    gev_ln_pdf_propagate,
+    gev::gev_ln_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::LnPdf, false, v),
+    "the log density"
+);
+four!(
+    gev_cdf_u,
+    gev_cdf_propagate,
+    gev::gev_cdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Cdf, false, v),
+    "the distribution function"
+);
+four!(
+    gev_sf_u,
+    gev_sf_propagate,
+    gev::gev_sf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Sf, false, v),
+    "the survival function"
+);
+four!(
+    gev_quantile_u,
+    gev_quantile_propagate,
+    gev::gev_quantile,
+    NQ,
+    "0.9",
+    |v| quantile_eval(false, v),
+    "the quantile"
+);
+four!(
+    gpd_pdf_u,
+    gpd_pdf_propagate,
+    gpd::gpd_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Pdf, true, v),
+    "the density"
+);
+four!(
+    gpd_ln_pdf_u,
+    gpd_ln_pdf_propagate,
+    gpd::gpd_ln_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::LnPdf, true, v),
+    "the log density"
+);
+four!(
+    gpd_cdf_u,
+    gpd_cdf_propagate,
+    gpd::gpd_cdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Cdf, true, v),
+    "the distribution function"
+);
+four!(
+    gpd_sf_u,
+    gpd_sf_propagate,
+    gpd::gpd_sf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Sf, true, v),
+    "the survival function"
+);
+four!(
+    gpd_quantile_u,
+    gpd_quantile_propagate,
+    gpd::gpd_quantile,
+    NQ,
+    "0.9",
+    |v| quantile_eval(true, v),
+    "the quantile"
+);
 
 macro_rules! three {
     ($u:ident, $prop:ident, $plain:path, $eval:expr, $what:literal) => {
@@ -712,6 +784,24 @@ macro_rules! three {
     };
 }
 
-three!(gev_mean_u, gev_mean_propagate, moments::gev_mean, gev_mean_eval, "the mean");
-three!(gev_variance_u, gev_variance_propagate, moments::gev_variance, gev_variance_eval, "the variance");
-three!(gpd_mean_u, gpd_mean_propagate, moments::gpd_mean, gpd_mean_eval, "the mean");
+three!(
+    gev_mean_u,
+    gev_mean_propagate,
+    moments::gev_mean,
+    gev_mean_eval,
+    "the mean"
+);
+three!(
+    gev_variance_u,
+    gev_variance_propagate,
+    moments::gev_variance,
+    gev_variance_eval,
+    "the variance"
+);
+three!(
+    gpd_mean_u,
+    gpd_mean_propagate,
+    moments::gpd_mean,
+    gpd_mean_eval,
+    "the mean"
+);

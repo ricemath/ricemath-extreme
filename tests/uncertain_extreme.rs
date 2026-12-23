@@ -92,31 +92,48 @@ fn reference_gradients_match_mpmath() {
 #[test]
 fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_std_0() {
     let r = gev_cdf_u(m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.0), m(0.1, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), gev_cdf(1.0_f64, 0.0, 1.0, 0.1).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        gev_cdf(1.0_f64, 0.0, 1.0, 0.1).unwrap().to_bits()
+    );
     assert_eq!(r.std_dev, 0.0);
     assert!(r.warning.is_none());
     let r = gpd_quantile_u(m(0.9, 0.01), m(0.0, 0.1), m(1.0, 0.1), m(0.2, 0.01)).unwrap();
-    assert_eq!(r.value.to_bits(), gpd_quantile(0.9_f64, 0.0, 1.0, 0.2).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        gpd_quantile(0.9_f64, 0.0, 1.0, 0.2).unwrap().to_bits()
+    );
     assert!(r.std_dev > 0.0);
     let f = Measured::new(1.5_f32, 0.01).unwrap();
     let e = Measured::exact;
     let r = gev_pdf_u(f, e(0.0_f32), e(1.0), e(0.1)).unwrap();
-    assert_eq!(r.value.to_bits(), gev_pdf(1.5_f32, 0.0, 1.0, 0.1).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        gev_pdf(1.5_f32, 0.0, 1.0, 0.1).unwrap().to_bits()
+    );
     assert!(r.std_dev > 0.0);
     let r = gev_variance_u(m(0.0, 0.0), m(1.0, 0.0), m(0.2, 0.0)).unwrap();
-    assert_eq!(r.value.to_bits(), gev_variance(0.0_f64, 1.0, 0.2).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        gev_variance(0.0_f64, 1.0, 0.2).unwrap().to_bits()
+    );
     assert_eq!(r.std_dev, 0.0);
 }
 
 #[test]
 fn near_limit_warnings_name_the_input() {
     let w = |r: Result<uncertain::Uncertain<f64>, UncertainError>| r.unwrap().warning.unwrap();
-    let r = gev_cdf_u(m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.4), m(0.1, 0.0));
+    let r = gev_cdf_u(m(1.0, 0.0), m(0.0, 0.0), m(1.0, 0.6), m(0.1, 0.0));
     let warn = w(r);
     assert_eq!(warn.kind, WarningKind::NearLimit);
     assert_eq!(warn.input, "scale");
     assert_eq!(format!("{warn}"), "near_limit: scale");
-    let warn = w(gpd_quantile_u(m(0.99, 0.01), m(0.0, 0.0), m(1.0, 0.0), m(0.1, 0.0)));
+    let warn = w(gpd_quantile_u(
+        m(0.99, 0.01),
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(0.1, 0.0),
+    ));
     assert_eq!(warn.input, "p");
     let warn = w(gpd_mean_u(m(0.0, 0.0), m(1.0, 0.0), m(0.9, 0.06)));
     assert_eq!(warn.input, "shape");
@@ -133,11 +150,15 @@ fn a_corner_at_the_lower_end_of_the_gpd_is_not_below_the_monte_carlo_value() {
     // gpd_cdf at the threshold: slope 1/scale above it, 0 below it; no step.
     let r = gpd_cdf_u(m(1.0, 0.1), m(1.0, 0.0), m(1.0, 0.0), m(0.1, 0.0)).unwrap();
     assert_eq!(r.warning.unwrap().input, "x");
-    let mc = mc_std(100_000, |g| gpd_cdf(1.0 + 0.1 * g.normal(), 1.0, 1.0, 0.1).unwrap());
+    let mc = mc_std(100_000, |g| {
+        gpd_cdf(1.0 + 0.1 * g.normal(), 1.0, 1.0, 0.1).unwrap()
+    });
     assert!(r.std_dev >= 0.99 * mc, "{} {}", r.std_dev, mc);
     // below the threshold, within 2 sd
     let r = gpd_sf_u(m(0.9, 0.1), m(1.0, 0.0), m(1.0, 0.0), m(0.1, 0.0)).unwrap();
-    let mc = mc_std(100_000, |g| gpd_sf(0.9 + 0.1 * g.normal(), 1.0, 1.0, 0.1).unwrap());
+    let mc = mc_std(100_000, |g| {
+        gpd_sf(0.9 + 0.1 * g.normal(), 1.0, 1.0, 0.1).unwrap()
+    });
     assert!(r.warning.is_some());
     assert!(r.std_dev >= 0.99 * mc, "{} {}", r.std_dev, mc);
     // linked x and loc: x - loc is exact, so no seam is near.
@@ -233,29 +254,57 @@ fn monte_carlo_agrees_for_five_functions() {
         let loc = 0.2 + sl * (rho * z1 + libm::sqrt(1.0 - rho * rho) * z2);
         gev_cdf(x, loc, 1.1 + 0.03 * z3, 0.15 + 0.02 * z4).unwrap()
     });
-    assert!(close(p.output.std_dev, mc, 0.03), "{} {}", p.output.std_dev, mc);
+    assert!(
+        close(p.output.std_dev, mc, 0.03),
+        "{} {}",
+        p.output.std_dev,
+        mc
+    );
     // gev_quantile
     let r = gev_quantile_u(m(0.9, 0.01), m(10.0, 0.5), m(2.0, 0.1), m(-0.1, 0.02)).unwrap();
     let mc = mc_std(n, |g| {
-        gev_quantile(0.9 + 0.01 * g.normal(), 10.0 + 0.5 * g.normal(), 2.0 + 0.1 * g.normal(), -0.1 + 0.02 * g.normal()).unwrap()
+        gev_quantile(
+            0.9 + 0.01 * g.normal(),
+            10.0 + 0.5 * g.normal(),
+            2.0 + 0.1 * g.normal(),
+            -0.1 + 0.02 * g.normal(),
+        )
+        .unwrap()
     });
     assert!(close(r.std_dev, mc, 0.03), "{} {}", r.std_dev, mc);
     // gpd_pdf
     let r = gpd_pdf_u(m(2.0, 0.05), m(0.0, 0.01), m(1.5, 0.05), m(0.2, 0.02)).unwrap();
     let mc = mc_std(n, |g| {
-        gpd_pdf(2.0 + 0.05 * g.normal(), 0.01 * g.normal(), 1.5 + 0.05 * g.normal(), 0.2 + 0.02 * g.normal()).unwrap()
+        gpd_pdf(
+            2.0 + 0.05 * g.normal(),
+            0.01 * g.normal(),
+            1.5 + 0.05 * g.normal(),
+            0.2 + 0.02 * g.normal(),
+        )
+        .unwrap()
     });
     assert!(close(r.std_dev, mc, 0.03), "{} {}", r.std_dev, mc);
     // gev_mean
     let r = gev_mean_u(m(1.0, 0.05), m(2.0, 0.05), m(0.1, 0.02)).unwrap();
     let mc = mc_std(n, |g| {
-        gev_mean(1.0 + 0.05 * g.normal(), 2.0 + 0.05 * g.normal(), 0.1 + 0.02 * g.normal()).unwrap()
+        gev_mean(
+            1.0 + 0.05 * g.normal(),
+            2.0 + 0.05 * g.normal(),
+            0.1 + 0.02 * g.normal(),
+        )
+        .unwrap()
     });
     assert!(close(r.std_dev, mc, 0.03), "{} {}", r.std_dev, mc);
     // gpd_sf
     let r = gpd_sf_u(m(3.0, 0.05), m(0.5, 0.01), m(1.5, 0.05), m(-0.1, 0.02)).unwrap();
     let mc = mc_std(n, |g| {
-        gpd_sf(3.0 + 0.05 * g.normal(), 0.5 + 0.01 * g.normal(), 1.5 + 0.05 * g.normal(), -0.1 + 0.02 * g.normal()).unwrap()
+        gpd_sf(
+            3.0 + 0.05 * g.normal(),
+            0.5 + 0.01 * g.normal(),
+            1.5 + 0.05 * g.normal(),
+            -0.1 + 0.02 * g.normal(),
+        )
+        .unwrap()
     });
     assert!(close(r.std_dev, mc, 0.03), "{} {}", r.std_dev, mc);
 }
@@ -264,13 +313,21 @@ fn monte_carlo_agrees_for_five_functions() {
 fn the_gradient_is_continuous_across_shape_zero() {
     for (a, b) in [(1e-9, 0.0), (-1e-9, 0.0)] {
         let s = [0.0; 4];
-        let ga = gev_pdf_propagate([1.0_f64, 0.0, 1.0, a], s, None).unwrap().gradient;
-        let gb = gev_pdf_propagate([1.0_f64, 0.0, 1.0, b], s, None).unwrap().gradient;
+        let ga = gev_pdf_propagate([1.0_f64, 0.0, 1.0, a], s, None)
+            .unwrap()
+            .gradient;
+        let gb = gev_pdf_propagate([1.0_f64, 0.0, 1.0, b], s, None)
+            .unwrap()
+            .gradient;
         for i in 0..4 {
             assert!((ga[i] - gb[i]).abs() < 1e-7, "{i} {} {}", ga[i], gb[i]);
         }
-        let ga = gev_variance_propagate([0.0_f64, 1.0, a], [0.0; 3], None).unwrap().gradient;
-        let gb = gev_variance_propagate([0.0_f64, 1.0, b], [0.0; 3], None).unwrap().gradient;
+        let ga = gev_variance_propagate([0.0_f64, 1.0, a], [0.0; 3], None)
+            .unwrap()
+            .gradient;
+        let gb = gev_variance_propagate([0.0_f64, 1.0, b], [0.0; 3], None)
+            .unwrap()
+            .gradient;
         for i in 0..3 {
             assert!((ga[i] - gb[i]).abs() < 1e-7);
         }

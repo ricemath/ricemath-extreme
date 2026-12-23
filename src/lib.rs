@@ -66,7 +66,6 @@ mod generated {
 mod simd;
 
 pub mod batch;
-pub mod uncertain;
 pub mod gev;
 pub mod gev_mle;
 pub mod gpd;
@@ -78,6 +77,7 @@ pub mod pwm_fit;
 pub mod return_level;
 pub mod sample;
 pub mod threshold;
+pub mod uncertain;
 
 pub use error::Error;
 pub use extreme_u::{
