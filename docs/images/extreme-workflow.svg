@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" role="img" aria-labelledby="title desc">
+  <title id="title">From measurements to chances and planning levels</title>
+  <desc id="desc">Select block maxima and fit a GEV, or choose a threshold and fit a GPD to high observations. Use fitted parameters for probability and return level functions.</desc>
+  <g fill="none" stroke="#777777" stroke-width="2">
+    <rect x="240" y="16" width="320" height="48" rx="8"/>
+    <path d="M400 64V84H200V104M400 84H600V104"/>
+    <rect x="50" y="104" width="300" height="60" rx="8"/>
+    <rect x="450" y="104" width="300" height="60" rx="8"/>
+    <path d="M200 164V194M600 164V194"/>
+    <rect x="50" y="194" width="300" height="70" rx="8"/>
+    <rect x="450" y="194" width="300" height="70" rx="8"/>
+    <path d="M200 264V294H400V314M600 264V294H400"/>
+    <rect x="100" y="314" width="600" height="66" rx="8"/>
+  </g>
+  <g fill="#777777" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <text x="400" y="46">Measurements in their original units</text>
+    <text x="200" y="129">Select one maximum</text><text x="200" y="151">per time block</text>
+    <text x="600" y="129">Choose a high threshold</text><text x="600" y="151">and keep high observations</text>
+    <text x="200" y="222">GEV fit</text><text x="200" y="247">gev_fit_pwm or gev_fit_mle</text>
+    <text x="600" y="222">GPD fit</text><text x="600" y="247">gpd_fit_pwm or gpd_fit_mle</text>
+    <text x="400" y="340">Use fitted location, scale, and shape</text>
+    <text x="400" y="365">Find chances, summaries, or return levels</text>
+    <text x="400" y="186">Sort first for PWM; MLE accepts any order</text>
+  </g>
+</svg>

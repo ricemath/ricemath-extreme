@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to select rare events</title>
+  <desc id="desc">Squares mark one maximum in each time block. Circles mark every observation above the threshold. Illustration, not to scale.</desc>
+  <g fill="none" stroke="#777777" stroke-width="2">
+    <path d="M65 30V245H760"/><path d="M295 35V245M525 35V245" stroke-dasharray="4 6"/>
+    <path d="M70 130H760" stroke="#b47720" stroke-dasharray="8 6"/>
+    <path d="M80 215L120 180L160 90L200 170L240 115L280 205L320 190L360 65L400 175L440 110L480 205L520 195L560 155L600 80L640 185L680 100L720 210"/>
+    <g stroke="#278b9b" stroke-width="3">
+      <circle cx="160" cy="90" r="9"/><circle cx="240" cy="115" r="9"/>
+      <circle cx="360" cy="65" r="9"/><circle cx="440" cy="110" r="9"/>
+      <circle cx="600" cy="80" r="9"/><circle cx="680" cy="100" r="9"/>
+    </g>
+    <g stroke="#a86baf" stroke-width="3">
+      <rect x="146" y="76" width="28" height="28"/><rect x="346" y="51" width="28" height="28"/><rect x="586" y="66" width="28" height="28"/>
+    </g>
+  </g>
+  <g fill="#777777" font-family="sans-serif" font-size="15">
+    <text x="12" y="24">Value</text><text x="714" y="268">Time</text>
+    <text x="665" y="122" fill="#b47720">Threshold</text>
+    <text x="125" y="268">Time block</text><text x="355" y="268">Time block</text><text x="585" y="268">Time block</text>
+    <text x="70" y="298">Squares: block maxima</text><text x="315" y="298">Circles: above threshold</text>
+    <text x="555" y="24">Illustration, not to scale</text>
+  </g>
+</svg>
