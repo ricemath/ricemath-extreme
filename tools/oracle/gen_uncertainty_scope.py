@@ -122,7 +122,7 @@ def classify(name: str) -> tuple[str, str]:
     if name.endswith(("_mean", "_l_moments", "_l_kurtosis")):
         seams = "M: shape < 1"
         if name.startswith("gev"):
-            seams += "; K" if name.endswith("_kurtosis") else "; Z, G"
+            seams += "; Z, K" if name.endswith("_kurtosis") else "; Z, G"
         return ("finite shape < 1" if name.endswith("_kurtosis") else base + "; shape < 1", seams)
     if name.endswith("_variance"):
         return base + "; shape < 1/2", "M: shape < 1/2" + (
@@ -256,6 +256,7 @@ def gradient_and_kurtosis_rows() -> list[str]:
         ) + 6
 
     rows.append(row("K: gev_l_kurtosis, shape=-1", kurtosis, kurtosis_series, mp.mpf(-1)))
+    rows.append(row("Z: gev_l_kurtosis, shape=0", kurtosis_series, kurtosis_series, mp.mpf(0)))
     return rows
 
 
@@ -426,6 +427,23 @@ def generate() -> None:
             mp.exp(-1),
         )
     )
+    period_seam = 1 / (1 - mp.exp(-1))
+    lines += [
+        "",
+        "GEV return levels also have L=0 at period=1/(1-exp(-1)). The level is loc,",
+        "with zero step and equal period slopes scale*exp(1)/period^2 (corner).",
+        "The gradient is [1,0,0], with zero step and equal period slopes",
+        "[0,exp(1)/period^2,0] on both sides (corner for every component).",
+        "",
+        "| Return-level interior seam | Step | Left slope | Right slope | Class |",
+        "|---|---|---|---|---|",
+        row(
+            "gev_return_level L=0, shape=0",
+            lambda p: quantile("gev", 1 - 1 / p, 0),
+            lambda p: quantile("gev", 1 - 1 / p, 0),
+            period_seam,
+        ),
+    ]
     lines += [
         "",
         "## Domain seams (M, R, E)",

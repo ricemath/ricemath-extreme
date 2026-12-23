@@ -59,7 +59,7 @@ the `_f32` suffix selects f32, and error/version functions are helpers.
 | `rust:src/likelihood.rs:gpd_observed_information` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/lmoments.rs:gev_l_moments` | in scope | finite inputs; scale > 0; shape < 1 | M: shape < 1; Z, G |
 | `rust:src/lmoments.rs:gpd_l_moments` | in scope | finite inputs; scale > 0; shape < 1 | M: shape < 1 |
-| `rust:src/lmoments.rs:gev_l_kurtosis` | in scope | finite shape < 1 | M: shape < 1; K |
+| `rust:src/lmoments.rs:gev_l_kurtosis` | in scope | finite shape < 1 | M: shape < 1; Z, K |
 | `rust:src/lmoments.rs:gpd_l_kurtosis` | in scope | finite shape < 1 | M: shape < 1 |
 | `rust:src/moments.rs:gev_mean` | in scope | finite inputs; scale > 0; shape < 1 | M: shape < 1; Z, G |
 | `rust:src/moments.rs:gev_variance` | in scope | finite inputs; scale > 0; shape < 1/2 | M: shape < 1/2; Z, G |
@@ -167,6 +167,7 @@ rounding adds roundoff beyond these truncation steps. G uses the stored coeffici
 | H: delta_h, u=-0.5 | -2.9062045226789e-23 | 0.23020284747153 | 0.23020284747153 | corner |
 | H: delta_h, u=0.5 | 3.0556154065324e-23 | 0.48721270700128 | 0.48721270700128 | corner |
 | K: gev_l_kurtosis, shape=-1 | -2.1404858682629e-21 | -0.18501253161201 | -0.18501253161201 | corner |
+| Z: gev_l_kurtosis, shape=0 | 0.0 | 0.25250094428828 | 0.25250094428828 | corner |
 
 ## Support, threshold and endpoints (S, T, Q)
 
@@ -211,6 +212,15 @@ two-sided corners or jumps. GEV also has v=0 at p=exp(-1), a smooth interior joi
 | Interior quantile seam | Step | Left slope | Right slope | Class |
 |---|---|---|---|---|
 | gev_quantile p=exp(-1), shape=0 | 0.0 | 5.4365636569181 | 5.4365636569181 | corner |
+
+GEV return levels also have L=0 at period=1/(1-exp(-1)). The level is loc,
+with zero step and equal period slopes scale*exp(1)/period^2 (corner).
+The gradient is [1,0,0], with zero step and equal period slopes
+[0,exp(1)/period^2,0] on both sides (corner for every component).
+
+| Return-level interior seam | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| gev_return_level L=0, shape=0 | 0.0 | 2.172322539261 | 2.172322539261 | corner |
 
 ## Domain seams (M, R, E)
 
