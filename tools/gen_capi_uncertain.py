@@ -85,7 +85,9 @@ def rust() -> str:
         elif kind == "lm":
             out.append(f"lm_fn! {{ {head} }}")
         else:
-            out.append(f"grad_fn! {{ {head}, {len(args)}, [{joined}], [{', '.join(outs)}] }}")
+            out.append(
+                f"grad_fn! {{ {head}, {len(args)}, [{joined}], [{', '.join(outs)}] }}"
+            )
     return "\n".join(out) + "\n"
 
 
@@ -101,9 +103,11 @@ def decls() -> str:
             lines.extend(
                 (
                     f"int32_t rm_extreme_{fn}{suffix}_u({ins}, {pointers}, {detail});",
-                    f"int32_t rm_extreme_{fn}{suffix}_propagate(const {ctype} *value, "
-                    f"const {ctype} *std_dev, const double *correlation, {pointers}, "
-                    f"{ctype} *out_grad, {detail});",
+                    (
+                        f"int32_t rm_extreme_{fn}{suffix}_propagate(const {ctype} *value, "
+                        f"const {ctype} *std_dev, const double *correlation, {pointers}, "
+                        f"{ctype} *out_grad, {detail});"
+                    ),
                 )
             )
     return BEGIN + "\n".join(lines) + "\n" + END
@@ -123,7 +127,9 @@ def main() -> int:
     if "--check" in sys.argv:
         ok = HEADER.read_text() == new_header and RUST.read_text() == rust()
         if not ok:
-            sys.stdout.write("gen_capi_uncertain: files differ; run it without --check\n")
+            sys.stdout.write(
+                "gen_capi_uncertain: files differ; run it without --check\n"
+            )
         return 0 if ok else 1
     HEADER.write_text(new_header)
     RUST.write_text(rust())
