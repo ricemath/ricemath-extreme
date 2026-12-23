@@ -2,3 +2,4 @@ Fix the three post-check findings in the uncertainty scope generator.
 Preserve the generated report and plain API behavior while tightening typing and list construction.
 Run the generator, focused Rust coverage, page checks, and the declared project gate.
 Replaced global precision assignment with workdps(50), normalized nstr's return to str, and combined adjacent appends; all three reported analyzers and Ruff pass, focused Rust tests pass, regenerated scope page is unchanged, and the full gate is running.
+- 2026-12-23T10:18:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
