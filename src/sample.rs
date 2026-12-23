@@ -100,7 +100,7 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// # How it fits
 ///
 /// Use [`crate::gev_fit_pwm`] or [`crate::gpd_fit_pwm`] to turn sample summaries into a fitted curve. Compare with [`crate::gev_l_moments`] or [`crate::gpd_l_moments`].
-/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
+/// Reading aid: [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;

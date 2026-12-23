@@ -16,6 +16,8 @@
 use crate::error::{Error, check_data, check_finite, check_positive, invalid, no_value, value};
 use crate::float::Float;
 
+/// Counts groups of high observations that occur close together in time. Use it to see how a chosen quiet gap separates events.
+///
 /// Count runs clusters of strict exceedances in time-ordered `data`.
 /// # Usage
 /// A new cluster starts after at least `run` non-exceedances. No exceedances gives zero.
@@ -32,6 +34,11 @@ use crate::float::Float;
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run and result count observations/clusters. Provenance: `spec/extremal_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::runs_cluster_count; assert!(runs_cluster_count::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok()); assert!(runs_cluster_count::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
+///
+/// # How it fits
+///
+/// Use [`runs_extremal_index`] to divide this count by the number of high observations.
+/// Reading aid: [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Result<usize, Error> {
     check_data(data, 2)?;
     check_finite("threshold", threshold)?;
@@ -51,6 +58,8 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
     }
     Ok(clusters)
 }
+/// Estimates how strongly high observations group together in time. Use it with a chosen quiet gap between groups.
+///
 /// Estimate the extremal index as runs clusters divided by strict exceedances.
 /// # Usage
 /// Supply time-ordered data with at least two finite values, a finite threshold, and `run >= 1`.
@@ -68,6 +77,11 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run counts observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::runs_extremal_index; assert!(runs_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok()); assert!(runs_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0, 1).is_ok());
+///
+/// # How it fits
+///
+/// Use [`runs_cluster_count`] for the group count or [`intervals_extremal_index`] for a gap-based alternative.
+/// Reading aid: [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Result<T, Error> {
     let clusters = runs_cluster_count(data, threshold, run)?;
     let mut count = T::ZERO;
@@ -85,6 +99,8 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
     }
     value(total / count)
 }
+/// Estimates how strongly high observations group together from the time gaps between them. Use it when you want an estimate without a chosen run length.
+///
 /// Estimate the extremal index from interexceedance times (Ferro–Segers).
 /// # Usage
 /// Supply at least two finite observations in time order and a finite threshold.
@@ -104,6 +120,11 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; gaps count observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::intervals_extremal_index; assert!(intervals_extremal_index::<f32>(&[2.0, 0.0, 2.0], 1.0).is_ok()); assert!(intervals_extremal_index::<f64>(&[2.0, 0.0, 2.0], 1.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`runs_extremal_index`], which uses a specified quiet gap.
+/// Reading aid: [extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 2)?;
     check_finite("threshold", threshold)?;
@@ -179,7 +200,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 /// # How it fits
 ///
 /// Compare several thresholds before calling [`crate::gpd_fit_pwm`] or [`crate::gpd_fit_mle`]. Compare the sample result with [`crate::gpd_mean_excess`] for a fitted curve.
-/// The method is described by [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
+/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
 pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_finite("threshold", threshold)?;
@@ -242,7 +263,7 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Compare with [`crate::mean_excess`] on your observations. Use [`crate::gpd_mean`] for the average observation including the threshold.
-/// The method is described by [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
+/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
 pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("threshold", threshold)?;
@@ -261,6 +282,8 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
     value(numerator / (T::ONE - shape))
 }
 
+/// Estimates how heavy the upper tail is from the largest positive observations. Use it to explore a heavy tail across several choices of how many values to keep.
+///
 /// Hill's tail index from the `k` largest observations of ascending sorted `data`.
 /// # Usage
 /// Use this to explore the positive shape of a heavy tail over several values of `k`.
@@ -277,6 +300,11 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in a common positive U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::hill_estimator; assert!(hill_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok()); assert!(hill_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`moment_estimator`] or [`pickands_estimator`] when the tail shape may have either sign.
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
 pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
@@ -302,6 +330,8 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     }
     value(sum / count)
 }
+/// Estimates tail shape from two summaries of the largest positive observations. Use it when the shape may be positive, zero, or negative.
+///
 /// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
 /// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
 /// # Usage
@@ -319,6 +349,11 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in a common positive U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::moment_estimator; assert!(moment_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok()); assert!(moment_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 2).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`hill_estimator`] for positive shape or [`pickands_estimator`] when observations need not be positive.
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
 pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     let h = hill_estimator(data, k)?;
     let threshold = *data
@@ -342,6 +377,8 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     }
     value(h + T::ONE - T::HALF / denominator)
 }
+/// Estimates tail shape from gaps between selected large observations. Use it when the shape may have either sign and the data need not be positive.
+///
 /// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
 /// Requires ascending data and positive adjacent rank gaps.
 /// # Usage
@@ -359,6 +396,11 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data in U; k counts order statistics; result dimensionless. Provenance: `spec/tail_index.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::pickands_estimator; assert!(pickands_estimator::<f32>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok()); assert!(pickands_estimator::<f64>(&[1.0, 2.0, 4.0, 8.0], 1).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`hill_estimator`] and [`moment_estimator`] on the same sorted sample.
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
 pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;

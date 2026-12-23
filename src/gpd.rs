@@ -99,7 +99,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 /// # How it fits
 ///
 /// Call [`crate::gpd_fit_pwm`] to estimate the curve first. Use [`crate::gpd_cdf`] for a probability or [`crate::gpd_ln_pdf`] for a log density.
-/// The method is described by [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
+/// Reading aid: [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value((-(T::ONE + shape) * l).exp() / scale),
@@ -146,7 +146,7 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gpd_log_likelihood`] to sum these values over a sample. Use [`crate::gpd_pdf`] when you need the curve height.
-/// The method is described by [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
+/// Reading aid: [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value(-scale.ln() - (T::ONE + shape) * l),
@@ -194,7 +194,7 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// # How it fits
 ///
 /// Use [`crate::gpd_sf`] for the chance above a value. Use [`crate::gpd_quantile`] to reverse this calculation.
-/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
+/// Reading aid: [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ZERO),
@@ -241,7 +241,7 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gpd_cdf`] for the chance below a value. Call [`crate::gpd_return_level`] when you start with a return period.
-/// The method is described by [survival function](https://en.wikipedia.org/wiki/Survival_function).
+/// Reading aid: [survival function](https://en.wikipedia.org/wiki/Survival_function).
 pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ONE),
@@ -289,7 +289,7 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gpd_cdf`] to turn the result back into a chance. Use [`crate::gpd_return_level`] when the input is a period.
-/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
+/// Reading aid: [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;

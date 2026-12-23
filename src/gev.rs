@@ -88,7 +88,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 /// # How it fits
 ///
 /// Call [`crate::gev_fit_pwm`] to estimate the curve first. Use [`crate::gev_cdf`] for a probability or [`crate::gev_ln_pdf`] for a log density.
-/// The method is described by [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
+/// Reading aid: [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Ok(T::ZERO),
@@ -136,7 +136,7 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gev_log_likelihood`] to sum these values over a sample. Use [`crate::gev_pdf`] when you need the curve height.
-/// The method is described by [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
+/// Reading aid: [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Err(no_value("x is outside the support: the density is 0")),
@@ -184,7 +184,7 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// # How it fits
 ///
 /// Use [`crate::gev_sf`] for the chance above a value. Use [`crate::gev_quantile`] to reverse this calculation.
-/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
+/// Reading aid: [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ZERO),
@@ -230,7 +230,7 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gev_cdf`] for the chance below a value. Call [`crate::gev_return_level`] when you start with a return period.
-/// The method is described by [survival function](https://en.wikipedia.org/wiki/Survival_function).
+/// Reading aid: [survival function](https://en.wikipedia.org/wiki/Survival_function).
 pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ONE),
@@ -278,7 +278,7 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gev_cdf`] to turn the result back into a chance. Use [`crate::gev_return_level`] when the input is a period.
-/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
+/// Reading aid: [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;

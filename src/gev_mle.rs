@@ -159,7 +159,7 @@ fn evaluate_values<T: Float>(
 /// # How it fits
 ///
 /// Use [`crate::gev_fit_pwm`] for a fit based on sorted observations. Check the returned curve with [`crate::gev_log_likelihood`] and [`crate::gev_return_level`].
-/// The method is described by [maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
+/// Reading aid: [maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     if data.iter().all(|x| Some(x) == data.first()) {

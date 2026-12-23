@@ -38,11 +38,11 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[Extreme value](https://en.wikipedia.org/wiki/Extreme_value_theory):** a very large (or very small) value in your data, such as the highest river level of a year.
 - **[Block maximum](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution):** the largest value in a block of time, for example the highest level in one year.
 - **[Distribution](https://en.wikipedia.org/wiki/Probability_distribution):** a rule that tells how likely each value is. You can draw it as a curve.
-- **[GEV (generalised extreme value) distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution):** a curve for block maxima. It has three numbers: location, scale and shape.
-- **[GPD (generalised Pareto distribution)](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution):** a curve for the excesses above a high threshold. It has a threshold, a scale and a shape.
+- **[GEV (generalised extreme value) distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution):** a curve for block maxima. It has three numbers: [location](https://en.wikipedia.org/wiki/Location_parameter), [scale](https://en.wikipedia.org/wiki/Scale_parameter) and [shape](https://en.wikipedia.org/wiki/Shape_parameter).
+- **[GPD (generalised Pareto distribution)](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution):** a curve for the excesses above a high threshold. It has a <abbr title="A chosen value above which observations are studied.">threshold</abbr>, a scale and a shape.
 - **[Location (`loc`)](https://en.wikipedia.org/wiki/Location_parameter):** where the curve sits on the number line. It uses the unit of your data.
 - **[Scale](https://en.wikipedia.org/wiki/Scale_parameter):** how wide the curve is. It uses the unit of your data and must be above 0.
-- **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** how heavy the tail is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
+- **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** how heavy the [tail](https://en.wikipedia.org/wiki/Tail_distribution) is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
 - **[Tail](https://en.wikipedia.org/wiki/Tail_distribution):** the far end of the curve, where the rare large values are.
 - **<abbr title="A chosen value above which observations are studied.">Threshold</abbr>:** a high value. For the GPD, only the data above it count.
 - **<abbr title="The distance of an observation above a threshold.">Excess</abbr>:** how far a value is above the threshold.
@@ -54,7 +54,7 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[Return level](https://en.wikipedia.org/wiki/Return_period):** the level that goes with a return period.
 - **<abbr title="The fraction of observations above the threshold.">Rate</abbr>:** the share of your observations that are above the threshold. It is above 0 and at most 1.
 - **[Log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function):** a score of how well a curve fits your data. A higher score is a better fit.
-- **[L-moments](https://en.wikipedia.org/wiki/L-moment):** a few numbers that sum up a sample. Odd large values disturb them less than they disturb the usual moments.
+- **[L-moments](https://en.wikipedia.org/wiki/L-moment):** a few numbers that sum up a sample. Odd large values disturb them less than they disturb the usual [moments](https://en.wikipedia.org/wiki/Moment_(mathematics)).
 - **[PWM (probability-weighted moments)](https://en.wikipedia.org/wiki/Probability-weighted_moment):** a way to fit a curve from the L-moments.
 - **[Maximum likelihood](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation):** a way to fit a curve by looking for the numbers with the best log-likelihood score.
 - **[Mean excess](https://en.wikipedia.org/wiki/Mean_excess_function):** the average of the excesses above a threshold. You use it to choose a threshold.

@@ -108,7 +108,7 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// # How it fits
 ///
 /// Inspect [`crate::sample_l_moments`] before fitting. Use [`crate::gev_fit_mle`] for a likelihood fit, then [`crate::gev_return_level`] for a planning level.
-/// The method is described by [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
+/// Reading aid: [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
 pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;
@@ -177,7 +177,7 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// # How it fits
 ///
 /// Inspect [`crate::sample_l_moments`] before fitting. Use [`crate::gpd_fit_mle`] for a likelihood fit, then [`crate::gpd_return_level`] for a planning level.
-/// The method is described by [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
+/// Reading aid: [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
 pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     check_finite("threshold", threshold)?;
     check_data(data, 3)?;

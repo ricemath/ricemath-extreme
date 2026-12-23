@@ -83,7 +83,7 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 /// # How it fits
 ///
 /// Use [`crate::gev_variance`] for spread. Use [`crate::gev_return_level`] for a rare planning level.
-/// The method is described by [expected value](https://en.wikipedia.org/wiki/Expected_value).
+/// Reading aid: [expected value](https://en.wikipedia.org/wiki/Expected_value).
 pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -133,7 +133,7 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gev_mean`] for the centre of the curve. Use [`crate::gev_l_moments`] for summaries based on L-moments.
-/// The method is described by [variance](https://en.wikipedia.org/wiki/Variance).
+/// Reading aid: [variance](https://en.wikipedia.org/wiki/Variance).
 pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {
@@ -189,7 +189,7 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gpd_variance`] for spread. Use [`crate::gpd_return_level`] for a rare planning level.
-/// The method is described by [expected value](https://en.wikipedia.org/wiki/Expected_value).
+/// Reading aid: [expected value](https://en.wikipedia.org/wiki/Expected_value).
 pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -237,7 +237,7 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use [`crate::gpd_mean`] for the centre of the curve. Use [`crate::gpd_l_moments`] for summaries based on L-moments.
-/// The method is described by [variance](https://en.wikipedia.org/wiki/Variance).
+/// Reading aid: [variance](https://en.wikipedia.org/wiki/Variance).
 pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {

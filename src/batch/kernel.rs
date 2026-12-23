@@ -21,6 +21,8 @@ pub(crate) enum Op {
 /// The largest number of lanes in one chunk.
 const CHUNK: usize = 64;
 
+/// Reports which calculation path the batch functions currently use. Use it to identify whether a batch call uses scalar or vector operations.
+///
 /// The name of the kernel in use: `"avx2"` with the feature `simd`, std and a processor with AVX2;
 /// `"neon"` with the feature on ARM64; `"scalar"` otherwise.
 ///
@@ -33,6 +35,11 @@ const CHUNK: usize = 64;
 /// ```
 /// assert!(matches!(ricemath_extreme::batch::batch_kernel(), "scalar" | "avx2" | "neon"));
 /// ```
+///
+/// # How it fits
+///
+/// Call [`crate::batch::gpd_mean_batch`] to evaluate curves through this path.
+/// Reading aid: [vector operations](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -45,6 +52,8 @@ pub fn batch_kernel() -> &'static str {
     }
 }
 
+/// Selects the scalar calculation path for tests, or restores automatic selection. Use it to compare results from scalar and vector operations.
+///
 /// Test hook: `true` forces the scalar kernel, `false` lets the run-time check choose again.
 ///
 /// # Usage
@@ -58,6 +67,11 @@ pub fn batch_kernel() -> &'static str {
 /// assert_eq!(ricemath_extreme::batch::batch_kernel(), "scalar");
 /// ricemath_extreme::batch::force_scalar_kernel(false);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`batch_kernel`] to check the current selection.
+/// Reading aid: [vector operations](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[cfg(feature = "simd")]
 pub fn force_scalar_kernel(on: bool) {
     crate::simd::force_scalar(on);

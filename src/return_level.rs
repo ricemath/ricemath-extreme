@@ -91,7 +91,7 @@ use crate::special::{exprel, log1p_ratio};
 /// # How it fits
 ///
 /// First estimate parameters with [`crate::gev_fit_pwm`] or [`crate::gev_fit_mle`]. Use [`crate::gev_sf`] to find the chance above the result.
-/// The method is described by [return period](https://en.wikipedia.org/wiki/Return_period).
+/// Reading aid: [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     if !period.is_finite() || period <= T::ONE {
         return Err(invalid("period", "must be finite and greater than 1"));
@@ -153,7 +153,7 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 /// # How it fits
 ///
 /// First select a threshold with help from [`crate::mean_excess`], then fit with [`crate::gpd_fit_pwm`] or [`crate::gpd_fit_mle`]. Use [`crate::gpd_sf`] for the conditional chance above a level.
-/// The method is described by [return period](https://en.wikipedia.org/wiki/Return_period).
+/// Reading aid: [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gpd_return_level<T: Float>(
     period: T,
     rate: T,
@@ -206,6 +206,8 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
     ])
 }
 
+/// Tells you how a GEV planning level changes when its parameters change. Use it to measure sensitivity.
+///
 /// The gradient of the GEV return level with respect to `(loc, scale, shape)`.
 ///
 /// With `ly = ln(-ln_1p(-1 / period))` and `u = -shape * ly`, the gradient is
@@ -237,6 +239,11 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U per parameter unit, ordered (loc, scale, shape); period and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_level_gradient; assert!(gev_return_level_gradient::<f32>(10.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_level_gradient::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gev_return_level`] for the level and [`gev_return_level_variance`] to combine sensitivities with parameter uncertainty.
+/// Reading aid: [gradient](https://en.wikipedia.org/wiki/Gradient).
 pub fn gev_return_level_gradient<T: Float>(
     period: T,
     loc: T,
@@ -273,6 +280,8 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
     value(sum)
 }
 
+/// Estimates the uncertainty in a GEV planning level from uncertainty in its parameters. Use it when you already have a parameter covariance matrix.
+///
 /// The delta-method variance of the GEV return level, `g' cov g`.
 ///
 /// `cov` is the covariance matrix of `(loc, scale, shape)`: finite and symmetric.
@@ -303,6 +312,11 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U squared; covariance entry (i,j) in `unit_i unit_j`, ordered (loc, scale, shape). Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_level_variance; assert!(gev_return_level_variance::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok()); assert!(gev_return_level_variance::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gev_return_level_gradient`] for sensitivities and [`gev_return_level_interval`] for approximate bounds.
+/// Reading aid: [delta method](https://en.wikipedia.org/wiki/Delta_method).
 pub fn gev_return_level_variance<T: Float>(
     period: T,
     loc: T,
@@ -314,6 +328,8 @@ pub fn gev_return_level_variance<T: Float>(
     quadratic_form(&g, cov)
 }
 
+/// Tells you how a GPD planning level changes when its parameters change. Use it to measure sensitivity.
+///
 /// The gradient of the GPD return level with respect to `(rate, scale, shape)`.
 ///
 /// With `l = ln(period * rate)`, the gradient is
@@ -344,6 +360,11 @@ pub fn gev_return_level_variance<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U per parameter unit, ordered (rate, scale, shape); period and shape dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_level_gradient; assert!(gpd_return_level_gradient::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_level_gradient::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gpd_return_level`] for the level and [`gpd_return_level_variance`] to combine sensitivities with parameter uncertainty.
+/// Reading aid: [gradient](https://en.wikipedia.org/wiki/Gradient).
 pub fn gpd_return_level_gradient<T: Float>(
     period: T,
     rate: T,
@@ -374,6 +395,8 @@ pub fn gpd_return_level_gradient<T: Float>(
     ])
 }
 
+/// Estimates the uncertainty in a GPD planning level from uncertainty in its parameters. Use it when you already have a parameter covariance matrix.
+///
 /// The delta-method variance of the GPD return level, `g' cov g`.
 ///
 /// `cov` is the covariance matrix of `(rate, scale, shape)`: finite and symmetric.
@@ -403,6 +426,11 @@ pub fn gpd_return_level_gradient<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: result in U squared; covariance in product units of (rate, scale, shape). Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_level_variance; assert!(gpd_return_level_variance::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok()); assert!(gpd_return_level_variance::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3]).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gpd_return_level_gradient`] for sensitivities and [`gpd_return_level_interval`] for approximate bounds.
+/// Reading aid: [delta method](https://en.wikipedia.org/wiki/Delta_method).
 pub fn gpd_return_level_variance<T: Float>(
     period: T,
     rate: T,
@@ -415,6 +443,8 @@ pub fn gpd_return_level_variance<T: Float>(
     quadratic_form(&g, cov)
 }
 
+/// Tells you the average wait between observations above a supplied GEV level. Use it to turn a planning height into a period.
+///
 /// The return period in blocks of a GEV level, `1 / P(X > level)`.
 ///
 /// # Usage
@@ -433,12 +463,19 @@ pub fn gpd_return_level_variance<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, loc, scale in U; result counts blocks; shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_period; assert!(gev_return_period::<f32>(1.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_period::<f64>(1.0, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gev_return_level`] for the reverse calculation.
+/// Reading aid: [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_params(loc, scale, shape)?;
     value(T::ONE / crate::gev::gev_sf(level, loc, scale, shape)?)
 }
 
+/// Tells you the average wait between observations above a supplied GPD level. Use it to turn a planning height into a period.
+///
 /// The return period in observations of a GPD level, `exp(L) / rate`.
 ///
 /// # Usage
@@ -458,6 +495,11 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale in U; result counts observations; rate and shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_period; assert!(gpd_return_period::<f32>(1.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_period::<f64>(1.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gpd_return_level`] for the reverse calculation.
+/// Reading aid: [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gpd_return_period<T: Float>(
     level: T,
     rate: T,
@@ -486,6 +528,8 @@ pub fn gpd_return_period<T: Float>(
     value((z * log1p_ratio(u)).exp() / rate)
 }
 
+/// Gives approximate lower and upper bounds for a GEV planning level. Use it to report uncertainty from a supplied parameter covariance matrix.
+///
 /// The GEV normal-approximation return-level interval, `level +/- z sqrt(variance)`.
 ///
 /// # Usage
@@ -506,6 +550,11 @@ pub fn gpd_return_period<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (loc, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_level_interval; assert!(gev_return_level_interval::<f32>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok()); assert!(gev_return_level_interval::<f64>(10.0, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+///
+/// # How it fits
+///
+/// First compute [`gev_return_level_variance`]; use [`gev_return_level`] for the central estimate.
+/// Reading aid: [delta method](https://en.wikipedia.org/wiki/Delta_method).
 pub fn gev_return_level_interval<T: Float>(
     period: T,
     loc: T,
@@ -521,6 +570,8 @@ pub fn gev_return_level_interval<T: Float>(
     Ok([value(level - width)?, value(level + width)?])
 }
 
+/// Gives approximate lower and upper bounds for a GPD planning level. Use it to report uncertainty from a supplied parameter covariance matrix.
+///
 /// The GPD normal-approximation return-level interval, `level +/- z sqrt(variance)`.
 ///
 /// # Usage
@@ -541,6 +592,11 @@ pub fn gev_return_level_interval<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (rate, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_level_interval; assert!(gpd_return_level_interval::<f32>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok()); assert!(gpd_return_level_interval::<f64>(10.0, 0.5, 0.0, 1.0, 0.0, &[[0.0; 3]; 3], 1.96).is_ok());
+///
+/// # How it fits
+///
+/// First compute [`gpd_return_level_variance`]; use [`gpd_return_level`] for the central estimate.
+/// Reading aid: [delta method](https://en.wikipedia.org/wiki/Delta_method).
 pub fn gpd_return_level_interval<T: Float>(
     period: T,
     rate: T,

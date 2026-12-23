@@ -69,6 +69,8 @@ fn check_lengths<T, const N: usize>(
     Ok(())
 }
 
+/// Computes the average value for each of several GPD curves. Use it when curve parameters are stored in matching slices.
+///
 /// [`gpd_mean`](crate::gpd_mean) for each lane.
 ///
 /// # Usage
@@ -94,6 +96,11 @@ fn check_lengths<T, const N: usize>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 ///
 ///     use ricemath_extreme::batch::gpd_mean_batch; let mut o = [Ok(0.0_f32)]; let mut p = [Ok(0.0_f64)]; assert!(gpd_mean_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_mean_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut p).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_mean`] for one curve or [`gpd_variance_batch`] for each curve’s spread.
+/// Reading aid: [expected value](https://en.wikipedia.org/wiki/Expected_value).
 pub fn gpd_mean_batch<T: Float>(
     loc: &[T],
     scale: &[T],
@@ -110,6 +117,8 @@ pub fn gpd_mean_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the spread for each of several GPD curves. Use it when curve parameters are stored in matching slices.
+///
 /// [`gpd_variance`](crate::gpd_variance) for each lane.
 ///
 /// # Usage
@@ -134,6 +143,11 @@ pub fn gpd_mean_batch<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 ///
 ///     use ricemath_extreme::batch::gpd_variance_batch; let mut o = [Ok(0.0_f32)]; let mut p = [Ok(0.0_f64)]; assert!(gpd_variance_batch::<f32>(&[0.0], &[1.0], &[0.0], &mut o).is_ok()); assert!(gpd_variance_batch::<f64>(&[0.0], &[1.0], &[0.0], &mut p).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_variance`] for one curve or [`gpd_mean_batch`] for the corresponding averages.
+/// Reading aid: [variance](https://en.wikipedia.org/wiki/Variance).
 pub fn gpd_variance_batch<T: Float>(
     loc: &[T],
     scale: &[T],
@@ -150,6 +164,8 @@ pub fn gpd_variance_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the average remaining distance above a level for each of several GPD curves. Use it to evaluate many parameter sets together.
+///
 /// [`gpd_mean_excess`](crate::gpd_mean_excess) for each lane.
 ///
 /// # Usage
@@ -174,6 +190,11 @@ pub fn gpd_variance_batch<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: as the scalar function. Provenance: the spec of the scalar function (`spec/moments.yaml`, `spec/threshold.yaml`).
 ///
 ///     use ricemath_extreme::batch::gpd_mean_excess_batch; let mut o = [Ok(0.0_f32)]; let mut p = [Ok(0.0_f64)]; assert!(gpd_mean_excess_batch::<f32>(&[5.0], &[1.0], &[2.0], &[0.0], &mut o).is_ok()); assert!(gpd_mean_excess_batch::<f64>(&[5.0], &[1.0], &[2.0], &[0.0], &mut p).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_mean_excess`] for a single curve and level.
+/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
 pub fn gpd_mean_excess_batch<T: Float>(
     level: &[T],
     threshold: &[T],

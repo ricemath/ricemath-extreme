@@ -71,7 +71,7 @@ use crate::special::log1p_ratio;
 /// # How it fits
 ///
 /// Use [`crate::gev_fit_mle`] to estimate parameters. Use [`crate::gev_ln_pdf`] for a single contribution.
-/// The method is described by [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
+/// Reading aid: [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
 pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_params(loc, scale, shape)?;
@@ -128,7 +128,7 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 /// # How it fits
 ///
 /// Use [`crate::gpd_fit_mle`] to estimate parameters. Use [`crate::gpd_ln_pdf`] for a single contribution.
-/// The method is described by [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
+/// Reading aid: [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
 pub fn gpd_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -156,6 +156,8 @@ pub fn gpd_log_likelihood<T: Float>(
     value(sum)
 }
 
+/// Scores a curve against several large values from each time block. Use it when you retain more than one maximum per block.
+///
 /// The r-largest order statistics log-likelihood of blocks of `r` values, each descending.
 ///
 /// # Usage
@@ -188,6 +190,11 @@ pub fn gpd_log_likelihood<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, loc and scale in U; r counts values; log likelihood depends on U. Provenance: `spec/rlargest_pp.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gev_r_largest_log_likelihood; assert!(gev_r_largest_log_likelihood::<f32>(&[1.0, 0.0], 2, 0.0, 1.0, 0.0).is_ok()); assert!(gev_r_largest_log_likelihood::<f64>(&[1.0, 0.0], 2, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`crate::gev_log_likelihood`] when each block supplies only its largest value.
+/// Reading aid: [order statistic](https://en.wikipedia.org/wiki/Order_statistic).
 pub fn gev_r_largest_log_likelihood<T: Float>(
     data: &[T],
     r: usize,
@@ -230,6 +237,8 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
     value(sum)
 }
 
+/// Scores a curve against high observations counted over a known number of time blocks. Use it to work with all observations above a threshold.
+///
 /// The point process log-likelihood of exceedances of a threshold over `blocks` blocks.
 ///
 /// # Usage
@@ -261,6 +270,11 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold, loc, scale in U; blocks counts exposure in blocks; log likelihood depends on U. Provenance: `spec/rlargest_pp.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::point_process_log_likelihood; assert!(point_process_log_likelihood::<f32>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).is_ok()); assert!(point_process_log_likelihood::<f64>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_log_likelihood`] for a conditional model of observations above the threshold.
+/// Reading aid: [point process](https://en.wikipedia.org/wiki/Point_process).
 pub fn point_process_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,
@@ -388,6 +402,8 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
     Ok(v)
 }
 
+/// Tells you how the sample score changes as each GEV parameter changes. Use it to check the direction in which a fit can improve.
+///
 /// Score of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
 ///
 /// # Usage
@@ -409,10 +425,17 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: score components in inverse parameter units; order (loc, scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gev_score; assert!(gev_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Evaluate [`gev_log_likelihood`] at the same parameters; use [`gev_observed_information`] for curvature.
+/// Reading aid: [score (statistics)](https://en.wikipedia.org/wiki/Score_(statistics)).
 pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T; 3], Error> {
     finite_vector(derivatives(data, loc, scale, shape, true)?.0)
 }
 
+/// Measures how sharply the sample score bends around supplied GEV parameters. Use it when assessing parameter uncertainty.
+///
 /// Negative Hessian of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
 ///
 /// # Usage
@@ -436,6 +459,11 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: information entries in inverse parameter product units; order (loc, scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gev_observed_information; assert!(gev_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gev_score`] for the slope and [`gev_log_likelihood`] for the score value.
+/// Reading aid: [observed information](https://en.wikipedia.org/wiki/Observed_information).
 pub fn gev_observed_information<T: Float>(
     data: &[T],
     loc: T,
@@ -449,6 +477,8 @@ pub fn gev_observed_information<T: Float>(
     Ok(info)
 }
 
+/// Tells you how the sample score changes as GPD scale and shape change. Use it to check a fit while holding the threshold fixed.
+///
 /// Score of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
 ///
 /// # Usage
@@ -470,11 +500,18 @@ pub fn gev_observed_information<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: score components in inverse parameter units; order (scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gpd_score; assert!(gpd_score::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_score::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Evaluate [`gpd_log_likelihood`] at the same parameters; use [`gpd_observed_information`] for curvature.
+/// Reading aid: [score (statistics)](https://en.wikipedia.org/wiki/Score_(statistics)).
 pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Result<[T; 2], Error> {
     let [_, s, x] = derivatives(data, threshold, scale, shape, false)?.0;
     finite_vector([s, x])
 }
 
+/// Measures how sharply the sample score bends around supplied GPD scale and shape. Use it when assessing uncertainty at a fixed threshold.
+///
 /// Negative Hessian of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
 ///
 /// # Usage
@@ -497,6 +534,11 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: information entries in inverse parameter product units; order (scale, shape); data and scale in U. Provenance: `spec/likelihood_info.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gpd_observed_information; assert!(gpd_observed_information::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_observed_information::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gpd_score`] for the slope and [`gpd_log_likelihood`] for the score value.
+/// Reading aid: [observed information](https://en.wikipedia.org/wiki/Observed_information).
 pub fn gpd_observed_information<T: Float>(
     data: &[T],
     threshold: T,

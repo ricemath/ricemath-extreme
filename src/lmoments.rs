@@ -119,7 +119,7 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 /// # How it fits
 ///
 /// Compare with [`crate::sample_l_moments`] of sorted data. Use [`crate::gev_fit_pwm`] to estimate a curve from those summaries.
-/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
+/// Reading aid: [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -175,7 +175,7 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// # How it fits
 ///
 /// Compare with [`crate::sample_l_moments`] of sorted data. Use [`crate::gpd_fit_pwm`] to estimate a curve from those summaries.
-/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
+/// Reading aid: [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -188,6 +188,8 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     moments_of(l1, l2, t3)
 }
 
+/// Summarizes the shape of a GEV curve with its fourth L-moment ratio. Use it to compare tail shape across curves.
+///
 /// Returns the L-kurtosis `t4` of the GEV distribution.
 ///
 /// # Usage
@@ -214,6 +216,11 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: shape and result dimensionless. Provenance: `spec/l_kurtosis.yaml` (read status there).
 ///
 ///     use ricemath_extreme::lmoments::gev_l_kurtosis; assert!(gev_l_kurtosis::<f32>(0.0).is_ok()); assert!(gev_l_kurtosis::<f64>(0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gev_l_moments`] for the first three L-moments and L-skewness.
+/// Reading aid: [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
@@ -228,6 +235,8 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     value((T::from_f64(5.0) * a4 - T::from_f64(10.0) * a3 + T::from_f64(6.0) * a2) / a2)
 }
 
+/// Summarizes the shape of a GPD curve with its fourth L-moment ratio. Use it to compare tail shape across curves.
+///
 /// Returns the L-kurtosis `t4` of the GPD distribution.
 ///
 /// # Usage
@@ -254,6 +263,11 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: shape and result dimensionless. Provenance: `spec/l_kurtosis.yaml` (read status there).
 ///
 ///     use ricemath_extreme::lmoments::gpd_l_kurtosis; assert!(gpd_l_kurtosis::<f32>(0.0).is_ok()); assert!(gpd_l_kurtosis::<f64>(0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`gpd_l_moments`] for the first three L-moments and L-skewness.
+/// Reading aid: [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     crate::error::check_finite("shape", shape)?;
     if shape >= T::ONE {
