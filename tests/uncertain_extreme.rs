@@ -1,6 +1,7 @@
 //! Tests of the `_u` and `_propagate` forms: reference gradients, bits of the value, warnings,
 //! seams (corner and jump), fixed-seed Monte Carlo runs, and input checks.
 
+use ricemath_extreme::return_level::{gev_return_level_gradient, gpd_return_level_gradient};
 use ricemath_extreme::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_extreme::*;
 
@@ -429,4 +430,178 @@ fn the_gradient_is_continuous_across_shape_zero() {
             assert!((ga[i] - gb[i]).abs() < 1e-7);
         }
     }
+}
+
+// ---------------------------------------------------------------- return level gradients
+
+fn gradient_of(name: &str, v: &[f64]) -> Vec<f64> {
+    let k = usize::from(name.as_bytes()[name.len() - 1] - b'0');
+    if name.starts_with("gev") {
+        let r = gev_return_level_gradient_propagate([v[0], v[1], v[2], v[3]], [0.0; 4], None);
+        r.unwrap()[k].unwrap().gradient.to_vec()
+    } else {
+        let r = gpd_return_level_gradient_propagate([v[0], v[1], v[2], v[3], v[4]], [0.0; 5], None);
+        r.unwrap()[k].unwrap().gradient.to_vec()
+    }
+}
+
+#[test]
+fn return_level_gradient_reference_matches_mpmath() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let mut rows = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if !is_gradient(f[0]) {
+            continue;
+        }
+        let v: Vec<f64> = f[1..].iter().map(|s| s.parse().unwrap()).collect();
+        let n = v.len() / 2;
+        let g = gradient_of(f[0], &v[..n]);
+        for (i, got) in g.iter().enumerate() {
+            let want = v[n + i];
+            let tol = 1e-9 * want.abs().max(1e-6) + 1e-14;
+            assert!(
+                (got - want).abs() <= tol,
+                "{line}: d{i} got {got} want {want}"
+            );
+        }
+        rows += 1;
+    }
+    assert!(rows > 100);
+}
+
+#[test]
+fn return_level_gradient_value_bits_and_exact_inputs() {
+    let r =
+        gev_return_level_gradient_u(m(100.0, 0.0), m(0.0, 0.0), m(2.0, 0.0), m(0.1, 0.0)).unwrap();
+    let p = gev_return_level_gradient(100.0_f64, 0.0, 2.0, 0.1).unwrap();
+    for (f, want) in [(r.first, p[0]), (r.scale, p[1]), (r.shape, p[2])] {
+        let f = f.unwrap();
+        assert_eq!(f.value.to_bits(), want.to_bits());
+        assert_eq!(f.std_dev, 0.0);
+    }
+    let r = gpd_return_level_gradient_u(
+        m(100.0, 1.0),
+        m(0.5, 0.01),
+        m(0.0, 0.0),
+        m(2.0, 0.1),
+        m(0.1, 0.01),
+    )
+    .unwrap();
+    let p = gpd_return_level_gradient(100.0_f64, 0.5, 0.0, 2.0, 0.1).unwrap();
+    for (f, want) in [(r.first, p[0]), (r.scale, p[1]), (r.shape, p[2])] {
+        let f = f.unwrap();
+        assert_eq!(f.value.to_bits(), want.to_bits());
+        assert!(f.std_dev > 0.0);
+    }
+    // the f32 form rounds once
+    let f = |v: f32, s: f32| Measured::new(v, s).unwrap();
+    let r =
+        gev_return_level_gradient_u(f(100.0, 1.0), f(0.0, 0.0), f(2.0, 0.1), f(0.1, 0.01)).unwrap();
+    let p = gev_return_level_gradient(100.0_f32, 0.0, 2.0, 0.1).unwrap();
+    assert_eq!(r.shape.unwrap().value.to_bits(), p[2].to_bits());
+}
+
+#[test]
+fn return_level_gradient_is_continuous_at_the_series_seams() {
+    // The series of exprel and its derivatives switch at |shape * ln y| = 0.5 and at shape 0.
+    for (a, b) in [(-1e-4, 1e-4), (0.1086, 0.1088), (-0.1088, -0.1086)] {
+        let at = |k: f64| {
+            gev_return_level_gradient_u(m(100.0, 1.0), m(0.0, 0.1), m(2.0, 0.1), m(k, 1e-3))
+                .unwrap()
+        };
+        let (ra, rb) = (at(a), at(b));
+        for (x, y) in [(ra.scale, rb.scale), (ra.shape, rb.shape)] {
+            let (x, y) = (x.unwrap(), y.unwrap());
+            assert!(
+                (x.std_dev - y.std_dev).abs() <= 5e-3 * x.std_dev,
+                "{a}: {x:?} {y:?}"
+            );
+            assert!((x.value - y.value).abs() <= 5e-3 * x.value.abs().max(1.0));
+        }
+    }
+    for (a, b) in [(-1e-4, 1e-4), (0.1086, 0.1088)] {
+        let at = |k: f64| {
+            gpd_return_level_gradient_u(
+                m(100.0, 1.0),
+                m(0.5, 0.01),
+                m(0.0, 0.0),
+                m(2.0, 0.1),
+                m(k, 1e-3),
+            )
+            .unwrap()
+        };
+        let (ra, rb) = (at(a), at(b));
+        for (x, y) in [
+            (ra.first, rb.first),
+            (ra.scale, rb.scale),
+            (ra.shape, rb.shape),
+        ] {
+            let (x, y) = (x.unwrap(), y.unwrap());
+            assert!(
+                (x.std_dev - y.std_dev).abs() <= 5e-3 * x.std_dev,
+                "{a}: {x:?} {y:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn return_level_gradient_near_limit_names_the_input() {
+    let z = |v: f64| m(v, 0.0);
+    let r = gev_return_level_gradient_u(m(1.05, 0.03), z(0.0), z(1.0), z(0.1)).unwrap();
+    assert_eq!(r.scale.unwrap().warning.unwrap().input, "period");
+    let r = gev_return_level_gradient_u(z(100.0), z(0.0), m(1.0, 0.6), z(0.1)).unwrap();
+    assert_eq!(r.shape.unwrap().warning.unwrap().input, "scale");
+    let r = gpd_return_level_gradient_u(z(100.0), m(0.95, 0.03), z(0.0), z(1.0), z(0.1)).unwrap();
+    assert_eq!(r.scale.unwrap().warning.unwrap().input, "rate");
+    let r = gpd_return_level_gradient_u(m(1.05, 0.03), z(0.99), z(0.0), z(1.0), z(0.1)).unwrap();
+    assert_eq!(r.shape.unwrap().warning.unwrap().input, "period");
+    let far =
+        gev_return_level_gradient_u(m(100.0, 1.0), m(0.0, 0.1), m(1.0, 0.1), m(0.1, 0.01)).unwrap();
+    assert!(far.shape.unwrap().warning.is_none());
+    // a nominal value outside the range is an error, as in the plain call
+    assert!(gev_return_level_gradient_u(z(0.5), z(0.0), z(1.0), z(0.1)).is_err());
+    assert!(Measured::new(100.0_f64, f64::NAN).is_err());
+}
+
+#[test]
+fn return_level_gradient_linked_inputs_agree_with_monte_carlo() {
+    let (sc, xi, s1, s2, rho) = (2.0, 0.1, 0.01, 0.005, 0.7);
+    let mut c = [[0.0; 4]; 4];
+    for (i, row) in c.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    c[2][3] = rho;
+    c[3][2] = rho;
+    let r = gev_return_level_gradient_propagate([100.0, 0.0, sc, xi], [0.0, 0.0, s1, s2], Some(&c))
+        .unwrap();
+    let mc = mc_std(100_000, |g| {
+        let (z1, z2) = (g.normal(), g.normal());
+        let k = xi + s2 * (rho * z1 + libm::sqrt(1.0 - rho * rho) * z2);
+        gev_return_level_gradient(100.0_f64, 0.0, sc + s1 * z1, k).unwrap()[2]
+    });
+    let got = r[2].unwrap().output.std_dev;
+    assert!((got - mc).abs() <= 0.03 * mc, "{got} {mc}");
+    let mut c5 = [[0.0; 5]; 5];
+    for (i, row) in c5.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    c5[1][4] = -0.5;
+    c5[4][1] = -0.5;
+    let r = gpd_return_level_gradient_propagate(
+        [100.0, 0.5, 0.0, 2.0, 0.1],
+        [0.0, 0.01, 0.0, 0.0, 0.005],
+        Some(&c5),
+    )
+    .unwrap();
+    let mc = mc_std(100_000, |g| {
+        let (z1, z2) = (g.normal(), g.normal());
+        let k = 0.1 + 0.005 * (-0.5 * z1 + libm::sqrt(0.75) * z2);
+        gpd_return_level_gradient(100.0_f64, 0.5 + 0.01 * z1, 0.0, 2.0, k).unwrap()[2]
+    });
+    let got = r[2].unwrap().output.std_dev;
+    assert!((got - mc).abs() <= 0.03 * mc, "{got} {mc}");
+    // an exact input still has its full gradient in the propagate form
+    assert!(r[1].unwrap().gradient[3].is_finite());
 }
