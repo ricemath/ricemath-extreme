@@ -7,3 +7,4 @@ The gate has passed Rust workspace tests, doctests, SIMD parity, and ARM64/QEMU 
 - 2026-12-23T10:20:07Z launcher: no commit for 61 s; 272 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
 No-std tests and builds, Python binding tests, and Java native replay have passed; the gate continues through packaging and remaining bindings without failures.
 Wheel installation/replay, 989 pyo3 tests, C smoke checks, and C no-std builds pass; Go validation is running, and no additional edits are needed.
+C, Go, Ada proof/AUnit, and WebAssembly replay passed; Perl lint and smoke/replay checks are passing as the full gate proceeds.
