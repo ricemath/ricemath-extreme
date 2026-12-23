@@ -42,8 +42,8 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[GPD (generalised Pareto distribution)](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution):** a curve for the <abbr title="The distances of observations above a threshold.">excesses</abbr> above a high <abbr title="A chosen value above which observations are studied.">threshold</abbr>. It has a <abbr title="A chosen value above which observations are studied.">threshold</abbr>, a scale and a shape.
 - **[Location (`loc`)](https://en.wikipedia.org/wiki/Location_parameter):** where the curve sits on the number line. It uses the unit of your data.
 - **[Scale](https://en.wikipedia.org/wiki/Scale_parameter):** how wide the curve is. It uses the unit of your data and must be above 0.
-- **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** how heavy the [tail](https://en.wikipedia.org/wiki/Tail_distribution) is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
-- **[Tail](https://en.wikipedia.org/wiki/Tail_distribution):** the far end of the curve, where the rare large values are.
+- **[Shape](https://en.wikipedia.org/wiki/Shape_parameter):** how heavy the [tail](https://en.wikipedia.org/wiki/Survival_function) is. A shape above 0 means very large values can happen. A shape below 0 means there is a top limit. A shape of 0 is the middle case.
+- **[Tail](https://en.wikipedia.org/wiki/Survival_function):** the far end of the curve, where the rare large values are.
 - **<abbr title="A chosen value above which observations are studied.">Threshold</abbr>:** a high value. For the GPD, only the data above it count.
 - **<abbr title="The distance of an observation above a threshold.">Excess</abbr>:** how far a value is above the threshold.
 - **[Density (PDF)](https://en.wikipedia.org/wiki/Probability_density_function):** how tightly the probability is packed near a value.
@@ -55,9 +55,9 @@ If your measurements are in metres, the average value above the chosen level of 
 - **<abbr title="The fraction of observations above the threshold.">Rate</abbr>:** the share of your observations that are above the threshold. It is above 0 and at most 1.
 - **[Log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function):** a score of how well a curve fits your data. A higher score is a better fit.
 - **[L-moments](https://en.wikipedia.org/wiki/L-moment):** a few numbers that sum up a [sample](https://en.wikipedia.org/wiki/Sample_(statistics)). Odd large values disturb them less than they disturb the usual [moments](https://en.wikipedia.org/wiki/Moment_(mathematics)).
-- **[PWM (probability-weighted moments)](https://en.wikipedia.org/wiki/Probability-weighted_moment):** a way to fit a curve from the L-moments.
+- **<abbr title="Averages that weight observations by their position in the sorted sample.">PWM (probability-weighted moments)</abbr>:** a way to fit a curve from the L-moments.
 - **[Maximum likelihood (MLE)](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation):** a way to fit a curve by looking for the numbers with the best log-likelihood score.
-- **[Mean excess](https://en.wikipedia.org/wiki/Mean_excess_function):** the average of the excesses above a threshold. You use it to choose a threshold.
+- **<abbr title="The average distance of observations above a chosen threshold.">Mean excess</abbr>:** the average of the excesses above a threshold. You use it to choose a threshold.
 - **[Sorted data](https://en.wikipedia.org/wiki/Sorting_algorithm):** values in ascending order, smallest first.
 
 - **[Mean](https://en.wikipedia.org/wiki/Expected_value):** the average predicted by a curve.
@@ -443,7 +443,7 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **In plain words:** Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples.
 
-**More detail:** This uses [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment) to match sample summaries to a [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution). The method uses the order of the observations, so you must sort them before the call. It needs at least 3 finite values and positive spread.
+**More detail:** This uses [L-moments](https://en.wikipedia.org/wiki/L-moment) through <abbr title="Averages that weight observations by their position in the sorted sample.">probability-weighted moments</abbr> to match sample summaries to a [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution). The method uses the order of the observations, so you must sort them before the call. It needs at least 3 finite values and positive spread.
 
 **How it fits:** Inspect [sample_l_moments](#sample_l_moments) before fitting. Use [gev_fit_mle](#gev_fit_mle) for a likelihood fit, then [gev_return_level](#gev_return_level) for a planning level.
 
@@ -460,7 +460,7 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
 
-**More detail:** This uses [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment) to match sample summaries to a [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution). The method uses the order of the observations, so you must sort them before the call. It needs at least 3 finite values and positive spread.
+**More detail:** This uses [L-moments](https://en.wikipedia.org/wiki/L-moment) through <abbr title="Averages that weight observations by their position in the sorted sample.">probability-weighted moments</abbr> to match sample summaries to a [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution). The method uses the order of the observations, so you must sort them before the call. It needs at least 3 finite values and positive spread.
 
 **How it fits:** Inspect [sample_l_moments](#sample_l_moments) before fitting. Use [gpd_fit_mle](#gpd_fit_mle) for a likelihood fit, then [gpd_return_level](#gpd_return_level) for a planning level.
 
@@ -606,7 +606,7 @@ The mean excess helps you to choose a threshold.
 
 **In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
 
-**More detail:** This computes the [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function) from your measurements. It averages only the distances of values strictly above the supplied threshold. Values equal to the threshold do not count, and no exceedances gives an error.
+**More detail:** This computes the average remaining distance above a threshold, a [conditional expectation](https://en.wikipedia.org/wiki/Conditional_expectation), from your measurements. It averages only the distances of values strictly above the supplied threshold. Values equal to the threshold do not count, and no exceedances gives an error.
 
 **How it fits:** Compare several thresholds before calling [gpd_fit_pwm](#gpd_fit_pwm) or [gpd_fit_mle](#gpd_fit_mle). Compare the sample result with [gpd_mean_excess](#gpd_mean_excess) for a fitted curve.
 
@@ -624,7 +624,7 @@ The mean excess helps you to choose a threshold.
 
 **In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
 
-**More detail:** This evaluates the [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function) of a GPD curve at a chosen level. The remaining average distance varies linearly with that level while the level stays inside the support. A finite answer requires shape below 1 and a level at least as high as the threshold.
+**More detail:** This computes the average remaining distance above a level, a [conditional expectation](https://en.wikipedia.org/wiki/Conditional_expectation), for a GPD curve. The remaining average distance varies linearly with that level while the level stays inside the support. A finite answer requires shape below 1 and a level at least as high as the threshold.
 
 **How it fits:** Compare with [mean_excess](#mean_excess) on your observations. Use [gpd_mean](#gpd_mean) for the average observation including the threshold.
 

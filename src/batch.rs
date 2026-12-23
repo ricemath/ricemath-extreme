@@ -194,7 +194,7 @@ pub fn gpd_variance_batch<T: Float>(
 /// # How it fits
 ///
 /// Use [`crate::gpd_mean_excess`] for a single curve and level.
-/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
+/// Reading aid: [conditional expectation](https://en.wikipedia.org/wiki/Conditional_expectation) of the distance above a level.
 pub fn gpd_mean_excess_batch<T: Float>(
     level: &[T],
     threshold: &[T],

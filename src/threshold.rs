@@ -200,7 +200,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 /// # How it fits
 ///
 /// Compare several thresholds before calling [`crate::gpd_fit_pwm`] or [`crate::gpd_fit_mle`]. Compare the sample result with [`crate::gpd_mean_excess`] for a fitted curve.
-/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
+/// Reading aid: [conditional expectation](https://en.wikipedia.org/wiki/Conditional_expectation) of the distance above a level.
 pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_finite("threshold", threshold)?;
@@ -263,7 +263,7 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Compare with [`crate::mean_excess`] on your observations. Use [`crate::gpd_mean`] for the average observation including the threshold.
-/// Reading aid: [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
+/// Reading aid: [conditional expectation](https://en.wikipedia.org/wiki/Conditional_expectation) of the distance above a level.
 pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("threshold", threshold)?;
@@ -304,7 +304,7 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// # How it fits
 ///
 /// Compare with [`moment_estimator`] or [`pickands_estimator`] when the tail shape may have either sign.
-/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
@@ -353,7 +353,7 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Compare with [`hill_estimator`] for positive shape or [`pickands_estimator`] when observations need not be positive.
-/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     let h = hill_estimator(data, k)?;
     let threshold = *data
@@ -400,7 +400,7 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Compare with [`hill_estimator`] and [`moment_estimator`] on the same sorted sample.
-/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Tail_index).
+/// Reading aid: [tail index](https://en.wikipedia.org/wiki/Extreme_value_theory).
 pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     check_data(data, 0)?;
     crate::error::check_sorted(data)?;
