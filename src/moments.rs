@@ -41,7 +41,7 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
     }
 }
 
-/// The mean of the GEV distribution.
+/// Gives the average value of a GEV curve. Use it to see where the block maxima sit on average.
 ///
 /// `loc + scale (Gamma(1 - xi) - 1) / xi`, and `loc + scale EULER` at `xi = 0` (module
 /// doc). `loc` and `shape` are finite, `scale` is finite and greater than 0.
@@ -68,6 +68,10 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 /// assert!((m - 0.577_215_664_901_532_9).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gev_variance`] gives the spread around the mean. The mean equals `l1` of [`gev_l_moments`](crate::lmoments::gev_l_moments). [`gev_return_level`](crate::return_level::gev_return_level) gives the level for a chosen return period. [`gpd_mean`] is the twin for values above a threshold. See [expected value](https://en.wikipedia.org/wiki/Expected_value).
+///
 /// # See also
 ///
 /// - [`gev_variance`]: spread of block maxima.
@@ -85,7 +89,7 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(loc + scale * gamma_mean_term(shape))
 }
 
-/// The variance of the GEV distribution.
+/// Gives how much a GEV curve spreads around its mean. Use it to see how much block maxima differ from year to year.
 ///
 /// `scale^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2) / xi^2`, and `scale^2 pi^2 / 6` at
 /// `xi = 0` (module doc). Inputs as [`gev_mean`].
@@ -112,6 +116,10 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert!((v - 1.644_934_066_848_226_4).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`gev_mean`]. [`gpd_variance`] is the twin for values above a threshold. See [variance](https://en.wikipedia.org/wiki/Variance).
+///
 /// # See also
 ///
 /// - [`gev_mean`]: expected block maximum.
@@ -136,6 +144,8 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(scale * scale * (l + l).exp() * ratio)
 }
 
+/// Gives the average value of a GPD curve, threshold included. Use it to see the typical size of values above the threshold.
+///
 /// The mean of the GPD distribution: `loc + scale / (1 - xi)`.
 ///
 /// Inputs as [`gev_mean`]; `loc` is the threshold.
@@ -160,6 +170,10 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert_eq!(gpd_mean(10.0_f64, 2.0, 0.5).unwrap(), 14.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gpd_variance`] gives the spread above the threshold. [`gpd_mean_excess`](crate::threshold::gpd_mean_excess) gives the average excess above any level. [`gev_mean`] is the twin for block maxima. See [expected value](https://en.wikipedia.org/wiki/Expected_value).
+///
 /// # See also
 ///
 /// - [`gpd_variance`]: spread above the threshold.
@@ -177,6 +191,8 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(loc + scale / (T::ONE - shape))
 }
 
+/// Gives how much a GPD curve spreads around its mean. Use it to see how much the excesses differ from each other.
+///
 /// The variance of the GPD distribution: `(scale / (1 - xi))^2 / (1 - 2 xi)`.
 ///
 /// Inputs as [`gev_mean`].
@@ -201,6 +217,10 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// // Exponential (shape 0): scale^2.
 /// assert_eq!(gpd_variance(0.0_f64, 3.0, 0.0).unwrap(), 9.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use it with [`gpd_mean`]. [`gev_variance`] is the twin for block maxima. See [variance](https://en.wikipedia.org/wiki/Variance).
 ///
 /// # See also
 ///

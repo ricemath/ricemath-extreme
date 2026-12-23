@@ -35,6 +35,8 @@ use crate::error::{
 use crate::float::Float;
 use crate::special::log1p_ratio;
 
+/// Scores how well a GEV curve fits your block maxima. Use it to compare two curves: a higher score is a better fit.
+///
 /// The GEV log-likelihood of a nonempty sample in any order.
 ///
 /// # Usage
@@ -57,6 +59,10 @@ use crate::special::log1p_ratio;
 /// // Each Gumbel observation at the mode contributes exactly -1.
 /// assert_eq!(gev_log_likelihood(&[0.0_f64, 0.0], 0.0, 1.0, 0.0).unwrap(), -2.0);
 /// ```
+///
+/// # How it fits
+///
+/// It adds the values of [`gev_ln_pdf`](crate::gev::gev_ln_pdf) over the sample, and the result is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood). [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) finds the curve with the best score. For values above a threshold, call [`gpd_log_likelihood`].
 ///
 /// # See also
 ///
@@ -85,6 +91,8 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
     value(sum)
 }
 
+/// Scores how well a GPD curve fits your values above a threshold. Use it to compare two curves: a higher score is a better fit.
+///
 /// The GPD log-likelihood of a nonempty sample in any order, with a known threshold.
 ///
 /// # Usage
@@ -107,6 +115,10 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 /// // Unit exponential: the log-likelihood is minus the sum of the observations.
 /// assert_eq!(gpd_log_likelihood(&[0.0_f64, 1.0, 2.0], 0.0, 1.0, 0.0).unwrap(), -3.0);
 /// ```
+///
+/// # How it fits
+///
+/// It adds the values of [`gpd_ln_pdf`](crate::gpd::gpd_ln_pdf) over the sample, and the result is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood). [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) finds the curve with the best score. For block maxima, call [`gev_log_likelihood`].
 ///
 /// # See also
 ///
@@ -142,6 +154,8 @@ pub fn gpd_log_likelihood<T: Float>(
     value(sum)
 }
 
+/// Scores how well a GEV curve fits the `r` largest values of each block, not only the largest. Use it when you keep several top values per year and want to use all of them.
+///
 /// The r-largest order statistics log-likelihood of blocks of `r` values, each descending.
 ///
 /// # Usage
@@ -166,6 +180,10 @@ pub fn gpd_log_likelihood<T: Float>(
 /// let v = gev_r_largest_log_likelihood(&[1.0_f64, 0.0], 2, 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(v, -2.0);
 /// ```
+///
+/// # How it fits
+///
+/// For `r = 1` it is the same as [`gev_log_likelihood`]. [`point_process_log_likelihood`] is the model for all values above a threshold. This is the [order statistics](https://en.wikipedia.org/wiki/Order_statistic) form of the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood).
 ///
 /// # See also
 ///
@@ -216,6 +234,8 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
     value(sum)
 }
 
+/// Scores how well a GEV curve fits all values above a threshold, with their number and their size. Use it when you have a threshold and want one curve for the number of exceedances and for their size.
+///
 /// The point process log-likelihood of exceedances of a threshold over `blocks` blocks.
 ///
 /// # Usage
@@ -239,6 +259,10 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 /// let v = point_process_log_likelihood::<f64>(&[], 0.0, 2.0, 0.0, 1.0, 0.0).unwrap();
 /// assert_eq!(v, -2.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`gev_r_largest_log_likelihood`] is the model for the largest values of each block. [`gpd_log_likelihood`] scores the sizes only and ignores how often the threshold is passed. The model is a [Poisson point process](https://en.wikipedia.org/wiki/Poisson_point_process).
 ///
 /// # See also
 ///
@@ -374,11 +398,17 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
     Ok(v)
 }
 
+/// Gives the slope of the GEV log-likelihood in `loc`, `scale` and `shape`. Use it to see how far a fit is from the best point, where the slope is 0.
+///
 /// Score of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
 ///
 /// # Usage
 /// Use this for the gradient of [`gev_log_likelihood`] at supplied parameters.
 /// `data` holds at least one finite value; `scale` is positive; the result order is `(loc, scale, shape)`.
+///
+/// # How it fits
+///
+/// It is the first derivative of [`gev_log_likelihood`]. [`gev_observed_information`] gives the second derivatives. The slope is the [score](https://en.wikipedia.org/wiki/Score_(statistics)) of the sample.
 ///
 /// # See also
 /// [`gev_observed_information`] gives the second derivatives.
@@ -399,11 +429,17 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
     finite_vector(derivatives(data, loc, scale, shape, true)?.0)
 }
 
+/// Gives the curvature of the GEV log-likelihood in `loc`, `scale` and `shape`. Use it to find how well your data pin down the three numbers.
+///
 /// Negative Hessian of the GEV log-likelihood in `(loc, scale, shape)` coordinates.
 ///
 /// # Usage
 /// Use this for the curvature of [`gev_log_likelihood`] at supplied parameters.
 /// The matrix is the information, not a covariance matrix; invert it before you use it as one.
+///
+/// # How it fits
+///
+/// It is the negative of the second derivatives of [`gev_log_likelihood`]. Invert it to get a covariance matrix, and pass that to [`gev_return_level_variance`](crate::return_level::gev_return_level_variance). [`gev_score`] gives the first derivatives. The matrix is the [observed information](https://en.wikipedia.org/wiki/Observed_information).
 ///
 /// # See also
 /// [`gev_score`] gives the first derivatives.
@@ -435,11 +471,17 @@ pub fn gev_observed_information<T: Float>(
     Ok(info)
 }
 
+/// Gives the slope of the GPD log-likelihood in `scale` and `shape` at a fixed threshold. Use it to see how far a fit is from the best point, where the slope is 0.
+///
 /// Score of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
 ///
 /// # Usage
 /// Use this for the gradient of [`gpd_log_likelihood`] at supplied parameters.
 /// Pass observations in original units; the result order is `(scale, shape)`.
+///
+/// # How it fits
+///
+/// It is the first derivative of [`gpd_log_likelihood`]. [`gpd_observed_information`] gives the second derivatives. The slope is the [score](https://en.wikipedia.org/wiki/Score_(statistics)) of the sample.
 ///
 /// # See also
 /// [`gpd_observed_information`] gives the second derivatives.
@@ -461,11 +503,17 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
     finite_vector([s, x])
 }
 
+/// Gives the curvature of the GPD log-likelihood in `scale` and `shape` at a fixed threshold. Use it to find how well your data pin down the two numbers.
+///
 /// Negative Hessian of the GPD log-likelihood in `(scale, shape)` at a fixed threshold.
 ///
 /// # Usage
 /// Use this for the curvature of [`gpd_log_likelihood`] at supplied parameters.
 /// The matrix is the information, not a covariance matrix, and has no entry for the exceedance rate.
+///
+/// # How it fits
+///
+/// It is the negative of the second derivatives of [`gpd_log_likelihood`]. Invert it to get a covariance matrix. [`gpd_score`] gives the first derivatives. The matrix is the [observed information](https://en.wikipedia.org/wiki/Observed_information).
 ///
 /// # See also
 /// [`gpd_score`] gives the first derivatives.

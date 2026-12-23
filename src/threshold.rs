@@ -16,6 +16,8 @@
 use crate::error::{Error, check_data, check_finite, check_positive, invalid, no_value, value};
 use crate::float::Float;
 
+/// Counts the groups (clusters) of values above a threshold in time-ordered data. Use it when high values come in bursts, such as the days of one storm.
+///
 /// Count runs clusters of strict exceedances in time-ordered `data`.
 /// # Usage
 /// A new cluster starts after at least `run` non-exceedances. No exceedances gives zero.
@@ -27,6 +29,10 @@ use crate::float::Float;
 /// use ricemath_extreme::threshold::runs_cluster_count;
 /// assert_eq!(runs_cluster_count(&[2.0_f64, 0.0, 2.0], 1.0, 1), Ok(2));
 /// ```
+/// # How it fits
+///
+/// [`runs_extremal_index`] divides this count by the number of exceedances. [`intervals_extremal_index`] is another way to estimate the same thing. This is the runs method for the extremal index, a number that tells how much high values cluster.
+///
 /// # See also
 /// [`runs_extremal_index`] divides the cluster count by the exceedance count.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run and result count observations/clusters. Provenance: `spec/extremal_index.yaml` (read status there).
@@ -51,6 +57,8 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
     }
     Ok(clusters)
 }
+/// Estimates the extremal index with the runs method. Use it to find how much high values cluster: 1 means no clustering, and a value near 0 means long bursts.
+///
 /// Estimate the extremal index as runs clusters divided by strict exceedances.
 /// # Usage
 /// Supply time-ordered data with at least two finite values, a finite threshold, and `run >= 1`.
@@ -63,6 +71,10 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 /// use ricemath_extreme::threshold::runs_extremal_index;
 /// assert_eq!(runs_extremal_index(&[2.0_f32, 2.0], 1.0, 1), Ok(0.5));
 /// ```
+/// # How it fits
+///
+/// It divides [`runs_cluster_count`] by the number of values above the threshold. [`intervals_extremal_index`] estimates the same number from the gaps between exceedances. The inverse of the index is roughly the mean size of a cluster.
+///
 /// # See also
 /// [`runs_cluster_count`] and [`intervals_extremal_index`].
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; run counts observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
@@ -85,6 +97,8 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
     }
     value(total / count)
 }
+/// Estimates the extremal index from the gaps between values above a threshold. Use it to find how much high values cluster, without choosing a run length.
+///
 /// Estimate the extremal index from interexceedance times (Ferro–Segers).
 /// # Usage
 /// Supply at least two finite observations in time order and a finite threshold.
@@ -99,6 +113,10 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 /// use ricemath_extreme::threshold::intervals_extremal_index;
 /// assert_eq!(intervals_extremal_index(&[2.0_f64, 0.0, 2.0], 1.0), Ok(1.0));
 /// ```
+/// # How it fits
+///
+/// [`runs_extremal_index`] estimates the same number with the runs method and needs a run length. This estimator is the one of Ferro and Segers. The result is at most 1.
+///
 /// # See also
 /// [`runs_extremal_index`] uses a specified run length.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; gaps count observations; result dimensionless. Provenance: `spec/extremal_index.yaml` (read status there).
@@ -138,6 +156,8 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
     value((T::TWO * (sum / count) * (sum / denominator)).min(T::ONE))
 }
 
+/// Gives the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
+///
 /// The sample mean excess over `threshold` (the mean residual life).
 ///
 /// The mean of `x_i - threshold` over the values with `x_i > threshold`. `data` holds at
@@ -165,6 +185,10 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 /// assert_eq!(mean_excess(&[1.0_f64, 2.0, 3.0, 6.0], 2.0).unwrap(), 2.5);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it before [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) or [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) to choose a threshold. After the fit, compare it with [`gpd_mean_excess`] of the fitted curve. A plot of this value against the threshold is the mean residual life plot.
+///
 /// # See also
 ///
 /// - [`gpd_mean_excess`]: theoretical mean excess.
@@ -190,6 +214,8 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     value(sum / count)
 }
 
+/// Gives the average distance above a level for a GPD curve. Compare it with the mean excess of your data to check the fit.
+///
 /// The mean excess of a GPD over `level`.
 ///
 /// `(scale + xi (level - threshold)) / (1 - xi)`. `level` and `threshold` are finite and
@@ -220,6 +246,10 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// assert_eq!(gpd_mean_excess(5.0_f64, 1.0, 2.0, 0.0).unwrap(), 2.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`mean_excess`] gives the same number for a sample. [`gpd_mean`](crate::moments::gpd_mean) gives the mean of the values themselves, threshold included. [`gpd_return_level`](crate::return_level::gpd_return_level) gives the level for a return period.
+///
 /// # See also
 ///
 /// - [`mean_excess`]: sample estimate.
@@ -247,9 +277,15 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
     value(numerator / (T::ONE - shape))
 }
 
+/// Estimates how heavy a heavy tail is from the `k` largest values of sorted data. Use it for data with only positive values and a tail that has no top limit.
+///
 /// Hill's tail index from the `k` largest observations of ascending sorted `data`.
 /// # Usage
 /// Use this to explore the positive shape of a heavy tail over several values of `k`.
+/// # How it fits
+///
+/// Try several values of `k` and look for a flat stretch. [`moment_estimator`] and [`pickands_estimator`] also work when the shape is not positive. [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) fit the full curve. See the [Hill estimator](https://en.wikipedia.org/wiki/Hill_estimator).
+///
 /// # See also
 /// [`moment_estimator`] and [`pickands_estimator`] also allow a shape that is not positive.
 /// # Errors
@@ -288,10 +324,16 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     }
     value(sum / count)
 }
+/// Estimates the tail shape, of any sign, from the `k` largest values of sorted positive data. Use it to check the shape that a fit gives.
+///
 /// The Dekkers–Einmahl–de Haan moment tail index of ascending sorted `data`.
 /// With log-ratio moments `H` and `M2`, returns `H + 1 - 1 / (2 (1 - H²/M2))`.
 /// # Usage
 /// Use this for a tail index of any sign from ascending data with a positive tail threshold.
+/// # How it fits
+///
+/// [`hill_estimator`] works for a positive shape only. [`pickands_estimator`] also works for data that are not positive. Try several values of `k` and look for a flat stretch. The estimator is that of Dekkers, Einmahl and de Haan.
+///
 /// # See also
 /// [`hill_estimator`] uses the first log moment only.
 /// # Errors
@@ -328,10 +370,16 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     }
     value(h + T::ONE - T::HALF / denominator)
 }
+/// Estimates the tail shape, of any sign, from three ranks of sorted data. Use it when the data need not be positive.
+///
 /// Pickands' tail index from ranks `k`, `2k`, and `4k` counted from the largest.
 /// Requires ascending data and positive adjacent rank gaps.
 /// # Usage
 /// Use this for a tail index of any sign when the data need not be positive.
+/// # How it fits
+///
+/// [`hill_estimator`] and [`moment_estimator`] use more of the top values. Try several values of `k` and look for a flat stretch. The estimator is that of Pickands.
+///
 /// # See also
 /// [`hill_estimator`] and [`moment_estimator`] use log ratios above a positive threshold.
 /// # Errors

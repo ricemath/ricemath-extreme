@@ -54,6 +54,8 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
     sums
 }
 
+/// Gives the L-moments of your own sorted data: the centre, the spread and the lopsidedness. Use it as a first look at a sample, before you fit a curve.
+///
 /// The sample L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of sorted data.
 ///
 /// `data` holds at least 3 finite values, sorted ascending (sort a copy first, for example
@@ -83,6 +85,10 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// assert!((m.l2 - 5.0 / 6.0).abs() < 1e-15);
 /// assert!(m.t3.abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) use the same sums to fit a curve. To check a fit, compare the result with [`gev_l_moments`](crate::lmoments::gev_l_moments) or [`gpd_l_moments`](crate::lmoments::gpd_l_moments). See [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
 /// # See also
 ///

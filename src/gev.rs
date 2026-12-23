@@ -51,7 +51,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
     log_term(x, loc, scale, shape)
 }
 
-/// The GEV probability density at `x`.
+/// Gives the height of the GEV curve at `x`: how tightly the probability of a block maximum is packed near `x`. Use it to draw the curve.
 ///
 /// # Usage
 ///
@@ -75,6 +75,10 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 /// assert!((d - 0.367_879_441_171_442_33).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`gev_cdf`] to turn the curve into probabilities, and [`gev_ln_pdf`] to add the scores of many values. [`gpd_pdf`](crate::gpd::gpd_pdf) is the matching curve for values above a threshold. The curve belongs to the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
+///
 /// # See also
 ///
 /// [`gev_ln_pdf`] returns the natural log density.
@@ -92,7 +96,7 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
-/// The natural logarithm of the GEV probability density at `x`.
+/// Gives the natural logarithm of the GEV density at `x`. Use it when you add the scores of many values: the logarithm stays finite far out in the tail, where the density rounds to 0.
 ///
 /// # Usage
 ///
@@ -116,6 +120,10 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert_eq!(gev_ln_pdf(0.0_f64, 0.0, 1.0, 0.0).unwrap(), -1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gev_log_likelihood`](crate::likelihood::gev_log_likelihood) adds these logarithms for a whole sample, and [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) makes that sum as large as it can. The sum is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood) of the sample. For the density itself, call [`gev_pdf`].
+///
 /// # See also
 ///
 /// [`gev_pdf`] returns density.
@@ -133,6 +141,8 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
     }
 }
 
+/// Tells you the chance that a block maximum is at most `x`. Use it to find how likely a level is.
+///
 /// The GEV distribution function `P(X <= x) = exp(-t)`.
 ///
 /// # Usage
@@ -157,6 +167,10 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// assert!((p - 0.367_879_441_171_442_33).abs() < 1e-16);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gev_sf`] gives the chance above `x`, and [`gev_quantile`] goes from a chance back to a level. To ask for a level by [return period](https://en.wikipedia.org/wiki/Return_period), call [`gev_return_level`](crate::return_level::gev_return_level). The function is the [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
+///
 /// # See also
 ///
 /// [`gev_sf`] computes the upper tail directly.
@@ -172,6 +186,8 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the chance that a block maximum is above `x`. Use it to find how likely a flood or a gust is to pass a level; it stays exact for tiny chances.
+///
 /// The GEV survival function `P(X > x) = 1 - exp(-t)`, computed as `-exp_m1(-t)`.
 ///
 /// # Usage
@@ -196,6 +212,10 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert!((q / 4.248_354_255_291_589e-18 - 1.0).abs() < 1e-14);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the upper tail of [`gev_cdf`]. A [return period](https://en.wikipedia.org/wiki/Return_period) of `T` blocks means a survival probability of `1 / T`, and [`gev_return_level`](crate::return_level::gev_return_level) finds the level for it. [`gpd_sf`](crate::gpd::gpd_sf) is the twin for values above a threshold. The function is the [survival function](https://en.wikipedia.org/wiki/Survival_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
+///
 /// # See also
 ///
 /// [`gev_cdf`] computes the lower tail.
@@ -211,6 +231,8 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you which value a block maximum stays below with probability `p`. Use it to go from a chance back to a level.
+///
 /// The GEV quantile: the `x` with `cdf(x) = p`.
 ///
 /// # Usage
@@ -235,6 +257,10 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// let m = gev_quantile(0.5_f64, 0.0, 1.0, 0.0).unwrap();
 /// assert!((m - 0.366_512_920_581_664_35).abs() < 1e-16);
 /// ```
+///
+/// # How it fits
+///
+/// It undoes [`gev_cdf`]. [`gev_return_level`](crate::return_level::gev_return_level) is this function at `p = 1 - 1 / period`, with better rounding. [`gpd_quantile`](crate::gpd::gpd_quantile) is the twin for values above a threshold. The function is the [quantile function](https://en.wikipedia.org/wiki/Quantile_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 ///
 /// # See also
 ///

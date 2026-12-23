@@ -43,6 +43,8 @@ use crate::error::{Error, check_finite, check_params, check_positive, invalid, n
 use crate::float::Float;
 use crate::special::{exprel, log1p_ratio};
 
+/// Gives the level that a block maximum passes once in a given number of blocks, on average. Use it for questions such as "how high is the 100-year flood?".
+///
 /// The GEV return level exceeded with probability `1 / period` in each block.
 ///
 /// With `y = -ln_1p(-1 / period)` and `ly = ln(y)`, the level is
@@ -77,6 +79,10 @@ use crate::special::{exprel, log1p_ratio};
 /// assert!((level - (1.0 / core::f64::consts::LN_2 - 1.0)).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Fit the curve first with [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) or [`gev_fit_mle`](crate::gev_mle::gev_fit_mle). [`gev_return_period`] does the reverse and finds the period for a level. [`gev_quantile`](crate::gev::gev_quantile) starts from a probability and not from a period. [`gev_return_level_variance`] gives the uncertainty of the result. For values above a threshold, call [`gpd_return_level`]. See [return period](https://en.wikipedia.org/wiki/Return_period).
+///
 /// # See also
 ///
 /// - [`crate::gev_quantile`]: level from a non-exceedance probability.
@@ -95,6 +101,8 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
     value(loc + scale * (-ly * exprel(-shape * ly)))
 }
 
+/// Gives the level that your data pass once in a given number of observations, on average. Use it for the return level when you work with values above a threshold.
+///
 /// The GPD return level for `period` observations with exceedance probability `rate`.
 ///
 /// With `m = period * rate` and `lm = ln(m)`, the level is
@@ -131,6 +139,10 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 /// let level = gpd_return_level(4.0_f64, 0.25, 2.0, 1.5, 0.4).unwrap();
 /// assert_eq!(level.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Fit the curve first with [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) or [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle), and take `rate` from your data. [`gpd_return_period`] does the reverse. [`gpd_quantile`](crate::gpd::gpd_quantile) starts from a probability and not from a period. For block maxima, call [`gev_return_level`]. See [return period](https://en.wikipedia.org/wiki/Return_period).
 ///
 /// # See also
 ///
@@ -192,6 +204,8 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
     ])
 }
 
+/// Gives how much the GEV return level changes when you change `loc`, `scale` or `shape` a little. Use it to find which number matters most for the level.
+///
 /// The gradient of the GEV return level with respect to `(loc, scale, shape)`.
 ///
 /// With `ly = ln(-ln_1p(-1 / period))` and `u = -shape * ly`, the gradient is
@@ -202,6 +216,10 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 ///
 /// Use this to see how the level of [`gev_return_level`] changes with each parameter.
 /// The arguments have the same domains as those of that function.
+///
+/// # How it fits
+///
+/// It is the gradient of [`gev_return_level`]. [`gev_return_level_variance`] combines it with a covariance matrix by the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
 /// # See also
 ///
@@ -259,6 +277,8 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
     value(sum)
 }
 
+/// Gives the variance of the GEV return level that comes from the uncertainty of the fitted numbers. Use it to put an error bar on a return level.
+///
 /// The delta-method variance of the GEV return level, `g' cov g`.
 ///
 /// `cov` is the covariance matrix of `(loc, scale, shape)`: finite and symmetric.
@@ -267,6 +287,10 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 ///
 /// Use this for the uncertainty of [`gev_return_level`] when you have a parameter covariance.
 /// The result is a variance, in the square of the data unit, not a standard error.
+///
+/// # How it fits
+///
+/// It uses the gradient of [`gev_return_level_gradient`] and a covariance matrix, for example the inverse of [`gev_observed_information`](crate::likelihood::gev_observed_information). [`gev_return_level_interval`] turns the variance into an interval. This is the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
 /// # See also
 ///
@@ -300,6 +324,8 @@ pub fn gev_return_level_variance<T: Float>(
     quadratic_form(&g, cov)
 }
 
+/// Gives how much the GPD return level changes when you change `rate`, `scale` or `shape` a little. Use it to find which number matters most for the level.
+///
 /// The gradient of the GPD return level with respect to `(rate, scale, shape)`.
 ///
 /// With `l = ln(period * rate)`, the gradient is
@@ -309,6 +335,10 @@ pub fn gev_return_level_variance<T: Float>(
 ///
 /// Use this to see how the level of [`gpd_return_level`] changes with rate, scale and shape.
 /// The arguments have the same domains as those of that function; the threshold is held fixed.
+///
+/// # How it fits
+///
+/// It is the gradient of [`gpd_return_level`]. [`gpd_return_level_variance`] combines it with a covariance matrix by the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
 /// # See also
 ///
@@ -360,6 +390,8 @@ pub fn gpd_return_level_gradient<T: Float>(
     ])
 }
 
+/// Gives the variance of the GPD return level that comes from the uncertainty of the fitted numbers. Use it to put an error bar on a return level.
+///
 /// The delta-method variance of the GPD return level, `g' cov g`.
 ///
 /// `cov` is the covariance matrix of `(rate, scale, shape)`: finite and symmetric.
@@ -368,6 +400,10 @@ pub fn gpd_return_level_gradient<T: Float>(
 ///
 /// Use this for the uncertainty of [`gpd_return_level`] when you have a covariance matrix.
 /// The result is a variance, in the square of the data unit, not a standard error.
+///
+/// # How it fits
+///
+/// It uses the gradient of [`gpd_return_level_gradient`] and a covariance matrix of `(rate, scale, shape)`. [`gpd_return_level_interval`] turns the variance into an interval. This is the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
 /// # See also
 ///
@@ -401,6 +437,8 @@ pub fn gpd_return_level_variance<T: Float>(
     quadratic_form(&g, cov)
 }
 
+/// Gives how many blocks pass, on average, between two block maxima above a level. Use it to ask "how often is this level passed?".
+///
 /// The return period in blocks of a GEV level, `1 / P(X > level)`.
 ///
 /// # Usage
@@ -414,6 +452,10 @@ pub fn gpd_return_level_variance<T: Float>(
 /// use ricemath_extreme::return_level::gev_return_period;
 /// assert_eq!(gev_return_period(-2.0_f64, 0.0, 1.0, 1.0).unwrap(), 1.0);
 /// ```
+/// # How it fits
+///
+/// It is the inverse of [`gev_return_level`]. It equals `1` divided by the result of [`gev_sf`](crate::gev::gev_sf). [`gpd_return_period`] is the twin for values above a threshold. See [return period](https://en.wikipedia.org/wiki/Return_period).
+///
 /// # See also
 /// [`crate::gev_sf`] computes the survival probability directly with `exp_m1`.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, loc, scale in U; result counts blocks; shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
@@ -425,6 +467,8 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
     value(T::ONE / crate::gev::gev_sf(level, loc, scale, shape)?)
 }
 
+/// Gives how many observations pass, on average, between two values above a level. Use it to ask "how often is this level passed?".
+///
 /// The return period in observations of a GPD level, `exp(L) / rate`.
 ///
 /// # Usage
@@ -439,6 +483,10 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 /// use ricemath_extreme::return_level::gpd_return_period;
 /// assert_eq!(gpd_return_period(0.0_f64, 0.5, 0.0, 1.0, 0.0).unwrap(), 2.0);
 /// ```
+/// # How it fits
+///
+/// It is the inverse of [`gpd_return_level`]. [`gev_return_period`] is the twin for block maxima. See [return period](https://en.wikipedia.org/wiki/Return_period).
+///
 /// # See also
 /// [`gpd_return_level`] inverts this function.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale in U; result counts observations; rate and shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
@@ -472,6 +520,8 @@ pub fn gpd_return_period<T: Float>(
     value((z * log1p_ratio(u)).exp() / rate)
 }
 
+/// Gives a range around a GEV return level that reflects the uncertainty of the fit. Use it to report a return level with its error.
+///
 /// The GEV normal-approximation return-level interval, `level +/- z sqrt(variance)`.
 ///
 /// # Usage
@@ -487,6 +537,10 @@ pub fn gpd_return_period<T: Float>(
 /// let [lo, hi] = gev_return_level_interval(10.0, 0.0, 1.0, 0.0, &c, 1.96).unwrap();
 /// assert_eq!(lo, hi);
 /// ```
+/// # How it fits
+///
+/// It takes the variance of [`gev_return_level_variance`] and adds and subtracts `z` standard deviations ([confidence interval](https://en.wikipedia.org/wiki/Confidence_interval)). The result is only approximate. [`gpd_return_level_interval`] is the twin for values above a threshold.
+///
 /// # See also
 /// [`gev_return_level`] gives the midpoint.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (loc, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
@@ -507,6 +561,8 @@ pub fn gev_return_level_interval<T: Float>(
     Ok([value(level - width)?, value(level + width)?])
 }
 
+/// Gives a range around a GPD return level that reflects the uncertainty of the fit. Use it to report a return level with its error.
+///
 /// The GPD normal-approximation return-level interval, `level +/- z sqrt(variance)`.
 ///
 /// # Usage
@@ -522,6 +578,10 @@ pub fn gev_return_level_interval<T: Float>(
 /// let [lo, hi] = gpd_return_level_interval(10.0, 0.5, 0.0, 1.0, 0.0, &c, 1.96).unwrap();
 /// assert_eq!(lo, hi);
 /// ```
+/// # How it fits
+///
+/// It takes the variance of [`gpd_return_level_variance`] and adds and subtracts `z` standard deviations ([confidence interval](https://en.wikipedia.org/wiki/Confidence_interval)). The result is only approximate. [`gev_return_level_interval`] is the twin for block maxima.
+///
 /// # See also
 /// [`gpd_return_level`] gives the midpoint.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (rate, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).

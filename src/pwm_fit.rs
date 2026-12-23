@@ -59,6 +59,8 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
     [l1, l2]
 }
 
+/// Finds the GEV curve for sorted block maxima by matching L-moments. Use it for a quick, stable fit, also with small samples.
+///
 /// The GEV location, scale and shape fitted by probability-weighted moments.
 ///
 /// `data` holds at least 3 finite values, sorted ascending. With the sample L-moments
@@ -93,6 +95,10 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// assert!(fit.shape < 0.0 && fit.shape > -1.0, "{}", fit.shape);
 /// ```
 ///
+/// # How it fits
+///
+/// The method of probability-weighted moments (the [L-moments](https://en.wikipedia.org/wiki/L-moment) method) compares the numbers of [`sample_l_moments`](crate::sample::sample_l_moments) with those of [`gev_l_moments`](crate::lmoments::gev_l_moments). [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) gives the best fit for large samples, and it uses this fit as its start. Use the result in [`gev_return_level`](crate::return_level::gev_return_level). For values above a threshold, call [`gpd_fit_pwm`].
+///
 /// # See also
 ///
 /// - [`crate::gev_fit_mle`]: maximum likelihood fit.
@@ -120,6 +126,8 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     })
 }
 
+/// Finds the GPD curve for sorted values above a threshold by matching L-moments. Use it for a quick, stable fit.
+///
 /// The GPD location, scale and shape fitted by probability-weighted moments.
 ///
 /// `threshold` is finite. `data` holds at least 3 finite values, sorted ascending, and
@@ -154,6 +162,10 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// assert!((fit.scale - 0.5).abs() < 1e-12);
 /// assert!((fit.shape - 0.5).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// The method of probability-weighted moments (the [L-moments](https://en.wikipedia.org/wiki/L-moment) method) compares the numbers of [`sample_l_moments`](crate::sample::sample_l_moments) with those of [`gpd_l_moments`](crate::lmoments::gpd_l_moments). Choose the threshold with [`mean_excess`](crate::threshold::mean_excess) first. [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) is the best-fit alternative. Use the result in [`gpd_return_level`](crate::return_level::gpd_return_level).
 ///
 /// # See also
 ///
