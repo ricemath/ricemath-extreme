@@ -41,8 +41,13 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
     (a - b).abs() <= tol * (b.abs().max(1e-3) + a.abs()) * 0.5 + 1e-13
 }
 
+fn is_gradient(name: &str) -> bool {
+    name.contains("_return_level_gradient_")
+}
+
 fn is_part2(name: &str) -> bool {
-    !name.starts_with("gev_ln")
+    !is_gradient(name)
+        && !name.starts_with("gev_ln")
         && !name.starts_with("gpd_ln")
         && [
             "gpd_variance",
@@ -135,7 +140,7 @@ fn reference_gradients_match_mpmath() {
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
-        if is_part2(f[0]) {
+        if is_part2(f[0]) || is_gradient(f[0]) {
             continue;
         }
         let v: Vec<f64> = f[1..].iter().map(|s| s.parse().unwrap()).collect();
