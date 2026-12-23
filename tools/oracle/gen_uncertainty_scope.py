@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 Number = Any
-mp.dps = 50
 
 
 def exprel(x: Number) -> Number:
@@ -161,7 +160,7 @@ def return_limits(name: str) -> str:
 
 def fmt(x: Number) -> str:
     """Use 14 significant digits for readable 50-digit calculations."""
-    return mp.nstr(x, 14)
+    return str(mp.nstr(x, 14))
 
 
 def row(label: str, left: Callable, right: Callable, seam: Number) -> str:
@@ -255,8 +254,12 @@ def gradient_and_kurtosis_rows() -> list[str]:
             ln2 * exprel(k * ln2)
         ) + 6
 
-    rows.append(row("K: gev_l_kurtosis, shape=-1", kurtosis, kurtosis_series, mp.mpf(-1)))
-    rows.append(row("Z: gev_l_kurtosis, shape=0", kurtosis_series, kurtosis_series, mp.mpf(0)))
+    rows.extend(
+        (
+            row("K: gev_l_kurtosis, shape=-1", kurtosis, kurtosis_series, mp.mpf(-1)),
+            row("Z: gev_l_kurtosis, shape=0", kurtosis_series, kurtosis_series, mp.mpf(0)),
+        )
+    )
     return rows
 
 
@@ -508,4 +511,5 @@ def generate() -> None:
 
 
 if __name__ == "__main__":
-    generate()
+    with mp.workdps(50):
+        generate()
