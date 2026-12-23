@@ -47,6 +47,57 @@ F = {
     "gpd_mean": lambda m, s, k: m + s / (1 - k),
 }
 
+def a_n(k: Num, n: int) -> Num:
+    """Return (n^k - 1) / k."""
+    return (mpf(n) ** k - 1) / k
+
+
+P2 = {
+    "gpd_variance": lambda m, s, k: s * s / ((1 - k) ** 2 * (1 - 2 * k)),
+    "gev_l_kurtosis": lambda k: (5 * a_n(k, 4) - 10 * a_n(k, 3) + 6 * a_n(k, 2)) / a_n(k, 2),
+    "gpd_l_kurtosis": lambda k: (1 + k) * (2 + k) / ((3 - k) * (4 - k)),
+    "gev_l1": lambda m, s, k: m + s * (gamma(1 - k) - 1) / k,
+    "gev_l2": lambda m, s, k: s * gamma(1 - k) * a_n(k, 2),
+    "gev_l3": lambda m, s, k: 2 * a_n(k, 3) / a_n(k, 2) - 3,
+    "gpd_l1": lambda m, s, k: m + s / (1 - k),
+    "gpd_l2": lambda m, s, k: s / ((1 - k) * (2 - k)),
+    "gpd_l3": lambda m, s, k: (1 + k) / (3 - k),
+    "gev_return_level": lambda p, m, s, k: m + s * ((-log(1 - 1 / p)) ** (-k) - 1) / k,
+    "gpd_return_level": lambda p, r, u, s, k: u + s * ((p * r) ** k - 1) / k,
+    "gev_return_period": lambda x, m, s, k: 1 / (1 - exp(-gev_t(x, m, s, k))),
+    "gpd_return_period": lambda x, r, u, s, k: (1 + k * (x - u) / s) ** (1 / k) / r,
+    "gpd_mean_excess": lambda x, u, s, k: (s + k * (x - u)) / (1 - k),
+}
+
+
+def inside(x: str, k: str) -> bool:
+    """Return whether the point x is inside the support for the shape k."""
+    return 1 + mpf(k) * (mpf(x) - mpf("0.5")) / mpf("1.5") > mpf("0.2")
+
+
+def p2_rows(name: str) -> list[tuple]:
+    """Return the input points of a part 2 function."""
+    ks = [mpf(k) for k in MOM_XI]
+    xs = ("0.9", "2.5", "4.0")
+    if name == "gpd_variance":
+        return [(mpf("0.5"), mpf("1.5"), k) for k in ks]
+    if name.endswith("_l_kurtosis"):
+        return [(k,) for k in ks]
+    if name.startswith(("gev_l", "gpd_l")):
+        return [(mpf("0.5"), mpf("1.5"), k) for k in ks if name.startswith("gev") or k < 1]
+    if name == "gev_return_level":
+        return [(mpf(p), mpf("0.5"), mpf("1.5"), mpf(k)) for p in ("2.5", "50", "1000") for k in XI]
+    if name == "gpd_return_level":
+        return [(mpf(p), mpf(r), mpf("0.5"), mpf("1.5"), mpf(k))
+                for p in ("20", "300") for r in ("0.3", "0.9") for k in XI]
+    if name == "gev_return_period":
+        return [(mpf(x), mpf("0.5"), mpf("1.5"), mpf(k)) for x in xs for k in XI if inside(x, k)]
+    if name == "gpd_return_period":
+        return [(mpf(x), mpf(r), mpf("0.5"), mpf("1.5"), mpf(k))
+                for x in xs for r in ("0.3", "0.9") for k in XI if inside(x, k)]
+    return [(mpf(x), mpf("0.5"), mpf("1.5"), mpf(k)) for x in xs for k in XI if inside(x, k)]
+
+
 XI = ["-0.7", "-0.3", "-0.01", "0.001", "0.1", "0.3"]
 DIST = [("1.2", "0.5", "1.5"), ("0.4", "-1.0", "2.0"), ("2.5", "0.3", "0.8")]
 QP = ["0.2", "0.9", "0.99"]
@@ -86,6 +137,10 @@ def main() -> None:
                         continue
                     rows.append((x, m, s, kk))
         for r in rows:
+            g = grad(f, r)
+            print(name + "\t" + "\t".join(str(mp.nstr(v, 20)) for v in list(r) + g))
+    for name, f in P2.items():
+        for r in p2_rows(name):
             g = grad(f, r)
             print(name + "\t" + "\t".join(str(mp.nstr(v, 20)) for v in list(r) + g))
 

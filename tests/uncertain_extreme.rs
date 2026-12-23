@@ -41,12 +41,103 @@ fn close(a: f64, b: f64, tol: f64) -> bool {
     (a - b).abs() <= tol * (b.abs().max(1e-3) + a.abs()) * 0.5 + 1e-13
 }
 
+fn is_part2(name: &str) -> bool {
+    !name.starts_with("gev_ln")
+        && !name.starts_with("gpd_ln")
+        && [
+            "gpd_variance",
+            "gev_l",
+            "gpd_l",
+            "gev_return",
+            "gpd_return",
+            "gpd_mean_excess",
+        ]
+        .iter()
+        .any(|p| name.starts_with(p))
+}
+
+#[test]
+fn part2_reference_gradients_match_mpmath() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let mut rows = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let name = f[0];
+        if !is_part2(name) {
+            continue;
+        }
+        let v: Vec<f64> = f[1..].iter().map(|s| s.parse().unwrap()).collect();
+        let n = v.len() / 2;
+        let g: Vec<f64> = match n {
+            1 => {
+                let r = if name == "gev_l_kurtosis" {
+                    gev_l_kurtosis_propagate([v[0]], [0.0], None)
+                } else {
+                    gpd_l_kurtosis_propagate([v[0]], [0.0], None)
+                };
+                r.unwrap().gradient.to_vec()
+            }
+            3 => {
+                let p = [v[0], v[1], v[2]];
+                let sd = [0.0; 3];
+                if name == "gpd_variance" {
+                    gpd_variance_propagate(p, sd, None)
+                        .unwrap()
+                        .gradient
+                        .to_vec()
+                } else {
+                    let k = usize::from(name.as_bytes()[name.len() - 1] - b'1');
+                    let r = if name.starts_with("gev") {
+                        gev_l_moments_propagate(p, sd, None)
+                    } else {
+                        gpd_l_moments_propagate(p, sd, None)
+                    };
+                    r.unwrap()[k].unwrap().gradient.to_vec()
+                }
+            }
+            4 => {
+                let p = [v[0], v[1], v[2], v[3]];
+                let sd = [0.0; 4];
+                let r = match name {
+                    "gev_return_level" => gev_return_level_propagate(p, sd, None),
+                    "gev_return_period" => gev_return_period_propagate(p, sd, None),
+                    _ => gpd_mean_excess_propagate(p, sd, None),
+                };
+                r.unwrap().gradient.to_vec()
+            }
+            _ => {
+                let p = [v[0], v[1], v[2], v[3], v[4]];
+                let sd = [0.0; 5];
+                let r = if name == "gpd_return_level" {
+                    gpd_return_level_propagate(p, sd, None)
+                } else {
+                    gpd_return_period_propagate(p, sd, None)
+                };
+                r.unwrap().gradient.to_vec()
+            }
+        };
+        for (i, got) in g.iter().enumerate() {
+            let want = v[n + i];
+            let tol = 1e-9 * want.abs().max(1e-6) + 1e-14;
+            assert!(
+                (got - want).abs() <= tol,
+                "{line}: d{i} got {got} want {want}"
+            );
+        }
+        rows += 1;
+    }
+    assert!(rows > 150);
+}
+
 #[test]
 fn reference_gradients_match_mpmath() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
+        if is_part2(f[0]) {
+            continue;
+        }
         let v: Vec<f64> = f[1..].iter().map(|s| s.parse().unwrap()).collect();
         let name = f[0];
         let g: Vec<f64> = if v.len() == 6 {
