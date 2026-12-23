@@ -1,0 +1,6 @@
+EXTREME-UNCERTAIN-07-GO-2: Go U and Propagate forms for the GEV and GPD distribution functions
+
+Group 1 of the port: pdf, ln_pdf, cdf, sf and quantile of both distributions,
+with native derivatives, seams and range warnings ported from src/extreme_u.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
