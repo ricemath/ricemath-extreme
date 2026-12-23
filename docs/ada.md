@@ -157,7 +157,7 @@ Estimates the extremal index with the runs method: the clusters divided by the e
 ### Intervals_Extremal_Index
 Estimates the extremal index with the intervals method. The result is at most 1. Call: `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` for fewer than two exceedances. Example: `Threshold.Intervals_Extremal_Index (Data, 10.0)`.
 
-Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle
+Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate
 
 ## Release notes
 

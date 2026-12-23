@@ -1,0 +1,817 @@
+//! The `_u` and `_propagate` forms of the GEV and GPD functions and of the moments.
+//!
+//! Each `<name>_u` takes one [`Measured`] for each real input in the order of the plain function
+//! `<name>`. Each `<name>_propagate` takes arrays of values and standard deviations and an optional
+//! correlation matrix, and also gives the full gradient. The value is the plain result (same bits).
+//! The derivatives are the exact derivatives of the formulas of `spec/`, calculated in f64
+//! (f32 forms round once at the end). Seams and limits follow `docs/uncertainty-scope.md`.
+
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    clippy::too_many_lines,
+    reason = "fixed-size gradient arrays indexed below the const generic size, small loop counters, and exact comparisons at the ends of a support"
+)]
+
+use crate::error::Error;
+use crate::float::Float;
+use crate::generated::consts::{EULER, ZETA};
+use crate::special::{exprel, gamma_variance_ratio, ln_gamma_1p, ln_gamma_1p_ratio, log1p_ratio};
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation,
+};
+use crate::{gev, gpd, moments};
+
+const SERIES: f64 = 0.25;
+
+// ---------------------------------------------------------------- special derivatives
+
+/// `d/dv` of `exprel(v)`.
+fn exprel_prime(v: f64) -> f64 {
+    if v.abs() < 0.5 {
+        // sum_(k >= 1) k v^(k-1) / (k+1)!
+        let mut c = [0.0_f64; 30];
+        let mut fact = 1.0_f64;
+        for (i, slot) in c.iter_mut().enumerate() {
+            let k = (i + 1) as f64;
+            fact *= k + 1.0;
+            *slot = k / fact;
+        }
+        let mut acc = 0.0;
+        for slot in c.iter().rev() {
+            acc = acc * v + slot;
+        }
+        acc
+    } else {
+        ((v - 1.0) * libm::exp(v) + 1.0) / (v * v)
+    }
+}
+
+/// `d/dxi` of `ln(1 + xi z) / xi`.
+fn dl_dxi(z: f64, xi: f64) -> f64 {
+    let u = xi * z;
+    if u.abs() < 0.05 {
+        let mut acc = 0.0;
+        for k in (1..=30).rev() {
+            let kf = f64::from(k);
+            let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+            acc = acc * u + sign * kf / (kf + 1.0);
+        }
+        z * z * acc
+    } else {
+        (z / (1.0 + u) - z * log1p_ratio(u)) / xi
+    }
+}
+
+/// The digamma function for `y > 0` (recurrence up to 20, then the asymptotic series with
+/// Bernoulli numbers calculated at run time).
+fn digamma(mut y: f64) -> f64 {
+    let mut b = [0.0_f64; 17];
+    b[0] = 1.0;
+    for m in 1..17 {
+        let mut s = 0.0;
+        let mut binom = 1.0_f64; // C(m+1, 0)
+        for (j, bj) in b.iter().enumerate().take(m) {
+            s += binom * bj;
+            binom = binom * ((m + 1 - j) as f64) / ((j + 1) as f64);
+        }
+        b[m] = -s / ((m + 1) as f64);
+    }
+    let mut acc = 0.0;
+    while y < 20.0 {
+        acc -= 1.0 / y;
+        y += 1.0;
+    }
+    let y2 = y * y;
+    let mut term = 1.0;
+    let mut series = 0.0;
+    for k in 1..=8 {
+        term /= y2;
+        series += b[2 * k] / ((2 * k) as f64) * term;
+    }
+    acc + libm::log(y) - 0.5 / y - series
+}
+
+/// `digamma(1 + x)`, `x > -1`.
+fn psi_1p(x: f64) -> f64 {
+    if x.abs() <= SERIES {
+        let mut acc = 0.0;
+        let mut even = true;
+        for z in ZETA.iter().rev() {
+            acc = acc * x + if even { *z } else { -*z };
+            even = !even;
+        }
+        -EULER + x * acc
+    } else {
+        digamma(1.0 + x)
+    }
+}
+
+/// `d/dx` of `ln_gamma_1p_ratio(x)`, `|x| <= 1/4`.
+fn ln_gamma_ratio_prime(x: f64) -> f64 {
+    let mut acc = 0.0;
+    let mut n = 61.0_f64;
+    let mut even = true;
+    for z in ZETA.iter().rev() {
+        n -= 1.0;
+        let c = *z * (n - 1.0) / n;
+        acc = acc * x + if even { c } else { -c };
+        even = !even;
+    }
+    acc
+}
+
+/// `d/dxi` of `gamma_variance_ratio(xi)`, `|xi| <= 1/4`: the sum over `n >= 3` of
+/// `zeta(n) (2^n - 2) (n - 2) xi^(n-3) / n`.
+fn gamma_variance_ratio_prime(xi: f64) -> f64 {
+    let mut acc = 0.0;
+    for i in (0..58).rev() {
+        // ZETA[i + 1] is zeta(n) with n = i + 3, the coefficient of xi^i.
+        let n = (i + 3) as f64;
+        let c = ZETA[i + 1] * (libm::ldexp(1.0, i as i32 + 3) - 2.0) * (n - 2.0) / n;
+        acc = acc * xi + c;
+    }
+    acc
+}
+
+// ---------------------------------------------------------------- evaluation records
+
+struct Seam<const N: usize> {
+    input: &'static str,
+    w: f64,
+    wgrad: [f64; N],
+    ga: [f64; N],
+    gb: Option<[f64; N]>,
+    step: f64,
+    reason: &'static str,
+}
+
+struct Eval<const N: usize> {
+    g: [f64; N],
+    lim: [(f64, f64); N],
+    seams: [Option<Seam<N>>; 2],
+}
+
+const NO_LIM: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
+const POS_LIM: (f64, f64) = (0.0, f64::INFINITY);
+
+fn no_slope(name: &str) -> &'static str {
+    match name {
+        "x" => "the slope in x is infinite or has no single value here",
+        "p" => "the slope in p is infinite at p = 0 or p = 1",
+        "loc" => "the slope in loc is infinite or has no single value here",
+        "scale" => "the slope in scale is infinite or has no single value here",
+        _ => "the slope in shape is infinite or has no single value here",
+    }
+}
+
+fn unavailable(reason: &'static str) -> UncertainError {
+    UncertainError::Unavailable(Unavailable { reason })
+}
+
+fn variance_sd<const N: usize>(g: &[f64; N], sd: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
+    let mut var = 0.0;
+    for i in 0..N {
+        if sd[i] == 0.0 {
+            continue;
+        }
+        for j in 0..N {
+            if sd[j] == 0.0 {
+                continue;
+            }
+            let r = match corr {
+                Some(c) => c[i][j],
+                None if i == j => 1.0,
+                None => 0.0,
+            };
+            var += g[i] * g[j] * sd[i] * sd[j] * r;
+        }
+    }
+    if var > 0.0 { libm::sqrt(var) } else { 0.0 }
+}
+
+fn run<T: Float, const N: usize>(
+    names: &[&'static str; N],
+    values: [T; N],
+    std_devs: [T; N],
+    corr: Option<&[[f64; N]; N]>,
+    propagate: bool,
+    plain: impl Fn([T; N]) -> Result<T, Error>,
+    eval: impl Fn([f64; N]) -> Eval<N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let mut sd = [0.0_f64; N];
+    for i in 0..N {
+        let s = std_devs[i];
+        if !(s.is_finite() && s >= T::ZERO) {
+            return Err(UncertainError::BadStdDev { input: names[i] });
+        }
+        sd[i] = s.to_f64();
+    }
+    if let Some(c) = corr {
+        check_correlation(c)?;
+    }
+    let value = plain(values)?;
+    let mut v = [0.0_f64; N];
+    for i in 0..N {
+        v[i] = values[i].to_f64();
+    }
+    let out = |std: f64, g: &[f64; N], warning: Option<Warning>| {
+        let mut gradient = [T::ZERO; N];
+        for i in 0..N {
+            gradient[i] = T::from_f64(g[i]);
+        }
+        Propagated {
+            output: Uncertain {
+                value,
+                std_dev: T::from_f64(std),
+                warning,
+            },
+            gradient,
+        }
+    };
+    let all_exact = sd.iter().all(|s| *s == 0.0);
+    let e = eval(v);
+    for i in 0..N {
+        if !e.g[i].is_finite() && (propagate || sd[i] > 0.0) {
+            return Err(unavailable(no_slope(names[i])));
+        }
+    }
+    let mut g = e.g;
+    for gi in &mut g {
+        if !gi.is_finite() {
+            *gi = 0.0;
+        }
+    }
+    if all_exact && !propagate {
+        return Ok(out(0.0, &g, None));
+    }
+    let mut warning = None;
+    for i in 0..N {
+        if sd[i] > 0.0 && (v[i] - 2.0 * sd[i] <= e.lim[i].0 || v[i] + 2.0 * sd[i] >= e.lim[i].1) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
+            break;
+        }
+    }
+    let mut near: Option<&Seam<N>> = None;
+    let mut count = 0;
+    for s in e.seams.iter().flatten() {
+        let sdw = variance_sd(&s.wgrad, &sd, corr);
+        if sdw > 0.0 && s.w.abs() <= 2.0 * sdw {
+            near = Some(s);
+            count += 1;
+        }
+    }
+    if count > 1 {
+        return Err(unavailable("two seams are within 2 standard deviations"));
+    }
+    let Some(s) = near else {
+        let std = variance_sd(&g, &sd, corr);
+        return Ok(out(std, &g, warning));
+    };
+    let Some(gb) = s.gb else {
+        return Err(unavailable(s.reason));
+    };
+    for gi in s.ga.iter().chain(gb.iter()) {
+        if !gi.is_finite() {
+            return Err(unavailable(s.reason));
+        }
+    }
+    let ua = variance_sd(&s.ga, &sd, corr);
+    let ub = variance_sd(&gb, &sd, corr);
+    let (u, gsel) = if ub > ua { (ub, gb) } else { (ua, s.ga) };
+    if !s.step.is_finite() || s.step > 0.01 * u {
+        return Err(unavailable(s.reason));
+    }
+    let std = u + s.step;
+    let mut gout = gsel;
+    if u > 0.0 {
+        for gi in &mut gout {
+            *gi *= std / u;
+        }
+    }
+    let warning = Some(Warning {
+        kind: WarningKind::NearLimit,
+        input: s.input,
+    });
+    Ok(out(std, &gout, warning))
+}
+
+// ---------------------------------------------------------------- GEV and GPD kernels
+
+#[derive(Clone, Copy, PartialEq)]
+enum Kind {
+    Pdf,
+    LnPdf,
+    Cdf,
+    Sf,
+}
+
+/// The gradient of the inside branch (`1 + xi z > 0`, `z >= 0` for the GPD) in the order
+/// x, loc, scale, shape. `gpd` selects the formulas.
+fn inside(kind: Kind, is_gpd: bool, x: f64, loc: f64, sc: f64, xi: f64) -> [f64; 4] {
+    let z = (x - loc) / sc;
+    let w = 1.0 + xi * z;
+    let l = z * log1p_ratio(xi * z);
+    let dl = [
+        1.0 / (w * sc),
+        -1.0 / (w * sc),
+        -z / (w * sc),
+        dl_dxi(z, xi),
+    ];
+    let t = libm::exp(-l);
+    let mut out = [0.0; 4];
+    match (kind, is_gpd) {
+        (Kind::Cdf | Kind::Sf, false) => {
+            let f = libm::exp(-t);
+            for i in 0..4 {
+                out[i] = f * t * dl[i];
+            }
+        }
+        (Kind::Cdf | Kind::Sf, true) => {
+            for i in 0..4 {
+                out[i] = t * dl[i];
+            }
+        }
+        _ => {
+            let c = if is_gpd { -(1.0 + xi) } else { t - (1.0 + xi) };
+            for i in 0..4 {
+                out[i] = c * dl[i];
+            }
+            out[2] -= 1.0 / sc;
+            out[3] -= l;
+            if kind == Kind::Pdf {
+                let lnf = if is_gpd {
+                    -libm::log(sc) - (1.0 + xi) * l
+                } else {
+                    -libm::log(sc) - (1.0 + xi) * l - t
+                };
+                let f = libm::exp(lnf);
+                for o in &mut out {
+                    *o *= f;
+                }
+            }
+        }
+    }
+    if kind == Kind::Sf {
+        for o in &mut out {
+            *o = -*o;
+        }
+    }
+    out
+}
+
+/// Whether the slope of the inside branch at the upper edge `1 + xi z = 0` is 0.
+fn edge_slope_zero(kind: Kind, xi: f64) -> bool {
+    match kind {
+        Kind::Pdf => xi > -0.5,
+        Kind::LnPdf => false,
+        Kind::Cdf | Kind::Sf => xi > -1.0,
+    }
+}
+
+/// The step of the output across the upper edge (inside limit minus the outside value).
+fn edge_step(kind: Kind, xi: f64, sc: f64) -> f64 {
+    match kind {
+        Kind::Pdf if xi > -1.0 => 0.0,
+        Kind::Pdf if xi == -1.0 => 1.0 / sc,
+        Kind::Cdf | Kind::Sf => 0.0,
+        _ => f64::INFINITY,
+    }
+}
+
+fn edge_reason(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Pdf => "the density jumps or has an infinite slope at the end of the support",
+        Kind::LnPdf => "the log density is not bounded at the end of the support",
+        Kind::Cdf | Kind::Sf => "the slope is not 0 at the end of the support",
+    }
+}
+
+fn dist_eval(kind: Kind, is_gpd: bool, v: [f64; 4]) -> Eval<4> {
+    let [x, loc, sc, xi] = v;
+    let z = (x - loc) / sc;
+    let w = 1.0 + xi * z;
+    let zero = [0.0; 4];
+    let wgrad = [xi / sc, -xi / sc, -xi * z / sc, z];
+    let is_in = w > 0.0 && (!is_gpd || z >= 0.0);
+    let g_in = if is_in {
+        inside(kind, is_gpd, x, loc, sc, xi)
+    } else {
+        zero
+    };
+    let mut seams: [Option<Seam<4>>; 2] = [None, None];
+    // The upper edge (GEV: both ends are this seam; GPD: only for z >= 0).
+    if !is_gpd || z >= 0.0 {
+        let step = edge_step(kind, xi, sc);
+        let (ga, gb) = if is_in {
+            (g_in, Some(zero))
+        } else {
+            (
+                zero,
+                if edge_slope_zero(kind, xi) {
+                    Some(zero)
+                } else {
+                    None
+                },
+            )
+        };
+        seams[0] = Some(Seam {
+            input: "x",
+            w,
+            wgrad,
+            ga,
+            gb,
+            step,
+            reason: edge_reason(kind),
+        });
+    }
+    if is_gpd {
+        // The lower end z = 0.
+        let step = match kind {
+            Kind::Pdf => 1.0 / sc,
+            Kind::LnPdf => f64::INFINITY,
+            Kind::Cdf | Kind::Sf => 0.0,
+        };
+        let (ga, gb) = if z >= 0.0 {
+            (g_in, Some(zero))
+        } else {
+            (zero, Some(inside(kind, true, loc, loc, sc, xi)))
+        };
+        seams[1] = Some(Seam {
+            input: "x",
+            w: z,
+            wgrad: [1.0 / sc, -1.0 / sc, -z / sc, 0.0],
+            ga,
+            gb,
+            step,
+            reason: "the function jumps or is not bounded at the lower end of the support",
+        });
+    }
+    Eval {
+        g: g_in,
+        lim: [NO_LIM, NO_LIM, POS_LIM, NO_LIM],
+        seams,
+    }
+}
+
+/// The slope in p at an end of the support (p = 1 for xi < 0, or p = 0 for the GEV, xi > 0).
+fn end_slope_p(xi: f64, sc: f64, at_zero: bool) -> f64 {
+    if at_zero || xi > -1.0 {
+        f64::INFINITY
+    } else if xi == -1.0 {
+        sc
+    } else {
+        0.0
+    }
+}
+
+fn quantile_eval(is_gpd: bool, v: [f64; 4]) -> Eval<4> {
+    let [p, loc, sc, xi] = v;
+    let _ = loc;
+    let lim = [(0.0, 1.0), NO_LIM, POS_LIM, NO_LIM];
+    let at_end = if is_gpd {
+        p == 1.0
+    } else {
+        p == 0.0 || p == 1.0
+    };
+    let g = if at_end {
+        [
+            end_slope_p(xi, sc, !is_gpd && p == 0.0),
+            1.0,
+            -1.0 / xi,
+            sc / (xi * xi),
+        ]
+    } else if is_gpd {
+        let y = -libm::log1p(-p);
+        let vv = xi * y;
+        [
+            sc * libm::exp(vv) / (1.0 - p),
+            1.0,
+            y * exprel(vv),
+            sc * y * y * exprel_prime(vv),
+        ]
+    } else {
+        let lp = libm::log(p);
+        let big_l = libm::log(-lp);
+        let vv = -xi * big_l;
+        [
+            -sc * libm::exp(vv) / (p * lp),
+            1.0,
+            -big_l * exprel(vv),
+            sc * big_l * big_l * exprel_prime(vv),
+        ]
+    };
+    Eval {
+        g,
+        lim,
+        seams: [None, None],
+    }
+}
+
+// ---------------------------------------------------------------- moments
+
+/// `Gamma(1 - xi)` pieces: `(g, g')` of `g(xi) = (Gamma(1 - xi) - 1) / xi`.
+fn gev_mean_term(xi: f64) -> (f64, f64) {
+    let lprime = -psi_1p(-xi);
+    if xi.abs() <= SERIES {
+        let r = -ln_gamma_1p_ratio(-xi);
+        let rp = ln_gamma_ratio_prime(-xi);
+        let l = xi * r;
+        (r * exprel(l), rp * exprel(l) + r * exprel_prime(l) * lprime)
+    } else {
+        let l = ln_gamma_1p(-xi);
+        (
+            libm::expm1(l) / xi,
+            (libm::exp(l) * lprime * xi - libm::expm1(l)) / (xi * xi),
+        )
+    }
+}
+
+fn gev_mean_eval(v: [f64; 3]) -> Eval<3> {
+    let [_, sc, xi] = v;
+    let (g, gp) = gev_mean_term(xi);
+    Eval {
+        g: [1.0, g, sc * gp],
+        lim: [NO_LIM, POS_LIM, (f64::NEG_INFINITY, 1.0)],
+        seams: [None, None],
+    }
+}
+
+fn gev_variance_eval(v: [f64; 3]) -> Eval<3> {
+    let [_, sc, xi] = v;
+    let l = ln_gamma_1p(-xi);
+    let lprime = -psi_1p(-xi);
+    let qprime = -2.0 * psi_1p(-2.0 * xi) + 2.0 * psi_1p(-xi);
+    let (rho, rho_p) = if xi.abs() <= SERIES {
+        let d = gamma_variance_ratio(xi);
+        let q = d * xi * xi;
+        (
+            d * exprel(q),
+            gamma_variance_ratio_prime(xi) * exprel(q) + d * exprel_prime(q) * qprime,
+        )
+    } else {
+        let q = ln_gamma_1p(-2.0 * xi) - 2.0 * l;
+        (
+            libm::expm1(q) / (xi * xi),
+            libm::exp(q) * qprime / (xi * xi) - 2.0 * libm::expm1(q) / (xi * xi * xi),
+        )
+    };
+    let c = sc * sc * libm::exp(2.0 * l);
+    Eval {
+        g: [0.0, 2.0 * c * rho / sc, c * (2.0 * lprime * rho + rho_p)],
+        lim: [NO_LIM, POS_LIM, (f64::NEG_INFINITY, 0.5)],
+        seams: [None, None],
+    }
+}
+
+fn gpd_mean_eval(v: [f64; 3]) -> Eval<3> {
+    let [_, sc, xi] = v;
+    let d = 1.0 - xi;
+    Eval {
+        g: [1.0, 1.0 / d, sc / (d * d)],
+        lim: [NO_LIM, POS_LIM, (f64::NEG_INFINITY, 1.0)],
+        seams: [None, None],
+    }
+}
+
+// ---------------------------------------------------------------- the public functions
+
+const N4: [&str; 4] = ["x", "loc", "scale", "shape"];
+const NQ: [&str; 4] = ["p", "loc", "scale", "shape"];
+const N3: [&str; 3] = ["loc", "scale", "shape"];
+
+macro_rules! four {
+    ($u:ident, $prop:ident, $plain:path, $names:expr, $first:literal, $eval:expr, $what:literal) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, ".")]
+        ///
+        /// One [`Measured`] for each input, in the order of the plain function. The value has the
+        /// bits of the plain result. Near an input limit or a seam the result has the `near_limit`
+        /// warning; at a jump or where the slope is infinite it is an error (one output).
+        ///
+        /// Range: as the plain function; `std_dev` finite and not negative. Unit: as the plain
+        /// function; `std_dev` has the unit of its input. Errors: [`UncertainError::Plain`] for an
+        /// error of the plain call, `BadStdDev`, `Unavailable`.
+        /// Provenance: first-order propagation; exact derivatives of the formulas of `spec/`.
+        ///
+        /// # Errors
+        /// See above.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_extreme::uncertain::Measured;
+        #[doc = concat!("use ricemath_extreme::", stringify!($u), ";")]
+        /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(m(", $first, "), m(0.0), m(1.0), m(0.1)).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>(
+            a: Measured<T>,
+            loc: Measured<T>,
+            scale: Measured<T>,
+            shape: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let values = [a.value(), loc.value(), scale.value(), shape.value()];
+            let sds = [a.std_dev(), loc.std_dev(), scale.std_dev(), shape.std_dev()];
+            run(&$names, values, sds, None, false, |v| $plain(v[0], v[1], v[2], v[3]), $eval)
+                .map(|p| p.output)
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", stringify!($plain), "`]: arrays of values and standard deviations, an optional correlation matrix (symmetric, unit diagonal, positive semidefinite), and the full gradient (also of an exact input).")]
+        ///
+        /// Range, Unit: as the `_u` form. Provenance: as the `_u` form.
+        ///
+        /// # Errors
+        /// `BadStdDev`, `BadCorrelation`, `Unavailable` (also when an exact input has an
+        /// infinite slope), `Plain`.
+        ///
+        /// # Examples
+        /// ```
+        #[doc = concat!("use ricemath_extreme::", stringify!($prop), ";")]
+        #[doc = concat!("let r = ", stringify!($prop), "([", $first, ", 0.0, 1.0, 0.1], [0.01; 4], None).unwrap();")]
+        /// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 4],
+            std_devs: [T; 4],
+            corr: Option<&[[f64; 4]; 4]>,
+        ) -> Result<Propagated<T, 4>, UncertainError> {
+            run(&$names, values, std_devs, corr, true, |v| $plain(v[0], v[1], v[2], v[3]), $eval)
+        }
+    };
+}
+
+four!(
+    gev_pdf_u,
+    gev_pdf_propagate,
+    gev::gev_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Pdf, false, v),
+    "the density"
+);
+four!(
+    gev_ln_pdf_u,
+    gev_ln_pdf_propagate,
+    gev::gev_ln_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::LnPdf, false, v),
+    "the log density"
+);
+four!(
+    gev_cdf_u,
+    gev_cdf_propagate,
+    gev::gev_cdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Cdf, false, v),
+    "the distribution function"
+);
+four!(
+    gev_sf_u,
+    gev_sf_propagate,
+    gev::gev_sf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Sf, false, v),
+    "the survival function"
+);
+four!(
+    gev_quantile_u,
+    gev_quantile_propagate,
+    gev::gev_quantile,
+    NQ,
+    "0.9",
+    |v| quantile_eval(false, v),
+    "the quantile"
+);
+four!(
+    gpd_pdf_u,
+    gpd_pdf_propagate,
+    gpd::gpd_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Pdf, true, v),
+    "the density"
+);
+four!(
+    gpd_ln_pdf_u,
+    gpd_ln_pdf_propagate,
+    gpd::gpd_ln_pdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::LnPdf, true, v),
+    "the log density"
+);
+four!(
+    gpd_cdf_u,
+    gpd_cdf_propagate,
+    gpd::gpd_cdf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Cdf, true, v),
+    "the distribution function"
+);
+four!(
+    gpd_sf_u,
+    gpd_sf_propagate,
+    gpd::gpd_sf,
+    N4,
+    "1.0",
+    |v| dist_eval(Kind::Sf, true, v),
+    "the survival function"
+);
+four!(
+    gpd_quantile_u,
+    gpd_quantile_propagate,
+    gpd::gpd_quantile,
+    NQ,
+    "0.9",
+    |v| quantile_eval(true, v),
+    "the quantile"
+);
+
+macro_rules! three {
+    ($u:ident, $prop:ident, $plain:path, $eval:expr, $what:literal) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, ".")]
+        ///
+        /// One [`Measured`] for each input, in the order of the plain function. The value has the
+        /// bits of the plain result. Within 2 standard deviations of a limit of an input the
+        /// result has the `near_limit` warning.
+        ///
+        /// Range: as the plain function. Unit: as the plain function. Errors: `Plain`,
+        /// `BadStdDev`, `Unavailable`. Provenance: exact derivatives of the formulas of `spec/`.
+        ///
+        /// # Errors
+        /// See above.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_extreme::uncertain::Measured;
+        #[doc = concat!("use ricemath_extreme::", stringify!($u), ";")]
+        /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(m(0.0), m(1.0), m(0.1)).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>(
+            loc: Measured<T>,
+            scale: Measured<T>,
+            shape: Measured<T>,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            let values = [loc.value(), scale.value(), shape.value()];
+            let sds = [loc.std_dev(), scale.std_dev(), shape.std_dev()];
+            run(&N3, values, sds, None, false, |v| $plain(v[0], v[1], v[2]), $eval)
+                .map(|p| p.output)
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", stringify!($plain), "`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient.")]
+        ///
+        /// Range, Unit, Provenance: as the `_u` form.
+        ///
+        /// # Errors
+        /// `BadStdDev`, `BadCorrelation`, `Unavailable`, `Plain`.
+        ///
+        /// # Examples
+        /// ```
+        #[doc = concat!("use ricemath_extreme::", stringify!($prop), ";")]
+        #[doc = concat!("let r = ", stringify!($prop), "([0.0, 1.0, 0.1], [0.01; 3], None).unwrap();")]
+        /// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 3],
+            std_devs: [T; 3],
+            corr: Option<&[[f64; 3]; 3]>,
+        ) -> Result<Propagated<T, 3>, UncertainError> {
+            run(&N3, values, std_devs, corr, true, |v| $plain(v[0], v[1], v[2]), $eval)
+        }
+    };
+}
+
+three!(
+    gev_mean_u,
+    gev_mean_propagate,
+    moments::gev_mean,
+    gev_mean_eval,
+    "the mean"
+);
+three!(
+    gev_variance_u,
+    gev_variance_propagate,
+    moments::gev_variance,
+    gev_variance_eval,
+    "the variance"
+);
+three!(
+    gpd_mean_u,
+    gpd_mean_propagate,
+    moments::gpd_mean,
+    gpd_mean_eval,
+    "the mean"
+);
