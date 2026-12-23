@@ -16,6 +16,19 @@ dotnet add package RiceMath.Extreme
 ```
 
 The package holds the C library for each supported system, so you need no separate C installation.
+
+The package holds the C library in `runtimes/<rid>/native/` for these systems:
+
+| System | Runtime identifier |
+| --- | --- |
+| Linux, x64 | `linux-x64` |
+| Linux, Arm64 | `linux-arm64` |
+| macOS, Intel | `osx-x64` |
+| macOS, Apple silicon | `osx-arm64` |
+| Windows, x64 | `win-x64` |
+
+Windows on Arm64 (`win-arm64`) is not in the package, because the release workflows do not build the C library for it.
+On that system, build the C library yourself and set the variable below.
 To use your own build of the C library, set the environment variable `RICEMATH_EXTREME_LIB` to the full path of the file.
 The file is `libricemath_extreme_capi.so` on Linux, `libricemath_extreme_capi.dylib` on macOS and `ricemath_extreme_capi.dll` on Windows.
 The loader tries the variable first, then the library of the package, then the system search path.

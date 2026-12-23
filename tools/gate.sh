@@ -431,6 +431,46 @@ done
 RICEMATH_EXTREME_LIB="$PWD/target/release/libricemath_extreme_capi.so" \
   nice -n 10 dotnet target/csharp/bin/RiceMath.Extreme.Tests/Debug/net10.0/RiceMath.Extreme.Tests.dll target/python/fixture_results.tsv
 
+step "C#: pack for this platform, check metadata, replay against the local package"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget target/csharp/native target/csharp/packages target/csharp/obj/RiceMath.Extreme.PackageReplay target/csharp/bin/RiceMath.Extreme.PackageReplay
+mkdir -p target/csharp/native/linux-x64/native target/nuget
+cp target/release/libricemath_extreme_capi.so target/csharp/native/linux-x64/native/
+nice -n 10 dotnet pack csharp/src/RiceMath.Extreme.csproj --no-restore -c Release --verbosity quiet \
+  -p:RiceMathNativeRoot="$PWD/target/csharp/native" -p:Version="$cs_version" -o target/nuget
+python3 - "$cs_version" <<'PY' || fail "nuget package: metadata check failed"
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+version = sys.argv[1]
+with zipfile.ZipFile(f'target/nuget/RiceMath.Extreme.{version}.nupkg') as z:
+    names = z.namelist()
+    nuspec = next(n for n in names if n.endswith('.nuspec'))
+    meta = ET.fromstring(z.read(nuspec))
+ns = {'n': meta.tag.split('}')[0].strip('{')}
+meta = meta.find('n:metadata', ns)
+def text(tag):
+    node = meta.find(f'n:{tag}', ns)
+    return node.text if node is not None else None
+assert text('id') == 'RiceMath.Extreme', text('id')
+assert text('version') == version, text('version')
+assert text('readme') == 'README.md', text('readme')
+license_node = meta.find('n:license', ns)
+assert license_node is not None and license_node.text == 'MIT OR Apache-2.0'
+repo = meta.find('n:repository', ns)
+assert repo is not None and repo.get('url', '').startswith('https://github.com/'), 'repository'
+assert text('projectUrl') == 'https://ricemath.com'
+assert meta.find('n:dependencies/n:group/n:dependency', ns) is None, 'package has a dependency'
+assert 'README.md' in names
+assert 'runtimes/linux-x64/native/libricemath_extreme_capi.so' in names, names
+assert any(n.startswith('lib/net10.0/RiceMath.Extreme') and n.endswith('.xml') for n in names), 'no XML documentation'
+PY
+nice -n 10 dotnet restore csharp/package-replay/RiceMath.Extreme.PackageReplay.csproj --verbosity quiet \
+  -p:RiceMathVersion="$cs_version" -p:RestoreSources="$PWD/target/nuget" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+nice -n 10 dotnet build csharp/package-replay/RiceMath.Extreme.PackageReplay.csproj --no-restore -p:RiceMathVersion="$cs_version" --verbosity quiet
+env -u RICEMATH_EXTREME_LIB -u LD_LIBRARY_PATH \
+  nice -n 10 dotnet target/csharp/bin/RiceMath.Extreme.PackageReplay/Debug/net10.0/RiceMath.Extreme.PackageReplay.dll target/python/fixture_results.tsv
+
 mw=.github/workflows/maven.yml
 if test -d .github/workflows; then
   grep -q "^  workflow_dispatch:" "$mw" || fail "maven.yml: no manual start"

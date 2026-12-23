@@ -5,8 +5,24 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <Version>0.1.2</Version>
+    <PackageId>RiceMath.Extreme</PackageId>
+    <Description>Extreme value statistics for .NET: generalized extreme value (GEV) and Pareto (GPD) distributions, return levels, L-moments, PWM and maximum likelihood fits. The package holds the C library for each supported system.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-extreme</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>extreme-value;statistics;gev;gpd;return-level;l-moments</PackageTags>
+    <IncludeSymbols>false</IncludeSymbols>
+    <!-- Folder with the layout <rid>/native/<file>; the workflow and the gate set it. -->
+    <RiceMathNativeRoot Condition="'$(RiceMathNativeRoot)' == ''"></RiceMathNativeRoot>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.Extreme.Tests" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RiceMathNativeRoot)' != ''">
+    <None Include="$(RiceMathNativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
   </ItemGroup>
 </Project>
