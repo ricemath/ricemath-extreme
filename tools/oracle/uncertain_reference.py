@@ -6,24 +6,26 @@ differentiation at 60 digits (step 1e-20), independent of the Rust code.
 Usage: python3 -I tools/oracle/uncertain_reference.py > tests/data/uncertain_reference.tsv
 """
 from collections.abc import Callable
+from typing import Any
 
 from mpmath import diff, exp, gamma, log, mp, mpf
 
+Num = Any
 mp.dps = 60
 
 
-def gev_t(x: mpf, loc: mpf, sc: mpf, xi: mpf) -> mpf:
+def gev_t(x: Num, loc: Num, sc: Num, xi: Num) -> Num:
     """Return the GEV survival exponent."""
     return (1 + xi * (x - loc) / sc) ** (-1 / xi)
 
 
-def gev_lnf(x: mpf, loc: mpf, sc: mpf, xi: mpf) -> mpf:
+def gev_lnf(x: Num, loc: Num, sc: Num, xi: Num) -> Num:
     """Return the GEV log density."""
     z = (x - loc) / sc
     return -log(sc) - (1 + xi) * log(1 + xi * z) / xi - gev_t(x, loc, sc, xi)
 
 
-def gpd_lnf(x: mpf, loc: mpf, sc: mpf, xi: mpf) -> mpf:
+def gpd_lnf(x: Num, loc: Num, sc: Num, xi: Num) -> Num:
     """Return the GPD log density."""
     z = (x - loc) / sc
     return -log(sc) - (1 + xi) * log(1 + xi * z) / xi
@@ -51,11 +53,11 @@ QP = ["0.2", "0.9", "0.99"]
 MOM_XI = ["-0.7", "-0.3", "-0.01", "0.001", "0.1", "0.3", "0.45"]
 
 
-def grad(f: Callable[..., mpf], args: tuple) -> list[mpf]:
+def grad(f: Callable[..., mpf], args: tuple) -> list[Num]:
     """Return the partial derivatives of f at args."""
     out = []
     for i in range(len(args)):
-        def g(t: mpf, i: int = i) -> mpf:
+        def g(t: Num, i: int = i) -> Num:
             a = list(args)
             a[i] = t
             return f(*a)
@@ -65,7 +67,7 @@ def grad(f: Callable[..., mpf], args: tuple) -> list[mpf]:
 
 def main() -> None:
     """Print the reference table."""
-    print("# fn\tinputs...\tgradient... (mpmath, 60 digits, see uncertain_reference.py)")
+    print(f"# fn\tinputs...\tgradient... (mpmath, {mp.dps} digits, see uncertain_reference.py)")
     for name, f in F.items():
         rows = []
         if name.endswith("quantile"):
@@ -85,7 +87,7 @@ def main() -> None:
                     rows.append((x, m, s, kk))
         for r in rows:
             g = grad(f, r)
-            print(name + "\t" + "\t".join(mp.nstr(v, 20) for v in list(r) + g))
+            print(name + "\t" + "\t".join(str(mp.nstr(v, 20)) for v in list(r) + g))
 
 
 main()
