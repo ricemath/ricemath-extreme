@@ -591,7 +591,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c t
 target/capi/smoke
 
 step "C library: the header names equal the exported symbols"
-sed -nE 's/^(int32_t |const char \*)(rm_extreme_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_extreme.h | LC_ALL=C sort > target/capi/names.header
+sed -nE 's/^(int32_t |const char \*)(rm_extreme_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_extreme.h capi/include/ricemath_extreme_uncertain.h | LC_ALL=C sort > target/capi/names.header
 nm -D --defined-only target/release/libricemath_extreme_capi.so | awk '$3 ~ /^rm_extreme_/ { print $3 }' | LC_ALL=C sort > target/capi/names.library
 test -s target/capi/names.header
 diff -u target/capi/names.header target/capi/names.library
