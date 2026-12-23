@@ -9,3 +9,5 @@ Confirmed the baseline and scope tests fail when their files are absent. Generat
 - 2026-12-23T09:54:15Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
 The 50-digit audit generator covers zero ratios, gamma series, gradient series, kurtosis, support limits and domain errors; fixing lint findings without exceptions.
 Focused Rust checks pass (3 tests, 0.02 s). Benchmark selects gev_cdf, gev_sf and gpd_mean_excess by scalar call counts in existing Rust tests/examples (26, 20, 18).
+Recorded six release benchmark measurements (10.78–96.76 ns/call). Library sources remain unchanged; running the complete configured gate next.
+Clippy, Ruff, page checks and focused compatibility tests pass; the full gate is running. Reviewing generated seam values for cancellation and coverage gaps.
