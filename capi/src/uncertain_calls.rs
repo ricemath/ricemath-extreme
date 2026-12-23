@@ -1,5 +1,5 @@
 //! The measured C calls: `_u` and `_propagate` forms for every function in scope, both precisions.
-//! The order in each call is null checks, std_dev checks, core call, staging, one write, detail.
+//! The order in each call is null checks, `std_dev` checks, core call, staging, one write, detail.
 use super::uncertain::{RmMeasured, RmMeasuredOut, check_std_dev, note_code, std_dev_fault};
 use super::{
     EMPTY_DETAIL, Fault, RM_EXTREME_INVALID_INPUT, RM_EXTREME_NO_VALUE, RM_EXTREME_UNKNOWN_ERROR,
