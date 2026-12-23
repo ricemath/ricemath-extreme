@@ -160,11 +160,11 @@ func TestDistSeams(t *testing.T) {
 	if _, err = GpdQuantileU(Measured{1, 0.1}, Exact(0), Exact(1), Exact(0.1)); err == nil {
 		t.Fatal("expected an error")
 	}
-	_, err = GpdQuantilePropagate([]float64{1, 0, 1, -0.5}, []float64{0, 0, 0, 0}, nil)
+	_, err = GpdQuantilePropagate([]float64{1, 0, 1, -1.5}, []float64{0, 0, 0, 0}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = GpdQuantilePropagate([]float64{1, 0, 1, 0.1}, []float64{0, 0, 0, 0}, nil); !errors.As(err, &un) {
+	if _, err = GpdQuantilePropagate([]float64{1, 0, 1, -0.5}, []float64{0, 0, 0, 0}, nil); !errors.As(err, &un) {
 		t.Fatalf("exact infinite slope: %v", err)
 	}
 }
