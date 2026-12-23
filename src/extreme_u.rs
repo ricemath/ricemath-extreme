@@ -6,6 +6,16 @@
 //! The derivatives are the exact derivatives of the formulas of `spec/`, calculated in f64
 //! (f32 forms round once at the end). Seams and limits follow `docs/uncertainty-scope.md`.
 
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    clippy::too_many_lines,
+    reason = "fixed-size gradient arrays indexed below the const generic size, small loop counters, and exact comparisons at the ends of a support"
+)]
+
 use crate::error::Error;
 use crate::float::Float;
 use crate::generated::consts::{EULER, ZETA};

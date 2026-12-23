@@ -6,6 +6,13 @@
 //! `var = sum_ij g_i g_j u_i u_j r_ij` (g: partial derivatives, u: standard deviations,
 //! r: correlation matrix, identity when none is given).
 
+#![expect(
+    clippy::float_cmp,
+    clippy::indexing_slicing,
+    clippy::needless_range_loop,
+    reason = "fixed-size matrix code: indices are below the const generic size, and the checks need exact comparisons"
+)]
+
 use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
@@ -149,7 +156,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {

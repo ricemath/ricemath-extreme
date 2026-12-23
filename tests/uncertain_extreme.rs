@@ -15,8 +15,8 @@ impl Rng {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
-        let r = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11;
-        (r as f64 + 0.5) / (1u64 << 53) as f64
+        let r = u32::try_from(self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 32).unwrap_or(0);
+        (f64::from(r) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -32,8 +32,9 @@ fn mc_std(n: usize, f: impl Fn(&mut Rng) -> f64) -> f64 {
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    libm::sqrt(s2 / n as f64 - mean * mean)
+    let nf = f64::from(u32::try_from(n).unwrap_or(1));
+    let mean = s / nf;
+    libm::sqrt(s2 / nf - mean * mean)
 }
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
