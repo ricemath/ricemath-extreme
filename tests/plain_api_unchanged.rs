@@ -25,7 +25,8 @@ fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
             let source = fs::read_to_string(&path)?;
             let module = path
                 .strip_prefix(Path::new(env!("CARGO_MANIFEST_DIR")))?
-                .display();
+                .to_string_lossy()
+                .replace('\\', "/");
             for part in source.split("\npub fn ").skip(1) {
                 let signature = part.split_once('{').ok_or("function without body")?.0;
                 let name = signature.split(['<', '(']).next().ok_or("missing name")?;
@@ -43,7 +44,7 @@ fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
                     out.insert(format!("trait:Float:{name}"), compact(signature));
                 }
             }
-            exports(&module.to_string(), &source, out)?;
+            exports(&module, &source, out)?;
         }
     }
     Ok(())
