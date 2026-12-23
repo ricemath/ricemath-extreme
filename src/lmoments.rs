@@ -80,6 +80,8 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
     })
 }
 
+/// Tells you the L-moments of a GEV curve. Use it to compare a curve with the L-moments of your data.
+///
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GEV distribution.
 ///
 /// # Usage
@@ -113,6 +115,11 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless. Provenance: `spec/lmoments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::lmoments::gev_l_moments; assert!(gev_l_moments::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gev_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`crate::sample_l_moments`] of sorted data. Use [`crate::gev_fit_pwm`] to estimate a curve from those summaries.
+/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -127,6 +134,8 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     moments_of(l1, l2, t3)
 }
 
+/// Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
+///
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GPD distribution.
 ///
 /// # Usage
@@ -162,6 +171,11 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale, l1, l2, l3 in U; shape and t3 dimensionless. Provenance: `spec/lmoments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::lmoments::gpd_l_moments; assert!(gpd_l_moments::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gpd_l_moments::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`crate::sample_l_moments`] of sorted data. Use [`crate::gpd_fit_pwm`] to estimate a curve from those summaries.
+/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {

@@ -54,6 +54,8 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
     sums
 }
 
+/// Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
+///
 /// The sample L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of sorted data.
 ///
 /// `data` holds at least 3 finite values, sorted ascending (sort a copy first, for example
@@ -94,6 +96,11 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, l1, l2, l3 in U; t3 dimensionless. Provenance: `spec/sample.yaml` (read status there).
 ///
 ///     use ricemath_extreme::sample::sample_l_moments; assert!(sample_l_moments::<f32>(&[1.0, 2.0, 3.0, 4.0]).is_ok()); assert!(sample_l_moments::<f64>(&[1.0, 2.0, 3.0, 4.0]).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_fit_pwm`] or [`crate::gpd_fit_pwm`] to turn sample summaries into a fitted curve. Compare with [`crate::gev_l_moments`] or [`crate::gpd_l_moments`].
+/// The method is described by [L-moments](https://en.wikipedia.org/wiki/L-moment).
 pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;

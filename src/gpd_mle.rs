@@ -77,6 +77,8 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
     }
 }
 
+/// Finds the GPD curve that gets the best likelihood score on the values above a threshold.
+///
 /// Fit a GPD by maximizing `sum(-ln(scale) - (1 + xi) z log1p_ratio(xi z))`.
 ///
 /// # Usage
@@ -112,6 +114,11 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gpd_mle.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd_mle::gpd_fit_mle; assert!(gpd_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok()); assert!(gpd_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_fit_pwm`] for a fit based on sorted observations. Check the returned curve with [`crate::gpd_log_likelihood`] and [`crate::gpd_return_level`].
+/// The method is described by [maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
 pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     profile_data(data, threshold)?;
     let (sum, count) = data.iter().fold((T::ZERO, T::ZERO), |(s, n), &x| {

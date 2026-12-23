@@ -41,6 +41,8 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
     }
 }
 
+/// Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average.
+///
 /// The mean of the GEV distribution.
 ///
 /// `loc + scale (Gamma(1 - xi) - 1) / xi`, and `loc + scale EULER` at `xi = 0` (module
@@ -77,6 +79,11 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale and result in U; shape dimensionless. Provenance: `spec/moments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::moments::gev_mean; assert!(gev_mean::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gev_mean::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_variance`] for spread. Use [`crate::gev_return_level`] for a rare planning level.
+/// The method is described by [expected value](https://en.wikipedia.org/wiki/Expected_value).
 pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -85,6 +92,8 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(loc + scale * gamma_mean_term(shape))
 }
 
+/// Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
+///
 /// The variance of the GEV distribution.
 ///
 /// `scale^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2) / xi^2`, and `scale^2 pi^2 / 6` at
@@ -120,6 +129,11 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc and scale in U; result in U squared; shape dimensionless. Provenance: `spec/moments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::moments::gev_variance; assert!(gev_variance::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gev_variance::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_mean`] for the centre of the curve. Use [`crate::gev_l_moments`] for summaries based on L-moments.
+/// The method is described by [variance](https://en.wikipedia.org/wiki/Variance).
 pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {
@@ -136,6 +150,8 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(scale * scale * (l + l).exp() * ratio)
 }
 
+/// Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold.
+///
 /// The mean of the GPD distribution: `loc + scale / (1 - xi)`.
 ///
 /// Inputs as [`gev_mean`]; `loc` is the threshold.
@@ -169,6 +185,11 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc, scale and result in U; shape dimensionless. Provenance: `spec/moments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::moments::gpd_mean; assert!(gpd_mean::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gpd_mean::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_variance`] for spread. Use [`crate::gpd_return_level`] for a rare planning level.
+/// The method is described by [expected value](https://en.wikipedia.org/wiki/Expected_value).
 pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::ONE {
@@ -177,6 +198,8 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(loc + scale / (T::ONE - shape))
 }
 
+/// Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
+///
 /// The variance of the GPD distribution: `(scale / (1 - xi))^2 / (1 - 2 xi)`.
 ///
 /// Inputs as [`gev_mean`].
@@ -210,6 +233,11 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: loc and scale in U; result in U squared; shape dimensionless. Provenance: `spec/moments.yaml` (read status there).
 ///
 ///     use ricemath_extreme::moments::gpd_variance; assert!(gpd_variance::<f32>(0.0, 1.0, 0.0).is_ok()); assert!(gpd_variance::<f64>(0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_mean`] for the centre of the curve. Use [`crate::gpd_l_moments`] for summaries based on L-moments.
+/// The method is described by [variance](https://en.wikipedia.org/wiki/Variance).
 pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_params(loc, scale, shape)?;
     if shape >= T::HALF {

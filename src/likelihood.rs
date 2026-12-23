@@ -35,6 +35,8 @@ use crate::error::{
 use crate::float::Float;
 use crate::special::log1p_ratio;
 
+/// Scores how well a GEV curve fits your block maxima. A higher score is a better fit.
+///
 /// The GEV log-likelihood of a nonempty sample in any order.
 ///
 /// # Usage
@@ -65,6 +67,11 @@ use crate::special::log1p_ratio;
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and location/threshold and scale in U; log likelihood depends on U. Provenance: `spec/likelihood.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gev_log_likelihood; assert!(gev_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gev_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_fit_mle`] to estimate parameters. Use [`crate::gev_ln_pdf`] for a single contribution.
+/// The method is described by [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
 pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_params(loc, scale, shape)?;
@@ -85,6 +92,8 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
     value(sum)
 }
 
+/// Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
+///
 /// The GPD log-likelihood of a nonempty sample in any order, with a known threshold.
 ///
 /// # Usage
@@ -115,6 +124,11 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and location/threshold and scale in U; log likelihood depends on U. Provenance: `spec/likelihood.yaml` (read status there).
 ///
 ///     use ricemath_extreme::likelihood::gpd_log_likelihood; assert!(gpd_log_likelihood::<f32>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok()); assert!(gpd_log_likelihood::<f64>(&[0.0, 1.0, 2.0], 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_fit_mle`] to estimate parameters. Use [`crate::gpd_ln_pdf`] for a single contribution.
+/// The method is described by [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function).
 pub fn gpd_log_likelihood<T: Float>(
     data: &[T],
     threshold: T,

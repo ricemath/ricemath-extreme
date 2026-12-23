@@ -61,6 +61,8 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
     Ok(Support::Inside(z * log1p_ratio(u)))
 }
 
+/// Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve.
+///
 /// The GPD probability density at `x`.
 ///
 /// # Usage
@@ -93,6 +95,11 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result in 1/U. Provenance: `spec/gpd.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd::gpd_pdf; assert!(gpd_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Call [`crate::gpd_fit_pwm`] to estimate the curve first. Use [`crate::gpd_cdf`] for a probability or [`crate::gpd_ln_pdf`] for a log density.
+/// The method is described by [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value((-(T::ONE + shape) * l).exp() / scale),
@@ -100,6 +107,8 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+///
 /// The natural logarithm of the GPD probability density at `x`.
 ///
 /// # Usage
@@ -133,6 +142,11 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; log density depends on the chosen U. Provenance: `spec/gpd.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd::gpd_ln_pdf; assert!(gpd_ln_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_ln_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_log_likelihood`] to sum these values over a sample. Use [`crate::gpd_pdf`] when you need the curve height.
+/// The method is described by [GPD distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Inside(l) => value(-scale.ln() - (T::ONE + shape) * l),
@@ -142,6 +156,8 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
     }
 }
 
+/// Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
+///
 /// The GPD distribution function `P(X <= x) = -exp_m1(-L)`.
 ///
 /// # Usage
@@ -174,6 +190,11 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gpd.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd::gpd_cdf; assert!(gpd_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_sf`] for the chance above a value. Use [`crate::gpd_quantile`] to reverse this calculation.
+/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ZERO),
@@ -182,6 +203,8 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
+///
 /// The GPD survival function `P(X > x) = exp(-L)`.
 ///
 /// # Usage
@@ -214,6 +237,11 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gpd.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd::gpd_sf; assert!(gpd_sf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_sf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_cdf`] for the chance below a value. Call [`crate::gpd_return_level`] when you start with a return period.
+/// The method is described by [survival function](https://en.wikipedia.org/wiki/Survival_function).
 pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         Support::Below => value(T::ONE),
@@ -222,6 +250,8 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+///
 /// The GPD quantile: the `x` with `cdf(x) = p`.
 ///
 /// # Usage
@@ -255,6 +285,11 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: p and shape dimensionless; loc, scale and result in U. Provenance: `spec/gpd.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gpd::gpd_quantile; assert!(gpd_quantile::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_quantile::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gpd_cdf`] to turn the result back into a chance. Use [`crate::gpd_return_level`] when the input is a period.
+/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;

@@ -51,6 +51,8 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
     log_term(x, loc, scale, shape)
 }
 
+/// Tells you how tightly the probability packs near a value. Use it to draw the curve.
+///
 /// The GEV probability density at `x`.
 ///
 /// # Usage
@@ -82,6 +84,11 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result in 1/U. Provenance: `spec/gev.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev::gev_pdf; assert!(gev_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Call [`crate::gev_fit_pwm`] to estimate the curve first. Use [`crate::gev_cdf`] for a probability or [`crate::gev_ln_pdf`] for a log density.
+/// The method is described by [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Ok(T::ZERO),
@@ -92,6 +99,8 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+///
 /// The natural logarithm of the GEV probability density at `x`.
 ///
 /// # Usage
@@ -123,6 +132,11 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; log density depends on the chosen U. Provenance: `spec/gev.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev::gev_ln_pdf; assert!(gev_ln_pdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_ln_pdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_log_likelihood`] to sum these values over a sample. Use [`crate::gev_pdf`] when you need the curve height.
+/// The method is described by [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None => Err(no_value("x is outside the support: the density is 0")),
@@ -133,6 +147,8 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
     }
 }
 
+/// Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is.
+///
 /// The GEV distribution function `P(X <= x) = exp(-t)`.
 ///
 /// # Usage
@@ -164,6 +180,11 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gev.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev::gev_cdf; assert!(gev_cdf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_cdf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_sf`] for the chance above a value. Use [`crate::gev_quantile`] to reverse this calculation.
+/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ZERO),
@@ -172,6 +193,8 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
+///
 /// The GEV survival function `P(X > x) = 1 - exp(-t)`, computed as `-exp_m1(-t)`.
 ///
 /// # Usage
@@ -203,6 +226,11 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: inputs x, loc, scale in U; result dimensionless. Provenance: `spec/gev.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev::gev_sf; assert!(gev_sf::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_sf::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_cdf`] for the chance below a value. Call [`crate::gev_return_level`] when you start with a return period.
+/// The method is described by [survival function](https://en.wikipedia.org/wiki/Survival_function).
 pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     match checked(x, loc, scale, shape)? {
         None if shape > T::ZERO => Ok(T::ONE),
@@ -211,6 +239,8 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+///
 /// The GEV quantile: the `x` with `cdf(x) = p`.
 ///
 /// # Usage
@@ -244,6 +274,11 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: p and shape dimensionless; loc, scale and result in U. Provenance: `spec/gev.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev::gev_quantile; assert!(gev_quantile::<f32>(0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gev_quantile::<f64>(0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_cdf`] to turn the result back into a chance. Use [`crate::gev_return_level`] when the input is a period.
+/// The method is described by [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function).
 pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     check_probability("p", p)?;
     check_params(loc, scale, shape)?;

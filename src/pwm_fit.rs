@@ -59,6 +59,8 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
     [l1, l2]
 }
 
+/// Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples.
+///
 /// The GEV location, scale and shape fitted by probability-weighted moments.
 ///
 /// `data` holds at least 3 finite values, sorted ascending. With the sample L-moments
@@ -102,6 +104,11 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/pwm_fit.yaml` (read status there).
 ///
 ///     use ricemath_extreme::pwm_fit::gev_fit_pwm; assert!(gev_fit_pwm::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok()); assert!(gev_fit_pwm::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+///
+/// # How it fits
+///
+/// Inspect [`crate::sample_l_moments`] before fitting. Use [`crate::gev_fit_mle`] for a likelihood fit, then [`crate::gev_return_level`] for a planning level.
+/// The method is described by [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
 pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     check_sorted(data)?;
@@ -120,6 +127,8 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     })
 }
 
+/// Finds the GPD curve that suits the values above a threshold. It is quick and stable.
+///
 /// The GPD location, scale and shape fitted by probability-weighted moments.
 ///
 /// `threshold` is finite. `data` holds at least 3 finite values, sorted ascending, and
@@ -164,6 +173,11 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/pwm_fit.yaml` (read status there).
 ///
 ///     use ricemath_extreme::pwm_fit::gpd_fit_pwm; assert!(gpd_fit_pwm::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok()); assert!(gpd_fit_pwm::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Inspect [`crate::sample_l_moments`] before fitting. Use [`crate::gpd_fit_mle`] for a likelihood fit, then [`crate::gpd_return_level`] for a planning level.
+/// The method is described by [probability-weighted moments](https://en.wikipedia.org/wiki/Probability-weighted_moment).
 pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
     check_finite("threshold", threshold)?;
     check_data(data, 3)?;

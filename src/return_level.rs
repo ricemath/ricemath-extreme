@@ -43,6 +43,8 @@ use crate::error::{Error, check_finite, check_params, check_positive, invalid, n
 use crate::float::Float;
 use crate::special::{exprel, log1p_ratio};
 
+/// Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood".
+///
 /// The GEV return level exceeded with probability `1 / period` in each block.
 ///
 /// With `y = -ln_1p(-1 / period)` and `ly = ln(y)`, the level is
@@ -85,6 +87,11 @@ use crate::special::{exprel, log1p_ratio};
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gev_return_level; assert!(gev_return_level::<f32>(10.0, 0.0, 1.0, 0.0).is_ok()); assert!(gev_return_level::<f64>(10.0, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// First estimate parameters with [`crate::gev_fit_pwm`] or [`crate::gev_fit_mle`]. Use [`crate::gev_sf`] to find the chance above the result.
+/// The method is described by [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     if !period.is_finite() || period <= T::ONE {
         return Err(invalid("period", "must be finite and greater than 1"));
@@ -95,6 +102,8 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
     value(loc + scale * (-ly * exprel(-shape * ly)))
 }
 
+/// Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
+///
 /// The GPD return level for `period` observations with exceedance probability `rate`.
 ///
 /// With `m = period * rate` and `lm = ln(m)`, the level is
@@ -140,6 +149,11 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: location/threshold, scale and result in U; period, rate and shape dimensionless. Provenance: `spec/return_level.yaml` (read status there).
 ///
 ///     use ricemath_extreme::return_level::gpd_return_level; assert!(gpd_return_level::<f32>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok()); assert!(gpd_return_level::<f64>(10.0, 0.5, 0.0, 1.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// First select a threshold with help from [`crate::mean_excess`], then fit with [`crate::gpd_fit_pwm`] or [`crate::gpd_fit_mle`]. Use [`crate::gpd_sf`] for the conditional chance above a level.
+/// The method is described by [return period](https://en.wikipedia.org/wiki/Return_period).
 pub fn gpd_return_level<T: Float>(
     period: T,
     rate: T,

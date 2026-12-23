@@ -138,6 +138,8 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
     value((T::TWO * (sum / count) * (sum / denominator)).min(T::ONE))
 }
 
+/// Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
+///
 /// The sample mean excess over `threshold` (the mean residual life).
 ///
 /// The mean of `x_i - threshold` over the values with `x_i > threshold`. `data` holds at
@@ -173,6 +175,11 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold and result in U. Provenance: `spec/threshold.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::mean_excess; assert!(mean_excess::<f32>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok()); assert!(mean_excess::<f64>(&[1.0, 2.0, 3.0, 6.0], 2.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare several thresholds before calling [`crate::gpd_fit_pwm`] or [`crate::gpd_fit_mle`]. Compare the sample result with [`crate::gpd_mean_excess`] for a fitted curve.
+/// The method is described by [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
 pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     check_data(data, 1)?;
     check_finite("threshold", threshold)?;
@@ -190,6 +197,8 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
     value(sum / count)
 }
 
+/// Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
+///
 /// The mean excess of a GPD over `level`.
 ///
 /// `(scale + xi (level - threshold)) / (1 - xi)`. `level` and `threshold` are finite and
@@ -229,6 +238,11 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale and result in U; shape dimensionless. Provenance: `spec/threshold.yaml` (read status there).
 ///
 ///     use ricemath_extreme::threshold::gpd_mean_excess; assert!(gpd_mean_excess::<f32>(5.0, 1.0, 2.0, 0.0).is_ok()); assert!(gpd_mean_excess::<f64>(5.0, 1.0, 2.0, 0.0).is_ok());
+///
+/// # How it fits
+///
+/// Compare with [`crate::mean_excess`] on your observations. Use [`crate::gpd_mean`] for the average observation including the threshold.
+/// The method is described by [mean excess function](https://en.wikipedia.org/wiki/Mean_excess_function).
 pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("threshold", threshold)?;

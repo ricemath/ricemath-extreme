@@ -119,6 +119,8 @@ fn evaluate_values<T: Float>(
     value.is_finite().then_some((value, g, h))
 }
 
+/// Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
+///
 /// Fit block maxima by maximizing `sum(-ln(scale) - (1 + xi) L - exp(-L))`,
 /// where `L = log1p(xi * z) / xi` and `z = (x - loc) / scale`, continued at zero.
 ///
@@ -153,6 +155,11 @@ fn evaluate_values<T: Float>(
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data, threshold (if present), fitted loc and scale in U; shape dimensionless. Provenance: `spec/gev_mle.yaml` (read status there).
 ///
 ///     use ricemath_extreme::gev_mle::gev_fit_mle; assert!(gev_fit_mle::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok()); assert!(gev_fit_mle::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]).is_ok());
+///
+/// # How it fits
+///
+/// Use [`crate::gev_fit_pwm`] for a fit based on sorted observations. Check the returned curve with [`crate::gev_log_likelihood`] and [`crate::gev_return_level`].
+/// The method is described by [maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation).
 pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     check_data(data, 3)?;
     if data.iter().all(|x| Some(x) == data.first()) {
