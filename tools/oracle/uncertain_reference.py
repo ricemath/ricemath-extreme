@@ -53,15 +53,15 @@ def a_n(k: Num, n: int) -> Num:
 
 
 P2 = {
-    "gpd_variance": lambda m, s, k: s * s / ((1 - k) ** 2 * (1 - 2 * k)),
+    "gpd_variance": lambda _m, s, k: s * s / ((1 - k) ** 2 * (1 - 2 * k)),
     "gev_l_kurtosis": lambda k: (5 * a_n(k, 4) - 10 * a_n(k, 3) + 6 * a_n(k, 2)) / a_n(k, 2),
     "gpd_l_kurtosis": lambda k: (1 + k) * (2 + k) / ((3 - k) * (4 - k)),
     "gev_l1": lambda m, s, k: m + s * (gamma(1 - k) - 1) / k,
-    "gev_l2": lambda m, s, k: s * gamma(1 - k) * a_n(k, 2),
-    "gev_l3": lambda m, s, k: 2 * a_n(k, 3) / a_n(k, 2) - 3,
+    "gev_l2": lambda _m, s, k: s * gamma(1 - k) * a_n(k, 2),
+    "gev_l3": lambda _m, _s, k: 2 * a_n(k, 3) / a_n(k, 2) - 3,
     "gpd_l1": lambda m, s, k: m + s / (1 - k),
-    "gpd_l2": lambda m, s, k: s / ((1 - k) * (2 - k)),
-    "gpd_l3": lambda m, s, k: (1 + k) / (3 - k),
+    "gpd_l2": lambda _m, s, k: s / ((1 - k) * (2 - k)),
+    "gpd_l3": lambda _m, _s, k: (1 + k) / (3 - k),
     "gev_return_level": lambda p, m, s, k: m + s * ((-log(1 - 1 / p)) ** (-k) - 1) / k,
     "gpd_return_level": lambda p, r, u, s, k: u + s * ((p * r) ** k - 1) / k,
     "gev_return_period": lambda x, m, s, k: 1 / (1 - exp(-gev_t(x, m, s, k))),
