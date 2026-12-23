@@ -26,7 +26,7 @@ func linearOutput() Output {
 	}
 }
 
-func near(a, b float64) bool { return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(b)) }
+func uClose(a, b float64) bool { return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(b)) }
 
 func identity(n int) [][]float64 {
 	r := make([][]float64, n)
@@ -50,7 +50,7 @@ func TestUncertainIndependent(t *testing.T) {
 	}
 	want := math.Sqrt(math.Pow(2*0.1, 2) + math.Pow(3*0.2, 2) + math.Pow(0.5*0.4, 2))
 	for _, r := range []Result{r1[0], r2[0]} {
-		if !near(r.StdDev, want) || r.Warning != nil {
+		if !uClose(r.StdDev, want) || r.Warning != nil {
 			t.Fatalf("std %v want %v warning %v", r.StdDev, want, r.Warning)
 		}
 	}
@@ -77,7 +77,7 @@ func TestUncertainCorrelatedExact(t *testing.T) {
 			v += g[i] * g[j] * u[i] * u[j] * corr[i][j]
 		}
 	}
-	if !near(r[0].StdDev, math.Sqrt(v)) {
+	if !uClose(r[0].StdDev, math.Sqrt(v)) {
 		t.Fatalf("std %v want %v", r[0].StdDev, math.Sqrt(v))
 	}
 	ex := []Measured{Exact(1), Exact(2), Exact(3)}
@@ -156,10 +156,10 @@ func TestUncertainSeamSmallStep(t *testing.T) {
 		t.Fatal(err, r)
 	}
 	u := 0.3
-	if !near(r[0].StdDev, u+0.0005) || r[0].Warning == nil || r[0].Warning.Kind != WarnNearLimit {
+	if !uClose(r[0].StdDev, u+0.0005) || r[0].Warning == nil || r[0].Warning.Kind != WarnNearLimit {
 		t.Fatalf("%+v", r[0])
 	}
-	if !near(r[0].Gradient[0], 3*(u+0.0005)/u) || !near(r[0].Gradient[1], 2*(u+0.0005)/u) {
+	if !uClose(r[0].Gradient[0], 3*(u+0.0005)/u) || !uClose(r[0].Gradient[1], 2*(u+0.0005)/u) {
 		t.Fatalf("gradient %v", r[0].Gradient)
 	}
 	// Both sides zero for the only varying input: u = 0, no division by zero.
@@ -192,7 +192,7 @@ func TestUncertainSeamJump(t *testing.T) {
 	if !math.IsNaN(r[0].StdDev) || !errors.As(r[0].Err, &ue) || ue.Reason != "jump" {
 		t.Fatalf("%+v", r[0])
 	}
-	if r[1].Err != nil || !near(r[1].StdDev, 0.1) {
+	if r[1].Err != nil || !uClose(r[1].StdDev, 0.1) {
 		t.Fatalf("%+v", r[1])
 	}
 	r, err = Propagate(names, in, nil, []Output{seamOutput(0.1, 0.5, ga, gb)})
