@@ -244,8 +244,56 @@ func Propagate(names []string, in []Measured, corr [][]float64, outs []Output) (
 	return res, nil
 }
 
+func rangeWarning(names []string, v, sd []float64, lim [][2]float64) *Warning {
+	for i := 0; i < len(v) && i < len(lim); i++ {
+		if sd[i] > 0 && (v[i]-2*sd[i] <= lim[i][0] || v[i]+2*sd[i] >= lim[i][1]) {
+			return &Warning{Kind: WarnNearLimit, Input: names[i]}
+		}
+	}
+	return nil
+}
+
+// nearSeam returns the seam within 2 standard deviations and how many there are.
+func nearSeam(seams []Seam, sd []float64, corr [][]float64) (*Seam, int) {
+	var near *Seam
+	count := 0
+	for i := range seams {
+		s := &seams[i]
+		sdw := StdDevOf(s.WGrad, sd, corr)
+		if sdw > 0 && math.Abs(s.W) <= 2*sdw {
+			near = s
+			count++
+		}
+	}
+	return near, count
+}
+
+// seamStdDev compares both complete sides of s and returns the larger standard deviation plus
+// the step, and that side's gradient scaled by the same factor. ok is false when the jump is
+// too large or a side has no gradient.
+func seamStdDev(s *Seam, sd []float64, corr [][]float64) (std float64, grad []float64, ok bool) {
+	if s.GB == nil || !allFinite(s.GA, s.GB) {
+		return 0, nil, false
+	}
+	ua, ub := StdDevOf(s.GA, sd, corr), StdDevOf(s.GB, sd, corr)
+	u, gsel := ua, s.GA
+	if ub > ua {
+		u, gsel = ub, s.GB
+	}
+	if math.IsNaN(s.Step) || math.IsInf(s.Step, 0) || s.Step > 0.01*u {
+		return 0, nil, false
+	}
+	std = u + s.Step
+	grad = append([]float64(nil), gsel...)
+	if u > 0 {
+		for i := range grad {
+			grad[i] *= std / u
+		}
+	}
+	return std, grad, true
+}
+
 func propagateOne(names []string, v, sd []float64, corr [][]float64, o Output) Result {
-	n := len(v)
 	value, err := o.Plain(v)
 	if err != nil {
 		return failed(math.NaN(), err)
@@ -253,7 +301,7 @@ func propagateOne(names []string, v, sd []float64, corr [][]float64, o Output) R
 	unavail := func(reason string) Result { return failed(value, &UnavailableError{Reason: reason}) }
 	e := o.Eval(v)
 	g := append([]float64(nil), e.G...)
-	for i := 0; i < n; i++ {
+	for i := range v {
 		if math.IsNaN(g[i]) || math.IsInf(g[i], 0) {
 			if sd[i] > 0 {
 				return unavail("the slope in " + names[i] + " is infinite or has no single value here")
@@ -261,49 +309,18 @@ func propagateOne(names []string, v, sd []float64, corr [][]float64, o Output) R
 			g[i] = 0
 		}
 	}
-	done := func(std float64, grad []float64, w *Warning) Result {
-		return Result{Value: value, StdDev: std, Warning: w, Gradient: grad}
-	}
-	var warn *Warning
-	for i := 0; i < n && i < len(e.Lim); i++ {
-		if sd[i] > 0 && (v[i]-2*sd[i] <= e.Lim[i][0] || v[i]+2*sd[i] >= e.Lim[i][1]) {
-			warn = &Warning{Kind: WarnNearLimit, Input: names[i]}
-			break
-		}
-	}
-	var near *Seam
-	count := 0
-	for i := range e.Seams {
-		s := &e.Seams[i]
-		sdw := StdDevOf(s.WGrad, sd, corr)
-		if sdw > 0 && math.Abs(s.W) <= 2*sdw {
-			near = s
-			count++
-		}
-	}
+	near, count := nearSeam(e.Seams, sd, corr)
 	if count > 1 {
 		return unavail("two seams are within 2 standard deviations")
 	}
 	if near == nil {
-		return done(StdDevOf(g, sd, corr), g, warn)
+		w := rangeWarning(names, v, sd, e.Lim)
+		return Result{Value: value, StdDev: StdDevOf(g, sd, corr), Warning: w, Gradient: g}
 	}
-	if near.GB == nil || !allFinite(near.GA, near.GB) {
+	std, gout, ok := seamStdDev(near, sd, corr)
+	if !ok {
 		return unavail(near.Reason)
 	}
-	ua, ub := StdDevOf(near.GA, sd, corr), StdDevOf(near.GB, sd, corr)
-	u, gsel := ua, near.GA
-	if ub > ua {
-		u, gsel = ub, near.GB
-	}
-	if math.IsNaN(near.Step) || math.IsInf(near.Step, 0) || near.Step > 0.01*u {
-		return unavail(near.Reason)
-	}
-	std := u + near.Step
-	gout := append([]float64(nil), gsel...)
-	if u > 0 {
-		for i := range gout {
-			gout[i] *= std / u
-		}
-	}
-	return done(std, gout, &Warning{Kind: WarnNearLimit, Input: near.Input})
+	w := &Warning{Kind: WarnNearLimit, Input: near.Input}
+	return Result{Value: value, StdDev: std, Warning: w, Gradient: gout}
 }
