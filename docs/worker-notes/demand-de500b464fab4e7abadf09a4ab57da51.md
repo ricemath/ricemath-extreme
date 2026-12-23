@@ -25,3 +25,4 @@ Final edge-case check: a new export may wrap an existing export list across line
 No_std host, microcontroller build, Java API/header coverage, jar packaging and native replay passed. The full gate is building the offline Python wheel and checking bindings.
 Offline Python wheel tests and 989 pyo3 parity/error tests passed; C smoke reports 191 checks and header/export parity holds. The gate is checking Go and the remaining bindings.
 Completed the seam cross-check by explicitly recording L-kurtosis at shape zero and the GEV return-level L=0 period; regenerated the report and rechecked its Rust coverage and page format.
+Go race tests, standard-library implementation checks, Cgo parity tests and benchmark smoke runs passed; cross-build checks are running. No changes are needed from the gate so far.
