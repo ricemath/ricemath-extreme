@@ -128,8 +128,9 @@ fn distribution_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, Stri
 
 fn scalar_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
     distribution_values::<T>(width, out)?;
+    return_values::<T>(width, out)?;
     for (point, shape) in [-0.2, 0.0, 0.2].into_iter().enumerate() {
-        let [x, loc, scale, shape, _p, period, rate] = [
+        let [x, loc, scale, shape, _p, _period, _rate] = [
             3.0,
             1.0,
             2.0,
@@ -156,6 +157,22 @@ fn scalar_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -
             scale,
             shape
         );
+    }
+    Ok(())
+}
+
+fn return_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
+    for (point, shape) in [-0.2, 0.0, 0.2].into_iter().enumerate() {
+        let [x, loc, scale, shape, _p, period, rate] = [
+            3.0,
+            1.0,
+            2.0,
+            shape,
+            0.25 + f64::from(u32::try_from(point)?) * 0.25,
+            10.0 + f64::from(u32::try_from(point)?) * 20.0,
+            0.5,
+        ]
+        .map(T::from_f64);
         one!(
             out,
             width,
