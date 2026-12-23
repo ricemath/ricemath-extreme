@@ -322,7 +322,7 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
     assert!(!pinned.is_empty());
     for (key, signature) in pinned.iter().filter(|(key, signature)| {
         key.starts_with("rust:")
-            && signature.starts_with("<T:Float>")
+            && signature.contains("<T:Float>(")
             && signature
                 .split("->")
                 .next()
@@ -400,7 +400,7 @@ fn given_scope_document_when_compared_then_every_public_function_is_classified()
                 "unclassified {key}"
             );
             let scalar = key.starts_with("rust:")
-                && signature.starts_with("<T:Float>")
+                && signature.contains("<T:Float>(")
                 && signature
                     .split("->")
                     .next()
