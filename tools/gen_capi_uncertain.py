@@ -19,7 +19,7 @@ LM = ["out_l1", "out_l2", "out_l3"]
 # (name, inputs, kind, outputs); kind is one, lm or grad.
 FUNCTIONS: list[tuple[str, list[str], str, list[str]]] = [
     (n, [first, "loc", "scale", "shape"], "one", OUT)
-    for n, first in [
+    for n, first in (
         ("gev_pdf", "x"),
         ("gev_ln_pdf", "x"),
         ("gev_cdf", "x"),
@@ -30,13 +30,13 @@ FUNCTIONS: list[tuple[str, list[str], str, list[str]]] = [
         ("gpd_cdf", "x"),
         ("gpd_sf", "x"),
         ("gpd_quantile", "p"),
-    ]
+    )
 ]
 FUNCTIONS += [
     (n, ["loc", "scale", "shape"], "one", OUT)
-    for n in ["gev_mean", "gev_variance", "gpd_mean", "gpd_variance"]
+    for n in ("gev_mean", "gev_variance", "gpd_mean", "gpd_variance")
 ]
-FUNCTIONS += [(n, ["shape"], "one", OUT) for n in ["gev_l_kurtosis", "gpd_l_kurtosis"]]
+FUNCTIONS += [(n, ["shape"], "one", OUT) for n in ("gev_l_kurtosis", "gpd_l_kurtosis")]
 FUNCTIONS += [
     ("gev_return_level", ["period", "loc", "scale", "shape"], "one", OUT),
     ("gpd_return_level", ["period", "rate", "threshold", "scale", "shape"], "one", OUT),
@@ -98,11 +98,13 @@ def decls() -> str:
             ins = ", ".join(f"{mt} {a}" for a in args)
             pointers = ", ".join(f"{mo} *{o}" for o in outs)
             detail = "rm_extreme_error_detail *detail"
-            lines.append(f"int32_t rm_extreme_{fn}{suffix}_u({ins}, {pointers}, {detail});")
-            lines.append(
-                f"int32_t rm_extreme_{fn}{suffix}_propagate(const {ctype} *value, "
-                f"const {ctype} *std_dev, const double *correlation, {pointers}, "
-                f"{ctype} *out_grad, {detail});"
+            lines.extend(
+                (
+                    f"int32_t rm_extreme_{fn}{suffix}_u({ins}, {pointers}, {detail});",
+                    f"int32_t rm_extreme_{fn}{suffix}_propagate(const {ctype} *value, "
+                    f"const {ctype} *std_dev, const double *correlation, {pointers}, "
+                    f"{ctype} *out_grad, {detail});",
+                )
             )
     return BEGIN + "\n".join(lines) + "\n" + END
 
