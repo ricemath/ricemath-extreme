@@ -1695,6 +1695,20 @@ Each function that can fail returns `int32_t`. The value 0 means success. Any ot
 
 The second program in Quick start shows an error with its details.
 
+## Measured values and notes
+
+The optional header `ricemath_extreme_uncertain.h` includes the plain header, which stays unchanged. It defines four types, each in its own guard: `rm_measured` and `rm_measured_out` (`double`), `rm_measured_f32` and `rm_measured_out_f32` (`float`). Each has `value` and `std_dev`. The output types add an `int32_t note`.
+
+**Callers must inspect `note`.** A call with a note returns status 0. The note is 0 when there is nothing to report. Otherwise it is `kind + 256 * (input position + 1)`, or the kind alone for a seam with no named input.
+
+| Kind | Name | Meaning |
+|---|---|---|
+| 1 | `near_limit` | The result is near a limit of the function. |
+| 2 | `unavailable` | `value` and `std_dev` are NaN. |
+
+- `rm_extreme_note_text(note)` gives a static text for a note. Do not free it.
+- A `std_dev` that is negative, infinite or NaN gives error kind 7, `invalid_std_dev`, with the field `std_dev`. The call writes no output.
+
 ## Number types
 
 - `double` is the type for `rm_extreme_<function>`. `float` is the type for `rm_extreme_<function>_f32`, including sample values, covariance values and output fields.
