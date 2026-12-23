@@ -11,7 +11,7 @@ extern "C" {
  * Kind 1 near_limit; kind 2 unavailable (value and std_dev are NaN).
  * Kind alone is a seam with no named input.
  * std_dev of an input must be finite and not negative. Otherwise the call
- * returns error kind 7 (RM_EXTREME_INVALID_STD_DEV, name invalid_std_dev)
+ * returns error kind 7 (RM_EXTREME_INVALID_STD_DEV; rm_extreme_error_kind_name keeps its text "unknown" for it)
  * with the position of the input and the field name std_dev, and writes
  * no output.
  * rm_extreme_note_text returns static text; do not free it.

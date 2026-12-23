@@ -546,7 +546,7 @@ pub extern "C" fn rm_extreme_error_kind_name(code: i32) -> *const c_char {
         4 => c"null_pointer",
         5 => c"panic",
         6 => c"unknown_error",
-        k => kind_name(k).unwrap_or(c"unknown"),
+        _ => c"unknown",
     }
     .as_ptr()
 }

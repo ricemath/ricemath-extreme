@@ -1707,7 +1707,7 @@ The optional header `ricemath_extreme_uncertain.h` includes the plain header, wh
 | 2 | `unavailable` | `value` and `std_dev` are NaN. |
 
 - `rm_extreme_note_text(note)` gives a static text for a note. Do not free it.
-- A `std_dev` that is negative, infinite or NaN gives error kind 7, `invalid_std_dev`, with the field `std_dev`. The call writes no output.
+- A `std_dev` that is negative, infinite or NaN gives error kind 7 (`RM_EXTREME_INVALID_STD_DEV`; `rm_extreme_error_kind_name` still gives `unknown` for it), with the field `std_dev`. The call writes no output.
 
 ## Number types
 
