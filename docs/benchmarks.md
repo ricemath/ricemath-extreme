@@ -61,3 +61,40 @@ They describe this input mix and processor family only.
 the numeric columns, and the repeat command.
 `benches/batch.rs::readme_explains_simd_feature` checks the README instructions.
 The gate runs these checks without running the timing test.
+
+## Plain scalar calls
+
+Measured 2026-12-23 from library head `ddb893b02101c313be9a8d54e8bde309c04d20dc`.
+Library sources are unchanged for this measurement. Both float widths use the default
+`std` feature, the release profile, and no target CPU flags.
+
+```sh
+nice -n 10 cargo test --offline --locked --release -j 2 --bench plain_calls -- --ignored --nocapture
+```
+
+The three functions are the most frequently called scalar functions in the existing Rust
+tests and examples: `gev_cdf` (26 call expressions), `gev_sf` (20), and
+`gpd_mean_excess` (18). This counts direct function call expressions, including generic
+calls, in `tests/**/*.rs` and `examples/**/*.rs`, excluding the new compatibility test.
+It excludes array-input functions and indirect calls. It is a repository usage proxy;
+there is no production caller telemetry.
+
+Each function warms up for 1000 calls, then runs blocks of 1000 calls for at least
+100 milliseconds. Reported nanoseconds per call are total elapsed time divided by the
+call count. Inputs are x/level 3, location/threshold 1, scale 2, shape 0.2, rounded to
+the caller type before timing. Inputs and the result pass through `black_box`.
+Validation and function dispatch are included; setup and the warm-up are excluded.
+Timer checks occur only between blocks. Results are descriptive, with no timing gate.
+Scheduling and compiler changes can change these times.
+
+| Function | Type | Nanoseconds per call |
+|---|---|---|
+| plain::gev_cdf | f32 | 84.99 |
+| plain::gev_sf | f32 | 82.05 |
+| plain::gpd_mean_excess | f32 | 10.94 |
+| plain::gev_cdf | f64 | 95.66 |
+| plain::gev_sf | f64 | 96.76 |
+| plain::gpd_mean_excess | f64 | 10.78 |
+
+`benches/plain_calls.rs` checks the six published rows and the repeat command.
+The normal gate runs those checks and leaves the timing test ignored.
