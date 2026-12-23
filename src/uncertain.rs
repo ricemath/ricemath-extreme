@@ -51,7 +51,7 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_extreme::Measured;
+    /// use ricemath_extreme::uncertain::Measured;
     /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
     /// assert!(Measured::new(1.0_f64, -0.1).is_err());
     /// ```
@@ -76,7 +76,7 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_extreme::Measured;
+    /// use ricemath_extreme::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
     ///
@@ -100,7 +100,7 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_extreme::Measured;
+    /// use ricemath_extreme::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
     /// ```
     ///
@@ -121,7 +121,7 @@ impl<T: Float> Measured<T> {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_extreme::Measured;
+    /// use ricemath_extreme::uncertain::Measured;
     /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
     ///
