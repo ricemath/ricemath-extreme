@@ -486,6 +486,21 @@ if test -d .github/workflows; then
   done
 fi
 
+nw=.github/workflows/nuget.yml
+if test -d .github/workflows; then
+  grep -q "^  workflow_dispatch:" "$nw" || fail "nuget.yml: no manual start"
+  grep -q "tags: \['v\*'\]" "$nw" || fail "nuget.yml: no v* tag trigger"
+  grep -q "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" "$nw" || fail "nuget.yml: publish is not tag-only"
+  grep -q "environment: nuget" "$nw" || fail "nuget.yml: no nuget environment"
+  grep -q "is already on NuGet; nothing to publish." "$nw" || fail "nuget.yml: no already-published stop"
+  grep -q "publishing secret NUGET_API_KEY is not set" "$nw" || fail "nuget.yml: no missing-secret message"
+  if grep "uses:" "$nw" | grep -Ev 'uses: [^@ ]+@[0-9a-f]{40} # ' | grep -q .; then fail "nuget.yml: an action is not pinned to a full commit id"; fi
+  if grep "uses:" "$nw" | grep -Eq 'uses: ricemath/|/\.github/workflows/'; then fail "nuget.yml: uses a workflow of another repository"; fi
+  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml); do
+    test "$(grep -c -- "- target: $t\$" "$nw")" = 2 || fail "nuget.yml: matrix lacks target $t"
+  done
+fi
+
 step "Java: user-page example and warning-free API documentation"
 nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \

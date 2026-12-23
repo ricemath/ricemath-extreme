@@ -1,0 +1,206 @@
+name: NuGet package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_extreme_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_extreme_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_extreme_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_extreme_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_extreme_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build the C library and the independent replay values
+        env:
+          TARGET: ${{ matrix.target }}
+          RID: ${{ matrix.rid }}
+          FILE: ${{ matrix.file }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          cargo build --offline --locked -j 2 --release --target "$TARGET" -p ricemath-extreme-capi
+          mkdir -p "native/$RID/native" replay
+          cp "target/$TARGET/release/$FILE" "native/$RID/native/"
+          cargo run --offline --locked -j 2 --quiet -p ricemath-extreme-wasm --example fixture_results > replay/fixture_results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.target }}
+          path: native/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-replay-${{ matrix.target }}
+          path: replay/
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/csharp/native
+      - name: Pack one package with every platform
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          dotnet pack csharp/src/RiceMath.Extreme.csproj -c Release -p:Version="$version" -p:RiceMathNativeRoot="$PWD/target/csharp/native" -o target/nuget
+          python3 - "$version" <<'PY'
+          import sys
+          import zipfile
+          version = sys.argv[1]
+          with zipfile.ZipFile(f'target/nuget/RiceMath.Extreme.{version}.nupkg') as archive:
+              names = set(archive.namelist())
+          for rid, file in [('linux-x64', 'libricemath_extreme_capi.so'), ('linux-arm64', 'libricemath_extreme_capi.so'), ('osx-x64', 'libricemath_extreme_capi.dylib'), ('osx-arm64', 'libricemath_extreme_capi.dylib'), ('win-x64', 'ricemath_extreme_capi.dll')]:
+              assert f'runtimes/{rid}/native/{file}' in names, rid
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/nuget/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+          - target: aarch64-apple-darwin
+            os: macos-15
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nuget
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-replay-${{ matrix.target }}
+          path: replay
+      - name: Replay from the package with no library variable
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          unset RICEMATH_EXTREME_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          project=csharp/package-replay/RiceMath.Extreme.PackageReplay.csproj
+          dotnet restore "$project" -p:RiceMathVersion="$version" -p:RestoreSources="$PWD/target/nuget" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+          dotnet build "$project" --no-restore -c Release -p:RiceMathVersion="$version"
+          dotnet target/csharp/bin/RiceMath.Extreme.PackageReplay/Release/net10.0/RiceMath.Extreme.PackageReplay.dll replay/fixture_results.tsv
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: nuget
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag and the versions on NuGet
+        id: exists
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "ERROR: tag and Cargo.toml version differ" >&2; exit 1; }
+          code=$(python3 - "$version" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+          url = f'https://api.nuget.org/v3-flatcontainer/ricemath.extreme/{sys.argv[1]}/ricemath.extreme.nuspec'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  print(response.status)
+          except urllib.error.HTTPError as error:
+              print(error.code)
+          PY
+          )
+          if [[ "$code" == 200 ]]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Version $version is already on NuGet; nothing to publish."
+          elif [[ "$code" == 404 ]]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: NuGet answered $code" >&2
+            exit 1
+          fi
+      - name: Check publishing secret
+        if: steps.exists.outputs.found == 'false'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "ERROR: NuGet publishing secret NUGET_API_KEY is not set" >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.exists.outputs.found == 'false'
+        with:
+          name: nuget-package
+          path: target/nuget
+      - name: Push the tested package
+        if: steps.exists.outputs.found == 'false'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "target/nuget/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
