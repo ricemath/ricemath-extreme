@@ -18,3 +18,4 @@ Final inventory: 25 scalar functions with 150 result rows, all Rust/C signatures
 Strengthened scope checking exposed a test-parser prefix assumption; corrected it to match the full named signature. Re-running the focused checks before final gate completion.
 The gate is building and running the SIMD feature checks; focused follow-up checks are queued behind the shared Cargo lock. No further implementation changes are planned.
 - 2026-12-23T10:01:59Z launcher: no commit for 61 s; 768 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
+Final focused tests pass in 0.02 s and Clippy passes. Full default and SIMD suites have passed; waiting for the remaining cross-platform and language gate checks.
