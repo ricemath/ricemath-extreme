@@ -356,7 +356,11 @@ fn readme_sections_and_complete_root_function_index() {
     let source = include_str!("../src/lib.rs");
     let mut functions = Vec::new();
     for export in source.lines().filter(|line| line.starts_with("pub use ")) {
-        if export.contains("error::") || export.contains("float::") || export.contains("types::") {
+        if export.contains("error::")
+            || export.contains("extreme_u::")
+            || export.contains("float::")
+            || export.contains("types::")
+        {
             continue;
         }
         let names = export.split_once("::").map_or("", |(_, names)| names);
