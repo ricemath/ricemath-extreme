@@ -43,23 +43,32 @@ fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
                     out.insert(format!("trait:Float:{name}"), compact(signature));
                 }
             }
-            for line in source.lines().filter(|line| line.starts_with("pub use ")) {
-                let declaration = line.trim_start_matches("pub use ").trim_end_matches(';');
-                if let Some((prefix, names)) = declaration.split_once("::{") {
-                    for name in names.trim_end_matches('}').split(',').map(str::trim) {
-                        out.insert(
-                            format!("export:{module}:{name}"),
-                            format!("{prefix}::{name}"),
-                        );
-                    }
-                } else {
-                    let name = declaration
-                        .rsplit("::")
-                        .next()
-                        .ok_or("export name missing")?;
-                    out.insert(format!("export:{module}:{name}"), compact(declaration));
-                }
+            exports(&module.to_string(), &source, out)?;
+        }
+    }
+    Ok(())
+}
+
+fn exports(module: &str, source: &str, out: &mut BTreeMap<String, String>) -> Check {
+    for part in source.split("\npub use ").skip(1) {
+        let declaration = compact(part.split_once(';').ok_or("export end missing")?.0);
+        if let Some((prefix, names)) = declaration.split_once("::{") {
+            for name in names
+                .trim_end_matches('}')
+                .split(',')
+                .filter(|name| !name.is_empty())
+            {
+                out.insert(
+                    format!("export:{module}:{name}"),
+                    format!("{prefix}::{name}"),
+                );
             }
+        } else {
+            let name = declaration
+                .rsplit("::")
+                .next()
+                .ok_or("export name missing")?;
+            out.insert(format!("export:{module}:{name}"), declaration.clone());
         }
     }
     Ok(())
@@ -348,6 +357,15 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
 
 #[test]
 fn given_changed_or_missing_pin_when_compared_then_function_is_named() -> Check {
+    let mut before = BTreeMap::new();
+    let mut after = BTreeMap::new();
+    exports("src/lib.rs", "\npub use gev::{gev_cdf};\n", &mut before)?;
+    exports(
+        "src/lib.rs",
+        "\npub use gev::{\n gev_cdf, new_function,\n};\n",
+        &mut after,
+    )?;
+    assert_eq!(differences(&before, &after), Vec::<String>::new());
     let original = current()?;
     for key in [
         "rust:src/gev.rs:gev_cdf",
