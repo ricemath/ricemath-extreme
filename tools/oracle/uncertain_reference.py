@@ -64,6 +64,14 @@ P2 = {
     "gpd_l3": lambda _m, _s, k: (1 + k) / (3 - k),
     "gev_return_level": lambda p, m, s, k: m + s * ((-log(1 - 1 / p)) ** (-k) - 1) / k,
     "gpd_return_level": lambda p, r, u, s, k: u + s * ((p * r) ** k - 1) / k,
+    "gev_return_level_gradient_0": lambda _p, _m, _s, _k: mpf(1),
+    "gev_return_level_gradient_1": lambda p, _m, _s, k: ((-log(1 - 1 / p)) ** (-k) - 1) / k,
+    "gev_return_level_gradient_2": lambda p, _m, s, k: s * diff(
+        lambda kk: ((-log(1 - 1 / p)) ** (-kk) - 1) / kk, k, h=mpf("1e-25")),
+    "gpd_return_level_gradient_0": lambda p, r, _u, s, k: s * (p * r) ** k / r,
+    "gpd_return_level_gradient_1": lambda p, r, _u, _s, k: ((p * r) ** k - 1) / k,
+    "gpd_return_level_gradient_2": lambda p, r, _u, s, k: s * diff(
+        lambda kk: ((p * r) ** kk - 1) / kk, k, h=mpf("1e-25")),
     "gev_return_period": lambda x, m, s, k: 1 / (1 - exp(-gev_t(x, m, s, k))),
     "gpd_return_period": lambda x, r, u, s, k: (1 + k * (x - u) / s) ** (1 / k) / r,
     "gpd_mean_excess": lambda x, u, s, k: (s + k * (x - u)) / (1 - k),
@@ -83,9 +91,9 @@ def p2_rows(name: str) -> list[tuple]:
         return [(k,) for k in ks]
     if name == "gpd_variance" or name.startswith(("gev_l", "gpd_l")):
         return [(mpf("0.5"), mpf("1.5"), k) for k in ks if name.startswith("gev") or k < 1]
-    if name == "gev_return_level":
+    if name.startswith("gev_return_level"):
         return [(mpf(p), mpf("0.5"), mpf("1.5"), mpf(k)) for p in ("2.5", "50", "1000") for k in XI]
-    if name == "gpd_return_level":
+    if name.startswith("gpd_return_level"):
         return [(mpf(p), mpf(r), mpf("0.5"), mpf("1.5"), mpf(k))
                 for p in ("20", "300") for r in ("0.3", "0.9") for k in XI]
     if name == "gpd_return_period":
