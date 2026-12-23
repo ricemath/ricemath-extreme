@@ -20,12 +20,12 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::generated::consts::{EULER, ZETA};
 use crate::special::{exprel, gamma_variance_ratio, ln_gamma_1p, ln_gamma_1p_ratio, log1p_ratio};
+use crate::types::LMoments;
+use crate::uncertain::Field;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     check_correlation,
 };
-use crate::uncertain::Field;
-use crate::types::LMoments;
 use crate::{gev, gpd, lmoments, moments, return_level, threshold};
 
 const SERIES: f64 = 0.25;
@@ -898,7 +898,11 @@ fn gpd_l2_eval(v: [f64; 3]) -> Eval<3> {
     let d = 1.0 - xi;
     let e = 2.0 - xi;
     Eval {
-        g: [0.0, 1.0 / (d * e), sc * (1.0 / (d * d * e) + 1.0 / (d * e * e))],
+        g: [
+            0.0,
+            1.0 / (d * e),
+            sc * (1.0 / (d * d * e) + 1.0 / (d * e * e)),
+        ],
         lim: [NO_LIM, POS_LIM, (f64::NEG_INFINITY, 1.0)],
         seams: [None, None],
     }
@@ -958,7 +962,13 @@ fn gpd_return_level_eval(v: [f64; 5]) -> Eval<5> {
             lm * exprel(t),
             sc * lm * lm * exprel_prime(t),
         ],
-        lim: [(1.0 / r, f64::INFINITY), (1.0 / p, 1.0), NO_LIM, POS_LIM, NO_LIM],
+        lim: [
+            (1.0 / r, f64::INFINITY),
+            (1.0 / p, 1.0),
+            NO_LIM,
+            POS_LIM,
+            NO_LIM,
+        ],
         seams: [None, None],
     }
 }
@@ -1003,10 +1013,20 @@ fn gpd_return_period_eval(v: [f64; 5]) -> Eval<5> {
         -z / (w * sc),
         dl_dxi(z, xi),
     ];
-    let upper = if xi < 0.0 { thr - sc / xi } else { f64::INFINITY };
+    let upper = if xi < 0.0 {
+        thr - sc / xi
+    } else {
+        f64::INFINITY
+    };
     Eval {
         g: [t * dl[0], -t / r, t * dl[1], t * dl[2], t * dl[3]],
-        lim: [(thr, upper), (0.0, 1.0), (f64::NEG_INFINITY, x), POS_LIM, NO_LIM],
+        lim: [
+            (thr, upper),
+            (0.0, 1.0),
+            (f64::NEG_INFINITY, x),
+            POS_LIM,
+            NO_LIM,
+        ],
         seams: [None, None],
     }
 }
@@ -1014,10 +1034,19 @@ fn gpd_return_period_eval(v: [f64; 5]) -> Eval<5> {
 fn gpd_mean_excess_eval(v: [f64; 4]) -> Eval<4> {
     let [x, thr, sc, xi] = v;
     let d = 1.0 - xi;
-    let upper = if xi < 0.0 { thr - sc / xi } else { f64::INFINITY };
+    let upper = if xi < 0.0 {
+        thr - sc / xi
+    } else {
+        f64::INFINITY
+    };
     Eval {
         g: [xi / d, -xi / d, 1.0 / d, (sc + x - thr) / (d * d)],
-        lim: [(thr, upper), (f64::NEG_INFINITY, x), POS_LIM, (f64::NEG_INFINITY, 1.0)],
+        lim: [
+            (thr, upper),
+            (f64::NEG_INFINITY, x),
+            POS_LIM,
+            (f64::NEG_INFINITY, 1.0),
+        ],
         seams: [None, None],
     }
 }
@@ -1025,7 +1054,7 @@ fn gpd_mean_excess_eval(v: [f64; 4]) -> Eval<4> {
 // ---------------------------------------------------------------- part 2: public functions
 
 macro_rules! generic {
-    ($n:literal, $names:expr, $u:ident, $prop:ident, $plain:path, [$($a:ident),+], $eval:expr, $what:literal, $ex:literal) => {
+    ($n:literal, $names:expr, $u:ident, $prop:ident, $plain:path, [$($a:ident),+], $eval:expr, $what:literal, $ex:literal, $ep:literal) => {
         #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, ".")]
         ///
         /// One [`Measured`] for each real input, in the order of the plain function. The value has
@@ -1067,7 +1096,8 @@ macro_rules! generic {
         /// # Examples
         /// ```
         #[doc = concat!("use ricemath_extreme::", stringify!($prop), ";")]
-        #[doc = concat!("let r = ", stringify!($prop), "(", $ex, ");")]
+        #[doc = concat!("let r = ", stringify!($prop), "(", $ep, ").unwrap();")]
+        /// assert!(r.gradient.iter().all(|g: &f64| g.is_finite()));
         /// ```
         pub fn $prop<T: Float>(
             values: [T; $n],
@@ -1082,3 +1112,231 @@ macro_rules! generic {
         }
     };
 }
+generic!(
+    3,
+    N3,
+    gpd_variance_u,
+    gpd_variance_propagate,
+    moments::gpd_variance,
+    [loc, scale, shape],
+    gpd_variance_eval,
+    "the variance",
+    "m(0.0), m(1.0), m(0.1)",
+    "[0.0, 1.0, 0.1], [0.01; 3], None"
+);
+generic!(
+    1,
+    ["shape"],
+    gev_l_kurtosis_u,
+    gev_l_kurtosis_propagate,
+    lmoments::gev_l_kurtosis,
+    [shape],
+    gev_l_kurtosis_eval,
+    "the L-kurtosis",
+    "m(0.1)",
+    "[0.1], [0.01], None"
+);
+generic!(
+    1,
+    ["shape"],
+    gpd_l_kurtosis_u,
+    gpd_l_kurtosis_propagate,
+    lmoments::gpd_l_kurtosis,
+    [shape],
+    gpd_l_kurtosis_eval,
+    "the L-kurtosis",
+    "m(0.1)",
+    "[0.1], [0.01], None"
+);
+generic!(
+    4,
+    ["period", "loc", "scale", "shape"],
+    gev_return_level_u,
+    gev_return_level_propagate,
+    return_level::gev_return_level,
+    [period, loc, scale, shape],
+    gev_return_level_eval,
+    "the return level",
+    "m(100.0), m(0.0), m(1.0), m(0.1)",
+    "[100.0, 0.0, 1.0, 0.1], [0.01; 4], None"
+);
+generic!(
+    5,
+    ["period", "rate", "threshold", "scale", "shape"],
+    gpd_return_level_u,
+    gpd_return_level_propagate,
+    return_level::gpd_return_level,
+    [period, rate, threshold, scale, shape],
+    gpd_return_level_eval,
+    "the return level",
+    "m(100.0), m(0.5), m(0.0), m(1.0), m(0.1)",
+    "[100.0, 0.5, 0.0, 1.0, 0.1], [0.01; 5], None"
+);
+generic!(
+    4,
+    ["level", "loc", "scale", "shape"],
+    gev_return_period_u,
+    gev_return_period_propagate,
+    return_level::gev_return_period,
+    [level, loc, scale, shape],
+    gev_return_period_eval,
+    "the return period",
+    "m(3.0), m(0.0), m(1.0), m(0.1)",
+    "[3.0, 0.0, 1.0, 0.1], [0.01; 4], None"
+);
+generic!(
+    5,
+    ["level", "rate", "threshold", "scale", "shape"],
+    gpd_return_period_u,
+    gpd_return_period_propagate,
+    return_level::gpd_return_period,
+    [level, rate, threshold, scale, shape],
+    gpd_return_period_eval,
+    "the return period",
+    "m(3.0), m(0.5), m(0.0), m(1.0), m(0.1)",
+    "[3.0, 0.5, 0.0, 1.0, 0.1], [0.01; 5], None"
+);
+generic!(
+    4,
+    ["level", "threshold", "scale", "shape"],
+    gpd_mean_excess_u,
+    gpd_mean_excess_propagate,
+    threshold::gpd_mean_excess,
+    [level, threshold, scale, shape],
+    gpd_mean_excess_eval,
+    "the mean excess",
+    "m(3.0), m(0.0), m(1.0), m(0.1)",
+    "[3.0, 0.0, 1.0, 0.1], [0.01; 4], None"
+);
+
+/// The L-moments with an uncertainty: each field is a result or the reason it is unavailable.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LMomentsU<T> {
+    /// The first L-moment.
+    pub l1: Field<T>,
+    /// The second L-moment.
+    pub l2: Field<T>,
+    /// The L-skewness (the third field of [`LMoments`]).
+    pub l3: Field<T>,
+}
+
+/// The `_propagate` result of the L-moments: the gradient of each field with respect to
+/// (loc, scale, shape), or the reason it is unavailable.
+pub type LMomentsPropagated<T> = [Result<Propagated<T, 3>, Unavailable>; 3];
+
+fn lmoments_prop<T: Float>(
+    values: [T; 3],
+    sds: [T; 3],
+    corr: Option<&[[f64; 3]; 3]>,
+    plain: impl Fn([T; 3]) -> Result<LMoments<T>, Error>,
+    evals: [fn([f64; 3]) -> Eval<3>; 3],
+    propagate: bool,
+) -> Result<LMomentsPropagated<T>, UncertainError> {
+    let one = |k: usize| {
+        let pick = |v: [T; 3]| {
+            plain(v).map(|m| match k {
+                0 => m.l1,
+                1 => m.l2,
+                _ => m.l3,
+            })
+        };
+        match run(&N3, values, sds, corr, propagate, pick, evals[k]) {
+            Ok(p) => Ok(Ok(p)),
+            Err(UncertainError::Unavailable(u)) => Ok(Err(u)),
+            Err(e) => Err(e),
+        }
+    };
+    Ok([one(0)?, one(1)?, one(2)?])
+}
+
+macro_rules! lmom {
+    ($u:ident, $prop:ident, $plain:path, $e1:ident, $e2:ident, $e3:ident, $what:literal) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, ".")]
+        ///
+        /// One [`Measured`] for each input (loc, scale, shape). The values have the bits of the
+        /// plain result. A field that is unavailable at a point carries its reason; the others are
+        /// normal. Within 2 standard deviations of a limit the field has the `near_limit` warning.
+        ///
+        /// Range, Unit: as the plain function. Provenance: exact derivatives of `spec/`.
+        ///
+        /// # Errors
+        /// `Plain`, `BadStdDev`.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_extreme::uncertain::Measured;
+        #[doc = concat!("use ricemath_extreme::", stringify!($u), ";")]
+        /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(m(0.0), m(1.0), m(0.1)).unwrap();")]
+        /// assert!(r.l1.is_ok());
+        /// ```
+        pub fn $u<T: Float>(
+            loc: Measured<T>,
+            scale: Measured<T>,
+            shape: Measured<T>,
+        ) -> Result<LMomentsU<T>, UncertainError> {
+            let values = [loc.value(), scale.value(), shape.value()];
+            let sds = [loc.std_dev(), scale.std_dev(), shape.std_dev()];
+            let r = lmoments_prop(
+                values,
+                sds,
+                None,
+                |v| $plain(v[0], v[1], v[2]),
+                [$e1, $e2, $e3],
+                false,
+            )?;
+            Ok(LMomentsU {
+                l1: r[0].map(|p| p.output),
+                l2: r[1].map(|p| p.output),
+                l3: r[2].map(|p| p.output),
+            })
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", stringify!($plain), "`]: arrays of values and standard deviations, an optional correlation matrix, and the full gradient of each field.")]
+        ///
+        /// Range, Unit, Provenance: as the `_u` form.
+        ///
+        /// # Errors
+        /// `BadStdDev`, `BadCorrelation`, `Plain`.
+        ///
+        /// # Examples
+        /// ```
+        #[doc = concat!("use ricemath_extreme::", stringify!($prop), ";")]
+        #[doc = concat!("let r = ", stringify!($prop), "([0.0, 1.0, 0.1], [0.01; 3], None).unwrap();")]
+        /// assert!(r[0].is_ok());
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 3],
+            std_devs: [T; 3],
+            corr: Option<&[[f64; 3]; 3]>,
+        ) -> Result<LMomentsPropagated<T>, UncertainError> {
+            lmoments_prop(
+                values,
+                std_devs,
+                corr,
+                |v| $plain(v[0], v[1], v[2]),
+                [$e1, $e2, $e3],
+                true,
+            )
+        }
+    };
+}
+
+lmom!(
+    gev_l_moments_u,
+    gev_l_moments_propagate,
+    lmoments::gev_l_moments,
+    gev_l1_eval,
+    gev_l2_eval,
+    gev_t3_eval,
+    "the L-moments"
+);
+lmom!(
+    gpd_l_moments_u,
+    gpd_l_moments_propagate,
+    lmoments::gpd_l_moments,
+    gpd_l1_eval,
+    gpd_l2_eval,
+    gpd_t3_eval,
+    "the L-moments"
+);
