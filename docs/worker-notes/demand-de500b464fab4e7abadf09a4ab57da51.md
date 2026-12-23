@@ -21,3 +21,4 @@ The gate is building and running the SIMD feature checks; focused follow-up chec
 Final focused tests pass in 0.02 s and Clippy passes. Full default and SIMD suites have passed; waiting for the remaining cross-platform and language gate checks.
 ARM64 NEON tests passed under QEMU with and without std; validation report matches. The gate has reached the no_std host suite.
 Final edge-case check: a new export may wrap an existing export list across lines. Updated statement parsing and proved that this allowed addition preserves all existing export pins.
+- 2026-12-23T10:05:33Z launcher: no commit for 60 s; 982 s elapsed. Files changed so far: Cargo.toml, benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-de500b464fab4e7abadf09a4ab57da51.md, tests/data/plain_api.txt, tests/plain_api_unchanged.rs, tools/gate.sh, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
