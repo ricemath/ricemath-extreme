@@ -21,11 +21,17 @@ pub(crate) enum Op {
 /// The largest number of lanes in one chunk.
 const CHUNK: usize = 64;
 
+/// Tells you which kernel (code path) the batch functions use now: `"avx2"`, `"neon"` or `"scalar"`. Use it to log what your program runs on.
+///
 /// The name of the kernel in use: `"avx2"` with the feature `simd`, std and a processor with AVX2;
 /// `"neon"` with the feature on ARM64; `"scalar"` otherwise.
 ///
 /// # Usage
 /// Call this to report which lane kernel a batch function runs.
+/// # How it fits
+///
+/// It applies to [`gpd_mean_batch`](crate::batch::gpd_mean_batch), [`gpd_variance_batch`](crate::batch::gpd_variance_batch) and [`gpd_mean_excess_batch`](crate::batch::gpd_mean_excess_batch). `force_scalar_kernel` changes the choice in tests (feature `simd` only). The [SIMD](https://en.wikipedia.org/wiki/SIMD) kernels need the feature `simd`.
+///
 /// # See also
 /// - [`gpd_mean_batch`](crate::batch::gpd_mean_batch): a batch function.
 /// # Examples
@@ -45,10 +51,16 @@ pub fn batch_kernel() -> &'static str {
     }
 }
 
+/// Forces the batch functions to use the scalar kernel, or lets the program choose again. Use it in a test that compares the scalar kernel with the SIMD kernel.
+///
 /// Test hook: `true` forces the scalar kernel, `false` lets the run-time check choose again.
 ///
 /// # Usage
 /// Call this in a test to compare the scalar kernel with the SIMD kernel. Results have the same bits.
+/// # How it fits
+///
+/// [`batch_kernel`](crate::batch::batch_kernel) reports the kernel in use. The results of both kernels have the same bits. See [SIMD](https://en.wikipedia.org/wiki/SIMD).
+///
 /// # See also
 /// - [`batch_kernel`]: the name of the kernel in use.
 /// # Examples

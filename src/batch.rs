@@ -69,10 +69,16 @@ fn check_lengths<T, const N: usize>(
     Ok(())
 }
 
+/// Computes [`gpd_mean`](crate::moments::gpd_mean) for many sets of numbers in one call. Use it when you have a table of GPD curves.
+///
 /// [`gpd_mean`](crate::gpd_mean) for each lane.
 ///
 /// # Usage
 /// Pass equal-length slices. The output holds the scalar result for each lane.
+/// # How it fits
+///
+/// The result of each lane is the same as the scalar call. [`gpd_variance_batch`] and [`gpd_mean_excess_batch`] work in the same way. [`batch_kernel`] tells you which kernel runs.
+///
 /// # See also
 /// - [`crate::gpd_mean`]: the scalar function.
 ///
@@ -110,10 +116,16 @@ pub fn gpd_mean_batch<T: Float>(
     Ok(())
 }
 
+/// Computes [`gpd_variance`](crate::moments::gpd_variance) for many sets of numbers in one call. Use it when you have a table of GPD curves.
+///
 /// [`gpd_variance`](crate::gpd_variance) for each lane.
 ///
 /// # Usage
 /// Inputs and output as [`gpd_mean_batch`].
+/// # How it fits
+///
+/// The result of each lane is the same as the scalar call. [`gpd_mean_batch`] and [`gpd_mean_excess_batch`] work in the same way.
+///
 /// # See also
 /// - [`crate::gpd_variance`]: the scalar function.
 ///
@@ -150,10 +162,16 @@ pub fn gpd_variance_batch<T: Float>(
     Ok(())
 }
 
+/// Computes [`gpd_mean_excess`](crate::threshold::gpd_mean_excess) for many sets of numbers in one call. Use it when you have a table of GPD curves and levels.
+///
 /// [`gpd_mean_excess`](crate::gpd_mean_excess) for each lane.
 ///
 /// # Usage
 /// Inputs and output as [`gpd_mean_batch`].
+/// # How it fits
+///
+/// The result of each lane is the same as the scalar call. [`gpd_mean_batch`] and [`gpd_variance_batch`] work in the same way.
+///
 /// # See also
 /// - [`crate::gpd_mean_excess`]: the scalar function.
 ///

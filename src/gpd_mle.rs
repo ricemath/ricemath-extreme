@@ -77,6 +77,8 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
     }
 }
 
+/// Finds the GPD curve that makes the values above your threshold most likely. Use it when you have enough data and want the best fit.
+///
 /// Fit a GPD by maximizing `sum(-ln(scale) - (1 + xi) z log1p_ratio(xi z))`.
 ///
 /// # Usage
@@ -103,6 +105,10 @@ fn ratio_derivatives<T: Float>(u: T, r: T) -> (T, T) {
 /// assert_eq!(fit.loc, 0.0);
 /// assert!(fit.scale > 0.0 && fit.shape.is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// This is [maximum likelihood](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation) with a damped [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization). [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) is quicker and a good check. Use [`mean_excess`](crate::threshold::mean_excess) to choose the threshold first, and use the fitted numbers in [`gpd_return_level`](crate::return_level::gpd_return_level). For block maxima, call [`gev_fit_mle`](crate::gev_mle::gev_fit_mle).
 ///
 /// # See also
 ///
@@ -163,6 +169,8 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
     })
 }
 
+/// Gives the best log-likelihood that a GPD can reach when you fix the shape and let the scale vary. Use it to explore how the fit changes with the shape.
+///
 /// Maximize the fixed-shape GPD likelihood over log scale; return `[scale_hat, l_p]`.
 /// # Usage
 /// Pass nonconstant observations as for [`gpd_fit_mle`], and finite unitless shape.
@@ -178,6 +186,10 @@ pub fn gpd_fit_mle<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
 /// assert!((p[0] - 1.5).abs() < 1e-12);
 /// # Ok::<(), ricemath_extreme::Error>(())
 /// ```
+/// # How it fits
+///
+/// It is a step toward a confidence interval for the shape: [`gpd_shape_profile_interval`] calls it. [`gpd_fit_mle`] lets the shape vary too. This is the [profile likelihood](https://en.wikipedia.org/wiki/Profile_likelihood).
+///
 /// # See also
 /// [`gpd_fit_mle`], [`gpd_shape_profile_interval`], [`crate::gpd_log_likelihood`].
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; shape dimensionless; log likelihood depends on U. Provenance: `spec/gpd_profile.yaml` (read status there).
@@ -229,6 +241,8 @@ fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Gives a range of shapes that fit your data nearly as well as the best shape. Use it to see how sure you can be about the tail.
+///
 /// Return the shape endpoints with profile likelihood-ratio deviance `critical`.
 /// # Usage
 /// Inputs follow [`gpd_fit_mle`]; `critical` is finite and positive, typically a
@@ -243,6 +257,10 @@ fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
 /// use ricemath_extreme::gpd_mle::gpd_shape_profile_interval;
 /// assert!(gpd_shape_profile_interval(&[1.0_f64; 3], 0.0, 3.84).is_err());
 /// ```
+/// # How it fits
+///
+/// It builds on [`gpd_profile_log_likelihood`] and starts from the fit of [`gpd_fit_mle`]. The `critical` value is usually a quantile of the [chi-squared distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution) with one degree of freedom, such as 3.84. The method is a [likelihood-ratio test](https://en.wikipedia.org/wiki/Likelihood-ratio_test) read as an interval.
+///
 /// # See also
 /// [`gpd_profile_log_likelihood`], [`gpd_fit_mle`].
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: data and threshold in U; critical deviance and returned shape bounds dimensionless. Provenance: `spec/gpd_profile.yaml` (read status there).

@@ -80,6 +80,8 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
     })
 }
 
+/// Gives the L-moments of a GEV curve: the centre, the spread and the lopsidedness. Use it to compare a curve with the L-moments of your data.
+///
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GEV distribution.
 ///
 /// # Usage
@@ -105,6 +107,10 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 /// assert!((m.l2 - ln2).abs() <= 8.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`sample_l_moments`](crate::sample::sample_l_moments) gives the same four numbers for your data, and [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) finds the curve whose [L-moments](https://en.wikipedia.org/wiki/L-moment) match them. [`gev_mean`](crate::moments::gev_mean) gives only the mean, which is `l1`. [`gev_l_kurtosis`] adds the fourth number. [`gpd_l_moments`] is the twin for values above a threshold.
+///
 /// # See also
 ///
 /// [`crate::gev_mean`] returns only the mean, equal to l1.
@@ -127,6 +133,8 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     moments_of(l1, l2, t3)
 }
 
+/// Gives the L-moments of a GPD curve: the centre, the spread and the lopsidedness. Use it to compare a curve with the L-moments of your data.
+///
 /// The L-moments `l1`, `l2`, `l3` and the L-skewness `t3` of the GPD distribution.
 ///
 /// # Usage
@@ -154,6 +162,10 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// assert_eq!(m.l3.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`sample_l_moments`](crate::sample::sample_l_moments) gives the same four numbers for your data, and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) finds the curve whose [L-moments](https://en.wikipedia.org/wiki/L-moment) match them. [`gpd_mean`](crate::moments::gpd_mean) gives only the mean, which is `l1`. [`gpd_l_kurtosis`] adds the fourth number. [`gev_l_moments`] is the twin for block maxima.
+///
 /// # See also
 ///
 /// [`crate::gpd_mean`] returns only the mean, equal to l1.
@@ -174,6 +186,8 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
     moments_of(l1, l2, t3)
 }
 
+/// Gives the L-kurtosis `t4` of a GEV curve: a number for how heavy its tails are. Use it with the L-skewness to check a fit.
+///
 /// Returns the L-kurtosis `t4` of the GEV distribution.
 ///
 /// # Usage
@@ -192,6 +206,10 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 /// use ricemath_extreme::lmoments::gev_l_kurtosis;
 /// assert!((gev_l_kurtosis(0.0_f64).unwrap() - (16.0 - 10.0 * 3.0_f64.log2())).abs() < 1e-14);
 /// ```
+///
+/// # How it fits
+///
+/// [`gev_l_moments`] gives `l1`, `l2`, `l3` and `t3`. Together with `t4` they describe the curve well. [`gpd_l_kurtosis`] is the twin for values above a threshold. See [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) and [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
 /// # See also
 ///
@@ -214,6 +232,8 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     value((T::from_f64(5.0) * a4 - T::from_f64(10.0) * a3 + T::from_f64(6.0) * a2) / a2)
 }
 
+/// Gives the L-kurtosis `t4` of a GPD curve: a number for how heavy its tail is. Use it with the L-skewness to check a fit.
+///
 /// Returns the L-kurtosis `t4` of the GPD distribution.
 ///
 /// # Usage
@@ -232,6 +252,10 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 /// use ricemath_extreme::lmoments::gpd_l_kurtosis;
 /// assert!((gpd_l_kurtosis(0.0_f64).unwrap() - 1.0 / 6.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`gpd_l_moments`] gives `l1`, `l2`, `l3` and `t3`. Together with `t4` they describe the curve well. [`gev_l_kurtosis`] is the twin for block maxima. See [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) and [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
 /// # See also
 ///

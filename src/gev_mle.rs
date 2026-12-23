@@ -119,6 +119,8 @@ fn evaluate_values<T: Float>(
     value.is_finite().then_some((value, g, h))
 }
 
+/// Finds the GEV curve that makes your block maxima most likely. Use it when you have enough data and want the best fit.
+///
 /// Fit block maxima by maximizing `sum(-ln(scale) - (1 + xi) L - exp(-L))`,
 /// where `L = log1p(xi * z) / xi` and `z = (x - loc) / scale`, continued at zero.
 ///
@@ -144,6 +146,10 @@ fn evaluate_values<T: Float>(
 /// // The fitted scale is positive and below the sample range.
 /// assert!(fit.scale > 0.0 && fit.scale < 20.0);
 /// ```
+///
+/// # How it fits
+///
+/// This is [maximum likelihood](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation) with a damped [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization). [`gev_fit_pwm`] is quicker and a good check, and its result is the start of this search for sorted data. Use the fitted numbers in [`gev_return_level`](crate::return_level::gev_return_level) or [`gev_cdf`](crate::gev::gev_cdf). For values above a threshold, call [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle).
 ///
 /// # See also
 ///

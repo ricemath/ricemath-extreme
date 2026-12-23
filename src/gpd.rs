@@ -61,7 +61,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
     Ok(Support::Inside(z * log1p_ratio(u)))
 }
 
-/// The GPD probability density at `x`.
+/// Gives the height of the GPD curve at `x` for values above the threshold `loc`: how tightly the probability is packed near `x`. Use it to draw the curve.
 ///
 /// # Usage
 ///
@@ -86,6 +86,10 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 /// assert!((d - 0.5).abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`gpd_cdf`] to turn the curve into probabilities, and [`gpd_ln_pdf`] to add the scores of many values. [`gev_pdf`](crate::gev::gev_pdf) is the matching curve for block maxima. The curve belongs to the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
+///
 /// # See also
 ///
 /// [`gpd_ln_pdf`] returns the natural log density.
@@ -100,7 +104,7 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
-/// The natural logarithm of the GPD probability density at `x`.
+/// Gives the natural logarithm of the GPD density at `x`. Use it when you add the scores of many values: the logarithm stays finite far out in the tail.
 ///
 /// # Usage
 ///
@@ -126,6 +130,10 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert!(v.abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gpd_log_likelihood`](crate::likelihood::gpd_log_likelihood) adds these logarithms for a whole sample, and [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) makes that sum as large as it can. The sum is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood) of the sample. For the density itself, call [`gpd_pdf`].
+///
 /// # See also
 ///
 /// [`gpd_pdf`] returns density.
@@ -142,6 +150,8 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
     }
 }
 
+/// Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
+///
 /// The GPD distribution function `P(X <= x) = -exp_m1(-L)`.
 ///
 /// # Usage
@@ -167,6 +177,10 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 /// assert!(p.abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// [`gpd_sf`] gives the chance above `x`, and [`gpd_quantile`] goes from a chance back to a level. [`gev_cdf`](crate::gev::gev_cdf) is the twin for block maxima. The function is the [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
+///
 /// # See also
 ///
 /// [`gpd_sf`] computes the upper tail directly.
@@ -182,6 +196,8 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
+///
 /// The GPD survival function `P(X > x) = exp(-L)`.
 ///
 /// # Usage
@@ -207,6 +223,10 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// assert!((q - 1.0).abs() <= f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the upper tail of [`gpd_cdf`]. Multiply it by the rate of exceedance to get the chance for one observation; [`gpd_return_level`](crate::return_level::gpd_return_level) does this for a return period. The function is the [survival function](https://en.wikipedia.org/wiki/Survival_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
+///
 /// # See also
 ///
 /// [`gpd_cdf`] computes the lower tail.
@@ -222,6 +242,8 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you which value an excess stays below with probability `p`. Use it to go from a chance back to a level.
+///
 /// The GPD quantile: the `x` with `cdf(x) = p`.
 ///
 /// # Usage
@@ -246,6 +268,10 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// let x = gpd_quantile(1.0_f64, 0.0, 1.0, -0.5).unwrap();
 /// assert!((x - 2.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// It undoes [`gpd_cdf`]. [`gpd_return_level`](crate::return_level::gpd_return_level) uses the same idea with a return period and a rate. [`gev_quantile`](crate::gev::gev_quantile) is the twin for block maxima. The function is the [quantile function](https://en.wikipedia.org/wiki/Quantile_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 ///
 /// # See also
 ///
