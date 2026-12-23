@@ -378,18 +378,43 @@ fn given_scope_document_when_compared_then_every_public_function_is_classified()
     let document = fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/uncertainty-scope.md"),
     )?;
-    for key in signatures()?
-        .keys()
-        .filter(|key| key.starts_with("rust:") || key.starts_with("trait:"))
+    for (key, signature) in signatures()?
+        .iter()
+        .filter(|(key, _)| key.starts_with("rust:") || key.starts_with("trait:"))
     {
-        let row = document
+        let prefix = format!("| `{key}` |");
+        let rows: Vec<_> = document
             .lines()
-            .find(|line| line.starts_with(&format!("| `{key}` |")));
-        let row = row.ok_or_else(|| format!("scope table missing {key}"))?;
-        assert!(
-            row.contains("| in scope |") || row.contains("| out: "),
-            "unclassified {key}"
-        );
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        assert_eq!(rows.len(), 1, "scope row missing or duplicated for {key}");
+        for row in rows {
+            let fields: Vec<_> = row.split('|').map(str::trim).collect();
+            assert_eq!(fields.len(), 6, "malformed scope row {key}");
+            let decision = fields.get(2).ok_or("missing decision")?;
+            assert!(
+                *decision == "in scope"
+                    || decision
+                        .strip_prefix("out: ")
+                        .is_some_and(|reason| !reason.trim().is_empty()),
+                "unclassified {key}"
+            );
+            let scalar = key.starts_with("rust:")
+                && signature.starts_with("<T:Float>")
+                && signature
+                    .split("->")
+                    .next()
+                    .is_some_and(|inputs| !inputs.contains('['));
+            assert_eq!(*decision == "in scope", scalar, "incorrect scope for {key}");
+            assert!(
+                fields.get(3).is_some_and(|limits| !limits.is_empty()),
+                "limits missing {key}"
+            );
+            assert!(
+                fields.get(4).is_some_and(|seams| !seams.is_empty()),
+                "seams missing {key}"
+            );
+        }
     }
     Ok(())
 }
