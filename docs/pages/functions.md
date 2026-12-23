@@ -54,9 +54,9 @@ If your measurements are in metres, the average value above the chosen level of 
 - **[Return level](https://en.wikipedia.org/wiki/Return_period):** the level that goes with a return period.
 - **<abbr title="The fraction of observations above the threshold.">Rate</abbr>:** the share of your observations that are above the threshold. It is above 0 and at most 1.
 - **[Log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function):** a score of how well a curve fits your data. A higher score is a better fit.
-- **[L-moments](https://en.wikipedia.org/wiki/L-moment):** a few numbers that sum up a sample. Odd large values disturb them less than they disturb the usual [moments](https://en.wikipedia.org/wiki/Moment_(mathematics)).
+- **[L-moments](https://en.wikipedia.org/wiki/L-moment):** a few numbers that sum up a [sample](https://en.wikipedia.org/wiki/Sample_(statistics)). Odd large values disturb them less than they disturb the usual [moments](https://en.wikipedia.org/wiki/Moment_(mathematics)).
 - **[PWM (probability-weighted moments)](https://en.wikipedia.org/wiki/Probability-weighted_moment):** a way to fit a curve from the L-moments.
-- **[Maximum likelihood](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation):** a way to fit a curve by looking for the numbers with the best log-likelihood score.
+- **[Maximum likelihood (MLE)](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation):** a way to fit a curve by looking for the numbers with the best log-likelihood score.
 - **[Mean excess](https://en.wikipedia.org/wiki/Mean_excess_function):** the average of the excesses above a threshold. You use it to choose a threshold.
 - **[Sorted data](https://en.wikipedia.org/wiki/Sorting_algorithm):** values in ascending order, smallest first.
 
