@@ -310,3 +310,5 @@ macro_rules! grad_fn {
         measured_p! { $p32, f32, $cp, conv_many_p, $n, [$a => "first", $b => "scale", $c => "shape"] }
     };
 }
+
+include!("uncertain_invocations.rs");
