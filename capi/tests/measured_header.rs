@@ -13,7 +13,12 @@ fn scratch(name: &str) -> std::io::Result<PathBuf> {
 }
 
 /// Compiles and runs `source` with `compiler` and `flags`; returns whether both steps succeed.
-fn build_and_run(compiler: &str, flags: &[&str], name: &str, source: &str) -> std::io::Result<bool> {
+fn build_and_run(
+    compiler: &str,
+    flags: &[&str],
+    name: &str,
+    source: &str,
+) -> std::io::Result<bool> {
     let ext = if compiler == "cc" { "c" } else { "cpp" };
     let src = scratch(&format!("{name}.{ext}"))?;
     let exe = scratch(name)?;
@@ -78,7 +83,10 @@ fn shared_types_coexist_in_c_and_cpp() -> std::io::Result<()> {
         .enumerate()
         {
             let name = format!("coexist_{}_{index}", compiler.len());
-            assert!(build_and_run(compiler, &[flags], &name, &coexist(a, b))?, "{compiler} {a} {b}");
+            assert!(
+                build_and_run(compiler, &[flags], &name, &coexist(a, b))?,
+                "{compiler} {a} {b}"
+            );
         }
     }
     Ok(())
@@ -106,7 +114,9 @@ fn optional_header_is_packaged_and_symbols_checked() -> std::io::Result<()> {
     assert!(workflow.contains("ricemath_extreme_uncertain.h"));
     assert!(workflow.contains("grep -q \"include/$LIB_UNCERTAIN_HEADER\" listing.txt"));
     let gate = std::fs::read_to_string(root().join("tools/gate.sh"))?;
-    assert!(gate.contains("capi/include/ricemath_extreme.h capi/include/ricemath_extreme_uncertain.h"));
+    assert!(
+        gate.contains("capi/include/ricemath_extreme.h capi/include/ricemath_extreme_uncertain.h")
+    );
     let header = std::fs::read_to_string(root().join("capi/include/ricemath_extreme_uncertain.h"))?;
     assert!(header.contains("const char *rm_extreme_note_text(int32_t note);"));
     Ok(())

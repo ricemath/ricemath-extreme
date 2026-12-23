@@ -221,7 +221,11 @@ fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result
             .replace("pyrmathroots", "pyrmathextreme")
             .replace("catalog_results", "fixture_results");
         // The optional measured header ships beside the plain header: three documented additions.
-        let expected = if name == "c-release.yml" { with_optional_header(&expected) } else { expected };
+        let expected = if name == "c-release.yml" {
+            with_optional_header(&expected)
+        } else {
+            expected
+        };
         assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
     }
     let source = read_repo("docs/sources/ci-template/wheels.yml")?;

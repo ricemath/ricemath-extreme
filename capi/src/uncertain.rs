@@ -38,7 +38,7 @@ pub fn note_code(kind: i32, position: Option<i32>) -> i32 {
     position.map_or(kind, |p| kind + 256 * (p + 1))
 }
 
-/// Returns static text for a note: no issue, near_limit or unavailable, with the input position.
+/// Returns static text for a note: no issue, `near_limit` or unavailable, with the input position.
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_note_text(note: i32) -> *const c_char {
@@ -95,7 +95,13 @@ pub fn check_std_dev<T: Float>(m: &RmMeasured<T>, position: i32) -> Result<(), F
 pub unsafe fn stage_out<T: Float>(out: *mut RmMeasuredOut<T>, value: T, std_dev: T, note: i32) {
     if !out.is_null() {
         // SAFETY: the caller guarantees `out` is valid and exclusive when nonnull.
-        unsafe { out.write(RmMeasuredOut { value, std_dev, note }) };
+        unsafe {
+            out.write(RmMeasuredOut {
+                value,
+                std_dev,
+                note,
+            });
+        }
     }
 }
 
@@ -110,7 +116,9 @@ mod tests {
     use super::*;
     fn text(note: i32) -> &'static str {
         // SAFETY: the function returns a static NUL-terminated string.
-        unsafe { CStr::from_ptr(rm_extreme_note_text(note)) }.to_str().unwrap_or("")
+        unsafe { CStr::from_ptr(rm_extreme_note_text(note)) }
+            .to_str()
+            .unwrap_or("")
     }
     #[test]
     fn layouts() {
@@ -133,13 +141,36 @@ mod tests {
     }
     #[test]
     fn bad_std_dev_leaves_output() {
-        let mut out = RmMeasuredOut { value: 123.0_f64, std_dev: 123.0, note: 99 };
+        let mut out = RmMeasuredOut {
+            value: 123.0_f64,
+            std_dev: 123.0,
+            note: 99,
+        };
         for s in [-1.0, f64::INFINITY, f64::NAN] {
-            let m = RmMeasured { value: 1.0, std_dev: s };
+            let m = RmMeasured {
+                value: 1.0,
+                std_dev: s,
+            };
             assert_eq!(check_std_dev(&m, 2).map_err(|f| f.code), Err(7 + 256 * 3));
-            assert_eq!(out, RmMeasuredOut { value: 123.0, std_dev: 123.0, note: 99 });
+            assert_eq!(
+                out,
+                RmMeasuredOut {
+                    value: 123.0,
+                    std_dev: 123.0,
+                    note: 99
+                }
+            );
         }
-        assert!(check_std_dev(&RmMeasured { value: 1.0, std_dev: 0.0_f64 }, 0).is_ok());
+        assert!(
+            check_std_dev(
+                &RmMeasured {
+                    value: 1.0,
+                    std_dev: 0.0_f64
+                },
+                0
+            )
+            .is_ok()
+        );
         // SAFETY: out is a live exclusive output.
         unsafe { stage_out(&raw mut out, 1.0, 2.0, 257) };
         assert_eq!(out.note, 257);
