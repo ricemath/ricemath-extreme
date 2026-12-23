@@ -28,30 +28,36 @@ static int failures = 0;
 static const entry T64[] = { LIST(E64) { 0, 0, 0, 0, 0, 0 } };
 static const entry T32[] = { LIST(E32) { 0, 0, 0, 0, 0, 0 } };
 
-/* Maps a row name and output to the entry name and output index; returns 0 when not a call row. */
-static const entry *find(const entry *table, const char *row, int *k) {
+/* Maps a row name and output to its entry; sets k to the output index of a three-output call. */
+static const entry *by_name(const entry *table, const char *name, size_t len) {
   const entry *e;
+  for (e = table; e->name; e++) if (strlen(e->name) == len && strncmp(e->name, name, len) == 0) return e;
+  return 0;
+}
+static const entry *find(const entry *table, const char *row, int *k) {
   size_t len = strlen(row);
+  char moments[32];
+  const entry *e;
   *k = 0;
-  if (len > 2 && row[len - 2] == '_' && (row[len - 1] >= '0' && row[len - 1] <= '2')) {
-    *k = row[len - 1] - '0'; len -= 2;
-  } else if (len > 2 && row[len - 2] == 'l' && row[len - 1] >= '1' && row[len - 1] <= '3' && strstr(row, "_l") == row + len - 3 - 0 + 0) {
-    *k = row[len - 1] - '1'; len -= 1;
+  if ((e = by_name(table, row, len)) != 0) return e;
+  if (len > 2 && row[len - 2] == '_' && row[len - 1] >= '0' && row[len - 1] <= '2') {
+    *k = row[len - 1] - '0';
+    return by_name(table, row, len - 2);
   }
-  for (e = table; e->name; e++) {
-    size_t n = strlen(e->name);
-    if (e->kind == 1 && len == strlen(row) - 1 && strncmp(row, e->name, 7) == 0 && strncmp(row + 4, "l", 1) == 0) return e;
-    if (n == len && strncmp(e->name, row, len) == 0) return e;
+  if (len == 6 && row[4] == 'l' && row[5] >= '1' && row[5] <= '3') {
+    *k = row[5] - '1';
+    memcpy(moments, row, 4); strcpy(moments + 4, "l_moments");
+    return by_name(table, moments, strlen(moments));
   }
   return 0;
 }
 
-#define SUITE(T, SFX, MT, MO, TOL, TABLE) \
+#define SUITE(T, SFX, MT, MO, LMT, TOL, TABLE) \
 static int plain_value_##SFX(const entry *e, const T *v, T *out) { \
   rm_extreme_error_detail d; int32_t r; \
   if (e->kind == 1) { \
-    rm_extreme_l_moments##SFX##_t s; \
-    r = ((int32_t (*)(T, T, T, rm_extreme_l_moments##SFX##_t *, rm_extreme_error_detail *))e->plain)(v[0], v[1], v[2], &s, &d); \
+    LMT s; \
+    r = ((int32_t (*)(T, T, T, LMT *, rm_extreme_error_detail *))e->plain)(v[0], v[1], v[2], &s, &d); \
     out[0] = s.l1; out[1] = s.l2; out[2] = s.l3; return r; } \
   if (e->kind == 2) { \
     if (e->nin == 4) r = ((int32_t (*)(T, T, T, T, T *, T *, T *, rm_extreme_error_detail *))e->plain)(v[0], v[1], v[2], v[3], out, out + 1, out + 2, &d); \
@@ -115,10 +121,8 @@ static int replay_##SFX(const char *path) { \
   fclose(f); return rows; \
 }
 
-typedef rm_extreme_l_moments rm_extreme_l_moments_t;
-typedef struct { float l1, l2, l3, t3; } rm_extreme_l_moments_f32_t;
-SUITE(double, 64, rm_measured, rm_measured_out, 1e-9, T64)
-SUITE(float, 32, rm_measured_f32, rm_measured_out_f32, 2e-5, T32)
+SUITE(double, 64, rm_measured, rm_measured_out, rm_extreme_l_moments, 1e-9, T64)
+SUITE(float, 32, rm_measured_f32, rm_measured_out_f32, rm_extreme_l_moments_f32, 2e-5, T32)
 
 #define SENT_V 123.5
 static void edge_cases(void) {
