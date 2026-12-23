@@ -787,6 +787,88 @@ Each also has a `_propagate` form. It takes arrays of values and standard deviat
 
 **In plain words:** Same as [gpd_mean_u](#gpd_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
 
+- gpd_variance_u, gev_l_moments_u, gpd_l_moments_u, gev_l_kurtosis_u, gpd_l_kurtosis_u, gev_return_level_u, gpd_return_level_u, gev_return_period_u, gpd_return_period_u, gpd_mean_excess_u: the same uncertain form for the variance, L-moments, return levels, return periods and mean excess. Each also has a `_propagate` form. The `near_limit` warning names an input whose value plus or minus 2 standard deviations leaves its range.
+
+### gev_l_kurtosis_propagate
+
+**In plain words:** Same as [gev_l_kurtosis_u](#gev_l_kurtosis_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_l_kurtosis_u
+
+**In plain words:** Same as [gev_l_kurtosis](#gev_l_kurtosis), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_l_moments_propagate
+
+**In plain words:** Same as [gev_l_moments_u](#gev_l_moments_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_l_moments_u
+
+**In plain words:** Same as [gev_l_moments](#gev_l_moments), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_return_level_propagate
+
+**In plain words:** Same as [gev_return_level_u](#gev_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_return_level_u
+
+**In plain words:** Same as [gev_return_level](#gev_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gev_return_period_propagate
+
+**In plain words:** Same as [gev_return_period_u](#gev_return_period_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gev_return_period_u
+
+**In plain words:** Same as [gev_return_period](#gev_return_period), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_l_kurtosis_propagate
+
+**In plain words:** Same as [gpd_l_kurtosis_u](#gpd_l_kurtosis_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_l_kurtosis_u
+
+**In plain words:** Same as [gpd_l_kurtosis](#gpd_l_kurtosis), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_l_moments_propagate
+
+**In plain words:** Same as [gpd_l_moments_u](#gpd_l_moments_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_l_moments_u
+
+**In plain words:** Same as [gpd_l_moments](#gpd_l_moments), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_mean_excess_propagate
+
+**In plain words:** Same as [gpd_mean_excess_u](#gpd_mean_excess_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_mean_excess_u
+
+**In plain words:** Same as [gpd_mean_excess](#gpd_mean_excess), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_return_level_propagate
+
+**In plain words:** Same as [gpd_return_level_u](#gpd_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_return_level_u
+
+**In plain words:** Same as [gpd_return_level](#gpd_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_return_period_propagate
+
+**In plain words:** Same as [gpd_return_period_u](#gpd_return_period_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_return_period_u
+
+**In plain words:** Same as [gpd_return_period](#gpd_return_period), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpd_variance_propagate
+
+**In plain words:** Same as [gpd_variance_u](#gpd_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpd_variance_u
+
+**In plain words:** Same as [gpd_variance](#gpd_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
