@@ -19,6 +19,7 @@ internal static class Program
         Run("fixture replay", () => Replay(stream));
         Run("error details", ErrorDetails);
         Run("loader message", LoaderMessage);
+        Run("page example", PageExample);
         Run("four threads", Threads);
         Console.WriteLine(failures == 0 ? "C# tests: all passed" : $"C# tests: {failures} failed");
         return failures == 0 ? 0 : 1;
@@ -187,6 +188,17 @@ internal static class Program
     {
         string message = Loader.MissingMessage();
         Check(message.Contains("RICEMATH_EXTREME_LIB", StringComparison.Ordinal) && message.Contains(Loader.FileName, StringComparison.Ordinal), "message");
+    }
+
+    // Given the example of the page, when it runs, then it prints the output that the page shows.
+    private static void PageExample()
+    {
+        string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+        double level = Extreme.GevReturnLevel(100.0, 10.0, 2.0, 0.1);
+        double chance = Extreme.GevSf(level, 10.0, 2.0, 0.1);
+        string text = "return level: " + level.ToString("F6", CultureInfo.InvariantCulture)
+            + "\nexceedance probability: " + chance.ToString("F6", CultureInfo.InvariantCulture);
+        Check(readme.Contains(text, StringComparison.Ordinal), "page output differs: " + text);
     }
 
     // Given 4 threads, when each calls the library, then every result equals the single thread result.
