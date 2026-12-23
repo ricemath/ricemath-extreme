@@ -11,3 +11,4 @@ The 50-digit audit generator covers zero ratios, gamma series, gradient series, 
 Focused Rust checks pass (3 tests, 0.02 s). Benchmark selects gev_cdf, gev_sf and gpd_mean_excess by scalar call counts in existing Rust tests/examples (26, 20, 18).
 Recorded six release benchmark measurements (10.78–96.76 ns/call). Library sources remain unchanged; running the complete configured gate next.
 Clippy, Ruff, page checks and focused compatibility tests pass; the full gate is running. Reviewing generated seam values for cancellation and coverage gaps.
+Full gate passed prerequisite, package, fixture, spec, documentation, format and Clippy stages. Replaced cancellation-prone zero-shape variance differentiation with its convergent zeta series before final audit generation.

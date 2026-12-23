@@ -30,7 +30,10 @@ def mean(k: Number) -> Number:
 
 def variance(k: Number) -> Number:
     """Evaluate the standard GEV variance, continued at zero."""
-    return (mp.gamma(1 - 2 * k) - mp.gamma(1 - k) ** 2) / k**2 if k else mp.pi**2 / 6
+    if abs(k) < mp.mpf(".25"):
+        ratio = mp.fsum(mp.zeta(n) * (2**n - 2) * k ** (n - 2) / n for n in range(2, 82))
+        return mp.exp(2 * mp.loggamma(1 - k)) * ratio * exprel(k * k * ratio)
+    return (mp.gamma(1 - 2 * k) - mp.gamma(1 - k) ** 2) / k**2
 
 
 def distribution(family: str, kind: str, x: Number, k: Number) -> Number:
@@ -143,7 +146,7 @@ def classify_return(name: str) -> tuple[str, str]:
         return return_limits(name), "Z, R"
     if name.endswith("_return_period"):
         extra = "; 0 < rate <= 1; level >= threshold" if name.startswith("gpd") else ""
-        return base + extra + "; positive survival and finite reciprocal", "Z, S"
+        return base + extra + "; positive survival and finite reciprocal", "Z, S, T"
     message = f"Unknown return function: {name}"
     raise ValueError(message)
 
@@ -339,7 +342,7 @@ def generate() -> None:
         "G is abs(shape)=1/4 in the GEV mean, variance and L-moments. L1 shares the mean",
         "row; t3 does not use gamma and has zero step and equal slopes. GEV variance's",
         "log-gamma(-2*shape) call occurs only outside this interval, so there is no extra",
-        "switch at abs(shape)=1/8. The 60-term series uses the stored f64 Euler/zeta values.",
+        "switch at abs(shape)=1/8. The series through degree 60 uses stored f64 Euler/zeta values.",
         "H is abs(u)=1/2 in the gradient's 18-term delta_h series,",
         "where u=-shape*ln(-ln(1-1/period))",
         "for GEV and u=shape*ln(period*rate) for GPD. Multiply the H step and slopes by",
@@ -369,6 +372,9 @@ def generate() -> None:
         "T is the GPD threshold x=loc. The density has step 1/scale; its right slope is",
         "-(1+shape)/scale^2 and its left slope is 0. CDF/sf have zero step and slopes",
         "0 and +/-1/scale. Log density has an error on the left, not a finite step.",
+        "For gpd_return_period the threshold value is 1/rate and the right level slope is",
+        "1/(rate*scale), both 2 and 1 respectively at rate .5 and scale 2. The left side",
+        "is an invalid-input error, so no two-sided numerical step exists.",
         "",
         "The next numbers evaluate these limits at scale 2, with shape stated per row.",
         "",

@@ -73,8 +73,8 @@ the `_f32` suffix selects f32, and error/version functions are helpers.
 | `rust:src/return_level.rs:gev_return_level_variance` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/return_level.rs:gpd_return_level_gradient` | in scope | finite inputs; scale > 0; period > 0; 0 < rate <= 1; period*rate >= 1 | Z, R, H (each gradient component) |
 | `rust:src/return_level.rs:gpd_return_level_variance` | out: array or sample input | See the function's Rust documentation. | not applicable |
-| `rust:src/return_level.rs:gev_return_period` | in scope | finite inputs; scale > 0; positive survival and finite reciprocal | Z, S |
-| `rust:src/return_level.rs:gpd_return_period` | in scope | finite inputs; scale > 0; 0 < rate <= 1; level >= threshold; positive survival and finite reciprocal | Z, S |
+| `rust:src/return_level.rs:gev_return_period` | in scope | finite inputs; scale > 0; positive survival and finite reciprocal | Z, S, T |
+| `rust:src/return_level.rs:gpd_return_period` | in scope | finite inputs; scale > 0; 0 < rate <= 1; level >= threshold; positive survival and finite reciprocal | Z, S, T |
 | `rust:src/return_level.rs:gev_return_level_interval` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/return_level.rs:gpd_return_level_interval` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/sample.rs:sample_l_moments` | out: array or sample input | See the function's Rust documentation. | not applicable |
@@ -128,7 +128,7 @@ shape derivatives quantify the shape-zero branch of the public formulas.
 | gpd_return_level | 0.0 | 15.303923994999 | 15.303923994999 | corner |
 | gpd_return_period | 0.0 | -2.718281828459 | -2.718281828459 | corner |
 | gev_mean | 0.0 | 1.9781119906559 | 1.9781119906559 | corner |
-| gev_variance | 0.0 | -1.1805916207174e+21 | -1.1805916207174e+21 | corner |
+| gev_variance | 0.0 | 17.212308914197 | 17.212308914197 | corner |
 
 For gev_l_moments, l1 uses gev_mean above. At zero the standard l2 is ln(2),
 t3 is 2*ln(3)/ln(2)-3 and l3=l2*t3; all four shape branches have zero step
@@ -145,7 +145,7 @@ and identical left/right derivatives. Their derivatives at scale 2 follow below.
 G is abs(shape)=1/4 in the GEV mean, variance and L-moments. L1 shares the mean
 row; t3 does not use gamma and has zero step and equal slopes. GEV variance's
 log-gamma(-2*shape) call occurs only outside this interval, so there is no extra
-switch at abs(shape)=1/8. The 60-term series uses the stored f64 Euler/zeta values.
+switch at abs(shape)=1/8. The series through degree 60 uses stored f64 Euler/zeta values.
 H is abs(u)=1/2 in the gradient's 18-term delta_h series,
 where u=-shape*ln(-ln(1-1/period))
 for GEV and u=shape*ln(period*rate) for GPD. Multiply the H step and slopes by
@@ -157,11 +157,11 @@ rounding adds roundoff beyond these truncation steps. G uses the stored coeffici
 | Seam and output | Step | Left slope | Right slope | Class |
 |---|---|---|---|---|
 | G: gev_mean, shape=-0.25 | 1.4411376179125e-17 | 1.3458051656866 | 1.3458051656866 | corner |
-| G: gev_variance, shape=-0.25 | -8.619634933136e-17 | 5.0482608789487 | 5.0482608789487 | corner |
+| G: gev_variance, shape=-0.25 | -8.619634933136e-17 | -4.5410220421286e+55 | 5.0482608789487 | corner |
 | G: gev_l_moments.l2, shape=-0.25 | -2.292901611226e-18 | 0.6507101968874 | 0.6507101968874 | corner |
 | G: gev_l_moments.l3, shape=-0.25 | -4.3491724075013e-20 | 0.66583034462799 | 0.66583034462799 | corner |
 | G: gev_mean, shape=0.25 | -2.2299827583541e-20 | 3.4317219902653 | 3.4317219902653 | corner |
-| G: gev_variance, shape=0.25 | 3.8418590782311e-16 | 98.101904962034 | 98.101904962034 | corner |
+| G: gev_variance, shape=0.25 | 3.8418590782311e-16 | 98.101904962034 | 2.681685458349e+56 | corner |
 | G: gev_l_moments.l2, shape=0.25 | -4.2192860421398e-21 | 2.6755229020002 | 2.6755229020002 | corner |
 | G: gev_l_moments.l3, shape=0.25 | -1.4389338585373e-21 | 2.2624502438384 | 2.2624502438384 | corner |
 | H: delta_h, u=-0.5 | -2.9062045226789e-23 | 0.23020284747153 | 0.23020284747153 | corner |
@@ -185,6 +185,9 @@ has the same support seam, but a zero survival gives an error after reciprocal.
 T is the GPD threshold x=loc. The density has step 1/scale; its right slope is
 -(1+shape)/scale^2 and its left slope is 0. CDF/sf have zero step and slopes
 0 and +/-1/scale. Log density has an error on the left, not a finite step.
+For gpd_return_period the threshold value is 1/rate and the right level slope is
+1/(rate*scale), both 2 and 1 respectively at rate .5 and scale 2. The left side
+is an invalid-input error, so no two-sided numerical step exists.
 
 The next numbers evaluate these limits at scale 2, with shape stated per row.
 
