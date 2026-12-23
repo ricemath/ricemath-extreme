@@ -580,6 +580,7 @@ cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$pyo3_dir/_native_pyo3.abi3.so"
 
 step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_uncertain.py --check
 printf '#include "ricemath_extreme.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 
 step "C library: release build"
@@ -588,6 +589,8 @@ mkdir -p target/capi
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_extreme_capi.a -ldl -lpthread -lm -o target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain.c target/release/libricemath_extreme_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain tests/data/uncertain_reference.tsv
 target/capi/smoke
 
 step "C library: the header names equal the exported symbols"
