@@ -53,6 +53,27 @@ fn exprel_prime(v: f64) -> f64 {
     }
 }
 
+/// Second derivative of `exprel(v)`.
+fn exprel_second(v: f64) -> f64 {
+    if v.abs() < 0.5 {
+        // sum_(k >= 2) k (k-1) v^(k-2) / (k+1)!
+        let mut c = [0.0_f64; 30];
+        let mut fact = 1.0_f64;
+        for (i, slot) in c.iter_mut().enumerate() {
+            let k = (i + 2) as f64;
+            fact = if i == 0 { 6.0 } else { fact * (k + 1.0) };
+            *slot = k * (k - 1.0) / fact;
+        }
+        let mut acc = 0.0;
+        for slot in c.iter().rev() {
+            acc = acc * v + slot;
+        }
+        acc
+    } else {
+        (((v - 2.0) * v + 2.0) * libm::exp(v) - 2.0) / (v * v * v)
+    }
+}
+
 /// `d/dxi` of `ln(1 + xi z) / xi`.
 fn dl_dxi(z: f64, xi: f64) -> f64 {
     let u = xi * z;
@@ -1339,4 +1360,216 @@ lmom!(
     gpd_l2_eval,
     gpd_t3_eval,
     "the L-moments"
+);
+
+// ---------------------------------------------------------------- return level gradients
+
+fn gev_gradient_eval<const K: usize>(v: [f64; 4]) -> Eval<4> {
+    let [p, _, sc, xi] = v;
+    let y = -libm::log1p(-1.0 / p);
+    let ly = libm::log(y);
+    let t = -xi * ly;
+    let dly = -1.0 / (p * (p - 1.0)) / y;
+    let g = match K {
+        0 => [0.0; 4],
+        1 => [
+            -dly * (exprel(t) + t * exprel_prime(t)),
+            0.0,
+            0.0,
+            ly * ly * exprel_prime(t),
+        ],
+        _ => [
+            sc * dly * ly * (2.0 * exprel_prime(t) + t * exprel_second(t)),
+            0.0,
+            ly * ly * exprel_prime(t),
+            -sc * ly * ly * ly * exprel_second(t),
+        ],
+    };
+    Eval {
+        g,
+        lim: [(1.0, f64::INFINITY), NO_LIM, POS_LIM, NO_LIM],
+        seams: [None, None],
+    }
+}
+
+fn gpd_gradient_eval<const K: usize>(v: [f64; 5]) -> Eval<5> {
+    let [p, r, _, sc, xi] = v;
+    let lm = libm::log(p * r);
+    let t = xi * lm;
+    let et = libm::exp(t);
+    let (e1, e2) = (exprel_prime(t), exprel_second(t));
+    let g = match K {
+        0 => [
+            sc * et * xi / (p * r),
+            sc * et * (xi - 1.0) / (r * r),
+            0.0,
+            et / r,
+            sc * et * lm / r,
+        ],
+        1 => {
+            let d = exprel(t) + t * e1;
+            [d / p, d / r, 0.0, 0.0, lm * lm * e1]
+        }
+        _ => {
+            let d = sc * lm * (2.0 * e1 + t * e2);
+            [d / p, d / r, 0.0, lm * lm * e1, sc * lm * lm * lm * e2]
+        }
+    };
+    Eval {
+        g,
+        lim: [
+            (1.0 / r, f64::INFINITY),
+            (1.0 / p, 1.0),
+            NO_LIM,
+            POS_LIM,
+            NO_LIM,
+        ],
+        seams: [None, None],
+    }
+}
+
+/// The gradient of the return level with an uncertainty: each component is a result or the
+/// reason it is unavailable.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GradientU<T> {
+    /// The first component (`loc` for the GEV, `rate` for the GPD).
+    pub first: Field<T>,
+    /// The `scale` component.
+    pub scale: Field<T>,
+    /// The `shape` component.
+    pub shape: Field<T>,
+}
+
+/// The `_propagate` result of a return-level gradient: for each component the gradient with
+/// respect to all inputs, or the reason it is unavailable.
+pub type GradientPropagated<T, const N: usize> = [Result<Propagated<T, N>, Unavailable>; 3];
+
+fn gradient_prop<T: Float, const N: usize>(
+    names: &[&'static str; N],
+    values: [T; N],
+    sds: [T; N],
+    corr: Option<&[[f64; N]; N]>,
+    plain: impl Fn([T; N]) -> Result<[T; 3], Error>,
+    evals: [fn([f64; N]) -> Eval<N>; 3],
+    propagate: bool,
+) -> Result<GradientPropagated<T, N>, UncertainError> {
+    let one = |k: usize| {
+        let pick = |v: [T; N]| plain(v).map(|a| a[k]);
+        match run(names, values, sds, corr, propagate, pick, evals[k]) {
+            Ok(p) => Ok(Ok(p)),
+            Err(UncertainError::Unavailable(u)) => Ok(Err(u)),
+            Err(e) => Err(e),
+        }
+    };
+    Ok([one(0)?, one(1)?, one(2)?])
+}
+
+macro_rules! gradient {
+    ($n:literal, $names:expr, $u:ident, $prop:ident, $plain:path, [$($a:ident),+], $evals:expr, $ex:literal, $ep:literal) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: each component of the gradient is one output.")]
+        ///
+        /// One [`Measured`] for each input, in the order of the plain function. The values have
+        /// the bits of the plain result. A component that is unavailable at a point carries its
+        /// reason; the others are normal. Within 2 standard deviations of a limit of an input the
+        /// component has the `near_limit` warning.
+        ///
+        /// Range, Unit: as the plain function. Provenance: exact second derivatives of `spec/`
+        /// (series near shape 0).
+        ///
+        /// # Errors
+        /// `Plain`, `BadStdDev`.
+        ///
+        /// # Examples
+        /// ```
+        /// use ricemath_extreme::uncertain::Measured;
+        #[doc = concat!("use ricemath_extreme::", stringify!($u), ";")]
+        /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(", $ex, ").unwrap();")]
+        /// assert!(r.scale.is_ok());
+        /// ```
+        pub fn $u<T: Float>($($a: Measured<T>),+) -> Result<GradientU<T>, UncertainError> {
+            let values = [$($a.value()),+];
+            let sds = [$($a.std_dev()),+];
+            let r = gradient_prop(
+                &$names,
+                values,
+                sds,
+                None,
+                |v: [T; $n]| {
+                    let [$($a),+] = v;
+                    $plain($($a),+)
+                },
+                $evals,
+                false,
+            )?;
+            Ok(GradientU {
+                first: r[0].map(|p| p.output),
+                scale: r[1].map(|p| p.output),
+                shape: r[2].map(|p| p.output),
+            })
+        }
+
+        #[doc = concat!("The `_propagate` form of [`", stringify!($plain), "`]: arrays of values and standard deviations, an optional correlation matrix (symmetric, unit diagonal, positive semidefinite), and the full gradient of each component.")]
+        ///
+        /// Range, Unit, Provenance: as the `_u` form.
+        ///
+        /// # Errors
+        /// `BadStdDev`, `BadCorrelation`, `Plain`.
+        ///
+        /// # Examples
+        /// ```
+        #[doc = concat!("use ricemath_extreme::", stringify!($prop), ";")]
+        #[doc = concat!("let r = ", stringify!($prop), "(", $ep, ").unwrap();")]
+        /// assert!(r[1].is_ok());
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; $n],
+            std_devs: [T; $n],
+            corr: Option<&[[f64; $n]; $n]>,
+        ) -> Result<GradientPropagated<T, $n>, UncertainError> {
+            gradient_prop(
+                &$names,
+                values,
+                std_devs,
+                corr,
+                |v: [T; $n]| {
+                    let [$($a),+] = v;
+                    $plain($($a),+)
+                },
+                $evals,
+                true,
+            )
+        }
+    };
+}
+
+gradient!(
+    4,
+    ["period", "loc", "scale", "shape"],
+    gev_return_level_gradient_u,
+    gev_return_level_gradient_propagate,
+    return_level::gev_return_level_gradient,
+    [period, loc, scale, shape],
+    [
+        gev_gradient_eval::<0>,
+        gev_gradient_eval::<1>,
+        gev_gradient_eval::<2>
+    ],
+    "m(100.0), m(0.0), m(1.0), m(0.1)",
+    "[100.0, 0.0, 1.0, 0.1], [0.01; 4], None"
+);
+gradient!(
+    5,
+    ["period", "rate", "threshold", "scale", "shape"],
+    gpd_return_level_gradient_u,
+    gpd_return_level_gradient_propagate,
+    return_level::gpd_return_level_gradient,
+    [period, rate, threshold, scale, shape],
+    [
+        gpd_gradient_eval::<0>,
+        gpd_gradient_eval::<1>,
+        gpd_gradient_eval::<2>
+    ],
+    "m(100.0), m(0.5), m(0.0), m(1.0), m(0.1)",
+    "[100.0, 0.5, 0.0, 1.0, 0.1], [0.01; 5], None"
 );
