@@ -459,7 +459,7 @@ license_node = meta.find('n:license', ns)
 assert license_node is not None and license_node.text == 'MIT OR Apache-2.0'
 repo = meta.find('n:repository', ns)
 assert repo is not None and repo.get('url', '').startswith('https://github.com/'), 'repository'
-assert text('projectUrl') == 'https://ricemath.com'
+assert text('projectUrl').rstrip('/') == 'https://ricemath.com'
 assert meta.find('n:dependencies/n:group/n:dependency', ns) is None, 'package has a dependency'
 assert 'README.md' in names
 assert 'runtimes/linux-x64/native/libricemath_extreme_capi.so' in names, names
