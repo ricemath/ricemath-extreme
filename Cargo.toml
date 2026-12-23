@@ -16,7 +16,7 @@ include = [
     # Tests of the repository (documents, tools, other folders), not of the crate's functions.
     "!/tests/doc_examples.rs", "!/tests/fixtures.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
-    "!/tests/sverif.rs",
+    "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
 ]
 # Oracle generation and worker records are not needed to build or test the crate archive.
 exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]

@@ -329,6 +329,7 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench plain_calls
 
 step "SIMD: clippy and tests with the feature enabled"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings

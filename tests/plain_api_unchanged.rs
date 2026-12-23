@@ -1,6 +1,7 @@
 //! Pin plain calls without changing their evaluation or the independent accuracy tests.
 //!
-//! Regenerate deliberately: `python3 -I tools/oracle/gen_plain_api.py`.
+//! Regenerate deliberately (from the repository root, with pipefail enabled):
+//! `cargo test --offline --locked -j 2 --test plain_api_unchanged emit_plain_api -- --ignored --nocapture | python3 -I tools/oracle/gen_plain_api.py`.
 //! The generator captures the ignored emitter; tests only read the baseline.
 
 use core::fmt::Write as _;
@@ -129,6 +130,7 @@ fn distribution_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, Stri
 fn scalar_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
     distribution_values::<T>(width, out)?;
     return_values::<T>(width, out)?;
+    record_values::<T>(width, out)?;
     for (point, shape) in [-0.2, 0.0, 0.2].into_iter().enumerate() {
         let [x, loc, scale, shape, _p, _period, _rate] = [
             3.0,
@@ -219,6 +221,22 @@ fn return_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -
             scale,
             shape
         );
+    }
+    Ok(())
+}
+
+fn record_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
+    for (point, shape) in [-0.2, 0.0, 0.2].into_iter().enumerate() {
+        let [_x, loc, scale, shape, _p, period, rate] = [
+            3.0,
+            1.0,
+            2.0,
+            shape,
+            0.25 + f64::from(u32::try_from(point)?) * 0.25,
+            10.0 + f64::from(u32::try_from(point)?) * 20.0,
+            0.5,
+        ]
+        .map(T::from_f64);
         pin!(
             out,
             width,
