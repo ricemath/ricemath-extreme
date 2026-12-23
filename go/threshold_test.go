@@ -123,6 +123,8 @@ var pendingGo = []string{
 	"gpd_quantile_propagate", "gpd_quantile_u", "gpd_return_level_propagate", "gpd_return_level_u",
 	"gpd_return_period_propagate", "gpd_return_period_u", "gpd_sf_propagate", "gpd_sf_u",
 	"gpd_variance_propagate", "gpd_variance_u",
+	"gev_return_level_gradient_propagate", "gev_return_level_gradient_u",
+	"gpd_return_level_gradient_propagate", "gpd_return_level_gradient_u",
 }
 
 func TestEveryRustUncertainFunctionHasAGoFunctionOrIsPending(t *testing.T) {
