@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the replay of csharp/tests against the packed package, not against the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Extreme.PackageReplay</AssemblyName>
+    <RootNamespace>RiceMath.Extreme.Tests</RootNamespace>
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/Dispatch.g.cs" />
+    <PackageReference Include="RiceMath.Extreme" Version="[$(RiceMathVersion)]" />
+  </ItemGroup>
+</Project>

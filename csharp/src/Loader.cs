@@ -28,6 +28,20 @@ internal static class Loader
         $"Cannot load the ricemath-extreme C library. Set the environment variable {Variable} to the full path of {FileName}, "
         + "or put that file in the native folder of the package or on the library search path.";
 
+    internal static string PortableRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return $"{os}-{arch}";
+    }
+
+    private static string[] CandidateFolders() =>
+    [
+        Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native"),
+        Path.Combine(AppContext.BaseDirectory, "runtimes", PortableRid(), "native"),
+        AppContext.BaseDirectory,
+    ];
+
     internal static nint Resolve(string name, Assembly assembly, DllImportSearchPath? searchPath)
     {
         if (name != Native.Library)
@@ -46,8 +60,7 @@ internal static class Loader
             throw new DllNotFoundException($"{MissingMessage()} The variable {Variable} names \"{path}\", which cannot be loaded.");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
-        foreach (string folder in new[] { Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native"), AppContext.BaseDirectory })
+        foreach (string folder in CandidateFolders())
         {
             if (NativeLibrary.TryLoad(Path.Combine(folder, FileName), out nint packaged))
             {
