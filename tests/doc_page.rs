@@ -28,3 +28,18 @@ fn every_function_has_detail_and_links_to_another_function() {
         assert!(!fits.contains(&format!("](#{name})")), "{name}: self link");
     }
 }
+
+#[test]
+fn drawings_have_accessibility_text_and_safe_local_markup() {
+    for name in ["extreme-workflow", "event-selection"] {
+        let path = format!("docs/images/{name}.svg");
+        let svg = std::fs::read_to_string(&path).unwrap();
+        assert!(svg.len() <= 40 * 1024, "{path}: too large");
+        assert!(svg.contains("<title") && svg.contains("<desc"), "{path}: descriptions");
+        assert!(!svg.contains("<script") && !svg.contains("href="), "{path}: active content");
+        for attribute in svg.split_whitespace() {
+            assert!(!(attribute.starts_with("on") && attribute.contains('=')), "{path}: event");
+        }
+        assert!(PAGE.contains(&format!("](../images/{name}.svg)")), "{path}: reference");
+    }
+}
