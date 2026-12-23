@@ -126,6 +126,8 @@ func edgeSlopeZero(kind distKind, xi float64) bool {
 		return xi > -0.5
 	case kindLnPdf:
 		return false
+	case kindCdf, kindSf:
+		return xi > -1
 	}
 	return xi > -1
 }
