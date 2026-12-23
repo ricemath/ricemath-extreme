@@ -150,6 +150,8 @@ func edgeReason(kind distKind) string {
 		return "the density jumps or has an infinite slope at the end of the support"
 	case kindLnPdf:
 		return "the log density is not bounded at the end of the support"
+	case kindCdf, kindSf:
+		return "the slope is not 0 at the end of the support"
 	}
 	return "the slope is not 0 at the end of the support"
 }
@@ -185,6 +187,8 @@ func distEval(kind distKind, isGpd bool, v []float64) Eval {
 			step = 1 / sc
 		case kindLnPdf:
 			step = math.Inf(1)
+		case kindCdf, kindSf:
+			step = 0
 		}
 		s := Seam{
 			Input: "x", W: z, WGrad: []float64{1 / sc, -1 / sc, -z / sc, 0}, Step: step,
