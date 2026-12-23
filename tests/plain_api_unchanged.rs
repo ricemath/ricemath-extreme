@@ -4,7 +4,7 @@
 //! The generator captures the ignored emitter; tests only read the baseline.
 
 use core::fmt::Write as _;
-use ricemath_extreme::{Error, Float};
+use ricemath_extreme::Float;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
@@ -58,14 +58,25 @@ fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>>
     Ok(out)
 }
 
-fn scalar_values<T: Float>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
+trait PinFloat: Float {
+    fn bits(self) -> u64;
+}
+
+impl PinFloat for f64 {
+    fn bits(self) -> u64 { self.to_bits() }
+}
+
+impl PinFloat for f32 {
+    fn bits(self) -> u64 { u64::from(self.to_bits()) }
+}
+
+fn scalar_values<T: PinFloat>(width: &str, out: &mut BTreeMap<String, String>) -> Check {
     macro_rules! pin {
         ($name:ident, $point:expr, $value:expr) => {{
             let values: Vec<T> = $value?;
             let mut bits = String::new();
             for value in values {
-                // f32 -> f64 is exact: this preserves every f32 bit including signed zero.
-                write!(bits, "{:016x},", value.to_f64().to_bits())?;
+                write!(bits, "{:016x},", value.bits())?;
             }
             out.insert(format!("bits:{}:{width}:{}", stringify!($name), $point), bits);
         }};
@@ -109,7 +120,7 @@ fn scalar_values<T: Float>(width: &str, out: &mut BTreeMap<String, String>) -> C
             ("gpd_l_moments", ricemath_extreme::gpd_l_moments(loc, scale, shape)),
         ] {
             let v = result?;
-            let bits: Vec<_> = [v.l1, v.l2, v.l3, v.t3].map(|v| format!("{:016x}", v.to_f64().to_bits())).into();
+            let bits: Vec<_> = [v.l1, v.l2, v.l3, v.t3].map(|v| format!("{:016x}", v.bits())).into();
             out.insert(format!("bits:{name}:{width}:{point}"), bits.join(","));
         }
     }
