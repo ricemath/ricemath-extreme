@@ -139,8 +139,10 @@ func seamOutput(w, step float64, ga, gb []float64) Output {
 			return Eval{
 				G:   ga,
 				Lim: [][2]float64{NoLimit, NoLimit},
-				Seams: []Seam{{Input: "a", W: w, WGrad: []float64{1, 0}, GA: ga, GB: gb,
-					Step: step, Reason: "jump"}},
+				Seams: []Seam{{
+					Input: "a", W: w, WGrad: []float64{1, 0}, GA: ga, GB: gb,
+					Step: step, Reason: "jump",
+				}},
 			}
 		},
 	}
