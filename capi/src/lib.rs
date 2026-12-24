@@ -3,9 +3,11 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 mod uncertain;
+mod uncertain_calls;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
 use ricemath_extreme::{gev_mle, gpd_mle, likelihood, pwm_fit, return_level, sample, threshold};
 pub use uncertain::*;
+pub use uncertain_calls::*;
 // The core functions return errors and do not panic; a static library is the last Rust artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -168,6 +170,12 @@ pub fn error_code(e: &Error, params: &[&str]) -> i32 {
 enum Fail {
     Null(&'static str),
     Core(Error),
+    Fault(Fault),
+}
+impl From<Fault> for Fail {
+    fn from(f: Fault) -> Self {
+        Self::Fault(f)
+    }
 }
 impl From<Error> for Fail {
     fn from(e: Error) -> Self {
@@ -195,6 +203,7 @@ fn run(params: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> Result<(), F
             reason: "the pointer is null",
         },
         Fail::Core(e) => fault_of(&e, params),
+        Fail::Fault(f) => f,
     })
 }
 fn finish(result: Result<(), Fault>, detail: *mut RmExtremeErrorDetail) -> i32 {

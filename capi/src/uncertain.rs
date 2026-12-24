@@ -80,11 +80,17 @@ pub fn check_std_dev<T: Float>(m: &RmMeasured<T>, position: i32) -> Result<(), F
     if m.std_dev.is_finite() && m.std_dev >= T::ZERO {
         Ok(())
     } else {
-        Err(Fault {
-            code: note_code(RM_EXTREME_INVALID_STD_DEV, Some(position)),
-            field: "std_dev",
-            reason: "std_dev must be finite and not negative",
-        })
+        Err(std_dev_fault(position))
+    }
+}
+
+/// The fault for a bad standard deviation at a zero-based C parameter position.
+#[must_use]
+pub fn std_dev_fault(position: i32) -> Fault {
+    Fault {
+        code: note_code(RM_EXTREME_INVALID_STD_DEV, Some(position)),
+        field: "std_dev",
+        reason: "std_dev must be finite and not negative",
     }
 }
 
