@@ -387,6 +387,9 @@ nice -n 10 java --enable-native-access=ALL-UNNAMED \
 nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
   -cp target/java/classes com.ricemath.extreme.MeasuredTest
+nice -n 10 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
+  -cp target/java/classes com.ricemath.extreme.UncertainMethodsTest
 
 step "Java: offline jar packaging, Maven metadata and bundled native replay"
 require_tool jar

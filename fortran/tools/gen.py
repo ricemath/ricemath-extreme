@@ -138,6 +138,104 @@ def wrapper(comment: str, name: str, params: list) -> tuple[str, str]:
     return "\n".join(map(wrap, interface)), "\n".join(map(wrap, body))
 
 
+GEV = ["loc", "scale", "shape"]
+# (name, inputs) of each procedure that has a measured form. It is the same set as Ada.
+MEASURED = [(f"{fam}_{fn}", ["x", *GEV]) for fam in ("gev", "gpd")
+            for fn in ("pdf", "ln_pdf", "cdf", "sf")]
+MEASURED += [(f"{fam}_quantile", ["p", *GEV]) for fam in ("gev", "gpd")]
+MEASURED += [(f"{fam}_{fn}", GEV) for fam in ("gev", "gpd") for fn in ("mean", "variance")]
+MEASURED += [("gev_return_level", ["period", *GEV]),
+             ("gpd_return_level", ["period", "rate", "threshold", "scale", "shape"]),
+             ("gpd_mean_excess", ["level", "threshold", "scale", "shape"])]
+
+
+def measured_parts(funcs: list) -> tuple[str, str, str]:
+    """Return the C interfaces, the generic interfaces and the procedures of measured calls."""
+    known = {f[1] for f in funcs}
+    cifs, generics, procs = [], [], []
+    for name, inputs in MEASURED:
+        n = len(inputs)
+        for single in (0, 1):
+            full = name + "_f32" * single
+            if full not in known:
+                raise SystemExit("gen.py: no plain procedure " + full)
+            kind = "real(c_float)" if single else "real(c_double)"
+            mtype = "measured_f32" if single else "measured"
+            otype = "measured_out_f32" if single else "measured_out"
+            ctype = "c_out_f32" if single else "c_out"
+            nan = f"ieee_value(0.0_{kind[5:-1]}, ieee_quiet_nan)"
+            cifs += [
+                f"    function c_{full}_propagate(value, std_dev, correlation, out, grad, detail) &",
+                f"        result(code) bind(c, name='rm_extreme_{full}_propagate')",
+                "      import",
+                f"      {kind}, intent(in) :: value(*), std_dev(*)",
+                "      type(c_ptr), value :: correlation",
+                f"      type({ctype}), intent(inout) :: out",
+                f"      {kind}, intent(inout) :: grad(*)",
+                "      type(error_detail), intent(inout), optional :: detail",
+                "      integer(c_int32_t) :: code",
+                f"    end function c_{full}_propagate",
+                f"    function c_{full}_u({', '.join(inputs)}, out, detail) result(code) &",
+                f"        bind(c, name='rm_extreme_{full}_u')",
+                "      import",
+                f"      type({mtype}), value :: {', '.join(inputs)}",
+                f"      type({ctype}), intent(inout) :: out",
+                "      type(error_detail), intent(inout), optional :: detail",
+                "      integer(c_int32_t) :: code",
+                f"    end function c_{full}_u"]
+            generics += [f"  interface {full}",
+                         f"    module procedure {full}, {full}_measured",
+                         f"  end interface {full}"]
+            quoted = ", ".join(f"'{i}'" for i in inputs)
+            procs += [
+                f"  !> {name} with measured inputs; the C propagate call gives value, std_dev, note, gradient.",
+                f"  subroutine {full}_measured({', '.join(inputs)}, out, status, detail, correlation, gradient)",
+                f"    type({mtype}), intent(in) :: {', '.join(inputs)}",
+                f"    type({otype}), intent(out) :: out",
+                "    integer, intent(out) :: status",
+                "    type(error_detail), intent(inout), optional :: detail",
+                "    real(c_double), intent(in), optional :: correlation(:, :)",
+                f"    {kind}, intent(out), optional :: gradient(:)",
+                f"    {kind} :: v({n}), s({n}), g({n})",
+                f"    real(c_double), target :: c({n * n})",
+                f"    type({ctype}) :: co, cu",
+                "    type(c_ptr) :: cp",
+                f"    character(len=12), parameter :: names({n}) = [character(len=12) :: {quoted}]",
+                f"    v = [{', '.join(i + '%value' for i in inputs)}]",
+                f"    s = [{', '.join(i + '%std_dev' for i in inputs)}]",
+                f"    g = {nan}",
+                f"    co = {ctype}({nan}, {nan}, 0)",
+                f"    cu = {ctype}({nan}, {nan}, 0)",
+                f"    out = {otype}({nan}, {nan}, 0, 0, '')",
+                "    cp = c_null_ptr",
+                "    if (present(correlation)) then",
+                f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then",
+                "        call reject_text(rm_invalid_input, 'correlation', &",
+                "            'must have one row and one column for each input', status, detail)",
+                "        if (present(gradient)) gradient = " + nan,
+                "        return",
+                "      end if",
+                f"      c = reshape(transpose(correlation), [{n * n}])",
+                "      cp = c_loc(c)",
+                "    end if",
+                f"    status = int(c_{full}_propagate(v, s, cp, co, g, detail))",
+                "    if (status == 0) then",
+                "      ! The propagate call knows no input names: ask the plain measured call for the name.",
+                "      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then",
+                f"        if (int(c_{full}_u({', '.join(inputs)}, cu)) == 0) co%note = cu%note",
+                "      end if",
+                "      out%value = co%value",
+                "      out%std_dev = co%std_dev",
+                "      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)",
+                "    end if",
+                "    if (present(gradient)) then",
+                "      gradient = " + nan,
+                f"      gradient(1:min({n}, size(gradient))) = g(1:min({n}, size(gradient)))",
+                "    end if",
+                f"  end subroutine {full}_measured"]
+    return "\n".join(map(wrap, cifs)), "\n".join(generics), "\n".join(map(wrap, procs))
+
+
 def module(funcs: list) -> str:
     """Return the source of the module."""
     types = []
@@ -146,14 +244,16 @@ def module(funcs: list) -> str:
                   f"    {KIND[real]} :: {', '.join(fields.split())}",
                   f"  end type {name}"]
     pairs = [wrapper(*f) for f in funcs]
+    m_ifs, m_generics, m_procs = measured_parts(funcs)
     public = [wrap("  public :: " + f[1]) for f in funcs]
     head = (ROOT / "fortran/tools/module_head.f90").read_text(encoding="utf-8")
     tail = (ROOT / "fortran/tools/module_tail.f90").read_text(encoding="utf-8")
     return "\n".join([
         "! Generated by python3 -I fortran/tools/gen.py. Do not edit by hand.",
         head.rstrip(), *types, *public, "", "  interface",
-        "\n".join(p[0] for p in pairs), head_interfaces(), "  end interface", "", "contains", "",
-        "\n\n".join(p[1] for p in pairs), "", tail.rstrip(), "", "end module ricemath_extreme", "",
+        "\n".join(p[0] for p in pairs), head_interfaces(), m_ifs,
+        "  end interface", "", m_generics, "", "contains", "",
+        "\n\n".join(p[1] for p in pairs), "", m_procs, "", tail.rstrip(), "", "end module ricemath_extreme", "",
     ])
 
 
