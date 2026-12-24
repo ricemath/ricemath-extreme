@@ -78,12 +78,17 @@ fn gateway_looks_at_structs_only_after_the_plain_path_cannot_apply() {
     assert!(WRAP.contains("isstruct"));
     let plain = CORE.find("read_args(entry, nrhs, prhs, &args)").unwrap();
     let measured = CORE.find("call_measured(entry, nlhs").unwrap();
-    assert!(measured < plain, "the struct branch is a guarded early exit");
+    assert!(
+        measured < plain,
+        "the struct branch is a guarded early exit"
+    );
 }
 
 #[test]
 fn usage_page_has_plain_usage_first_and_a_later_measured_section() {
-    let heading = DOC.find("\n## Measured inputs\n").expect("measured section");
+    let heading = DOC
+        .find("\n## Measured inputs\n")
+        .expect("measured section");
     // Two function summaries say "how uncertain a return level is": that is not this feature.
     let before = DOC[..heading].to_owned();
     for word in ["Uncertain", "std_dev", "measured input"] {
