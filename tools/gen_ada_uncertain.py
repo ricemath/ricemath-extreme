@@ -15,12 +15,10 @@ GEV = ["loc", "scale", "shape"]
 # (unit, Ada name, C name, inputs) for each plain Ada function in scope.
 FUNCTIONS = []
 for unit in ("gev", "gpd"):
-    for fn in ("pdf", "ln_pdf", "cdf", "sf"):
-        FUNCTIONS.append((unit, f"{unit}_{fn}", ["x", *GEV]))
+    FUNCTIONS.extend((unit, f"{unit}_{fn}", ["x", *GEV]) for fn in ("pdf", "ln_pdf", "cdf", "sf"))
     FUNCTIONS.append((unit, f"{unit}_quantile", ["p", *GEV]))
 for fam in ("gev", "gpd"):
-    for fn in ("mean", "variance"):
-        FUNCTIONS.append(("moments", f"{fam}_{fn}", GEV))
+    FUNCTIONS.extend(("moments", f"{fam}_{fn}", GEV) for fn in ("mean", "variance"))
 FUNCTIONS += [
     ("return_level", "gev_return_level", ["period", *GEV]),
     ("return_level", "gpd_return_level", ["period", "rate", "threshold", "scale", "shape"]),
