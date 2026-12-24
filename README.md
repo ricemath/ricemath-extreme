@@ -132,7 +132,7 @@ To choose a page, use the [guide index and "Which function do I need?" map](http
 
 ### Index of functions
 
-[src/lib.rs](https://github.com/ricemath/ricemath-extreme/blob/main/src/lib.rs) re-exports every function below.
+[src/lib.rs](https://github.com/ricemath/ricemath-extreme/blob/main/src/lib.rs) re-exports every function in this index. The functions in [More functions, by module](#more-functions-by-module) after it are used by their module path.
 All functions return `Result<_, Error>`.
 `U` is the data unit of the caller. The crate does no unit conversion.
 `x`, `loc`, `scale`, `threshold`, `level` and sample values have the unit `U`.
@@ -174,6 +174,26 @@ The shape follows Coles: `xi > 0` gives a heavy upper tail.
 At `xi = 0`, the GEV is Gumbel and the GPD is exponential.
 For scipy comparisons, `genextreme` uses `c = -xi` and `genpareto` uses `c = xi`.
 For the GPD, `loc` is the known threshold. The fitted `Params.loc` keeps that threshold.
+
+### More functions, by module
+
+These functions are not re-exported at the crate root. Call them by their module path, for example `ricemath_extreme::likelihood::gev_score`. They take the same kinds of inputs as the index above. Each has the same error rules: `InvalidInput` names the first bad argument, `NoValue` means the inputs are valid but no finite answer exists. The spec file of each one in [`spec/`](https://github.com/ricemath/ricemath-extreme/tree/main/spec) gives its exact input range.
+
+| Function | Module | What it gives you |
+|---|---|---|
+| `gev_l_kurtosis`, `gpd_l_kurtosis` | `lmoments` | The L-kurtosis `t4` of the GEV or GPD from the shape. `NoValue` for shape 1 or more. |
+| `gev_return_period`, `gpd_return_period` | `return_level` | The return period of a level: the reverse of `gev_return_level` and `gpd_return_level`. |
+| `gev_return_level_gradient`, `gpd_return_level_gradient` | `return_level` | How the return level changes with each parameter (delta method). |
+| `gev_return_level_variance`, `gpd_return_level_variance` | `return_level` | The variance of a return level from the gradient and a covariance matrix you supply. |
+| `gev_return_level_interval`, `gpd_return_level_interval` | `return_level` | A normal interval `[low, high]` around a return level, from a covariance matrix and a multiplier `z`. |
+| `gev_score`, `gpd_score` | `likelihood` | The score vector (first derivatives) of the log-likelihood. |
+| `gev_observed_information`, `gpd_observed_information` | `likelihood` | The observed information matrix: the negative second derivatives of the log-likelihood. |
+| `gev_r_largest_log_likelihood` | `likelihood` | The log-likelihood of the r largest values of each block. |
+| `point_process_log_likelihood` | `likelihood` | The log-likelihood of the point process model for values above a threshold. |
+| `gpd_profile_log_likelihood` | `gpd_mle` | For a fixed shape, the best scale and the log-likelihood at that scale, as `[scale, log_likelihood]`. |
+| `gpd_shape_profile_interval` | `gpd_mle` | A likelihood-ratio interval for the GPD shape. |
+| `hill_estimator`, `pickands_estimator`, `moment_estimator` | `threshold` | Tail index estimates from the `k` largest values of sorted data. |
+| `runs_cluster_count`, `runs_extremal_index`, `intervals_extremal_index` | `threshold` | Clusters of exceedances and the extremal index, from time-ordered data and a threshold. |
 
 ### Words to know
 
