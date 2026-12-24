@@ -43,7 +43,7 @@ def imports() -> str:
         "with System;",
         "",
         "package Ricemath_Extreme.C_Uncertain",
-        "  with SPARK_Mode => Off, Preelaborate",
+        "  with SPARK_Mode => Off, Pure",
         "is",
         "   subtype Status is Interfaces.C.int;",
         "   subtype A is System.Address;",
@@ -60,7 +60,9 @@ def imports() -> str:
                 f"   function {ada(fn)}_{label}",
                 "     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)",
                 "      return Status",
-                f'   with Import, Convention => C, External_Name => "rm_extreme_{fn}{suffix}_propagate";',
+                "   with Import,",
+                "        Convention => C,",
+                f'        External_Name => "rm_extreme_{fn}{suffix}_propagate";',
                 "",
             ]
     out.append("end Ricemath_Extreme.C_Uncertain;")
@@ -70,7 +72,7 @@ def imports() -> str:
 def spec(unit: str) -> str:
     """Return the overload declarations of a unit."""
     out = [BEGIN.rstrip("\n")]
-    out.append("   --  Measured inputs in plain argument order. Correlation is optional.")
+    out.append("   --  Measured inputs in plain argument order; Correlation is optional.")
     for u, fn, ins in FUNCTIONS:
         if u != unit:
             continue
@@ -87,7 +89,8 @@ def spec(unit: str) -> str:
 def body(unit: str) -> str:
     """Return the overload bodies of a unit."""
     out = [BEGIN.rstrip("\n")]
-    out.append("   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);")
+    out.append("   package Support is new")
+    out.append("     Ricemath_Extreme.Measured_Support (Real, Types);")
     for u, fn, ins in FUNCTIONS:
         if u != unit:
             continue

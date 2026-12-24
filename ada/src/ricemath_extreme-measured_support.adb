@@ -3,6 +3,7 @@ with System;
 
 package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
    use type Interfaces.C.int;
+   use type Interfaces.C.char;
 
    --  The C records rm_measured_out and rm_extreme_error_detail.
    type Out_64 is record
@@ -51,34 +52,24 @@ package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
 
    function Text_Of (Item : Interfaces.C.char_array) return String;
    function Text_Of (Item : Interfaces.C.char_array) return String is
-      Last : Natural := 0;
+      Result : String (1 .. Max_Text);
+      Last   : Natural := 0;
    begin
-      while Last < Item'Length
-        and then Item (Item'First + Interfaces.C.size_t (Last))
-                 /= Interfaces.C.nul
-      loop
+      for C of Item loop
+         exit when C = Interfaces.C.nul or else Last = Max_Text;
          Last := Last + 1;
+         Result (Last) := Character (C);
       end loop;
-      return Interfaces.C.To_Ada (Item (Item'First .. Item'First
-                                        + Interfaces.C.size_t (Last) - 1)
-                                  & Interfaces.C.nul);
+      return Result (1 .. Last);
    end Text_Of;
 
-   function Failure_Of (Code : Interfaces.C.int; D : Detail_Record)
-      return Error;
-   function Failure_Of (Code : Interfaces.C.int; D : Detail_Record)
-      return Error is
+   function Failure_Of
+     (Code : Interfaces.C.int; D : Detail_Record) return Error;
+   function Failure_Of
+     (Code : Interfaces.C.int; D : Detail_Record) return Error is
       Kind   : constant Integer := Integer (Code) mod 256;
-      Reason : constant String :=
-        (declare
-           Raw : constant String := Text_Of (D.Reason);
-         begin
-           (if Raw'Length > Max_Text then Raw (Raw'First .. Raw'First + Max_Text - 1) else Raw));
-      Field  : constant String :=
-        (declare
-           Raw : constant String := Text_Of (D.Field);
-         begin
-           (if Raw'Length > Max_Text then Raw (Raw'First .. Raw'First + Max_Text - 1) else Raw));
+      Reason : constant String := Text_Of (D.Reason);
+      Field  : constant String := Text_Of (D.Field);
    begin
       case Kind is
          when 2 =>

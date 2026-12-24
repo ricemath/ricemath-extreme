@@ -102,7 +102,8 @@ is
           (Loc + Scale * (Y * (if V = 0.0 then 1.0 else M.Exp_M1 (V) / V)));
    end Gpd_Quantile;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new
+     Ricemath_Extreme.Measured_Support (Real, Types);
    function Gpd_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)

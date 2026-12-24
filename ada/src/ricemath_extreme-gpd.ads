@@ -24,7 +24,7 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  p=1 gives loc-scale/shape if shape<0, else No_Value.
    function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   --  Measured inputs in plain argument order. Correlation is optional.
+   --  Measured inputs in plain argument order; Correlation is optional.
    function Gpd_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)

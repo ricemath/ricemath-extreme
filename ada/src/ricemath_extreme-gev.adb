@@ -114,7 +114,8 @@ is
       return Value (Loc + Scale * (-Ly * Ratio));
    end Gev_Quantile;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new
+     Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)

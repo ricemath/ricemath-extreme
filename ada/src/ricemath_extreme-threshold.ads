@@ -39,7 +39,7 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Real) return Types.Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   --  Measured inputs in plain argument order. Correlation is optional.
+   --  Measured inputs in plain argument order; Correlation is optional.
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)

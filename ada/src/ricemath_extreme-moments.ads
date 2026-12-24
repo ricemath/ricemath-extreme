@@ -22,7 +22,7 @@ package Ricemath_Extreme.Moments with SPARK_Mode => Off, Pure is
    --  The Rust value check: Success (X) when X is finite, else No_Value.
    function Finite (X : Real) return Types.Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   --  Measured inputs in plain argument order. Correlation is optional.
+   --  Measured inputs in plain argument order; Correlation is optional.
    function Gev_Mean
      (Loc, Scale, Shape : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)
