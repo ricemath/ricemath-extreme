@@ -77,6 +77,26 @@ const MEMBERS = [
   ["pickandsEstimator", "pickands_estimator", "k data"],
 ];
 
+/** Module names of the functions that accept measured inputs, with the label of each output. */
+/** @type {ReadonlyMap<string, ReadonlyArray<string>>} */
+const MEASURED = new Map([
+  ...["gev", "gpd"].flatMap(d => ["pdf", "ln_pdf", "cdf", "sf", "quantile", "mean", "variance",
+    "l_moments", "l_kurtosis", "return_level", "return_period", "return_level_gradient"]
+    .map(f => `${d}_${f}`)).filter(n => !["gpd_mean_excess"].includes(n)
+      && !["gev_mean_excess"].includes(n)).map(n => /** @type {[string, string[]]} */ ([n, []])),
+  ["gpd_mean_excess", []],
+]);
+for (const name of [...MEASURED.keys()]) {
+  if (name.endsWith("l_moments")) MEASURED.set(name, ["l1", "l2", "l3"]);
+  else if (name === "gev_return_level_gradient") MEASURED.set(name, ["loc", "scale", "shape"]);
+  else if (name === "gpd_return_level_gradient") MEASURED.set(name, ["rate", "scale", "shape"]);
+}
+
+/** @param {unknown} arg @returns {arg is {value: number, stdDev: number}} */
+function isRecord(arg) {
+  return typeof arg === "object" && arg !== null && !Array.isArray(arg) && "value" in arg && "stdDev" in arg;
+}
+
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new ExtremeError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
@@ -155,6 +175,66 @@ export async function load(source) {
       const length = exports.rm_extreme_wasm_result_len();
       return Object.freeze(Array.from(new Float64Array(exports.memory.buffer, resultPointer, length)));
     }
+    /**
+     * Measured call: every argument is a number (exact) or a {value, stdDev} record.
+     * @param {string} member @param {string} name @param {string[]} labels
+     * @param {ReadonlyArray<unknown>} args
+     */
+    function measured(member, name, labels, args) {
+      const inputs = MEMBERS.find(row => row[0] === member)?.[2].split(" ") ?? [];
+      const values = [], deviations = [];
+      args.forEach((arg, i) => {
+        const input = inputs[i] ?? String(i);
+        if (typeof arg === "number") { values.push(arg); deviations.push(0); return; }
+        const plain = typeof arg === "object" && arg !== null
+          && [Object.prototype, null].includes(Object.getPrototypeOf(arg));
+        if (!plain || !isRecord(arg) || Object.keys(arg).length !== 2) {
+          const kind = typeof arg === "object" && arg !== null && !Array.isArray(arg);
+          if (kind) {
+            badCall(`${input}: a RiceMath Uncertain object loses correlation; pass {value, stdDev} records and propagate with the gradient`);
+          }
+          badCall(`${input}: expected a number or a {value, stdDev} record`);
+        }
+        const {value, stdDev} = arg;
+        if (typeof value !== "number") badCall(`${input}: value must be a number`);
+        if (typeof stdDev !== "number" || !Number.isFinite(stdDev) || stdDev < 0) {
+          throw new ExtremeError(STATUS.INVALID_INPUT, "invalid_input", "stdDev",
+            `stdDev of ${input} is negative, infinite or NaN`);
+        }
+        values.push(value); deviations.push(stdDev);
+      });
+      const number = functionNames.indexOf(name);
+      const all = [...values, ...deviations];
+      const pointer = exports.rm_extreme_wasm_args(all.length);
+      if (!pointer) badCall("argument allocation failed");
+      new Float64Array(exports.memory.buffer, pointer, all.length).set(all);
+      const status = exports[entry.endsWith("_f32") ? "rm_extreme_wasm_call_u_f32" : "rm_extreme_wasm_call_u"](number);
+      if (status !== STATUS.OK) {
+        const detail = exports.rm_extreme_wasm_error_ptr();
+        const field = text(detail + 48);
+        throw new ExtremeError(status, text(exports.rm_extreme_wasm_status_name(status)),
+          field === "std_dev" ? "stdDev" : field, text(detail + 80));
+      }
+      const width = values.length + 4;
+      const length = exports.rm_extreme_wasm_result_len();
+      const flat = new Float64Array(exports.memory.buffer, exports.rm_extreme_wasm_result_ptr(), length);
+      const textBase = exports.rm_extreme_wasm_text_ptr();
+      const nearLimit = /** @type {string[]} */ ([]);
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      const rows = Array.from({length: length / width}, (_, k) => {
+        const row = flat.subarray(k * width, (k + 1) * width);
+        const note = row[3] >= 0 ? text(textBase + row[3]) : "";
+        const label = labels[k] ?? "value";
+        if (row[0] === 0) { unavailable[label] = note; return null; }
+        if (note && !nearLimit.includes(note)) nearLimit.push(note);
+        return Object.freeze({value: row[1], stdDev: row[2], gradient: Object.freeze(Array.from(row.subarray(4)))});
+      });
+      if (nearLimit.length) console.warn(`near_limit: ${nearLimit.join(", ")}`);
+      const meta = {near_limit: Object.freeze(nearLimit), unavailable: Object.freeze(unavailable)};
+      if (labels.length === 0) return Object.freeze({...rows[0], ...meta});
+      return Object.freeze({...Object.fromEntries(labels.map((l, k) => [l, rows[k]])), ...meta});
+    }
     /** @type {Functions} */
     const functions = {call};
     for (const [member, name, argumentsText] of MEMBERS) {
@@ -163,7 +243,17 @@ export async function load(source) {
         if (args.length !== argumentsText.split(" ").length) badCall(`wrong argument count: ${name}`);
         const flat = args.flatMap(arg => typeof arg === "number" ? [arg]
           : Array.from(/** @type {ArrayLike<number | ReadonlyArray<number>>} */ (arg)).flat());
-        return result(name, [...call(name, flat)]);
+        try {
+          return result(name, [...call(name, flat)]);
+        } catch (error) {
+          // Records are looked for only after the plain path has failed.
+          const labels = MEASURED.get(name);
+          if (labels && error instanceof ExtremeError && error.status === STATUS.BAD_CALL
+            && args.some(arg => typeof arg === "object" && arg !== null && !Array.isArray(arg))) {
+            return measured(member, name, [...labels], args);
+          }
+          throw error;
+        }
       };
     }
     return Object.freeze(functions);

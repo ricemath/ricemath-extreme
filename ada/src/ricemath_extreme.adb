@@ -15,6 +15,27 @@ is
       return Item.Data (1 .. Item.Length);
    end Image;
 
+   function Image (Item : Note) return String with SPARK_Mode => Off is
+      Where : constant String :=
+        (if Item.Input.Length = 0 then "" else ": " & Image (Item.Input));
+   begin
+      case Item.Kind is
+         when None        =>
+            return "no issue";
+
+         when Near_Limit  =>
+            return "near_limit" & Where;
+
+         when Unavailable =>
+            return
+              "unavailable"
+              & Where
+              & (if Item.Reason.Length = 0
+                 then ""
+                 else ": " & Image (Item.Reason));
+      end case;
+   end Image;
+
    function Invalid (Name, Reason : String) return Error is
    begin
       return

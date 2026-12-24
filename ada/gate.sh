@@ -80,6 +80,10 @@ project Tests is
    for Exec_Dir use "$ADA_OBJ/tests";
    for Main use ("test_runner.adb");
    package Compiler renames Ricemath_Extreme.Compiler;
+   package Linker is
+      for Default_Switches ("Ada") use
+        ("$PWD/target/release/libricemath_extreme_capi.a", "-ldl", "-lpthread", "-lm");
+   end Linker;
 end Tests;
 ADA_TEST_PROJECT
     gprbuild -j2 -P "$ADA_OBJ/tests.gpr" -p -q "$ADA_X"

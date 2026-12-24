@@ -11,6 +11,10 @@ This file lists what is new in each release, newest first.
 
 - New `Measured` overloads of the 25 Java methods that accept uncertain inputs, such as `Extreme.gevPdf(Measured x, Measured loc, Measured scale, Measured shape)`. Each returns a `Propagation`. Each also has a form with a correlation matrix and a lower-level `...Propagate(double[] values, double[] stdDevs, double[][] correlation)` method that calls the C `_propagate` function. Plain calls are unchanged.
 
+## JavaScript and TypeScript, not released yet
+
+- The functions that accept uncertain inputs also accept `{ value, stdDev }` records mixed with plain numbers, in the same argument order. They return `value`, `stdDev`, `gradient`, `near_limit` and `unavailable`. Plain calls have no change.
+
 ## Python 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
