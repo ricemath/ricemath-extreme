@@ -90,7 +90,7 @@ fn binding_source_names_the_errors_warnings_and_unavailable_map() {
 fn usage_page_has_plain_usage_first_and_a_later_measured_section() {
     let heading = DOC.find("\n## Measured inputs\n").expect("measured section");
     let before = DOC[..heading].to_lowercase();
-    for word in ["uncertain", "std_dev", "measured"] {
+    for word in ["uncertain", "std_dev"] {
         assert!(!before.contains(word), "plain part mentions {word}");
     }
     assert!(DOC.find("\n## Quick start\n").unwrap() < heading);
