@@ -1,3 +1,5 @@
+with Ricemath_Extreme.C_Uncertain;
+with Ricemath_Extreme.Measured_Support;
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
@@ -99,4 +101,72 @@ is
         Value
           (Loc + Scale * (Y * (if V = 0.0 then 1.0 else M.Exp_M1 (V) / V)));
    end Gpd_Quantile;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   function Gpd_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Pdf_F64'Access,
+           C_Uncertain.Gpd_Pdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Pdf;
+   function Gpd_Ln_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Ln_Pdf_F64'Access,
+           C_Uncertain.Gpd_Ln_Pdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Ln_Pdf;
+   function Gpd_Cdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Cdf_F64'Access,
+           C_Uncertain.Gpd_Cdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Cdf;
+   function Gpd_Sf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Sf_F64'Access,
+           C_Uncertain.Gpd_Sf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Sf;
+   function Gpd_Quantile
+     (P, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Quantile_F64'Access,
+           C_Uncertain.Gpd_Quantile_F32'Access,
+           "p,loc,scale,shape",
+           [P, Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Quantile;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Gpd;

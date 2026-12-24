@@ -23,4 +23,27 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  exprel(v)=expm1(v)/v, with limit one at zero. Errors are as above;
    --  p=1 gives loc-scale/shape if shape<0, else No_Value.
    function Gpd_Quantile (P, Loc, Scale, Shape : Real) return Types.Result;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   --  Measured inputs in plain argument order; Correlation is optional.
+   function Gpd_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Ln_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Cdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Sf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Quantile
+     (P, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Gpd;
