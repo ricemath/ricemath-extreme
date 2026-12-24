@@ -1272,4 +1272,962 @@ public final class Extreme {
         return Native.call("pickands_estimator_f32", "ps", 1, true, false, data, k)[0].floatValue();
     }
 
+    // Measured overloads and lower-level Propagate methods (uncertainty).
+
+    private static final String[] GEV_PDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gevPdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevPdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gevPdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevPdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevPdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevPdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_pdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevPdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_pdf", 1, values, stdDevs, correlation, GEV_PDF_NAMES);
+    }
+
+    private static final String[] GEV_LN_PDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gevLnPdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLnPdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gevLnPdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevLnPdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLnPdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevLnPdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_ln_pdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLnPdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_ln_pdf", 1, values, stdDevs, correlation, GEV_LN_PDF_NAMES);
+    }
+
+    private static final String[] GEV_CDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gevCdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevCdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gevCdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevCdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevCdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevCdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_cdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevCdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_cdf", 1, values, stdDevs, correlation, GEV_CDF_NAMES);
+    }
+
+    private static final String[] GEV_SF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gevSf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevSf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gevSf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevSf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevSf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevSfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_sf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevSfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_sf", 1, values, stdDevs, correlation, GEV_SF_NAMES);
+    }
+
+    private static final String[] GEV_QUANTILE_NAMES = {"p", "loc", "scale", "shape"};
+
+    /** The measured overload of gevQuantile: propagates input uncertainty (quantile) with independent inputs.
+     * @param p the measured input p, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevQuantile(Measured p, Measured loc, Measured scale, Measured shape) {
+        return gevQuantile(p, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevQuantile with a correlation matrix.
+     * @param p the measured input p, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevQuantile(Measured p, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevQuantilePropagate(new double[] {p.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {p.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_quantile_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevQuantilePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_quantile", 1, values, stdDevs, correlation, GEV_QUANTILE_NAMES);
+    }
+
+    private static final String[] GEV_MEAN_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gevMean: propagates input uncertainty (mean) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevMean(Measured loc, Measured scale, Measured shape) {
+        return gevMean(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevMean with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevMean(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevMeanPropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_mean_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_mean", 1, values, stdDevs, correlation, GEV_MEAN_NAMES);
+    }
+
+    private static final String[] GEV_VARIANCE_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gevVariance: propagates input uncertainty (variance) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevVariance(Measured loc, Measured scale, Measured shape) {
+        return gevVariance(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevVariance with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevVariance(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevVariancePropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_variance_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevVariancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_variance", 1, values, stdDevs, correlation, GEV_VARIANCE_NAMES);
+    }
+
+    private static final String[] GEV_L_KURTOSIS_NAMES = {"shape"};
+
+    /** The measured overload of gevLKurtosis: propagates input uncertainty (L-kurtosis) with independent inputs.
+     * @param shape the measured input shape, in plain-function order
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLKurtosis(Measured shape) {
+        return gevLKurtosis(shape, null);
+    }
+
+    /** The measured overload of gevLKurtosis with a correlation matrix.
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLKurtosis(Measured shape, double[][] correlation) {
+        return gevLKurtosisPropagate(new double[] {shape.value()},
+                new double[] {shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_l_kurtosis_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLKurtosisPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_l_kurtosis", 1, values, stdDevs, correlation, GEV_L_KURTOSIS_NAMES);
+    }
+
+    private static final String[] GEV_L_MOMENTS_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gevLMoments: propagates input uncertainty (outputs l1, l2 and l3 in this order) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLMoments(Measured loc, Measured scale, Measured shape) {
+        return gevLMoments(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevLMoments with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLMoments(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevLMomentsPropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_l_moments_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevLMomentsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_l_moments", 3, values, stdDevs, correlation, GEV_L_MOMENTS_NAMES);
+    }
+
+    private static final String[] GPD_PDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gpdPdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdPdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gpdPdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdPdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdPdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdPdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_pdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdPdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_pdf", 1, values, stdDevs, correlation, GPD_PDF_NAMES);
+    }
+
+    private static final String[] GPD_LN_PDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gpdLnPdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLnPdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gpdLnPdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdLnPdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLnPdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdLnPdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_ln_pdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLnPdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_ln_pdf", 1, values, stdDevs, correlation, GPD_LN_PDF_NAMES);
+    }
+
+    private static final String[] GPD_CDF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gpdCdf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdCdf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gpdCdf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdCdf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdCdf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdCdfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_cdf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdCdfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_cdf", 1, values, stdDevs, correlation, GPD_CDF_NAMES);
+    }
+
+    private static final String[] GPD_SF_NAMES = {"x", "loc", "scale", "shape"};
+
+    /** The measured overload of gpdSf: propagates input uncertainty (value of the function) with independent inputs.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdSf(Measured x, Measured loc, Measured scale, Measured shape) {
+        return gpdSf(x, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdSf with a correlation matrix.
+     * @param x the measured input x, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdSf(Measured x, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdSfPropagate(new double[] {x.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {x.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_sf_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the value of the function with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdSfPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_sf", 1, values, stdDevs, correlation, GPD_SF_NAMES);
+    }
+
+    private static final String[] GPD_QUANTILE_NAMES = {"p", "loc", "scale", "shape"};
+
+    /** The measured overload of gpdQuantile: propagates input uncertainty (quantile) with independent inputs.
+     * @param p the measured input p, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdQuantile(Measured p, Measured loc, Measured scale, Measured shape) {
+        return gpdQuantile(p, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdQuantile with a correlation matrix.
+     * @param p the measured input p, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdQuantile(Measured p, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdQuantilePropagate(new double[] {p.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {p.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_quantile_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the quantile with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdQuantilePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_quantile", 1, values, stdDevs, correlation, GPD_QUANTILE_NAMES);
+    }
+
+    private static final String[] GPD_MEAN_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gpdMean: propagates input uncertainty (mean) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMean(Measured loc, Measured scale, Measured shape) {
+        return gpdMean(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdMean with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMean(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdMeanPropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_mean_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMeanPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_mean", 1, values, stdDevs, correlation, GPD_MEAN_NAMES);
+    }
+
+    private static final String[] GPD_VARIANCE_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gpdVariance: propagates input uncertainty (variance) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdVariance(Measured loc, Measured scale, Measured shape) {
+        return gpdVariance(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdVariance with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdVariance(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdVariancePropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_variance_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the variance with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdVariancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_variance", 1, values, stdDevs, correlation, GPD_VARIANCE_NAMES);
+    }
+
+    private static final String[] GPD_L_KURTOSIS_NAMES = {"shape"};
+
+    /** The measured overload of gpdLKurtosis: propagates input uncertainty (L-kurtosis) with independent inputs.
+     * @param shape the measured input shape, in plain-function order
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLKurtosis(Measured shape) {
+        return gpdLKurtosis(shape, null);
+    }
+
+    /** The measured overload of gpdLKurtosis with a correlation matrix.
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLKurtosis(Measured shape, double[][] correlation) {
+        return gpdLKurtosisPropagate(new double[] {shape.value()},
+                new double[] {shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_l_kurtosis_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the L-kurtosis with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLKurtosisPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_l_kurtosis", 1, values, stdDevs, correlation, GPD_L_KURTOSIS_NAMES);
+    }
+
+    private static final String[] GPD_L_MOMENTS_NAMES = {"loc", "scale", "shape"};
+
+    /** The measured overload of gpdLMoments: propagates input uncertainty (outputs l1, l2 and l3 in this order) with independent inputs.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLMoments(Measured loc, Measured scale, Measured shape) {
+        return gpdLMoments(loc, scale, shape, null);
+    }
+
+    /** The measured overload of gpdLMoments with a correlation matrix.
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLMoments(Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gpdLMomentsPropagate(new double[] {loc.value(), scale.value(), shape.value()},
+                new double[] {loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_l_moments_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs l1, l2 and l3 in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdLMomentsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_l_moments", 3, values, stdDevs, correlation, GPD_L_MOMENTS_NAMES);
+    }
+
+    private static final String[] GEV_RETURN_LEVEL_NAMES = {"period", "loc", "scale", "shape"};
+
+    /** The measured overload of gevReturnLevel: propagates input uncertainty (return level) with independent inputs.
+     * @param period the measured input period, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevel(Measured period, Measured loc, Measured scale, Measured shape) {
+        return gevReturnLevel(period, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevReturnLevel with a correlation matrix.
+     * @param period the measured input period, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevel(Measured period, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevReturnLevelPropagate(new double[] {period.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {period.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_return_level_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_return_level", 1, values, stdDevs, correlation, GEV_RETURN_LEVEL_NAMES);
+    }
+
+    private static final String[] GPD_RETURN_LEVEL_NAMES = {"period", "rate", "threshold", "scale", "shape"};
+
+    /** The measured overload of gpdReturnLevel: propagates input uncertainty (return level) with independent inputs.
+     * @param period the measured input period, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevel(Measured period, Measured rate, Measured threshold, Measured scale, Measured shape) {
+        return gpdReturnLevel(period, rate, threshold, scale, shape, null);
+    }
+
+    /** The measured overload of gpdReturnLevel with a correlation matrix.
+     * @param period the measured input period, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevel(Measured period, Measured rate, Measured threshold, Measured scale, Measured shape, double[][] correlation) {
+        return gpdReturnLevelPropagate(new double[] {period.value(), rate.value(), threshold.value(), scale.value(), shape.value()},
+                new double[] {period.stdDev(), rate.stdDev(), threshold.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_return_level_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return level with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_return_level", 1, values, stdDevs, correlation, GPD_RETURN_LEVEL_NAMES);
+    }
+
+    private static final String[] GEV_RETURN_PERIOD_NAMES = {"level", "loc", "scale", "shape"};
+
+    /** The measured overload of gevReturnPeriod: propagates input uncertainty (return period) with independent inputs.
+     * @param level the measured input level, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnPeriod(Measured level, Measured loc, Measured scale, Measured shape) {
+        return gevReturnPeriod(level, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevReturnPeriod with a correlation matrix.
+     * @param level the measured input level, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnPeriod(Measured level, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevReturnPeriodPropagate(new double[] {level.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {level.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_return_period_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnPeriodPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_return_period", 1, values, stdDevs, correlation, GEV_RETURN_PERIOD_NAMES);
+    }
+
+    private static final String[] GPD_RETURN_PERIOD_NAMES = {"level", "rate", "threshold", "scale", "shape"};
+
+    /** The measured overload of gpdReturnPeriod: propagates input uncertainty (return period) with independent inputs.
+     * @param level the measured input level, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnPeriod(Measured level, Measured rate, Measured threshold, Measured scale, Measured shape) {
+        return gpdReturnPeriod(level, rate, threshold, scale, shape, null);
+    }
+
+    /** The measured overload of gpdReturnPeriod with a correlation matrix.
+     * @param level the measured input level, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnPeriod(Measured level, Measured rate, Measured threshold, Measured scale, Measured shape, double[][] correlation) {
+        return gpdReturnPeriodPropagate(new double[] {level.value(), rate.value(), threshold.value(), scale.value(), shape.value()},
+                new double[] {level.stdDev(), rate.stdDev(), threshold.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_return_period_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the return period with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnPeriodPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_return_period", 1, values, stdDevs, correlation, GPD_RETURN_PERIOD_NAMES);
+    }
+
+    private static final String[] GPD_MEAN_EXCESS_NAMES = {"level", "threshold", "scale", "shape"};
+
+    /** The measured overload of gpdMeanExcess: propagates input uncertainty (mean excess) with independent inputs.
+     * @param level the measured input level, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the mean excess with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMeanExcess(Measured level, Measured threshold, Measured scale, Measured shape) {
+        return gpdMeanExcess(level, threshold, scale, shape, null);
+    }
+
+    /** The measured overload of gpdMeanExcess with a correlation matrix.
+     * @param level the measured input level, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean excess with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMeanExcess(Measured level, Measured threshold, Measured scale, Measured shape, double[][] correlation) {
+        return gpdMeanExcessPropagate(new double[] {level.value(), threshold.value(), scale.value(), shape.value()},
+                new double[] {level.stdDev(), threshold.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_mean_excess_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the mean excess with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdMeanExcessPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_mean_excess", 1, values, stdDevs, correlation, GPD_MEAN_EXCESS_NAMES);
+    }
+
+    private static final String[] GEV_RETURN_LEVEL_GRADIENT_NAMES = {"period", "loc", "scale", "shape"};
+
+    /** The measured overload of gevReturnLevelGradient: propagates input uncertainty (outputs d/dloc, d/dscale and d/dshape in this order) with independent inputs.
+     * @param period the measured input period, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the outputs d/dloc, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevelGradient(Measured period, Measured loc, Measured scale, Measured shape) {
+        return gevReturnLevelGradient(period, loc, scale, shape, null);
+    }
+
+    /** The measured overload of gevReturnLevelGradient with a correlation matrix.
+     * @param period the measured input period, in plain-function order
+     * @param loc the measured input loc, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs d/dloc, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevelGradient(Measured period, Measured loc, Measured scale, Measured shape, double[][] correlation) {
+        return gevReturnLevelGradientPropagate(new double[] {period.value(), loc.value(), scale.value(), shape.value()},
+                new double[] {period.stdDev(), loc.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gev_return_level_gradient_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs d/dloc, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gevReturnLevelGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gev_return_level_gradient", 3, values, stdDevs, correlation, GEV_RETURN_LEVEL_GRADIENT_NAMES);
+    }
+
+    private static final String[] GPD_RETURN_LEVEL_GRADIENT_NAMES = {"period", "rate", "threshold", "scale", "shape"};
+
+    /** The measured overload of gpdReturnLevelGradient: propagates input uncertainty (outputs d/drate, d/dscale and d/dshape in this order) with independent inputs.
+     * @param period the measured input period, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @return the outputs d/drate, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevelGradient(Measured period, Measured rate, Measured threshold, Measured scale, Measured shape) {
+        return gpdReturnLevelGradient(period, rate, threshold, scale, shape, null);
+    }
+
+    /** The measured overload of gpdReturnLevelGradient with a correlation matrix.
+     * @param period the measured input period, in plain-function order
+     * @param rate the measured input rate, in plain-function order
+     * @param threshold the measured input threshold, in plain-function order
+     * @param scale the measured input scale, in plain-function order
+     * @param shape the measured input shape, in plain-function order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs d/drate, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevelGradient(Measured period, Measured rate, Measured threshold, Measured scale, Measured shape, double[][] correlation) {
+        return gpdReturnLevelGradientPropagate(new double[] {period.value(), rate.value(), threshold.value(), scale.value(), shape.value()},
+                new double[] {period.stdDev(), rate.stdDev(), threshold.stdDev(), scale.stdDev(), shape.stdDev()}, correlation);
+    }
+
+    /** Lower-level call of the C gpd_return_level_gradient_propagate function.
+     * @param values input values, in plain-function order
+     * @param stdDevs input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @return the outputs d/drate, d/dscale and d/dshape in this order with standard deviation, gradients and warnings
+     * @throws ExtremeException if the C library rejects an input or no output remains
+     */
+    public static Propagation gpdReturnLevelGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Propagation.propagate("gpd_return_level_gradient", 3, values, stdDevs, correlation, GPD_RETURN_LEVEL_GRADIENT_NAMES);
+    }
 }
