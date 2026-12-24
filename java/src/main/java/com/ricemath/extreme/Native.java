@@ -211,4 +211,44 @@ final class Native {
             return result;
         }
     }
+
+    /** Calls a C _propagate entry point; the result holds one rm_measured_out per output and the gradients. */
+    static Object[] propagate(String name, int outputs, double[] values, double[] stdDevs, double[] correlation) {
+        int n = values.length;
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocate(Math.max(1, n) * 8L, 8);
+            MemorySegment s = arena.allocate(Math.max(1, n) * 8L, 8);
+            MemorySegment.copy(values, 0, v, JAVA_DOUBLE, 0, n);
+            MemorySegment.copy(stdDevs, 0, s, JAVA_DOUBLE, 0, n);
+            MemorySegment c = MemorySegment.NULL;
+            if (correlation != null) {
+                c = arena.allocate(Math.max(1, correlation.length) * 8L, 8);
+                MemorySegment.copy(correlation, 0, c, JAVA_DOUBLE, 0, correlation.length);
+            }
+            MemorySegment out = arena.allocate(24L * outputs, 8);
+            MemorySegment grad = arena.allocate(Math.max(1L, (long) n * outputs) * 8L, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(v, s, c));
+            StringBuilder signature = new StringBuilder("ppp");
+            for (int i = 0; i < outputs; i++) {
+                signature.append('p');
+                args.add(out.asSlice(24L * i));
+            }
+            signature.append("pp");
+            args.add(grad);
+            args.add(detail);
+            int status = (int) invoke(handle("rm_extreme_" + name + "_propagate", signature.toString(), JAVA_INT), args);
+            if (status != 0) throw new ExtremeException(detail);
+            double[] fields = new double[2 * outputs];
+            int[] notes = new int[outputs];
+            for (int i = 0; i < outputs; i++) {
+                fields[2 * i] = out.get(JAVA_DOUBLE, 24L * i);
+                fields[2 * i + 1] = out.get(JAVA_DOUBLE, 24L * i + 8);
+                notes[i] = out.get(JAVA_INT, 24L * i + 16);
+            }
+            double[] gradients = new double[n * outputs];
+            MemorySegment.copy(grad, JAVA_DOUBLE, 0, gradients, 0, gradients.length);
+            return new Object[] {fields, notes, gradients};
+        }
+    }
 }
