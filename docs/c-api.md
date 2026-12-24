@@ -1991,7 +1991,12 @@ int main(void)
 Output:
 
 ```text
-PLACEHOLDER
+plain: 21.681952
+measured: 21.681952 +- 0.962168
+note: 0 (no issue)
+propagate: 21.681952 +- 0.962168
+gradient: 318.416943 1.000000 5.840976 28.922184
+bad std_dev: kind=7 field=std_dev
 ```
 
 The last form is the lower-level one. `rm_extreme_gev_quantile_propagate` takes plain arrays of values and deviations, an optional row-major `correlation` matrix (NULL means no link between inputs) and an optional `out_grad` with one row for each output and one column for each input. The output pointers are `rm_measured_out`, as for the `_u` call, and the `note` rules are the same.
