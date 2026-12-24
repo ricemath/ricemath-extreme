@@ -155,3 +155,36 @@ Benchmarks of one run (`go test -run '^$' -bench . ./cgo/`; the arguments are th
 | `BenchmarkGevPdfCgo` | 1725 |
 
 Which package to choose: use `extreme` by default (no C toolchain, cross builds, no call cost). Use `extremecgo` when you need the exact Rust results, or for a long fit such as `GevFitMle`, where the Rust code is faster. For a short call such as a pdf, the two cost the same.
+
+## Uncertainty
+
+The plain functions above do not change: their signatures and results are the same.
+A `U` function takes a `Measured` (a value and a standard deviation) for each input and returns a `Result` with the value, the standard deviation and the gradient.
+The value of a `U` call is the value of the plain call. The code below is kept equal to `go/uncertain_example_test.go`.
+
+Plain call:
+
+```go
+pdf, err := extreme.GevPdf(1.2, 0.5, 1.5, -0.7)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.6g\n", pdf)
+```
+
+The same call with `GevPdfU`:
+
+```go
+r, err := extreme.GevPdfU(
+	extreme.Measured{Value: 1.2, StdDev: 0.01},
+	extreme.Measured{Value: 0.5, StdDev: 0.01},
+	extreme.Measured{Value: 1.5, StdDev: 0.01},
+	extreme.Measured{Value: -0.7, StdDev: 0.01},
+)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
+```
+
+The tests replay `tests/data/uncertain_reference.tsv` for the ten distribution functions: value, standard deviation and gradient.
