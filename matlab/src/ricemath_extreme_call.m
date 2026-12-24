@@ -11,13 +11,21 @@ function [r, err] = ricemath_extreme_call(nout, name, varargin)
     %
     %   Copyright (c) 2026 Kevin J. Rice
     cls = 'double';
+    measured = false;
     for k = 1:numel(varargin)
         if isa(varargin{k}, 'single')
             cls = 'single';
         end
+        measured = measured || isstruct(varargin{k});
+    end
+    if measured
+        cls = 'double';
     end
     for k = 1:numel(varargin)
         a = varargin{k};
+        if isstruct(a)
+            continue
+        end
         if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || issparse(a)
             error('ricemath:extreme:invalid_input', 'argument %d must be a real array', k);
         end

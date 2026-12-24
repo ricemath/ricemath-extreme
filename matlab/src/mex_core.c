@@ -224,6 +224,179 @@ static int32_t run_f32(const rm_mex_entry *entry, const rm_mex_args *args, mxArr
     return 0;
 }
 
+/* ---- Measured inputs: scalar structs with value and std_dev, mixed with plain numbers. ---- */
+
+/* True when one argument is a struct; only then is the measured path taken. */
+static int has_struct(int nrhs, const mxArray *prhs[])
+{
+    for (int i = 1; i < nrhs; i++) {
+        if (mxIsStruct(prhs[i])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int is_real_scalar(const mxArray *a)
+{
+    return mxGetNumberOfElements(a) == 1 && !mxIsComplex(a) && !mxIsSparse(a) &&
+           (mxIsNumeric(a) || mxIsLogical(a));
+}
+
+/* Read one field of a measured struct as a real double scalar. */
+static double measured_field(const mxArray *a, const char *field, const char *name)
+{
+    const mxArray *f = mxGetField(a, 0, field);
+    if (f == NULL || !is_real_scalar(f) || !mxIsDouble(f)) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "%s: %s of %s must be a real double scalar", field, field, name);
+    }
+    return mxGetScalar(f);
+}
+
+/* Read one argument: a plain real scalar is exact; a scalar struct holds value and std_dev. */
+static void measured_input(const mxArray *a, const char *name, double *value, double *std_dev)
+{
+    if (!mxIsStruct(a)) {
+        if (!is_real_scalar(a)) {
+            mexErrMsgIdAndTxt(RM_ID_ARGS,
+                              "%s must be a real scalar or a scalar struct with value and std_dev", name);
+        }
+        *value = mxGetScalar(a);
+        *std_dev = 0.0;
+        return;
+    }
+    if (mxGetNumberOfElements(a) != 1) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "%s is a struct array; pass one scalar struct", name);
+    }
+    if (mxGetNumberOfFields(a) != 2 || mxGetField(a, 0, "value") == NULL ||
+        mxGetField(a, 0, "std_dev") == NULL) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "%s struct must have exactly the fields value and std_dev", name);
+    }
+    *value = measured_field(a, "value", name);
+    *std_dev = measured_field(a, "std_dev", name);
+    if (!isfinite(*std_dev) || *std_dev < 0) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "std_dev: std_dev of %s must be finite and not negative", name);
+    }
+}
+
+/* One output: value, std_dev and the gradient row; NaN when the output is unavailable. */
+static mxArray *measured_item(const rm_measured_out *o, const double *grad, int nin, int missing,
+                              int extra)
+{
+    const char *keys[4] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *s = mxCreateStructMatrix(1, 1, extra ? 4 : 3, keys);
+    mxArray *g = mxCreateDoubleMatrix(1, (mwSize)nin, mxREAL);
+    double *gp = mxGetPr(g);
+    for (int i = 0; i < nin; i++) {
+        gp[i] = missing ? mxGetNaN() : grad[i];
+    }
+    mxSetFieldByNumber(s, 0, 0, mxCreateDoubleScalar(missing ? mxGetNaN() : o->value));
+    mxSetFieldByNumber(s, 0, 1, mxCreateDoubleScalar(missing ? mxGetNaN() : o->std_dev));
+    mxSetFieldByNumber(s, 0, 2, g);
+    return s;
+}
+
+/* Emit one near_limit warning for each distinct note that names an input. */
+static void warn_near_limit(const rm_mex_entry *entry, const rm_measured_out *out, int count)
+{
+    for (int j = 0; j < count; j++) {
+        int32_t note = out[j].note;
+        int seen = 0;
+        for (int k = 0; k < j; k++) {
+            seen = seen || out[k].note == note;
+        }
+        if ((note & 255) == RM_EXTREME_NOTE_NEAR_LIMIT && !seen) {
+            int pos = (int)(note >> 8) - 1;
+            mexWarnMsgIdAndTxt("ricemath:extreme:near_limit", "near_limit: %s",
+                               pos >= 0 && pos < entry->nin ? entry->names[pos] : "an input");
+        }
+    }
+}
+
+/* Build the result: one struct for one output, else one struct field for each output. */
+static mxArray *measured_result(const rm_mex_entry *entry, const rm_measured_out *out,
+                                const double *grad, const rm_extreme_error_detail *detail)
+{
+    int count = entry->nprop;
+    int missing = 0;
+    const char *bad[RM_MEX_MAX_OUT];
+    mxArray *items[RM_MEX_MAX_OUT];
+    mxArray *result;
+    for (int j = 0; j < count; j++) {
+        int gone = (out[j].note & 255) == RM_EXTREME_NOTE_UNAVAILABLE;
+        bad[j] = gone ? entry->labels[j] : NULL;
+        missing += gone;
+        items[j] = measured_item(&out[j], &grad[j * entry->nin], entry->nin, gone,
+                                 count == 1 && gone);
+    }
+    mxArray *reasons = NULL;
+    if (missing > 0) {
+        const char *keys[RM_MEX_MAX_OUT];
+        int n = 0;
+        for (int j = 0; j < count; j++) {
+            if (bad[j] != NULL) {
+                keys[n++] = bad[j];
+            }
+        }
+        reasons = mxCreateStructMatrix(1, 1, n, keys);
+        for (int k = 0; k < n; k++) {
+            mxSetFieldByNumber(reasons, 0, k, mxCreateString(detail->reason));
+        }
+    }
+    if (count == 1) {
+        if (reasons != NULL) {
+            mxSetFieldByNumber(items[0], 0, 3, reasons);
+        }
+        return items[0];
+    }
+    const char *names[RM_MEX_MAX_OUT + 1];
+    for (int j = 0; j < count; j++) {
+        names[j] = entry->labels[j];
+    }
+    names[count] = "unavailable";
+    result = mxCreateStructMatrix(1, 1, count + (reasons != NULL ? 1 : 0), names);
+    for (int j = 0; j < count; j++) {
+        mxSetFieldByNumber(result, 0, j, items[j]);
+    }
+    if (reasons != NULL) {
+        mxSetFieldByNumber(result, 0, count, reasons);
+    }
+    return result;
+}
+
+static void call_measured(const rm_mex_entry *entry, int nlhs, int nrhs, const mxArray *prhs[],
+                          mxArray *plhs[])
+{
+    double value[RM_MEX_MAX_IN];
+    double std_dev[RM_MEX_MAX_IN];
+    double grad[RM_MEX_MAX_OUT * RM_MEX_MAX_IN];
+    rm_measured_out out[RM_MEX_MAX_OUT];
+    rm_extreme_error_detail detail;
+    if (nrhs - 1 != entry->nin) {
+        mexErrMsgIdAndTxt(RM_ID_ARGS, "%s expects %d inputs", entry->name, entry->nin);
+    }
+    for (int j = 0; j < entry->nin; j++) {
+        measured_input(prhs[j + 1], entry->names[j], &value[j], &std_dev[j]);
+    }
+    memset(&detail, 0, sizeof detail);
+    memset(out, 0, sizeof out);
+    memset(grad, 0, sizeof grad);
+    int32_t status = entry->prop(value, std_dev, out, grad, &detail);
+    if (status != 0 && nlhs < 2) {
+        fail(status, &detail);
+    }
+    if (status != 0) {
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        plhs[1] = error_struct(status, &detail);
+        return;
+    }
+    warn_near_limit(entry, out, entry->nprop);
+    plhs[0] = measured_result(entry, out, grad, &detail);
+    if (nlhs > 1) {
+        plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+}
+
 static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxArray *prhs[],
                        mxArray *plhs[])
 {
@@ -231,6 +404,10 @@ static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxAr
     rm_extreme_error_detail detail;
     mxArray *arrays[RM_MEX_MAX_OUT] = {NULL};
     int32_t status;
+    if (entry->prop != NULL && has_struct(nrhs, prhs)) {
+        call_measured(entry, nlhs, nrhs, prhs, plhs);
+        return;
+    }
     read_args(entry, nrhs, prhs, &args);
     memset(&detail, 0, sizeof detail);
     int narrays = entry->slice >= 0 && entry->fields[0] == NULL ? 1 : entry->nout;
