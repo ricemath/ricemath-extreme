@@ -142,7 +142,8 @@ is
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
          --  The C import package is a thin binding, not a documented API.
-         if Ada.Directories.Simple_Name (Item) /= "ricemath_extreme-c_uncertain.ads"
+         if Ada.Directories.Simple_Name (Item)
+           /= "ricemath_extreme-c_uncertain.ads"
          then
             Scan (Ada.Directories.Full_Name (Item));
          end if;
