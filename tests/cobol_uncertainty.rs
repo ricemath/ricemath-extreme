@@ -3,7 +3,7 @@
 //! A test that needs cobc or the built C library says so and returns when it is absent;
 //! the gate builds both first. Each test names the criterion it proves.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
