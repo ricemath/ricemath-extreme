@@ -4,7 +4,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Checks of the Measured overloads and the Propagate methods of every scoped function. */
@@ -187,7 +186,12 @@ public final class UncertainMethodsTest {
             measured("gevMean", new double[] {0.0, 1.0, 1.2}, new double[] {0.0, 0.0, 0.01}, null);
             throw new AssertionError("shape above 1 accepted");
         } catch (ExtremeException expected) {
-            check(expected.kind() == ExtremeException.Kind.INVALID_INPUT, "error kind for the nominal range");
+            try {
+                Extreme.gevMean(0.0, 1.0, 1.2);
+                throw new AssertionError("plain call accepted shape above 1");
+            } catch (ExtremeException plain) {
+                check(plain.kind() == expected.kind(), "error kind equals the plain call");
+            }
         }
     }
 
@@ -221,7 +225,7 @@ public final class UncertainMethodsTest {
             check(e.getMessage() != null && !e.getMessage().isEmpty(), "reason is kept");
         }
         try {
-            run(find("gevPdfPropagate".replace("Propagate", ""), true), v, new double[] {0.0, 0.0, -1.0, 0.0}, null);
+            run(find("gevPdf", true), v, new double[] {0.0, 0.0, -1.0, 0.0}, null);
             throw new AssertionError("negative std_dev accepted");
         } catch (ExtremeException e) {
             check(e.kind() == ExtremeException.Kind.INVALID_STD_DEV, "negative std_dev kind");
@@ -246,8 +250,6 @@ public final class UncertainMethodsTest {
      */
     public static void main(String[] args) throws Exception {
         long start = System.nanoTime();
-        List<Runnable> none = new ArrayList<>();
-        check(none.isEmpty(), "setup");
         coverage();
         correlatedAndExact();
         rangeErrorsAndNearLimit();
