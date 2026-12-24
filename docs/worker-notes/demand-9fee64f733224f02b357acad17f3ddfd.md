@@ -16,3 +16,4 @@ wrote README section + tests/java_uncertainty_release.rs; next run test
 - 2026-12-24T23:52:11Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
 - 2026-12-24T23:53:11Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
 - 2026-12-24T23:54:12Z launcher: no commit for 60 s; 1029 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
+- 2026-12-24T23:55:12Z launcher: no commit for 60 s; 1089 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
