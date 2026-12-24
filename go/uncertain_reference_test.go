@@ -8,7 +8,10 @@ import (
 	"testing"
 )
 
-const referenceTable = "../tests/data/uncertain_reference.tsv"
+const (
+	referenceTable = "../tests/data/uncertain_reference.tsv"
+	referenceCopy  = "testdata/uncertain_reference.tsv"
+)
 
 // referenceFns maps a reference row name to the plain and uncertain Go calls.
 func referenceFns() map[string]distCase {
@@ -28,7 +31,7 @@ func referenceFns() map[string]distCase {
 
 // Scenario: Reference table replay.
 func TestUncertainReferenceReplay(t *testing.T) {
-	raw, err := os.ReadFile(referenceTable)
+	raw, err := os.ReadFile(referenceCopy)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,15 +101,17 @@ func checkReferenceRow(t *testing.T, line string, f []string, c distCase) {
 }
 
 // Scenario: Reference fixture integrity.
-func TestUncertainReferenceReadsCanonicalTable(t *testing.T) {
-	if _, err := os.Stat("testdata/uncertain_reference.tsv"); err == nil {
-		a, _ := os.ReadFile("testdata/uncertain_reference.tsv")
-		b, _ := os.ReadFile(referenceTable)
-		if string(a) != string(b) {
-			t.Fatal("copy differs from the canonical table")
-		}
-	}
-	if _, err := os.Stat(referenceTable); err != nil {
+func TestUncertainReferenceCopyIsCanonical(t *testing.T) {
+	a, err := os.ReadFile(referenceCopy)
+	if err != nil {
 		t.Fatal(err)
+	}
+	b, err := os.ReadFile(referenceTable)
+	if err != nil {
+		repoMissing(t, referenceTable)
+		return
+	}
+	if string(a) != string(b) {
+		t.Fatal("copy differs from the canonical table")
 	}
 }
