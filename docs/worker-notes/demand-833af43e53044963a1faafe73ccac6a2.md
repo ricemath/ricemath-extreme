@@ -1,2 +1,3 @@
 Plan: Perl measured-input work already exists on the head (perl/lib, tests/perl_measured.rs, docs/perl.md). Verify by running the focused test and the gate; fix only what fails.
 - Started: running cargo test --test perl_measured.
+- 2026-12-24T21:06:04Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-833af43e53044963a1faafe73ccac6a2.md, fortran/README.md, fortran/example/uncertainty.f90, fortran/src/ricemath_extreme.f90, fortran/test/uncertain.f90, fortran/tools/gen.py, fortran/tools/module_head.f90, fortran/tools/module_tail.f90, java/src/main/java/com/ricemath/extreme/Extreme.java, java/src/main/java/com/ricemath/extreme/Propagation.java, java/src/test/java/com/ricemath/extreme/UncertainMethodsTest.java.
