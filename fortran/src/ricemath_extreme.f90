@@ -15,8 +15,16 @@ module ricemath_extreme
   integer, parameter, public :: rm_null_pointer = 4
   integer, parameter, public :: rm_panic = 5
   integer, parameter, public :: rm_unknown_error = 6
+  !> The status of a measured call whose standard deviation is not finite or is negative.
+  !> The detail names the field std_dev.
+  integer, parameter, public :: rm_invalid_std_dev = 7
+  !> The kinds of a note on an output.
+  integer, parameter, public :: rm_note_none = 0
+  integer, parameter, public :: rm_note_near_limit = 1
+  integer, parameter, public :: rm_note_unavailable = 2
 
   public :: c_double, c_float, c_size_t
+  public :: note_text
   public :: error_kind, error_kind_name, error_field, error_reason, library_version
 
   !> The layout of rm_extreme_error_detail.
@@ -31,6 +39,53 @@ module ricemath_extreme
     character(kind=c_char) :: field(32) = c_null_char
     character(kind=c_char) :: reason(128) = c_null_char
   end type error_detail
+
+  !> An input with its standard deviation. A standard deviation of 0 is an exact input.
+  type, public :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type measured
+
+  type, public :: measured_f32
+    real(c_float) :: value = 0
+    real(c_float) :: std_dev = 0
+  end type measured_f32
+
+  !> An output: value, standard deviation and the note components.
+  !> note_kind is rm_note_none, rm_note_near_limit or rm_note_unavailable.
+  !> note_position is the 1-based position of the input that the note names (0: none).
+  !> note_input is the name of that input; note_text(out) gives the sentence.
+  type, public :: measured_out
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer :: note_kind = 0
+    integer :: note_position = 0
+    character(len=12) :: note_input = ''
+  end type measured_out
+
+  type, public :: measured_out_f32
+    real(c_float) :: value = 0
+    real(c_float) :: std_dev = 0
+    integer :: note_kind = 0
+    integer :: note_position = 0
+    character(len=12) :: note_input = ''
+  end type measured_out_f32
+
+  !> The text of the note of an output.
+  interface note_text
+    module procedure note_text_f64, note_text_f32
+  end interface note_text
+
+  !> The layout of rm_measured_out and rm_measured_out_f32.
+  type, bind(c) :: c_out
+    real(c_double) :: value, std_dev
+    integer(c_int32_t) :: note
+  end type c_out
+
+  type, bind(c) :: c_out_f32
+    real(c_float) :: value, std_dev
+    integer(c_int32_t) :: note
+  end type c_out_f32
   type, bind(c), public :: params
     real(c_double) :: loc, scale, shape
   end type params
@@ -1318,7 +1373,450 @@ module ricemath_extreme
       type(c_ptr), value :: text
       integer(c_size_t) :: length
     end function c_strlen
+    function c_gev_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_pdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_pdf_propagate
+    function c_gev_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_pdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_pdf_f32_propagate
+    function c_gev_ln_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_ln_pdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_ln_pdf_propagate
+    function c_gev_ln_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_ln_pdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_ln_pdf_f32_propagate
+    function c_gev_cdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_cdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_cdf_propagate
+    function c_gev_cdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_cdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_cdf_f32_propagate
+    function c_gev_sf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_sf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_sf_propagate
+    function c_gev_sf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_sf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_sf_f32_propagate
+    function c_gpd_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_pdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_pdf_propagate
+    function c_gpd_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_pdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_pdf_f32_propagate
+    function c_gpd_ln_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_ln_pdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_ln_pdf_propagate
+    function c_gpd_ln_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_ln_pdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_ln_pdf_f32_propagate
+    function c_gpd_cdf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_cdf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_cdf_propagate
+    function c_gpd_cdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_cdf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_cdf_f32_propagate
+    function c_gpd_sf_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_sf_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_sf_propagate
+    function c_gpd_sf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_sf_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_sf_f32_propagate
+    function c_gev_quantile_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_quantile_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_quantile_propagate
+    function c_gev_quantile_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_quantile_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_quantile_f32_propagate
+    function c_gpd_quantile_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_quantile_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_quantile_propagate
+    function c_gpd_quantile_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_quantile_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_quantile_f32_propagate
+    function c_gev_mean_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_mean_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_mean_propagate
+    function c_gev_mean_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_mean_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_mean_f32_propagate
+    function c_gev_variance_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_variance_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_variance_propagate
+    function c_gev_variance_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_variance_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_variance_f32_propagate
+    function c_gpd_mean_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_mean_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_propagate
+    function c_gpd_mean_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_mean_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_f32_propagate
+    function c_gpd_variance_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_variance_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_variance_propagate
+    function c_gpd_variance_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_variance_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_variance_f32_propagate
+    function c_gev_return_level_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_return_level_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_return_level_propagate
+    function c_gev_return_level_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gev_return_level_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_return_level_f32_propagate
+    function c_gpd_return_level_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_return_level_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_return_level_propagate
+    function c_gpd_return_level_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_return_level_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_return_level_f32_propagate
+    function c_gpd_mean_excess_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_mean_excess_propagate')
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out), intent(inout) :: out
+      real(c_double), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_excess_propagate
+    function c_gpd_mean_excess_f32_propagate(value, std_dev, correlation, out, grad, detail) &
+        result(code) bind(c, name='rm_extreme_gpd_mean_excess_f32_propagate')
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(c_out_f32), intent(inout) :: out
+      real(c_float), intent(inout) :: grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_excess_f32_propagate
   end interface
+
+  interface gev_pdf
+    module procedure gev_pdf, gev_pdf_measured
+  end interface gev_pdf
+  interface gev_pdf_f32
+    module procedure gev_pdf_f32, gev_pdf_f32_measured
+  end interface gev_pdf_f32
+  interface gev_ln_pdf
+    module procedure gev_ln_pdf, gev_ln_pdf_measured
+  end interface gev_ln_pdf
+  interface gev_ln_pdf_f32
+    module procedure gev_ln_pdf_f32, gev_ln_pdf_f32_measured
+  end interface gev_ln_pdf_f32
+  interface gev_cdf
+    module procedure gev_cdf, gev_cdf_measured
+  end interface gev_cdf
+  interface gev_cdf_f32
+    module procedure gev_cdf_f32, gev_cdf_f32_measured
+  end interface gev_cdf_f32
+  interface gev_sf
+    module procedure gev_sf, gev_sf_measured
+  end interface gev_sf
+  interface gev_sf_f32
+    module procedure gev_sf_f32, gev_sf_f32_measured
+  end interface gev_sf_f32
+  interface gpd_pdf
+    module procedure gpd_pdf, gpd_pdf_measured
+  end interface gpd_pdf
+  interface gpd_pdf_f32
+    module procedure gpd_pdf_f32, gpd_pdf_f32_measured
+  end interface gpd_pdf_f32
+  interface gpd_ln_pdf
+    module procedure gpd_ln_pdf, gpd_ln_pdf_measured
+  end interface gpd_ln_pdf
+  interface gpd_ln_pdf_f32
+    module procedure gpd_ln_pdf_f32, gpd_ln_pdf_f32_measured
+  end interface gpd_ln_pdf_f32
+  interface gpd_cdf
+    module procedure gpd_cdf, gpd_cdf_measured
+  end interface gpd_cdf
+  interface gpd_cdf_f32
+    module procedure gpd_cdf_f32, gpd_cdf_f32_measured
+  end interface gpd_cdf_f32
+  interface gpd_sf
+    module procedure gpd_sf, gpd_sf_measured
+  end interface gpd_sf
+  interface gpd_sf_f32
+    module procedure gpd_sf_f32, gpd_sf_f32_measured
+  end interface gpd_sf_f32
+  interface gev_quantile
+    module procedure gev_quantile, gev_quantile_measured
+  end interface gev_quantile
+  interface gev_quantile_f32
+    module procedure gev_quantile_f32, gev_quantile_f32_measured
+  end interface gev_quantile_f32
+  interface gpd_quantile
+    module procedure gpd_quantile, gpd_quantile_measured
+  end interface gpd_quantile
+  interface gpd_quantile_f32
+    module procedure gpd_quantile_f32, gpd_quantile_f32_measured
+  end interface gpd_quantile_f32
+  interface gev_mean
+    module procedure gev_mean, gev_mean_measured
+  end interface gev_mean
+  interface gev_mean_f32
+    module procedure gev_mean_f32, gev_mean_f32_measured
+  end interface gev_mean_f32
+  interface gev_variance
+    module procedure gev_variance, gev_variance_measured
+  end interface gev_variance
+  interface gev_variance_f32
+    module procedure gev_variance_f32, gev_variance_f32_measured
+  end interface gev_variance_f32
+  interface gpd_mean
+    module procedure gpd_mean, gpd_mean_measured
+  end interface gpd_mean
+  interface gpd_mean_f32
+    module procedure gpd_mean_f32, gpd_mean_f32_measured
+  end interface gpd_mean_f32
+  interface gpd_variance
+    module procedure gpd_variance, gpd_variance_measured
+  end interface gpd_variance
+  interface gpd_variance_f32
+    module procedure gpd_variance_f32, gpd_variance_f32_measured
+  end interface gpd_variance_f32
+  interface gev_return_level
+    module procedure gev_return_level, gev_return_level_measured
+  end interface gev_return_level
+  interface gev_return_level_f32
+    module procedure gev_return_level_f32, gev_return_level_f32_measured
+  end interface gev_return_level_f32
+  interface gpd_return_level
+    module procedure gpd_return_level, gpd_return_level_measured
+  end interface gpd_return_level
+  interface gpd_return_level_f32
+    module procedure gpd_return_level_f32, gpd_return_level_f32_measured
+  end interface gpd_return_level_f32
+  interface gpd_mean_excess
+    module procedure gpd_mean_excess, gpd_mean_excess_measured
+  end interface gpd_mean_excess
+  interface gpd_mean_excess_f32
+    module procedure gpd_mean_excess_f32, gpd_mean_excess_f32_measured
+  end interface gpd_mean_excess_f32
 
 contains
 
@@ -2731,6 +3229,1453 @@ contains
         detail))
   end subroutine pickands_estimator_f32
 
+  !> gev_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_pdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_pdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_pdf_measured
+  !> gev_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_pdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_pdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_pdf_f32_measured
+  !> gev_ln_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_ln_pdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_ln_pdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_ln_pdf_measured
+  !> gev_ln_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_ln_pdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_ln_pdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_ln_pdf_f32_measured
+  !> gev_cdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_cdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_cdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_cdf_measured
+  !> gev_cdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_cdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_cdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_cdf_f32_measured
+  !> gev_sf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_sf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_sf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_sf_measured
+  !> gev_sf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_sf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_sf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_sf_f32_measured
+  !> gpd_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_pdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_pdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_pdf_measured
+  !> gpd_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_pdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_pdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_pdf_f32_measured
+  !> gpd_ln_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_ln_pdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_ln_pdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_ln_pdf_measured
+  !> gpd_ln_pdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_ln_pdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_ln_pdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_ln_pdf_f32_measured
+  !> gpd_cdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_cdf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_cdf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_cdf_measured
+  !> gpd_cdf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_cdf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_cdf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_cdf_f32_measured
+  !> gpd_sf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_sf_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: x, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_sf_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_sf_measured
+  !> gpd_sf with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_sf_f32_measured(x, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: x, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
+    v = [x%value, loc%value, scale%value, shape%value]
+    s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_sf_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_sf_f32_measured
+  !> gev_quantile with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_quantile_measured(p, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: p, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
+    v = [p%value, loc%value, scale%value, shape%value]
+    s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_quantile_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_quantile_measured
+  !> gev_quantile with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_quantile_f32_measured(p, loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: p, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
+    v = [p%value, loc%value, scale%value, shape%value]
+    s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_quantile_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_quantile_f32_measured
+  !> gpd_quantile with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_quantile_measured(p, loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: p, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
+    v = [p%value, loc%value, scale%value, shape%value]
+    s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_quantile_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_quantile_measured
+  !> gpd_quantile with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_quantile_f32_measured(p, loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: p, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
+    v = [p%value, loc%value, scale%value, shape%value]
+    s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_quantile_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_quantile_f32_measured
+  !> gev_mean with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_mean_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_mean_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gev_mean_measured
+  !> gev_mean with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_mean_f32_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_mean_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gev_mean_f32_measured
+  !> gev_variance with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_variance_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_variance_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gev_variance_measured
+  !> gev_variance with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_variance_f32_measured(loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_variance_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gev_variance_f32_measured
+  !> gpd_mean with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_mean_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_mean_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gpd_mean_measured
+  !> gpd_mean with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_mean_f32_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured_f32), intent(in) :: loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_mean_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gpd_mean_f32_measured
+  !> gpd_variance with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_variance_measured(loc, scale, shape, out, status, detail, correlation, gradient)
+    type(measured), intent(in) :: loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_variance_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gpd_variance_measured
+  !> gpd_variance with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_variance_f32_measured(loc, scale, shape, out, status, detail, correlation, &
+      gradient)
+    type(measured_f32), intent(in) :: loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(3), s(3), g(3)
+    real(c_double), target :: c(9)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
+    v = [loc%value, scale%value, shape%value]
+    s = [loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [9])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_variance_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(3, size(gradient))) = g(1:min(3, size(gradient)))
+    end if
+  end subroutine gpd_variance_f32_measured
+  !> gev_return_level with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_return_level_measured(period, loc, scale, shape, out, status, detail, &
+      correlation, gradient)
+    type(measured), intent(in) :: period, loc, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'period', 'loc', 'scale', &
+        'shape']
+    v = [period%value, loc%value, scale%value, shape%value]
+    s = [period%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_return_level_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_return_level_measured
+  !> gev_return_level with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gev_return_level_f32_measured(period, loc, scale, shape, out, status, detail, &
+      correlation, gradient)
+    type(measured_f32), intent(in) :: period, loc, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'period', 'loc', 'scale', &
+        'shape']
+    v = [period%value, loc%value, scale%value, shape%value]
+    s = [period%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gev_return_level_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gev_return_level_f32_measured
+  !> gpd_return_level with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_return_level_measured(period, rate, threshold, scale, shape, out, status, &
+      detail, correlation, gradient)
+    type(measured), intent(in) :: period, rate, threshold, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(5), s(5), g(5)
+    real(c_double), target :: c(25)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(5) = [character(len=12) :: 'period', 'rate', &
+        'threshold', 'scale', 'shape']
+    v = [period%value, rate%value, threshold%value, scale%value, shape%value]
+    s = [period%std_dev, rate%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 5 .or. size(correlation, 2) /= 5) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [25])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_return_level_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(5, size(gradient))) = g(1:min(5, size(gradient)))
+    end if
+  end subroutine gpd_return_level_measured
+  !> gpd_return_level with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_return_level_f32_measured(period, rate, threshold, scale, shape, out, status, &
+      detail, correlation, gradient)
+    type(measured_f32), intent(in) :: period, rate, threshold, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(5), s(5), g(5)
+    real(c_double), target :: c(25)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(5) = [character(len=12) :: 'period', 'rate', &
+        'threshold', 'scale', 'shape']
+    v = [period%value, rate%value, threshold%value, scale%value, shape%value]
+    s = [period%std_dev, rate%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 5 .or. size(correlation, 2) /= 5) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [25])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_return_level_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(5, size(gradient))) = g(1:min(5, size(gradient)))
+    end if
+  end subroutine gpd_return_level_f32_measured
+  !> gpd_mean_excess with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_mean_excess_measured(level, threshold, scale, shape, out, status, detail, &
+      correlation, gradient)
+    type(measured), intent(in) :: level, threshold, scale, shape
+    type(measured_out), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    real(c_double) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'level', 'threshold', &
+        'scale', 'shape']
+    v = [level%value, threshold%value, scale%value, shape%value]
+    s = [level%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_double, ieee_quiet_nan)
+    co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_mean_excess_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_double, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_mean_excess_measured
+  !> gpd_mean_excess with measured inputs; the C propagate call gives value, std_dev, note, gradient.
+  subroutine gpd_mean_excess_f32_measured(level, threshold, scale, shape, out, status, detail, &
+      correlation, gradient)
+    type(measured_f32), intent(in) :: level, threshold, scale, shape
+    type(measured_out_f32), intent(out) :: out
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_float), intent(out), optional :: gradient(:)
+    real(c_float) :: v(4), s(4), g(4)
+    real(c_double), target :: c(16)
+    type(c_out_f32) :: co
+    type(c_ptr) :: cp
+    character(len=12), parameter :: names(4) = [character(len=12) :: 'level', 'threshold', &
+        'scale', 'shape']
+    v = [level%value, threshold%value, scale%value, shape%value]
+    s = [level%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
+    g = ieee_value(0.0_c_float, ieee_quiet_nan)
+    co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0, 0, '')
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 4 .or. size(correlation, 2) /= 4) then
+        call reject_text(rm_invalid_input, 'correlation', &
+            'must have one row and one column for each input', status, detail)
+        if (present(gradient)) gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+        return
+      end if
+      c = reshape(transpose(correlation), [16])
+      cp = c_loc(c)
+    end if
+    status = int(c_gpd_mean_excess_f32_propagate(v, s, cp, co, g, detail))
+    if (status == 0) then
+      out%value = co%value
+      out%std_dev = co%std_dev
+      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
+    end if
+    if (present(gradient)) then
+      gradient = ieee_value(0.0_c_float, ieee_quiet_nan)
+      gradient(1:min(4, size(gradient))) = g(1:min(4, size(gradient)))
+    end if
+  end subroutine gpd_mean_excess_f32_measured
+
   !> The kind of a status, one of the rm_* constants.
   integer function error_kind(status)
     integer, intent(in) :: status
@@ -2802,5 +4747,69 @@ contains
     call c_f_pointer(pointer, chars, [c_strlen(pointer)])
     text = from_chars(chars)
   end function from_pointer
+
+  !> The text of the note of an output: what to look at, in words.
+  function note_text_f64(out) result(text)
+    type(measured_out), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = describe(out%note_kind, out%note_input)
+  end function note_text_f64
+
+  function note_text_f32(out) result(text)
+    type(measured_out_f32), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = describe(out%note_kind, out%note_input)
+  end function note_text_f32
+
+  function describe(kind, input) result(text)
+    integer, intent(in) :: kind
+    character(len=*), intent(in) :: input
+    character(len=:), allocatable :: text
+    character(len=:), allocatable :: who
+    who = ''
+    if (len_trim(input) > 0) who = ': ' // trim(input)
+    select case (kind)
+    case (rm_note_near_limit)
+      text = 'near_limit' // who
+    case (rm_note_unavailable)
+      text = 'unavailable' // who // ' (a nearby seam is a jump)'
+    case default
+      text = 'no issue'
+    end select
+  end function describe
+
+  ! Split the note code of C: kind + 256 * (position of the input).
+  subroutine decode_note(note, names, kind, position, input)
+    integer(c_int32_t), intent(in) :: note
+    character(len=*), intent(in) :: names(:)
+    integer, intent(out) :: kind, position
+    character(len=*), intent(out) :: input
+    kind = 0
+    position = 0
+    input = ''
+    if (note < 0) return
+    kind = iand(int(note), 255)
+    position = int(note) / 256
+    if (position >= 1 .and. position <= size(names)) input = names(position)
+  end subroutine decode_note
+
+  ! A rejection with a reason of our own.
+  subroutine reject_text(code, name, text, status, detail)
+    integer, intent(in) :: code
+    character(len=*), intent(in) :: name, text
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    integer :: i
+    status = code
+    if (.not. present(detail)) return
+    detail = error_detail()
+    detail%code = int(code, c_int32_t)
+    do i = 1, min(len(name), 31)
+      detail%field(i) = name(i:i)
+    end do
+    do i = 1, min(len(text), 127)
+      detail%reason(i) = text(i:i)
+    end do
+  end subroutine reject_text
 
 end module ricemath_extreme
