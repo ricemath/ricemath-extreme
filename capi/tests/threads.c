@@ -15,7 +15,7 @@ typedef struct {
   rm_measured_out out;
   double grad[4];
   char field[32];
-  char reason[64];
+  char reason[128];
   int bad;
 } job;
 
@@ -54,7 +54,7 @@ static void run_once(job *j) {
 }
 
 static int same(const job *a, const job *b) {
-  return a->status == b->status && memcmp(&a->out, &b->out, sizeof a->out) == 0 &&
+  return a->status == b->status && a->out.value == b->out.value && a->out.std_dev == b->out.std_dev && a->out.note == b->out.note &&
          memcmp(a->grad, b->grad, sizeof a->grad) == 0 && strcmp(a->field, b->field) == 0 &&
          strcmp(a->reason, b->reason) == 0;
 }
