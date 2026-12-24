@@ -251,7 +251,7 @@ fn put(texts: &mut Vec<u8>, text: &str) -> f64 {
     texts.push(0);
     f64::from(u32::try_from(at).unwrap_or(0))
 }
-/// Per output: available (1 or 0), value, std_dev, text offset (-1: none), then `N` gradient values.
+/// Per output: available (1 or 0), value, `std_dev`, text offset (-1: none), then `N` gradient values.
 fn emit<T: Float, const N: usize>(fields: &[Prop<T, N>], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
     let mut reason = None;
     for field in fields {
@@ -281,18 +281,21 @@ fn many_u<T: Float, const N: usize>(f: Pm<T, N>, args: &[f64], names: &[&str], o
     let (v, s) = split::<T, N>(args)?;
     emit(&unc(f(v, s, None), names)?, out, texts)
 }
+const GREEK: [&str; 5] = ["x", "loc", "scale", "shape", "out"];
+const PROB: [&str; 5] = ["p", "loc", "scale", "shape", "out"];
+const FIVE: [&str; 6] = ["period", "rate", "threshold", "scale", "shape", "out"];
+const FOUR: [&str; 5] = ["period", "loc", "scale", "shape", "out"];
+const PERIOD: [&str; 5] = ["level", "loc", "scale", "shape", "out"];
+const PERIOD5: [&str; 6] = ["level", "rate", "threshold", "scale", "shape", "out"];
+const EXCESS: [&str; 5] = ["level", "threshold", "scale", "shape", "out"];
 /// The measured call of the in-scope functions: `N` values, then `N` standard deviations.
+///
+/// # Errors
+/// A [`Fault`] for a wrong count, a bad deviation, an unavailable result or a core error.
 pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
     use ricemath_extreme as r;
     out.clear();
     texts.clear();
-    const GREEK: [&str; 5] = ["x", "loc", "scale", "shape", "out"];
-    const PROB: [&str; 5] = ["p", "loc", "scale", "shape", "out"];
-    const FIVE: [&str; 6] = ["period", "rate", "threshold", "scale", "shape", "out"];
-    const FOUR: [&str; 5] = ["period", "loc", "scale", "shape", "out"];
-    const PERIOD: [&str; 5] = ["level", "loc", "scale", "shape", "out"];
-    const PERIOD5: [&str; 6] = ["level", "rate", "threshold", "scale", "shape", "out"];
-    const EXCESS: [&str; 5] = ["level", "threshold", "scale", "shape", "out"];
     let (o, t) = (out, texts);
     match function {
         15..=24 => {
