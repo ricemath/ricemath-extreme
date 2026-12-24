@@ -149,6 +149,24 @@ def uncertain(header: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def udispatcher() -> str:
+    """Return the test dispatcher: one literal CALL of each _propagate entry, selected by name."""
+    out = [HEADER + "identification division.", "program-id. rm-udispatch.", "data division.",
+           "linkage section.", "01 l-name pic x(32).", "01 l-vals.",
+           "   05 l-val comp-2 occurs 5.", "01 l-sds.", "   05 l-sd comp-2 occurs 5.",
+           "01 l-out.", "   05 l-out-value comp-2.", "   05 l-out-std comp-2.",
+           "   05 l-out-note binary-long.", "01 l-grad.", "   05 l-g comp-2 occurs 5.",
+           "01 l-detail pic x(200).", "01 l-status binary-long.",
+           "procedure division using l-name l-vals l-sds l-out l-grad l-detail l-status.",
+           "main.", "    move -1 to l-status", "    evaluate function trim(l-name)"]
+    for name, _ in MEASURED:
+        out += [f'    when "{name}"',
+                f'        call "rm_extreme_{name}_propagate" using by reference l-vals l-sds',
+                "            omitted l-out l-grad l-detail returning l-status", "        end-call"]
+    out += ["    end-evaluate", "    goback.", "end program rm-udispatch.", ""]
+    return "\n".join(out)
+
+
 def UNC(header: str) -> str:
     """Return the text of the measured C header."""
     return (ROOT / "capi/include/ricemath_extreme_uncertain.h").read_text(encoding="utf-8")
@@ -258,6 +276,7 @@ def main() -> int:
         "cobol/copy/rmlmomf.cpy": struct(header, "rm_extreme_l_moments_f32", "RM-LMOM-F32",
                                          "COMP-1"),
         "cobol/copy/rmuncert.cpy": uncertain(header),
+        "cobol/test/udispatch.cob": udispatcher(),
         "cobol/test/dispatch.cob": dispatcher(functions(header)),
     }
     check = "--check" in sys.argv

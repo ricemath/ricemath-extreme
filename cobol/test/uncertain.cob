@@ -29,7 +29,7 @@ copy rmuncert.
 01 line-txt pic x(400).
 01 fld-tab.
    05 fld pic x(40) occurs 12.
-01 entry-name pic x(64).
+01 entry-name pic x(32).
 01 line-n binary-long.
 01 i binary-long.
 01 w-vals.
@@ -181,16 +181,13 @@ replay-line.
         fld(7) fld(8) fld(9) fld(10) fld(11) fld(12)
     end-unstring
     move function numval(fld(2)) to line-n
-    move spaces to entry-name
-    string "rm_extreme_" function trim(fld(1)) "_propagate" x"00" delimited by size
-        into entry-name
-    end-string
+    move fld(1) to entry-name
     perform varying i from 1 until i > line-n
         move function numval-f(fld(2 + i)) to w-val(i)
         move 0.1 to w-sd(i)
     end-perform
-    call entry-name using by reference w-vals w-sds omitted w-out w-grad
-        rm-extreme-error-detail returning rc
+    call "rm-udispatch" using entry-name w-vals w-sds w-out w-grad
+        rm-extreme-error-detail rc
     end-call
     display "ROW " function trim(fld(1)) " " rc " " w-out-note with no advancing
     display " " w-out-value " " w-out-std with no advancing
