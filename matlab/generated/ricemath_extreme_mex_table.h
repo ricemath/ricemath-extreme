@@ -2,10 +2,14 @@
 #ifndef RICEMATH_EXTREME_MEX_TABLE_H
 #define RICEMATH_EXTREME_MEX_TABLE_H
 #include "ricemath_extreme.h"
+#include "ricemath_extreme_uncertain.h"
 #define RM_MEX_MAX_IN 7
 #define RM_MEX_MAX_OUT 9
 typedef int32_t (*rm_mex_f64)(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail);
 typedef int32_t (*rm_mex_f32)(const float *in, const float *slice, size_t len, float *out, rm_extreme_error_detail *detail);
+typedef int32_t (*rm_mex_prop)(const double *value, const double *std_dev,
+                               rm_measured_out *out, double *grad,
+                               rm_extreme_error_detail *detail);
 typedef struct {
     const char *name;
     int nin;
@@ -15,6 +19,10 @@ typedef struct {
     const char *fields[RM_MEX_MAX_OUT];
     rm_mex_f64 f64;
     rm_mex_f32 f32;
+    const char *names[RM_MEX_MAX_IN];
+    rm_mex_prop prop;
+    int nprop;
+    const char *labels[RM_MEX_MAX_OUT];
 } rm_mex_entry;
 static int32_t rm_mex_sample_l_moments(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -222,6 +230,10 @@ static int32_t rm_mex_gev_return_level_f32(const float *in, const float *slice, 
     int32_t st = rm_extreme_gev_return_level_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_return_level(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_return_level_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_return_level(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -237,6 +249,10 @@ static int32_t rm_mex_gpd_return_level_f32(const float *in, const float *slice, 
     (void)len;
     int32_t st = rm_extreme_gpd_return_level_f32(in[0], in[1], in[2], in[3], in[4], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_return_level(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_return_level_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gpd_mean_excess(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -254,6 +270,10 @@ static int32_t rm_mex_gpd_mean_excess_f32(const float *in, const float *slice, s
     int32_t st = rm_extreme_gpd_mean_excess_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gpd_mean_excess(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_mean_excess_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gev_return_level_gradient(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -269,6 +289,10 @@ static int32_t rm_mex_gev_return_level_gradient_f32(const float *in, const float
     (void)len;
     int32_t st = rm_extreme_gev_return_level_gradient_f32(in[0], in[1], in[2], in[3], &out[0], &out[1], &out[2], detail);
     return st;
+}
+static int32_t rm_mex_prop_gev_return_level_gradient(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_return_level_gradient_propagate(value, std_dev, NULL, &out[0], &out[1], &out[2], grad, detail);
 }
 static int32_t rm_mex_gev_return_level_variance(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -302,6 +326,10 @@ static int32_t rm_mex_gpd_return_level_gradient_f32(const float *in, const float
     int32_t st = rm_extreme_gpd_return_level_gradient_f32(in[0], in[1], in[2], in[3], in[4], &out[0], &out[1], &out[2], detail);
     return st;
 }
+static int32_t rm_mex_prop_gpd_return_level_gradient(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_return_level_gradient_propagate(value, std_dev, NULL, &out[0], &out[1], &out[2], grad, detail);
+}
 static int32_t rm_mex_gpd_return_level_variance(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -334,6 +362,10 @@ static int32_t rm_mex_gev_pdf_f32(const float *in, const float *slice, size_t le
     int32_t st = rm_extreme_gev_pdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_pdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_pdf_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gev_ln_pdf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -349,6 +381,10 @@ static int32_t rm_mex_gev_ln_pdf_f32(const float *in, const float *slice, size_t
     (void)len;
     int32_t st = rm_extreme_gev_ln_pdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gev_ln_pdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_ln_pdf_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_cdf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -366,6 +402,10 @@ static int32_t rm_mex_gev_cdf_f32(const float *in, const float *slice, size_t le
     int32_t st = rm_extreme_gev_cdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_cdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_cdf_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gev_sf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -381,6 +421,10 @@ static int32_t rm_mex_gev_sf_f32(const float *in, const float *slice, size_t len
     (void)len;
     int32_t st = rm_extreme_gev_sf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gev_sf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_sf_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_quantile(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -398,6 +442,10 @@ static int32_t rm_mex_gev_quantile_f32(const float *in, const float *slice, size
     int32_t st = rm_extreme_gev_quantile_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_quantile(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_quantile_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_pdf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -413,6 +461,10 @@ static int32_t rm_mex_gpd_pdf_f32(const float *in, const float *slice, size_t le
     (void)len;
     int32_t st = rm_extreme_gpd_pdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_pdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_pdf_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gpd_ln_pdf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -430,6 +482,10 @@ static int32_t rm_mex_gpd_ln_pdf_f32(const float *in, const float *slice, size_t
     int32_t st = rm_extreme_gpd_ln_pdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gpd_ln_pdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_ln_pdf_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_cdf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -445,6 +501,10 @@ static int32_t rm_mex_gpd_cdf_f32(const float *in, const float *slice, size_t le
     (void)len;
     int32_t st = rm_extreme_gpd_cdf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_cdf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_cdf_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gpd_sf(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -462,6 +522,10 @@ static int32_t rm_mex_gpd_sf_f32(const float *in, const float *slice, size_t len
     int32_t st = rm_extreme_gpd_sf_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gpd_sf(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_sf_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_quantile(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -477,6 +541,10 @@ static int32_t rm_mex_gpd_quantile_f32(const float *in, const float *slice, size
     (void)len;
     int32_t st = rm_extreme_gpd_quantile_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_quantile(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_quantile_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_mean(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -494,6 +562,10 @@ static int32_t rm_mex_gev_mean_f32(const float *in, const float *slice, size_t l
     int32_t st = rm_extreme_gev_mean_f32(in[0], in[1], in[2], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_mean(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_mean_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gev_variance(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -509,6 +581,10 @@ static int32_t rm_mex_gev_variance_f32(const float *in, const float *slice, size
     (void)len;
     int32_t st = rm_extreme_gev_variance_f32(in[0], in[1], in[2], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gev_variance(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_variance_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gpd_mean(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -526,6 +602,10 @@ static int32_t rm_mex_gpd_mean_f32(const float *in, const float *slice, size_t l
     int32_t st = rm_extreme_gpd_mean_f32(in[0], in[1], in[2], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gpd_mean(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_mean_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_variance(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -541,6 +621,10 @@ static int32_t rm_mex_gpd_variance_f32(const float *in, const float *slice, size
     (void)len;
     int32_t st = rm_extreme_gpd_variance_f32(in[0], in[1], in[2], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_variance(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_variance_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_l_moments(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -572,6 +656,10 @@ static int32_t rm_mex_gev_l_moments_f32(const float *in, const float *slice, siz
     }
     return st;
 }
+static int32_t rm_mex_prop_gev_l_moments(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_l_moments_propagate(value, std_dev, NULL, &out[0], &out[1], &out[2], grad, detail);
+}
 static int32_t rm_mex_gpd_l_moments(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -601,6 +689,10 @@ static int32_t rm_mex_gpd_l_moments_f32(const float *in, const float *slice, siz
         out[3] = o.t3;
     }
     return st;
+}
+static int32_t rm_mex_prop_gpd_l_moments(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_l_moments_propagate(value, std_dev, NULL, &out[0], &out[1], &out[2], grad, detail);
 }
 static int32_t rm_mex_gev_r_largest_log_likelihood(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -746,6 +838,10 @@ static int32_t rm_mex_gev_l_kurtosis_f32(const float *in, const float *slice, si
     int32_t st = rm_extreme_gev_l_kurtosis_f32(in[0], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_l_kurtosis(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_l_kurtosis_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_l_kurtosis(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -761,6 +857,10 @@ static int32_t rm_mex_gpd_l_kurtosis_f32(const float *in, const float *slice, si
     (void)len;
     int32_t st = rm_extreme_gpd_l_kurtosis_f32(in[0], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_l_kurtosis(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_l_kurtosis_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_return_period(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -778,6 +878,10 @@ static int32_t rm_mex_gev_return_period_f32(const float *in, const float *slice,
     int32_t st = rm_extreme_gev_return_period_f32(in[0], in[1], in[2], in[3], out, detail);
     return st;
 }
+static int32_t rm_mex_prop_gev_return_period(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gev_return_period_propagate(value, std_dev, NULL, out, grad, detail);
+}
 static int32_t rm_mex_gpd_return_period(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
     (void)in;
@@ -793,6 +897,10 @@ static int32_t rm_mex_gpd_return_period_f32(const float *in, const float *slice,
     (void)len;
     int32_t st = rm_extreme_gpd_return_period_f32(in[0], in[1], in[2], in[3], in[4], out, detail);
     return st;
+}
+static int32_t rm_mex_prop_gpd_return_period(const double *value, const double *std_dev, rm_measured_out *out, double *grad, rm_extreme_error_detail *detail)
+{
+    return rm_extreme_gpd_return_period_propagate(value, std_dev, NULL, out, grad, detail);
 }
 static int32_t rm_mex_gev_return_level_interval(const double *in, const double *slice, size_t len, double *out, rm_extreme_error_detail *detail)
 {
@@ -927,57 +1035,57 @@ static int32_t rm_mex_pickands_estimator_f32(const float *in, const float *slice
     return st;
 }
 static const rm_mex_entry rm_mex_table[] = {
-    {"sample_l_moments", 1, 4, 0, {1}, {"l1", "l2", "l3", "t3"}, rm_mex_sample_l_moments, rm_mex_sample_l_moments_f32},
-    {"gev_fit_pwm", 1, 3, 0, {1}, {"loc", "scale", "shape"}, rm_mex_gev_fit_pwm, rm_mex_gev_fit_pwm_f32},
-    {"gpd_fit_pwm", 2, 3, 0, {1, 0}, {"loc", "scale", "shape"}, rm_mex_gpd_fit_pwm, rm_mex_gpd_fit_pwm_f32},
-    {"gev_fit_mle", 1, 3, 0, {1}, {"loc", "scale", "shape"}, rm_mex_gev_fit_mle, rm_mex_gev_fit_mle_f32},
-    {"gpd_fit_mle", 2, 3, 0, {1, 0}, {"loc", "scale", "shape"}, rm_mex_gpd_fit_mle, rm_mex_gpd_fit_mle_f32},
-    {"gev_log_likelihood", 4, 1, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_log_likelihood, rm_mex_gev_log_likelihood_f32},
-    {"gpd_log_likelihood", 4, 1, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_log_likelihood, rm_mex_gpd_log_likelihood_f32},
-    {"mean_excess", 2, 1, 0, {1, 0}, {NULL}, rm_mex_mean_excess, rm_mex_mean_excess_f32},
-    {"gev_return_level", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_return_level, rm_mex_gev_return_level_f32},
-    {"gpd_return_level", 5, 1, -1, {0, 0, 0, 0, 0}, {NULL}, rm_mex_gpd_return_level, rm_mex_gpd_return_level_f32},
-    {"gpd_mean_excess", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_mean_excess, rm_mex_gpd_mean_excess_f32},
-    {"gev_return_level_gradient", 4, 3, -1, {0, 0, 0, 0}, {"loc", "scale", "shape"}, rm_mex_gev_return_level_gradient, rm_mex_gev_return_level_gradient_f32},
-    {"gev_return_level_variance", 5, 1, 4, {0, 0, 0, 0, 9}, {NULL}, rm_mex_gev_return_level_variance, rm_mex_gev_return_level_variance_f32},
-    {"gpd_return_level_gradient", 5, 3, -1, {0, 0, 0, 0, 0}, {"rate", "scale", "shape"}, rm_mex_gpd_return_level_gradient, rm_mex_gpd_return_level_gradient_f32},
-    {"gpd_return_level_variance", 6, 1, 5, {0, 0, 0, 0, 0, 9}, {NULL}, rm_mex_gpd_return_level_variance, rm_mex_gpd_return_level_variance_f32},
-    {"gev_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_pdf, rm_mex_gev_pdf_f32},
-    {"gev_ln_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_ln_pdf, rm_mex_gev_ln_pdf_f32},
-    {"gev_cdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_cdf, rm_mex_gev_cdf_f32},
-    {"gev_sf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_sf, rm_mex_gev_sf_f32},
-    {"gev_quantile", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_quantile, rm_mex_gev_quantile_f32},
-    {"gpd_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_pdf, rm_mex_gpd_pdf_f32},
-    {"gpd_ln_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_ln_pdf, rm_mex_gpd_ln_pdf_f32},
-    {"gpd_cdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_cdf, rm_mex_gpd_cdf_f32},
-    {"gpd_sf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_sf, rm_mex_gpd_sf_f32},
-    {"gpd_quantile", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_quantile, rm_mex_gpd_quantile_f32},
-    {"gev_mean", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gev_mean, rm_mex_gev_mean_f32},
-    {"gev_variance", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gev_variance, rm_mex_gev_variance_f32},
-    {"gpd_mean", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gpd_mean, rm_mex_gpd_mean_f32},
-    {"gpd_variance", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gpd_variance, rm_mex_gpd_variance_f32},
-    {"gev_l_moments", 3, 4, -1, {0, 0, 0}, {"l1", "l2", "l3", "t3"}, rm_mex_gev_l_moments, rm_mex_gev_l_moments_f32},
-    {"gpd_l_moments", 3, 4, -1, {0, 0, 0}, {"l1", "l2", "l3", "t3"}, rm_mex_gpd_l_moments, rm_mex_gpd_l_moments_f32},
-    {"gev_r_largest_log_likelihood", 5, 1, 0, {1, 2, 0, 0, 0}, {NULL}, rm_mex_gev_r_largest_log_likelihood, rm_mex_gev_r_largest_log_likelihood_f32},
-    {"point_process_log_likelihood", 6, 1, 0, {1, 0, 0, 0, 0, 0}, {NULL}, rm_mex_point_process_log_likelihood, rm_mex_point_process_log_likelihood_f32},
-    {"gev_score", 4, 3, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_score, rm_mex_gev_score_f32},
-    {"gev_observed_information", 4, 9, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_observed_information, rm_mex_gev_observed_information_f32},
-    {"gpd_score", 4, 2, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_score, rm_mex_gpd_score_f32},
-    {"gpd_observed_information", 4, 4, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_observed_information, rm_mex_gpd_observed_information_f32},
-    {"gpd_profile_log_likelihood", 3, 2, 0, {1, 0, 0}, {NULL}, rm_mex_gpd_profile_log_likelihood, rm_mex_gpd_profile_log_likelihood_f32},
-    {"gpd_shape_profile_interval", 3, 2, 0, {1, 0, 0}, {NULL}, rm_mex_gpd_shape_profile_interval, rm_mex_gpd_shape_profile_interval_f32},
-    {"gev_l_kurtosis", 1, 1, -1, {0}, {NULL}, rm_mex_gev_l_kurtosis, rm_mex_gev_l_kurtosis_f32},
-    {"gpd_l_kurtosis", 1, 1, -1, {0}, {NULL}, rm_mex_gpd_l_kurtosis, rm_mex_gpd_l_kurtosis_f32},
-    {"gev_return_period", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_return_period, rm_mex_gev_return_period_f32},
-    {"gpd_return_period", 5, 1, -1, {0, 0, 0, 0, 0}, {NULL}, rm_mex_gpd_return_period, rm_mex_gpd_return_period_f32},
-    {"gev_return_level_interval", 6, 2, 4, {0, 0, 0, 0, 9, 0}, {NULL}, rm_mex_gev_return_level_interval, rm_mex_gev_return_level_interval_f32},
-    {"gpd_return_level_interval", 7, 2, 5, {0, 0, 0, 0, 0, 9, 0}, {NULL}, rm_mex_gpd_return_level_interval, rm_mex_gpd_return_level_interval_f32},
-    {"runs_cluster_count", 3, 1, 0, {1, 0, 2}, {NULL}, rm_mex_runs_cluster_count, rm_mex_runs_cluster_count_f32},
-    {"runs_extremal_index", 3, 1, 0, {1, 0, 2}, {NULL}, rm_mex_runs_extremal_index, rm_mex_runs_extremal_index_f32},
-    {"intervals_extremal_index", 2, 1, 0, {1, 0}, {NULL}, rm_mex_intervals_extremal_index, rm_mex_intervals_extremal_index_f32},
-    {"hill_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_hill_estimator, rm_mex_hill_estimator_f32},
-    {"moment_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_moment_estimator, rm_mex_moment_estimator_f32},
-    {"pickands_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_pickands_estimator, rm_mex_pickands_estimator_f32},
+    {"sample_l_moments", 1, 4, 0, {1}, {"l1", "l2", "l3", "t3"}, rm_mex_sample_l_moments, rm_mex_sample_l_moments_f32, {"data"}, NULL, 0, {NULL}},
+    {"gev_fit_pwm", 1, 3, 0, {1}, {"loc", "scale", "shape"}, rm_mex_gev_fit_pwm, rm_mex_gev_fit_pwm_f32, {"data"}, NULL, 0, {NULL}},
+    {"gpd_fit_pwm", 2, 3, 0, {1, 0}, {"loc", "scale", "shape"}, rm_mex_gpd_fit_pwm, rm_mex_gpd_fit_pwm_f32, {"data", "threshold"}, NULL, 0, {NULL}},
+    {"gev_fit_mle", 1, 3, 0, {1}, {"loc", "scale", "shape"}, rm_mex_gev_fit_mle, rm_mex_gev_fit_mle_f32, {"data"}, NULL, 0, {NULL}},
+    {"gpd_fit_mle", 2, 3, 0, {1, 0}, {"loc", "scale", "shape"}, rm_mex_gpd_fit_mle, rm_mex_gpd_fit_mle_f32, {"data", "threshold"}, NULL, 0, {NULL}},
+    {"gev_log_likelihood", 4, 1, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_log_likelihood, rm_mex_gev_log_likelihood_f32, {"data", "loc", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gpd_log_likelihood", 4, 1, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_log_likelihood, rm_mex_gpd_log_likelihood_f32, {"data", "threshold", "scale", "shape"}, NULL, 0, {NULL}},
+    {"mean_excess", 2, 1, 0, {1, 0}, {NULL}, rm_mex_mean_excess, rm_mex_mean_excess_f32, {"data", "threshold"}, NULL, 0, {NULL}},
+    {"gev_return_level", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_return_level, rm_mex_gev_return_level_f32, {"period", "loc", "scale", "shape"}, rm_mex_prop_gev_return_level, 1, {"value"}},
+    {"gpd_return_level", 5, 1, -1, {0, 0, 0, 0, 0}, {NULL}, rm_mex_gpd_return_level, rm_mex_gpd_return_level_f32, {"period", "rate", "threshold", "scale", "shape"}, rm_mex_prop_gpd_return_level, 1, {"value"}},
+    {"gpd_mean_excess", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_mean_excess, rm_mex_gpd_mean_excess_f32, {"level", "threshold", "scale", "shape"}, rm_mex_prop_gpd_mean_excess, 1, {"value"}},
+    {"gev_return_level_gradient", 4, 3, -1, {0, 0, 0, 0}, {"loc", "scale", "shape"}, rm_mex_gev_return_level_gradient, rm_mex_gev_return_level_gradient_f32, {"period", "loc", "scale", "shape"}, rm_mex_prop_gev_return_level_gradient, 3, {"loc", "scale", "shape"}},
+    {"gev_return_level_variance", 5, 1, 4, {0, 0, 0, 0, 9}, {NULL}, rm_mex_gev_return_level_variance, rm_mex_gev_return_level_variance_f32, {"period", "loc", "scale", "shape", "cov"}, NULL, 0, {NULL}},
+    {"gpd_return_level_gradient", 5, 3, -1, {0, 0, 0, 0, 0}, {"rate", "scale", "shape"}, rm_mex_gpd_return_level_gradient, rm_mex_gpd_return_level_gradient_f32, {"period", "rate", "threshold", "scale", "shape"}, rm_mex_prop_gpd_return_level_gradient, 3, {"rate", "scale", "shape"}},
+    {"gpd_return_level_variance", 6, 1, 5, {0, 0, 0, 0, 0, 9}, {NULL}, rm_mex_gpd_return_level_variance, rm_mex_gpd_return_level_variance_f32, {"period", "rate", "threshold", "scale", "shape", "cov"}, NULL, 0, {NULL}},
+    {"gev_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_pdf, rm_mex_gev_pdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gev_pdf, 1, {"value"}},
+    {"gev_ln_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_ln_pdf, rm_mex_gev_ln_pdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gev_ln_pdf, 1, {"value"}},
+    {"gev_cdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_cdf, rm_mex_gev_cdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gev_cdf, 1, {"value"}},
+    {"gev_sf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_sf, rm_mex_gev_sf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gev_sf, 1, {"value"}},
+    {"gev_quantile", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_quantile, rm_mex_gev_quantile_f32, {"p", "loc", "scale", "shape"}, rm_mex_prop_gev_quantile, 1, {"value"}},
+    {"gpd_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_pdf, rm_mex_gpd_pdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gpd_pdf, 1, {"value"}},
+    {"gpd_ln_pdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_ln_pdf, rm_mex_gpd_ln_pdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gpd_ln_pdf, 1, {"value"}},
+    {"gpd_cdf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_cdf, rm_mex_gpd_cdf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gpd_cdf, 1, {"value"}},
+    {"gpd_sf", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_sf, rm_mex_gpd_sf_f32, {"x", "loc", "scale", "shape"}, rm_mex_prop_gpd_sf, 1, {"value"}},
+    {"gpd_quantile", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gpd_quantile, rm_mex_gpd_quantile_f32, {"p", "loc", "scale", "shape"}, rm_mex_prop_gpd_quantile, 1, {"value"}},
+    {"gev_mean", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gev_mean, rm_mex_gev_mean_f32, {"loc", "scale", "shape"}, rm_mex_prop_gev_mean, 1, {"value"}},
+    {"gev_variance", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gev_variance, rm_mex_gev_variance_f32, {"loc", "scale", "shape"}, rm_mex_prop_gev_variance, 1, {"value"}},
+    {"gpd_mean", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gpd_mean, rm_mex_gpd_mean_f32, {"loc", "scale", "shape"}, rm_mex_prop_gpd_mean, 1, {"value"}},
+    {"gpd_variance", 3, 1, -1, {0, 0, 0}, {NULL}, rm_mex_gpd_variance, rm_mex_gpd_variance_f32, {"loc", "scale", "shape"}, rm_mex_prop_gpd_variance, 1, {"value"}},
+    {"gev_l_moments", 3, 4, -1, {0, 0, 0}, {"l1", "l2", "l3", "t3"}, rm_mex_gev_l_moments, rm_mex_gev_l_moments_f32, {"loc", "scale", "shape"}, rm_mex_prop_gev_l_moments, 3, {"l1", "l2", "l3"}},
+    {"gpd_l_moments", 3, 4, -1, {0, 0, 0}, {"l1", "l2", "l3", "t3"}, rm_mex_gpd_l_moments, rm_mex_gpd_l_moments_f32, {"loc", "scale", "shape"}, rm_mex_prop_gpd_l_moments, 3, {"l1", "l2", "l3"}},
+    {"gev_r_largest_log_likelihood", 5, 1, 0, {1, 2, 0, 0, 0}, {NULL}, rm_mex_gev_r_largest_log_likelihood, rm_mex_gev_r_largest_log_likelihood_f32, {"data", "r", "loc", "scale", "shape"}, NULL, 0, {NULL}},
+    {"point_process_log_likelihood", 6, 1, 0, {1, 0, 0, 0, 0, 0}, {NULL}, rm_mex_point_process_log_likelihood, rm_mex_point_process_log_likelihood_f32, {"data", "threshold", "blocks", "loc", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gev_score", 4, 3, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_score, rm_mex_gev_score_f32, {"data", "loc", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gev_observed_information", 4, 9, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gev_observed_information, rm_mex_gev_observed_information_f32, {"data", "loc", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gpd_score", 4, 2, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_score, rm_mex_gpd_score_f32, {"data", "threshold", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gpd_observed_information", 4, 4, 0, {1, 0, 0, 0}, {NULL}, rm_mex_gpd_observed_information, rm_mex_gpd_observed_information_f32, {"data", "threshold", "scale", "shape"}, NULL, 0, {NULL}},
+    {"gpd_profile_log_likelihood", 3, 2, 0, {1, 0, 0}, {NULL}, rm_mex_gpd_profile_log_likelihood, rm_mex_gpd_profile_log_likelihood_f32, {"data", "threshold", "shape"}, NULL, 0, {NULL}},
+    {"gpd_shape_profile_interval", 3, 2, 0, {1, 0, 0}, {NULL}, rm_mex_gpd_shape_profile_interval, rm_mex_gpd_shape_profile_interval_f32, {"data", "threshold", "critical"}, NULL, 0, {NULL}},
+    {"gev_l_kurtosis", 1, 1, -1, {0}, {NULL}, rm_mex_gev_l_kurtosis, rm_mex_gev_l_kurtosis_f32, {"shape"}, rm_mex_prop_gev_l_kurtosis, 1, {"value"}},
+    {"gpd_l_kurtosis", 1, 1, -1, {0}, {NULL}, rm_mex_gpd_l_kurtosis, rm_mex_gpd_l_kurtosis_f32, {"shape"}, rm_mex_prop_gpd_l_kurtosis, 1, {"value"}},
+    {"gev_return_period", 4, 1, -1, {0, 0, 0, 0}, {NULL}, rm_mex_gev_return_period, rm_mex_gev_return_period_f32, {"level", "loc", "scale", "shape"}, rm_mex_prop_gev_return_period, 1, {"value"}},
+    {"gpd_return_period", 5, 1, -1, {0, 0, 0, 0, 0}, {NULL}, rm_mex_gpd_return_period, rm_mex_gpd_return_period_f32, {"level", "rate", "threshold", "scale", "shape"}, rm_mex_prop_gpd_return_period, 1, {"value"}},
+    {"gev_return_level_interval", 6, 2, 4, {0, 0, 0, 0, 9, 0}, {NULL}, rm_mex_gev_return_level_interval, rm_mex_gev_return_level_interval_f32, {"period", "loc", "scale", "shape", "cov", "z"}, NULL, 0, {NULL}},
+    {"gpd_return_level_interval", 7, 2, 5, {0, 0, 0, 0, 0, 9, 0}, {NULL}, rm_mex_gpd_return_level_interval, rm_mex_gpd_return_level_interval_f32, {"period", "rate", "threshold", "scale", "shape", "cov", "z"}, NULL, 0, {NULL}},
+    {"runs_cluster_count", 3, 1, 0, {1, 0, 2}, {NULL}, rm_mex_runs_cluster_count, rm_mex_runs_cluster_count_f32, {"data", "threshold", "run"}, NULL, 0, {NULL}},
+    {"runs_extremal_index", 3, 1, 0, {1, 0, 2}, {NULL}, rm_mex_runs_extremal_index, rm_mex_runs_extremal_index_f32, {"data", "threshold", "run"}, NULL, 0, {NULL}},
+    {"intervals_extremal_index", 2, 1, 0, {1, 0}, {NULL}, rm_mex_intervals_extremal_index, rm_mex_intervals_extremal_index_f32, {"data", "threshold"}, NULL, 0, {NULL}},
+    {"hill_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_hill_estimator, rm_mex_hill_estimator_f32, {"data", "k"}, NULL, 0, {NULL}},
+    {"moment_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_moment_estimator, rm_mex_moment_estimator_f32, {"data", "k"}, NULL, 0, {NULL}},
+    {"pickands_estimator", 2, 1, 0, {1, 2}, {NULL}, rm_mex_pickands_estimator, rm_mex_pickands_estimator_f32, {"data", "k"}, NULL, 0, {NULL}},
 };
 enum { RM_MEX_COUNT = 51 };
 #endif
