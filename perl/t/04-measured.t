@@ -3,8 +3,8 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Math::RiceMath::Extreme qw(gev_cdf gev_cdf_f32 gev_mean gev_l_moments gev_return_level
-    gev_return_level_gradient gev_quantile);
+use Math::RiceMath::Extreme qw(gev_cdf gev_cdf_f32 gev_mean gev_l_moments
+    gev_return_level_gradient);
 
 # Given plain numbers, when the function runs, then it returns a plain number.
 my $plain = gev_cdf( 12, 10, 2, 0.1 );
