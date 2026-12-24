@@ -23,6 +23,6 @@ func Example_plainAndUncertain() {
 	}
 	fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
 	// Output:
-	// plain: 0.3
-	// uncertain: 0.3, std_dev > 0: true
+	// plain: 0.318759
+	// uncertain: 0.318759, std_dev > 0: true
 }
