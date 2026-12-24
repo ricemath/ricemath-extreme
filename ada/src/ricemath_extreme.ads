@@ -59,6 +59,33 @@ is
    --  The Rust Display text of a batch error.
    function Message (Item : Batch_Error) return String;
 
+   --  Raised when a caller reads the value of an unavailable output.
+   Unavailable_Value : exception;
+
+   --  A per-output note: nothing to report, a nearby limit or seam, or an
+   --  output that has no usable value. Input names the input, or is empty.
+   type Note_Kind is (None, Near_Limit, Unavailable);
+
+   type Note is record
+      Kind   : Note_Kind := None;
+      Input  : Text;
+      Reason : Text;
+   end record;
+
+   --  "no issue", "near_limit: <input>" or "unavailable: <input>: <reason>".
+   function Image (Item : Note) return String
+   with SPARK_Mode => Off;
+
+   --  Row-major correlation of the inputs in argument order. An empty matrix
+   --  (the default) means no correlation.
+   type Correlation_Matrix is
+     array (Positive range <>, Positive range <>) of Long_Float;
+
+   No_Correlation : constant Correlation_Matrix (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
+
+   Max_Inputs : constant := 5;
+
    --  Float types are data only, so SPARK_Mode is On.
    generic
       type Real is digits <>;
@@ -84,6 +111,63 @@ is
          case Ok is
             when True =>
                Value : Real := 0.0;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      --  An input with its standard deviation (in the unit of Value; a
+      --  temperature deviation is a difference). Std_Dev 0.0 is exact.
+      type Measured is record
+         Value   : Real := 0.0;
+         Std_Dev : Real := 0.0;
+      end record;
+
+      type Measured_Array is array (Positive range <>) of Measured;
+      type Gradient_Array is array (1 .. Max_Inputs) of Real;
+
+      --  One output: value, standard deviation, note and the gradient with
+      --  respect to the inputs in argument order. Value and Std_Dev raise
+      --  Unavailable_Value when the note kind is Unavailable.
+      type Measured_Output is record
+         Nominal  : Real := 0.0;
+         Spread   : Real := 0.0;
+         Note     : Ricemath_Extreme.Note;
+         Gradient : Gradient_Array := [others => 0.0];
+      end record;
+
+      --  The binding exception is the documented behaviour, so these two
+      --  accessors are outside SPARK (proof cannot show an exception absent).
+      function Value (Item : Measured_Output) return Real
+      is (if Item.Note.Kind = Unavailable
+          then raise Unavailable_Value with "the output is unavailable"
+          else Item.Nominal)
+      with SPARK_Mode => Off;
+      function Std_Dev (Item : Measured_Output) return Real
+      is (if Item.Note.Kind = Unavailable
+          then raise Unavailable_Value with "the output is unavailable"
+          else Item.Spread)
+      with SPARK_Mode => Off;
+
+      type Output_Array is array (Positive range <>) of Measured_Output;
+
+      --  A single-output call: the output, or an error.
+      type Measured_Result (Ok : Boolean := True) is record
+         case Ok is
+            when True =>
+               Output : Measured_Output;
+
+            when False =>
+               Failure : Error;
+         end case;
+      end record;
+
+      --  A call with three outputs, in the order of the plain record.
+      type Measured_Results (Ok : Boolean := True) is record
+         case Ok is
+            when True =>
+               Outputs : Output_Array (1 .. 3);
 
             when False =>
                Failure : Error;

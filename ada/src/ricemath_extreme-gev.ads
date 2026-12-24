@@ -26,4 +26,27 @@ package Ricemath_Extreme.Gev with SPARK_Mode => Off, Pure is
    --  exprel(v)=expm1(v)/v, with limit one at zero. Errors are as above;
    --  Finite ends are loc-scale/shape; unbounded ends give No_Value.
    function Gev_Quantile (P, Loc, Scale, Shape : Real) return Types.Result;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   --  Measured inputs in plain argument order; Correlation is optional.
+   function Gev_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Ln_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Cdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Sf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Quantile
+     (P, Loc, Scale, Shape : Types.Measured;
+      Correlation          : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Gev;

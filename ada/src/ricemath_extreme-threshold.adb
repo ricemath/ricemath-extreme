@@ -1,3 +1,5 @@
+with Ricemath_Extreme.C_Uncertain;
+with Ricemath_Extreme.Measured_Support;
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
@@ -186,4 +188,20 @@ is
       end if;
       return Value (Numerator / (1.0 - Shape));
    end Gpd_Mean_Excess;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   function Gpd_Mean_Excess
+     (Level, Threshold, Scale, Shape : Types.Measured;
+      Correlation                    : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Mean_Excess_F64'Access,
+           C_Uncertain.Gpd_Mean_Excess_F32'Access,
+           "level,threshold,scale,shape",
+           [Level, Threshold, Scale, Shape],
+           Correlation);
+   end Gpd_Mean_Excess;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Threshold;
