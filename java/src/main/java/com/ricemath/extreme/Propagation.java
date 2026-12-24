@@ -79,6 +79,23 @@ public final class Propagation {
             v[i] = inputs[i].value();
             s[i] = inputs[i].stdDev();
         }
+        return propagate(function, outputs, v, s, correlation, names);
+    }
+
+    /** Calls the C _propagate entry point of a function with arrays.
+     * @param function C function name without prefix and suffix, for example gev_pdf
+     * @param outputs number of outputs of the function
+     * @param v input values, in plain argument order
+     * @param s input standard deviations, in the same order
+     * @param correlation square correlation matrix of the inputs, or null for independent inputs
+     * @param names input names for warnings, or null
+     * @return the result
+     */
+    public static Propagation propagate(String function, int outputs, double[] v, double[] s, double[][] correlation,
+                                        String[] names) {
+        int n = v.length;
+        if (s.length != n) throw new IllegalArgumentException("values and stdDevs must have the same length");
+        if (names != null && names.length != n) throw new IllegalArgumentException("expected " + names.length + " inputs");
         double[] c = null;
         if (correlation != null) {
             c = new double[n * n];
