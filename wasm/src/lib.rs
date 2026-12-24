@@ -525,6 +525,34 @@ mod tests {
             assert_eq!(field[..6].iter().map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), b"scale\0");
         }
     }
+    /// Runs the measured export; returns the status and the result list.
+    fn measured<T: Float>(function: u32, args: &[f64]) -> (i32, Vec<f64>) {
+        let _ = rm_extreme_wasm_args(u32::try_from(args.len()).unwrap_or(0));
+        STATE.with(|c| c.borrow_mut().args.copy_from_slice(args));
+        let status = if size_of::<T>() == 8 { rm_extreme_wasm_call_u(function) } else { rm_extreme_wasm_call_u_f32(function) };
+        (status, STATE.with(|c| c.borrow().result.clone()))
+    }
+    #[test] fn measured_nominal_bits_equal_the_plain_result_and_exact_inputs_give_zero() {
+        for (function, plain) in [(15_u32, vec![0.5, 0.0, 1.0, 0.2]), (25, vec![0.0, 1.0, 0.2]), (8, vec![100.0, 0.0, 1.0, 0.1])] {
+            let n = plain.len();
+            let (status, want) = exported::<f64>(function, &plain);
+            assert_eq!((status, want.len()), (0, 1));
+            let (status, got) = measured::<f64>(function, &[plain.clone(), vec![0.01; n]].concat());
+            assert_eq!((status, got.len(), got[0], got[1].to_bits()), (0, 4 + n, 1.0, want[0].to_bits()));
+            let (_, exact) = measured::<f64>(function, &[plain.clone(), vec![0.0; n]].concat());
+            assert_eq!(exact[2], 0.0);
+        }
+    }
+    #[test] fn measured_errors_name_the_deviation_and_the_core_input() {
+        let (status, result) = measured::<f64>(15, &[0.5, 0.0, 1.0, 0.2, 0.0, -1.0, 0.0, 0.0]);
+        assert_eq!((status, result.len()), (1, 0));
+        let field = STATE.with(|c| c.borrow().detail.field);
+        assert_eq!(field[..8].iter().map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), b"std_dev\0");
+        let (status, _) = measured::<f64>(15, &[0.5, 0.0, -1.0, 0.2, 0.0, 0.0, 0.0, 0.0]);
+        assert_eq!(status, 1 + 256 * 3);
+        assert_eq!(measured::<f64>(15, &[1.0; 3]).0, RM_EXTREME_WASM_BAD_CALL);
+        assert_eq!(measured::<f64>(5, &[1.0; 8]).0, RM_EXTREME_WASM_BAD_CALL);
+    }
     #[test] fn a_wrong_call_gives_100_and_an_empty_result() {
         let wrong = [(15, vec![1.0, 2.0]), (25, vec![1.0; 4]), (99, vec![]), (51, vec![])];
         for (n, args) in wrong.into_iter().chain([(33, vec![0.5, 0.0, 1.0, 0.2])]) {

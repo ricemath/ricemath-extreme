@@ -59,6 +59,7 @@ fn emit(out: &mut impl Write, file: &str, case: &str, name: &str, args: &[f64], 
     let (status, field, actual) = match result {
         Ok(()) => (0, String::new(), "-".to_owned()),
         Err(Fault::BadCall(reason)) => return Err(format!("{file}:{case}: BadCall: {reason}").into()),
+        Err(Fault::Measured(_, _, reason)) => return Err(format!("{file}:{case}: measured fault: {reason}").into()),
         Err(Fault::Core(fault)) => {
             let detail = fault.detail();
             let field: String = detail.field.iter().take_while(|&&b| b != 0)
