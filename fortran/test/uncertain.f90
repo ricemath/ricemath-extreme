@@ -246,8 +246,6 @@ contains
     v4 = [1.0_c_double, 0.0_c_double, 1.0_c_double, 0.1_c_double]
     s4 = [0.0_c_double, 0.0_c_double, 0.6_c_double, 0.0_c_double]
     call call_measured('gev_cdf', v4, s4, out, g4, status, detail)
-    print '(a,i0,2(a,i0),2a)', 'debug status ', status, ' kind ', out%note_kind, ' pos ', &
-      out%note_position, ' name ', out%note_input
     call check(status == 0, 'near limit call succeeds')
     call check(out%note_kind == rm_note_near_limit, 'near limit note kind')
     call check(out%note_input == 'scale' .and. out%note_position == 3, 'note names the input')

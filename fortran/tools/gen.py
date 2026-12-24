@@ -222,7 +222,6 @@ def measured_parts(funcs: list) -> tuple[str, str, str]:
                 "    if (status == 0) then",
                 "      ! The propagate call knows no input names: ask the plain measured call for the name.",
                 "      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then",
-                f"        cu = c_{full}_u({', '.join(inputs)}, cu)" if False else
                 f"        if (int(c_{full}_u({', '.join(inputs)}, cu)) == 0) co%note = cu%note",
                 "      end if",
                 "      out%value = co%value",
