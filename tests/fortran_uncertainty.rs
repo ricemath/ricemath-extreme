@@ -78,14 +78,30 @@ fn fortran_generator_is_current_and_generic() {
         .current_dir(root())
         .output()
         .unwrap();
-    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
     let module = read("fortran/src/ricemath_extreme.f90");
-    for name in ["gev_pdf", "gpd_quantile", "gev_return_level", "gpd_return_level", "gpd_mean_excess"] {
-        assert!(module.contains(&format!("interface {name}\n    module procedure {name}, {name}_measured")));
+    for name in [
+        "gev_pdf",
+        "gpd_quantile",
+        "gev_return_level",
+        "gpd_return_level",
+        "gpd_mean_excess",
+    ] {
+        assert!(module.contains(&format!(
+            "interface {name}\n    module procedure {name}, {name}_measured"
+        )));
         assert!(module.contains(&format!("rm_extreme_{name}_propagate")));
         assert!(module.contains(&format!("rm_extreme_{name}_f32_propagate")));
     }
-    assert_eq!(module.matches("_measured(").count(), 34, "one per procedure and kind");
+    assert_eq!(
+        module.matches("_measured(").count(),
+        34,
+        "one per procedure and kind"
+    );
 }
 
 /// Plain compatibility, reference agreement, covariance, validation and limits: the Fortran
@@ -111,11 +127,20 @@ fn fortran_page_orders_plain_before_uncertainty() {
         "note_text(",
         "Plain calls do not change",
     ] {
-        assert!(tail.contains(needle), "the uncertainty section lacks {needle}");
+        assert!(
+            tail.contains(needle),
+            "the uncertainty section lacks {needle}"
+        );
     }
     let source = read("fortran/example/uncertainty.f90");
-    assert!(tail.contains(&source), "the page shows the example as it is");
+    assert!(
+        tail.contains(&source),
+        "the page shows the example as it is"
+    );
     if let Some(text) = build_and_run("fortran/example/uncertainty.f90", "uncertainty") {
-        assert!(tail.contains(text.trim_end()), "the page shows the output as it is:\n{text}");
+        assert!(
+            tail.contains(text.trim_end()),
+            "the page shows the output as it is:\n{text}"
+        );
     }
 }
