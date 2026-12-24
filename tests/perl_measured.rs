@@ -93,7 +93,7 @@ fn binding_source_names_the_errors_warnings_and_unavailable_map() {
         "near_limit: ",
         "carp",
         "std_dev of $name must be finite and not negative",
-        "field => q{std_dev}",
+        "=> q{std_dev},",
         "Uncertain objects are not accepted because they carry",
         "correlations that this call would lose",
         "unavailable",
