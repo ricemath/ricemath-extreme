@@ -1732,6 +1732,50 @@ The [validation report](https://github.com/ricemath/ricemath-extreme/blob/main/d
 The largest measured error is 65.6, for `gev_fit_mle` in f32. The unit is the machine epsilon (the smallest relative step of the number type) times a condition scale that depends on the function.
 These are measured results. They are not bounds for every input.
 
+## Measured inputs
+
+Twenty-five functions also take measured inputs through the same names: the density, log density, CDF, survival function and quantile of both families, the four moments, the two L-kurtosis functions, the L-moments, the return levels and periods, `gpd_mean_excess` and the two return level gradients. Each `_f32` form works the same way.
+
+Put a record `{ value => ..., std_dev => ... }` where a number goes. Plain numbers and records can be mixed in the original argument order. A plain number is exact. The measured inputs are independent of each other.
+
+Plain call and measured call side by side:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Extreme qw(gev_return_level);
+
+my $plain    = gev_return_level( 100, 10, 2, 0.1 );
+my $measured = gev_return_level( 100, { value => 10, std_dev => 0.5 }, 2, { value => 0.1, std_dev => 0.02 } );
+printf "%.6f %.6f %.6f\n", $plain, $measured->{value}, $measured->{std_dev};
+```
+
+The plain call is unchanged: it takes numbers, returns a number and gives the same bits as before. The measured call returns a hash reference with `value`, `std_dev` and `gradient`. `value` equals the plain result for the same nominal inputs. `gradient` holds the derivative of the output with respect to each input in the argument order. The `std_dev` of a call whose records all have `std_dev` 0 is 0.
+
+The two inputs `loc` and `shape` above are treated as independent. If your inputs are correlated, for example the parameters of one fit, use the gradient with your own covariance matrix. The variance of the output is `g' * C * g`, with `g` the gradient and `C` the covariance of the inputs. A plain number counts as exact and has a row and a column of zeros.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Extreme qw(gev_return_level);
+
+# Covariance of ( period, loc, scale, shape ). Period is exact.
+my @cov = ( [ 0, 0, 0, 0 ], [ 0, 0.25, 0.05, 0 ], [ 0, 0.05, 0.04, 0 ], [ 0, 0, 0, 0.0004 ] );
+my $r   = gev_return_level( 100, { value => 10, std_dev => 0.5 }, { value => 2, std_dev => 0.2 }, { value => 0.1, std_dev => 0.02 } );
+my $g   = $r->{gradient};
+my $variance = 0;
+for my $i ( 0 .. 3 ) { for my $j ( 0 .. 3 ) { $variance += $g->[$i] * $cov[$i][$j] * $g->[$j]; } }
+printf "std_dev with correlation: %.6f\n", sqrt $variance;
+```
+
+Notes on the result:
+
+- `near_limit`: when the nominal value of an input is valid but its value plus or minus 2 standard deviations leaves the range of that input, you get the full result and `carp` warns `near_limit: <input name>`.
+- Near a seam where the formula changes, for example shape 0, the call uses the complete side combination that gives the largest deviation. When the runtime step is at most 0.01 of the nominal value, it warns `near_limit` and returns the value plus the step, with the gradient scaled to match.
+- Near a jump above that size, the affected outputs are `undef`, the hash has an `unavailable` map from the output name to its reason, and the other outputs stay valid. The L-moments and the gradient functions return one such hash per output name (`l1`, `l2`, `l3` or `loc`/`rate`, `scale`, `shape`). A call with no available output dies with `NoValue`.
+- A `std_dev` that is negative, infinite or NaN dies with `InvalidInput` and the field `std_dev`. A nominal value outside the range and every other core error die with the same error classes as a plain call.
+- A `Math::RiceMath::Uncertain` object is rejected. It carries correlations that this call would lose. Pass records, or use the gradient with your own covariance as shown above.
+
 ## Release notes
 
 Newest first. These notes list what a Perl user can see.
