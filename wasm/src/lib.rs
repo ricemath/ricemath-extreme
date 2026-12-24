@@ -334,7 +334,7 @@ fn address<T>(pointer: *const T) -> u32 { u32::try_from(pointer.addr()).unwrap_o
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        let State { args, result, detail } = &mut *state;
+        let State { args, result, detail, .. } = &mut *state;
         let status = match call::<T>(function, args, result) {
             Ok(()) => {
                 *detail = empty_detail();
