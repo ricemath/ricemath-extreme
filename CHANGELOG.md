@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Fortran, not released yet
+
+- Measured forms of 17 generic procedures (gev and gpd density, distribution, quantile, mean, variance, return level and mean excess), in f64 and f32. They take `measured(value, std_dev)` inputs, an optional `correlation=` matrix and an optional `gradient=`, and give a `measured_out` with note components and `note_text`. Plain calls do not change.
+
 ## C library, not released yet
 
 - New optional header `ricemath_extreme_uncertain.h` with the measured types `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, the note encoding, `rm_extreme_note_text` and error kind 7 (`RM_EXTREME_INVALID_STD_DEV`). Callers must inspect `note`. The plain header has no change.

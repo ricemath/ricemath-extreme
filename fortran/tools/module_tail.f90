@@ -69,3 +69,67 @@
     call c_f_pointer(pointer, chars, [c_strlen(pointer)])
     text = from_chars(chars)
   end function from_pointer
+
+  !> The text of the note of an output: what to look at, in words.
+  function note_text_f64(out) result(text)
+    type(measured_out), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = describe(out%note_kind, out%note_input)
+  end function note_text_f64
+
+  function note_text_f32(out) result(text)
+    type(measured_out_f32), intent(in) :: out
+    character(len=:), allocatable :: text
+    text = describe(out%note_kind, out%note_input)
+  end function note_text_f32
+
+  function describe(kind, input) result(text)
+    integer, intent(in) :: kind
+    character(len=*), intent(in) :: input
+    character(len=:), allocatable :: text
+    character(len=:), allocatable :: who
+    who = ''
+    if (len_trim(input) > 0) who = ': ' // trim(input)
+    select case (kind)
+    case (rm_note_near_limit)
+      text = 'near_limit' // who
+    case (rm_note_unavailable)
+      text = 'unavailable' // who // ' (a nearby seam is a jump)'
+    case default
+      text = 'no issue'
+    end select
+  end function describe
+
+  ! Split the note code of C: kind + 256 * (position of the input).
+  subroutine decode_note(note, names, kind, position, input)
+    integer(c_int32_t), intent(in) :: note
+    character(len=*), intent(in) :: names(:)
+    integer, intent(out) :: kind, position
+    character(len=*), intent(out) :: input
+    kind = 0
+    position = 0
+    input = ''
+    if (note < 0) return
+    kind = iand(int(note), 255)
+    position = int(note) / 256
+    if (position >= 1 .and. position <= size(names)) input = names(position)
+  end subroutine decode_note
+
+  ! A rejection with a reason of our own.
+  subroutine reject_text(code, name, text, status, detail)
+    integer, intent(in) :: code
+    character(len=*), intent(in) :: name, text
+    integer, intent(out) :: status
+    type(error_detail), intent(inout), optional :: detail
+    integer :: i
+    status = code
+    if (.not. present(detail)) return
+    detail = error_detail()
+    detail%code = int(code, c_int32_t)
+    do i = 1, min(len(name), 31)
+      detail%field(i) = name(i:i)
+    end do
+    do i = 1, min(len(text), 127)
+      detail%reason(i) = text(i:i)
+    end do
+  end subroutine reject_text

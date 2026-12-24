@@ -553,7 +553,73 @@ An information matrix is a 2 by 2 or 3 by 3 array.
 
 `library_version()` gives the version of the C library.
 
+## Uncertainty
+
+Plain calls, as shown above, are the first way to use the module.
+This section is for inputs that you measured, each with a standard deviation.
+The procedures `gev_pdf`, `gev_ln_pdf`, `gev_cdf`, `gev_sf`, `gev_quantile`, `gev_mean`, `gev_variance`, `gev_return_level` and the same names that start with `gpd_` (and `gpd_mean_excess`) are generic names.
+Each generic name has two forms: the plain form you already know, and a measured form.
+The `_f32` names work in the same way with `measured_f32` and `measured_out_f32`.
+The measured form of the C library (the `_u` and `_propagate` calls) is this second form.
+
+- Give each input as `measured(value, std_dev)`, in the same order as the plain call.
+  A `measured(value)` has no deviation: it is an exact input.
+- The output is a `measured_out`: `value`, `std_dev`, and the note components `note_kind`, `note_position` and `note_input`.
+- The optional argument `gradient=` gets the derivative of the output for each input.
+- The optional argument `correlation=` is a square matrix with one row for each input. Without it, the inputs are not linked.
+- A standard deviation that is not finite, or below 0, gives `status` equal to `rm_invalid_std_dev`, and `error_field(detail)` is `std_dev`.
+- `note_text(out)` gives the note in words. A call near a limit of an input still succeeds: `status` is 0, you get the full result, and the note names the input. An output that is not available (a nearby seam is a jump) has NaN values and a note with the reason. A call with one output that is not available returns an error.
+
+Plain calls do not change: their arguments, results, errors and speed are the same as before.
+
+<!-- source of fortran/example/uncertainty.f90 -->
+```fortran
+program uncertainty
+  use ricemath_extreme
+  implicit none
+  type(measured_out) :: level
+  type(error_detail) :: detail
+  real(c_double) :: gradient(4), plain
+  integer :: status
+
+  ! The plain call, as before.
+  call gev_return_level(100.0_c_double, 10.0_c_double, 2.0_c_double, 0.1_c_double, plain, status)
+
+  ! The same call with a standard deviation for each input, in the same order.
+  call gev_return_level(measured(100.0_c_double), measured(10.0_c_double, 0.5_c_double), &
+                        measured(2.0_c_double, 0.2_c_double), measured(0.1_c_double, 0.02_c_double), &
+                        level, status, detail, gradient=gradient)
+  if (status /= rm_ok) error stop 'return level failed'
+  print '(a,f0.6)', 'plain: ', plain
+  print '(a,f0.6)', 'measured value: ', level%value
+  print '(a,f0.6)', 'standard deviation: ', level%std_dev
+  print '(2a)', 'note: ', note_text(level)
+
+  ! A scale of 1 with a deviation of 0.6 is close to its limit of 0. The call still succeeds.
+  call gev_cdf(measured(1.0_c_double), measured(0.0_c_double), &
+               measured(1.0_c_double, 0.6_c_double), measured(0.1_c_double), level, status)
+  print '(a,i0)', 'status: ', status
+  print '(2a)', 'note: ', note_text(level)
+end program uncertainty
+```
+
+Output:
+
+<!-- expected output of fortran/example/uncertainty.f90 -->
+```text
+plain: 21.681952
+measured value: 21.681952
+standard deviation: 1.396165
+note: no issue
+status: 0
+note: near_limit: scale
+```
+
 ## Release notes
+
+### Next
+
+- Measured forms of the generic procedures, with optional correlation, gradient and note text.
 
 ### 0.1.1
 
