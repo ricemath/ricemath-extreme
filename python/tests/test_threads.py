@@ -71,4 +71,4 @@ def test_threads_equal_serial(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         for index, actual in enumerate(pool.map(outcome, rows * 4)):
             row = rows[index % len(rows)]
             assert actual == serial[index % len(rows)], (row.width, row.name, row.case)
-    assert time.monotonic() - started < 60, "serial and concurrent replay exceeded 60 s"
+    assert time.monotonic() - started < 20, "serial and concurrent replay exceeded 20 s"
