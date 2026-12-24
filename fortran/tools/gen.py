@@ -194,7 +194,7 @@ def measured_parts(funcs: list) -> tuple[str, str, str]:
                 f"    type({otype}), intent(out) :: out",
                 "    integer, intent(out) :: status",
                 "    type(error_detail), intent(inout), optional :: detail",
-                f"    real(c_double), intent(in), optional :: correlation(:, :)",
+                "    real(c_double), intent(in), optional :: correlation(:, :)",
                 f"    {kind}, intent(out), optional :: gradient(:)",
                 f"    {kind} :: v({n}), s({n}), g({n})",
                 f"    real(c_double), target :: c({n * n})",
