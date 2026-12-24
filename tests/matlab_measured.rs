@@ -25,7 +25,7 @@ fn propagate_names() -> Vec<String> {
 #[test]
 fn every_propagate_call_has_a_gateway_row() {
     let names = propagate_names();
-    assert_eq!(names.len(), 24, "{names:?}");
+    assert_eq!(names.len(), 25, "{names:?}");
     for name in &names {
         assert!(
             TABLE.contains(&format!("rm_mex_prop_{name},")),
@@ -84,8 +84,9 @@ fn gateway_looks_at_structs_only_after_the_plain_path_cannot_apply() {
 #[test]
 fn usage_page_has_plain_usage_first_and_a_later_measured_section() {
     let heading = DOC.find("\n## Measured inputs\n").expect("measured section");
-    let before = DOC[..heading].to_lowercase();
-    for word in ["uncertain", "std_dev"] {
+    // Two function summaries say "how uncertain a return level is": that is not this feature.
+    let before = DOC[..heading].to_owned();
+    for word in ["Uncertain", "std_dev", "measured input"] {
         assert!(!before.contains(word), "plain part mentions {word}");
     }
     assert!(DOC.find("\n## Quick start\n").unwrap() < heading);
