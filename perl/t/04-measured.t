@@ -13,9 +13,9 @@ ok( !ref $plain, 'a plain call returns a number' );
 # Given records with zero deviation, when the function runs, then the value equals the plain
 # result bit for bit and the deviation is zero.
 my $exact = gev_cdf( { value => 12, std_dev => 0 }, 10, { value => 2, std_dev => 0 }, 0.1 );
-is( $exact->{value},   $plain, 'the nominal value equals the plain result' );
-is( $exact->{std_dev}, 0,      'an all-exact record gives zero deviation' );
-is( scalar @{ $exact->{gradient} }, 4, 'the gradient has one entry per input' );
+is( $exact->{value},                $plain, 'the nominal value equals the plain result' );
+is( $exact->{std_dev},              0,      'an all-exact record gives zero deviation' );
+is( scalar @{ $exact->{gradient} }, 4,      'the gradient has one entry per input' );
 
 # Given a measured input, when the function runs, then the deviation is positive and the plain
 # arguments keep their order.
@@ -36,12 +36,16 @@ ok( exists $gradient->{$_}{value}, "$_ has a value" ) for qw(loc scale shape);
 # Given a bad deviation, when the function runs, then InvalidInput names std_dev.
 for my $bad ( -1, 9**9**9, ( 9**9**9 ) / ( 9**9**9 ) ) {
     my $error = dies { gev_cdf( { value => 12, std_dev => $bad }, 10, 2, 0.1 ) };
-    isa_ok( $error, ['Math::RiceMath::Extreme::Error::InvalidInput'], 'a bad deviation is rejected' );
+    isa_ok(
+        $error,
+        ['Math::RiceMath::Extreme::Error::InvalidInput'],
+        'a bad deviation is rejected'
+    );
     is( $error->field, 'std_dev', 'the error names std_dev' );
 }
 
 # Given an Uncertain object, when the function runs, then the reason explains correlation loss.
-my $object = bless {}, 'Math::RiceMath::Uncertain';
+my $object  = bless {}, 'Math::RiceMath::Uncertain';
 my $refused = dies { gev_cdf( $object, 10, 2, 0.1 ) };
 like( "$refused", qr/correlation/xms, 'the reason explains the correlation loss' );
 
