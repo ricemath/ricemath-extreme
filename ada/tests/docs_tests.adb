@@ -141,7 +141,11 @@ is
         (Search, "ada/src", "*.ads", [others => True]);
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Item);
-         Scan (Ada.Directories.Full_Name (Item));
+         --  The C import package is a thin binding, not a documented API.
+         if Ada.Directories.Simple_Name (Item) /= "ricemath_extreme-c_uncertain.ads"
+         then
+            Scan (Ada.Directories.Full_Name (Item));
+         end if;
       end loop;
       Ada.Directories.End_Search (Search);
       Assert (Count >= 30, "too few public functions found");
