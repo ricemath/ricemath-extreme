@@ -195,37 +195,17 @@ fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Resul
     Ok(())
 }
 
-fn with_optional_header(text: &str) -> String {
-    text.replace(
-        "  LIB_HEADER: ricemath_extreme.h\n",
-        "  LIB_HEADER: ricemath_extreme.h\n  LIB_UNCERTAIN_HEADER: ricemath_extreme_uncertain.h\n",
-    )
-    .replace(
-        "cp capi/include/\"$LIB_HEADER\" \"$package/include/\"",
-        "cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_UNCERTAIN_HEADER\" \"$package/include/\"",
-    )
-    .replace(
-        "            grep -q \"include/$LIB_HEADER\" listing.txt\n",
-        "            grep -q \"include/$LIB_HEADER\" listing.txt\n            grep -q \"include/$LIB_UNCERTAIN_HEADER\" listing.txt\n",
-    )
-}
-
 #[test]
 fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result<()> {
     // Given the pinned sources, when adapted, then only library names change in platform and C jobs.
-    for name in ["release-ci.yml", "c-release.yml"] {
+    // c-release.yml now differs on purpose (levels, ARM64, replay); a separate test checks it.
+    for name in ["release-ci.yml"] {
         let source = read_repo(&format!("docs/sources/ci-template/{name}"))?;
         let expected = source
             .replace("ricemath-roots", "ricemath-extreme")
             .replace("ricemath_roots", "ricemath_extreme")
             .replace("pyrmathroots", "pyrmathextreme")
             .replace("catalog_results", "fixture_results");
-        // The optional measured header ships beside the plain header: three documented additions.
-        let expected = if name == "c-release.yml" {
-            with_optional_header(&expected)
-        } else {
-            expected
-        };
         assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
     }
     let source = read_repo("docs/sources/ci-template/wheels.yml")?;
@@ -302,7 +282,9 @@ fn workflow_has_ten_matrix_entries_with_levels_and_no_fma() -> std::io::Result<(
     }
     assert!(!workflow.contains("-eq 5"));
     let page = read_repo("docs/c-api.md")?;
-    let normal = page.find("-x86_64-unknown-linux-gnu` (normal").unwrap_or(usize::MAX);
+    let normal = page
+        .find("-x86_64-unknown-linux-gnu` (normal")
+        .unwrap_or(usize::MAX);
     let level = page.find("-x86-64-v3`").unwrap_or(0);
     assert!(normal < level);
     assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
