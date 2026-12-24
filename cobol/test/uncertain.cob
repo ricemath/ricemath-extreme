@@ -80,14 +80,31 @@ scenarios.
         returning rc
     end-call
     if rc not = 0 add 1 to fails display "near-limit call failed" end-if
-    if rm-gev-cdf-u-out-note not = RM-EXTREME-NOTE-NEAR-LIMIT + 256 * 3
+    if rm-gev-cdf-u-out-note not = RM-EXTREME-NOTE-NEAR-LIMIT
         add 1 to fails display "near-limit note: " rm-gev-cdf-u-out-note
     end-if
+    if rm-gev-cdf-u-out-std-dev not > 0 add 1 to fails display "near-limit result" end-if
+    *> The propagate call gives the kind. Name the input: run it again with one deviation at a time.
+    move spaces to which
+    perform varying i from 1 until i > 4
+        move rm-gev-cdf-u-std-dev(i) to w-sd(i)
+        move 0 to rm-gev-cdf-u-std-dev(i)
+    end-perform
+    perform varying i from 1 until i > 4
+        move w-sd(i) to rm-gev-cdf-u-std-dev(i)
+        call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
+            omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
+            returning rc
+        end-call
+        if rm-gev-cdf-u-out-note not = 0 move rm-gev-cdf-u-name(i) to which end-if
+        move 0 to rm-gev-cdf-u-std-dev(i)
+    end-perform
+    if which not = "scale" add 1 to fails display "near-limit input: " which end-if
+    move w-sd(3) to rm-gev-cdf-u-std-dev(3)
     call "rm_extreme_note_text" using by value rm-gev-cdf-u-out-note returning ptr end-call
     set address of note-txt to ptr
     unstring note-txt delimited by low-value into text-line
     display "note: " function trim(text-line trailing)
-    if rm-gev-cdf-u-out-std-dev not > 0 add 1 to fails display "near-limit result" end-if
 
     *> A negative deviation is an error that names std_dev, and no output is written.
     move -1 to rm-gev-cdf-u-std-dev(1)
@@ -99,7 +116,8 @@ scenarios.
     if function mod(rc, 256) not = RM-EXTREME-INVALID-STD-DEV
         add 1 to fails display "negative deviation status " rc
     end-if
-    if function trim(rm-detail-field trailing) not = "std_dev"
+    inspect rm-detail-field replacing all low-value by space
+    if rm-detail-field not = "std_dev"
         add 1 to fails display "field: " function trim(rm-detail-field trailing)
     end-if
     if rm-gev-cdf-u-out-value not = 7 add 1 to fails display "output written" end-if
@@ -124,8 +142,10 @@ scenarios.
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
-    if rc = 0 or function trim(rm-detail-field trailing) not = "scale"
-        add 1 to fails display "core error: " rc " " function trim(rm-detail-field trailing)
+    if rc = 0 add 1 to fails display "core error status" end-if
+    inspect rm-detail-field replacing all low-value by space
+    if rm-detail-field not = "scale"
+        add 1 to fails display "core error field: " rm-detail-field
     end-if
     display "core error: " function trim(rm-detail-reason trailing)
 
