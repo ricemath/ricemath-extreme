@@ -20,3 +20,4 @@ Plan: check the existing Perl measured-input work, run tests/perl_measured.rs an
 - 2026-12-24T19:05:00Z launcher: no commit for 60 s; 1210 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, perl/lib/Math/RiceMath/Extreme/FFI.pm, tests/perl_measured.rs.
 - 2026-12-24T19:06:01Z launcher: no commit for 60 s; 1270 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, perl/lib/Math/RiceMath/Extreme/FFI.pm, tests/perl_measured.rs.
 - 2026-12-24T19:07:01Z launcher: no commit for 60 s; 1331 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, perl/lib/Math/RiceMath/Extreme/FFI.pm, tests/perl_measured.rs.
+- 2026-12-24T19:08:02Z launcher: no commit for 60 s; 1391 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, perl/lib/Math/RiceMath/Extreme/FFI.pm, tests/perl_measured.rs.
