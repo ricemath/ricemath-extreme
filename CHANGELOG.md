@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## COBOL, not released yet
+
+- New copybook `rmuncert.cpy` with a `-U` entry for 17 functions (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
+
 ## Fortran, not released yet
 
 - Measured forms of 17 generic procedures (gev and gpd density, distribution, quantile, mean, variance, return level and mean excess), in f64 and f32. They take `measured(value, std_dev)` inputs, an optional `correlation=` matrix and an optional `gradient=`, and give a `measured_out` with note components and `note_text`. Plain calls do not change.

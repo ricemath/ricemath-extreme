@@ -862,4 +862,13 @@ done
 diff -u target/fortran/readme.fortran fortran/example/quickstart.f90
 diff -u target/fortran/readme.text target/fortran/example.actual
 
+step "COBOL: copybooks match the header; tests and examples (cobol/)"
+require_tool cobc
+python3 -I cobol/tools/gen.py --check
+cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+mkdir -p target/cobol
+cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/cobol/fixture_results.tsv
+bash cobol/tools/test.sh
+cargo test --offline --locked ${J:-} --test cobol_uncertainty
+
 printf '\nGATE GREEN\n'
