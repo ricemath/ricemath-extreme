@@ -199,15 +199,14 @@ fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Resul
 fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result<()> {
     // Given the pinned sources, when adapted, then only library names change in platform and C jobs.
     // c-release.yml now differs on purpose (levels, ARM64, replay); a separate test checks it.
-    for name in ["release-ci.yml"] {
-        let source = read_repo(&format!("docs/sources/ci-template/{name}"))?;
-        let expected = source
-            .replace("ricemath-roots", "ricemath-extreme")
-            .replace("ricemath_roots", "ricemath_extreme")
-            .replace("pyrmathroots", "pyrmathextreme")
-            .replace("catalog_results", "fixture_results");
-        assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
-    }
+    let name = "release-ci.yml";
+    let source = read_repo(&format!("docs/sources/ci-template/{name}"))?;
+    let expected = source
+        .replace("ricemath-roots", "ricemath-extreme")
+        .replace("ricemath_roots", "ricemath_extreme")
+        .replace("pyrmathroots", "pyrmathextreme")
+        .replace("catalog_results", "fixture_results");
+    assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
     let source = read_repo("docs/sources/ci-template/wheels.yml")?;
     let wheels = read_repo(".github/workflows/wheels.yml")?;
     let matrix = |text: &str| {
