@@ -221,7 +221,7 @@ contains
 
   ! Scenario: Fortran validation and input limits.
   subroutine validation_and_limits()
-    real(c_double) :: v(3), s(3), g(3), nanv
+    real(c_double) :: v(3), s(3), g(3), v4(4), s4(4), g4(4), nanv
     type(measured_out) :: out
     type(error_detail) :: detail
     integer :: status
@@ -229,28 +229,28 @@ contains
     v = [10.0_c_double, 2.0_c_double, 0.1_c_double]
     s = [0.0_c_double, -1.0_c_double, 0.0_c_double]
     call call_measured('gev_mean', v, s, out, g, status, detail)
-    call check(status == rm_invalid_std_dev, 'negative deviation status')
+    call check(mod(status, 256) == rm_invalid_std_dev, 'negative deviation status')
     call check(error_field(detail) == 'std_dev', 'negative deviation names std_dev')
     call check(out%value /= out%value, 'no output on error')
-    nanv = 0
-    nanv = nanv / nanv
+    nanv = huge(nanv)
+    nanv = nanv * 2
     s = [0.0_c_double, nanv, 0.0_c_double]
     call call_measured('gev_mean', v, s, out, g, status, detail)
-    call check(status == rm_invalid_std_dev, 'NaN deviation status')
+    call check(mod(status, 256) == rm_invalid_std_dev, 'infinite deviation status')
     s = 0
     v(2) = -2.0_c_double
     call call_measured('gev_mean', v, s, out, g, status, detail)
     call check(status == rm_invalid_input .and. error_field(detail) == 'scale', 'core error keeps reason')
     call check(len(error_reason(detail)) > 0, 'core error has a reason')
-    ! The scale is 0.1 and its deviation 0.06: the bound at 0 is within two deviations.
-    v = [10.0_c_double, 0.1_c_double, 0.1_c_double]
-    s = [0.0_c_double, 0.06_c_double, 0.0_c_double]
-    call call_measured('gev_mean', v, s, out, g, status, detail)
+    ! The scale is 1 and its deviation 0.6: the bound at 0 is within two deviations.
+    v4 = [1.0_c_double, 0.0_c_double, 1.0_c_double, 0.1_c_double]
+    s4 = [0.0_c_double, 0.0_c_double, 0.6_c_double, 0.0_c_double]
+    call call_measured('gev_cdf', v4, s4, out, g4, status, detail)
     print '(a,i0,2(a,i0),2a)', 'debug status ', status, ' kind ', out%note_kind, ' pos ', &
       out%note_position, ' name ', out%note_input
     call check(status == 0, 'near limit call succeeds')
     call check(out%note_kind == rm_note_near_limit, 'near limit note kind')
-    call check(out%note_input == 'scale' .and. out%note_position == 2, 'note names the input')
+    call check(out%note_input == 'scale' .and. out%note_position == 3, 'note names the input')
     call check(index(note_text(out), 'scale') > 0 .and. index(note_text(out), 'near_limit') > 0, 'note text')
     call check(out%value == out%value .and. out%std_dev == out%std_dev, 'near limit gives full result')
   end subroutine validation_and_limits

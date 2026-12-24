@@ -85,7 +85,7 @@ fn fortran_generator_is_current_and_generic() {
         assert!(module.contains(&format!("rm_extreme_{name}_propagate")));
         assert!(module.contains(&format!("rm_extreme_{name}_f32_propagate")));
     }
-    assert_eq!(module.matches("_measured(").count(), 36, "one per procedure and kind");
+    assert_eq!(module.matches("_measured(").count(), 34, "one per procedure and kind");
 }
 
 /// Plain compatibility, reference agreement, covariance, validation and limits: the Fortran

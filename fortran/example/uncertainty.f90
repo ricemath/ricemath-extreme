@@ -19,9 +19,9 @@ program uncertainty
   print '(a,f0.6)', 'standard deviation: ', level%std_dev
   print '(2a)', 'note: ', note_text(level)
 
-  ! A scale of 0.1 with a deviation of 0.06 is close to its limit. The call still succeeds.
-  call gev_mean(measured(10.0_c_double), measured(0.1_c_double, 0.06_c_double), &
-                measured(0.1_c_double), level, status)
+  ! A scale of 1 with a deviation of 0.6 is close to its limit of 0. The call still succeeds.
+  call gev_cdf(measured(1.0_c_double), measured(0.0_c_double), &
+               measured(1.0_c_double, 0.6_c_double), measured(0.1_c_double), level, status)
   print '(a,i0)', 'status: ', status
   print '(2a)', 'note: ', note_text(level)
 end program uncertainty
