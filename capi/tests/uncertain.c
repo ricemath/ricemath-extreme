@@ -184,8 +184,8 @@ static void edge_null_pointers(void) {
   rm_measured loc = { 0.0, 0.01 };
   rm_measured scale = { 1.0, 0.01 };
   rm_measured shape = { 0.1, 0.01 };
-  double v[4] = { 1.0, 0.0, 1.0, 0.1 };
-  double s[4] = { 0.01, 0.01, 0.01, 0.01 };
+  const double v[4] = { 1.0, 0.0, 1.0, 0.1 };
+  const double s[4] = { 0.01, 0.01, 0.01, 0.01 };
   double grad[4];
   memset(&d, 0, sizeof d);
   o.value = SENT_V;
@@ -203,15 +203,15 @@ static void edge_null_pointers(void) {
 static void edge_bad_std_dev(void) {
   rm_extreme_error_detail d;
   rm_measured_out o;
-  double bad[3] = { -1.0, INFINITY, NAN };
-  double v[4] = { 1.0, 0.0, 1.0, 0.1 };
-  double s[4] = { 0.01, 0.01, 0.01, 0.01 };
+  const double bad[3] = { -1.0, INFINITY, NAN };
+  const double v[4] = { 1.0, 0.0, 1.0, 0.1 };
   double grad[4] = { 0.0, 0.0, 0.0, 0.0 };
   int i;
   int j;
   memset(&d, 0, sizeof d);
   for (i = 0; i < 3; i++) {
     for (j = 0; j < 4; j++) {
+      double s[4] = { 0.01, 0.01, 0.01, 0.01 };
       rm_measured in[4] = { { 1.0, 0.01 }, { 0.0, 0.01 }, { 1.0, 0.01 }, { 0.1, 0.01 } };
       int32_t r;
       in[j].std_dev = bad[i];
@@ -226,7 +226,6 @@ static void edge_bad_std_dev(void) {
       grad[0] = SENT_V;
       r = rm_extreme_gev_pdf_propagate(v, s, 0, &o, grad, &d);
       CHECK(r == 7 + 256 * 2 && strcmp(d.field, "std_dev") == 0 && o.note == 77 && grad[0] == SENT_V, "bad std_dev propagate");
-      s[j] = 0.01;
     }
   }
 }
@@ -263,12 +262,12 @@ static void edge_propagate_exact(void) {
   rm_extreme_error_detail d;
   rm_measured_out o2;
   rm_measured_out o3;
-  double v[4] = { 1.0, 0.0, 1.0, 0.1 };
-  double s[4] = { 0.01, 0.01, 0.01, 0.01 };
-  double z[4] = { 0.0, 0.0, 0.0, 0.0 };
+  const double v[4] = { 1.0, 0.0, 1.0, 0.1 };
+  const double s[4] = { 0.01, 0.01, 0.01, 0.01 };
+  const double z[4] = { 0.0, 0.0, 0.0, 0.0 };
   double grad[4] = { 0.0, 0.0, 0.0, 0.0 };
   double grad2[4] = { 0.0, 0.0, 0.0, 0.0 };
-  double ident[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+  const double ident[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
   int i;
   memset(&d, 0, sizeof d);
   memset(&o2, 0, sizeof o2);
@@ -287,8 +286,8 @@ static void edge_propagate_exact(void) {
 static void edge_correlated(void) {
   rm_extreme_error_detail d;
   rm_measured_out o;
-  double v[4] = { 1.0, 0.0, 1.0, 0.1 };
-  double s[4] = { 0.01, 0.01, 0.01, 0.01 };
+  const double v[4] = { 1.0, 0.0, 1.0, 0.1 };
+  const double s[4] = { 0.01, 0.01, 0.01, 0.01 };
   double r[16] = { 1, .5, 0, 0, .5, 1, 0, 0, 0, 0, 1, -.3, 0, 0, -.3, 1 };
   double grad[4] = { 0.0, 0.0, 0.0, 0.0 };
   double var = 0.0;
