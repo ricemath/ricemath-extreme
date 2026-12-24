@@ -1,7 +1,9 @@
 with Interfaces.C;
 with System;
 
-package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
+package body Ricemath_Extreme.Measured_Support
+  with SPARK_Mode => Off
+is
    use type Interfaces.C.int;
    use type Interfaces.C.char;
 
@@ -66,19 +68,20 @@ package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
    function Failure_Of
      (Code : Interfaces.C.int; D : Detail_Record) return Error;
    function Failure_Of
-     (Code : Interfaces.C.int; D : Detail_Record) return Error is
+     (Code : Interfaces.C.int; D : Detail_Record) return Error
+   is
       Kind   : constant Integer := Integer (Code) mod 256;
       Reason : constant String := Text_Of (D.Reason);
       Field  : constant String := Text_Of (D.Field);
    begin
       case Kind is
-         when 2 =>
+         when 2      =>
             return No_Value_Error (Reason);
 
-         when 3 =>
+         when 3      =>
             return No_Convergence_Error (Reason);
 
-         when 7 =>
+         when 7      =>
             return Invalid ("std_dev", "must be finite and not negative");
 
          when others =>
@@ -88,18 +91,18 @@ package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
 
    function Note_Of
      (Code : Integer; Names : String; Rule : String) return Note;
-   function Note_Of
-     (Code : Integer; Names : String; Rule : String) return Note is
+   function Note_Of (Code : Integer; Names : String; Rule : String) return Note
+   is
       Kind     : constant Integer := Code mod 256;
       Position : constant Natural := Code / 256;
       Input    : constant String := Name_At (Names, Position);
       pragma Unreferenced (Rule);
    begin
       case Kind is
-         when 1 =>
+         when 1      =>
             return (Near_Limit, To_Text (Input), To_Text (""));
 
-         when 2 =>
+         when 2      =>
             return
               (Unavailable,
                To_Text (Input),
@@ -166,13 +169,21 @@ package body Ricemath_Extreme.Measured_Support with SPARK_Mode => Off is
       if Use32 then
          Code :=
            Single
-             (V32 (1)'Address, S32 (1)'Address, Corr_A, O32'Address,
-              G32 (1)'Address, Detail'Address);
+             (V32 (1)'Address,
+              S32 (1)'Address,
+              Corr_A,
+              O32'Address,
+              G32 (1)'Address,
+              Detail'Address);
       else
          Code :=
            Double
-             (V64 (1)'Address, S64 (1)'Address, Corr_A, O64'Address,
-              G64 (1)'Address, Detail'Address);
+             (V64 (1)'Address,
+              S64 (1)'Address,
+              Corr_A,
+              O64'Address,
+              G64 (1)'Address,
+              Detail'Address);
       end if;
       if Code /= 0 then
          return (Ok => False, Failure => Failure_Of (Code, Detail));

@@ -91,11 +91,10 @@ is
       return Finite (Q * Q / (1.0 - (Shape + Shape)));
    end Gpd_Variance;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new
-     Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -108,7 +107,7 @@ is
    end Gev_Mean;
    function Gev_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -121,7 +120,7 @@ is
    end Gev_Variance;
    function Gpd_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -134,7 +133,7 @@ is
    end Gpd_Mean;
    function Gpd_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return

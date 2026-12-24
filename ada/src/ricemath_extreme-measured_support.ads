@@ -6,8 +6,7 @@ with Ricemath_Extreme.C_Uncertain;
 generic
    type Real is digits <>;
    with package Types is new Ricemath_Extreme.Generic_Types (Real);
-package Ricemath_Extreme.Measured_Support
-with SPARK_Mode => Off, Pure is
+package Ricemath_Extreme.Measured_Support with SPARK_Mode => Off, Pure is
    --  Calls a one-output propagate function. Names lists the input names in
    --  argument order, separated by commas. Both precisions are given: the
    --  one that matches Real is called.

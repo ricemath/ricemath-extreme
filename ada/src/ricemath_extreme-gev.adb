@@ -114,11 +114,10 @@ is
       return Value (Loc + Scale * (-Ly * Ratio));
    end Gev_Quantile;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new
-     Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -131,7 +130,7 @@ is
    end Gev_Pdf;
    function Gev_Ln_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -144,7 +143,7 @@ is
    end Gev_Ln_Pdf;
    function Gev_Cdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -157,7 +156,7 @@ is
    end Gev_Cdf;
    function Gev_Sf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -170,7 +169,7 @@ is
    end Gev_Sf;
    function Gev_Quantile
      (P, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return

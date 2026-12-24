@@ -60,11 +60,10 @@ is
       return From (Mo.Finite (V));
    end Gpd_Return_Level;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new
-     Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Return_Level
      (Period, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation               : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -77,8 +76,8 @@ is
    end Gev_Return_Level;
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
-      return Types.Measured_Result is
+      Correlation                           : Correlation_Matrix :=
+        No_Correlation) return Types.Measured_Result is
    begin
       return
         Support.One

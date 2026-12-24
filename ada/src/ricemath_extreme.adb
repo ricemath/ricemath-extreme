@@ -15,17 +15,15 @@ is
       return Item.Data (1 .. Item.Length);
    end Image;
 
-   function Image (Item : Note) return String
-   with SPARK_Mode => Off
-   is
+   function Image (Item : Note) return String with SPARK_Mode => Off is
       Where : constant String :=
         (if Item.Input.Length = 0 then "" else ": " & Image (Item.Input));
    begin
       case Item.Kind is
-         when None       =>
+         when None        =>
             return "no issue";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             return "near_limit" & Where;
 
          when Unavailable =>

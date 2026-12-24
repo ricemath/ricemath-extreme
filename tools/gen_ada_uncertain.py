@@ -1,7 +1,8 @@
 """Write the Ada measured overloads and the C imports from one table.
 
 Rewrites ada/src/ricemath_extreme-c_uncertain.ads and the marked blocks of the
-Ada units. --check fails when any file differs. Run from any directory.
+Ada units. --check fails when any file differs, ignoring white space, because
+gnatformat sets the layout afterwards. Run from any directory.
 """
 
 import pathlib
@@ -24,6 +25,11 @@ FUNCTIONS += [
     ("return_level", "gpd_return_level", ["period", "rate", "threshold", "scale", "shape"]),
     ("threshold", "gpd_mean_excess", ["level", "threshold", "scale", "shape"]),
 ]
+
+
+def squash(text: str) -> str:
+    """Return the text with all white space removed: gnatformat only changes layout."""
+    return "".join(text.split())
 
 
 def ada(name: str) -> str:
@@ -140,7 +146,7 @@ def main() -> int:
     bad = 0
     for path, text in files.items():
         if "--check" in sys.argv:
-            if not path.exists() or path.read_text() != text:
+            if not path.exists() or squash(path.read_text()) != squash(text):
                 print(f"differs: {path}")
                 bad = 1
         else:

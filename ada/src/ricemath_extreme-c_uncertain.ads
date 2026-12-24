@@ -10,247 +10,248 @@ is
    subtype Status is Interfaces.C.int;
    subtype A is System.Address;
 
-   type Propagate is access function
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
+   type Propagate is
+     access function
+       (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
+        return Status
    with Convention => C;
 
    function Gev_Pdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_pdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_pdf_propagate";
 
    function Gev_Pdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_pdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_pdf_f32_propagate";
 
    function Gev_Ln_Pdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_ln_pdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_ln_pdf_propagate";
 
    function Gev_Ln_Pdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_ln_pdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_ln_pdf_f32_propagate";
 
    function Gev_Cdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_cdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_cdf_propagate";
 
    function Gev_Cdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_cdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_cdf_f32_propagate";
 
    function Gev_Sf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_sf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_sf_propagate";
 
    function Gev_Sf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_sf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_sf_f32_propagate";
 
    function Gev_Quantile_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_quantile_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_quantile_propagate";
 
    function Gev_Quantile_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_quantile_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_quantile_f32_propagate";
 
    function Gpd_Pdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_pdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_pdf_propagate";
 
    function Gpd_Pdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_pdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_pdf_f32_propagate";
 
    function Gpd_Ln_Pdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_ln_pdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_ln_pdf_propagate";
 
    function Gpd_Ln_Pdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_ln_pdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_ln_pdf_f32_propagate";
 
    function Gpd_Cdf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_cdf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_cdf_propagate";
 
    function Gpd_Cdf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_cdf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_cdf_f32_propagate";
 
    function Gpd_Sf_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_sf_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_sf_propagate";
 
    function Gpd_Sf_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_sf_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_sf_f32_propagate";
 
    function Gpd_Quantile_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_quantile_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_quantile_propagate";
 
    function Gpd_Quantile_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_quantile_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_quantile_f32_propagate";
 
    function Gev_Mean_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_mean_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_mean_propagate";
 
    function Gev_Mean_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_mean_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_mean_f32_propagate";
 
    function Gev_Variance_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_variance_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_variance_propagate";
 
    function Gev_Variance_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_variance_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_variance_f32_propagate";
 
    function Gpd_Mean_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_mean_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_mean_propagate";
 
    function Gpd_Mean_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_mean_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_mean_f32_propagate";
 
    function Gpd_Variance_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_variance_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_variance_propagate";
 
    function Gpd_Variance_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_variance_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_variance_f32_propagate";
 
    function Gev_Return_Level_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_return_level_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_return_level_propagate";
 
    function Gev_Return_Level_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gev_return_level_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gev_return_level_f32_propagate";
 
    function Gpd_Return_Level_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_return_level_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_return_level_propagate";
 
    function Gpd_Return_Level_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_return_level_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_return_level_f32_propagate";
 
    function Gpd_Mean_Excess_F64
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_mean_excess_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_mean_excess_propagate";
 
    function Gpd_Mean_Excess_F32
-     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)
-      return Status
-   with Import,
-        Convention => C,
-        External_Name => "rm_extreme_gpd_mean_excess_f32_propagate";
+     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A) return Status
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_extreme_gpd_mean_excess_f32_propagate";
 
 end Ricemath_Extreme.C_Uncertain;

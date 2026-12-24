@@ -189,11 +189,10 @@ is
       return Value (Numerator / (1.0 - Shape));
    end Gpd_Mean_Excess;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new
-     Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation                    : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return

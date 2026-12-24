@@ -42,7 +42,7 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation                    : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Threshold;

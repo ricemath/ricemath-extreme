@@ -25,19 +25,19 @@ package Ricemath_Extreme.Moments with SPARK_Mode => Off, Pure is
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gev_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gev_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Moments;
