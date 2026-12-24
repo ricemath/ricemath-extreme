@@ -1,0 +1,171 @@
+*> Given the -U copybook entries and the C _propagate calls, when they run, then the values
+*> agree with the plain calls, bad deviations name std_dev, near limits give a note and a jump
+*> gives no output. Lines on stdin ("name n v1 .. vn") are run with deviation 0.1 and printed.
+identification division.
+program-id. uncertain.
+data division.
+working-storage section.
+copy rmconst.
+copy rmdetail.
+copy rmuncert.
+01 rc binary-long.
+01 ptr usage pointer.
+01 note-txt pic x(128) based.
+01 fails binary-long value 0.
+01 plain-out comp-2.
+01 inf comp-2.
+01 line-txt pic x(400).
+01 fld-tab.
+   05 fld pic x(40) occurs 12.
+01 entry-name pic x(64).
+01 line-n binary-long.
+01 i binary-long.
+01 w-vals.
+   05 w-val comp-2 occurs 5.
+01 w-sds.
+   05 w-sd comp-2 occurs 5.
+01 w-out.
+   05 w-out-value comp-2.
+   05 w-out-std comp-2.
+   05 w-out-note binary-long.
+01 w-grad.
+   05 w-g comp-2 occurs 5.
+01 shown pic -(3)9.9(17)E+99.
+01 count-shown pic 9.
+01 eof-flag pic 9 value 0.
+
+procedure division.
+main.
+    perform scenarios
+    perform until eof-flag = 1
+        move spaces to line-txt
+        accept line-txt from console on exception move 1 to eof-flag end-accept
+        if eof-flag = 0 and line-txt not = spaces
+            perform replay-line
+        end-if
+    end-perform
+    if fails > 0
+        display "FAILS " fails
+        stop run returning 1
+    end-if
+    display "uncertain: all checks passed"
+    stop run returning 0.
+
+
+scenarios.
+    *> Plain argument order with a measured scale: the deviation of 0.6 reaches the bound.
+    move 1.0 to rm-gev-cdf-u-value(1)
+    move 0.0 to rm-gev-cdf-u-value(2)
+    move 1.0 to rm-gev-cdf-u-value(3)
+    move 0.1 to rm-gev-cdf-u-value(4)
+    move 0 to rm-gev-cdf-u-std-dev(1) rm-gev-cdf-u-std-dev(2) rm-gev-cdf-u-std-dev(4)
+    move 0.6 to rm-gev-cdf-u-std-dev(3)
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+        omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if rc not = 0 add 1 to fails display "near-limit call failed" end-if
+    if rm-gev-cdf-u-out-note not = RM-EXTREME-NOTE-NEAR-LIMIT + 256 * 3
+        add 1 to fails display "near-limit note: " rm-gev-cdf-u-out-note
+    end-if
+    call "rm_extreme_note_text" using by value rm-gev-cdf-u-out-note returning ptr end-call
+    set address of note-txt to ptr
+    display "note: " function trim(function substitute(note-txt, low-value, " ") trailing)
+    if rm-gev-cdf-u-out-std-dev not > 0 add 1 to fails display "near-limit result" end-if
+
+    *> A negative deviation is an error that names std_dev, and no output is written.
+    move -1 to rm-gev-cdf-u-std-dev(1)
+    move 7 to rm-gev-cdf-u-out-value
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+        omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if function mod(rc, 256) not = RM-EXTREME-INVALID-STD-DEV
+        add 1 to fails display "negative deviation status " rc
+    end-if
+    if function trim(rm-detail-field trailing) not = "std_dev"
+        add 1 to fails display "field: " function trim(rm-detail-field trailing)
+    end-if
+    if rm-gev-cdf-u-out-value not = 7 add 1 to fails display "output written" end-if
+    display "std_dev error: " function trim(rm-detail-field trailing)
+
+    *> The same call with an infinite deviation.
+    move 1.0 to rm-gev-cdf-u-std-dev(1)
+    compute inf = 1.0e300 * 1.0e300
+    move inf to rm-gev-cdf-u-std-dev(1)
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+        omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if function mod(rc, 256) not = RM-EXTREME-INVALID-STD-DEV
+        add 1 to fails display "infinite deviation status " rc
+    end-if
+
+    *> A core error keeps its reason: a negative scale.
+    move 0 to rm-gev-cdf-u-std-dev(1)
+    move 0 to rm-gev-cdf-u-std-dev(3)
+    move -2.0 to rm-gev-cdf-u-value(3)
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+        omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if rc = 0 or function trim(rm-detail-field trailing) not = "scale"
+        add 1 to fails display "core error: " rc " " function trim(rm-detail-field trailing)
+    end-if
+    display "core error: " function trim(rm-detail-reason trailing)
+
+    *> A jump: the GPD density at its threshold has one output, so the call fails.
+    move 1.0 to rm-gpd-pdf-u-value(1)
+    move 1.0 to rm-gpd-pdf-u-value(2)
+    move 1.0 to rm-gpd-pdf-u-value(3)
+    move 0.1 to rm-gpd-pdf-u-value(4)
+    move 0.1 to rm-gpd-pdf-u-std-dev(1)
+    move 0 to rm-gpd-pdf-u-std-dev(2) rm-gpd-pdf-u-std-dev(3) rm-gpd-pdf-u-std-dev(4)
+    call rm-gpd-pdf-u-entry using by reference rm-gpd-pdf-u-value rm-gpd-pdf-u-std-dev
+        omitted rm-gpd-pdf-u-out rm-gpd-pdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if rc = 0 add 1 to fails display "jump should fail" end-if
+    display "jump: " function trim(rm-detail-reason trailing)
+
+    *> A corner: the GPD cdf at its threshold gives the result with near_limit.
+    move 1.0 to rm-gpd-cdf-u-value(1) rm-gpd-cdf-u-value(2) rm-gpd-cdf-u-value(3)
+    move 0.1 to rm-gpd-cdf-u-value(4)
+    move 0.1 to rm-gpd-cdf-u-std-dev(1)
+    move 0 to rm-gpd-cdf-u-std-dev(2) rm-gpd-cdf-u-std-dev(3) rm-gpd-cdf-u-std-dev(4)
+    call rm-gpd-cdf-u-entry using by reference rm-gpd-cdf-u-value rm-gpd-cdf-u-std-dev
+        omitted rm-gpd-cdf-u-out rm-gpd-cdf-u-gradient rm-extreme-error-detail
+        returning rc
+    end-call
+    if rc not = 0 or function mod(rm-gpd-cdf-u-out-note, 256) not = RM-EXTREME-NOTE-NEAR-LIMIT
+        add 1 to fails display "corner: " rc " " rm-gpd-cdf-u-out-note
+    end-if.
+
+replay-line.
+    unstring line-txt delimited by all space into fld(1) fld(2) fld(3) fld(4) fld(5) fld(6)
+        fld(7) fld(8) fld(9) fld(10) fld(11) fld(12)
+    end-unstring
+    move function numval(fld(2)) to line-n
+    move spaces to entry-name
+    string "rm_extreme_" function trim(fld(1)) "_propagate" x"00" delimited by size
+        into entry-name
+    end-string
+    perform varying i from 1 until i > line-n
+        move function numval-f(fld(2 + i)) to w-val(i)
+        move 0.1 to w-sd(i)
+    end-perform
+    call entry-name using by reference w-vals w-sds omitted w-out w-grad
+        rm-extreme-error-detail returning rc
+    end-call
+    display "ROW " function trim(fld(1)) " " rc " " w-out-note with no advancing
+    move w-out-value to shown
+    display " " shown with no advancing
+    move w-out-std to shown
+    display " " shown with no advancing
+    perform varying i from 1 until i > line-n
+        move w-g(i) to shown
+        display " " shown with no advancing
+    end-perform
+    display " ".
+
+end program uncertain.
