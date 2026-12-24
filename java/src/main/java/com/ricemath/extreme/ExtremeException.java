@@ -15,7 +15,8 @@ public final class ExtremeException extends RuntimeException {
         /** The solver did not converge. */ NO_CONVERGENCE,
         /** A null pointer was supplied. */ NULL_POINTER,
         /** A Rust panic was caught. */ PANIC,
-        /** An unknown native failure. */ UNKNOWN_ERROR;
+        /** An unknown native failure. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN (C kind 7). */ INVALID_STD_DEV;
 
         static Kind fromCode(int code) {
             int kind = code & 255;
@@ -45,7 +46,7 @@ public final class ExtremeException extends RuntimeException {
 
     ExtremeException(MemorySegment memory) { this(read(memory)); }
 
-    private ExtremeException(Detail detail) {
+    ExtremeException(Detail detail) {
         super(Kind.fromCode(detail.code()) + ": " + detail.field() + ": " + detail.reason()
                 + " (" + detail + ")");
         this.detail = detail;
