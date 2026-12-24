@@ -43,11 +43,25 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		if !ok || len(f) != 9 {
 			continue
 		}
+		checkReferenceRow(t, line, f, c)
+		rows++
+	}
+	if rows < 100 {
+		t.Fatalf("only %d reference rows replayed", rows)
+	}
+}
+
+// checkReferenceRow replays one table row against the plain and uncertain calls.
+func checkReferenceRow(t *testing.T, line string, f []string, c distCase) {
+	t.Helper()
+	{
 		v := make([]float64, 8)
 		for i := range v {
-			if v[i], err = strconv.ParseFloat(f[i+1], 64); err != nil {
+			x, err := strconv.ParseFloat(f[i+1], 64)
+			if err != nil {
 				t.Fatalf("%s: %v", line, err)
 			}
+			v[i] = x
 		}
 		in, want := v[:4], v[4:]
 		sd := []float64{0.01, 0.02, 0.03, 0.005}
@@ -80,10 +94,6 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		if math.Abs(r.StdDev-math.Sqrt(s2)) > 1e-6*math.Sqrt(s2)+1e-14 && r.Warning == nil {
 			t.Errorf("%s: std_dev %v want %v", f[0], r.StdDev, math.Sqrt(s2))
 		}
-		rows++
-	}
-	if rows < 100 {
-		t.Fatalf("only %d reference rows replayed", rows)
 	}
 }
 
