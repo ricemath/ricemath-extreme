@@ -275,7 +275,9 @@ macro_rules! measured_p {
                 // SAFETY: the caller guarantees the square when the pointer is nonnull.
                 let corr = unsafe { read_corr::<$n>(correlation) };
                 let fields = $conv::<$t, $n>(ricemath_extreme::$core(v, s, corr.as_ref()), &params)?;
-                let staged = stage(fields, &params, [$($label),+])?;
+                // The input names let a near_limit note carry the input position.
+                let names = [$(stringify!($arg)),+];
+                let staged = stage(fields, &names, [$($label),+])?;
                 why = staged.why;
                 // SAFETY: every output pointer was checked and the caller guarantees separate storage.
                 unsafe { write_all([$($out),+], out_grad, &staged) };

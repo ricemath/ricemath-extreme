@@ -6,6 +6,11 @@ use Test2::V0;
 use Math::RiceMath::Extreme qw(gev_cdf gev_cdf_f32 gev_mean gev_l_moments
     gev_return_level_gradient);
 
+# Given no installed native library, when the tests start, then they are skipped.
+if ( !eval { Math::RiceMath::Extreme::find_library() } ) {
+    plan skip_all => q{native library not installed};
+}
+
 # Given plain numbers, when the function runs, then it returns a plain number.
 my $plain = gev_cdf( 12, 10, 2, 0.1 );
 ok( !ref $plain, 'a plain call returns a number' );
