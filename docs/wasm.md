@@ -110,6 +110,27 @@ For example, invalid scale has status 769 and code `invalid_input` in a density 
 An unknown function name throws status `STATUS.BAD_CALL` (100), code `bad_call`, and
 an empty input before any module call. Wrong argument counts also give status 100.
 
+## Measured inputs
+
+Plain calls take numbers and give one number:
+
+```js
+console.log(module.f64.gevReturnLevel(100, 10, 2, 0.1));
+// > 21.681952475926458
+```
+
+The same members accept `{ value, stdDev }` records in place of numbers, in the same argument order. The measured export is `rm_extreme_wasm_call_u` (and `rm_extreme_wasm_call_u_f32`); its argument list holds the values, then the standard deviations. Both calls side by side:
+
+```js
+const loc = { value: 10, stdDev: 0.5 }, scale = { value: 2, stdDev: 0.2 };
+const plain = module.f64.gevReturnLevel(100, 10, 2, 0.1);
+const r = module.f64.gevReturnLevel(100, loc, scale, 0.1);
+console.log(plain, r.value, r.stdDev);
+// > 21.681952475926458 21.681952475926458 1.270700647870317
+```
+
+Plain calls do not change. The inputs are independent: no correlation is assumed between records, and a plain number is exact. For correlated inputs, take `r.gradient` (one slope for each input in call order) and compute the variance `g^T C g` with your own covariance matrix. With a correlation of 0.8 between `loc` and `scale`, the standard deviation of the result is 1.596632811441679. A RiceMath Uncertain object is rejected, because it would lose the correlation.
+
 ## Install from npm
 
 ```sh

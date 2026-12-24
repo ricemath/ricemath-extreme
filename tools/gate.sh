@@ -671,6 +671,7 @@ node .github/workflows/gate-prerequisites.mjs --wasm-types
 cargo run --offline --locked $J --quiet -p ricemath-extreme-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
 node wasm/tests/edge_parity.mjs target/wasm/ricemath_extreme_wasm.wasm
+node wasm/tests/measured.mjs target/wasm/ricemath_extreme_wasm.wasm
 bash wasm/build-npm.sh --offline >/dev/null && node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
