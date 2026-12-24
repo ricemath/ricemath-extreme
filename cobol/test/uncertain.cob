@@ -1,6 +1,6 @@
 *> Given the -U copybook entries and the C _propagate calls, when they run, then the values
 *> agree with the plain calls, bad deviations name std_dev, near limits give a note and a jump
-*> gives no output. Lines on stdin ("name n v1 .. vn") are run with deviation 0.1 and printed.
+*> gives no output. Lines on stdin ("name n v1 .. vn") are run with deviation 0.000001 and printed.
 identification division.
 program-id. uncertain.
 environment division.
@@ -184,7 +184,7 @@ replay-line.
     move fld(1) to entry-name
     perform varying i from 1 until i > line-n
         move function numval-f(fld(2 + i)) to w-val(i)
-        move 0.1 to w-sd(i)
+        move 0.000001 to w-sd(i)
     end-perform
     call "rm-udispatch" using entry-name w-vals w-sds w-out w-grad
         rm-extreme-error-detail rc

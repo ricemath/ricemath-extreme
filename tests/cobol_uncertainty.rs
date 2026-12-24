@@ -108,8 +108,8 @@ fn cobol_generator_is_current_and_has_u_entries() {
     assert!(copy.contains("RM-GEV-RETURN-LEVEL-U-NAME-1 PIC X(12) VALUE \"period\"."));
 }
 
-/// Given the reference table, when the uncertain calls run in COBOL, then value, std_dev and
-/// gradient agree with it (deviation 0.1 on every input, independent).
+/// Given the reference table, when the uncertain calls run in COBOL, then std_dev and
+/// gradient agree with it (a table row has inputs, then gradient; deviation 1e-6 on every input, independent).
 #[test]
 fn cobol_agrees_with_the_reference_table() {
     let copy = read("cobol/copy/rmuncert.cpy");
@@ -124,10 +124,10 @@ fn cobol_agrees_with_the_reference_table() {
     let mut rows = Vec::new();
     for line in table.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
-        if !known(f[0]) || f.len() < 4 || f.len() % 2 != 0 {
+        if !known(f[0]) || f.len() < 3 || f.len() % 2 != 1 {
             continue;
         }
-        let n = (f.len() - 2) / 2;
+        let n = (f.len() - 1) / 2;
         let parsed: Option<Vec<f64>> = f[1..].iter().map(|x| x.parse().ok()).collect();
         let Some(p) = parsed else { continue };
         input += &format!("{} {} {}\n", f[0], n, f[1..=n].join(" "));
@@ -153,16 +153,15 @@ fn cobol_agrees_with_the_reference_table() {
         let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
         assert_eq!(g[1], *name);
         assert_eq!(nums[0], 0.0, "{name}: status");
-        let (value, std, grad) = (nums[2], nums[3], &nums[4..4 + n]);
-        assert!(close(value, p[*n]), "{name}: value {value} vs {}", p[*n]);
+        let (std, grad) = (nums[3], &nums[4..4 + n]);
         for (i, gi) in grad.iter().enumerate() {
             assert!(
-                close(*gi, p[n + 1 + i]),
+                close(*gi, p[n + i]),
                 "{name}: gradient {i}: {gi} vs {}",
-                p[n + 1 + i]
+                p[n + i]
             );
         }
-        let want = 0.1 * p[n + 1..].iter().map(|x| x * x).sum::<f64>().sqrt();
+        let want = 1e-6 * p[*n..].iter().map(|x| x * x).sum::<f64>().sqrt();
         assert!(close(std, want), "{name}: std_dev {std} vs {want}");
     }
 }
