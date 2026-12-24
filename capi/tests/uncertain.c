@@ -77,18 +77,35 @@ static const entry *find(const entry *table, const char *row, int *k) {
 #define SUITE_TABLE T32
 #define S(n) S_CAT(n, _32)
 #include "uncertain_suite.h"
-SUITE(float, 32, rm_measured_f32, rm_measured_out_f32, rm_extreme_l_moments_f32, 2e-5, T32)
+#undef S
+#undef SUITE_TABLE
+#undef TOL
+#undef LMT
+#undef MO
+#undef MT
+#undef T
 
 #define SENT_V 123.5
 static void edge_cases(void) {
-  rm_extreme_error_detail d, plain_d;
-  rm_measured_out o, o2, o3;
-  rm_measured a = { 1.0, 0.01 }, loc = { 0.0, 0.01 }, scale = { 1.0, 0.01 }, shape = { 0.1, 0.01 };
+  rm_extreme_error_detail d;
+  rm_extreme_error_detail plain_d;
+  rm_measured_out o;
+  rm_measured_out o2;
+  rm_measured_out o3;
+  rm_measured a = { 1.0, 0.01 };
+  rm_measured loc = { 0.0, 0.01 };
+  rm_measured scale = { 1.0, 0.01 };
+  rm_measured shape = { 0.1, 0.01 };
   double bad[3] = { -1.0, INFINITY, NAN };
-  double v[4] = { 1.0, 0.0, 1.0, 0.1 }, s[4] = { 0.01, 0.01, 0.01, 0.01 }, plain_out;
-  double grad[4], grad2[4], ident[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+  double v[4] = { 1.0, 0.0, 1.0, 0.1 };
+  double s[4] = { 0.01, 0.01, 0.01, 0.01 };
+  double plain_out;
+  double grad[4];
+  double grad2[4];
+  double ident[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
   rm_measured_out_f32 of = { 7.0f, 8.0f, 9 };
-  int i, j;
+  int i;
+  int j;
   /* A null output reports the position of out and changes nothing. */
   o.value = o.std_dev = SENT_V; o.note = 77;
   CHECK(rm_extreme_gev_pdf_u(a, loc, scale, shape, 0, &d) == 4 + 256 * 5, "null out code");
@@ -98,7 +115,8 @@ static void edge_cases(void) {
   CHECK(rm_extreme_gev_pdf_propagate(v, 0, 0, &o, grad, 0) == 4 + 256 * 2, "null std_dev without detail");
   /* A bad std_dev names std_dev at its position and writes nothing. */
   for (i = 0; i < 3; i++) for (j = 0; j < 4; j++) {
-    rm_measured in[4]; int32_t r;
+    rm_measured in[4];
+    int32_t r;
     in[0] = a; in[1] = loc; in[2] = scale; in[3] = shape; in[j].std_dev = bad[i];
     o.value = o.std_dev = SENT_V; o.note = 77;
     r = rm_extreme_gev_pdf_u(in[0], in[1], in[2], in[3], &o, &d);
@@ -117,7 +135,10 @@ static void edge_cases(void) {
   CHECK(o.value == SENT_V && o.note == 77, "range wrote");
   scale.value = 1.0;
   /* Float outputs keep their sentinel too. */
-  { rm_measured_f32 fa = { 1.0f, -1.0f }, fz = { 0.0f, 0.0f }, fo = { 1.0f, 0.0f }, fs = { 0.1f, 0.0f };
+  { rm_measured_f32 fa = { 1.0f, -1.0f };
+    rm_measured_f32 fz = { 0.0f, 0.0f };
+    rm_measured_f32 fo = { 1.0f, 0.0f };
+    rm_measured_f32 fs = { 0.1f, 0.0f };
     CHECK(rm_extreme_gev_pdf_f32_u(fa, fz, fo, fs, &of, 0) == 7 + 256 * 1, "float bad std_dev");
     CHECK(of.value == 7.0f && of.std_dev == 8.0f && of.note == 9, "float sentinel"); }
   /* NULL correlation is the identity; all-exact inputs give zero std_dev; out_grad may be NULL. */
@@ -129,25 +150,37 @@ static void edge_cases(void) {
     CHECK(rm_extreme_gev_pdf_propagate(v, z, 0, &o3, grad2, &d) == 0 && o3.std_dev == 0.0, "exact gives zero");
     for (i = 0; i < 4; i++) CHECK(grad2[i] == grad[i] && grad2[i] != 0.0, "exact gradient %d", i); }
   /* Linked inputs: variance is the full correlated gradient sum. */
-  { double r[16] = { 1, .5, 0, 0, .5, 1, 0, 0, 0, 0, 1, -.3, 0, 0, -.3, 1 }, var = 0.0;
+  { double r[16] = { 1, .5, 0, 0, .5, 1, 0, 0, 0, 0, 1, -.3, 0, 0, -.3, 1 };
+    double var = 0.0;
     CHECK(rm_extreme_gev_pdf_propagate(v, s, r, &o3, grad2, &d) == 0, "correlated");
     for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) var += grad2[i] * grad2[j] * r[i * 4 + j] * s[i] * s[j];
     CHECK(fabs(o3.std_dev - sqrt(var)) <= 1e-12 * sqrt(var), "correlated variance %g %g", o3.std_dev, sqrt(var));
     r[1] = 0.7; CHECK(rm_extreme_gev_pdf_propagate(v, s, r, &o3, grad2, &d) != 0 && strcmp(d.field, "correlation") == 0, "asymmetric correlation"); }
   /* Range warnings: near_limit names the input; a wholly inside interval has none. */
-  { rm_measured z = { 0.0, 0.0 }, one = { 1.0, 0.0 }, near = { 0.45, 0.03 }, far = { 0.2, 0.01 };
+  { rm_measured z = { 0.0, 0.0 };
+    rm_measured one = { 1.0, 0.0 };
+    rm_measured near = { 0.45, 0.03 };
+    rm_measured far = { 0.2, 0.01 };
     CHECK(rm_extreme_gev_variance_u(z, one, near, &o, &d) == 0 && o.note == 1 + 256 * 3 && o.std_dev > 0.0, "near limit shape note %d", o.note);
     CHECK(strcmp(rm_extreme_note_text(o.note), "near_limit: input 2") == 0, "note text");
     CHECK(rm_extreme_gev_variance_u(z, one, far, &o, &d) == 0 && o.note == 0, "no warning inside"); }
   /* A corner at the threshold: status 0, near_limit for x. A jump with one output: error, no write. */
-  { rm_measured x1 = { 1.0, 0.1 }, t = { 1.0, 0.0 }, sc = { 1.0, 0.0 }, sh = { 0.1, 0.0 };
+  { rm_measured x1 = { 1.0, 0.1 };
+    rm_measured t = { 1.0, 0.0 };
+    rm_measured sc = { 1.0, 0.0 };
+    rm_measured sh = { 0.1, 0.0 };
     o.value = SENT_V; o.note = 77;
     CHECK(rm_extreme_gpd_cdf_u(x1, t, sc, sh, &o, &d) == 0 && o.note == 1 + 256 * 1 && o.std_dev > 0.0, "corner note %d", o.note);
     o.value = SENT_V; o.std_dev = SENT_V; o.note = 77;
     CHECK(rm_extreme_gpd_pdf_u(x1, t, sc, sh, &o, &d) == 2 && o.value == SENT_V && o.note == 77 && d.reason[0] != 0, "jump error");
     CHECK(rm_extreme_gpd_pdf_u(x1, t, sc, sh, &o, 0) == 2, "jump without detail"); }
   /* Three outputs keep their order and all are written together. */
-  { rm_measured_out l1, l2, l3; rm_measured z = { 0.0, 0.01 }, one = { 1.0, 0.01 }, sh = { 0.1, 0.01 };
+  { rm_measured_out l1;
+    rm_measured_out l2;
+    rm_measured_out l3;
+    rm_measured z = { 0.0, 0.01 };
+    rm_measured one = { 1.0, 0.01 };
+    rm_measured sh = { 0.1, 0.01 };
     CHECK(rm_extreme_gev_l_moments_u(z, one, sh, &l1, &l2, &l3, &d) == 0, "l moments");
     CHECK(l1.std_dev > 0.0 && l2.std_dev > 0.0 && l3.std_dev > 0.0, "l moment deviations");
     CHECK(rm_extreme_gev_l_moments_u(z, one, sh, &l1, 0, &l3, &d) == 4 + 256 * 5, "null middle output"); }
