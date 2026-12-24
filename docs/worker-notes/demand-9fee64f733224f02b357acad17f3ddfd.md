@@ -1,2 +1,3 @@
 Plan: add Rust test tests/java_uncertainty_release.rs checking java/README ordering/examples, plain API; update README. Why: DoD criteria.
 wrote README section + tests/java_uncertainty_release.rs; next run test
+- 2026-12-24T23:39:04Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
