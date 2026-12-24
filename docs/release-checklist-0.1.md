@@ -164,8 +164,8 @@ Trusted publishing, owner steps after the first publish by hand (remove `publish
    `ricemath/ricemath-extreme-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository settings, Environments: create `crates-io` with required reviewers.
 3. A later version: set the version in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
-   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
-   not on crates.io. It stores no token.
+   `.github/workflows/release.yml`: a tag `v*` starts a light check, and trusted publishing sends the
+   crate. It publishes only a version that is not on crates.io. It stores no token.
 
 Packed-crate proof (step 7: `cargo package --allow-dirty --offline`, then `cargo test --offline` in a
 copy of `package/ricemath-extreme-0.1.0/` outside the repository): not run yet. The worker session could

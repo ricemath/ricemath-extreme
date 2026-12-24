@@ -17,7 +17,7 @@ It works with `float32` and `float64` numbers. It is a port of the Rust crate `r
 
 ## Install
 
-Go has no release in the module registry today, so `go get` does not work yet. Build from a checkout of the repository:
+Install the module with `go get ricemath.com/extreme@v0.1.2`. To build from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-extreme.git
