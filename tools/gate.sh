@@ -384,6 +384,9 @@ nice -n 10 javac --release 22 -Xlint:all -Werror -d target/java/classes \
 nice -n 10 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
   -cp target/java/classes com.ricemath.extreme.BindingTest target/python/fixture_results.tsv
+nice -n 10 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.extreme.lib="$PWD/target/release/libricemath_extreme_capi.so" \
+  -cp target/java/classes com.ricemath.extreme.MeasuredTest
 
 step "Java: offline jar packaging, Maven metadata and bundled native replay"
 require_tool jar
