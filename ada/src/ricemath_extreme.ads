@@ -137,14 +137,18 @@ is
          Gradient : Gradient_Array := [others => 0.0];
       end record;
 
+      --  The binding exception is the documented behaviour, so these two
+      --  accessors are outside SPARK (proof cannot show an exception absent).
       function Value (Item : Measured_Output) return Real
       is (if Item.Note.Kind = Unavailable
           then raise Unavailable_Value with "the output is unavailable"
-          else Item.Nominal);
+          else Item.Nominal)
+      with SPARK_Mode => Off;
       function Std_Dev (Item : Measured_Output) return Real
       is (if Item.Note.Kind = Unavailable
           then raise Unavailable_Value with "the output is unavailable"
-          else Item.Spread);
+          else Item.Spread)
+      with SPARK_Mode => Off;
 
       type Output_Array is array (Positive range <>) of Measured_Output;
 
