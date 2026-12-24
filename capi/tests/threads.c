@@ -1,6 +1,5 @@
 /* C99 four-thread test: distinct valid, warning, error and propagation cases run at the same time
  * and must match their serial results bit for bit. Needs POSIX threads. */
-#define _POSIX_C_SOURCE 200809L
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
@@ -55,7 +54,8 @@ static void run_once(job *j) {
 
 static int same(const job *a, const job *b) {
   return a->status == b->status && a->out.value == b->out.value && a->out.std_dev == b->out.std_dev && a->out.note == b->out.note &&
-         memcmp(a->grad, b->grad, sizeof a->grad) == 0 && strcmp(a->field, b->field) == 0 &&
+         a->grad[0] == b->grad[0] && a->grad[1] == b->grad[1] && a->grad[2] == b->grad[2] &&
+         a->grad[3] == b->grad[3] && strcmp(a->field, b->field) == 0 &&
          strcmp(a->reason, b->reason) == 0;
 }
 
@@ -87,17 +87,19 @@ int main(void) {
     run_once(&jobs[i]);
     serial[i] = jobs[i];
   }
-  if (serial[0].status != 0 || serial[0].out.note != 0 || !(serial[0].out.std_dev > 0.0)) failed++;
-  if (serial[1].status != 0 || serial[1].out.note != 1 + 256 * 3) failed++;
-  if (serial[2].status == 0 || serial[2].out.value != SENT || serial[2].out.std_dev != SENT || serial[2].out.note != 77) failed++;
-  if (serial[3].status != 0 || serial[3].grad[0] == 0.0) failed++;
+  failed += (serial[0].status != 0 || serial[0].out.note != 0 || !(serial[0].out.std_dev > 0.0));
+  failed += (serial[1].status != 0 || serial[1].out.note != 1 + 256 * 3);
+  failed += (serial[2].status == 0 || serial[2].out.value != SENT || serial[2].out.std_dev != SENT || serial[2].out.note != 77);
+  failed += (serial[3].status != 0 || serial[3].grad[0] == 0.0);
   for (i = 0; i < 4; i++) {
     jobs[i].bad = 0;
-    if (pthread_create(&th[i], NULL, worker, &jobs[i]) != 0) return 2;
+    if (pthread_create(&th[i], NULL, worker, &jobs[i]) != 0) {
+      return 2;
+    }
   }
   for (i = 0; i < 4; i++) {
     pthread_join(th[i], NULL);
-    if (jobs[i].bad != 0 || !same(&jobs[i], &serial[i])) failed++;
+    failed += (jobs[i].bad != 0 || !same(&jobs[i], &serial[i]));
   }
   if (failed) {
     printf("threads test failed: %d\n", failed);
