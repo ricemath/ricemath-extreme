@@ -11,3 +11,4 @@ Plan: check the existing Perl measured-input work, run tests/perl_measured.rs an
 - 2026-12-24T18:55:26Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, tests/perl_measured.rs.
 - 2026-12-24T18:56:27Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, tests/perl_measured.rs.
 - 2026-12-24T18:57:27Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, tests/perl_measured.rs.
+- 2026-12-24T18:58:28Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, tests/perl_measured.rs.
