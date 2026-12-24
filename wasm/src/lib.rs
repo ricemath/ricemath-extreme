@@ -6,6 +6,7 @@ mod abi {
 use core::cell::RefCell;
 use core::cmp::Ordering;
 use core::ffi::CStr;
+use ricemath_extreme::uncertain::{Propagated, Unavailable, UncertainError};
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gev_mle, gpd, gpd_mle, likelihood, lmoments, moments,
     pwm_fit, return_level, sample, threshold};
 use ricemath_extreme_capi::{Fault as CoreFault, RmExtremeErrorDetail, fault_of};
@@ -38,6 +39,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// The core function returned an error.
     Core(CoreFault),
+    /// A measured-call failure: status code, field name and reason.
+    Measured(i32, &'static str, &'static str),
 }
 const X4: [&str; 5] = ["x", "loc", "scale", "shape", "out"];
 const P4: [&str; 5] = ["p", "loc", "scale", "shape", "out"];
@@ -221,14 +224,110 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
     Ok(())
 }
-struct State { args: Vec<f64>, result: Vec<f64>, detail: RmExtremeErrorDetail }
+type Prop<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
+type Pf<T, const N: usize> = fn([T; N], [T; N], Option<&[[f64; N]; N]>) -> Result<Propagated<T, N>, UncertainError>;
+type Pm<T, const N: usize> = fn([T; N], [T; N], Option<&[[f64; N]; N]>) -> Result<[Prop<T, N>; 3], UncertainError>;
+fn unc<R>(result: Result<R, UncertainError>, names: &[&str]) -> Result<R, Fault> {
+    result.map_err(|e| match e {
+        UncertainError::BadStdDev { .. } => Fault::Measured(1, "std_dev", "std_dev is negative, infinite or NaN"),
+        UncertainError::BadCorrelation { reason } => Fault::Measured(1, "correlation", reason),
+        UncertainError::Unavailable(u) => Fault::Measured(2, "", u.reason),
+        UncertainError::Plain(e) => Fault::Core(fault_of(&e, names)),
+        _ => Fault::Measured(6, "", ""),
+    })
+}
+/// Splits `N` values and `N` standard deviations (all values first).
+fn split<T: Float, const N: usize>(args: &[f64]) -> Result<([T; N], [T; N]), Fault> {
+    if args.len() != 2 * N {
+        return Err(WRONG);
+    }
+    let at = |i: usize| T::from_f64(args.get(i).copied().unwrap_or(0.0));
+    Ok((core::array::from_fn(at), core::array::from_fn(|i| at(N + i))))
+}
+/// Adds `text` and a zero byte to the text buffer; returns its offset.
+fn put(texts: &mut Vec<u8>, text: &str) -> f64 {
+    let at = texts.len();
+    texts.extend_from_slice(text.as_bytes());
+    texts.push(0);
+    f64::from(u32::try_from(at).unwrap_or(0))
+}
+/// Per output: available (1 or 0), value, std_dev, text offset (-1: none), then `N` gradient values.
+fn emit<T: Float, const N: usize>(fields: &[Prop<T, N>], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
+    let mut reason = None;
+    for field in fields {
+        match field {
+            Ok(p) => {
+                let at = p.output.warning.map_or(-1.0, |w| put(texts, w.input));
+                out.extend([1.0, p.output.value.to_f64(), p.output.std_dev.to_f64(), at]);
+                out.extend(p.gradient.iter().map(|g| g.to_f64()));
+            }
+            Err(u) => {
+                reason = reason.or(Some(u.reason));
+                out.extend([0.0, f64::NAN, f64::NAN, put(texts, u.reason)]);
+                out.extend([f64::NAN; N]);
+            }
+        }
+    }
+    if fields.iter().all(Result::is_err) {
+        return Err(Fault::Measured(2, "", reason.unwrap_or("no output is available")));
+    }
+    Ok(())
+}
+fn one_u<T: Float, const N: usize>(f: Pf<T, N>, args: &[f64], names: &[&str], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
+    let (v, s) = split::<T, N>(args)?;
+    emit(&[Ok(unc(f(v, s, None), names)?)], out, texts)
+}
+fn many_u<T: Float, const N: usize>(f: Pm<T, N>, args: &[f64], names: &[&str], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
+    let (v, s) = split::<T, N>(args)?;
+    emit(&unc(f(v, s, None), names)?, out, texts)
+}
+/// The measured call of the in-scope functions: `N` values, then `N` standard deviations.
+pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>, texts: &mut Vec<u8>) -> Result<(), Fault> {
+    use ricemath_extreme as r;
+    out.clear();
+    texts.clear();
+    const GREEK: [&str; 5] = ["x", "loc", "scale", "shape", "out"];
+    const PROB: [&str; 5] = ["p", "loc", "scale", "shape", "out"];
+    const FIVE: [&str; 6] = ["period", "rate", "threshold", "scale", "shape", "out"];
+    const FOUR: [&str; 5] = ["period", "loc", "scale", "shape", "out"];
+    const PERIOD: [&str; 5] = ["level", "loc", "scale", "shape", "out"];
+    const PERIOD5: [&str; 6] = ["level", "rate", "threshold", "scale", "shape", "out"];
+    const EXCESS: [&str; 5] = ["level", "threshold", "scale", "shape", "out"];
+    let (o, t) = (out, texts);
+    match function {
+        15..=24 => {
+            let fs: [Pf<T, 4>; 10] = [r::gev_pdf_propagate, r::gev_ln_pdf_propagate, r::gev_cdf_propagate,
+                r::gev_sf_propagate, r::gev_quantile_propagate, r::gpd_pdf_propagate, r::gpd_ln_pdf_propagate,
+                r::gpd_cdf_propagate, r::gpd_sf_propagate, r::gpd_quantile_propagate];
+            let f = fs.get(usize::try_from(function - 15).unwrap_or(99)).ok_or(WRONG)?;
+            one_u(*f, args, if function % 5 == 4 { &PROB } else { &GREEK }, o, t)
+        }
+        25 => one_u::<T, 3>(r::gev_mean_propagate, args, &M3, o, t),
+        26 => one_u::<T, 3>(r::gev_variance_propagate, args, &M3, o, t),
+        27 => one_u::<T, 3>(r::gpd_mean_propagate, args, &M3, o, t),
+        28 => one_u::<T, 3>(r::gpd_variance_propagate, args, &M3, o, t),
+        29 => many_u::<T, 3>(r::gev_l_moments_propagate, args, &M3, o, t),
+        30 => many_u::<T, 3>(r::gpd_l_moments_propagate, args, &M3, o, t),
+        39 => one_u::<T, 1>(r::gev_l_kurtosis_propagate, args, &["shape", "out"], o, t),
+        40 => one_u::<T, 1>(r::gpd_l_kurtosis_propagate, args, &["shape", "out"], o, t),
+        8 => one_u::<T, 4>(r::gev_return_level_propagate, args, &FOUR, o, t),
+        9 => one_u::<T, 5>(r::gpd_return_level_propagate, args, &FIVE, o, t),
+        10 => one_u::<T, 4>(r::gpd_mean_excess_propagate, args, &EXCESS, o, t),
+        11 => many_u::<T, 4>(r::gev_return_level_gradient_propagate, args, &FOUR, o, t),
+        13 => many_u::<T, 5>(r::gpd_return_level_gradient_propagate, args, &FIVE, o, t),
+        41 => one_u::<T, 4>(r::gev_return_period_propagate, args, &PERIOD, o, t),
+        42 => one_u::<T, 5>(r::gpd_return_period_propagate, args, &PERIOD5, o, t),
+        _ => Err(Fault::BadCall("function has no measured form")),
+    }
+}
+struct State { args: Vec<f64>, result: Vec<f64>, texts: Vec<u8>, detail: RmExtremeErrorDetail }
 const fn empty_detail() -> RmExtremeErrorDetail {
     RmExtremeErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
         found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 std::thread_local! {
     static STATE: RefCell<State> = const {
-        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: empty_detail() })
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), texts: Vec::new(), detail: empty_detail() })
     };
 }
 fn address<T>(pointer: *const T) -> u32 { u32::try_from(pointer.addr()).unwrap_or(0) }
@@ -253,6 +352,10 @@ fn run<T: Float>(function: u32) -> i32 {
                 *detail = fault.detail();
                 detail.code
             }
+            Err(Fault::Measured(code, field, reason)) => {
+                *detail = text_detail(code, field, reason);
+                code
+            }
         };
         if status != 0 {
             result.clear();
@@ -260,6 +363,50 @@ fn run<T: Float>(function: u32) -> i32 {
         status
     })
 }
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        let State { args, result, texts, detail } = &mut *state;
+        let status = match call_u::<T>(function, args, result, texts) {
+            Ok(()) => {
+                *detail = empty_detail();
+                0
+            }
+            Err(fault) => {
+                *detail = match fault {
+                    Fault::Core(c) => c.detail(),
+                    Fault::BadCall(reason) => text_detail(RM_EXTREME_WASM_BAD_CALL, "", reason),
+                    Fault::Measured(code, field, reason) => text_detail(code, field, reason),
+                };
+                detail.code
+            }
+        };
+        if status != 0 {
+            result.clear();
+        }
+        status
+    })
+}
+fn text_detail(code: i32, field: &str, reason: &str) -> RmExtremeErrorDetail {
+    let mut detail = empty_detail();
+    detail.code = code;
+    for (dst, byte) in detail.field.iter_mut().zip(field.bytes().take(31)) {
+        *dst = core::ffi::c_char::from_ne_bytes([byte]);
+    }
+    for (dst, byte) in detail.reason.iter_mut().zip(reason.bytes().take(127)) {
+        *dst = core::ffi::c_char::from_ne_bytes([byte]);
+    }
+    detail
+}
+/// Calls the measured form of function `function` (`f64`); the list holds the values, then the standard deviations.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_extreme_wasm_call_u(function: u32) -> i32 { run_u::<f64>(function) }
+/// As `rm_extreme_wasm_call_u` with each argument rounded to `f32`.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_extreme_wasm_call_u_f32(function: u32) -> i32 { run_u::<f32>(function) }
+/// The address of the text buffer (zero-terminated texts that the measured result points to).
+#[must_use] #[unsafe(no_mangle)]
+pub extern "C" fn rm_extreme_wasm_text_ptr() -> u32 { STATE.with(|cell| address(cell.borrow().texts.as_ptr())) }
 /// Sizes the argument list to `count` zeros; returns its address, 0 when too large.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_extreme_wasm_args(count: u32) -> u32 {
