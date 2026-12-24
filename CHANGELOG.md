@@ -7,6 +7,10 @@ This file lists what is new in each release, newest first.
 - New optional header `ricemath_extreme_uncertain.h` with the measured types `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, the note encoding, `rm_extreme_note_text` and error kind 7 (`RM_EXTREME_INVALID_STD_DEV`). Callers must inspect `note`. The plain header has no change.
 - New measured calls `rm_extreme_<name>_u`, `rm_extreme_<name>_f32_u`, `rm_extreme_<name>_propagate` and `rm_extreme_<name>_f32_propagate` for every function that accepts uncertain inputs. The plain calls have no change.
 
+## Java, not released yet
+
+- New `Measured` overloads of the 25 Java methods that accept uncertain inputs, such as `Extreme.gevPdf(Measured x, Measured loc, Measured scale, Measured shape)`. Each returns a `Propagation`. Each also has a form with a correlation matrix and a lower-level `...Propagate(double[] values, double[] stdDevs, double[][] correlation)` method that calls the C `_propagate` function. Plain calls are unchanged.
+
 ## Python 0.1.2 (2026-12-14)
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
