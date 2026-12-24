@@ -73,7 +73,7 @@ sub define {
 
 package Math::RiceMath::Extreme::FFI;                ## no critic (Modules::ProhibitMultiplePackages) -- C records need distinct layout classes.
 #>>>
-use Carp qw(croak carp);
+use Carp         qw(croak carp);
 use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::Extreme::Error;
 
@@ -179,29 +179,51 @@ sub measured_fail {
 sub measured_input {
     my ( $arg, $name, $position ) = @_;
     if ( !ref $arg ) {
-        measured_fail( field => $name, position => $position, reason => qq{$name must be a number} )
-            if !defined $arg || !looks_like_number($arg);
+        measured_fail(
+            field    => $name,
+            position => $position,
+            reason   => qq{$name must be a number}
+        ) if !defined $arg || !looks_like_number($arg);
         return ( $arg + 0, 0 );
     }
     my $class = blessed $arg;
     measured_fail(
         field    => $name,
         position => $position,
-        reason   => qq{$name is a $class object. Uncertain objects are not accepted because they carry }
+        reason   =>
+            qq{$name is a $class object. Uncertain objects are not accepted because they carry }
             . q{correlations that this call would lose; pass { value => ..., std_dev => ... } records }
             . q{for independent inputs, or use the gradient with your own covariance}
     ) if defined $class && $class =~ /Uncertain/xms;
-    measured_fail( field => $name, position => $position, reason => qq{$name must be a number or a } . q{{ value, std_dev } record} )
-        if ref $arg ne q{HASH};
+    measured_fail(
+        field    => $name,
+        position => $position,
+        reason   => qq{$name must be a number or a } . q{{ value, std_dev } record}
+    ) if ref $arg ne q{HASH};
     for my $key ( sort keys %{$arg} ) {
-        measured_fail( field => $name, position => $position, reason => qq{$name record has the unknown key $key} )
-            if $key ne q{value} && $key ne q{std_dev};
+        measured_fail(
+            field    => $name,
+            position => $position,
+            reason   => qq{$name record has the unknown key $key}
+        ) if $key ne q{value} && $key ne q{std_dev};
     }
     my ( $value, $sd ) = @{$arg}{qw(value std_dev)};
-    measured_fail( field => $name, position => $position, reason => qq{$name record needs a numeric value} )
-        if !defined $value || ref $value || !looks_like_number($value);
-    measured_fail( field => q{std_dev}, position => $position, reason => qq{std_dev of $name must be finite and not negative} )
-        if !defined $sd || ref $sd || !looks_like_number($sd) || $sd + 0 != $sd + 0 || $sd + 0 == $infinity || $sd + 0 < 0;
+    measured_fail(
+        field    => $name,
+        position => $position,
+        reason   => qq{$name record needs a numeric value}
+    ) if !defined $value || ref $value || !looks_like_number($value);
+    measured_fail(
+        field    => q{std_dev},
+        position => $position,
+        reason   => qq{std_dev of $name must be finite and not negative}
+        )
+        if !defined $sd
+        || ref $sd
+        || !looks_like_number($sd)
+        || $sd + 0 != $sd + 0
+        || $sd + 0 == $infinity
+        || $sd + 0 < 0;
     return ( $value + 0, $sd + 0 );
 }
 
@@ -213,7 +235,9 @@ sub measured_binding {
     my $outputs  = scalar @{$labels};
     my $function = library()->function(
         $c_name . q{_propagate},
-        [   "$type\[$inputs\]", "$type\[$inputs\]", q{opaque},
+        [   "$type\[$inputs\]",
+            "$type\[$inputs\]",
+            q{opaque},
             ("record($class)*") x $outputs,
             "$type\[" . ( $outputs * $inputs ) . q{]},
             q{record(Math::RiceMath::Extreme::FFI::Detail)*}
@@ -249,12 +273,13 @@ sub measured_decode {
             my $reason = $detail->reason;
             $reason =~ s/\x00.*\z//xms;
             $unavailable{ $labels->[$j] } = length $reason ? $reason : q{unavailable};
-            $result{ $labels->[$j] } = { value => undef, std_dev => undef, gradient => undef };
+            $result{ $labels->[$j] }      = { value => undef, std_dev => undef, gradient => undef };
             next;
         }
         if ( $kind == 1 && !$warned{$note}++ ) {
             my $position = ( $note >> 8 ) - 1;
-            my $name = $position >= 0 && defined $names->[$position] ? $names->[$position] : q{an input};
+            my $name
+                = $position >= 0 && defined $names->[$position] ? $names->[$position] : q{an input};
             carp qq{near_limit: $name};
         }
         $result{ $labels->[$j] } = {
