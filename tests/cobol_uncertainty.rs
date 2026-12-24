@@ -3,6 +3,7 @@
 //! A test that needs cobc or the built C library says so and returns when it is absent;
 //! the gate builds both first. Each test names the criterion it proves.
 
+use std::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -108,7 +109,7 @@ fn cobol_generator_is_current_and_has_u_entries() {
     assert!(copy.contains("RM-GEV-RETURN-LEVEL-U-NAME-1 PIC X(12) VALUE \"period\"."));
 }
 
-/// Given the reference table, when the uncertain calls run in COBOL, then std_dev and
+/// Given the reference table, when the uncertain calls run in COBOL, then `std_dev` and
 /// gradient agree with it (a table row has inputs, then gradient; deviation 1e-6 on every input, independent).
 #[test]
 fn cobol_agrees_with_the_reference_table() {
@@ -130,7 +131,7 @@ fn cobol_agrees_with_the_reference_table() {
         let n = (f.len() - 1) / 2;
         let parsed: Option<Vec<f64>> = f[1..].iter().map(|x| x.parse().ok()).collect();
         let Some(p) = parsed else { continue };
-        input += &format!("{} {} {}\n", f[0], n, f[1..=n].join(" "));
+        writeln!(input, "{} {} {}", f[0], n, f[1..=n].join(" ")).unwrap();
         rows.push((f[0].to_string(), n, p));
     }
     assert!(rows.len() > 100, "reference rows: {}", rows.len());
@@ -184,7 +185,7 @@ fn cobol_errors_notes_and_seams() {
 }
 
 /// Given the COBOL example, when it runs, then it shows the value, the deviation, the note
-/// text, the named input and the std_dev error; the plain example still runs unchanged.
+/// text, the named input and the `std_dev` error; the plain example still runs unchanged.
 #[test]
 fn cobol_examples_run() {
     let Some(text) = build_and_run("uncertain_example", &["cobol/example/uncertain.cob"], "")
