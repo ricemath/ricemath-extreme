@@ -187,9 +187,9 @@ sub measured_input {
     measured_fail(
         field    => $name,
         position => $position,
-        reason   => qq{$name is a $class object. Uncertain objects are not accepted because they carry },
-        . q{correlations that this call would lose; pass { value => ..., std_dev => ... } records },
-        . q{for independent inputs, or use the gradient with your own covariance}
+        reason   => qq{$name is a $class object. Uncertain objects are not accepted because they carry }
+            . q{correlations that this call would lose; pass { value => ..., std_dev => ... } records }
+            . q{for independent inputs, or use the gradient with your own covariance}
     ) if defined $class && $class =~ /Uncertain/xms;
     measured_fail( field => $name, position => $position, reason => qq{$name must be a number or a } . q{{ value, std_dev } record} )
         if ref $arg ne q{HASH};
