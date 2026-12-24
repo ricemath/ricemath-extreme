@@ -51,6 +51,27 @@ fn c99_replays_the_reference_and_the_edge_cases() -> std::io::Result<()> {
 }
 
 #[test]
+fn four_c99_threads_match_the_serial_calls() -> std::io::Result<()> {
+    // Given four C99 threads with valid, warning, error and propagation cases, when they repeat the calls, then each equals its serial result.
+    let dir = library_dir()?;
+    let exe = dir.join("threads_c_test");
+    let built = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/tests/threads.c"))
+        .arg(dir.join("libricemath_extreme_capi.a"))
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .status()?;
+    assert!(built.success());
+    let run = Command::new(&exe).output()?;
+    let text = String::from_utf8_lossy(&run.stdout);
+    assert!(run.status.success(), "{text}");
+    assert!(text.contains("threads test passed"), "{text}");
+    Ok(())
+}
+
+#[test]
 fn generated_files_are_current() -> std::io::Result<()> {
     // Given the table in the generator, when it runs with --check, then header and invocations match.
     let status = Command::new("python3")

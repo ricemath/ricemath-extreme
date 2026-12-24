@@ -1927,6 +1927,80 @@ the no_std code on the host.
 
 Not in this language: gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_level_propagate gev_return_level_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gpd_mean_excess_propagate gpd_mean_excess_u gpd_return_level_propagate gpd_return_level_u gpd_return_period_propagate gpd_return_period_u gpd_variance_propagate gpd_variance_u gev_return_level_gradient_u gev_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_level_gradient_propagate
 
+## Numbers with an uncertainty
+
+The plain calls above need no new header and no new argument. To carry an uncertainty, include `ricemath_extreme_uncertain.h` and use the measured form of the same call. The two calls side by side:
+
+| Plain call | Measured call |
+|---|---|
+| `rm_extreme_gev_quantile(0.99, 10.0, 2.0, 0.1, &out, NULL)` | `rm_extreme_gev_quantile_u(p, loc, scale, shape, &out, &detail)` |
+| `double out` | `rm_measured_out out` with `value`, `std_dev` and `note` |
+
+- Each `std_dev` is one standard deviation, in the unit of its value. A temperature difference is a value in its own right: give its own deviation, not the deviation of two temperatures.
+- Inputs are exact when `std_dev` is 0. All deviations 0 give `std_dev` 0 in the output.
+- Status 0 does not mean that `note` is 0. Inspect `note` after each success. A `near_limit` result (kind 1) is valid and its numbers can be used. An `unavailable` output (kind 2) has NaN `value` and `std_dev`. Use `rm_extreme_note_text` to print the note.
+- A bad `std_dev` is an error and the call does not write the output.
+
+<!-- c-example -->
+```c
+#include <inttypes.h>
+#include <stdio.h>
+#include "ricemath_extreme_uncertain.h"
+
+int main(void)
+{
+    const rm_measured p = { 0.99, 0.0 };
+    const rm_measured loc = { 10.0, 0.5 };
+    const rm_measured scale = { 2.0, 0.1 };
+    const rm_measured shape = { 0.1, 0.02 };
+    const double value[4] = { 0.99, 10.0, 2.0, 0.1 };
+    const double sd[4] = { 0.0, 0.5, 0.1, 0.02 };
+    double plain;
+    double grad[4];
+    rm_measured_out measured;
+    rm_measured_out linked;
+    rm_extreme_error_detail detail;
+    int32_t code;
+
+    code = rm_extreme_gev_quantile(0.99, 10.0, 2.0, 0.1, &plain, NULL);
+    if (code != 0) {
+        return 1;
+    }
+    printf("plain: %.6f\n", plain);
+    code = rm_extreme_gev_quantile_u(p, loc, scale, shape, &measured, &detail);
+    if (code != 0) {
+        return 1;
+    }
+    printf("measured: %.6f +- %.6f\n", measured.value, measured.std_dev);
+    printf("note: %" PRId32 " (%s)\n", measured.note, rm_extreme_note_text(measured.note));
+    if (measured.note != 0) {
+        printf("check the note before you use the result\n");
+    }
+    code = rm_extreme_gev_quantile_propagate(value, sd, NULL, &linked, grad, &detail);
+    if (code != 0) {
+        return 1;
+    }
+    printf("propagate: %.6f +- %.6f\n", linked.value, linked.std_dev);
+    printf("gradient: %.6f %.6f %.6f %.6f\n", grad[0], grad[1], grad[2], grad[3]);
+    code = rm_extreme_gev_quantile_u(p, loc, scale, (rm_measured){ 0.1, -1.0 }, &measured, &detail);
+    printf("bad std_dev: kind=%" PRId32 " field=%s\n", rm_extreme_error_kind(code), detail.field);
+    return 0;
+}
+```
+
+Output:
+
+```text
+plain: 21.681952
+measured: 21.681952 +- 0.962168
+note: 0 (no issue)
+propagate: 21.681952 +- 0.962168
+gradient: 318.416943 1.000000 5.840976 28.922184
+bad std_dev: kind=7 field=std_dev
+```
+
+The last form is the lower-level one. `rm_extreme_gev_quantile_propagate` takes plain arrays of values and deviations, an optional row-major `correlation` matrix (NULL means no link between inputs) and an optional `out_grad` with one row for each output and one column for each input. The output pointers are `rm_measured_out`, as for the `_u` call, and the `note` rules are the same.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
