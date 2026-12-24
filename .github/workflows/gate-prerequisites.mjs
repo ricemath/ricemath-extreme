@@ -384,7 +384,7 @@ async function checkWasmTypes() {
   assert.deepEqual(names(types), names(source));
   const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/);
   assert.ok(body, 'Functions declaration missing');
-  const declared = [...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+  const declared = [...new Set([...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]))].sort();
   const module = await wrapper.load(readFileSync('target/wasm/ricemath_extreme_wasm.wasm'));
   assert.deepEqual(declared, Object.keys(module.f64).sort());
   assert.deepEqual(declared, Object.keys(module.f32).sort());

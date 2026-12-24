@@ -11,7 +11,7 @@ assert.deepEqual(names(source), Object.keys(wrapper).sort());
 assert.deepEqual(names(types), names(source));
 const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/);
 assert.ok(body, "Functions declaration missing");
-const declared = [...body[1].matchAll(/^  (\w+)\(/gm)].map(m => m[1]).sort();
+const declared = [...new Set([...body[1].matchAll(/^  (\w+)\(/gm)].map(m => m[1]))].sort();
 const m = await wrapper.load(read(process.argv[2] ?? "target/wasm/ricemath_extreme_wasm.wasm"));
 assert.deepEqual(declared, Object.keys(m.f64).sort());
 assert.deepEqual(declared, Object.keys(m.f32).sort());
