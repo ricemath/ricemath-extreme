@@ -16,4 +16,15 @@ package Ricemath_Extreme.Return_Level with SPARK_Mode => Off, Pure is
    --  shape; No_Value for period*rate<1 or a non-finite result.
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Real) return Types.Result;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   --  Measured inputs in plain argument order. Correlation is optional.
+   function Gev_Return_Level
+     (Period, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Return_Level
+     (Period, Rate, Threshold, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Return_Level;

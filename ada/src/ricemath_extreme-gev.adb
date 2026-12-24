@@ -1,3 +1,5 @@
+with Ricemath_Extreme.C_Uncertain;
+with Ricemath_Extreme.Measured_Support;
 with Ricemath_Extreme.Float_Helpers;
 --  Float arithmetic uses Ada math and is outside SPARK.
 
@@ -111,4 +113,72 @@ is
       Ratio := (if V = 0.0 then 1.0 else M.Exp_M1 (V) / V);
       return Value (Loc + Scale * (-Ly * Ratio));
    end Gev_Quantile;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   function Gev_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Pdf_F64'Access,
+           C_Uncertain.Gev_Pdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gev_Pdf;
+   function Gev_Ln_Pdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Ln_Pdf_F64'Access,
+           C_Uncertain.Gev_Ln_Pdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gev_Ln_Pdf;
+   function Gev_Cdf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Cdf_F64'Access,
+           C_Uncertain.Gev_Cdf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gev_Cdf;
+   function Gev_Sf
+     (X, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Sf_F64'Access,
+           C_Uncertain.Gev_Sf_F32'Access,
+           "x,loc,scale,shape",
+           [X, Loc, Scale, Shape],
+           Correlation);
+   end Gev_Sf;
+   function Gev_Quantile
+     (P, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Quantile_F64'Access,
+           C_Uncertain.Gev_Quantile_F32'Access,
+           "p,loc,scale,shape",
+           [P, Loc, Scale, Shape],
+           Correlation);
+   end Gev_Quantile;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Gev;

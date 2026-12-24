@@ -38,24 +38,6 @@ is
       end case;
    end Image;
 
-   package body Generic_Types with SPARK_Mode => Off is
-      function Value (Item : Measured_Output) return Real is
-      begin
-         if Item.Note.Kind = Unavailable then
-            raise Unavailable_Value with Image (Item.Note);
-         end if;
-         return Item.Nominal;
-      end Value;
-
-      function Std_Dev (Item : Measured_Output) return Real is
-      begin
-         if Item.Note.Kind = Unavailable then
-            raise Unavailable_Value with Image (Item.Note);
-         end if;
-         return Item.Spread;
-      end Std_Dev;
-   end Generic_Types;
-
    function Invalid (Name, Reason : String) return Error is
    begin
       return

@@ -137,8 +137,14 @@ is
          Gradient : Gradient_Array := [others => 0.0];
       end record;
 
-      function Value (Item : Measured_Output) return Real;
-      function Std_Dev (Item : Measured_Output) return Real;
+      function Value (Item : Measured_Output) return Real
+      is (if Item.Note.Kind = Unavailable
+          then raise Unavailable_Value with "the output is unavailable"
+          else Item.Nominal);
+      function Std_Dev (Item : Measured_Output) return Real
+      is (if Item.Note.Kind = Unavailable
+          then raise Unavailable_Value with "the output is unavailable"
+          else Item.Spread);
 
       type Output_Array is array (Positive range <>) of Measured_Output;
 

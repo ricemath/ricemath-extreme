@@ -1,3 +1,5 @@
+with Ricemath_Extreme.C_Uncertain;
+with Ricemath_Extreme.Measured_Support;
 with Ricemath_Extreme.Float_Helpers;
 with Ricemath_Extreme.Special;
 --  Float arithmetic uses Ada math and is outside SPARK.
@@ -88,4 +90,59 @@ is
       Q := Scale / (1.0 - Shape);
       return Finite (Q * Q / (1.0 - (Shape + Shape)));
    end Gpd_Variance;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
+   function Gev_Mean
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Mean_F64'Access,
+           C_Uncertain.Gev_Mean_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gev_Mean;
+   function Gev_Variance
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_Variance_F64'Access,
+           C_Uncertain.Gev_Variance_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gev_Variance;
+   function Gpd_Mean
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Mean_F64'Access,
+           C_Uncertain.Gpd_Mean_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Mean;
+   function Gpd_Variance
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_Variance_F64'Access,
+           C_Uncertain.Gpd_Variance_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gpd_Variance;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Moments;

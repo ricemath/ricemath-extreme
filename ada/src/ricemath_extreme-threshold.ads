@@ -38,4 +38,11 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    --  "shape"; No_Value for shape>=1, numerator<=0, non-finite result.
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Real) return Types.Result;
+   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
+   --  Measured inputs in plain argument order. Correlation is optional.
+   function Gpd_Mean_Excess
+     (Level, Threshold, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   --  END GENERATED measured overloads
 end Ricemath_Extreme.Threshold;
