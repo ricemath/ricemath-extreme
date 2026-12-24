@@ -56,7 +56,7 @@ static const entry *find(const entry *table, const char *row, int *k) {
 static int plain_value_##SFX(const entry *e, const T *v, T *out) { \
   rm_extreme_error_detail d; int32_t r; \
   if (e->kind == 1) { \
-    LMT s; \
+    LMT s; memset(&s, 0, sizeof s); \
     r = ((int32_t (*)(T, T, T, LMT *, rm_extreme_error_detail *))e->plain)(v[0], v[1], v[2], &s, &d); \
     out[0] = s.l1; out[1] = s.l2; out[2] = s.l3; return r; } \
   if (e->kind == 2) { \
@@ -90,9 +90,11 @@ static int replay_##SFX(const char *path) { \
   FILE *f = fopen(path, "r"); char line[1024]; int rows = 0; \
   if (!f) { printf("cannot open %s\n", path); return -1; } \
   while (fgets(line, sizeof line, f)) { \
-    char *tok; double all[16]; int n = 0, k, nout, i; const entry *e; \
-    T v[5], want[5], got[15], plain[3]; MT m[5]; MO ou[3], op[3]; T sd[5]; rm_extreme_error_detail d; \
+    char *tok; double all[16] = { 0 }; int n = 0, k, nout, i; const entry *e; \
+    T v[5] = { 0 }, want[5] = { 0 }, got[15] = { 0 }, plain[3] = { 0 }, sd[5] = { 0 }; MT m[5]; MO ou[3], op[3]; \
+    rm_extreme_error_detail d; \
     double var = 0.0; \
+    memset(m, 0, sizeof m); memset(ou, 0, sizeof ou); memset(op, 0, sizeof op); memset(&d, 0, sizeof d); \
     if (line[0] == '#') continue; \
     tok = strtok(line, "\t\n"); if (!tok) continue; \
     e = find(TABLE, tok, &k); \
@@ -110,7 +112,7 @@ static int replay_##SFX(const char *path) { \
     for (i = 0; i < e->nin; i++) { \
       double g = (double)got[k * e->nin * (e->kind != 0) + i], w = (double)want[i]; \
       CHECK(fabs(g - w) <= TOL * (fabs(w) > 1e-6 ? fabs(w) : 1e-6) + 1e-6 * TOL, "%s gradient %d got %g want %g", e->name, i, g, w); \
-      var += (double)want[i] * want[i] * (double)sd[i] * sd[i]; } \
+      var += w * w * (double)sd[i] * (double)sd[i]; } \
     if ((ou[k].note & 255) == 0 && (op[k].note & 255) == 0) { \
       double sdv = sqrt(var); \
       CHECK(fabs((double)op[k].std_dev - sdv) <= 10 * TOL * sdv + 1e-30, "%s std_dev %g want %g", e->name, (double)op[k].std_dev, sdv); \
