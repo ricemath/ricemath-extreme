@@ -208,7 +208,7 @@ export async function load(source) {
       const pointer = exports.rm_extreme_wasm_args(all.length);
       if (!pointer) badCall("argument allocation failed");
       new Float64Array(exports.memory.buffer, pointer, all.length).set(all);
-      const status = exports[entry + "_u"](number);
+      const status = exports[entry.endsWith("_f32") ? "rm_extreme_wasm_call_u_f32" : "rm_extreme_wasm_call_u"](number);
       if (status !== STATUS.OK) {
         const detail = exports.rm_extreme_wasm_error_ptr();
         const field = text(detail + 48);
