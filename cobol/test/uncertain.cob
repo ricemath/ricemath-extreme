@@ -3,7 +3,14 @@
 *> gives no output. Lines on stdin ("name n v1 .. vn") are run with deviation 0.1 and printed.
 identification division.
 program-id. uncertain.
+environment division.
+input-output section.
+file-control.
+    select stdin-file assign to keyboard organization line sequential.
 data division.
+file section.
+fd stdin-file.
+01 stdin-rec pic x(400).
 working-storage section.
 copy rmconst.
 copy rmdetail.
@@ -30,20 +37,23 @@ copy rmuncert.
    05 w-out-note binary-long.
 01 w-grad.
    05 w-g comp-2 occurs 5.
-01 shown pic -(3)9.9(17)E+99.
+01 shown pic -9.9(15)E+99.
 01 count-shown pic 9.
 01 eof-flag pic 9 value 0.
 
 procedure division.
 main.
     perform scenarios
+    open input stdin-file
     perform until eof-flag = 1
-        move spaces to line-txt
-        accept line-txt from console on exception move 1 to eof-flag end-accept
+        read stdin-file into line-txt
+            at end move 1 to eof-flag
+        end-read
         if eof-flag = 0 and line-txt not = spaces
             perform replay-line
         end-if
     end-perform
+    close stdin-file
     if fails > 0
         display "FAILS " fails
         stop run returning 1
@@ -60,7 +70,7 @@ scenarios.
     move 0.1 to rm-gev-cdf-u-value(4)
     move 0 to rm-gev-cdf-u-std-dev(1) rm-gev-cdf-u-std-dev(2) rm-gev-cdf-u-std-dev(4)
     move 0.6 to rm-gev-cdf-u-std-dev(3)
-    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
@@ -76,7 +86,7 @@ scenarios.
     *> A negative deviation is an error that names std_dev, and no output is written.
     move -1 to rm-gev-cdf-u-std-dev(1)
     move 7 to rm-gev-cdf-u-out-value
-    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
@@ -93,7 +103,7 @@ scenarios.
     move 1.0 to rm-gev-cdf-u-std-dev(1)
     compute inf = 1.0e300 * 1.0e300
     move inf to rm-gev-cdf-u-std-dev(1)
-    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
@@ -105,7 +115,7 @@ scenarios.
     move 0 to rm-gev-cdf-u-std-dev(1)
     move 0 to rm-gev-cdf-u-std-dev(3)
     move -2.0 to rm-gev-cdf-u-value(3)
-    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-value rm-gev-cdf-u-std-dev
+    call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
@@ -121,7 +131,7 @@ scenarios.
     move 0.1 to rm-gpd-pdf-u-value(4)
     move 0.1 to rm-gpd-pdf-u-std-dev(1)
     move 0 to rm-gpd-pdf-u-std-dev(2) rm-gpd-pdf-u-std-dev(3) rm-gpd-pdf-u-std-dev(4)
-    call rm-gpd-pdf-u-entry using by reference rm-gpd-pdf-u-value rm-gpd-pdf-u-std-dev
+    call rm-gpd-pdf-u-entry using by reference rm-gpd-pdf-u-values rm-gpd-pdf-u-std-devs
         omitted rm-gpd-pdf-u-out rm-gpd-pdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call
@@ -133,7 +143,7 @@ scenarios.
     move 0.1 to rm-gpd-cdf-u-value(4)
     move 0.1 to rm-gpd-cdf-u-std-dev(1)
     move 0 to rm-gpd-cdf-u-std-dev(2) rm-gpd-cdf-u-std-dev(3) rm-gpd-cdf-u-std-dev(4)
-    call rm-gpd-cdf-u-entry using by reference rm-gpd-cdf-u-value rm-gpd-cdf-u-std-dev
+    call rm-gpd-cdf-u-entry using by reference rm-gpd-cdf-u-values rm-gpd-cdf-u-std-devs
         omitted rm-gpd-cdf-u-out rm-gpd-cdf-u-gradient rm-extreme-error-detail
         returning rc
     end-call

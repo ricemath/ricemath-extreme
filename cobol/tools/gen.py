@@ -130,14 +130,18 @@ def uncertain(header: str) -> str:
         out += [f"01 {base}.",
                 f"   05 {base}-ENTRY PIC X(48) VALUE Z\"{entry}\".",
                 f"   05 {base}-COUNT BINARY-LONG VALUE {n}.",
-                f"   05 {base}-VALUE COMP-2 OCCURS {n}.",
-                f"   05 {base}-STD-DEV COMP-2 OCCURS {n}.",
-                f"   05 {base}-CORRELATION COMP-2 OCCURS {n * n}.",
+                f"   05 {base}-VALUES.",
+                f"      10 {base}-VALUE COMP-2 OCCURS {n}.",
+                f"   05 {base}-STD-DEVS.",
+                f"      10 {base}-STD-DEV COMP-2 OCCURS {n}.",
+                f"   05 {base}-CORRELATION.",
+                f"      10 {base}-CELL COMP-2 OCCURS {n * n}.",
                 f"   05 {base}-OUT.",
                 f"      10 {base}-OUT-VALUE COMP-2.",
                 f"      10 {base}-OUT-STD-DEV COMP-2.",
                 f"      10 {base}-OUT-NOTE BINARY-LONG.",
-                f"   05 {base}-GRADIENT COMP-2 OCCURS {n}."]
+                f"   05 {base}-GRADIENT.",
+                f"      10 {base}-GRAD COMP-2 OCCURS {n}."]
     return "\n".join(out) + "\n"
 
 
