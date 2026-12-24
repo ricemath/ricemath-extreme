@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## C archives, not released yet
+
+- The C release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows). The normal archives stay baseline.
+
 ## Fortran, not released yet
 
 - Measured forms of 17 generic procedures (gev and gpd density, distribution, quantile, mean, variance, return level and mean excess), in f64 and f32. They take `measured(value, std_dev)` inputs, an optional `correlation=` matrix and an optional `gradient=`, and give a `measured_out` with note components and `note_text`. Plain calls do not change.

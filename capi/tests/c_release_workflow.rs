@@ -268,3 +268,43 @@ fn every_workflow_uses_current_runners_and_pinned_actions() -> std::io::Result<(
     }
     Ok(())
 }
+
+#[test]
+fn workflow_has_ten_matrix_entries_with_levels_and_no_fma() -> std::io::Result<()> {
+    // Given the workflow, when read, then 10 entries, level flags, replay and count -eq 10 exist.
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    let matrix = workflow
+        .split_once("        include:\n")
+        .and_then(|(_, tail)| tail.split_once("    runs-on:"))
+        .map(|(matrix, _)| matrix)
+        .unwrap_or_default();
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}\n")).count(), 2);
+        let flags = format!("rustflags: -C target-cpu={level} -C target-feature=-fma\n");
+        assert_eq!(matrix.matches(&flags).count(), 2);
+    }
+    assert!(!matrix.contains("native"));
+    for required in [
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "tests/c-archives/cpu.rs",
+        "built and not run",
+        "test_replay.py",
+        "RICEMATH_EXTREME_RESULTS",
+        "python/pyrmathextreme/_lib/",
+        "RICEMATH_EXTREME_BACKEND=ctypes",
+        "-eq 10",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
+    assert!(!workflow.contains("-eq 5"));
+    let page = read_repo("docs/c-api.md")?;
+    let normal = page.find("-x86_64-unknown-linux-gnu` (normal").unwrap_or(usize::MAX);
+    let level = page.find("-x86-64-v3`").unwrap_or(0);
+    assert!(normal < level);
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    Ok(())
+}
