@@ -71,6 +71,44 @@ console.log(m.f64.gevCdf(0.4, 0.2, 1.3, 0.1));
 
 The browser block prints the same number as the Node program above.
 
+### Measured inputs
+
+A call with plain numbers gives one number. Use it as before:
+
+```js
+console.log(m.f64.gevReturnLevel(100, 10, 2, 0.1));
+// > 21.681952475926458
+```
+
+When some inputs come from measurements, pass `{ value, stdDev }` records in place of those numbers, in the same argument order. A plain number stays exact. Every record is independent of the others. The call gives `value`, `stdDev` and `gradient`:
+
+```js
+const r = m.f64.gevReturnLevel(100, { value: 10, stdDev: 0.5 }, { value: 2, stdDev: 0.2 }, 0.1);
+console.log(r.value, r.stdDev);
+console.log(r.gradient);
+// > 21.681952475926458 1.270700647870317
+// > [ 0.0318416943118934, 1, 5.840976237963229, 28.922184425640857 ]
+```
+
+- Plain calls do not change: the same signatures, errors, return types and result bits.
+- `r.value` is the plain result. `r.gradient` has one slope for each input, in call order, also for an exact input.
+- The inputs are independent. If two inputs are correlated, use the gradient `g`: the variance is the sum over `i` and `j` of `g[i] * g[j] * u[i] * u[j] * c[i][j]`, with `u` the standard deviations and `c` the correlation matrix.
+
+```js
+// loc and scale have correlation 0.8; the other inputs are exact.
+const r = m.f64.gevReturnLevel(100, { value: 10, stdDev: 0.5 }, { value: 2, stdDev: 0.2 }, 0.1);
+const u = [0, 0.5, 0.2, 0];
+const c = (i, j) => (i === j ? 1 : i + j === 3 && i * j === 2 ? 0.8 : 0);
+let variance = 0;
+for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) variance += r.gradient[i] * r.gradient[j] * u[i] * u[j] * c(i, j);
+console.log(Math.sqrt(variance));
+// > 1.596632811441679
+```
+
+- A bad `stdDev` (negative, infinite or NaN) throws `ExtremeError` with `input` set to `stdDev`. An object with other fields, such as a RiceMath Uncertain object, throws `bad_call`, because it would lose the correlation.
+- `near_limit` lists the inputs whose interval of two deviations leaves the allowed range. The call also prints them with `console.warn`.
+- A function with three results (`gevLMoments`, `gpdLMoments`, `gevReturnLevelGradient`, `gpdReturnLevelGradient`) gives one such record for each result. A result that cannot be given is `null`, and `unavailable` holds the reason. The call throws when no result is available.
+
 ## Functions
 
 `load()` returns an object with `version`, `exports`, `functionNames`, `f64` and `f32`. The `f64` and `f32` objects have the same functions. In the sections below, each call uses `m.f64`. For single precision, use `m.f32` with the same arguments. Each example assumes the line `const m = await load();`.
