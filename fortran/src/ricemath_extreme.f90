@@ -41,12 +41,12 @@ module ricemath_extreme
   end type error_detail
 
   !> An input with its standard deviation. A standard deviation of 0 is an exact input.
-  type, public :: measured
+  type, bind(c), public :: measured
     real(c_double) :: value = 0
     real(c_double) :: std_dev = 0
   end type measured
 
-  type, public :: measured_f32
+  type, bind(c), public :: measured_f32
     real(c_float) :: value = 0
     real(c_float) :: std_dev = 0
   end type measured_f32
@@ -1383,6 +1383,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_pdf_propagate
+    function c_gev_pdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_pdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_pdf_u
     function c_gev_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_pdf_f32_propagate')
       import
@@ -1393,6 +1401,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_pdf_f32_propagate
+    function c_gev_pdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_pdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_pdf_f32_u
     function c_gev_ln_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_ln_pdf_propagate')
       import
@@ -1403,6 +1419,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_ln_pdf_propagate
+    function c_gev_ln_pdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_ln_pdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_ln_pdf_u
     function c_gev_ln_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_ln_pdf_f32_propagate')
       import
@@ -1413,6 +1437,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_ln_pdf_f32_propagate
+    function c_gev_ln_pdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_ln_pdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_ln_pdf_f32_u
     function c_gev_cdf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_cdf_propagate')
       import
@@ -1423,6 +1455,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_cdf_propagate
+    function c_gev_cdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_cdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_cdf_u
     function c_gev_cdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_cdf_f32_propagate')
       import
@@ -1433,6 +1473,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_cdf_f32_propagate
+    function c_gev_cdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_cdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_cdf_f32_u
     function c_gev_sf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_sf_propagate')
       import
@@ -1443,6 +1491,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_sf_propagate
+    function c_gev_sf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_sf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_sf_u
     function c_gev_sf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_sf_f32_propagate')
       import
@@ -1453,6 +1509,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_sf_f32_propagate
+    function c_gev_sf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_sf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_sf_f32_u
     function c_gpd_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_pdf_propagate')
       import
@@ -1463,6 +1527,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_pdf_propagate
+    function c_gpd_pdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_pdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_pdf_u
     function c_gpd_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_pdf_f32_propagate')
       import
@@ -1473,6 +1545,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_pdf_f32_propagate
+    function c_gpd_pdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_pdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_pdf_f32_u
     function c_gpd_ln_pdf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_ln_pdf_propagate')
       import
@@ -1483,6 +1563,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_ln_pdf_propagate
+    function c_gpd_ln_pdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_ln_pdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_ln_pdf_u
     function c_gpd_ln_pdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_ln_pdf_f32_propagate')
       import
@@ -1493,6 +1581,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_ln_pdf_f32_propagate
+    function c_gpd_ln_pdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_ln_pdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_ln_pdf_f32_u
     function c_gpd_cdf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_cdf_propagate')
       import
@@ -1503,6 +1599,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_cdf_propagate
+    function c_gpd_cdf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_cdf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_cdf_u
     function c_gpd_cdf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_cdf_f32_propagate')
       import
@@ -1513,6 +1617,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_cdf_f32_propagate
+    function c_gpd_cdf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_cdf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_cdf_f32_u
     function c_gpd_sf_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_sf_propagate')
       import
@@ -1523,6 +1635,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_sf_propagate
+    function c_gpd_sf_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_sf_u')
+      import
+      type(measured), value :: x, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_sf_u
     function c_gpd_sf_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_sf_f32_propagate')
       import
@@ -1533,6 +1653,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_sf_f32_propagate
+    function c_gpd_sf_f32_u(x, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_sf_f32_u')
+      import
+      type(measured_f32), value :: x, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_sf_f32_u
     function c_gev_quantile_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_quantile_propagate')
       import
@@ -1543,6 +1671,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_quantile_propagate
+    function c_gev_quantile_u(p, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_quantile_u')
+      import
+      type(measured), value :: p, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_quantile_u
     function c_gev_quantile_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_quantile_f32_propagate')
       import
@@ -1553,6 +1689,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_quantile_f32_propagate
+    function c_gev_quantile_f32_u(p, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_quantile_f32_u')
+      import
+      type(measured_f32), value :: p, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_quantile_f32_u
     function c_gpd_quantile_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_quantile_propagate')
       import
@@ -1563,6 +1707,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_quantile_propagate
+    function c_gpd_quantile_u(p, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_quantile_u')
+      import
+      type(measured), value :: p, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_quantile_u
     function c_gpd_quantile_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_quantile_f32_propagate')
       import
@@ -1573,6 +1725,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_quantile_f32_propagate
+    function c_gpd_quantile_f32_u(p, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_quantile_f32_u')
+      import
+      type(measured_f32), value :: p, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_quantile_f32_u
     function c_gev_mean_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_mean_propagate')
       import
@@ -1583,6 +1743,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_mean_propagate
+    function c_gev_mean_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_mean_u')
+      import
+      type(measured), value :: loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_mean_u
     function c_gev_mean_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_mean_f32_propagate')
       import
@@ -1593,6 +1761,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_mean_f32_propagate
+    function c_gev_mean_f32_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_mean_f32_u')
+      import
+      type(measured_f32), value :: loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_mean_f32_u
     function c_gev_variance_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_variance_propagate')
       import
@@ -1603,6 +1779,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_variance_propagate
+    function c_gev_variance_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_variance_u')
+      import
+      type(measured), value :: loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_variance_u
     function c_gev_variance_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_variance_f32_propagate')
       import
@@ -1613,6 +1797,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_variance_f32_propagate
+    function c_gev_variance_f32_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_variance_f32_u')
+      import
+      type(measured_f32), value :: loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_variance_f32_u
     function c_gpd_mean_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_mean_propagate')
       import
@@ -1623,6 +1815,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_mean_propagate
+    function c_gpd_mean_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_mean_u')
+      import
+      type(measured), value :: loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_u
     function c_gpd_mean_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_mean_f32_propagate')
       import
@@ -1633,6 +1833,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_mean_f32_propagate
+    function c_gpd_mean_f32_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_mean_f32_u')
+      import
+      type(measured_f32), value :: loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_f32_u
     function c_gpd_variance_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_variance_propagate')
       import
@@ -1643,6 +1851,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_variance_propagate
+    function c_gpd_variance_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_variance_u')
+      import
+      type(measured), value :: loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_variance_u
     function c_gpd_variance_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_variance_f32_propagate')
       import
@@ -1653,6 +1869,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_variance_f32_propagate
+    function c_gpd_variance_f32_u(loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_variance_f32_u')
+      import
+      type(measured_f32), value :: loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_variance_f32_u
     function c_gev_return_level_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_return_level_propagate')
       import
@@ -1663,6 +1887,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_return_level_propagate
+    function c_gev_return_level_u(period, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_return_level_u')
+      import
+      type(measured), value :: period, loc, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_return_level_u
     function c_gev_return_level_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gev_return_level_f32_propagate')
       import
@@ -1673,6 +1905,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gev_return_level_f32_propagate
+    function c_gev_return_level_f32_u(period, loc, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gev_return_level_f32_u')
+      import
+      type(measured_f32), value :: period, loc, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gev_return_level_f32_u
     function c_gpd_return_level_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_return_level_propagate')
       import
@@ -1683,6 +1923,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_return_level_propagate
+    function c_gpd_return_level_u(period, rate, threshold, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_return_level_u')
+      import
+      type(measured), value :: period, rate, threshold, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_return_level_u
     function c_gpd_return_level_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_return_level_f32_propagate')
       import
@@ -1693,6 +1941,15 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_return_level_f32_propagate
+    function c_gpd_return_level_f32_u(period, rate, threshold, scale, shape, out, &
+        detail) result(code) &
+        bind(c, name='rm_extreme_gpd_return_level_f32_u')
+      import
+      type(measured_f32), value :: period, rate, threshold, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_return_level_f32_u
     function c_gpd_mean_excess_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_mean_excess_propagate')
       import
@@ -1703,6 +1960,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_mean_excess_propagate
+    function c_gpd_mean_excess_u(level, threshold, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_mean_excess_u')
+      import
+      type(measured), value :: level, threshold, scale, shape
+      type(c_out), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_excess_u
     function c_gpd_mean_excess_f32_propagate(value, std_dev, correlation, out, grad, detail) &
         result(code) bind(c, name='rm_extreme_gpd_mean_excess_f32_propagate')
       import
@@ -1713,6 +1978,14 @@ module ricemath_extreme
       type(error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function c_gpd_mean_excess_f32_propagate
+    function c_gpd_mean_excess_f32_u(level, threshold, scale, shape, out, detail) result(code) &
+        bind(c, name='rm_extreme_gpd_mean_excess_f32_u')
+      import
+      type(measured_f32), value :: level, threshold, scale, shape
+      type(c_out_f32), intent(inout) :: out
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function c_gpd_mean_excess_f32_u
   end interface
 
   interface gev_pdf
@@ -3239,13 +3512,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3262,6 +3537,10 @@ contains
     end if
     status = int(c_gev_pdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_pdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3281,13 +3560,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3304,6 +3585,10 @@ contains
     end if
     status = int(c_gev_pdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_pdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3323,13 +3608,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3346,6 +3633,10 @@ contains
     end if
     status = int(c_gev_ln_pdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_ln_pdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3366,13 +3657,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3389,6 +3682,10 @@ contains
     end if
     status = int(c_gev_ln_pdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_ln_pdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3408,13 +3705,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3431,6 +3730,10 @@ contains
     end if
     status = int(c_gev_cdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_cdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3450,13 +3753,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3473,6 +3778,10 @@ contains
     end if
     status = int(c_gev_cdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_cdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3492,13 +3801,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3515,6 +3826,10 @@ contains
     end if
     status = int(c_gev_sf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_sf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3534,13 +3849,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3557,6 +3874,10 @@ contains
     end if
     status = int(c_gev_sf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_sf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3576,13 +3897,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3599,6 +3922,10 @@ contains
     end if
     status = int(c_gpd_pdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_pdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3618,13 +3945,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3641,6 +3970,10 @@ contains
     end if
     status = int(c_gpd_pdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_pdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3660,13 +3993,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3683,6 +4018,10 @@ contains
     end if
     status = int(c_gpd_ln_pdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_ln_pdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3703,13 +4042,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3726,6 +4067,10 @@ contains
     end if
     status = int(c_gpd_ln_pdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_ln_pdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3745,13 +4090,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3768,6 +4115,10 @@ contains
     end if
     status = int(c_gpd_cdf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_cdf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3787,13 +4138,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3810,6 +4163,10 @@ contains
     end if
     status = int(c_gpd_cdf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_cdf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3829,13 +4186,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3852,6 +4211,10 @@ contains
     end if
     status = int(c_gpd_sf_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_sf_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3871,13 +4234,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'x', 'loc', 'scale', 'shape']
     v = [x%value, loc%value, scale%value, shape%value]
     s = [x%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3894,6 +4259,10 @@ contains
     end if
     status = int(c_gpd_sf_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_sf_f32_u(x, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3913,13 +4282,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
     v = [p%value, loc%value, scale%value, shape%value]
     s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -3936,6 +4307,10 @@ contains
     end if
     status = int(c_gev_quantile_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_quantile_u(p, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3956,13 +4331,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
     v = [p%value, loc%value, scale%value, shape%value]
     s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -3979,6 +4356,10 @@ contains
     end if
     status = int(c_gev_quantile_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_quantile_f32_u(p, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -3998,13 +4379,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
     v = [p%value, loc%value, scale%value, shape%value]
     s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4021,6 +4404,10 @@ contains
     end if
     status = int(c_gpd_quantile_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_quantile_u(p, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4041,13 +4428,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'p', 'loc', 'scale', 'shape']
     v = [p%value, loc%value, scale%value, shape%value]
     s = [p%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4064,6 +4453,10 @@ contains
     end if
     status = int(c_gpd_quantile_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_quantile_f32_u(p, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4083,13 +4476,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4106,6 +4501,10 @@ contains
     end if
     status = int(c_gev_mean_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_mean_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4125,13 +4524,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4148,6 +4549,10 @@ contains
     end if
     status = int(c_gev_mean_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_mean_f32_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4167,13 +4572,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4190,6 +4597,10 @@ contains
     end if
     status = int(c_gev_variance_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_variance_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4210,13 +4621,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4233,6 +4646,10 @@ contains
     end if
     status = int(c_gev_variance_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_variance_f32_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4252,13 +4669,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4275,6 +4694,10 @@ contains
     end if
     status = int(c_gpd_mean_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_mean_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4294,13 +4717,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4317,6 +4742,10 @@ contains
     end if
     status = int(c_gpd_mean_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_mean_f32_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4336,13 +4765,15 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4359,6 +4790,10 @@ contains
     end if
     status = int(c_gpd_variance_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_variance_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4379,13 +4814,15 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(3), s(3), g(3)
     real(c_double), target :: c(9)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(3) = [character(len=12) :: 'loc', 'scale', 'shape']
     v = [loc%value, scale%value, shape%value]
     s = [loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4402,6 +4839,10 @@ contains
     end if
     status = int(c_gpd_variance_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_variance_f32_u(loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4422,7 +4863,7 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'period', 'loc', 'scale', &
         'shape']
@@ -4430,6 +4871,8 @@ contains
     s = [period%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4446,6 +4889,10 @@ contains
     end if
     status = int(c_gev_return_level_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_return_level_u(period, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4466,7 +4913,7 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'period', 'loc', 'scale', &
         'shape']
@@ -4474,6 +4921,8 @@ contains
     s = [period%std_dev, loc%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4490,6 +4939,10 @@ contains
     end if
     status = int(c_gev_return_level_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gev_return_level_f32_u(period, loc, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4510,7 +4963,7 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(5), s(5), g(5)
     real(c_double), target :: c(25)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(5) = [character(len=12) :: 'period', 'rate', &
         'threshold', 'scale', 'shape']
@@ -4518,6 +4971,8 @@ contains
     s = [period%std_dev, rate%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4534,6 +4989,11 @@ contains
     end if
     status = int(c_gpd_return_level_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_return_level_u(period, rate, threshold, scale, shape, &
+            cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4554,7 +5014,7 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(5), s(5), g(5)
     real(c_double), target :: c(25)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(5) = [character(len=12) :: 'period', 'rate', &
         'threshold', 'scale', 'shape']
@@ -4562,6 +5022,8 @@ contains
     s = [period%std_dev, rate%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4578,6 +5040,11 @@ contains
     end if
     status = int(c_gpd_return_level_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_return_level_f32_u(period, rate, threshold, scale, shape, &
+            cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4598,7 +5065,7 @@ contains
     real(c_double), intent(out), optional :: gradient(:)
     real(c_double) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out) :: co
+    type(c_out) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'level', 'threshold', &
         'scale', 'shape']
@@ -4606,6 +5073,8 @@ contains
     s = [level%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_double, ieee_quiet_nan)
     co = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
+        ieee_quiet_nan), 0)
+    cu = c_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0)
     out = measured_out(ieee_value(0.0_c_double, ieee_quiet_nan), ieee_value(0.0_c_double, &
         ieee_quiet_nan), 0, 0, '')
@@ -4622,6 +5091,10 @@ contains
     end if
     status = int(c_gpd_mean_excess_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_mean_excess_u(level, threshold, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)
@@ -4642,7 +5115,7 @@ contains
     real(c_float), intent(out), optional :: gradient(:)
     real(c_float) :: v(4), s(4), g(4)
     real(c_double), target :: c(16)
-    type(c_out_f32) :: co
+    type(c_out_f32) :: co, cu
     type(c_ptr) :: cp
     character(len=12), parameter :: names(4) = [character(len=12) :: 'level', 'threshold', &
         'scale', 'shape']
@@ -4650,6 +5123,8 @@ contains
     s = [level%std_dev, threshold%std_dev, scale%std_dev, shape%std_dev]
     g = ieee_value(0.0_c_float, ieee_quiet_nan)
     co = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
+        ieee_quiet_nan), 0)
+    cu = c_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0)
     out = measured_out_f32(ieee_value(0.0_c_float, ieee_quiet_nan), ieee_value(0.0_c_float, &
         ieee_quiet_nan), 0, 0, '')
@@ -4666,6 +5141,10 @@ contains
     end if
     status = int(c_gpd_mean_excess_f32_propagate(v, s, cp, co, g, detail))
     if (status == 0) then
+      ! The propagate call knows no input names: ask the plain measured call for the name.
+      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then
+        if (int(c_gpd_mean_excess_f32_u(level, threshold, scale, shape, cu)) == 0) co%note = cu%note
+      end if
       out%value = co%value
       out%std_dev = co%std_dev
       call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)

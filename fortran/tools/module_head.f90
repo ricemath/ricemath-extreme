@@ -40,12 +40,12 @@ module ricemath_extreme
   end type error_detail
 
   !> An input with its standard deviation. A standard deviation of 0 is an exact input.
-  type, public :: measured
+  type, bind(c), public :: measured
     real(c_double) :: value = 0
     real(c_double) :: std_dev = 0
   end type measured
 
-  type, public :: measured_f32
+  type, bind(c), public :: measured_f32
     real(c_float) :: value = 0
     real(c_float) :: std_dev = 0
   end type measured_f32
