@@ -246,6 +246,8 @@ contains
     v = [10.0_c_double, 0.1_c_double, 0.1_c_double]
     s = [0.0_c_double, 0.06_c_double, 0.0_c_double]
     call call_measured('gev_mean', v, s, out, g, status, detail)
+    print '(a,i0,2(a,i0),2a)', 'debug status ', status, ' kind ', out%note_kind, ' pos ', &
+      out%note_position, ' name ', out%note_input
     call check(status == 0, 'near limit call succeeds')
     call check(out%note_kind == rm_note_near_limit, 'near limit note kind')
     call check(out%note_input == 'scale' .and. out%note_position == 2, 'note names the input')
