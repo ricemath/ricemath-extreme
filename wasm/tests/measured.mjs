@@ -80,4 +80,15 @@ assert.ok(failed >= 0);
 // f32 gives the same shape.
 const single = m.f32.gevPdf(1, 0, 1, {value: 0.1, stdDev: 0.02});
 assert.ok(Number.isFinite(single.value) && single.gradient.length === 4);
+// Usage pages: plain usage first, then both calls, unchanged plain calls, independence, gradient.
+for (const page of ["../js/README.md", "../../docs/wasm.md"]) {
+  const text = read(new URL(page, import.meta.url), "utf8");
+  const at = text.indexOf("Measured inputs\n");
+  assert.ok(at > 0, page);
+  assert.doesNotMatch(text.slice(0, at), /stdDev/, page);
+  const section = text.slice(at);
+  for (const word of [/Plain (calls|numbers)/i, /independent/, /gradient/, /do not change/]) {
+    assert.match(section, word, page);
+  }
+}
 console.log(`measured.mjs: ${rows} reference rows ok`);
