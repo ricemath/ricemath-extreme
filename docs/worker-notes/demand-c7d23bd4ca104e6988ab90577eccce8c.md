@@ -1,1 +1,2 @@
 Plan: check the existing Perl measured-input work, run tests/perl_measured.rs and the gate, fix what fails.
+- 2026-12-24T18:46:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c7d23bd4ca104e6988ab90577eccce8c.md, tests/perl_measured.rs.
