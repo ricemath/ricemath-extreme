@@ -170,16 +170,38 @@ my @functions = (
     [ q{pickands_estimator},        undef, [qw(data k)],                      q{1} ],
 );
 
+# Functions that also take { value => ..., std_dev => ... } records; the value is the output labels.
+my %measured = (
+    ( map { $_ => [q{value}] } qw(
+            gev_pdf gev_ln_pdf gev_cdf gev_sf gev_quantile
+            gpd_pdf gpd_ln_pdf gpd_cdf gpd_sf gpd_quantile
+            gev_mean gev_variance gpd_mean gpd_variance gev_l_kurtosis gpd_l_kurtosis
+            gev_return_level gpd_return_level gev_return_period gpd_return_period gpd_mean_excess
+            ) ),
+    gev_l_moments             => [qw(l1 l2 l3)],
+    gpd_l_moments             => [qw(l1 l2 l3)],
+    gev_return_level_gradient => [qw(loc scale shape)],
+    gpd_return_level_gradient => [qw(rate scale shape)],
+);
+
 for my $row (@functions) {
     my ( $name, $c_name, $args, $output ) = @{$row};
     $c_name //= q{rm_extreme_} . $name;
+    my $labels = $measured{$name};
     for my $single ( 0, 1 ) {
         my $suffix = $single ? q{_f32} : q{};
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
         no strict q{refs};    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Named exports.
-        my $bound;
+        my ( $bound, $measured );
         *{$public} = sub {
+
+            # The plain numeric path is untouched; records are looked at only when an argument is a reference.
+            if ( $labels && grep { ref $_ && ref $_ ne q{ARRAY} } @_ ) {
+                $measured ||= Math::RiceMath::Extreme::FFI::measured_binding( $c_name . $suffix,
+                    $args, $labels, $single );
+                return $measured->(@_);
+            }
             $bound ||= Math::RiceMath::Extreme::FFI::binding( $c_name . $suffix,
                 $args, $output, $single );
             return $bound->(@_);
