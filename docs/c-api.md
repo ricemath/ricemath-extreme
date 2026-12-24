@@ -1709,6 +1709,15 @@ The optional header `ricemath_extreme_uncertain.h` includes the plain header, wh
 - `rm_extreme_note_text(note)` gives a static text for a note. Do not free it.
 - A `std_dev` that is negative, infinite or NaN gives error kind 7 (`RM_EXTREME_INVALID_STD_DEV`; `rm_extreme_error_kind_name` still gives `unknown` for it), with the field `std_dev`. The call writes no output.
 
+### Measured calls
+
+Each function that accepts uncertain real inputs has four more exports: `rm_extreme_<name>_u`, `rm_extreme_<name>_f32_u`, `rm_extreme_<name>_propagate` and `rm_extreme_<name>_f32_propagate`. The optional header declares them.
+
+- A `_u` call keeps the order of the plain call. Each real input becomes a `rm_measured`. Each result becomes a `rm_measured_out` pointer: one for a single result, `out_l1`, `out_l2` and `out_l3` for the L-moments, and three pointers named as in the plain gradient call for a return level gradient. The error detail stays last.
+- A `_propagate` call takes `value` and `std_dev` arrays in plain order, a row-major `correlation` matrix or NULL (NULL means no link between inputs), the output pointers, a row-major `out_grad` or NULL, and the detail. `out_grad` has one row for each output and one column for each input, also for an exact input.
+- Status 0 with note kind 1 is a warning near a limit or a seam. An output with note kind 2 has NaN `value` and `std_dev`; the detail then gives the output name in `field` and the reason in `reason`, and the other outputs stay valid. If no output is available, the call returns kind 2 and writes no output.
+- A call that fails writes no output. A nominal input outside its range gives the same error as the plain call. A bad `std_dev` names `std_dev`.
+
 ## Number types
 
 - `double` is the type for `rm_extreme_<function>`. `float` is the type for `rm_extreme_<function>_f32`, including sample values, covariance values and output fields.
