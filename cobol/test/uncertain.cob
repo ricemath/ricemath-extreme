@@ -20,7 +20,12 @@ copy rmuncert.
 01 note-txt pic x(128) based.
 01 fails binary-long value 0.
 01 plain-out comp-2.
-01 inf comp-2.
+01 inf-bits binary-double unsigned value 9218868437227405312.
+01 inf redefines inf-bits comp-2.
+01 nan-bits binary-double unsigned value 9221120237041090560.
+01 nan redefines nan-bits comp-2.
+01 which pic x(12).
+01 text-line pic x(128).
 01 line-txt pic x(400).
 01 fld-tab.
    05 fld pic x(40) occurs 12.
@@ -37,7 +42,7 @@ copy rmuncert.
    05 w-out-note binary-long.
 01 w-grad.
    05 w-g comp-2 occurs 5.
-01 shown pic -9.9(15)E+99.
+01 shown pic x(30).
 01 count-shown pic 9.
 01 eof-flag pic 9 value 0.
 
@@ -80,7 +85,8 @@ scenarios.
     end-if
     call "rm_extreme_note_text" using by value rm-gev-cdf-u-out-note returning ptr end-call
     set address of note-txt to ptr
-    display "note: " function trim(function substitute(note-txt, low-value, " ") trailing)
+    unstring note-txt delimited by low-value into text-line
+    display "note: " function trim(text-line trailing)
     if rm-gev-cdf-u-out-std-dev not > 0 add 1 to fails display "near-limit result" end-if
 
     *> A negative deviation is an error that names std_dev, and no output is written.
@@ -101,7 +107,6 @@ scenarios.
 
     *> The same call with an infinite deviation.
     move 1.0 to rm-gev-cdf-u-std-dev(1)
-    compute inf = 1.0e300 * 1.0e300
     move inf to rm-gev-cdf-u-std-dev(1)
     call rm-gev-cdf-u-entry using by reference rm-gev-cdf-u-values rm-gev-cdf-u-std-devs
         omitted rm-gev-cdf-u-out rm-gev-cdf-u-gradient rm-extreme-error-detail
@@ -168,13 +173,9 @@ replay-line.
         rm-extreme-error-detail returning rc
     end-call
     display "ROW " function trim(fld(1)) " " rc " " w-out-note with no advancing
-    move w-out-value to shown
-    display " " shown with no advancing
-    move w-out-std to shown
-    display " " shown with no advancing
+    display " " w-out-value " " w-out-std with no advancing
     perform varying i from 1 until i > line-n
-        move w-g(i) to shown
-        display " " shown with no advancing
+        display " " w-g(i) with no advancing
     end-perform
     display " ".
 

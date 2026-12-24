@@ -127,6 +127,7 @@ def uncertain(header: str) -> str:
             raise SystemExit("gen.py: no C call " + entry)
         base = "RM-" + name.upper().replace("_", "-") + "-U"
         n = len(inputs)
+        names = [f'      10 {base}-NAME-{i} PIC X(12) VALUE "{x}".' for i, x in enumerate(inputs, 1)]
         out += [f"01 {base}.",
                 f"   05 {base}-ENTRY PIC X(48) VALUE Z\"{entry}\".",
                 f"   05 {base}-COUNT BINARY-LONG VALUE {n}.",
@@ -141,7 +142,10 @@ def uncertain(header: str) -> str:
                 f"      10 {base}-OUT-STD-DEV COMP-2.",
                 f"      10 {base}-OUT-NOTE BINARY-LONG.",
                 f"   05 {base}-GRADIENT.",
-                f"      10 {base}-GRAD COMP-2 OCCURS {n}."]
+                f"      10 {base}-GRAD COMP-2 OCCURS {n}.",
+                f"   05 {base}-NAMES.", *names,
+                f"   05 {base}-NAME-TAB REDEFINES {base}-NAMES.",
+                f"      10 {base}-NAME PIC X(12) OCCURS {n}."]
     return "\n".join(out) + "\n"
 
 
