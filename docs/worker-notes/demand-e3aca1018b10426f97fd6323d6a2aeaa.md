@@ -6,3 +6,5 @@
 - Fixed Ada style errors (gev_mle forward decls, pwm_fit line length). Next: build + add replay tests.
 - Ada lib builds now. Next: add pwm/gev-mle replay test (ada/tests).
 - Wrote ada/tests/extreme_fit_tests.{ads,adb}, registered in test_runner. Next: compile tests (aunit at /usr/share/gpr?).
+- Ada tests compile (gprbuild -c). Trying link and run of test_runner.
+- Last: committing. AUnit link needs capi .a not built offline; tests compile only.
