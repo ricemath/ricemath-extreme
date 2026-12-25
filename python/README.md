@@ -18,6 +18,12 @@ pip install pyrmathextreme
 - Wheels (ready-made packages) exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x64).
 - The wheel holds the compiled library. You need no Rust tools and no compiler.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (listed above) | wheel | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | free-threaded wheel | built by the workflow only, not on PyPI yet |
+
 Import the package like this:
 
 ```python
