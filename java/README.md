@@ -983,6 +983,29 @@ The pickands estimator result.
 
 All numeric inputs must be finite. The common units above apply to each input. A native rejection throws `ExtremeException`.
 
+## Measured inputs and uncertainty
+
+Plain calls do not change. A call with `double` or `float` arguments gives the same result as before.
+This section adds a second form. It takes `Measured` inputs and returns a `Propagation`.
+
+```java
+double plain = Extreme.gevReturnLevel(100.0, 10.0, 2.0, 0.1);
+Propagation measured = Extreme.gevReturnLevel(
+        Measured.exact(100.0), new Measured(10.0, 0.5), new Measured(2.0, 0.1), new Measured(0.1, 0.02));
+System.out.println(plain);                 // the plain value
+System.out.println(measured.value());      // the same value
+System.out.println(measured.stdDev());     // standard deviation of the result
+```
+
+- `Measured.exact(x)` is an input with standard deviation 0.
+- `new Measured(value, stdDev)` takes the standard deviation, in the unit of the value. It is not a variance.
+- The measured inputs are in the same order as the plain arguments.
+- Add a square `double[][]` correlation matrix as the last argument. Row and column `i` are input `i`, in plain-argument order. Omit it for independent inputs.
+- `gradient(output, input)` is the partial derivative of an output with respect to an input.
+- `warnings()` lists notes. A `near_limit` note says an input is near a corner or an input limit; the value is still given.
+- An `unavailable` output has no value. `isAvailable(output)` is false and `value(output)` throws `ExtremeException` with kind `NO_VALUE`.
+- When the C function rejects the point, the call throws `ExtremeException` that names the reason and the input or output.
+
 ## Functions not exposed
 
 None. Every function in `ricemath_extreme.h` has a Java method.
