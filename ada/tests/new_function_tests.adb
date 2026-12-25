@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;
 with Ricemath_Extreme; use Ricemath_Extreme;
@@ -23,7 +24,7 @@ is
       function Arg (R : Row; K : Positive) return Real
       is (Real (Number (Field (R, K))));
       function Data_Of (Name : String) return Th.Data_Array;
-      function All_Rows (T : Table) return Table;
+      function Read_Plain (Path : String) return Table;
       function Matches
         (Want : String; Failed : Boolean; Failure : Error) return Boolean;
       procedure Near
@@ -33,14 +34,28 @@ is
       procedure Replay_Gradient;
       procedure Invalid_Inputs;
 
-      --  These data files have no header line: the reader takes the first
-      --  data line as the column names, so it is put back as a row.
-      function All_Rows (T : Table) return Table is
-         Result : Table := T;
+      --  These data files have no header line and their rows may differ
+      --  in width, so each line is split alone and kept as a row.
+      function Read_Plain (Path : String) return Table is
+         File   : Ada.Text_IO.File_Type;
+         Result : Table;
+         N      : Positive := 1;
       begin
-         Result.Rows.Prepend (T.Columns);
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               One : Table;
+            begin
+               Add_Line (One, Ada.Text_IO.Get_Line (File), N);
+               if not One.Columns.Is_Empty then
+                  Result.Rows.Append (One.Columns);
+               end if;
+               N := N + 1;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
          return Result;
-      end All_Rows;
+      end Read_Plain;
 
       function Data_Of (Name : String) return Th.Data_Array is
          T : constant Table := Read ("tests/fixtures/samples.tsv");
@@ -93,7 +108,7 @@ is
 
       procedure Replay_Kurtosis is
          Data : constant Table :=
-           All_Rows (Read ("tests/data/l_kurtosis" & Suffix & ".tsv"));
+           Read_Plain ("tests/data/l_kurtosis" & Suffix & ".tsv");
          Count : Natural := 0;
       begin
          for R of Data.Rows loop
@@ -119,7 +134,7 @@ is
 
       procedure Replay_Tail is
          Data  : constant Table :=
-           All_Rows (Read ("tests/data/tail_index" & Suffix & ".tsv"));
+           Read_Plain ("tests/data/tail_index" & Suffix & ".tsv");
          Count : Natural := 0;
       begin
          for R of Data.Rows loop
@@ -158,7 +173,7 @@ is
 
       procedure Replay_Gradient is
          Data  : constant Table :=
-           All_Rows (Read ("tests/data/rl_delta" & Suffix & ".tsv"));
+           Read_Plain ("tests/data/rl_delta" & Suffix & ".tsv");
          Count : Natural := 0;
       begin
          for R of Data.Rows loop
