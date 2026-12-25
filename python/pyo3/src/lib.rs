@@ -17,6 +17,9 @@ use ricemath_extreme_capi::{
     rm_extreme_error_kind,
 };
 
+/// The error kind of an invalid standard deviation; it raises `InvalidInputError`.
+const INVALID_STD_DEV: i32 = 7;
+
 /// The full name of this module.
 const MODULE: &str = "pyrmathextreme._native_pyo3";
 
@@ -105,7 +108,10 @@ fn make_class<'py>(
 /// The class that the ctypes layer raises for a full result code: the class of its kind, else
 /// `UnknownError`.
 fn class_of<'py>(module: &Bound<'py, PyModule>, status: i32) -> PyResult<Bound<'py, PyAny>> {
-    let kind = rm_extreme_error_kind(status);
+    let mut kind = rm_extreme_error_kind(status);
+    if kind == INVALID_STD_DEV {
+        kind = RM_EXTREME_INVALID_INPUT;
+    }
     let name = SUBCLASSES
         .iter()
         .find(|(_, k, _)| *k == kind && kind != RM_EXTREME_UNKNOWN_ERROR)
@@ -191,6 +197,9 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
             classes.set_item(kind, &class)?;
         }
         module.add(name, class)?;
+    }
+    if let Some(class) = classes.get_item(RM_EXTREME_INVALID_INPUT)? {
+        classes.set_item(INVALID_STD_DEV, class)?;
     }
     module.add("CLASSES", classes)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
