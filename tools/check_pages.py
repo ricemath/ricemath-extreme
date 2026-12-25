@@ -13,7 +13,7 @@ ITEMS = [
     ("R", "r/README.md"), ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"), ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", UC + "#kotlin"),
-    ("Fortran", "fortran/README.md"),
+    ("Fortran", "fortran/README.md"), ("COBOL", "cobol/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"), ("Excel", "docs/excel.md"),
     ("PHP (under construction)", UC + "#php"), ("Swift (under construction)", UC + "#swift"),
@@ -30,7 +30,7 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "fortran/README.md", "java/README.md", "csharp/README.md"]
+         "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[^\n]*(?:\n(?!\s*\n)[^\n]*)*")
 

@@ -881,8 +881,21 @@ step "COBOL: copybooks match the header; tests and examples (cobol/)"
 require_tool cobc
 python3 -I cobol/tools/gen.py --check
 cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
-# The replay of cobol/test/replay.cob is not part of the gate: it already fails on the base
-# (rcode 257 rows); the measured-call tests and examples run in this Rust test.
+mkdir -p target/cobol
+cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/cobol/fixture_results.tsv
+# All tests of cobol/: the replay of every fixture row, the error test, both examples and the uncertain test.
+bash cobol/tools/test.sh
 cargo test --offline --locked ${J:-} --test cobol_uncertainty
+for block in source:cobol expected\ output:text; do
+  awk -v marker="<!-- ${block%:*} of cobol/example/quickstart.cob -->" -v fence="\`\`\`${block#*:}" '
+    $0 == marker { found = 1; next }
+    found && !open && $0 == fence { open = 1; next }
+    open && $0 == "```" { exit }
+    open { print }
+  ' cobol/README.md > "target/cobol/readme.${block#*:}"
+  test -s "target/cobol/readme.${block#*:}"
+done
+diff -u target/cobol/readme.cobol cobol/example/quickstart.cob
+diff -u target/cobol/readme.text target/cobol/example.actual
 
 printf '\nGATE GREEN\n'

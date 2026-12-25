@@ -12,6 +12,7 @@ This file lists what is new in each release, newest first.
 
 ## COBOL, not released yet
 
+- The gate builds and runs every test and example of `cobol/`, and a missing `cobc` is an error. `cobol/README.md` is now a user page with the install steps, one example with its output, how to read an error and each function.
 - New copybook `rmuncert.cpy` with a `-U` entry for 17 functions (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
 
 ## Fortran, not released yet
