@@ -1,0 +1,257 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["gev_pdf"]
+kind = "derived"
+method = "docs/methods/gev.md#gev_pdf"
+
+["gev_ln_pdf"]
+kind = "derived"
+method = "docs/methods/gev.md#gev_ln_pdf"
+
+["gev_cdf"]
+kind = "definition"
+method = "docs/methods/gev.md#gev_cdf"
+
+["gev_sf"]
+kind = "definition"
+method = "docs/methods/gev.md#gev_sf"
+
+["gev_quantile"]
+kind = "derived"
+method = "docs/methods/gev.md#gev_quantile"
+
+["gpd_pdf"]
+kind = "derived"
+method = "docs/methods/gpd.md#gpd_pdf"
+
+["gpd_ln_pdf"]
+kind = "derived"
+method = "docs/methods/gpd.md#gpd_ln_pdf"
+
+["gpd_cdf"]
+kind = "definition"
+method = "docs/methods/gpd.md#gpd_cdf"
+
+["gpd_sf"]
+kind = "definition"
+method = "docs/methods/gpd.md#gpd_sf"
+
+["gpd_quantile"]
+kind = "derived"
+method = "docs/methods/gpd.md#gpd_quantile"
+
+["gev_mean"]
+kind = "published"
+method = "docs/methods/moments.md#gev_mean"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_variance"]
+kind = "published"
+method = "docs/methods/moments.md#gev_variance"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_mean"]
+kind = "published"
+method = "docs/methods/moments.md#gpd_mean"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_variance"]
+kind = "published"
+method = "docs/methods/moments.md#gpd_variance"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_l_moments"]
+kind = "published"
+method = "docs/methods/lmoments.md#gev_l_moments"
+refs = [{ work = "hosking1990", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_l_moments"]
+kind = "published"
+method = "docs/methods/lmoments.md#gpd_l_moments"
+refs = [{ work = "hosking1990", locator = "missing", read = "none", role = "formula" }]
+
+["gev_l_kurtosis"]
+kind = "published"
+method = "docs/methods/lmoments.md#gev_l_kurtosis"
+refs = [{ work = "hosking1990", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_l_kurtosis"]
+kind = "published"
+method = "docs/methods/lmoments.md#gpd_l_kurtosis"
+refs = [{ work = "hosking1990", locator = "missing", read = "none", role = "formula" }]
+
+["sample_l_moments"]
+kind = "published"
+method = "docs/methods/sample.md#sample_l_moments"
+refs = [{ work = "hosking1990", locator = "missing", read = "none", role = "formula" }]
+
+["gev_fit_pwm"]
+kind = "published"
+method = "docs/methods/pwm_fit.md#gev_fit_pwm"
+refs = [{ work = "hosking1985", locator = "missing", read = "none", role = "algorithm" }]
+
+["gpd_fit_pwm"]
+kind = "published"
+method = "docs/methods/pwm_fit.md#gpd_fit_pwm"
+refs = [{ work = "hosking1987", locator = "missing", read = "none", role = "formula" }]
+
+["gev_fit_mle"]
+kind = "algorithm"
+method = "docs/methods/gev_mle.md#gev_fit_mle"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "algorithm" }]
+
+["gpd_fit_mle"]
+kind = "algorithm"
+method = "docs/methods/gpd_mle.md#gpd_fit_mle"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "algorithm" }]
+
+["gpd_profile_log_likelihood"]
+kind = "algorithm"
+method = "docs/methods/gpd_mle.md#gpd_profile_log_likelihood"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "algorithm" }]
+
+["gpd_shape_profile_interval"]
+kind = "algorithm"
+method = "docs/methods/gpd_mle.md#gpd_shape_profile_interval"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "algorithm" }]
+
+["gev_log_likelihood"]
+kind = "derived"
+method = "docs/methods/likelihood.md#gev_log_likelihood"
+
+["gpd_log_likelihood"]
+kind = "derived"
+method = "docs/methods/likelihood.md#gpd_log_likelihood"
+
+["gev_r_largest_log_likelihood"]
+kind = "published"
+method = "docs/methods/likelihood.md#gev_r_largest_log_likelihood"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["point_process_log_likelihood"]
+kind = "published"
+method = "docs/methods/likelihood.md#point_process_log_likelihood"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_score"]
+kind = "published"
+method = "docs/methods/likelihood.md#gev_score"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_observed_information"]
+kind = "published"
+method = "docs/methods/likelihood.md#gev_observed_information"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_score"]
+kind = "published"
+method = "docs/methods/likelihood.md#gpd_score"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_observed_information"]
+kind = "published"
+method = "docs/methods/likelihood.md#gpd_observed_information"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_return_level"]
+kind = "published"
+method = "docs/methods/return_level.md#gev_return_level"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_return_level"]
+kind = "published"
+method = "docs/methods/return_level.md#gpd_return_level"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_return_level_gradient"]
+kind = "published"
+method = "docs/methods/return_level.md#gev_return_level_gradient"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_return_level_variance"]
+kind = "published"
+method = "docs/methods/return_level.md#gev_return_level_variance"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_return_level_gradient"]
+kind = "published"
+method = "docs/methods/return_level.md#gpd_return_level_gradient"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_return_level_variance"]
+kind = "published"
+method = "docs/methods/return_level.md#gpd_return_level_variance"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_return_period"]
+kind = "published"
+method = "docs/methods/return_level.md#gev_return_period"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_return_period"]
+kind = "published"
+method = "docs/methods/return_level.md#gpd_return_period"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gev_return_level_interval"]
+kind = "published"
+method = "docs/methods/return_level.md#gev_return_level_interval"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["gpd_return_level_interval"]
+kind = "published"
+method = "docs/methods/return_level.md#gpd_return_level_interval"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["mean_excess"]
+kind = "definition"
+method = "docs/methods/threshold.md#mean_excess"
+
+["gpd_mean_excess"]
+kind = "published"
+method = "docs/methods/threshold.md#gpd_mean_excess"
+refs = [{ work = "coles2001", locator = "missing", read = "none", role = "formula" }]
+
+["runs_cluster_count"]
+kind = "published"
+method = "docs/methods/threshold.md#runs_cluster_count"
+
+["runs_extremal_index"]
+kind = "published"
+method = "docs/methods/threshold.md#runs_extremal_index"
+
+["intervals_extremal_index"]
+kind = "published"
+method = "docs/methods/threshold.md#intervals_extremal_index"
+
+["hill_estimator"]
+kind = "published"
+method = "docs/methods/threshold.md#hill_estimator"
+
+["moment_estimator"]
+kind = "published"
+method = "docs/methods/threshold.md#moment_estimator"
+
+["pickands_estimator"]
+kind = "published"
+method = "docs/methods/threshold.md#pickands_estimator"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#batch_kernel"
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/kernel.md#force_scalar_kernel"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#Measured-new"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#Measured-exact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#Measured-accessors"

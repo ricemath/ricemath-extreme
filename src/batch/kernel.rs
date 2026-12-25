@@ -32,6 +32,10 @@ const CHUNK: usize = 64;
 ///
 /// It applies to [`gpd_mean_batch`](crate::batch::gpd_mean_batch), [`gpd_variance_batch`](crate::batch::gpd_variance_batch) and [`gpd_mean_excess_batch`](crate::batch::gpd_mean_excess_batch). `force_scalar_kernel` changes the choice in tests (feature `simd` only). The [SIMD](https://en.wikipedia.org/wiki/SIMD) kernels need the feature `simd`.
 ///
+/// # References
+/// - No outside source: kind definition.
+/// - Method: `docs/methods/kernel.md#batch_kernel`
+/// <!-- end references -->
 /// # See also
 /// - [`gpd_mean_batch`](crate::batch::gpd_mean_batch): a batch function.
 /// # Examples
@@ -61,6 +65,10 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// [`batch_kernel`](crate::batch::batch_kernel) reports the kernel in use. The results of both kernels have the same bits. See [SIMD](https://en.wikipedia.org/wiki/SIMD).
 ///
+/// # References
+/// - No outside source: kind definition.
+/// - Method: `docs/methods/kernel.md#force_scalar_kernel`
+/// <!-- end references -->
 /// # See also
 /// - [`batch_kernel`]: the name of the kernel in use.
 /// # Examples

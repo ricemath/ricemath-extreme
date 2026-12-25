@@ -99,6 +99,10 @@ fn exceedance_l12<T: Float>(data: &[T], threshold: T) -> [T; 2] {
 ///
 /// The method of probability-weighted moments (the [L-moments](https://en.wikipedia.org/wiki/L-moment) method) compares the numbers of [`sample_l_moments`](crate::sample::sample_l_moments) with those of [`gev_l_moments`](crate::lmoments::gev_l_moments). [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) gives the best fit for large samples, and it uses this fit as its start. Use the result in [`gev_return_level`](crate::return_level::gev_return_level). For values above a threshold, call [`gpd_fit_pwm`].
 ///
+/// # References
+/// - `hosking1985`: algorithm, locator missing, read none
+/// - Method: `docs/methods/pwm_fit.md#gev_fit_pwm`
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`crate::gev_fit_mle`]: maximum likelihood fit.
@@ -167,6 +171,10 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 ///
 /// The method of probability-weighted moments (the [L-moments](https://en.wikipedia.org/wiki/L-moment) method) compares the numbers of [`sample_l_moments`](crate::sample::sample_l_moments) with those of [`gpd_l_moments`](crate::lmoments::gpd_l_moments). Choose the threshold with [`mean_excess`](crate::threshold::mean_excess) first. [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) is the best-fit alternative. Use the result in [`gpd_return_level`](crate::return_level::gpd_return_level).
 ///
+/// # References
+/// - `hosking1987`: formula, locator missing, read none
+/// - Method: `docs/methods/pwm_fit.md#gpd_fit_pwm`
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`crate::gpd_fit_mle`]: maximum likelihood fit.

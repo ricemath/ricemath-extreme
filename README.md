@@ -120,6 +120,8 @@ bad input period: must be finite and greater than 1
 
 ## Functions
 
+<!-- bibliography -->Sources: 19 of 57 listed functions are complete and 38 are in the gap list; see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->
+
 ### Guides by task
 
 - [Compute GEV and GPD densities, probabilities, and quantiles](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/gev-gpd-probabilities-and-quantiles.md).

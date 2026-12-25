@@ -90,6 +90,10 @@ pub(crate) fn l_sums<T: Float>(data: &[T]) -> [T; 3] {
 ///
 /// [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) use the same sums to fit a curve. To check a fit, compare the result with [`gev_l_moments`](crate::lmoments::gev_l_moments) or [`gpd_l_moments`](crate::lmoments::gpd_l_moments). See [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
+/// # References
+/// - `hosking1990`: formula, locator missing, read none
+/// - Method: `docs/methods/sample.md#sample_l_moments`
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`crate::gev_l_moments`]: theoretical GEV L-moments.

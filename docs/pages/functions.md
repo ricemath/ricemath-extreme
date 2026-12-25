@@ -124,6 +124,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Method:** Evaluates the GEV density formula.
 
+**Sources:** no outside source. Method: docs/methods/gev.md#gev_pdf.
+
 ### gev_ln_pdf
 
 **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
@@ -143,6 +145,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 **It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there.
 
 **Method:** Takes the log of the GEV density in one step, so no precision is lost.
+
+**Sources:** no outside source. Method: docs/methods/gev.md#gev_ln_pdf.
 
 ### gev_cdf
 
@@ -164,6 +168,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Method:** Evaluates the GEV cumulative formula.
 
+**Sources:** no outside source. Method: docs/methods/gev.md#gev_cdf.
+
 ### gev_sf
 
 **In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
@@ -184,6 +190,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Method:** Evaluates the GEV survival formula in a way that keeps small chances exact.
 
+**Sources:** no outside source. Method: docs/methods/gev.md#gev_sf.
+
 ### gev_quantile
 
 **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
@@ -203,6 +211,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 **It fails when:** `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when the curve has no end at that `p`: `p` of 0 with a shape of 0 or below, and `p` of 1 with a shape of 0 or above.
 
 **Method:** Inverts the GEV cumulative formula.
+
+**Sources:** no outside source. Method: docs/methods/gev.md#gev_quantile.
 
 ## GPD distribution
 
@@ -228,6 +238,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Method:** Evaluates the GPD density formula.
 
+**Sources:** no outside source. Method: docs/methods/gpd.md#gpd_pdf.
+
 ### gpd_ln_pdf
 
 **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
@@ -247,6 +259,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 **It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there.
 
 **Method:** Takes the log of the GPD density in one step.
+
+**Sources:** no outside source. Method: docs/methods/gpd.md#gpd_ln_pdf.
 
 ### gpd_cdf
 
@@ -268,6 +282,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Method:** Evaluates the GPD cumulative formula.
 
+**Sources:** no outside source. Method: docs/methods/gpd.md#gpd_cdf.
+
 ### gpd_sf
 
 **In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
@@ -288,6 +304,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Method:** Evaluates the GPD survival formula.
 
+**Sources:** no outside source. Method: docs/methods/gpd.md#gpd_sf.
+
 ### gpd_quantile
 
 **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
@@ -307,6 +325,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 **It fails when:** `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when `p` is 1 and the curve has no top limit (shape of 0 or above).
 
 **Method:** Inverts the GPD cumulative formula.
+
+**Sources:** no outside source. Method: docs/methods/gpd.md#gpd_quantile.
 
 ## Means and variances
 
@@ -331,6 +351,8 @@ These functions tell you the average and the spread of a curve that you already 
 
 **Method:** Evaluates the closed formula for the GEV mean, which uses the gamma function.
 
+**Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gev_mean. The source is not checked yet.
+
 ### gev_variance
 
 **In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
@@ -349,6 +371,8 @@ These functions tell you the average and the spread of a curve that you already 
 **It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite.
 
 **Method:** Evaluates the closed formula for the GEV variance, which uses the gamma function.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gev_variance. The source is not checked yet.
 
 ### gpd_mean
 
@@ -369,6 +393,8 @@ These functions tell you the average and the spread of a curve that you already 
 
 **Method:** Evaluates the closed formula `loc + scale / (1 - shape)`.
 
+**Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gpd_mean. The source is not checked yet.
+
 ### gpd_variance
 
 **In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
@@ -387,6 +413,8 @@ These functions tell you the average and the spread of a curve that you already 
 **It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite.
 
 **Method:** Evaluates the closed formula for the GPD variance.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gpd_variance. The source is not checked yet.
 
 ## L-moments
 
@@ -411,6 +439,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 
 **Method:** Evaluates the closed formulas for the GEV L-moments.
 
+**Sources:** hosking1990 (read: none). Method: docs/methods/lmoments.md#gev_l_moments. The source is not checked yet.
+
 ### gpd_l_moments
 
 **In plain words:** Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
@@ -430,6 +460,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 
 **Method:** Evaluates the closed formulas for the GPD L-moments.
 
+**Sources:** hosking1990 (read: none). Method: docs/methods/lmoments.md#gpd_l_moments. The source is not checked yet.
+
 ### sample_l_moments
 
 **In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
@@ -446,6 +478,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 **It fails when:** `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when all values are equal.
 
 **Method:** Computes the sample L-moments from weighted sums of the sorted data.
+
+**Sources:** hosking1990 (read: none). Method: docs/methods/sample.md#sample_l_moments. The source is not checked yet.
 
 ## Fitting a curve to data
 
@@ -468,6 +502,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **Method:** Matches the sample L-moments to the curve L-moments (probability-weighted moments).
 
+**Sources:** hosking1985 (read: none). Method: docs/methods/pwm_fit.md#gev_fit_pwm. The source is not checked yet.
+
 ### gpd_fit_pwm
 
 **In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
@@ -486,6 +522,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **Method:** Matches the sample L-moments of the excesses to the curve L-moments (probability-weighted moments).
 
+**Sources:** hosking1987 (read: none). Method: docs/methods/pwm_fit.md#gpd_fit_pwm. The source is not checked yet.
+
 ### gev_fit_mle
 
 **In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
@@ -502,6 +540,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 **It fails when:** `data` has fewer than 3 values or has a value that is not finite. It also fails when all values are equal, or when the search does not converge.
 
 **Method:** Maximum likelihood, with a numerical search.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/gev_mle.md#gev_fit_mle. The source is not checked yet.
 
 ### gpd_fit_mle
 
@@ -520,6 +560,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 **It fails when:** `threshold` is not finite, `data` has fewer than 3 values or has a value that is not finite, or a value is below the threshold. It also fails when all values are equal, or when the search does not converge.
 
 **Method:** Maximum likelihood, with a numerical search.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/gpd_mle.md#gpd_fit_mle. The source is not checked yet.
 
 ## Log-likelihood scores
 
@@ -545,6 +587,8 @@ A log-likelihood is a score of how well a curve fits your data. Use it to compar
 
 **Method:** Adds up the log density of each value.
 
+**Sources:** no outside source. Method: docs/methods/likelihood.md#gev_log_likelihood.
+
 ### gpd_log_likelihood
 
 **In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
@@ -564,6 +608,8 @@ A log-likelihood is a score of how well a curve fits your data. Use it to compar
 **It fails when:** `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is below the threshold or beyond the top limit of the curve.
 
 **Method:** Adds up the log density of each value.
+
+**Sources:** no outside source. Method: docs/methods/likelihood.md#gpd_log_likelihood.
 
 ## Return levels
 
@@ -593,6 +639,8 @@ The curve is the one of the example at the top of the page. The tail area is dra
 
 **Method:** Takes the quantile at `1 - 1 / period`.
 
+**Sources:** coles2001 (read: none). Method: docs/methods/return_level.md#gev_return_level. The source is not checked yet.
+
 ### gpd_return_level
 
 **In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
@@ -613,6 +661,8 @@ The curve is the one of the example at the top of the page. The tail area is dra
 **It fails when:** An input is not valid. It also fails when `period` times `rate` is below 1, because the level would be below the threshold.
 
 **Method:** Evaluates the GPD quantile for the chance `1 / (period * rate)`.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/return_level.md#gpd_return_level. The source is not checked yet.
 
 ## Mean excess
 
@@ -636,6 +686,8 @@ The mean excess helps you to choose a threshold.
 
 **Method:** Averages `x - threshold` over the values above the threshold.
 
+**Sources:** no outside source. Method: docs/methods/threshold.md#mean_excess.
+
 ### gpd_mean_excess
 
 **In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
@@ -655,6 +707,8 @@ The mean excess helps you to choose a threshold.
 **It fails when:** An input is not finite, `scale` is 0 or below, or `level` is below `threshold`. It also fails when `shape` is 1 or above, or when the curve has no values above `level`.
 
 **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
+
+**Sources:** coles2001 (read: none). Method: docs/methods/threshold.md#gpd_mean_excess. The source is not checked yet.
 
 ## Numbers with an uncertainty
 

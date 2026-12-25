@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (not read)"
+    work: coles2001
     locator: "missing"
     read: none
   - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genpareto.fit with floc"
