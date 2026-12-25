@@ -55,9 +55,7 @@ type singleForm struct {
 }
 
 func singleForms() map[string]singleForm {
-	three := func(f func(a, b, c float64) (float64, error)) func([]float64) (float64, error) {
-		return threeParams(f)
-	}
+	three := threeParams
 	four := func(f func(a, b, c, d float64) (float64, error)) func([]float64) (float64, error) {
 		return func(v []float64) (float64, error) { return f(v[0], v[1], v[2], v[3]) }
 	}

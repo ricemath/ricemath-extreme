@@ -1,6 +1,9 @@
 package extreme
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // Native derivatives of the GEV moments, L-moments, L-kurtosis and return-level forms, ported
 // from the evaluation functions of src/extreme_u.rs (part 1 of the remaining functions).
@@ -273,7 +276,8 @@ type GradientU struct{ First, Scale, Shape Result }
 
 // multiErr drops the Unavailable error: a field carries its own reason.
 func multiErr(err error) error {
-	if _, ok := err.(*UnavailableError); ok {
+	var un *UnavailableError
+	if errors.As(err, &un) {
 		return nil
 	}
 	return err
@@ -310,7 +314,8 @@ func threePropagate(names []string, values, sds []float64, corr [][]float64, out
 		res, err := runPropagate(names, values, sds, corr, o)
 		r[k] = res
 		if first == nil && res.Err != nil {
-			if _, un := res.Err.(*UnavailableError); !un {
+			var un *UnavailableError
+			if !errors.As(res.Err, &un) {
 				first = res.Err
 			}
 		}
