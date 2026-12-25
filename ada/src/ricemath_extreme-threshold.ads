@@ -42,7 +42,8 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    --  Errors in order: Invalid_Input "data" (non-finite, unsorted), "k"
    --  (not 1 <= K < length); No_Value for a threshold <= 0 or a non-finite
    --  result.
-   function Hill_Estimator (Data : Data_Array; K : Natural) return Types.Result;
+   function Hill_Estimator
+     (Data : Data_Array; K : Natural) return Types.Result;
    --  Moment (Dekkers-Einmahl-de Haan) tail index, any sign, no unit. Errors
    --  as for Hill_Estimator; No_Value also for degenerate log moments.
    function Moment_Estimator

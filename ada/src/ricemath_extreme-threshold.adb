@@ -12,6 +12,10 @@ is
    function Check_Data (Data : Data_Array; Min_Len : Natural) return Result;
    function Check_Both
      (Data : Data_Array; Min_Len : Natural; Threshold : Real) return Result;
+   function Check_Sorted (Data : Data_Array) return Result;
+   function Log_Ratio (X, Threshold : Real) return Real;
+   function Tail_Threshold (Data : Data_Array; K : Natural) return Result;
+   function Log_Gap (A, B : Real) return Real;
 
    function Fail_Inv (Name, Reason : String) return Result
    is (Failed (Invalid (Name, Reason)));

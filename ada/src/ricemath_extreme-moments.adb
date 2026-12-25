@@ -11,6 +11,10 @@ is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
    package S is new Ricemath_Extreme.Special (Real);
    use Types;
+   function Log64 (X : Long_Float) return Long_Float;
+   function A_Term (Xi, C : Real) return Real;
+   function Shape_Check (Shape : Real) return Result;
+   function Gev_L_Kurtosis_Series (Shape : Real) return Real;
    function Finite (X : Real) return Result
    is (if M.Is_Finite (X)
        then Success (X)

@@ -12,6 +12,8 @@ is
    package S is new Ricemath_Extreme.Special (Real);
    package Mo is new Ricemath_Extreme.Moments (Real);
    use Types;
+   function Delta_H (U : Real) return Real;
+   function Rate_Ok (Rate : Real) return Boolean;
    function Bad (Name, Text : String) return Result
    is (Failed (Invalid (Name, Text)));
    function From (R : Mo.Types.Result) return Result
