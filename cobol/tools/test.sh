@@ -11,8 +11,8 @@ export RICEMATH_EXTREME_RESULTS="${RICEMATH_EXTREME_RESULTS:-$PWD/$out/fixture_r
 build() { # name sources...
   local name=$1
   shift
-  cobc -x -free -static -Wall -Wno-others -I cobol/copy -o "$out/$name" "$@" \
-    -L "$lib" -lricemath_extreme_capi 2>&1 | grep -v -e _FORTIFY_SOURCE -e 'previous definition' || true
+  cobc -x -free -Wall -Wno-others -I cobol/copy -o "$out/$name" "$@" \
+    -L "$lib" -Q -Wl,--no-as-needed -lricemath_extreme_capi 2>&1 | grep -v -e _FORTIFY_SOURCE -e 'previous definition' || true
   test -x "$out/$name"
 }
 build replay cobol/test/replay.cob cobol/test/dispatch.cob
