@@ -887,6 +887,9 @@ cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example f
 # All tests of cobol/: the replay of every fixture row, the error test, both examples and the uncertain test.
 bash cobol/tools/test.sh
 cargo test --offline --locked ${J:-} --test cobol_uncertainty
+
+step "Go: every function with an uncertainty form in the C header has one in go/"
+cargo test --offline --locked ${J:-} --test go_uncertainty_coverage
 for block in source:cobol expected\ output:text; do
   awk -v marker="<!-- ${block%:*} of cobol/example/quickstart.cob -->" -v fence="\`\`\`${block#*:}" '
     $0 == marker { found = 1; next }

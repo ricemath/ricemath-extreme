@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - A source package without a built C library and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; they are not on PyPI yet.
 
+## Go, not released yet
+
+- A `U` and a `Propagate` function for every function with an uncertainty form in the C header. A test in the gate fails when one is missing.
+
 ## Ada, not released yet
 
 - Measured (uncertainty) forms for `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Period`, `Gpd_Return_Period`, `Gev_L_Moments`, `Gpd_L_Moments`, `Gev_Return_Level_Gradient` and `Gpd_Return_Level_Gradient`. Every function with an uncertainty form in the C header now has one in Ada. The test `tests/ada_uncertainty_coverage.rs` in the gate checks this, and the generator check is in the gate. `docs/ada.md` has the new sections and an example.

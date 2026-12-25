@@ -271,3 +271,10 @@ The bit snapshot generator is separate from this mathematical audit.
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
+
+## Go
+
+Go has a `U` function and a `Propagate` function for every function of the C header that has an
+uncertainty form (the `_f32` form counts with its f64 form). `tests/go_uncertainty_coverage.rs`
+reads the header and `go/` at run time, runs in the gate, and fails when one is missing. Its list
+of functions that cannot have a Go form is empty.

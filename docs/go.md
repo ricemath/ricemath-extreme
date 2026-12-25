@@ -187,4 +187,25 @@ if err != nil {
 fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
 ```
 
+Every function that has an uncertainty form in the C header has a `U` function and a `Propagate` function in Go: `GevPdf`, `GevLnPdf`, `GevCdf`, `GevSf`, `GevQuantile`, `GevMean`, `GevVariance`, `GevLKurtosis`, `GevLMoments`, `GevReturnLevel`, `GevReturnPeriod`, `GevReturnLevelGradient`, and the same for `Gpd` (with `GpdMeanExcess` in addition). A coverage test in the gate (`tests/go_uncertainty_coverage.rs`) fails when one is missing.
+
+A second example, plain call and `GpdMeanU`:
+
+```go
+mean, err := extreme.GpdMean(0.5, 1.5, 0.2)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.6g\n", mean)
+r, err := extreme.GpdMeanU(
+	extreme.Measured{Value: 0.5, StdDev: 0.01},
+	extreme.Measured{Value: 1.5, StdDev: 0.01},
+	extreme.Measured{Value: 0.2, StdDev: 0.01},
+)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
+```
+
 The tests replay `tests/data/uncertain_reference.tsv` for the ten distribution functions: value, standard deviation and gradient.
