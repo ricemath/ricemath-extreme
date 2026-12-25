@@ -27,12 +27,14 @@ def test_import_keeps_gil_state() -> None:
         [
             sys.executable,
             "-c",
-            "import sys\n"
-            "check = getattr(sys, '_is_gil_enabled', None)\n"
-            "before = check() if check else None\n"
-            "import pyrmathextreme\n"
-            "after = check() if check else None\n"
-            "assert not (before is False and after is not False), (before, after)\n",
+            (
+                "import sys\n"
+                "check = getattr(sys, '_is_gil_enabled', None)\n"
+                "before = check() if check else None\n"
+                "import pyrmathextreme\n"
+                "after = check() if check else None\n"
+                "assert not (before is False and after is not False), (before, after)\n"
+            ),
         ],
         capture_output=True,
         text=True,
