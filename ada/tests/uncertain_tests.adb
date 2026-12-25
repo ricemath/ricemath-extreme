@@ -1,4 +1,5 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures;         use Fixtures;
 with Ricemath_Extreme; use Ricemath_Extreme;
@@ -10,7 +11,6 @@ package body Uncertain_Tests
 is
    package Mo is new Ricemath_Extreme.Moments (Long_Float);
    package Rl is new Ricemath_Extreme.Return_Level (Long_Float);
-   package T renames Mo.Types;
    use Ada.Numerics.Long_Elementary_Functions;
 
    Rho     : constant Long_Float := 0.3;
@@ -177,7 +177,8 @@ is
          declare
             Got : constant Rl.Types.Measured_Results :=
               (if Gev
-               then Rl.Gev_Return_Level_Gradient (Y (1), Y (2), Y (3), Y (4), C)
+               then
+                 Rl.Gev_Return_Level_Gradient (Y (1), Y (2), Y (3), Y (4), C)
                else Rl.Gpd_Return_Level_Gradient
                       (Y (1), Y (2), Y (3), Y (4), Y (5), C));
          begin
@@ -200,8 +201,10 @@ is
       return V;
    end Inputs_Of;
 
-   procedure Check (Item : Out_Rec; G : Real_Array; Corr : Boolean; What : String);
-   procedure Check (Item : Out_Rec; G : Real_Array; Corr : Boolean; What : String)
+   procedure Check
+     (Item : Out_Rec; G : Real_Array; Corr : Boolean; What : String);
+   procedure Check
+     (Item : Out_Rec; G : Real_Array; Corr : Boolean; What : String)
    is
       S : constant Real_Array (G'Range) := [others => 0.01];
    begin
@@ -245,15 +248,18 @@ is
                          (Got.Nominal, V (2), V (3), V (4), V (5)));
             begin
                Assert
-                 (B.Ok and then abs (B.Value - V (1)) <= 1.0E-8 * (1.0 + abs V (1)),
+                 (B.Ok
+                  and then abs (B.Value - V (1)) <= 1.0E-8 * (1.0 + abs V (1)),
                   Name & ": inverts the return level");
             end;
          end if;
       end;
    end One_Output;
 
-   procedure Three_Outputs (Data : Table; R : Row; Name : String; N : Positive);
-   procedure Three_Outputs (Data : Table; R : Row; Name : String; N : Positive)
+   procedure Three_Outputs
+     (Data : Table; R : Row; Name : String; N : Positive);
+   procedure Three_Outputs
+     (Data : Table; R : Row; Name : String; N : Positive)
    is
       Mom  : constant Boolean := Name'Length = 6;
       Stem : constant String := Name (Name'First .. Name'Last - 1);
@@ -297,9 +303,36 @@ is
       Assert (abs (L (1).Nominal - Avg.Value) <= 1.0E-12, "l1 = mean");
    end Same_Values;
 
+   --  The reference has a comment header and rows of different width, so
+   --  each line is split alone and kept as a row.
+   function Read_Plain (Path : String) return Table;
+   function Read_Plain (Path : String) return Table is
+      File   : Ada.Text_IO.File_Type;
+      Result : Table;
+      N      : Positive := 1;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            One  : Table;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Add_Line (One, Line, N);
+               if not One.Columns.Is_Empty then
+                  Result.Rows.Append (One.Columns);
+               end if;
+            end if;
+            N := N + 1;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Result;
+   end Read_Plain;
+
    procedure Replay;
    procedure Replay is
-      Data : constant Table := Read ("tests/data/uncertain_reference.tsv");
+      Data : constant Table := Read_Plain ("tests/data/uncertain_reference.tsv");
    begin
       for R of Data.Rows loop
          declare
