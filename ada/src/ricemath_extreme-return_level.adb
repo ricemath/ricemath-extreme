@@ -140,8 +140,10 @@ is
       end if;
       Lm := M.Ln (Mm);
       U := Shape * Lm;
-      G := [Scale * M.Exp (U) / Rate, Lm * S.Exprel (U),
-            Scale * Lm * Lm * Delta_H (U)];
+      G :=
+        [Scale * M.Exp (U) / Rate,
+         Lm * S.Exprel (U),
+         Scale * Lm * Lm * Delta_H (U)];
       for C of G loop
          if not M.Is_Finite (C) then
             return

@@ -115,17 +115,16 @@ is
    end Shape_Check;
    --  Series of the numerator for abs Shape <= 1, as in the Rust code.
    function Gev_L_Kurtosis_Series (Shape : Real) return Real is
-      Ln2    : constant Real := M.Ln (2.0);
-      Ln3    : constant Real := M.Ln (3.0);
-      Ln4    : constant Real := 2.0 * Ln2;
-      Num    : Real :=
-        Real (6.0 * Log64 (2.0) - 10.0 * Log64 (1.5));
-      N      : Real;
-      Sp     : Real := 1.0;
-      Fact   : Real := 1.0;
-      P2     : Real := Ln2;
-      P3     : Real := Ln3;
-      P4     : Real := Ln4;
+      Ln2  : constant Real := M.Ln (2.0);
+      Ln3  : constant Real := M.Ln (3.0);
+      Ln4  : constant Real := 2.0 * Ln2;
+      Num  : Real := Real (6.0 * Log64 (2.0) - 10.0 * Log64 (1.5));
+      N    : Real;
+      Sp   : Real := 1.0;
+      Fact : Real := 1.0;
+      P2   : Real := Ln2;
+      P3   : Real := Ln3;
+      P4   : Real := Ln4;
    begin
       for Step in 2 .. 24 loop
          N := Real (Step);
@@ -162,8 +161,7 @@ is
       end if;
       return
         Finite
-          ((1.0 + Shape) * (2.0 + Shape)
-           / ((3.0 - Shape) * (4.0 - Shape)));
+          ((1.0 + Shape) * (2.0 + Shape) / ((3.0 - Shape) * (4.0 - Shape)));
    end Gpd_L_Kurtosis;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    package Support is new Ricemath_Extreme.Measured_Support (Real, Types);

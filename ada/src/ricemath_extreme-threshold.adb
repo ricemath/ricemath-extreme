@@ -277,8 +277,7 @@ is
          else M.Ln (A * 0.5 - B * 0.5) + M.Ln (2.0));
    end Log_Gap;
 
-   function Pickands_Estimator
-     (Data : Data_Array; K : Natural) return Result
+   function Pickands_Estimator (Data : Data_Array; K : Natural) return Result
    is
       Checked : Result := Check_Data (Data, 0);
    begin
