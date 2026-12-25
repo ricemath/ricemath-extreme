@@ -4,6 +4,12 @@ with Ricemath_Extreme.Float_Helpers;
 package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
    package H is new Ricemath_Extreme.Float_Helpers (Real);
 
+   --  Forward declarations: the helpers are private to the body.
+   function A_Factor (C, Xi : Real) return Real;
+   function Tau3 (Xi : Real) return Real;
+   function Sorted_Finite (Data : Data_Array) return Boolean;
+   function Fail (E : Error) return Fit_Result;
+
    --  a(c) = ln(c) * exprel(xi ln c): (c^xi - 1) / xi, ln(c) at xi = 0.
    function A_Factor (C, Xi : Real) return Real is
       Ln_C : constant Real := H.Ln (C);
