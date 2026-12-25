@@ -110,6 +110,40 @@ Array outputs spill horizontally in Excel versions with dynamic arrays; reserve
 sufficient empty cells (or enter an array formula in older desktop versions).
 See [the C API](c-api.md) for core input and support rules.
 
+### Uncertainty
+
+Existing formulas do not change. For each function that has an uncertain form, the XLL also registers a name with `_U` at the end. The same name cannot work, because a cell holds one number. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+
+The result is a row of value, std_dev and note, with one row for each output. The note cell is empty or holds the `near_limit` warning with the input name. An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell. A negative, infinite or NaN standard deviation gives `#NUM!`. The value has the same bits as the plain function. The [Excel page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) has a plain and a `_U` formula side by side.
+
+| Excel name | Arguments | C function |
+|---|---|---|
+| `EXTREME.GEV_PDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_pdf_u` |
+| `EXTREME.GEV_LN_PDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_ln_pdf_u` |
+| `EXTREME.GEV_CDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_cdf_u` |
+| `EXTREME.GEV_SF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_sf_u` |
+| `EXTREME.GEV_QUANTILE_U` | p, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_quantile_u` |
+| `EXTREME.GPD_PDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_pdf_u` |
+| `EXTREME.GPD_LN_PDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_ln_pdf_u` |
+| `EXTREME.GPD_CDF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_cdf_u` |
+| `EXTREME.GPD_SF_U` | x, loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_sf_u` |
+| `EXTREME.GPD_QUANTILE_U` | p, loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_quantile_u` |
+| `EXTREME.GEV_MEAN_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_mean_u` |
+| `EXTREME.GEV_VARIANCE_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_variance_u` |
+| `EXTREME.GPD_MEAN_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_mean_u` |
+| `EXTREME.GPD_VARIANCE_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_variance_u` |
+| `EXTREME.GEV_L_KURTOSIS_U` | shape, then a standard deviation for each | `rm_extreme_gev_l_kurtosis_u` |
+| `EXTREME.GPD_L_KURTOSIS_U` | shape, then a standard deviation for each | `rm_extreme_gpd_l_kurtosis_u` |
+| `EXTREME.GEV_RETURN_LEVEL_U` | period, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_return_level_u` |
+| `EXTREME.GPD_RETURN_LEVEL_U` | period, rate, threshold, scale, shape, then a standard deviation for each | `rm_extreme_gpd_return_level_u` |
+| `EXTREME.GEV_RETURN_PERIOD_U` | level, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_return_period_u` |
+| `EXTREME.GPD_RETURN_PERIOD_U` | level, rate, threshold, scale, shape, then a standard deviation for each | `rm_extreme_gpd_return_period_u` |
+| `EXTREME.GPD_MEAN_EXCESS_U` | level, threshold, scale, shape, then a standard deviation for each | `rm_extreme_gpd_mean_excess_u` |
+| `EXTREME.GEV_L_MOMENTS_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_l_moments_u` |
+| `EXTREME.GPD_L_MOMENTS_U` | loc, scale, shape, then a standard deviation for each | `rm_extreme_gpd_l_moments_u` |
+| `EXTREME.GEV_RETURN_LEVEL_GRADIENT_U` | period, loc, scale, shape, then a standard deviation for each | `rm_extreme_gev_return_level_gradient_u` |
+| `EXTREME.GPD_RETURN_LEVEL_GRADIENT_U` | period, rate, threshold, scale, shape, then a standard deviation for each | `rm_extreme_gpd_return_level_gradient_u` |
+
 ## Errors
 
 `#NUM!` means invalid numeric input or no finite value: for example a nonpositive
