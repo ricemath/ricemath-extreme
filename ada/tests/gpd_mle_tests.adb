@@ -8,7 +8,7 @@ package body Gpd_Mle_Tests
 is
    generic
       type Real is digits <>;
-      Path         : String;
+      Path : String;
       Profile_Path : String;
    package Precision_Tests is
       procedure Run;
@@ -46,32 +46,37 @@ is
                   D    : constant G.Real_Array := Sample (Samples, Name);
                   F    : constant G.Profile_Result :=
                     G.Gpd_Profile_Log_Likelihood
-                      (D, Real (Number (Field (R, 3))),
+                      (D,
+                       Real (Number (Field (R, 3))),
                        Real (Number (Field (R, 4))));
                begin
                   if Field (R, 5) = "-" then
                      Assert (F.Ok, Profile_Path & ": " & Name & " failed");
                      declare
-                        Pair       : constant String := Field (R, 6);
-                        Comma      : constant Natural :=
+                        Pair        : constant String := Field (R, 6);
+                        Comma       : constant Natural :=
                           Ada.Strings.Fixed.Index (Pair, ",");
-                        Want_Scale : constant Real :=
+                        Want_Scale  : constant Real :=
                           Real (Number (Pair (Pair'First .. Comma - 1)));
-                        Want_Ll    : constant Real :=
+                        Want_Ll     : constant Real :=
                           Real (Number (Pair (Comma + 1 .. Pair'Last)));
-                        Scale_Pair : constant String := Field (R, 7);
+                        Scale_Pair  : constant String := Field (R, 7);
                         Scale_Comma : constant Natural :=
                           Ada.Strings.Fixed.Index (Scale_Pair, ",");
-                        C9_Scale   : constant Real :=
-                          Real (Number
-                            (Scale_Pair (Scale_Pair'First .. Scale_Comma - 1)));
-                        C9_Ll      : constant Real :=
-                          Real (Number
-                            (Scale_Pair (Scale_Comma + 1 .. Scale_Pair'Last)));
-                        K          : constant Real :=
+                        C9_Scale    : constant Real :=
+                          Real
+                            (Number
+                               (Scale_Pair
+                                  (Scale_Pair'First .. Scale_Comma - 1)));
+                        C9_Ll       : constant Real :=
+                          Real
+                            (Number
+                               (Scale_Pair
+                                  (Scale_Comma + 1 .. Scale_Pair'Last)));
+                        K           : constant Real :=
                           Real (Number (Field (R, 8))) * Real'Model_Epsilon;
-                        Tol_Scale  : constant Real := K * C9_Scale;
-                        Tol_Ll     : constant Real := K * C9_Ll;
+                        Tol_Scale   : constant Real := K * C9_Scale;
+                        Tol_Ll      : constant Real := K * C9_Ll;
                      begin
                         Assert
                           (abs (F.Scale - Want_Scale) <= Tol_Scale,
@@ -82,8 +87,7 @@ is
                      end;
                   else
                      Assert
-                       (not F.Ok,
-                        Profile_Path & ": " & Name & " must fail");
+                       (not F.Ok, Profile_Path & ": " & Name & " must fail");
                   end if;
                   Count := Count + 1;
                end;
@@ -101,7 +105,8 @@ is
                   D    : constant G.Real_Array := Sample (Samples, Name);
                   F    : constant G.Interval_Result :=
                     G.Gpd_Shape_Profile_Interval
-                      (D, Real (Number (Field (R, 3))),
+                      (D,
+                       Real (Number (Field (R, 3))),
                        Real (Number (Field (R, 4))));
                begin
                   if Field (R, 5) = "-" then
@@ -131,8 +136,8 @@ is
                      end;
                   else
                      Assert
-                       (not F.Ok, Profile_Path & ": " & Name
-                        & " interval must fail");
+                       (not F.Ok,
+                        Profile_Path & ": " & Name & " interval must fail");
                   end if;
                   Count := Count + 1;
                end;
@@ -141,8 +146,7 @@ is
          Assert (Count > 0, "gpd_shape_profile_interval row count");
          declare
             Bad : constant G.Profile_Result :=
-              G.Gpd_Profile_Log_Likelihood
-                ([0.0, 1.0, 2.0, 3.0], 0.0, -1.0);
+              G.Gpd_Profile_Log_Likelihood ([0.0, 1.0, 2.0, 3.0], 0.0, -1.0);
          begin
             Assert (not Bad.Ok, "gpd_profile invalid shape must fail");
          end;
@@ -187,10 +191,13 @@ is
    end Precision_Tests;
    package Cases64 is new
      Precision_Tests
-       (Long_Float, "tests/fixtures/values.tsv", "tests/data/gpd_profile.tsv");
+       (Long_Float,
+        "tests/fixtures/values.tsv",
+        "tests/data/gpd_profile.tsv");
    package Cases32 is new
      Precision_Tests
-       (Float, "tests/fixtures/values_f32.tsv",
+       (Float,
+        "tests/fixtures/values_f32.tsv",
         "tests/data/gpd_profile_f32.tsv");
    procedure Run is
    begin
