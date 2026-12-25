@@ -406,7 +406,7 @@ def render_all(root: Path, d: dict, fns: dict) -> dict[str, str]:
         line = (
             f"<!-- bibliography -->Sources: {len(fns) - gap} of {len(fns)} listed functions "
             f"are complete and {gap} are in the gap list; "
-            "see [the bibliography](docs/pages/bibliography.md).<!-- /bibliography -->"
+            "see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->"
         )
         t = readme.read_text(encoding="utf-8")
         files["README.md"] = re.sub(
