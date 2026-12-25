@@ -19,6 +19,7 @@ is
 
    --  True when Name occurs in Text as a whole identifier.
    function Has_Word (Text, Name : String) return Boolean;
+   function Excepted (Base : String) return Boolean;
 
    function Folder_Text return String is
       use Ada.Strings.Unbounded;
@@ -73,6 +74,20 @@ is
       return False;
    end Has_Word;
 
+   --  C functions that the Ada folder does not offer, each with its reason.
+   --  error_kind: C error code to name helper; Ada reports errors as typed
+   --  results, so no code-to-name function is offered.
+   --  gev_fit_pwm, gpd_fit_pwm, gev_fit_mle: fitting functions outside the
+   --  six functions of the Ada extreme-functions task; not in Ada yet.
+   --  Any other missing C function fails the coverage test.
+   function Excepted (Base : String) return Boolean is
+   begin
+      return Base = "error_kind"
+        or else Base = "gev_fit_pwm"
+        or else Base = "gpd_fit_pwm"
+        or else Base = "gev_fit_mle";
+   end Excepted;
+
    procedure Run is
       use Ada.Strings.Unbounded;
       Text    : constant String := Folder_Text;
@@ -111,7 +126,9 @@ is
                      --  for Float; only the base name is checked.
                      if not Is_F32 then
                         Count := Count + 1;
-                        if not Has_Word (Text, Base) then
+                        if not Has_Word (Text, Base)
+                          and then not Excepted (Base)
+                        then
                            Append (Missing, " " & Base);
                         end if;
                      end if;
