@@ -173,7 +173,7 @@ is
 
       procedure Replay_Gradient is
          Data  : constant Table :=
-           Read_Plain ("tests/data/rl_delta" & Suffix & ".tsv");
+           Read ("tests/data/rl_delta" & Suffix & ".tsv");
          Count : Natural := 0;
       begin
          for R of Data.Rows loop
