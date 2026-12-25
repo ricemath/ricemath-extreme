@@ -169,6 +169,21 @@ Estimates the extremal index with the intervals method. The result is at most 1.
 ### Gpd_Return_Level_Gradient
 **In plain words:** The same for a GPD return level, with the order rate, scale, shape. Call: `function Gpd_Return_Level_Gradient (Period, Rate, Threshold, Scale, Shape : Real) return Gradient_Result` in `Ricemath_Extreme.Return_Level`. Errors as for Gpd_Return_Level. Example: `Rl.Gpd_Return_Level_Gradient (100.0, 0.1, 10.0, 1.0, 0.1)` gives `12.5892541179 2.5892541179 3.0952876845`.
 
+### Gev_Return_Period
+**In plain words:** Tells you how many blocks pass on average between two events that pass a level. It is the inverse of the return level. Call: `function Gev_Return_Period (Level, Loc, Scale, Shape : Types.Measured; Correlation : Correlation_Matrix := No_Correlation) return Types.Measured_Result` in `Ricemath_Extreme.Return_Level`. This function has only the measured form: each input has a value and a standard deviation. The result has the period, its standard deviation, the gradient and a note. Errors as for Gev_Return_Level. Example: plain, `Rl.Gev_Return_Level (100.0, 0.5, 1.5, -0.2)`; with uncertainty, `Rl.Gev_Return_Period ((4.0, 0.1), (0.5, 0.01), (1.5, 0.02), (-0.2, 0.01))`.
+
+### Gpd_Return_Period
+**In plain words:** The same for a GPD curve, in observations. Call: `function Gpd_Return_Period (Level, Rate, Threshold, Scale, Shape : Types.Measured; Correlation : Correlation_Matrix := No_Correlation) return Types.Measured_Result` in `Ricemath_Extreme.Return_Level`. Errors as for Gpd_Return_Level. Example: `Rl.Gpd_Return_Period ((12.0, 0.1), (0.1, 0.01), (10.0, 0.0), (1.0, 0.02), (0.1, 0.01))`.
+
+### Gev_L_Moments
+**In plain words:** Gives the first three L-moments of a GEV curve, with their standard deviations. Call: `function Gev_L_Moments (Loc, Scale, Shape : Types.Measured; Correlation : Correlation_Matrix := No_Correlation) return Types.Measured_Results` in `Ricemath_Extreme.Moments`. The three outputs are L1, L2 and L3, each with value, standard deviation, gradient and note. Errors as for Gev_Mean. Example: `Mo.Gev_L_Moments ((0.5, 0.01), (1.5, 0.02), (-0.2, 0.01))`.
+
+### Gpd_L_Moments
+**In plain words:** The same for a GPD curve. Call: `function Gpd_L_Moments (Loc, Scale, Shape : Types.Measured; Correlation : Correlation_Matrix := No_Correlation) return Types.Measured_Results` in `Ricemath_Extreme.Moments`. Errors as for Gpd_Mean. Example: `Mo.Gpd_L_Moments ((0.0, 0.0), (1.0, 0.02), (0.1, 0.01))`.
+
+### Uncertain inputs
+Each function that has an uncertainty form in the C header has a measured overload in Ada: Gev_Pdf, Gev_Ln_Pdf, Gev_Cdf, Gev_Sf, Gev_Quantile, the same for the GPD, Gev_Mean, Gev_Variance, Gpd_Mean, Gpd_Variance, Gev_L_Kurtosis, Gpd_L_Kurtosis, Gev_Return_Level, Gpd_Return_Level, Gev_Return_Period, Gpd_Return_Period, Gpd_Mean_Excess, Gev_L_Moments, Gpd_L_Moments, Gev_Return_Level_Gradient and Gpd_Return_Level_Gradient. Give each input as a `Types.Measured` (value, standard deviation) and, if the inputs are linked, a `Correlation_Matrix`. A plain call and a call with uncertainty: `Gev.Gev_Cdf (1.2, 0.5, 1.5, -0.7)` and `Gev.Gev_Cdf ((1.2, 0.1), (0.5, 0.0), (1.5, 0.1), (-0.7, 0.0))`. The result holds the value, the standard deviation, the gradient and the note (`Near_Limit` or `Unavailable`).
+
 ### Hill_Estimator
 **In plain words:** Estimates how heavy the upper tail is from the K largest values. Call: `function Hill_Estimator (Data : Data_Array; K : Natural) return Types.Result` in `Ricemath_Extreme.Threshold`. `Data : Data_Array` is ascending, `K` is a count of the largest values, the result has no unit. `Invalid_Input` for non-finite or unsorted data or a bad K; `No_Value` if the result is not defined. Example: for the values 1.0 to 16.0 and K 4, `Th.Hill_Estimator (D, 4)` gives `0.1862547528`.
 
