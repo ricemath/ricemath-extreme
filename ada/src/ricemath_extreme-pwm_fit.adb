@@ -46,7 +46,8 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
       Loc    : Real;
    begin
       if Data'Length < 3 or else not Sorted_Finite (Data) then
-         return Fail (Invalid ("data", "need 3 or more finite values, sorted"));
+         return Fail
+           (Invalid ("data", "need 3 or more finite values, sorted"));
       end if;
       if L (2) <= 0.0 then
          return Fail (No_Value_Error ("l2 is not positive"));
@@ -65,12 +66,14 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
          end if;
       end loop;
       Shape := (Lo + Hi) / 2.0;
-      Scale := L (2) / (H.Exp (Sp.Ln_Gamma_1p (-Shape)) * A_Factor (2.0, Shape));
+      Scale :=
+        L (2) / (H.Exp (Sp.Ln_Gamma_1p (-Shape)) * A_Factor (2.0, Shape));
       Loc := L (1) - Scale * Mo.Gamma_Mean_Term (Shape);
       if not (H.Is_Finite (Scale) and then H.Is_Finite (Loc)) then
          return Fail (No_Value_Error ("result is not finite"));
       end if;
-      return (Ok => True, Value => (Loc => Loc, Scale => Scale, Shape => Shape));
+      return
+        (Ok => True, Value => (Loc => Loc, Scale => Scale, Shape => Shape));
    end Gev_Fit_Pwm;
 
    function Gpd_Fit_Pwm
@@ -82,11 +85,13 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
          return Fail (Invalid ("threshold", "must be finite"));
       end if;
       if Data'Length < 3 or else not Sorted_Finite (Data) then
-         return Fail (Invalid ("data", "need 3 or more finite values, sorted"));
+         return Fail
+           (Invalid ("data", "need 3 or more finite values, sorted"));
       end if;
       for I in Data'Range loop
          if Data (I) < Threshold then
-            return Fail (Invalid ("data", "every value must be at least the threshold"));
+            return Fail
+              (Invalid ("data", "every value must be at least the threshold"));
          end if;
          Excess (I) := Data (I) - Threshold;
       end loop;

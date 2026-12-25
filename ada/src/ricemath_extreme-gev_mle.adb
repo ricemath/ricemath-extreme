@@ -17,6 +17,15 @@ is
       H  : Mat := [others => [others => 0.0]];
    end record;
 
+   --  Forward declarations: the helpers are private to the body.
+   function Log_Ratio (U : Real) return Real;
+   procedure Ratio_Derivatives (U, R : Real; First, Second : out Real);
+   function Evaluate
+     (Data : Real_Array; Theta : Vec) return Point;
+   procedure Direction
+     (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean);
+   function Dot (A, B : Vec) return Real;
+
    --  r(u) = ln(1 + u) / u, by its series for |u| < 1/8.
    function Log_Ratio (U : Real) return Real is
    begin

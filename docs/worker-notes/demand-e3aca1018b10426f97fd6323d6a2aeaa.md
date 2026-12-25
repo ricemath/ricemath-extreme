@@ -3,3 +3,4 @@
 - Keep scope: ada/, docs/, tests/ new coverage tests, CHANGELOG.md.
 - Run only focused tests, not the full gate.
 - Docs: removed gev_fit_mle/pwm from Ada not-list (docs/ada.md, functions.md). Next: check Ada build, add replay tests.
+- Fixed Ada style errors (gev_mle forward decls, pwm_fit line length). Next: build + add replay tests.
