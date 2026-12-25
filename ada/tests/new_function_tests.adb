@@ -94,7 +94,7 @@ is
                   else Mo.Gpd_L_Kurtosis (Arg (R, 2)));
             begin
                Assert
-                 (Matches (Field (R, 3), not Got.Ok, Got.Failure),
+                 ((if Got.Ok then Field (R, 3) = "-" else Matches (Field (R, 3), True, Got.Failure)),
                   "l_kurtosis error " & Field (R, 1) & " " & Field (R, 2));
                if Got.Ok then
                   Near (Got.Value, R, 4, 5, 6, "l_kurtosis " & Field (R, 2));
@@ -127,7 +127,7 @@ is
                         else Th.Pickands_Estimator (D, K));
                   begin
                      Assert
-                       (Matches (Field (R, Base + 1), not Got.Ok, Got.Failure),
+                       ((if Got.Ok then Field (R, Base + 1) = "-" else Matches (Field (R, Base + 1), True, Got.Failure)),
                         "tail error " & F & " " & Field (R, 2));
                      if Got.Ok then
                         Near (Got.Value, R, Base + 2, Base + 3, Base + 4,
@@ -165,7 +165,7 @@ is
                      | "gpd_return_level_gradient"
                then
                   Assert
-                    (Matches (Field (R, 9), not G.Ok, G.Failure),
+                    ((if G.Ok then Field (R, 9) = "-" else Matches (Field (R, 9), True, G.Failure)),
                      "gradient error " & F);
                   if G.Ok then
                      Near (G.Value (C + 1), R, 10, 12, 13, "gradient " & F);
