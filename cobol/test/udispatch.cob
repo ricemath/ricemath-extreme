@@ -8,17 +8,31 @@ linkage section.
    05 l-val comp-2 occurs 5.
 01 l-sds.
    05 l-sd comp-2 occurs 5.
-01 l-out.
-   05 l-out-value comp-2.
-   05 l-out-std comp-2.
-   05 l-out-note binary-long.
+01 l-outs.
+   05 l-out.
+      10 l-out-value comp-2.
+      10 l-out-std comp-2.
+      10 l-out-note binary-long.
+      10 filler binary-long.
+   05 l-out2.
+      10 filler comp-2.
+      10 filler comp-2.
+      10 filler binary-long.
+      10 filler binary-long.
+   05 l-out3.
+      10 filler comp-2.
+      10 filler comp-2.
+      10 filler binary-long.
+      10 filler binary-long.
+01 l-nout binary-long.
 01 l-grad.
-   05 l-g comp-2 occurs 5.
+   05 l-g comp-2 occurs 15.
 01 l-detail pic x(200).
 01 l-status binary-long.
-procedure division using l-name l-vals l-sds l-out l-grad l-detail l-status.
+procedure division using l-name l-vals l-sds l-outs l-grad l-detail l-status l-nout.
 main.
     move -1 to l-status
+    move 1 to l-nout
     evaluate function trim(l-name)
     when "gev_pdf"
         call "rm_extreme_gev_pdf_propagate" using by reference l-vals l-sds
@@ -87,6 +101,42 @@ main.
     when "gpd_mean_excess"
         call "rm_extreme_gpd_mean_excess_propagate" using by reference l-vals l-sds
             omitted l-out l-grad l-detail returning l-status
+        end-call
+    when "gev_l_kurtosis"
+        call "rm_extreme_gev_l_kurtosis_propagate" using by reference l-vals l-sds
+            omitted l-out l-grad l-detail returning l-status
+        end-call
+    when "gpd_l_kurtosis"
+        call "rm_extreme_gpd_l_kurtosis_propagate" using by reference l-vals l-sds
+            omitted l-out l-grad l-detail returning l-status
+        end-call
+    when "gev_return_period"
+        call "rm_extreme_gev_return_period_propagate" using by reference l-vals l-sds
+            omitted l-out l-grad l-detail returning l-status
+        end-call
+    when "gpd_return_period"
+        call "rm_extreme_gpd_return_period_propagate" using by reference l-vals l-sds
+            omitted l-out l-grad l-detail returning l-status
+        end-call
+    when "gev_l_moments"
+        move 3 to l-nout
+        call "rm_extreme_gev_l_moments_propagate" using by reference l-vals l-sds
+            omitted l-out l-out2 l-out3 l-grad l-detail returning l-status
+        end-call
+    when "gpd_l_moments"
+        move 3 to l-nout
+        call "rm_extreme_gpd_l_moments_propagate" using by reference l-vals l-sds
+            omitted l-out l-out2 l-out3 l-grad l-detail returning l-status
+        end-call
+    when "gev_return_level_gradient"
+        move 3 to l-nout
+        call "rm_extreme_gev_return_level_gradient_propagate" using by reference l-vals l-sds
+            omitted l-out l-out2 l-out3 l-grad l-detail returning l-status
+        end-call
+    when "gpd_return_level_gradient"
+        move 3 to l-nout
+        call "rm_extreme_gpd_return_level_gradient_propagate" using by reference l-vals l-sds
+            omitted l-out l-out2 l-out3 l-grad l-detail returning l-status
         end-call
     end-evaluate
     goback.

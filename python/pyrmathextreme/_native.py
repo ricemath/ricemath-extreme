@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ PREFIX = "rm_extreme_"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is not at the environment path, in _lib/ or in the build directory."""
+    """The C library is not at the environment path, in _lib/, in the build folder or the module."""
 
 
 class Detail(ctypes.Structure):
@@ -112,9 +113,24 @@ def _wheel_path() -> Path:
     return Path(__file__).resolve().parent / "_lib" / library_name()
 
 
+def _package_dir() -> Path:
+    return Path(__file__).resolve().parent
+
+
 def _default_path() -> Path:
     root = Path(__file__).resolve().parents[2]
     return root / "target" / "release" / library_name()
+
+
+def _module_path() -> Path | None:
+    """Return the file of the pyo3 module (found, not imported), or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin or not Path(spec.origin).is_file():
+        return None
+    return Path(spec.origin)
 
 
 def _find() -> Path:
@@ -124,15 +140,20 @@ def _find() -> Path:
             return path
         msg = (
             f"no C library at {path} (from {ENV}); unset {ENV} to use "
-            f"{_wheel_path()} (installed wheel) or {_default_path()} (cargo build)"
+            f"{_wheel_path()} (installed wheel), {_default_path()} (cargo build) "
+            f"or the pyo3 module file ({_module_path()})"
         )
         raise LibraryNotFoundError(msg)
     for path in (_wheel_path(), _default_path()):
         if path.is_file():
             return path
+    module = _module_path()
+    if module is not None:
+        return module
     msg = (
         f"no C library: set {ENV} to a file, install the pyrmathextreme wheel "
-        f"({_wheel_path()}), or build {_default_path()}"
+        f"({_wheel_path()}), build {_default_path()}, or install a build "
+        f"whose pyo3 module file ({_package_dir() / '_native_pyo3.*'}) holds the C functions"
     )
     raise LibraryNotFoundError(msg)
 
@@ -141,7 +162,7 @@ def load() -> ctypes.CDLL:
     """Load the C library and declare every function.
 
     Order: the file named by RICEMATH_EXTREME_LIB, then _lib/ next to this module
-    (installed wheel), then target/release/ of the checkout.
+    (installed wheel), then target/release/ of the checkout, then the file of the pyo3 module.
     """
     path = _find()
     lib = ctypes.CDLL(str(path))

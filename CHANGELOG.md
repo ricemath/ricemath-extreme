@@ -2,13 +2,23 @@
 
 This file lists what is new in each release, newest first.
 
+## Python, not released yet
+
+- A source package without a built C library and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; they are not on PyPI yet.
+
+## Go, not released yet
+
+- A `U` and a `Propagate` function for every function with an uncertainty form in the C header. A test in the gate fails when one is missing.
+
 ## Ada, not released yet
 
+- Measured (uncertainty) forms for `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Period`, `Gpd_Return_Period`, `Gev_L_Moments`, `Gpd_L_Moments`, `Gev_Return_Level_Gradient` and `Gpd_Return_Level_Gradient`. Every function with an uncertainty form in the C header now has one in Ada. The test `tests/ada_uncertainty_coverage.rs` in the gate checks this, and the generator check is in the gate. `docs/ada.md` has the new sections and an example.
 - Seven new functions: `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Level_Gradient`, `Gpd_Return_Level_Gradient`, `Hill_Estimator`, `Moment_Estimator` and `Pickands_Estimator`, with tests against the reference data and a section each on `docs/ada.md`.
 
 ## COBOL, not released yet
 
-- New copybook `rmuncert.cpy` with a `-U` entry for 17 functions (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
+- The gate builds and runs every test and example of `cobol/`, and a missing `cobc` is an error. `cobol/README.md` is now a user page with the install steps, one example with its output, how to read an error and each function.
+- New copybook `rmuncert.cpy` with a `-U` entry for 25 functions (all functions with a C `_propagate` form; a coverage test in `tests/cobol_uncertainty.rs` reads the header and fails on a missing entry) (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
 
 ## Fortran, not released yet
 

@@ -26,3 +26,23 @@ func Example_plainAndUncertain() {
 	// plain: 0.318759
 	// uncertain: 0.318759, std_dev > 0: true
 }
+
+func Example_plainAndUncertainMean() {
+	mean, err := extreme.GpdMean(0.5, 1.5, 0.2)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("plain: %.6g\n", mean)
+	r, err := extreme.GpdMeanU(
+		extreme.Measured{Value: 0.5, StdDev: 0.01},
+		extreme.Measured{Value: 1.5, StdDev: 0.01},
+		extreme.Measured{Value: 0.2, StdDev: 0.01},
+	)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
+	// Output:
+	// plain: 2.375
+	// uncertain: 2.375, std_dev > 0: true
+}

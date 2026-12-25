@@ -1,21 +1,612 @@
-# COBOL: `ricemath_extreme` through the C library
+# ricemath-extreme for COBOL
 
-COBOL calls the C library with `CALL ... USING BY VALUE ... BY REFERENCE`. The copybooks in
-`cobol/copy/` hold the status codes, the error detail and the result layouts. They are generated
-by `python3 -I cobol/tools/gen.py` from the C header.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-extreme/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-extreme/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-extreme/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-extreme/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-extreme/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/under-construction.md#vb)
 
-## Plain use
+## What the library does
 
-Read `cobol/example/quickstart.cob`. Copy `rmconst` and `rmdetail`, call a function, test the
-status, and read the field and reason of `rm-extreme-error-detail` when it is not `RM-EXTREME-OK`.
+Some events are rare but large: a flood, a storm gust, a day of heavy rain.
+This library fits a curve to your measured data.
+Then it uses the curve to give you numbers about the rare events, such as the 100-year flood.
+COBOL calls the C library with `CALL ... USING BY VALUE ... BY REFERENCE`.
+The copybooks in `cobol/copy/` give the status codes, the error detail and the result layouts.
 
-```cobol
-call "rm_extreme_gev_return_level" using by value period loc scale shape
-    by reference level rm-extreme-error-detail returning rc
-end-call
+[Source folder](https://github.com/ricemath/ricemath-extreme/tree/main/cobol)
+
+## Install
+
+You need GnuCOBOL 3 or later (`cobc`), and Rust with `cargo`.
+First get the source and build the C library:
+
+```sh
+git clone https://github.com/ricemath/ricemath-extreme
+cd ricemath-extreme
+cargo build --release -p ricemath-extreme-capi
 ```
 
-Build: `cobc -x -free -I cobol/copy quickstart.cob -lricemath_extreme_capi`.
+Then tell the compiler and the system where the C library is, build the example and run it:
+
+```sh
+export LIBRARY_PATH="$PWD/target/release"
+export LD_LIBRARY_PATH="$PWD/target/release"
+cobc -x -free -I cobol/copy -o quickstart cobol/example/quickstart.cob -lricemath_extreme_capi
+./quickstart
+```
+
+In your own program, write `copy rmconst.` and `copy rmdetail.` in `working-storage section`.
+Build it with `-I` and the path of the `cobol/copy` folder.
+
+## Example
+
+This program calculates the level that one block in 100 passes.
+If each block is one year, this is the 100-year level.
+It checks the result: the chance to pass this level is 1 in 100.
+Then it makes a mistake on purpose, to show an error.
+
+<!-- source of cobol/example/quickstart.cob -->
+```cobol
+identification division.
+program-id. quickstart.
+data division.
+working-storage section.
+copy rmconst.
+copy rmdetail.
+01 loc comp-2 value 10.
+01 scale comp-2 value 2.
+01 shape comp-2 value 0.1.
+01 period comp-2 value 100.
+01 level comp-2.
+01 chance comp-2.
+01 bad-scale comp-2 value -2.
+01 x comp-2 value 12.
+01 rc binary-long.
+01 ptr usage pointer.
+01 shown pic -(5)9.9(6).
+01 kind-word pic x(32).
+01 field-word pic x(32).
+linkage section.
+01 name-txt pic x(64).
+
+procedure division.
+main.
+    *> The level that one block in 100 passes, then the chance to pass it.
+    call "rm_extreme_gev_return_level" using by value period loc scale shape
+        by reference level rm-extreme-error-detail returning rc
+    end-call
+    if rc not = RM-EXTREME-OK
+        display "return level failed"
+        stop run returning 1
+    end-if
+    call "rm_extreme_gev_sf" using by value level loc scale shape
+        by reference chance rm-extreme-error-detail returning rc
+    end-call
+    if rc not = RM-EXTREME-OK
+        display "exceedance probability failed"
+        stop run returning 1
+    end-if
+    move level to shown
+    display "return level:" shown
+    move chance to shown
+    display "exceedance probability:" shown
+
+    *> A scale below 0 is an error. The program goes on.
+    call "rm_extreme_gev_cdf" using by value x loc bad-scale shape
+        by reference chance rm-extreme-error-detail returning rc
+    end-call
+    call "rm_extreme_error_kind_name" using by value rc returning ptr end-call
+    set address of name-txt to ptr
+    *> The name ends with a NUL byte: keep the text before it.
+    unstring name-txt delimited by low-value into kind-word end-unstring
+    display "error: " function trim(kind-word trailing)
+    unstring rm-detail-field delimited by low-value into field-word end-unstring
+    display "field: " function trim(field-word trailing)
+    stop run returning 0.
+
+end program quickstart.
+```
+
+Output:
+
+<!-- expected output of cobol/example/quickstart.cob -->
+```text
+return level:    21.681952
+exceedance probability:     0.010000
+error: invalid_input
+field: scale
+```
+
+## How to read an error
+
+Each call returns a status number in `rc`. It is `RM-EXTREME-OK` (0) when the call works.
+When a call fails, the program goes on. It does not stop.
+The number outputs of a failed call are NaN. Always test `rc` before you use a result.
+
+- `RM-EXTREME-INVALID-INPUT` (1): an input is wrong. The detail names it.
+- `RM-EXTREME-NO-VALUE` (2): the answer does not exist for these inputs.
+- `RM-EXTREME-NO-CONVERGENCE` (3): the fit did not settle.
+- `RM-EXTREME-NULL-POINTER` (4), `RM-EXTREME-PANIC` (5), `RM-EXTREME-UNKNOWN-ERROR` (6).
+- `CALL "rm_extreme_error_kind_name" USING BY VALUE rc RETURNING ptr` gives the kind as text.
+  Use `SET ADDRESS OF name-txt TO ptr`. The text ends with a NUL byte.
+- Pass `rm-extreme-error-detail` (from `rmdetail`) as the last argument to learn more.
+  `rm-detail-field` names the input that is wrong. `rm-detail-reason` says why.
+
+## Functions
+
+The shape follows Coles: a positive shape gives a heavy upper tail.
+Data, levels, locations, scales and thresholds have the unit of your data.
+Probability, shape and rate have no unit.
+GEV periods count blocks. GPD periods count observations.
+
+Numbers are `COMP-2` (a double). A count is an unsigned 64-bit number, `BINARY-DOUBLE UNSIGNED`.
+A sample is a table of `COMP-2` that you pass by reference, with its count by value.
+Each function also has an `_f32` form with `COMP-1` numbers, for example `rm_extreme_gev_cdf_f32`.
+A function with several results fills a group: `rm-params` has `loc`, `scale` and `shape`;
+`rm-l-moments` has `l1`, `l2`, `l3` and `t3` (copy `rmparams` and `rmlmom`).
+Write names longer than 31 characters as literals in `CALL`.
+### `gev_pdf`
+
+`CALL "rm_extreme_gev_pdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_pdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The density, in 1 / (data unit). It is 0 beyond the end of the curve.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when the result is too large for the number type.
+
+### `gev_ln_pdf`
+
+`CALL "rm_extreme_gev_ln_pdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_ln_pdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The log of the density (no unit).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there.
+
+### `gev_cdf`
+
+`CALL "rm_extreme_gev_cdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_cdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** A probability from 0 to 1.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below.
+
+### `gev_sf`
+
+`CALL "rm_extreme_gev_sf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_sf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** A probability from 0 to 1.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below.
+
+### `gev_quantile`
+
+`CALL "rm_extreme_gev_quantile" USING BY VALUE p loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_quantile(p, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+
+**Inputs:**
+- `p` (no unit): the cumulative probability. From 0 to 1, with 0 and 1 allowed.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The value (data unit) that a block maximum stays below with probability `p`.
+
+**It fails when:** `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when the curve has no end at that `p`: `p` of 0 with a shape of 0 or below, and `p` of 1 with a shape of 0 or above.
+
+### `gpd_pdf`
+
+`CALL "rm_extreme_gpd_pdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_pdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The density, in 1 / (data unit). It is 0 below `loc` and beyond the top limit.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below.
+
+### `gpd_ln_pdf`
+
+`CALL "rm_extreme_gpd_ln_pdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_ln_pdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The log of the density (no unit).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `x` is outside the range of the curve, because the density is 0 there.
+
+### `gpd_cdf`
+
+`CALL "rm_extreme_gpd_cdf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_cdf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** A probability from 0 to 1. It is 0 below `loc` and 1 beyond the top limit.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below.
+
+### `gpd_sf`
+
+`CALL "rm_extreme_gpd_sf" USING BY VALUE x loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_sf(x, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
+
+**Inputs:**
+- `x` (data unit): the value to look at. Finite.
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** A probability from 0 to 1. It is 1 below `loc` and 0 beyond the top limit.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below.
+
+### `gpd_quantile`
+
+`CALL "rm_extreme_gpd_quantile" USING BY VALUE p loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_quantile(p, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+
+**Inputs:**
+- `p` (no unit): the cumulative probability. From 0 to 1, with 0 and 1 allowed.
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The value (data unit) that an excess stays below with probability `p`.
+
+**It fails when:** `p` is not from 0 to 1, or another input is not finite, or `scale` is 0 or below. It also fails when `p` is 1 and the curve has no top limit (shape of 0 or above).
+
+### `gev_mean`
+
+`CALL "rm_extreme_gev_mean" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_mean(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average.
+
+**Inputs:**
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1.
+
+**Result:** The mean (data unit).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite.
+
+### `gev_variance`
+
+`CALL "rm_extreme_gev_variance" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_variance(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
+
+**Inputs:**
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1/2.
+
+**Result:** The variance (data unit squared).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite.
+
+### `gpd_mean`
+
+`CALL "rm_extreme_gpd_mean" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_mean(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold.
+
+**Inputs:**
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1.
+
+**Result:** The mean (data unit).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the mean is then infinite.
+
+### `gpd_variance`
+
+`CALL "rm_extreme_gpd_variance" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_variance(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
+
+**Inputs:**
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1/2.
+
+**Result:** The variance (data unit squared).
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1/2 or above, because the variance is then infinite.
+
+### `gev_l_moments`
+
+`CALL "rm_extreme_gev_l_moments" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_l_moments(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the L-moments of a GEV curve. Use it to compare a curve with the L-moments of your data.
+
+**Inputs:**
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1.
+
+**Result:** The four L-moment fields, in data units except `t3`.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite.
+
+### `gpd_l_moments`
+
+`CALL "rm_extreme_gpd_l_moments" USING BY VALUE loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_l_moments(loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
+
+**Inputs:**
+- `loc` (data unit): the threshold. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1.
+
+**Result:** The four L-moment fields, in data units except `t3`.
+
+**It fails when:** An input is not finite, or `scale` is 0 or below. It also fails when `shape` is 1 or above, because the L-moments are then infinite.
+
+### `sample_l_moments`
+
+`CALL "rm_extreme_sample_l_moments" USING BY REFERENCE data BY VALUE data-len BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call sample_l_moments(data, out, status [, detail])`
+
+**In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
+
+**Inputs:**
+- `data` (data unit): your sample, in ascending order. At least 3 values, all finite.
+
+**Result:** The four L-moment fields.
+
+**It fails when:** `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when all values are equal.
+
+### `gev_fit_pwm`
+
+`CALL "rm_extreme_gev_fit_pwm" USING BY REFERENCE data BY VALUE data-len BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_fit_pwm(data, out, status [, detail])`
+
+**In plain words:** Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples.
+
+**Inputs:**
+- `data` (data unit): your block maxima, in ascending order. At least 3 values, all finite.
+
+**Result:** The fitted `loc`, `scale` and `shape`.
+
+**It fails when:** `data` has fewer than 3 values, has a value that is not finite, or is not in ascending order. It also fails when the spread of the data is 0, or when the fit has no solution.
+
+### `gpd_fit_pwm`
+
+`CALL "rm_extreme_gpd_fit_pwm" USING BY REFERENCE data BY VALUE data-len threshold BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_fit_pwm(data, threshold, out, status [, detail])`
+
+**In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
+
+**Inputs:**
+- `data` (data unit): your values, in ascending order. At least 3 values, all finite and all at least the threshold.
+- `threshold` (data unit): the high value that you chose. Finite.
+
+**Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
+
+**It fails when:** `threshold` is not finite, `data` has fewer than 3 values, has a value that is not finite or is not in ascending order, or a value is below the threshold. It also fails when the spread of the excesses is 0, or when the fitted shape is 1 or above.
+
+### `gev_fit_mle`
+
+`CALL "rm_extreme_gev_fit_mle" USING BY REFERENCE data BY VALUE data-len BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_fit_mle(data, out, status [, detail])`
+
+**In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
+
+**Inputs:**
+- `data` (data unit): your block maxima, in any order. At least 3 values, all finite, not all equal.
+
+**Result:** The fitted `loc`, `scale` and `shape`.
+
+**It fails when:** `data` has fewer than 3 values or has a value that is not finite. It also fails when all values are equal, or when the search does not converge.
+
+### `gpd_fit_mle`
+
+`CALL "rm_extreme_gpd_fit_mle" USING BY REFERENCE data BY VALUE data-len threshold BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_fit_mle(data, threshold, out, status [, detail])`
+
+**In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold.
+
+**Inputs:**
+- `data` (data unit): your values, in any order. At least 3 values, all finite and all at least the threshold, not all equal.
+- `threshold` (data unit): the high value that you chose. Finite.
+
+**Result:** The fitted `loc` (equal to the threshold), `scale` and `shape`.
+
+**It fails when:** `threshold` is not finite, `data` has fewer than 3 values or has a value that is not finite, or a value is below the threshold. It also fails when all values are equal, or when the search does not converge.
+
+### `gev_log_likelihood`
+
+`CALL "rm_extreme_gev_log_likelihood" USING BY REFERENCE data BY VALUE data-len loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_log_likelihood(data, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit.
+
+**Inputs:**
+- `data` (data unit): your block maxima, in any order. At least 1 value, all finite.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The score (no unit).
+
+**It fails when:** `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is outside the range of the curve.
+
+### `gpd_log_likelihood`
+
+`CALL "rm_extreme_gpd_log_likelihood" USING BY REFERENCE data BY VALUE data-len threshold scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_log_likelihood(data, threshold, scale, shape, out, status [, detail])`
+
+**In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
+
+**Inputs:**
+- `data` (data unit): your values, in any order. At least 1 value, all finite and all inside the range of the curve.
+- `threshold` (data unit): the high value that you chose. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The score (no unit).
+
+**It fails when:** `data` is empty or has a value that is not finite, or a curve number is not valid. It also fails when a value is below the threshold or beyond the top limit of the curve.
+
+### `gev_return_level`
+
+`CALL "rm_extreme_gev_return_level" USING BY VALUE period loc scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gev_return_level(period, loc, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood".
+
+**Inputs:**
+- `period` (number of blocks, such as years): finite, above 1.
+- `loc` (data unit): where the curve sits. Finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The return level (data unit).
+
+**It fails when:** `period` is not finite or is 1 or below, or a curve number is not valid. It also fails when the result is too large for the number type.
+
+### `gpd_return_level`
+
+`CALL "rm_extreme_gpd_return_level" USING BY VALUE period rate threshold scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_return_level(period, rate, threshold, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
+
+**Inputs:**
+- `period` (number of observations): finite, above 0.
+- `rate` (no unit): the share of observations above the threshold. Finite, above 0, at most 1.
+- `threshold` (data unit): finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite.
+
+**Result:** The return level (data unit).
+
+**It fails when:** An input is not valid. It also fails when `period` times `rate` is below 1, because the level would be below the threshold.
+
+### `mean_excess`
+
+`CALL "rm_extreme_mean_excess" USING BY REFERENCE data BY VALUE data-len threshold BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call mean_excess(data, threshold, out, status [, detail])`
+
+**In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
+
+**Inputs:**
+- `data` (data unit): your values, in any order. At least 1 value, all finite.
+- `threshold` (data unit): finite.
+
+**Result:** The average excess (data unit).
+
+**It fails when:** `data` is empty or has a value that is not finite, or `threshold` is not finite. It also fails when no value is above the threshold.
+
+### `gpd_mean_excess`
+
+`CALL "rm_extreme_gpd_mean_excess" USING BY VALUE level threshold scale shape BY REFERENCE out rm-extreme-error-detail RETURNING rc`
+
+`call gpd_mean_excess(level, threshold, scale, shape, out, status [, detail])`
+
+**In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
+
+**Inputs:**
+- `level` (data unit): finite, at least the threshold.
+- `threshold` (data unit): finite.
+- `scale` (data unit): how wide the curve is. Finite, above 0.
+- `shape` (no unit): how heavy the tail is. Finite, below 1.
+
+**Result:** The average excess (data unit).
+
+**It fails when:** An input is not finite, `scale` is 0 or below, or `level` is below `threshold`. It also fails when `shape` is 1 or above, or when the curve has no values above `level`.
 
 ## Uncertainty
 
@@ -28,15 +619,9 @@ Copy `rmuncert`. For each in-scope function it has an entry that ends in `-U`, f
 a row-major `-CORRELATION`, the output `-OUT-VALUE`, `-OUT-STD-DEV` and `-OUT-NOTE`, the `-GRADIENT`
 (one number per input) and the input `-NAME` table. The call is the C `_propagate` function. Its
 arrays are passed by reference. `OMITTED` is the null correlation: the inputs are independent.
-
-Plain call and uncertain call, side by side:
+The values and deviations are in the same units as the plain call.
 
 ```cobol
-*> plain
-call "rm_extreme_gev_return_level" using by value period loc scale shape
-    by reference level rm-extreme-error-detail returning rc
-end-call
-*> uncertain: the same inputs in the same order, each with a deviation
 call "rm_extreme_gev_return_level_propagate" using
     by reference rm-gev-return-level-u-values rm-gev-return-level-u-std-devs
     omitted rm-gev-return-level-u-out rm-gev-return-level-u-gradient
@@ -48,9 +633,244 @@ A negative, infinite or NaN deviation gives status 7 (`RM-EXTREME-INVALID-STD-DE
 `std_dev`; nothing is written. A note is 0 or `kind + 256 * (input position + 1)`; kind 1 is
 `near_limit` (the result is complete and the status is 0), kind 2 is unavailable. Get the note
 text with `CALL "rm_extreme_note_text" USING BY VALUE note RETURNING ptr` and
-`SET ADDRESS OF text TO ptr`; the text is static and ends with a NUL. The propagate call gives the
-kind only: to name the input, call again with one deviation at a time, as in
-`cobol/example/uncertain.cob`. GnuCOBOL limits a dynamic call name to 31 characters, so write the
-longer C names as literals.
+`SET ADDRESS OF text TO ptr`; the text is static and ends with a NUL. To name the input, call again
+with one deviation at a time, as in the example `cobol/example/uncertain.cob`. Its output:
 
-Tests: `cargo test --test cobol_uncertainty` (needs `cobc` and the built C library).
+```text
+return level:    21.681952
+std_dev:     1.925074
+d/d loc:     1.000000
+note: +0000000000
+note text: near_limit: input 2
+near_limit input: scale
+error field: std_dev
+```
+
+### `gev_pdf_u`
+
+The group `RM-GEV-PDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_pdf_propagate`.
+
+**In plain words:** Same as [gev_pdf](#gev_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_pdf_propagate`
+
+`CALL "rm_extreme_gev_pdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_pdf_u](#gev_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_ln_pdf_u`
+
+The group `RM-GEV-LN-PDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_ln_pdf_propagate`.
+
+**In plain words:** Same as [gev_ln_pdf](#gev_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_ln_pdf_propagate`
+
+`CALL "rm_extreme_gev_ln_pdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_ln_pdf_u](#gev_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_cdf_u`
+
+The group `RM-GEV-CDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_cdf_propagate`.
+
+**In plain words:** Same as [gev_cdf](#gev_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_cdf_propagate`
+
+`CALL "rm_extreme_gev_cdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_cdf_u](#gev_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_sf_u`
+
+The group `RM-GEV-SF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_sf_propagate`.
+
+**In plain words:** Same as [gev_sf](#gev_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_sf_propagate`
+
+`CALL "rm_extreme_gev_sf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_sf_u](#gev_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_quantile_u`
+
+The group `RM-GEV-QUANTILE-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_quantile_propagate`.
+
+**In plain words:** Same as [gev_quantile](#gev_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_quantile_propagate`
+
+`CALL "rm_extreme_gev_quantile_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_quantile_u](#gev_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_mean_u`
+
+The group `RM-GEV-MEAN-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_mean_propagate`.
+
+**In plain words:** Same as [gev_mean](#gev_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_mean_propagate`
+
+`CALL "rm_extreme_gev_mean_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_mean_u](#gev_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_variance_u`
+
+The group `RM-GEV-VARIANCE-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_variance_propagate`.
+
+**In plain words:** Same as [gev_variance](#gev_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gev_variance_propagate`
+
+`CALL "rm_extreme_gev_variance_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_variance_u](#gev_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_pdf_u`
+
+The group `RM-GPD-PDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_pdf_propagate`.
+
+**In plain words:** Same as [gpd_pdf](#gpd_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_pdf_propagate`
+
+`CALL "rm_extreme_gpd_pdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_pdf_u](#gpd_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_ln_pdf_u`
+
+The group `RM-GPD-LN-PDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_ln_pdf_propagate`.
+
+**In plain words:** Same as [gpd_ln_pdf](#gpd_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_ln_pdf_propagate`
+
+`CALL "rm_extreme_gpd_ln_pdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_ln_pdf_u](#gpd_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_cdf_u`
+
+The group `RM-GPD-CDF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_cdf_propagate`.
+
+**In plain words:** Same as [gpd_cdf](#gpd_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_cdf_propagate`
+
+`CALL "rm_extreme_gpd_cdf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_cdf_u](#gpd_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_sf_u`
+
+The group `RM-GPD-SF-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_sf_propagate`.
+
+**In plain words:** Same as [gpd_sf](#gpd_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_sf_propagate`
+
+`CALL "rm_extreme_gpd_sf_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_sf_u](#gpd_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_quantile_u`
+
+The group `RM-GPD-QUANTILE-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_quantile_propagate`.
+
+**In plain words:** Same as [gpd_quantile](#gpd_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_quantile_propagate`
+
+`CALL "rm_extreme_gpd_quantile_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_quantile_u](#gpd_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_mean_u`
+
+The group `RM-GPD-MEAN-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_mean_propagate`.
+
+**In plain words:** Same as [gpd_mean](#gpd_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_mean_propagate`
+
+`CALL "rm_extreme_gpd_mean_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_mean_u](#gpd_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_return_level_propagate`
+
+`CALL "rm_extreme_gev_return_level_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gev_return_level_u](#gev_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gev_return_level_u`
+
+The group `RM-GEV-RETURN-LEVEL-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gev_return_level_propagate`.
+
+**In plain words:** Same as [gev_return_level](#gev_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_mean_excess_propagate`
+
+`CALL "rm_extreme_gpd_mean_excess_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_mean_excess_u](#gpd_mean_excess_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_mean_excess_u`
+
+The group `RM-GPD-MEAN-EXCESS-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_mean_excess_propagate`.
+
+**In plain words:** Same as [gpd_mean_excess](#gpd_mean_excess), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_return_level_propagate`
+
+`CALL "rm_extreme_gpd_return_level_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_return_level_u](#gpd_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_return_level_u`
+
+The group `RM-GPD-RETURN-LEVEL-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_return_level_propagate`.
+
+**In plain words:** Same as [gpd_return_level](#gpd_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### `gpd_variance_propagate`
+
+`CALL "rm_extreme_gpd_variance_propagate" USING BY REFERENCE values std-devs correlation out gradient rm-extreme-error-detail RETURNING rc`
+
+**In plain words:** Same as [gpd_variance_u](#gpd_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### `gpd_variance_u`
+
+The group `RM-GPD-VARIANCE-U` of the copybook `rmuncert` holds the values and the answer. The call is `rm_extreme_gpd_variance_propagate`.
+
+**In plain words:** Same as [gpd_variance](#gpd_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+## Functions that COBOL does not offer
+
+Some measured forms are not in the copybook `rmuncert`. They are missing because the copybook has
+no group for them: a result with several parts (`l_moments`, `gradient`), or a function that has
+only a plain call (`return_period`, `l_kurtosis`). Use the plain call for these functions.
+
+Not in this language: gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gev_return_level_gradient_propagate gev_return_level_gradient_u gpd_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_period_propagate gpd_return_period_u
+
+## Release notes
+
+### Next
+
+- A user page for COBOL, and the gate runs the COBOL tests.
+- Measured forms (`-U` groups of the copybook `rmuncert`) for 17 functions.
+
+### 0.1.1
+
+- First COBOL copybooks, for the plain calls of the C library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

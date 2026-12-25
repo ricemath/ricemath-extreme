@@ -104,9 +104,45 @@ fn cobol_generator_is_current_and_has_u_entries() {
         .lines()
         .filter(|l| l.starts_with("01 RM-") && l.ends_with("-U."))
         .count();
-    assert_eq!(entries, 17);
-    assert_eq!(copy.matches("_propagate\".").count(), 17);
+    assert_eq!(entries, 25);
+    assert_eq!(copy.matches("_propagate\".").count(), 25);
     assert!(copy.contains("RM-GEV-RETURN-LEVEL-U-NAME-1 PIC X(12) VALUE \"period\"."));
+}
+
+type Row = (String, usize, usize, Vec<f64>);
+
+fn is_multi(entry: &str) -> bool {
+    entry.ends_with("_l_moments") || entry.ends_with("_gradient")
+}
+
+/// Compare each COBOL output line with its table row: status, gradient and `std_dev`.
+fn check_rows(got: &[Vec<&str>], rows: &[Row]) {
+    let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1e-3);
+    for (g, (name, k, n, p)) in got.iter().zip(rows) {
+        let suffix = if is_multi(name) {
+            format!("#{}", k + 1)
+        } else {
+            String::new()
+        };
+        let suffix = if suffix == "#1" {
+            String::new()
+        } else {
+            suffix
+        };
+        let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
+        assert_eq!(g[1], format!("{name}{suffix}"));
+        assert_eq!(nums[0], 0.0, "{name}: status");
+        let (std, grad) = (nums[3], &nums[4..4 + n]);
+        for (i, gi) in grad.iter().enumerate() {
+            assert!(
+                close(*gi, p[n + i]),
+                "{name}: gradient {i}: {gi} vs {}",
+                p[n + i]
+            );
+        }
+        let want = 1e-6 * p[*n..].iter().map(|x| x * x).sum::<f64>().sqrt();
+        assert!(close(std, want), "{name}: std_dev {std} vs {want}");
+    }
 }
 
 /// Given the reference table, when the uncertain calls run in COBOL, then `std_dev` and
@@ -120,19 +156,41 @@ fn cobol_agrees_with_the_reference_table() {
             name.to_uppercase().replace('_', "-")
         ))
     };
+    // A table name of a three-output function is "gev_l1" (l_moments, output 1) or
+    // "gev_return_level_gradient_0" (output 0 of the gradient): map it to (entry, output index).
+    let split = |name: &str| -> Option<(String, usize)> {
+        if known(name) {
+            return Some((name.to_string(), 0));
+        }
+        for fam in ["gev", "gpd"] {
+            for (k, l) in ["l1", "l2", "l3"].iter().enumerate() {
+                if name == format!("{fam}_{l}") {
+                    return Some((format!("{fam}_l_moments"), k));
+                }
+            }
+            let stem = format!("{fam}_return_level_gradient_");
+            if let Some(k) = name.strip_prefix(&stem).and_then(|k| k.parse().ok()) {
+                return Some((format!("{fam}_return_level_gradient"), k));
+            }
+        }
+        None
+    };
     let table = read("tests/data/uncertain_reference.tsv");
     let mut input = String::new();
     let mut rows = Vec::new();
     for line in table.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
-        if !known(f[0]) || f.len() < 3 || f.len() % 2 != 1 {
+        let Some((entry, k)) = split(f[0]) else {
+            continue;
+        };
+        if f.len() < 3 || f.len() % 2 != 1 {
             continue;
         }
         let n = (f.len() - 1) / 2;
         let parsed: Option<Vec<f64>> = f[1..].iter().map(|x| x.parse().ok()).collect();
         let Some(p) = parsed else { continue };
-        writeln!(input, "{} {} {}", f[0], n, f[1..=n].join(" ")).unwrap();
-        rows.push((f[0].to_string(), n, p));
+        writeln!(input, "{} {} {}", entry, n, f[1..=n].join(" ")).unwrap();
+        rows.push((entry, k, n, p));
     }
     assert!(rows.len() > 100, "reference rows: {}", rows.len());
     let Some(text) = build_and_run(
@@ -143,28 +201,21 @@ fn cobol_agrees_with_the_reference_table() {
         return;
     };
     assert!(text.contains("uncertain: all checks passed"), "{text}");
-    let got: Vec<Vec<&str>> = text
+    // One ROW line for each output of a call: three for the three-output functions.
+    let all: Vec<Vec<&str>> = text
         .lines()
         .filter(|l| l.starts_with("ROW "))
         .map(|l| l.split_whitespace().collect())
         .collect();
-    assert_eq!(got.len(), rows.len());
-    let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1e-3);
-    for (g, (name, n, p)) in got.iter().zip(&rows) {
-        let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
-        assert_eq!(g[1], *name);
-        assert_eq!(nums[0], 0.0, "{name}: status");
-        let (std, grad) = (nums[3], &nums[4..4 + n]);
-        for (i, gi) in grad.iter().enumerate() {
-            assert!(
-                close(*gi, p[n + i]),
-                "{name}: gradient {i}: {gi} vs {}",
-                p[n + i]
-            );
-        }
-        let want = 1e-6 * p[*n..].iter().map(|x| x * x).sum::<f64>().sqrt();
-        assert!(close(std, want), "{name}: std_dev {std} vs {want}");
+    let mut got = Vec::new();
+    let mut at = 0;
+    for (name, k, _, _) in &rows {
+        let width = if is_multi(name) { 3 } else { 1 };
+        got.push(all[at + k].clone());
+        at += width;
     }
+    assert_eq!(at, all.len());
+    check_rows(&got, &rows);
 }
 
 /// Given errors, near limits, jumps and bad deviations, when the COBOL test runs, then the
@@ -197,4 +248,55 @@ fn cobol_examples_run() {
     assert!(text.contains("error field: std_dev"), "{text}");
     assert!(text.contains("std_dev:"), "{text}");
     assert!(read("cobol/example/quickstart.cob").contains("rm_extreme_gev_return_level"));
+}
+
+/// Given the C header, when each function with a `_propagate` form is looked up, then cobol/ has
+/// its -U entry, unless it is in the short list with a reason; the list holds no stale name.
+/// Removing one -U entry from the copybook fails this test.
+#[test]
+fn every_c_uncertainty_form_has_a_cobol_entry() {
+    // (function, reason it cannot have a -U entry). "Not written yet" is not a reason.
+    const CANNOT: &[(&str, &str)] = &[];
+    let header = read("capi/include/ricemath_extreme_uncertain.h");
+    let copy = read("cobol/copy/rmuncert.cpy");
+    let mut names: Vec<String> = Vec::new();
+    for word in header.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        let Some(rest) = word.strip_prefix("rm_extreme_") else {
+            continue;
+        };
+        // The _f32 form is counted with its f64 form.
+        if let Some(name) = rest.strip_suffix("_propagate") {
+            names.push(name.trim_end_matches("_f32").to_string());
+        } else if let Some(name) = rest.strip_suffix("_u") {
+            names.push(name.trim_end_matches("_f32").to_string());
+        }
+    }
+    names.sort();
+    names.dedup();
+    assert!(
+        names.len() >= 25,
+        "functions with an uncertainty form: {names:?}"
+    );
+    let mut missing = Vec::new();
+    for name in &names {
+        let entry = format!("01 RM-{}-U.", name.to_uppercase().replace('_', "-"));
+        let call = format!("VALUE Z\"rm_extreme_{name}_propagate\".");
+        let has = copy.contains(&entry) && copy.contains(&call);
+        let listed = CANNOT.iter().find(|(n, _)| n == name);
+        match listed {
+            Some((_, reason)) => {
+                assert!(reason.len() > 20, "{name}: give a reason");
+                assert!(!has, "{name} has an entry: remove it from the list");
+            }
+            None if !has => missing.push(name.clone()),
+            None => {}
+        }
+    }
+    for (name, _) in CANNOT {
+        assert!(
+            names.iter().any(|n| n == name),
+            "{name} is not in the header"
+        );
+    }
+    assert!(missing.is_empty(), "no -U entry in cobol/ for: {missing:?}");
 }

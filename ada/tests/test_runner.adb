@@ -4,6 +4,7 @@ with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
 with Docs_Tests;
 with Gev_Tests;
+with Uncertain_Tests;
 with Gpd_Tests;
 with Gpd_Mle_Tests;
 with Moments_Tests;
@@ -163,6 +164,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       pragma Unreferenced (T);
    begin
       Gev_Tests.Run;
+      Uncertain_Tests.Run;
       Gpd_Tests.Run;
       Gpd_Mle_Tests.Run;
       Moments_Tests.Run;

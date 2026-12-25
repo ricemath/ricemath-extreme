@@ -45,5 +45,21 @@ package Ricemath_Extreme.Moments with SPARK_Mode => Off, Pure is
      (Loc, Scale, Shape : Types.Measured;
       Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
+   function Gev_L_Kurtosis
+     (Shape       : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_L_Kurtosis
+     (Shape       : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_L_Moments
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation       : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results;
+   function Gpd_L_Moments
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation       : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Moments;
