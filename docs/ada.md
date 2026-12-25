@@ -157,6 +157,27 @@ Estimates the extremal index with the runs method: the clusters divided by the e
 ### Intervals_Extremal_Index
 Estimates the extremal index with the intervals method. The result is at most 1. Call: `function Intervals_Extremal_Index (Data : Data_Array; Threshold : Real) return Types.Result`. The result has no unit. `Invalid_Input` for bad data; `No_Value` for fewer than two exceedances. Example: `Threshold.Intervals_Extremal_Index (Data, 10.0)`.
 
+### Gev_L_Kurtosis
+**In plain words:** Tells you how heavy the tails of a GEV curve are, from its shape alone. Call: `function Gev_L_Kurtosis (Shape : Real) return Types.Result` in `Ricemath_Extreme.Moments`. The result has no unit. `Invalid_Input` for a shape that is not finite; `No_Value` if it is not defined. Example: `Mo.Gev_L_Kurtosis (0.1)` gives `0.1797434512`.
+
+### Gpd_L_Kurtosis
+**In plain words:** The same measure for a GPD curve. Call: `function Gpd_L_Kurtosis (Shape : Real) return Types.Result` in `Ricemath_Extreme.Moments`. The result has no unit; errors as for Gev_L_Kurtosis. Example: `Mo.Gpd_L_Kurtosis (0.1)` gives `0.2042440318`.
+
+### Gev_Return_Level_Gradient
+**In plain words:** Tells you how a GEV return level moves when each parameter moves. Use it for an error band by the delta method. Call: `function Gev_Return_Level_Gradient (Period, Loc, Scale, Shape : Real) return Gradient_Result` in `Ricemath_Extreme.Return_Level`. The value is an array of three: the change per unit of Loc, Scale and Shape, in the unit of the data per parameter unit. Errors as for Gev_Return_Level; `No_Value` for a component that is not finite. Example: `Rl.Gev_Return_Level_Gradient (100.0, 0.0, 1.0, 0.1)` gives `1.0000000000 5.8409762380 14.4610922128`.
+
+### Gpd_Return_Level_Gradient
+**In plain words:** The same for a GPD return level, with the order rate, scale, shape. Call: `function Gpd_Return_Level_Gradient (Period, Rate, Threshold, Scale, Shape : Real) return Gradient_Result` in `Ricemath_Extreme.Return_Level`. Errors as for Gpd_Return_Level. Example: `Rl.Gpd_Return_Level_Gradient (100.0, 0.1, 10.0, 1.0, 0.1)` gives `12.5892541179 2.5892541179 3.0952876845`.
+
+### Hill_Estimator
+**In plain words:** Estimates how heavy the upper tail is from the K largest values. Call: `function Hill_Estimator (Data : Data_Array; K : Natural) return Types.Result` in `Ricemath_Extreme.Threshold`. `Data : Data_Array` is ascending, `K` is a count of the largest values, the result has no unit. `Invalid_Input` for non-finite or unsorted data or a bad K; `No_Value` if the result is not defined. Example: for the values 1.0 to 16.0 and K 4, `Th.Hill_Estimator (D, 4)` gives `0.1862547528`.
+
+### Moment_Estimator
+**In plain words:** Estimates the tail index of any sign (light or heavy tail) from the K largest values. Call: `function Moment_Estimator (Data : Data_Array; K : Natural) return Types.Result`. `Data : Data_Array` is ascending, `K` is a count of the largest values, the result has no unit. `Invalid_Input` for non-finite or unsorted data or a bad K; `No_Value` if the result is not defined. Example: same data and K, `Th.Moment_Estimator (D, 4)` gives `-2.2094796875`.
+
+### Pickands_Estimator
+**In plain words:** Estimates the tail index from three ranks of the sorted data: K, 2K and 4K. Call: `function Pickands_Estimator (Data : Data_Array; K : Natural) return Types.Result`. The result has no unit. `Invalid_Input` for bad data or a K that is not between 1 and a quarter of the length; `No_Value` for a zero rank gap. Example: same data and K 2, `Th.Pickands_Estimator (D, 2)` gives `-1.0000000000`.
+
 Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_level_propagate gev_return_level_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gpd_mean_excess_propagate gpd_mean_excess_u gpd_return_level_propagate gpd_return_level_u gpd_return_period_propagate gpd_return_period_u gpd_variance_propagate gpd_variance_u gev_return_level_gradient_u gev_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_level_gradient_propagate
 
 ## Release notes

@@ -44,7 +44,7 @@ fn tag_push_release(workflow: &str) -> bool {
 }
 
 #[test]
-fn workflow_builds_five_archives_and_releases_only_tag_pushes() -> std::io::Result<()> {
+fn workflow_builds_ten_archives_and_releases_only_tag_pushes() -> std::io::Result<()> {
     // Given the workflow, when checked, then all targets, pinned actions, checksums and tag-only releases exist.
     let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(workflow.contains("    tags: ['v*', 'c-v*']\n"));
@@ -78,6 +78,41 @@ fn workflow_builds_five_archives_and_releases_only_tag_pushes() -> std::io::Resu
 }
 
 #[test]
+fn matrix_has_ten_entries_with_levels_and_no_fma() -> std::io::Result<()> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    assert!(workflow.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    // Given the matrix, when counted, then 6 baseline and 4 level entries exist.
+    let matrix = workflow
+        .split_once("        include:\n")
+        .unwrap()
+        .1
+        .split_once("    runs-on:")
+        .unwrap()
+        .0;
+    assert_eq!(matrix.matches("- target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline\n").count(), 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = matrix
+                .split("- target: ")
+                .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}\n")));
+            assert!(entry, "missing {target} {level}");
+        }
+    }
+    assert_eq!(matrix.matches("level: x86-64-v").count(), 4);
+    assert!(workflow.contains("echo \"RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(workflow.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(workflow.contains("name: c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+    assert!(workflow.contains("-arch=$arch -host_arch=$arch"));
+    assert!(workflow.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(workflow.contains("built and not run"));
+    assert!(workflow.contains("test_replay.py"));
+    assert!(workflow.contains("RICEMATH_EXTREME_BACKEND=ctypes"));
+    Ok(())
+}
+
+#[test]
 fn workflow_check_rejects_manual_releases_and_removed_pins() -> std::io::Result<()> {
     // Given unsafe edits, when checked, then manual tag dispatch and removed SHA pins are rejected.
     let workflow = read_repo(".github/workflows/c-release.yml")?;
@@ -94,6 +129,33 @@ fn workflow_check_rejects_manual_releases_and_removed_pins() -> std::io::Result<
     assert!(!pinned_actions(
         &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
     ));
+    Ok(())
+}
+
+#[test]
+fn cpu_program_checks_the_level_features() -> std::io::Result<()> {
+    let cpu = read_repo("tests/c-archives/cpu.rs")?;
+    for feature in ["avx512vl", "avx512bw", "movbe", "lzcnt", "f16c", "bmi2"] {
+        assert!(
+            cpu.contains(&format!("has!(\"{feature}\")")),
+            "cpu.rs lacks {feature}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn page_has_archive_table_with_normal_archive_first() -> std::io::Result<()> {
+    // Given docs/c-api.md, when read, then the archive table lists the normal archive before the level archives.
+    let page = read_repo("docs/c-api.md")?;
+    let normal = page
+        .find("| `x86_64-unknown-linux-gnu` |")
+        .expect("normal row");
+    let v3 = page.find("-x86-64-v3").expect("v3 row");
+    assert!(normal < v3);
+    assert!(page.contains("aarch64-pc-windows-msvc"));
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(page.contains("all ten archives"));
     Ok(())
 }
 
@@ -226,7 +288,20 @@ fn copied_templates_preserve_platform_jobs_and_wheel_matrix() -> std::io::Result
         } else {
             expected
         };
-        assert_eq!(read_repo(&format!(".github/workflows/{name}"))?, expected);
+        let actual = read_repo(&format!(".github/workflows/{name}"))?;
+        if name == "c-release.yml" {
+            // The levels and Windows on ARM64 change the jobs; the header up to `jobs:` has two added names.
+            let head = |text: &str| {
+                text.split_once("\njobs:\n")
+                    .map(|(head, _)| head.to_owned())
+            };
+            let actual_head = head(&actual).map(|h| {
+                h.replace("  LIB_WASM_PACKAGE: ricemath-extreme-wasm\n  LIB_REPLAY_EXAMPLE: fixture_results\n", "")
+            });
+            assert_eq!(actual_head, head(&expected));
+        } else {
+            assert_eq!(actual, expected);
+        }
     }
     let source = read_repo("docs/sources/ci-template/wheels.yml")?;
     let wheels = read_repo(".github/workflows/wheels.yml")?;

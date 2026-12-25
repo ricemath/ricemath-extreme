@@ -38,6 +38,21 @@ package Ricemath_Extreme.Threshold with SPARK_Mode => Off, Pure is
    --  "shape"; No_Value for shape>=1, numerator<=0, non-finite result.
    function Gpd_Mean_Excess
      (Level, Threshold, Scale, Shape : Real) return Types.Result;
+   --  Hill tail index from the K largest of ascending Data, no unit.
+   --  Errors in order: Invalid_Input "data" (non-finite, unsorted), "k"
+   --  (not 1 <= K < length); No_Value for a threshold <= 0 or a non-finite
+   --  result.
+   function Hill_Estimator
+     (Data : Data_Array; K : Natural) return Types.Result;
+   --  Moment (Dekkers-Einmahl-de Haan) tail index, any sign, no unit. Errors
+   --  as for Hill_Estimator; No_Value also for degenerate log moments.
+   function Moment_Estimator
+     (Data : Data_Array; K : Natural) return Types.Result;
+   --  Pickands tail index from ranks K, 2K and 4K, no unit. Errors:
+   --  Invalid_Input "data", "k" (not 1 <= K <= length/4); No_Value for a
+   --  zero rank gap or a non-finite result.
+   function Pickands_Estimator
+     (Data : Data_Array; K : Natural) return Types.Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gpd_Mean_Excess

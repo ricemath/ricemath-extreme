@@ -2,12 +2,21 @@
 
 This file lists what is new in each release, newest first.
 
+## Ada, not released yet
+
+- Seven new functions: `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Level_Gradient`, `Gpd_Return_Level_Gradient`, `Hill_Estimator`, `Moment_Estimator` and `Pickands_Estimator`, with tests against the reference data and a section each on `docs/ada.md`.
+
+## COBOL, not released yet
+
+- New copybook `rmuncert.cpy` with a `-U` entry for 17 functions (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
+
 ## Fortran, not released yet
 
 - Measured forms of 17 generic procedures (gev and gpd density, distribution, quantile, mean, variance, return level and mean excess), in f64 and f32. They take `measured(value, std_dev)` inputs, an optional `correlation=` matrix and an optional `gradient=`, and give a `measured_out` with note components and `note_text`. Plain calls do not change.
 
 ## C library, not released yet
 
+- The C release adds archives for Windows on ARM64 and, for Linux and Windows on x86-64, archives for the levels x86-64-v3 and x86-64-v4 (10 archives in all). The normal archives stay baseline.
 - New optional header `ricemath_extreme_uncertain.h` with the measured types `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, the note encoding, `rm_extreme_note_text` and error kind 7 (`RM_EXTREME_INVALID_STD_DEV`). Callers must inspect `note`. The plain header has no change.
 - New measured calls `rm_extreme_<name>_u`, `rm_extreme_<name>_f32_u`, `rm_extreme_<name>_propagate` and `rm_extreme_<name>_f32_propagate` for every function that accepts uncertain inputs. The plain calls have no change.
 

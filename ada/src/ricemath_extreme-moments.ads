@@ -21,6 +21,12 @@ package Ricemath_Extreme.Moments with SPARK_Mode => Off, Pure is
    function Check_Params (Loc, Scale, Shape : Real) return Types.Result;
    --  The Rust value check: Success (X) when X is finite, else No_Value.
    function Finite (X : Real) return Types.Result;
+   --  L-kurtosis t4 of the GEV, no unit. Errors: Invalid_Input "shape"
+   --  (non-finite); No_Value for shape>=1 or a non-finite result.
+   function Gev_L_Kurtosis (Shape : Real) return Types.Result;
+   --  L-kurtosis t4 of the GPD, (1+xi)(2+xi)/((3-xi)(4-xi)), no unit.
+   --  Errors as for Gev_L_Kurtosis.
+   function Gpd_L_Kurtosis (Shape : Real) return Types.Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gev_Mean
