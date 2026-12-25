@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
 with Docs_Tests;
+with Coverage_Tests;
 with Gev_Tests;
 with Uncertain_Tests;
 with Gpd_Tests;
@@ -98,13 +99,13 @@ procedure Test_Runner with SPARK_Mode => Off is
       is (M.Powf (X, 10.0));
       type Operation is access function (X : Real) return Real;
       Ops       : constant array (1 .. 7) of Operation :=
-        [M.Sqrt'Access,
+        (M.Sqrt'Access,
          M.Exp'Access,
          M.Exp_M1'Access,
          M.Ln'Access,
          M.Ln_1p'Access,
          Power'Access,
-         M.Ln_Gamma'Access];
+         M.Ln_Gamma'Access);
       Ref       : constant Table := Read ("target/ada/math.tsv");
       X, Y, Got : Real;
    begin
@@ -173,6 +174,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Threshold_Tests.Run;
       New_Function_Tests.Run;
       Docs_Tests.Run;
+      Coverage_Tests.Run;
    end Run_Test;
    Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;

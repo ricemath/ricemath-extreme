@@ -11,13 +11,6 @@ is
    Source : constant String := "ada/src";
    Prefix : constant String := "int32_t rm_extreme_";
 
-   --  C names that the Ada folder does not offer, each with its reason.
-   --  Empty: every base name in the header is a function of ada/src.
-   type Exception_Entry is record
-      Name   : Ada.Strings.Unbounded.Unbounded_String;
-      Reason : Ada.Strings.Unbounded.Unbounded_String;
-   end record;
-
    function Lower (S : String) return String
    renames Ada.Characters.Handling.To_Lower;
 
@@ -76,18 +69,6 @@ is
       return False;
    end Has_Word;
 
-   function Excepted (Name : String) return Boolean is
-      Exceptions : constant array (Positive range <>) of Exception_Entry :=
-        (others => <>);
-   begin
-      for E of Exceptions loop
-         if Lower (Ada.Strings.Unbounded.To_String (E.Name)) = Name then
-            return True;
-         end if;
-      end loop;
-      return False;
-   end Excepted;
-
    procedure Run is
       use Ada.Strings.Unbounded;
       Text    : constant String := Folder_Text;
@@ -125,9 +106,7 @@ is
                      --  for Float; check only the base name.
                      if not Is_F32 then
                         Count := Count + 1;
-                        if not Has_Word (Text, Base)
-                          and then not Excepted (Base)
-                        then
+                        if not Has_Word (Text, Base) then
                            Append (Missing, " " & Base);
                         end if;
                      end if;
