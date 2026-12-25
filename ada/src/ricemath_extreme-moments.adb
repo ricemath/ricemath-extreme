@@ -164,11 +164,10 @@ is
           ((1.0 + Shape) * (2.0 + Shape) / ((3.0 - Shape) * (4.0 - Shape)));
    end Gpd_L_Kurtosis;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
-   package Support is new
-     Ricemath_Extreme.Measured_Support (Real, Types);
+   package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -181,7 +180,7 @@ is
    end Gev_Mean;
    function Gev_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -194,7 +193,7 @@ is
    end Gev_Variance;
    function Gpd_Mean
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -207,7 +206,7 @@ is
    end Gpd_Mean;
    function Gpd_Variance
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
       return
@@ -219,7 +218,7 @@ is
            Correlation);
    end Gpd_Variance;
    function Gev_L_Kurtosis
-     (Shape : Types.Measured;
+     (Shape       : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
@@ -232,7 +231,7 @@ is
            Correlation);
    end Gev_L_Kurtosis;
    function Gpd_L_Kurtosis
-     (Shape : Types.Measured;
+     (Shape       : Types.Measured;
       Correlation : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result is
    begin
@@ -246,7 +245,7 @@ is
    end Gpd_L_Kurtosis;
    function Gev_L_Moments
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Results is
    begin
       return
@@ -259,7 +258,7 @@ is
    end Gev_L_Moments;
    function Gpd_L_Moments
      (Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation       : Correlation_Matrix := No_Correlation)
       return Types.Measured_Results is
    begin
       return

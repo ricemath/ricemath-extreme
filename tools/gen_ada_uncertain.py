@@ -76,7 +76,7 @@ def imports() -> str:
     for _, fn, _ in FUNCTIONS:
         for suffix, label in (("", "F64"), ("_f32", "F32")):
             args = (
-                "Value, Std_Dev, Correlation, Output_1, Output_2, Output_3, Gradient, Detail : A"
+                "Value, Std_Dev, Correlation, Output_1, Output_2, Output_3,\n      Gradient, Detail : A"
                 if fn in THREE
                 else "Value, Std_Dev, Correlation, Output, Gradient, Detail : A"
             )

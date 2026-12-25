@@ -27,23 +27,23 @@ package Ricemath_Extreme.Gpd with SPARK_Mode => Off, Pure is
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gpd_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Ln_Pdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Cdf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Sf
      (X, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Quantile
      (P, Loc, Scale, Shape : Types.Measured;
-      Correlation : Correlation_Matrix := No_Correlation)
+      Correlation          : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Gpd;
