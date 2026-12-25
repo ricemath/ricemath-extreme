@@ -296,8 +296,7 @@ def render_bib(works: dict) -> str:
     for k, w in works.items():
         t = {"paper": "article", "book": "book"}.get(w.get("kind"), "misc")
         out.extend((f"@{t}{{{k},", "  author = {" + " and ".join(w.get("authors", [])) + "},"))
-        out.append("  title = {" + w.get("title", "") + "},")
-        out.append(f"  year = {{{w.get('year')}}},")
+        out.extend(("  title = {" + w.get("title", "") + "},", f"  year = {{{w.get('year')}}},"))
         keys = ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
         out.extend(f"  {names.get(f, f)} = {{{w[f]}}}," for f in keys if w.get(f))
         out.append("}\n")
