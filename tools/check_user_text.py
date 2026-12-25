@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that text a user can read has no work-planning words.
 
 Standard library only. Reads README.md, CHANGELOG.md, */README.md, docs/*.md,
