@@ -9,7 +9,17 @@ It targets .NET 10. It has no third-party package and uses source-generated P/In
 
 ## Install
 
-Add the package to your project:
+Until then, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-extreme-capi
+dotnet build csharp/src/RiceMath.Extreme.csproj
+dotnet add <your project>.csproj reference csharp/src/RiceMath.Extreme.csproj
+```
+
+Set the environment variable `RICEMATH_EXTREME_LIB` to the full path of the C library that the first step made (in `target/release/`).
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Extreme
