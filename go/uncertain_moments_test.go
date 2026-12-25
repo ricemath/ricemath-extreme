@@ -62,11 +62,11 @@ func singleForms() map[string]singleForm {
 		return func(v []float64) (float64, error) { return f(v[0], v[1], v[2], v[3]) }
 	}
 	return map[string]singleForm{
-		"gev_mean": {three(GevMean[float64]), func(m []Measured) (Result, error) { return GevMeanU(m[0], m[1], m[2]) }, GevMeanPropagate},
-		"gev_variance": {three(GevVariance[float64]), func(m []Measured) (Result, error) { return GevVarianceU(m[0], m[1], m[2]) }, GevVariancePropagate},
-		"gev_l_kurtosis": {oneInput(GevLKurtosis[float64]), func(m []Measured) (Result, error) { return GevLKurtosisU(m[0]) }, GevLKurtosisPropagate},
-		"gpd_l_kurtosis": {oneInput(GpdLKurtosis[float64]), func(m []Measured) (Result, error) { return GpdLKurtosisU(m[0]) }, GpdLKurtosisPropagate},
-		"gev_return_level": {four(GevReturnLevel[float64]), func(m []Measured) (Result, error) { return GevReturnLevelU(m[0], m[1], m[2], m[3]) }, GevReturnLevelPropagate},
+		"gev_mean":          {three(GevMean[float64]), func(m []Measured) (Result, error) { return GevMeanU(m[0], m[1], m[2]) }, GevMeanPropagate},
+		"gev_variance":      {three(GevVariance[float64]), func(m []Measured) (Result, error) { return GevVarianceU(m[0], m[1], m[2]) }, GevVariancePropagate},
+		"gev_l_kurtosis":    {oneInput(GevLKurtosis[float64]), func(m []Measured) (Result, error) { return GevLKurtosisU(m[0]) }, GevLKurtosisPropagate},
+		"gpd_l_kurtosis":    {oneInput(GpdLKurtosis[float64]), func(m []Measured) (Result, error) { return GpdLKurtosisU(m[0]) }, GpdLKurtosisPropagate},
+		"gev_return_level":  {four(GevReturnLevel[float64]), func(m []Measured) (Result, error) { return GevReturnLevelU(m[0], m[1], m[2], m[3]) }, GevReturnLevelPropagate},
 		"gev_return_period": {four(GevReturnPeriod[float64]), func(m []Measured) (Result, error) { return GevReturnPeriodU(m[0], m[1], m[2], m[3]) }, GevReturnPeriodPropagate},
 	}
 }

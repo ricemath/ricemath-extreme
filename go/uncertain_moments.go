@@ -214,6 +214,7 @@ func gevReturnPeriodEval(v []float64) Eval {
 		s = 1
 	}
 	k := -1 / (s * s)
+	e.G = append([]float64(nil), e.G...) // the seams keep the unscaled slices
 	for i := range e.G {
 		e.G[i] *= k
 	}
@@ -223,11 +224,17 @@ func gevReturnPeriodEval(v []float64) Eval {
 	} else {
 		for i := range e.Seams {
 			s := &e.Seams[i]
-			for j := range s.GA {
-				s.GA[j] = -s.GA[j]
+			ga := append([]float64(nil), s.GA...)
+			for j := range ga {
+				ga[j] = -ga[j]
 			}
-			for j := range s.GB {
-				s.GB[j] = -s.GB[j]
+			s.GA = ga
+			if s.GB != nil {
+				gb := append([]float64(nil), s.GB...)
+				for j := range gb {
+					gb[j] = -gb[j]
+				}
+				s.GB = gb
 			}
 		}
 	}
