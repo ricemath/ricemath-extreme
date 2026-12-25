@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Python, not released yet
+
+- A source package without a built C library and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; they are not on PyPI yet.
+
 ## Ada, not released yet
 
 - Seven new functions: `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Level_Gradient`, `Gpd_Return_Level_Gradient`, `Hill_Estimator`, `Moment_Estimator` and `Pickands_Estimator`, with tests against the reference data and a section each on `docs/ada.md`.
