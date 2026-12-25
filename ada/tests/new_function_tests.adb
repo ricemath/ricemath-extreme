@@ -256,14 +256,14 @@ is
       --  Replays the variance rows of rl_delta and the interval rows of
       --  return_period; the column layout is the one of those files.
       procedure Replay_Uncertainty is
-         Delta  : constant Table :=
+         Variances  : constant Table :=
            Read ("tests/data/rl_delta" & Suffix & ".tsv");
-         Period : constant Table :=
+         Periods : constant Table :=
            Read ("tests/data/return_period" & Suffix & ".tsv");
          Count  : Natural := 0;
          Bounds : Natural := 0;
       begin
-         for R of Delta.Rows loop
+         for R of Variances.Rows loop
             declare
                F : constant String := Field (R, 1);
                V : Rl.Types.Result;
@@ -285,11 +285,12 @@ is
          end loop;
          Assert (Count = 106, "all variance rows");
 
-         for R of Period.Rows loop
+         for R of Periods.Rows loop
             declare
                F : constant String := Field (R, 1);
                C : constant Natural :=
-                 (if Field (R, 2) = "-" then 0 else Natural (Number (Field (R, 2))));
+                 (if Field (R, 2) = "-" then 0
+                  else Natural (Number (Field (R, 2))));
                B : Rl.Bounds_Result;
             begin
                if F = "gev_return_level_interval" then
