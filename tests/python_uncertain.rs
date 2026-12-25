@@ -7,10 +7,13 @@ use std::process::Command;
 #[test]
 fn python_uncertain_inputs_pass() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let library = ["libricemath_extreme_capi.so", "libricemath_extreme_capi.dylib"]
-        .iter()
-        .map(|n| root.join("target/release").join(n))
-        .find(|p| p.is_file());
+    let library = [
+        "libricemath_extreme_capi.so",
+        "libricemath_extreme_capi.dylib",
+    ]
+    .iter()
+    .map(|n| root.join("target/release").join(n))
+    .find(|p| p.is_file());
     let Some(library) = library else {
         eprintln!("skip: no C library in target/release");
         return;
