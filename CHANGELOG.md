@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Ada, not released yet
+
+- Added `Gev_Return_Level_Interval`, `Gev_Return_Level_Variance`, `Gpd_Profile_Log_Likelihood`, `Gpd_Return_Level_Interval`, `Gpd_Return_Level_Variance`, and `Gpd_Shape_Profile_Interval` to `Ricemath_Extreme` with replay tests.
+
 ## Excel, not released yet
 
 - A `_U` form for each of the 25 functions that Excel already has and that `docs/uncertainty-scope.md` marks in scope, in the add-in and in the XLL. The arguments are the inputs, then one standard deviation for each. The result is a row of value, std_dev and note, one row for each output. Existing formulas do not change. `docs/excel.md` and `docs/excel-xll.md` have an Uncertainty section.
