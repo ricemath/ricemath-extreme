@@ -340,11 +340,11 @@ def ref_lines(name: str, e: dict | None) -> list[str]:
         return [f"/// Same method as `{e.get('of')}`."]
     out = []
     for r in e.get("refs", []):
-        s = f"/// - {r['work']}: {r.get('role')}, locator {r.get('locator')}, read {r.get('read')}"
+        s = f"/// - `{r['work']}`: {r.get('role')}, locator {r.get('locator')}, read {r.get('read')}"
         out.append(s + (f" (through {r['via']})" if r.get("via") else ""))
     if not out:
         out.append(f"/// - No outside source: kind {e.get('kind')}.")
-    out.append(f"/// - Method: {e.get('method')}")
+    out.append(f"/// - Method: `{e.get('method')}`")
     return out
 
 

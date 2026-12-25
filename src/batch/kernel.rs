@@ -34,7 +34,7 @@ const CHUNK: usize = 64;
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/kernel.md#batch_kernel
+/// - Method: `docs/methods/kernel.md#batch_kernel`
 /// <!-- end references -->
 /// # See also
 /// - [`gpd_mean_batch`](crate::batch::gpd_mean_batch): a batch function.
@@ -67,7 +67,7 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/kernel.md#force_scalar_kernel
+/// - Method: `docs/methods/kernel.md#force_scalar_kernel`
 /// <!-- end references -->
 /// # See also
 /// - [`batch_kernel`]: the name of the kernel in use.

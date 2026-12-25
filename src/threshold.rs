@@ -35,7 +35,7 @@ use crate::float::Float;
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#runs_cluster_count
+/// - Method: `docs/methods/threshold.md#runs_cluster_count`
 /// <!-- end references -->
 /// # See also
 /// [`runs_extremal_index`] divides the cluster count by the exceedance count.
@@ -81,7 +81,7 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#runs_extremal_index
+/// - Method: `docs/methods/threshold.md#runs_extremal_index`
 /// <!-- end references -->
 /// # See also
 /// [`runs_cluster_count`] and [`intervals_extremal_index`].
@@ -127,7 +127,7 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#intervals_extremal_index
+/// - Method: `docs/methods/threshold.md#intervals_extremal_index`
 /// <!-- end references -->
 /// # See also
 /// [`runs_extremal_index`] uses a specified run length.
@@ -203,7 +203,7 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/threshold.md#mean_excess
+/// - Method: `docs/methods/threshold.md#mean_excess`
 /// <!-- end references -->
 /// # See also
 ///
@@ -267,8 +267,8 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// [`mean_excess`] gives the same number for a sample. [`gpd_mean`](crate::moments::gpd_mean) gives the mean of the values themselves, threshold included. [`gpd_return_level`](crate::return_level::gpd_return_level) gives the level for a return period.
 ///
 /// # References
-/// - coles2001: formula, locator missing, read none
-/// - Method: docs/methods/threshold.md#gpd_mean_excess
+/// - `coles2001`: formula, locator missing, read none
+/// - Method: `docs/methods/threshold.md#gpd_mean_excess`
 /// <!-- end references -->
 /// # See also
 ///
@@ -308,7 +308,7 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#hill_estimator
+/// - Method: `docs/methods/threshold.md#hill_estimator`
 /// <!-- end references -->
 /// # See also
 /// [`moment_estimator`] and [`pickands_estimator`] also allow a shape that is not positive.
@@ -360,7 +360,7 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#moment_estimator
+/// - Method: `docs/methods/threshold.md#moment_estimator`
 /// <!-- end references -->
 /// # See also
 /// [`hill_estimator`] uses the first log moment only.
@@ -410,7 +410,7 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind published.
-/// - Method: docs/methods/threshold.md#pickands_estimator
+/// - Method: `docs/methods/threshold.md#pickands_estimator`
 /// <!-- end references -->
 /// # See also
 /// [`hill_estimator`] and [`moment_estimator`] use log ratios above a positive threshold.

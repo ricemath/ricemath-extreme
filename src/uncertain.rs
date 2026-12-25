@@ -58,7 +58,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     /// - No outside source: kind definition.
-    /// - Method: docs/methods/uncertain.md#Measured-new
+    /// - Method: `docs/methods/uncertain.md#Measured-new`
     /// <!-- end references -->
     /// # See also
     ///
@@ -86,7 +86,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     /// - No outside source: kind definition.
-    /// - Method: docs/methods/uncertain.md#Measured-exact
+    /// - Method: `docs/methods/uncertain.md#Measured-exact`
     /// <!-- end references -->
     /// # See also
     ///
@@ -114,7 +114,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     /// - No outside source: kind definition.
-    /// - Method: docs/methods/uncertain.md#Measured-accessors
+    /// - Method: `docs/methods/uncertain.md#Measured-accessors`
     /// <!-- end references -->
     /// # See also
     ///
@@ -139,7 +139,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # References
     /// - No outside source: kind definition.
-    /// - Method: docs/methods/uncertain.md#Measured-accessors
+    /// - Method: `docs/methods/uncertain.md#Measured-accessors`
     /// <!-- end references -->
     /// # See also
     ///

@@ -152,8 +152,8 @@ fn evaluate_values<T: Float>(
 /// This is [maximum likelihood](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation) with a damped [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization). [`gev_fit_pwm`] is quicker and a good check, and its result is the start of this search for sorted data. Use the fitted numbers in [`gev_return_level`](crate::return_level::gev_return_level) or [`gev_cdf`](crate::gev::gev_cdf). For values above a threshold, call [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle).
 ///
 /// # References
-/// - coles2001: algorithm, locator missing, read none
-/// - Method: docs/methods/gev_mle.md#gev_fit_mle
+/// - `coles2001`: algorithm, locator missing, read none
+/// - Method: `docs/methods/gev_mle.md#gev_fit_mle`
 /// <!-- end references -->
 /// # See also
 ///

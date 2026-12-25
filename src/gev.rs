@@ -81,7 +81,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gev.md#gev_pdf
+/// - Method: `docs/methods/gev.md#gev_pdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -130,7 +130,7 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gev.md#gev_ln_pdf
+/// - Method: `docs/methods/gev.md#gev_ln_pdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -181,7 +181,7 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/gev.md#gev_cdf
+/// - Method: `docs/methods/gev.md#gev_cdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -230,7 +230,7 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/gev.md#gev_sf
+/// - Method: `docs/methods/gev.md#gev_sf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -280,7 +280,7 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gev.md#gev_quantile
+/// - Method: `docs/methods/gev.md#gev_quantile`
 /// <!-- end references -->
 /// # See also
 ///

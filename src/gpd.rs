@@ -92,7 +92,7 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gpd.md#gpd_pdf
+/// - Method: `docs/methods/gpd.md#gpd_pdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -140,7 +140,7 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gpd.md#gpd_ln_pdf
+/// - Method: `docs/methods/gpd.md#gpd_ln_pdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -191,7 +191,7 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/gpd.md#gpd_cdf
+/// - Method: `docs/methods/gpd.md#gpd_cdf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -241,7 +241,7 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind definition.
-/// - Method: docs/methods/gpd.md#gpd_sf
+/// - Method: `docs/methods/gpd.md#gpd_sf`
 /// <!-- end references -->
 /// # See also
 ///
@@ -291,7 +291,7 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// # References
 /// - No outside source: kind derived.
-/// - Method: docs/methods/gpd.md#gpd_quantile
+/// - Method: `docs/methods/gpd.md#gpd_quantile`
 /// <!-- end references -->
 /// # See also
 ///
