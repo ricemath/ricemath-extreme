@@ -170,7 +170,10 @@ fn raise_core(py: Python<'_>, kind: i32) -> PyResult<()> {
 
 /// The module `pyrmathextreme._native_pyo3`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let base = make_class(

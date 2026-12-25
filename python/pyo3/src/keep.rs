@@ -7,6 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function.
 #[used]
+#[rustfmt::skip]
 pub(crate) static KEEP: [AtomicPtr<()>; 206] = [
     AtomicPtr::new(ricemath_extreme_capi::rm_extreme_error_kind as *mut ()),
     AtomicPtr::new(ricemath_extreme_capi::rm_extreme_error_kind_name as *mut ()),

@@ -35,6 +35,7 @@ def render(functions: list[str]) -> str:
         "",
         "/// One pointer to each exported C function.",
         "#[used]",
+        "#[rustfmt::skip]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
     lines += [
