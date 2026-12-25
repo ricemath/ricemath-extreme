@@ -14,7 +14,6 @@ const text = await readFile(
 );
 type Fn = (...args: number[]) => (number | string | Error)[][];
 const all = f as unknown as Record<string, Fn | undefined>;
-const plain = f as unknown as Record<string, (...args: number[]) => unknown>;
 setErrorFactory();
 
 function target(name: string): { fn: string; row: number } {
@@ -51,7 +50,7 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given exact inputs, when _U runs, then the value has the plain bits and std_dev is 0", (): void => {
-  const plainValue = plain.gev_return_level(100, 10, 2, 0.1);
+  const plainValue = f.gev_return_level(100, 10, 2, 0.1);
   const cells = f.gev_return_level_u(100, 10, 2, 0.1, 0, 0, 0, 0);
   assert.ok(Object.is(cells[0]?.[0], plainValue));
   assert.equal(cells[0]?.[1], 0);
