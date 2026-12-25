@@ -40,15 +40,14 @@ def check_line(text: str) -> list[str]:
     return [reason for pattern, reason in PATTERNS if pattern.search(text)]
 
 
-def prose_lines(lines: list[str], markdown: bool) -> list[tuple[int, str]]:
+def prose_lines(lines: list[str], *, markdown: bool) -> list[tuple[int, str]]:
     """Return (number, text) for lines that a user reads. Skip fenced code."""
-    kept = []
     fenced = False
+    kept = []
     for number, text in enumerate(lines, start=1):
         if markdown and text.lstrip().startswith("```"):
             fenced = not fenced
-            continue
-        if not fenced:
+        elif not fenced:
             kept.append((number, text))
     return kept
 
@@ -62,11 +61,11 @@ def scan_file(path: Path, rel: str, mode: str) -> list[tuple[str, int, str, str]
         selected = [(n, t) for n, t in enumerate(lines, start=1) if CITATION.match(t)]
     else:
         selected = [(n, t) for n, t in enumerate(lines, start=1) if DOC_COMMENT.match(t)]
-    problems = []
-    for number, text in selected:
-        for reason in check_line(text):
-            problems.append((rel, number, reason, text.strip()))
-    return problems
+    return [
+        (rel, number, reason, text.strip())
+        for number, text in selected
+        for reason in check_line(text)
+    ]
 
 
 def is_skipped(rel: str) -> bool:
@@ -81,9 +80,11 @@ def collect() -> list[tuple[Path, str, str]]:
     found: list[tuple[Path, str, str]] = []
 
     def add(pattern: str, mode: str) -> None:
-        for path in sorted(ROOT.glob(pattern)):
-            if path.is_file():
-                found.append((path, path.relative_to(ROOT).as_posix(), mode))
+        found.extend(
+            (path, path.relative_to(ROOT).as_posix(), mode)
+            for path in sorted(ROOT.glob(pattern))
+            if path.is_file()
+        )
 
     add("README.md", "markdown")
     add("CHANGELOG.md", "markdown")
@@ -120,9 +121,7 @@ def main(argv: list[str]) -> int:
     """Run the check over the user text, or the self-test with --self-test."""
     if "--self-test" in argv:
         return self_test()
-    problems = []
-    for path, rel, mode in collect():
-        problems.extend(scan_file(path, rel, mode))
+    problems = [p for path, rel, mode in collect() for p in scan_file(path, rel, mode)]
     for rel, number, reason, text in problems:
         print(rel + ":" + str(number) + ": " + reason + ": " + text)
     if problems:
