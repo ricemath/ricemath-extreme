@@ -210,9 +210,104 @@ is
          Assert (Count = 100, "all gradient rows");
       end Replay_Gradient;
 
+      --  The nine row-major entries of a covariance matrix, comma separated.
+      function Cov_Of (Text : String) return Rl.Cov_Matrix is
+         M     : Rl.Cov_Matrix := (others => (others => 0.0));
+         First : Positive := Text'First;
+         N     : Natural := 0;
+      begin
+         for I in Text'First .. Text'Last + 1 loop
+            if I > Text'Last or else Text (I) = ',' then
+               N := N + 1;
+               M ((N - 1) / 3 + 1, (N - 1) mod 3 + 1) :=
+                 Real (Number (Text (First .. I - 1)));
+               First := I + 1;
+            end if;
+         end loop;
+         return M;
+      end Cov_Of;
+
+      --  Replays the variance rows of rl_delta and the interval rows of
+      --  return_period; the column layout is the one of those files.
+      procedure Replay_Uncertainty is
+         Delta  : constant Table := Read ("tests/data/rl_delta" & Suffix & ".tsv");
+         Period : constant Table := Read ("tests/data/return_period" & Suffix & ".tsv");
+         Count  : Natural := 0;
+         Bounds : Natural := 0;
+      begin
+         for R of Delta.Rows loop
+            declare
+               F : constant String := Field (R, 1);
+               V : Rl.Types.Result;
+            begin
+               if F = "gev_return_level_variance" then
+                  V := Rl.Gev_Return_Level_Variance
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
+                     Cov_Of (Field (R, 8)));
+               elsif F = "gpd_return_level_variance" then
+                  V := Rl.Gpd_Return_Level_Variance
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
+                     Arg (R, 7), Cov_Of (Field (R, 8)));
+               else
+                  goto Next_Delta;
+               end if;
+               Assert
+                 ((if V.Ok then Field (R, 9) = "-"
+                    else Matches (Field (R, 9), True, V.Failure)),
+                  "variance error " & F);
+               if V.Ok then
+                  Near (V.Value, R, 10, 12, 13, "variance " & F);
+               end if;
+               Count := Count + 1;
+               <<Next_Delta>> null;
+            end;
+         end loop;
+         Assert (Count = 106, "all variance rows");
+
+         for R of Period.Rows loop
+            declare
+               F : constant String := Field (R, 1);
+               C : constant Natural :=
+                 (if Field (R, 2) = "-" then 0 else Natural (Number (Field (R, 2))));
+               B : Rl.Bounds_Result;
+            begin
+               if F = "gev_return_level_interval" then
+                  B := Rl.Gev_Return_Level_Interval
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
+                     Cov_Of (Field (R, 9)), Arg (R, 8));
+               elsif F = "gpd_return_level_interval" then
+                  B := Rl.Gpd_Return_Level_Interval
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
+                     Arg (R, 7), Cov_Of (Field (R, 9)), Arg (R, 8));
+               else
+                  goto Next_Period;
+               end if;
+               Assert
+                 ((if B.Ok then Field (R, 10) = "-"
+                    else Matches (Field (R, 10), True, B.Failure)),
+                  "interval error " & F);
+               if B.Ok then
+                  Near (B.Value (C + 1), R, 11, 13, 14, "interval " & F);
+               end if;
+               Bounds := Bounds + 1;
+               <<Next_Period>> null;
+            end;
+         end loop;
+         Assert (Bounds = 89, "all interval rows");
+      end Replay_Uncertainty;
+
       procedure Invalid_Inputs is
          Sorted : constant Th.Data_Array := [1.0, 2.0, 4.0, 8.0];
+         Zero   : constant Rl.Cov_Matrix := (others => (others => 0.0));
       begin
+         Assert (not Rl.Gev_Return_Level_Variance (1.0, 0.0, 1.0, 0.0, Zero).Ok,
+                 "gev variance period");
+         Assert (not Rl.Gev_Return_Level_Interval
+                   (1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
+                 "gev interval period");
+         Assert (not Rl.Gpd_Return_Level_Interval
+                   (2.0, 1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
+                 "gpd interval rate");
          Assert (not Mo.Gev_L_Kurtosis (Real'Last).Ok, "gev kurtosis");
          Assert (Mo.Gpd_L_Kurtosis (1.0).Failure.Kind = No_Value, "gpd t4");
          Assert (Image (Th.Hill_Estimator (Sorted, 0).Failure.Name) = "k",
