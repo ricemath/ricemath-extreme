@@ -100,7 +100,6 @@ def make(  # noqa: PLR0913
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
-    final: Any,
 ) -> Any:
     """Return `propagate(args)` for one function, or None when the C library lacks it."""
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}_propagate", None)
@@ -168,7 +167,10 @@ def make(  # noqa: PLR0913
                 total = term if total is None else total + term
             built[field] = float(out.value) + total
         if cls is None:
-            return final(built[fields[0]])
-        return cls(final(built), unavailable)
+            return built[fields[0]]
+        for field in cls._names:  # noqa: SLF001
+            if field not in fields:
+                unavailable[field] = "no propagated output for this field"
+        return cls(built, unavailable)
 
     return propagate
