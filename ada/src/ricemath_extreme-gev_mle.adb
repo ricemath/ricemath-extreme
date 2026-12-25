@@ -5,7 +5,6 @@ package body Ricemath_Extreme.Gev_Mle
   with SPARK_Mode => Off
 is
    package M is new Ricemath_Extreme.Float_Helpers (Real);
-   use Types;
 
    subtype Dim is Positive range 1 .. 3;
    type Vec is array (Dim) of Real;
@@ -276,7 +275,8 @@ is
          end loop;
          if not Accepted then
             return (Ok => False,
-                    Failure => No_Convergence_Error ("no acceptable Newton step"));
+                    Failure =>
+                      No_Convergence_Error ("no acceptable Newton step"));
          end if;
          Size := 0.0;
          for I in Dim loop
