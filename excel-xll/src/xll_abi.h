@@ -28,7 +28,7 @@ enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004,
        xltypeRef = 0x0008, xltypeErr = 0x0010, xltypeMulti = 0x0040,
        xltypeMissing = 0x0080, xltypeNil = 0x0100, xltypeInt = 0x0800,
        xlbitXLFree = 0x1000, xlbitDLLFree = 0x4000 };
-enum { xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+enum { xlerrValue = 15, xlerrNA = 42, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 #endif
