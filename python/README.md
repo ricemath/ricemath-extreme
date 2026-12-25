@@ -2205,6 +2205,24 @@ Output:
 
 - **Method:** Pickands estimator.
 
+## Uncertain inputs
+
+This section is for readers who want to carry a measurement error through a call.
+A plain call such as `gev_quantile(0.99, 10.0, 2.0, 0.1)` does not change: the same value, the same type and the same bits as before.
+Any scalar argument may also be an object with numeric `nominal` and `std_dev` attributes.
+The call then returns an object of the same kind, built with your own operators.
+
+```python
+plain = gev_quantile(0.99, 10.0, 2.0, 0.1)
+measured = gev_quantile(0.99, Measured(10.0, 0.5), 2.0, 0.1)  # your own class with nominal and std_dev
+print(plain, measured.nominal, measured.std_dev)
+```
+
+The nominal value of `measured` equals `plain`.
+If your class has a `covariance(other)` method, two results from the same inputs keep their link, so `a - a` has a standard deviation of 0.
+A result near a limit gives a `NearLimitWarning`. A bad `std_dev` raises `InvalidInputError`.
+Sample arrays do not accept uncertain values.
+
 ## Errors
 
 All library errors are subclasses of `ExtremeError`.

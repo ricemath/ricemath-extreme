@@ -246,6 +246,27 @@ It has the same arguments. It rounds the inputs and calculates in f32.
 
 - **Call:** `gpd_mean_excess(level, threshold, scale, shape)`. The form `gpd_mean_excess_f32` takes the same arguments and calculates in f32.
 
+## Uncertain inputs
+
+This section is for readers who want to carry a measurement error through a call.
+A plain call such as `gev_quantile(0.99, 10, 2, 0.1)` does not change: the same value, the same type and the same bits as before.
+Any scalar argument may also be an object of the S3 class `uncertain`.
+The package finds the class by its name and reads the nominal value and the deviation with the functions `nominal()` and `std_dev()` (or the attributes of the same names).
+It adds no package to `Imports`.
+The result is built with your own arithmetic operators.
+
+```r
+plain <- gev_quantile(0.99, 10, 2, 0.1)
+measured <- gev_quantile(0.99, my_uncertain(10, 0.5), 2, 0.1)  # my_uncertain: your own constructor
+```
+
+The nominal value of `measured` equals `plain`.
+If you define `covariance(a, b)`, two results from the same inputs keep their link, so `a - a` has a deviation of 0.
+A result near a limit signals a warning of class `near_limit` that names the input.
+A bad deviation stops with an error of class `ricemath_extreme_error`, with `parameter` set to `std_dev`.
+Functions with several fields, such as `gev_l_moments`, return an object where an unavailable field is `NA` and the reason is printed.
+Sample arrays do not accept uncertain values and stop with an error of class `ricemath_type_error`.
+
 ## Release notes
 
 First release of the R package. It offers every function of the library, each in a double form and an `_f32` form.
