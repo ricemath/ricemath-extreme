@@ -1,3 +1,4 @@
 - Plan: check ada/ against the 6 C names, add missing Ada functions with tests, commit per language.
 - Limits: 40 min, 25 turns. Run only focused tests, not full gate.
 - 08:20 state: Ada functions + gpd_mle tests already on HEAD; checking build and missing return_level replay tests
+- 08:20 Ada lib builds (gprbuild ok). Missing: replay tests for Gev/Gpd_Return_Level_Variance and _Interval.
