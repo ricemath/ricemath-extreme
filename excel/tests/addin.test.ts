@@ -29,10 +29,10 @@ function edit(path: string, from: string, to: string): void {
   assert.ok(text.includes(from), `${from} is in ${path}`);
   writeFileSync(path, text.replace(from, to));
 }
-void test("Given the head, when functions-json --check runs, then it passes with 51 functions", () => {
+void test("Given the head, when functions-json --check runs, then it passes with 76 functions", () => {
   const r = run(scratch(), "functions-json", "--check");
   assert.equal(r.status, 0, r.output);
-  assert.match(r.output, /51 functions/);
+  assert.match(r.output, /76 functions/);
 });
 void test("Given one changed @param, when --check runs, then it fails and names the function", () => {
   const dir = scratch();

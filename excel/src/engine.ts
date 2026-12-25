@@ -35,3 +35,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
 }
+
+/** Build an Excel error value for a result cell, with the reason as its text. */
+export function errorCell(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}
