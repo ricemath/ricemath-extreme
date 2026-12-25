@@ -35,13 +35,25 @@ Download the archives from [GitHub Releases](https://github.com/ricemath/ricemat
 The file name is `ricemath-extreme-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-extreme-capi-<version>-<target>.zip`.
 
-| Target | Platform |
-|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc |
-| `x86_64-apple-darwin` | macOS, Intel |
-| `aarch64-apple-darwin` | macOS, Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC |
+| Archive suffix | Target | Platform | Use |
+|---|---|---|---|
+| `<target>` | `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | Normal archive. Recommended. |
+| `<target>` | `aarch64-unknown-linux-gnu` | Linux, ARM64, glibc | Normal archive. Recommended. |
+| `<target>` | `x86_64-apple-darwin` | macOS, Intel | Normal archive. Recommended. |
+| `<target>` | `aarch64-apple-darwin` | macOS, Apple silicon | Normal archive. Recommended. |
+| `<target>` | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | Normal archive. Recommended. |
+| `<target>` | `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | Normal archive. Recommended. |
+| `<target>-x86-64-v3` | `x86_64-unknown-linux-gnu` | Linux, x86-64 level v3 | Processors with AVX2 |
+| `<target>-x86-64-v4` | `x86_64-unknown-linux-gnu` | Linux, x86-64 level v4 | Processors with AVX-512 |
+| `<target>-x86-64-v3` | `x86_64-pc-windows-msvc` | Windows, x86-64 level v3 | Processors with AVX2 |
+| `<target>-x86-64-v4` | `x86_64-pc-windows-msvc` | Windows, x86-64 level v4 | Processors with AVX-512 |
+
+The normal archive is built for the baseline processor and runs on every processor of its target.
+A level archive is named `ricemath-extreme-capi-<version>-<target>-<level>`.
+It is built for a fixed processor level with fused multiply-add turned off, so its results have the same bits as the normal archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. It lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program stops on a processor below the level of its archive.
+If a release builds a level on a runner that lacks it, the release text has a line `<target> <level>: built and not run`.
 
 Each archive has a directory with the same base name.
 It contains `include/ricemath_extreme.h`, the libraries in `lib/`, and the license files.
@@ -50,7 +62,7 @@ Windows includes the DLL, its `.dll.lib` import library, and the static `.lib` l
 Linux archives use the glibc version of Ubuntu 24.04 or newer.
 Use the MSVC tools for the Windows libraries.
 
-Download `SHA256SUMS.txt` and all five archives from the same release.
+Download `SHA256SUMS.txt` and all ten archives from the same release.
 Keep them in one directory.
 Run this command in that directory:
 
