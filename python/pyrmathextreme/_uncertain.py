@@ -94,7 +94,7 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
     return matrix if linked else None
 
 
-def _assemble(  # noqa: PLR0913
+def _assemble(  # noqa: PLR0913, PLR0917
     name: str,
     names: tuple[str, ...],
     fields: tuple[str, ...],
@@ -146,7 +146,7 @@ def make(
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
-) -> Any:
+) -> Any:  # noqa: ANN401
     """Return `propagate(args)` for one function, or None when the C library lacks it."""
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}_propagate", None)
     if function is None:
