@@ -19,6 +19,7 @@ class Kind(enum.IntEnum):
     NULL_POINTER = 4
     PANIC = 5
     UNKNOWN_ERROR = 6
+    INVALID_STD_DEV = 7
 
 
 class ExtremeError(Exception):
@@ -62,6 +63,7 @@ class UnknownError(ExtremeError, RuntimeError):
 
 CLASSES = {
     Kind.INVALID_INPUT: InvalidInputError,
+    Kind.INVALID_STD_DEV: InvalidInputError,
     Kind.NO_VALUE: NoValueError,
     Kind.NO_CONVERGENCE: NoConvergenceError,
     Kind.NULL_POINTER: NullPointerError,

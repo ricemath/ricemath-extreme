@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from . import _native
+from . import _native, _uncertain
 from ._errors import check
 
 if TYPE_CHECKING:
@@ -121,7 +121,13 @@ def _inputs(kinds: str, args: tuple, kind_of: type) -> list[object]:
     values: list[object] = []
     for kind, value in zip(kinds, args, strict=True):
         if kind == "D":
-            data = [float(v) for v in value]  # type: ignore[attr-defined]
+            try:
+                data = [float(v) for v in value]  # type: ignore[attr-defined]
+            except TypeError:
+                if _uncertain.has_uncertain(tuple(value)):  # type: ignore[arg-type]
+                    message = "uncertain values are not accepted in a sample array"
+                    raise TypeError(message) from None
+                raise
             values += [(number * len(data))(*data), len(data)]
         elif kind == "c":
             matrix = [list(row) for row in value]  # type: ignore[attr-defined]
@@ -135,6 +141,29 @@ def _inputs(kinds: str, args: tuple, kind_of: type) -> list[object]:
                 raise ValueError(message)
             values.append(int(value) if kind == "z" else float(value))
     return values
+
+
+_GRADIENT = {"gev": ("loc", "scale", "shape"), "gpd": ("rate", "scale", "shape")}
+
+
+def _propagator(
+    name: str, names: str, shape: tuple[int, ...] | str | None, suffix: str, kinds: str
+) -> Callable[[tuple], object] | None:
+    """Return the uncertain-input path of a function, or None when it has none."""
+    if set(kinds) != {"d"} or shape is None:
+        return None
+    cls = None
+    if shape == "LMoments":
+        fields = ("l1", "l2", "l3")
+        cls = _uncertain.result_type("MeasuredLMoments", ("l1", "l2", "l3", "t3"))
+    elif shape == (3,):
+        fields = _GRADIENT[name[:3]]
+        cls = _uncertain.result_type("MeasuredGradient", fields)
+    elif shape == ():
+        fields = ("value",)
+    else:
+        return None
+    return _uncertain.make(name, suffix, tuple(names.split()), fields, cls)
 
 
 def _make(
@@ -166,8 +195,16 @@ def _make(
         else "float | tuple",
     )
 
+    propagate = _propagator(name, names, shape, suffix, kinds)
+
     def call(*args: object, **kwargs: object) -> object:
-        values = _inputs(kinds, signature.bind(*args, **kwargs).args, number)
+        bound = signature.bind(*args, **kwargs).args
+        try:
+            values = _inputs(kinds, bound, number)
+        except TypeError:
+            if propagate is None or not _uncertain.has_uncertain(bound):
+                raise
+            return propagate(bound)
         out: Any
         if shape is None:
             out = (_native.ParamsF32 if single else _native.Params)()
