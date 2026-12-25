@@ -26,3 +26,4 @@ gate run in progress; committed README + tests
 - 2026-12-25T00:01:46Z launcher: no commit for 60 s; 1482 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
 - 2026-12-25T00:02:47Z launcher: no commit for 60 s; 1543 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
 - 2026-12-25T00:03:47Z launcher: no commit for 60 s; 1604 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
+- 2026-12-25T00:04:47Z launcher: no commit for 60 s; 1664 s elapsed. Files changed so far: docs/worker-notes/demand-9fee64f733224f02b357acad17f3ddfd.md, java/README.md, tests/java_uncertainty_release.rs.
