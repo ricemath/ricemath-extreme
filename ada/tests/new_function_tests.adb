@@ -210,9 +210,15 @@ is
          Assert (Count = 100, "all gradient rows");
       end Replay_Gradient;
 
+      function Cov_Of (Text : String) return Rl.Cov_Matrix;
+      procedure Check_Variance (V : Rl.Types.Result; R : Row; F : String);
+      procedure Check_Interval
+        (B : Rl.Bounds_Result; R : Row; F : String; C : Natural);
+      procedure Replay_Uncertainty;
+
       --  The nine row-major entries of a covariance matrix, comma separated.
       function Cov_Of (Text : String) return Rl.Cov_Matrix is
-         M     : Rl.Cov_Matrix := (others => (others => 0.0));
+         M     : Rl.Cov_Matrix := [others => [others => 0.0]];
          First : Positive := Text'First;
          N     : Natural := 0;
       begin
@@ -313,10 +319,11 @@ is
 
       procedure Invalid_Inputs is
          Sorted : constant Th.Data_Array := [1.0, 2.0, 4.0, 8.0];
-         Zero   : constant Rl.Cov_Matrix := (others => (others => 0.0));
+         Zero   : constant Rl.Cov_Matrix := [others => [others => 0.0]];
       begin
-         Assert (not Rl.Gev_Return_Level_Variance (1.0, 0.0, 1.0, 0.0, Zero).Ok,
-                 "gev variance period");
+         Assert
+           (not Rl.Gev_Return_Level_Variance (1.0, 0.0, 1.0, 0.0, Zero).Ok,
+            "gev variance period");
          Assert (not Rl.Gev_Return_Level_Interval
                    (1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
                  "gev interval period");
