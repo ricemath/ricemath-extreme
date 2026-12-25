@@ -15,7 +15,13 @@ fn r_uncertain_inputs_pass() {
     let root = root();
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
-        .args(["build", "--offline", "--release", "-p", "ricemath-extreme-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-extreme-capi",
+        ])
         .current_dir(&root)
         .status();
     assert!(built.is_ok_and(|s| s.success()), "C library build failed");
@@ -50,10 +56,19 @@ fn r_uncertain_inputs_pass() {
 fn user_pages_show_plain_first_then_uncertain() {
     for page in ["python/README.md", "r/README.md", "docs/python.md"] {
         let text = std::fs::read_to_string(root().join(page)).unwrap();
-        let quick = text.find("## Quick start").or_else(|| text.find("## Example")).unwrap();
+        let quick = text
+            .find("## Quick start")
+            .or_else(|| text.find("## Example"))
+            .unwrap();
         let unc = text.find("## Uncertain inputs").expect(page);
         assert!(quick < unc, "{page}: plain example must come first");
-        assert!(!text[quick..unc].to_lowercase().contains("uncertain"), "{page}");
-        assert!(text[unc..].contains("do not change") || text[unc..].contains("does not change"), "{page}");
+        assert!(
+            !text[quick..unc].to_lowercase().contains("uncertain"),
+            "{page}"
+        );
+        assert!(
+            text[unc..].contains("do not change") || text[unc..].contains("does not change"),
+            "{page}"
+        );
     }
 }
