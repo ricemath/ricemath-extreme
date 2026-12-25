@@ -672,7 +672,10 @@ export function gpd_mean_excess(
 /** One result cell of a _U row: a number, the note text, or an Excel error. */
 type Cell = number | string | Error;
 type Cells = Cell[][];
-type Measure = { value: number; stdDev: number };
+interface Measure {
+  value: number;
+  stdDev: number;
+}
 function measure(value: number, stdDev: number | undefined): Measure {
   return { value, stdDev: stdDev ?? 0 };
 }
