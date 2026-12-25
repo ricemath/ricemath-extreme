@@ -1,0 +1,38 @@
+gev_mean	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_variance	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_mean	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_variance	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_l_moments	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_l_moments	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_l_kurtosis	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_l_kurtosis	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+sample_l_moments	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_fit_pwm	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_fit_pwm	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_fit_mle	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_fit_mle	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_profile_log_likelihood	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_shape_profile_interval	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_r_largest_log_likelihood	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+point_process_log_likelihood	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_score	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_observed_information	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_score	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_observed_information	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_return_level	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_return_level	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_return_level_gradient	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_return_level_variance	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_return_level_gradient	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_return_level_variance	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_return_period	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_return_period	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gev_return_level_interval	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_return_level_interval	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+gpd_mean_excess	no source read: named by the spec, not read, no locator; no formula is traced to a read source
+runs_cluster_count	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read
+runs_extremal_index	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read
+intervals_extremal_index	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read
+hill_estimator	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read
+moment_estimator	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read
+pickands_estimator	no source read: the original paper of the estimator is not in the register (no publication data checked); no source read

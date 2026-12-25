@@ -1,0 +1,47 @@
+# Works named by the functions. `checked` tells where the publication data were checked;
+# it does not say that the work was read (see functions.toml for that).
+[coles2001]
+kind = "book"
+authors = ["Coles, S."]
+title = "An Introduction to Statistical Modeling of Extreme Values"
+year = 2001
+container = "Springer Series in Statistics"
+publisher = "Springer"
+doi = "10.1007/978-1-4471-3675-0"
+checked = "Crossref register, 2026-12-25"
+
+[hosking1990]
+kind = "paper"
+authors = ["Hosking, J. R. M."]
+title = "L-Moments: Analysis and Estimation of Distributions Using Linear Combinations of Order Statistics"
+year = 1990
+container = "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+volume = "52"
+issue = "1"
+pages = "105-124"
+doi = "10.1111/j.2517-6161.1990.tb01775.x"
+checked = "Crossref register, 2026-12-25"
+
+[hosking1987]
+kind = "paper"
+authors = ["Hosking, J. R. M.", "Wallis, J. R."]
+title = "Parameter and Quantile Estimation for the Generalized Pareto Distribution"
+year = 1987
+container = "Technometrics"
+volume = "29"
+issue = "3"
+pages = "339-349"
+doi = "10.1080/00401706.1987.10488243"
+checked = "Crossref register, 2026-12-25"
+
+[hosking1985]
+kind = "paper"
+authors = ["Hosking, J. R. M.", "Wallis, J. R.", "Wood, E. F."]
+title = "Estimation of the Generalized Extreme-Value Distribution by the Method of Probability-Weighted Moments"
+year = 1985
+container = "Technometrics"
+volume = "27"
+issue = "3"
+pages = "251-261"
+doi = "10.1080/00401706.1985.10488049"
+checked = "Crossref register, 2026-12-25"

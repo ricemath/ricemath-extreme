@@ -111,6 +111,11 @@ fn moments_of<T: Float>(l1: T, l2: T, t3: T) -> Result<LMoments<T>, Error> {
 ///
 /// [`sample_l_moments`](crate::sample::sample_l_moments) gives the same four numbers for your data, and [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) finds the curve whose [L-moments](https://en.wikipedia.org/wiki/L-moment) match them. [`gev_mean`](crate::moments::gev_mean) gives only the mean, which is `l1`. [`gev_l_kurtosis`] adds the fourth number. [`gpd_l_moments`] is the twin for values above a threshold.
 ///
+///
+/// # References
+/// - hosking1990: formula, locator missing, read none
+/// - Method: docs/methods/lmoments.md#gev_l_moments
+/// <!-- end references -->
 /// # See also
 ///
 /// [`crate::gev_mean`] returns only the mean, equal to l1.
@@ -166,6 +171,11 @@ pub fn gev_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 ///
 /// [`sample_l_moments`](crate::sample::sample_l_moments) gives the same four numbers for your data, and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) finds the curve whose [L-moments](https://en.wikipedia.org/wiki/L-moment) match them. [`gpd_mean`](crate::moments::gpd_mean) gives only the mean, which is `l1`. [`gpd_l_kurtosis`] adds the fourth number. [`gev_l_moments`] is the twin for block maxima.
 ///
+///
+/// # References
+/// - hosking1990: formula, locator missing, read none
+/// - Method: docs/methods/lmoments.md#gpd_l_moments
+/// <!-- end references -->
 /// # See also
 ///
 /// [`crate::gpd_mean`] returns only the mean, equal to l1.
@@ -211,6 +221,11 @@ pub fn gpd_l_moments<T: Float>(loc: T, scale: T, shape: T) -> Result<LMoments<T>
 ///
 /// [`gev_l_moments`] gives `l1`, `l2`, `l3` and `t3`. Together with `t4` they describe the curve well. [`gpd_l_kurtosis`] is the twin for values above a threshold. See [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) and [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
+///
+/// # References
+/// - hosking1990: formula, locator missing, read none
+/// - Method: docs/methods/lmoments.md#gev_l_kurtosis
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_l_moments`] returns the first three L-moments and L-skewness.
@@ -257,6 +272,11 @@ pub fn gev_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
 ///
 /// [`gpd_l_moments`] gives `l1`, `l2`, `l3` and `t3`. Together with `t4` they describe the curve well. [`gev_l_kurtosis`] is the twin for block maxima. See [kurtosis](https://en.wikipedia.org/wiki/Kurtosis) and [L-moments](https://en.wikipedia.org/wiki/L-moment).
 ///
+///
+/// # References
+/// - hosking1990: formula, locator missing, read none
+/// - Method: docs/methods/lmoments.md#gpd_l_kurtosis
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gpd_l_moments`] returns the first three L-moments and L-skewness.

@@ -79,6 +79,11 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Option<T>, Erro
 ///
 /// Call [`gev_cdf`] to turn the curve into probabilities, and [`gev_ln_pdf`] to add the scores of many values. [`gpd_pdf`](crate::gpd::gpd_pdf) is the matching curve for values above a threshold. The curve belongs to the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 ///
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: docs/methods/gev.md#gev_pdf
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_ln_pdf`] returns the natural log density.
@@ -124,6 +129,11 @@ pub fn gev_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gev_log_likelihood`](crate::likelihood::gev_log_likelihood) adds these logarithms for a whole sample, and [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) makes that sum as large as it can. The sum is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood) of the sample. For the density itself, call [`gev_pdf`].
 ///
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: docs/methods/gev.md#gev_ln_pdf
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_pdf`] returns density.
@@ -171,6 +181,11 @@ pub fn gev_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// [`gev_sf`] gives the chance above `x`, and [`gev_quantile`] goes from a chance back to a level. To ask for a level by [return period](https://en.wikipedia.org/wiki/Return_period), call [`gev_return_level`](crate::return_level::gev_return_level). The function is the [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 ///
+///
+/// # References
+/// - No outside source: kind definition.
+/// - Method: docs/methods/gev.md#gev_cdf
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_sf`] computes the upper tail directly.
@@ -216,6 +231,11 @@ pub fn gev_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// It is the upper tail of [`gev_cdf`]. A [return period](https://en.wikipedia.org/wiki/Return_period) of `T` blocks means a survival probability of `1 / T`, and [`gev_return_level`](crate::return_level::gev_return_level) finds the level for it. [`gpd_sf`](crate::gpd::gpd_sf) is the twin for values above a threshold. The function is the [survival function](https://en.wikipedia.org/wiki/Survival_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 ///
+///
+/// # References
+/// - No outside source: kind definition.
+/// - Method: docs/methods/gev.md#gev_sf
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_cdf`] computes the lower tail.
@@ -262,6 +282,11 @@ pub fn gev_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// It undoes [`gev_cdf`]. [`gev_return_level`](crate::return_level::gev_return_level) is this function at `p = 1 - 1 / period`, with better rounding. [`gpd_quantile`](crate::gpd::gpd_quantile) is the twin for values above a threshold. The function is the [quantile function](https://en.wikipedia.org/wiki/Quantile_function) of the [GEV distribution](https://en.wikipedia.org/wiki/Generalized_extreme_value_distribution).
 ///
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: docs/methods/gev.md#gev_quantile
+/// <!-- end references -->
 /// # See also
 ///
 /// [`gev_cdf`] maps a value to a cumulative probability.

@@ -83,6 +83,11 @@ use crate::special::{exprel, log1p_ratio};
 ///
 /// Fit the curve first with [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) or [`gev_fit_mle`](crate::gev_mle::gev_fit_mle). [`gev_return_period`] does the reverse and finds the period for a level. [`gev_quantile`](crate::gev::gev_quantile) starts from a probability and not from a period. [`gev_return_level_variance`] gives the uncertainty of the result. For values above a threshold, call [`gpd_return_level`]. See [return period](https://en.wikipedia.org/wiki/Return_period).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gev_return_level
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`crate::gev_quantile`]: level from a non-exceedance probability.
@@ -144,6 +149,11 @@ pub fn gev_return_level<T: Float>(period: T, loc: T, scale: T, shape: T) -> Resu
 ///
 /// Fit the curve first with [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) or [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle), and take `rate` from your data. [`gpd_return_period`] does the reverse. [`gpd_quantile`](crate::gpd::gpd_quantile) starts from a probability and not from a period. For block maxima, call [`gev_return_level`]. See [return period](https://en.wikipedia.org/wiki/Return_period).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gpd_return_level
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`crate::gpd_quantile`]: level from a conditional non-exceedance probability.
@@ -221,6 +231,11 @@ fn gev_gradient_checked<T: Float>(period: T, scale: T, shape: T) -> Result<[T; 3
 ///
 /// It is the gradient of [`gev_return_level`]. [`gev_return_level_variance`] combines it with a covariance matrix by the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gev_return_level_gradient
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`gev_return_level_variance`]: delta-method variance from this gradient.
@@ -292,6 +307,11 @@ fn quadratic_form<T: Float>(g: &[T; 3], cov: &[[T; 3]; 3]) -> Result<T, Error> {
 ///
 /// It uses the gradient of [`gev_return_level_gradient`] and a covariance matrix, for example the inverse of [`gev_observed_information`](crate::likelihood::gev_observed_information). [`gev_return_level_interval`] turns the variance into an interval. This is the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gev_return_level_variance
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`gev_return_level_gradient`]: the gradient `g`.
@@ -340,6 +360,11 @@ pub fn gev_return_level_variance<T: Float>(
 ///
 /// It is the gradient of [`gpd_return_level`]. [`gpd_return_level_variance`] combines it with a covariance matrix by the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gpd_return_level_gradient
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`gpd_return_level_variance`]: delta-method variance from this gradient.
@@ -405,6 +430,11 @@ pub fn gpd_return_level_gradient<T: Float>(
 ///
 /// It uses the gradient of [`gpd_return_level_gradient`] and a covariance matrix of `(rate, scale, shape)`. [`gpd_return_level_interval`] turns the variance into an interval. This is the [delta method](https://en.wikipedia.org/wiki/Delta_method).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gpd_return_level_variance
+/// <!-- end references -->
 /// # See also
 ///
 /// - [`gpd_return_level_gradient`]: the gradient `g`.
@@ -456,6 +486,11 @@ pub fn gpd_return_level_variance<T: Float>(
 ///
 /// It is the inverse of [`gev_return_level`]. It equals `1` divided by the result of [`gev_sf`](crate::gev::gev_sf). [`gpd_return_period`] is the twin for values above a threshold. See [return period](https://en.wikipedia.org/wiki/Return_period).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gev_return_period
+/// <!-- end references -->
 /// # See also
 /// [`crate::gev_sf`] computes the survival probability directly with `exp_m1`.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, loc, scale in U; result counts blocks; shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
@@ -487,6 +522,11 @@ pub fn gev_return_period<T: Float>(level: T, loc: T, scale: T, shape: T) -> Resu
 ///
 /// It is the inverse of [`gpd_return_level`]. [`gev_return_period`] is the twin for block maxima. See [return period](https://en.wikipedia.org/wiki/Return_period).
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gpd_return_period
+/// <!-- end references -->
 /// # See also
 /// [`gpd_return_level`] inverts this function.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: level, threshold, scale in U; result counts observations; rate and shape dimensionless. Provenance: `spec/return_period.yaml` (read status there).
@@ -541,6 +581,11 @@ pub fn gpd_return_period<T: Float>(
 ///
 /// It takes the variance of [`gev_return_level_variance`] and adds and subtracts `z` standard deviations ([confidence interval](https://en.wikipedia.org/wiki/Confidence_interval)). The result is only approximate. [`gpd_return_level_interval`] is the twin for values above a threshold.
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gev_return_level_interval
+/// <!-- end references -->
 /// # See also
 /// [`gev_return_level`] gives the midpoint.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (loc, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).
@@ -582,6 +627,11 @@ pub fn gev_return_level_interval<T: Float>(
 ///
 /// It takes the variance of [`gpd_return_level_variance`] and adds and subtracts `z` standard deviations ([confidence interval](https://en.wikipedia.org/wiki/Confidence_interval)). The result is only approximate. [`gev_return_level_interval`] is the twin for block maxima.
 ///
+///
+/// # References
+/// - coles2001: formula, locator missing, read none
+/// - Method: docs/methods/return_level.md#gpd_return_level_interval
+/// <!-- end references -->
 /// # See also
 /// [`gpd_return_level`] gives the midpoint.
 /// Evaluation: [caller type and coefficients](crate#evaluation). Units: bounds in U; covariance in product units of (rate, scale, shape); z dimensionless. Provenance: `spec/return_level_delta.yaml` (read status there).

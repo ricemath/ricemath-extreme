@@ -56,6 +56,11 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(1.0_f64, -0.1).is_err());
     /// ```
     ///
+    ///
+    /// # References
+    /// - No outside source: kind definition.
+    /// - Method: docs/methods/uncertain.md#Measured-new
+    /// <!-- end references -->
     /// # See also
     ///
     /// [`Measured::exact`] makes a number with `std_dev` 0.
@@ -80,6 +85,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
     ///
+    ///
+    /// # References
+    /// - No outside source: kind definition.
+    /// - Method: docs/methods/uncertain.md#Measured-exact
+    /// <!-- end references -->
     /// # See also
     ///
     /// [`Measured::new`] checks a `std_dev`.
@@ -104,6 +114,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
     /// ```
     ///
+    ///
+    /// # References
+    /// - No outside source: kind definition.
+    /// - Method: docs/methods/uncertain.md#Measured-accessors
+    /// <!-- end references -->
     /// # See also
     ///
     /// [`Measured::std_dev`] reads the spread.
@@ -125,6 +140,11 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
     ///
+    ///
+    /// # References
+    /// - No outside source: kind definition.
+    /// - Method: docs/methods/uncertain.md#Measured-accessors
+    /// <!-- end references -->
     /// # See also
     ///
     /// [`Measured::value`] reads the value.
