@@ -19,10 +19,7 @@ fn python_uncertain_inputs_pass() {
         ])
         .current_dir(&root)
         .status();
-    assert!(
-        built.map(|s| s.success()).unwrap_or(false),
-        "C library build failed"
-    );
+    assert!(built.is_ok_and(|s| s.success()), "C library build failed");
     let library = [
         "libricemath_extreme_capi.so",
         "libricemath_extreme_capi.dylib",
