@@ -203,6 +203,7 @@ The remaining public exports are:
 | `PanicError` | C boundary caught a panic; also a RuntimeError. |
 | `UnknownError` | Unrecognized error kind; also a RuntimeError. |
 | `LibraryNotFoundError` | Shared library not found; an OSError. |
+| `NearLimitWarning` | A `UserWarning`: a valid uncertain result lies near a limit of an input. |
 | `__version__` | String returned by rm_extreme_version. |
 
 Every `ExtremeError` carries `status` (the full C code), `kind` (its integer low-byte
@@ -257,3 +258,7 @@ gev_quantile_f32: 21.6819553
 gev_mean error: code=2 kind=2 no_value
 gev_cdf error: code=769 kind=1 invalid_input position=2 field=scale reason=must be finite and greater than 0
 ```
+
+## Uncertain inputs
+
+A scalar argument of a function that the scope table marks as in scope may be any object with numeric `nominal` and `std_dev` attributes (no import of another package). Plain numbers keep the plain path. The result is built with the caller's own operators as the nominal value plus the sum of gradient-weighted deviations (`arg - nominal`) from the C `_propagate` call. If the argument type has a `covariance(other)` method, the matching correlation matrix goes to C. Multi-field results (`*_l_moments`, `*_return_level_gradient`) are objects with an `unavailable` dict; an unavailable field is `None`. Near-limit results emit `NearLimitWarning`. An invalid `std_dev` raises `InvalidInputError` naming `std_dev`. Sample arrays reject uncertain elements with `TypeError`. The pyo3 module has no uncertain path yet.
