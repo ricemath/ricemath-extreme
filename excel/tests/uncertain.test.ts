@@ -52,9 +52,9 @@ await test("Given the reference table, when the _U functions run, then value and
 await test("Given exact inputs, when _U runs, then the value has the plain bits and std_dev is 0", (): void => {
   const plainValue = f.gev_return_level(100, 10, 2, 0.1);
   const cells = f.gev_return_level_u(100, 10, 2, 0.1, 0, 0, 0, 0);
-  assert.ok(Object.is(cells[0]?.[0], plainValue));
-  assert.equal(cells[0]?.[1], 0);
-  assert.equal(cells[0]?.[2], "");
+  assert.ok(Object.is(cells.at(0)?.at(0), plainValue));
+  assert.equal(cells.at(0)?.at(1), 0);
+  assert.equal(cells.at(0)?.at(2), "");
 });
 
 await test("Given a bad std_dev, when _U runs, then the error names std_dev", (): void => {
@@ -66,5 +66,5 @@ await test("Given a shape near its limit, when _U runs, then the note holds the 
   console.warn = (): void => undefined;
   const cells = f.gev_mean_u(0, 1, 0.99, 0, 0, 0.02);
   console.warn = warn;
-  assert.match(String(cells[0]?.[2]), /^near_limit: shape$/);
+  assert.match(String(cells.at(0)?.at(2)), /^near_limit: shape$/);
 });
