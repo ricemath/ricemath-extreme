@@ -4,6 +4,7 @@ This file lists what is new in each release, newest first.
 
 ## Ada, not released yet
 
+- Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`).
 - Added `Gev_Return_Level_Interval`, `Gev_Return_Level_Variance`, `Gpd_Profile_Log_Likelihood`, `Gpd_Return_Level_Interval`, `Gpd_Return_Level_Variance`, and `Gpd_Shape_Profile_Interval` to `Ricemath_Extreme` with replay tests.
 
 ## Excel, not released yet
