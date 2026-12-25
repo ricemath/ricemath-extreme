@@ -20,6 +20,7 @@ SECTIONS = (
     "Install",
     "Quick start",
     "Functions",
+    "Uncertain inputs",
     "Errors",
     "Number types",
     "Accuracy",
