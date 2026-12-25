@@ -1,0 +1,5 @@
+# Worker notes EXTREME-MORE-FUNCTIONS-IN-ADA
+- Plan: check ada/ for gev_fit_mle, gev_fit_pwm, gpd_fit_pwm; add missing Ada functions from Rust source; add coverage test; update docs and CHANGELOG.
+- Keep scope: ada/, docs/, tests/ new coverage tests, CHANGELOG.md.
+- Run only focused tests, not the full gate.
+- Docs: removed gev_fit_mle/pwm from Ada not-list (docs/ada.md, functions.md). Next: check Ada build, add replay tests.
