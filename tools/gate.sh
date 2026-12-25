@@ -369,10 +369,10 @@ ruff format --config tools/lint/ruff.toml --check python
 
 step "Python bindings: build C library and run tests"
 cargo build --offline --locked $J --release -p ricemath-extreme-capi
-PYTHONPATH=python python3 -m pytest -q python/tests --ignore=python/tests/test_replay.py
+PYTHONPATH=python python3 -m pytest -q python/tests --ignore=python/tests/test_replay.py --ignore=python/tests/test_threads_four.py
 mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
-RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
+RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py python/tests/test_threads_four.py
 
 step "Java: required tools, Java 22 FFM compile, header coverage and native replay"
 require_tool javac
@@ -520,6 +520,21 @@ test -s target/java/example.expected
 diff -u target/java/example.expected target/java/example.actual
 nice -n 10 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc \
   java/src/main/java/com/ricemath/extreme/*.java
+
+step "Python: source package without a built C library, install check and free-threaded feature check"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is not equal to the C headers (run tools/gen_keep.py)"
+python3 -I tools/python/check_sdist.py --self-test
+rm -rf target/sdist-out python/pyrmathextreme/_lib
+mkdir -p target/sdist-out
+if python3 -c 'import maturin' >/dev/null 2>&1; then
+  (cd python && CARGO_NET_OFFLINE=true python3 -m maturin sdist --out ../target/sdist-out)
+else
+  command -v maturin >/dev/null 2>&1 || fail "required program maturin (source package build) is missing"
+  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out)
+fi
+python3 -I tools/python/check_sdist.py target/sdist-out || fail "the source package has wrong content"
+CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/target/sdist-build" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+cargo check --offline ${J:-} --manifest-path python/pyo3/Cargo.toml --target-dir "$PWD/target/pyo3" --no-default-features --features free-threaded
 
 step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"

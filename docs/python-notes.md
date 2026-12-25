@@ -121,6 +121,12 @@ print(rx.BACKEND)  # "pyo3" or "ctypes"
 print(rx.__version__)
 ```
 
+## Source package and free-threaded Python
+
+The source package is built with `maturin sdist` and holds no C library: the pyo3 module file exports the C functions (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads that file as its last place.
+The free-threaded build uses the Cargo feature `free-threaded` without the `abi3` feature, because the stable ABI does not serve free-threaded Python, and the module then declares `gil_used = false`.
+`.github/workflows/wheels.yml` builds both as the artifacts `extra-sdist` and `extra-freethreaded-*`, and the job `publish` takes only `wheels-*`.
+
 ## Differences from the Rust API
 
 Python has all functions in one namespace, so `gev::gev_cdf` in Rust is `rx.gev_cdf`.

@@ -9,8 +9,9 @@ description = "Estimate rare events, such as a 100-year flood, from your data. F
 keywords = ["extreme value", "GEV", "GPD", "return level", "L-moments", "statistics", "flood", "risk"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 # The pyo3 module uses the stable ABI from Python 3.11 (abi3-py311 in pyo3/Cargo.toml).
+# No license-files key: the source package holds the licence files of the repository root, and a
+# second copy from python/ would collide with them (the gate compares python/LICENSE-* with the root).
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -50,7 +51,6 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathextreme._native_pyo3"
 python-source = "."
-features = ["pyo3/abi3-py311"]
 locked = true
 include = [{ path = "pyrmathextreme/_lib/*", format = "wheel" }]
 exclude = ["pyrmathextreme/__pycache__/**"]
