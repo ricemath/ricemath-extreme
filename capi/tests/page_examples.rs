@@ -3,7 +3,6 @@ use core::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[allow(dead_code)]
 mod tool_present;
 use tool_present::tool_present;
 

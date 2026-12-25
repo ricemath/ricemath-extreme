@@ -1,12 +1,11 @@
 //! `tools/lint/check_fn_docs.py` fails on missing rustdoc sections, passes on the crate and is
 //! in the gate.
 
-#[allow(dead_code)]
 mod tool_present;
-use tool_present::tool_present;
 use std::io;
 use std::path::Path;
 use std::process::{Command, Output};
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 

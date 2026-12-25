@@ -3,11 +3,10 @@
 //! Each test says which owner criterion it proves. A test that needs gfortran or the built
 //! C library says so and returns when it is absent; the gate builds both first.
 
-#[allow(dead_code)]
 mod tool_present;
-use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

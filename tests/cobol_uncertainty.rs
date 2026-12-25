@@ -3,13 +3,12 @@
 //! A test that needs cobc or the built C library says so and returns when it is absent;
 //! the gate builds both first. Each test names the criterion it proves.
 
-#[allow(dead_code)]
 mod tool_present;
-use tool_present::tool_present;
 use core::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
+use tool_present::tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

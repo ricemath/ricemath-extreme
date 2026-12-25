@@ -3,14 +3,13 @@
 //! Given the ignore rules, when a new build writes those outputs, then git status is unchanged.
 //! Hand-written sources and summaries stay visible to git.
 
-#[allow(dead_code)]
 mod tool_present;
-use tool_present::tool_present;
 use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 

@@ -1,6 +1,5 @@
 //! Fast, standard-library checks of oracle density grids and output protection.
 
-#[allow(dead_code)]
 mod tool_present;
 use std::process::Command;
 use tool_present::tool_present;

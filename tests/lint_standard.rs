@@ -1,6 +1,5 @@
 //! Lint standard v1 accepts the repository and rejects configuration and suppression regressions.
 
-#[allow(dead_code)]
 mod tool_present;
 use tool_present::tool_present;
 
