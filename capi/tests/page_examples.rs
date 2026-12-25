@@ -3,6 +3,9 @@ use core::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const PAGE: &str = include_str!("../../docs/c-api.md");
 
 type Res<T> = Result<T, Box<dyn Error>>;
@@ -24,6 +27,7 @@ fn examples() -> Res<Vec<(String, String)>> {
     Ok(found)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// Returns the path of the static library, built in release mode when it is missing.
 fn library(root: &Path) -> Res<PathBuf> {
     let lib = root.join("target/release/libricemath_extreme_capi.a");
@@ -43,15 +47,19 @@ fn library(root: &Path) -> Res<PathBuf> {
     Ok(lib)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_what_the_page_shows() -> Res<()> {
     // Given each example block of docs/c-api.md, when it is compiled and run, then its output is the block after it.
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let lib = library(&root)?;
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("page_examples");
     std::fs::create_dir_all(&dir)?;
     let found = examples()?;
     assert!(found.len() >= 29, "the page has {} examples", found.len());
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
+    let lib = library(&root)?;
     for (index, (program, expected)) in found.iter().enumerate() {
         let source = dir.join(format!("example{index}.c"));
         let binary = dir.join(format!("example{index}"));

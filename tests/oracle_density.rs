@@ -1,10 +1,15 @@
 //! Fast, standard-library checks of oracle density grids and output protection.
 
+mod tool_present;
 use std::process::Command;
+use tool_present::tool_present;
 
 #[test]
 fn density_preserves_base_points_and_protects_fixtures() -> Result<(), Box<dyn core::error::Error>>
 {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     // Given the generator, when density grows, then grids retain every original point.
     // Extract only the grid and CLI helpers so the gate needs no oracle packages.
     let script = SCRIPT;
