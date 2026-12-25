@@ -53,7 +53,9 @@ fn missing(header: &str, sources: &[String]) -> Vec<String> {
         let name = go_name(&base);
         let declared = |suffix: &str| {
             let head = format!("func {name}{suffix}(");
-            sources.iter().any(|s| s.lines().any(|l| l.starts_with(&head)))
+            sources
+                .iter()
+                .any(|s| s.lines().any(|l| l.starts_with(&head)))
         };
         if !(declared("U") && declared("Propagate")) {
             out.push(base);
@@ -68,7 +70,10 @@ fn read_sources() -> Vec<String> {
     for entry in std::fs::read_dir("go").unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        if name.ends_with(".go") && !name.ends_with("_test.go") {
+        let is_go = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("go"));
+        if is_go && !name.ends_with("_test.go") {
             out.push(std::fs::read_to_string(&path).unwrap());
         }
     }
@@ -78,7 +83,11 @@ fn read_sources() -> Vec<String> {
 #[test]
 fn every_function_with_an_uncertainty_form_has_one_in_go() {
     let found = header_functions(HEADER);
-    assert!(found.len() >= 25, "the header lists {} functions", found.len());
+    assert!(
+        found.len() >= 25,
+        "the header lists {} functions",
+        found.len()
+    );
     let gone = missing(HEADER, &read_sources());
     assert!(gone.is_empty(), "no Go uncertainty form for: {gone:?}");
 }
