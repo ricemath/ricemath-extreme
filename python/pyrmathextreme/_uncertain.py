@@ -94,7 +94,7 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
     return matrix if linked else None
 
 
-def make(  # noqa: PLR0913
+def make(
     name: str,
     suffix: str,
     names: tuple[str, ...],
@@ -168,7 +168,7 @@ def make(  # noqa: PLR0913
             built[field] = float(out.value) + total
         if cls is None:
             return built[fields[0]]
-        for field in cls._names:  # noqa: SLF001
+        for field in cls._names:
             if field not in fields:
                 unavailable[field] = "no propagated output for this field"
         return cls(built, unavailable)

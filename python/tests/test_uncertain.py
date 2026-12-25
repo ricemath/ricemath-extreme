@@ -7,9 +7,8 @@ import math
 import warnings
 from pathlib import Path
 
-import pytest
-
 import pyrmathextreme as rx
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 

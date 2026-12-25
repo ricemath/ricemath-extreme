@@ -75,7 +75,16 @@ def test_fallback_to_ctypes_keeps_public_names() -> None:
     assert blocked["error_module"] == "pyrmathextreme._errors"
     assert blocked["missing"] == []
     expected = sorted(
-        [*ERRORS, "Kind", "LMoments", "LibraryNotFoundError", "NearLimitWarning", "Params", "__version__", *PUBLIC]
+        [
+            *ERRORS,
+            "Kind",
+            "LMoments",
+            "LibraryNotFoundError",
+            "NearLimitWarning",
+            "Params",
+            "__version__",
+            *PUBLIC,
+        ]
     )
     assert blocked["all"] == expected
 
