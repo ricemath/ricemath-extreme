@@ -184,6 +184,64 @@ scenarios.
     if rc = 0 add 1 to fails display "jump should fail" end-if
     display "jump: " function trim(rm-detail-reason trailing)
 
+    *> A correlated case: the l1 deviation of gev_l_moments uses the full gradient and the
+    *> correlation matrix, std^2 = sum over i, j of g(i) g(j) sd(i) sd(j) c(i,j).
+    move 1.0 to rm-gev-l-moments-u-value(1)
+    move 2.0 to rm-gev-l-moments-u-value(2)
+    move 0.1 to rm-gev-l-moments-u-value(3)
+    move 0.1 to rm-gev-l-moments-u-std-dev(1)
+    move 0.2 to rm-gev-l-moments-u-std-dev(2)
+    move 0.01 to rm-gev-l-moments-u-std-dev(3)
+    perform varying i from 1 until i > 9
+        move 0 to rm-gev-l-moments-u-cell(i)
+    end-perform
+    move 1 to rm-gev-l-moments-u-cell(1) rm-gev-l-moments-u-cell(5) rm-gev-l-moments-u-cell(9)
+    move 0.5 to rm-gev-l-moments-u-cell(2) rm-gev-l-moments-u-cell(4)
+    call rm-gev-l-moments-u-entry using by reference rm-gev-l-moments-u-values
+        rm-gev-l-moments-u-std-devs rm-gev-l-moments-u-correlation
+        rm-gev-l-moments-u-out-1 rm-gev-l-moments-u-out-2 rm-gev-l-moments-u-out-3
+        rm-gev-l-moments-u-gradient rm-extreme-error-detail returning rc
+    end-call
+    if rc not = 0 add 1 to fails display "correlated call failed " rc end-if
+    move 0 to w-var
+    perform varying i from 1 until i > 3
+        perform varying j from 1 until j > 3
+            compute w-var = w-var + rm-gev-l-moments-u-grad(i) * rm-gev-l-moments-u-grad(j)
+                * rm-gev-l-moments-u-std-dev(i) * rm-gev-l-moments-u-std-dev(j)
+                * rm-gev-l-moments-u-cell((i - 1) * 3 + j)
+        end-perform
+    end-perform
+    compute w-var = function abs(function sqrt(w-var) - rm-gev-l-moments-u-out-1-std-dev)
+    if w-var > 0.000000001 add 1 to fails display "correlated std_dev " w-var end-if
+    display "correlated: l1 std_dev " rm-gev-l-moments-u-out-1-std-dev
+
+    *> A seam: gev_l_kurtosis at shape 0 (the Gumbel limit) gives its result, no error.
+    move 0 to rm-gev-l-kurtosis-u-value(1)
+    move 0.01 to rm-gev-l-kurtosis-u-std-dev(1)
+    call rm-gev-l-kurtosis-u-entry using by reference rm-gev-l-kurtosis-u-values
+        rm-gev-l-kurtosis-u-std-devs omitted rm-gev-l-kurtosis-u-out
+        rm-gev-l-kurtosis-u-gradient rm-extreme-error-detail returning rc
+    end-call
+    if rc not = 0 add 1 to fails display "seam call failed " rc end-if
+    display "seam: l-kurtosis note " rm-gev-l-kurtosis-u-out-note
+
+    *> A near limit with a new form: gev_return_period with the scale deviation at its bound.
+    move 5.0 to rm-gev-return-period-u-value(1)
+    move 0.0 to rm-gev-return-period-u-value(2)
+    move 1.0 to rm-gev-return-period-u-value(3)
+    move 0.1 to rm-gev-return-period-u-value(4)
+    move 0 to rm-gev-return-period-u-std-dev(1) rm-gev-return-period-u-std-dev(2)
+        rm-gev-return-period-u-std-dev(4)
+    move 0.6 to rm-gev-return-period-u-std-dev(3)
+    call rm-gev-return-period-u-entry using by reference rm-gev-return-period-u-values
+        rm-gev-return-period-u-std-devs omitted rm-gev-return-period-u-out
+        rm-gev-return-period-u-gradient rm-extreme-error-detail returning rc
+    end-call
+    if rc not = 0 add 1 to fails display "return period call failed " rc end-if
+    if function mod(rm-gev-return-period-u-out-note, 256) not = RM-EXTREME-NOTE-NEAR-LIMIT
+        add 1 to fails display "return period note " rm-gev-return-period-u-out-note
+    end-if
+
     *> A corner: the GPD cdf at its threshold gives the result with near_limit.
     move 1.0 to rm-gpd-cdf-u-value(1) rm-gpd-cdf-u-value(2) rm-gpd-cdf-u-value(3)
     move 0.1 to rm-gpd-cdf-u-value(4)
