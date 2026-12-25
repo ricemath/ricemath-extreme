@@ -10,7 +10,18 @@ It needs Java 22 or later. It has no third-party dependency and uses no JNI.
 
 ## Install
 
-Add the dependency (Java 22 or later):
+Until then, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-extreme-capi
+mkdir -p target/java/classes
+javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/extreme/*.java
+jar --create --file target/java/ricemath-extreme.jar -C target/java/classes .
+```
+
+Put `target/java/ricemath-extreme.jar` on your class path. Run Java with `-Dricemath.extreme.lib=<path of the copy>/target/release/libricemath_extreme_capi.so` (the property names the C library; the file is `.dylib` on macOS and `ricemath_extreme_capi.dll` on Windows).
+
+When the package is on Maven Central, this command installs it. Add the dependency (Java 22 or later):
 
 ```xml
 <dependency>
@@ -26,7 +37,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-extreme:0.1.2'
 ```
 
-The jar includes the C shared library for Linux x86_64 and aarch64,
+The released jar includes the C shared library for Linux x86_64 and aarch64,
 macOS x86_64 and aarch64, and Windows x86_64. No separate C installation is needed.
 Windows aarch64 is not bundled. The loader reads `native/<os>-<arch>/<file>`,
 extracts it to a private process temporary directory, and removes it at shutdown

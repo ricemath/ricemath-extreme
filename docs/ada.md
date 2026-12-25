@@ -6,11 +6,17 @@ A native Ada 2022 port of the Rust crate, in the folder `ada/`. It works with `F
 
 ## Install
 
-With Alire:
+The crate is not in the Alire index yet, so you cannot add it by name alone. Use a copy of this repository:
 
 ```sh
-alr with ricemath_extreme
+git clone https://github.com/ricemath/ricemath-extreme
+cd <your project>
+alr with ricemath_extreme --use=<path of the copy>/ada
 ```
+
+The crate name is the `name` in `ada/alire.toml`. When all Ada libraries are in one crate named `ricemath` in the index, `alr with` will install it without `--use`.
+
+You can also use the project file with `gprbuild`.
 
 From a clone of the repository: add `with "ada/ricemath_extreme.gpr";` to your project file.
 
