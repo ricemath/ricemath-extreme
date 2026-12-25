@@ -43,6 +43,6 @@ func Example_plainAndUncertainMean() {
 	}
 	fmt.Printf("uncertain: %.6g, std_dev > 0: %v\n", r.Value, r.StdDev > 0)
 	// Output:
-	// plain: 2.37500
-	// uncertain: 2.37500, std_dev > 0: true
+	// plain: 2.375
+	// uncertain: 2.375, std_dev > 0: true
 }
