@@ -12,6 +12,7 @@ is
       Profile_Path : String;
    package Precision_Tests is
       procedure Run;
+      procedure Profile_Run;
    end Precision_Tests;
    package body Precision_Tests is
       use Fixtures;
@@ -50,12 +51,12 @@ is
                     Real (Number (Pair (Pair'First .. Comma - 1)));
                   Want_Ll    : constant Real :=
                     Real (Number (Pair (Comma + 1 .. Pair'Last)));
+                  K          : constant Real :=
+                    Real (Number (Field (R, 8))) * Real'Epsilon;
                   Tol_Scale  : constant Real :=
-                    Real (Number (Field (R, 8)))
-                    * Real'Epsilon * Real'Max (1.0, abs Want_Scale);
+                    K * (if abs Want_Scale > 1.0 then abs Want_Scale else 1.0);
                   Tol_Ll     : constant Real :=
-                    Real (Number (Field (R, 8)))
-                    * Real'Epsilon * Real'Max (1.0, abs Want_Ll);
+                    K * (if abs Want_Ll > 1.0 then abs Want_Ll else 1.0);
                   F     : constant G.Profile_Result :=
                     G.Gpd_Profile_Log_Likelihood
                       (D, Real (Number (Field (R, 3))),
@@ -76,7 +77,7 @@ is
          declare
             Bad : constant G.Profile_Result :=
               G.Gpd_Profile_Log_Likelihood
-                ([0.0, 1.0, 2.0, 3.0], 0.0, Real'Last);
+                ([0.0, 1.0, 2.0, 3.0], 0.0, -1.0);
          begin
             Assert (not Bad.Ok, "gpd_profile invalid shape must fail");
          end;
