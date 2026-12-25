@@ -227,11 +227,39 @@ is
          return M;
       end Cov_Of;
 
+      --  Checks one variance row: the error column names the failure, or
+      --  the value is within the row tolerance.
+      procedure Check_Variance (V : Rl.Types.Result; R : Row; F : String) is
+      begin
+         Assert
+           ((if V.Ok then Field (R, 9) = "-"
+              else Matches (Field (R, 9), True, V.Failure)),
+            "variance error " & F);
+         if V.Ok then
+            Near (V.Value, R, 10, 12, 13, "variance " & F);
+         end if;
+      end Check_Variance;
+
+      --  Checks one interval row: bound C + 1 is within the row tolerance.
+      procedure Check_Interval
+        (B : Rl.Bounds_Result; R : Row; F : String; C : Natural) is
+      begin
+         Assert
+           ((if B.Ok then Field (R, 10) = "-"
+              else Matches (Field (R, 10), True, B.Failure)),
+            "interval error " & F);
+         if B.Ok then
+            Near (B.Value (C + 1), R, 11, 13, 14, "interval " & F);
+         end if;
+      end Check_Interval;
+
       --  Replays the variance rows of rl_delta and the interval rows of
       --  return_period; the column layout is the one of those files.
       procedure Replay_Uncertainty is
-         Delta  : constant Table := Read ("tests/data/rl_delta" & Suffix & ".tsv");
-         Period : constant Table := Read ("tests/data/return_period" & Suffix & ".tsv");
+         Delta  : constant Table :=
+           Read ("tests/data/rl_delta" & Suffix & ".tsv");
+         Period : constant Table :=
+           Read ("tests/data/return_period" & Suffix & ".tsv");
          Count  : Natural := 0;
          Bounds : Natural := 0;
       begin
@@ -244,22 +272,15 @@ is
                   V := Rl.Gev_Return_Level_Variance
                     (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
                      Cov_Of (Field (R, 8)));
+                  Check_Variance (V, R, F);
+                  Count := Count + 1;
                elsif F = "gpd_return_level_variance" then
                   V := Rl.Gpd_Return_Level_Variance
                     (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
                      Arg (R, 7), Cov_Of (Field (R, 8)));
-               else
-                  goto Next_Delta;
+                  Check_Variance (V, R, F);
+                  Count := Count + 1;
                end if;
-               Assert
-                 ((if V.Ok then Field (R, 9) = "-"
-                    else Matches (Field (R, 9), True, V.Failure)),
-                  "variance error " & F);
-               if V.Ok then
-                  Near (V.Value, R, 10, 12, 13, "variance " & F);
-               end if;
-               Count := Count + 1;
-               <<Next_Delta>> null;
             end;
          end loop;
          Assert (Count = 106, "all variance rows");
@@ -275,22 +296,15 @@ is
                   B := Rl.Gev_Return_Level_Interval
                     (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
                      Cov_Of (Field (R, 9)), Arg (R, 8));
+                  Check_Interval (B, R, F, C);
+                  Bounds := Bounds + 1;
                elsif F = "gpd_return_level_interval" then
                   B := Rl.Gpd_Return_Level_Interval
                     (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
                      Arg (R, 7), Cov_Of (Field (R, 9)), Arg (R, 8));
-               else
-                  goto Next_Period;
+                  Check_Interval (B, R, F, C);
+                  Bounds := Bounds + 1;
                end if;
-               Assert
-                 ((if B.Ok then Field (R, 10) = "-"
-                    else Matches (Field (R, 10), True, B.Failure)),
-                  "interval error " & F);
-               if B.Ok then
-                  Near (B.Value (C + 1), R, 11, 13, 14, "interval " & F);
-               end if;
-               Bounds := Bounds + 1;
-               <<Next_Period>> null;
             end;
          end loop;
          Assert (Bounds = 89, "all interval rows");
@@ -306,8 +320,8 @@ is
                    (1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
                  "gev interval period");
          Assert (not Rl.Gpd_Return_Level_Interval
-                   (2.0, 1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
-                 "gpd interval rate");
+                   (1.0, 1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
+                 "gpd interval period");
          Assert (not Mo.Gev_L_Kurtosis (Real'Last).Ok, "gev kurtosis");
          Assert (Mo.Gpd_L_Kurtosis (1.0).Failure.Kind = No_Value, "gpd t4");
          Assert (Image (Th.Hill_Estimator (Sorted, 0).Failure.Name) = "k",
