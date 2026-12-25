@@ -1,4 +1,4 @@
-"""Check the files of the source package: Rust sources of three crates, lock file, licences, no built library."""
+"""Check the source package: Rust sources of three crates, lock files, licences, no built library."""
 
 import pathlib
 import sys
@@ -12,9 +12,11 @@ REQUIRED_FILES = ("Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "python/pyo3/Ca
 def problems(names: list[str]) -> list[str]:
     """Return the messages for a package whose names break a rule (names without the top folder)."""
     found = [f"built file in the source package: {n}" for n in names if n.endswith(FORBIDDEN)]
-    for folder in REQUIRED_DIRS:
-        if not any(n.startswith(folder) and n.endswith(".rs") for n in names):
-            found.append(f"no Rust source under {folder}")
+    found += [
+        f"no Rust source under {folder}"
+        for folder in REQUIRED_DIRS
+        if not any(n.startswith(folder) and n.endswith(".rs") for n in names)
+    ]
     found += [f"missing file: {f}" for f in REQUIRED_FILES if f not in names]
     return found
 
