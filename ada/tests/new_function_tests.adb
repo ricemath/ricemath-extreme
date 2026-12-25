@@ -179,7 +179,9 @@ is
          for R of Data.Rows loop
             declare
                F : constant String := Field (R, 1);
-               C : constant Natural := Natural (Number (Field (R, 2)));
+               C : constant Natural :=
+                 (if Field (R, 2) = "-" then 0
+                  else Natural (Number (Field (R, 2))));
                G : Rl.Gradient_Result;
             begin
                if F = "gev_return_level_gradient" then
