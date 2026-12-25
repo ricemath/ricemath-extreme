@@ -14,6 +14,8 @@ is
    use Types;
    function Delta_H (U : Real) return Real;
    function Rate_Ok (Rate : Real) return Boolean;
+   function Quadratic (G : Gradient; Cov : Cov_Matrix) return Result;
+   function Make_Bounds (Level, Width : Real) return Bounds_Result;
    function Bad (Name, Text : String) return Result
    is (Failed (Invalid (Name, Text)));
    function From (R : Mo.Types.Result) return Result
@@ -155,6 +157,108 @@ is
       end loop;
       return (Ok => True, Value => G);
    end Gpd_Return_Level_Gradient;
+   function Quadratic (G : Gradient; Cov : Cov_Matrix) return Result is
+      Acc : Real := 0.0;
+   begin
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            if not M.Is_Finite (Cov (I, J)) then
+               return Bad ("cov", "must be finite");
+            end if;
+         end loop;
+      end loop;
+      for I in 1 .. 3 loop
+         for J in 1 .. 3 loop
+            Acc := Acc + G (I) * Cov (I, J) * G (J);
+         end loop;
+      end loop;
+      if not M.Is_Finite (Acc) or else Acc < 0.0 then
+         return
+           Failed (No_Value_Error ("the variance is negative or not finite"));
+      end if;
+      return Success (Acc);
+   end Quadratic;
+   function Gev_Return_Level_Variance
+     (Period, Loc, Scale, Shape : Real; Cov : Cov_Matrix) return Result
+   is
+      G : constant Gradient_Result :=
+        Gev_Return_Level_Gradient (Period, Loc, Scale, Shape);
+   begin
+      if not G.Ok then
+         return Failed (G.Failure);
+      end if;
+      return Quadratic (G.Value, Cov);
+   end Gev_Return_Level_Variance;
+   function Gpd_Return_Level_Variance
+     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix)
+      return Result
+   is
+      G : constant Gradient_Result :=
+        Gpd_Return_Level_Gradient (Period, Rate, Threshold, Scale, Shape);
+   begin
+      if not G.Ok then
+         return Failed (G.Failure);
+      end if;
+      return Quadratic (G.Value, Cov);
+   end Gpd_Return_Level_Variance;
+   function Make_Bounds (Level, Width : Real) return Bounds_Result is
+      Lo : constant Real := Level - Width;
+      Hi : constant Real := Level + Width;
+   begin
+      if not M.Is_Finite (Lo) or else not M.Is_Finite (Hi) then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("the bound is not a finite value of the type"));
+      end if;
+      return (Ok => True, Value => [Lo, Hi]);
+   end Make_Bounds;
+   function Interval_Failure (R : Result) return Bounds_Result
+   is (Ok => False, Failure => R.Failure);
+   function Gev_Return_Level_Interval
+     (Period, Loc, Scale, Shape : Real; Cov : Cov_Matrix; Z : Real)
+      return Bounds_Result
+   is
+      V     : constant Result :=
+        Gev_Return_Level_Variance (Period, Loc, Scale, Shape, Cov);
+      Level : Result;
+   begin
+      if not V.Ok then
+         return Interval_Failure (V);
+      end if;
+      if not M.Is_Finite (Z) or else Z <= 0.0 then
+         return
+           Interval_Failure
+             (Bad ("z", "must be finite and greater than 0"));
+      end if;
+      Level := Gev_Return_Level (Period, Loc, Scale, Shape);
+      if not Level.Ok then
+         return Interval_Failure (Level);
+      end if;
+      return Make_Bounds (Level.Value, Z * M.Sqrt (V.Value));
+   end Gev_Return_Level_Interval;
+   function Gpd_Return_Level_Interval
+     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix;
+      Z                                      : Real) return Bounds_Result
+   is
+      V     : constant Result :=
+        Gpd_Return_Level_Variance (Period, Rate, Threshold, Scale, Shape, Cov);
+      Level : Result;
+   begin
+      if not V.Ok then
+         return Interval_Failure (V);
+      end if;
+      if not M.Is_Finite (Z) or else Z <= 0.0 then
+         return
+           Interval_Failure
+             (Bad ("z", "must be finite and greater than 0"));
+      end if;
+      Level := Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape);
+      if not Level.Ok then
+         return Interval_Failure (Level);
+      end if;
+      return Make_Bounds (Level.Value, Z * M.Sqrt (V.Value));
+   end Gpd_Return_Level_Interval;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Return_Level
