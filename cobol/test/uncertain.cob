@@ -197,7 +197,7 @@ scenarios.
     end-perform
     move 1 to rm-gev-l-moments-u-cell(1) rm-gev-l-moments-u-cell(5) rm-gev-l-moments-u-cell(9)
     move 0.5 to rm-gev-l-moments-u-cell(2) rm-gev-l-moments-u-cell(4)
-    call rm-gev-l-moments-u-entry using by reference rm-gev-l-moments-u-values
+    call "rm_extreme_gev_l_moments_propagate" using by reference rm-gev-l-moments-u-values
         rm-gev-l-moments-u-std-devs rm-gev-l-moments-u-correlation
         rm-gev-l-moments-u-out-1 rm-gev-l-moments-u-out-2 rm-gev-l-moments-u-out-3
         rm-gev-l-moments-u-gradient rm-extreme-error-detail returning rc
@@ -218,7 +218,7 @@ scenarios.
     *> A seam: gev_l_kurtosis at shape 0 (the Gumbel limit) gives its result, no error.
     move 0 to rm-gev-l-kurtosis-u-value(1)
     move 0.01 to rm-gev-l-kurtosis-u-std-dev(1)
-    call rm-gev-l-kurtosis-u-entry using by reference rm-gev-l-kurtosis-u-values
+    call "rm_extreme_gev_l_kurtosis_propagate" using by reference rm-gev-l-kurtosis-u-values
         rm-gev-l-kurtosis-u-std-devs omitted rm-gev-l-kurtosis-u-out
         rm-gev-l-kurtosis-u-gradient rm-extreme-error-detail returning rc
     end-call
@@ -233,7 +233,7 @@ scenarios.
     move 0 to rm-gev-return-period-u-std-dev(1) rm-gev-return-period-u-std-dev(2)
         rm-gev-return-period-u-std-dev(4)
     move 0.6 to rm-gev-return-period-u-std-dev(3)
-    call rm-gev-return-period-u-entry using by reference rm-gev-return-period-u-values
+    call "rm_extreme_gev_return_period_propagate" using by reference rm-gev-return-period-u-values
         rm-gev-return-period-u-std-devs omitted rm-gev-return-period-u-out
         rm-gev-return-period-u-gradient rm-extreme-error-detail returning rc
     end-call

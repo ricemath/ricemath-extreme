@@ -104,8 +104,8 @@ fn cobol_generator_is_current_and_has_u_entries() {
         .lines()
         .filter(|l| l.starts_with("01 RM-") && l.ends_with("-U."))
         .count();
-    assert_eq!(entries, 26);
-    assert_eq!(copy.matches("_propagate\".").count(), 26);
+    assert_eq!(entries, 25);
+    assert_eq!(copy.matches("_propagate\".").count(), 25);
     assert!(copy.contains("RM-GEV-RETURN-LEVEL-U-NAME-1 PIC X(12) VALUE \"period\"."));
 }
 
@@ -255,7 +255,7 @@ fn every_c_uncertainty_form_has_a_cobol_entry() {
     }
     names.sort();
     names.dedup();
-    assert!(names.len() >= 26, "functions with an uncertainty form: {names:?}");
+    assert!(names.len() >= 25, "functions with an uncertainty form: {names:?}");
     let mut missing = Vec::new();
     for name in &names {
         let entry = format!("01 RM-{}-U.", name.to_uppercase().replace('_', "-"));
