@@ -217,7 +217,12 @@ await test("Given the guide, when read, then the Uncertainty section lists each 
   assert.ok(body.includes("Existing formulas do not change."));
   assert.ok(body.includes("a cell holds one number"));
   for (const match of source.matchAll(/@customfunction (\w+_U)\b/g)) {
-    assert.ok(body.includes(`\`EXTREME.${match[1] ?? ""}\``), `Uncertainty lists ${match[1] ?? ""}`);
+    assert.ok(
+      body.includes(`\`EXTREME.${match[1] ?? ""}\``),
+      `Uncertainty lists ${match[1] ?? ""}`,
+    );
   }
-  assert.ok(body.indexOf("=EXTREME.GEV_RETURN_LEVEL(") < body.indexOf("=EXTREME.GEV_RETURN_LEVEL_U("));
+  assert.ok(
+    body.indexOf("=EXTREME.GEV_RETURN_LEVEL(") < body.indexOf("=EXTREME.GEV_RETURN_LEVEL_U("),
+  );
 });
