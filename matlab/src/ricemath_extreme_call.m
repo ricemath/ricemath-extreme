@@ -10,14 +10,12 @@ function [r, err] = ricemath_extreme_call(nout, name, varargin)
     %   detail fields that are set; err is [] on success.
     %
     %   Copyright (c) 2026 Kevin J. Rice
-    cls = 'double';
-    for k = 1:numel(varargin)
-        if isa(varargin{k}, 'single')
-            cls = 'single';
-        end
-    end
+    cls = arg_class(varargin);
     for k = 1:numel(varargin)
         a = varargin{k};
+        if isstruct(a)
+            continue
+        end
         if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || issparse(a)
             error('ricemath:extreme:invalid_input', 'argument %d must be a real array', k);
         end
@@ -41,6 +39,20 @@ function [r, err] = ricemath_extreme_call(nout, name, varargin)
     err.message = display_text(err);
     if nout < 2
         error(['ricemath:extreme:' err.kind_name], '%s', err.message);
+    end
+end
+
+function cls = arg_class(args)
+    % Class for the gateway call: single only when no struct is present and any input is single.
+    cls = 'double';
+    for k = 1:numel(args)
+        if isstruct(args{k})
+            cls = 'double';
+            return
+        end
+        if isa(args{k}, 'single')
+            cls = 'single';
+        end
     end
 end
 

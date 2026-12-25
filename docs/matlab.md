@@ -1660,6 +1660,39 @@ A wrong argument count, class or shape raises an error in both forms. Catch an e
 
 The library calls the same Rust code for each language and keeps its result bits. The Rust code uses the `libm` library for exp, log and the other functions, so the results are the same on each platform. We compared the MATLAB and Octave results with the Rust results for the stored reference cases, in double and single precision. We compared the raw bits, the status codes, the details and the messages. They are equal. This shows that the cases work. It does not prove a bound for all inputs. For the error of the numbers against independent reference values, see [the README of the library](https://github.com/ricemath/ricemath-extreme/blob/main/README.md). For help to choose and read the results, see [the guides](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/index.md).
 
+## Measured inputs
+
+Twenty-five functions also take measured inputs through the same names: the density, log density, CDF, survival function and quantile of both families, the four moments, the two L-kurtosis functions, the L-moments, the return levels and periods, `gpd_mean_excess` and the two return level gradients. The functions that fit data, and the sample functions, do not.
+
+Put a scalar struct with the fields `value` and `std_dev` where a number goes. Plain numbers and structs can be mixed in the original argument order. A plain number is exact. The measured inputs are independent of each other. A struct array is rejected.
+
+Plain call and measured call side by side:
+
+```matlab
+plain = ricemath.extreme.gev_return_level(100, 10, 2, 0.1);
+measured = ricemath.extreme.gev_return_level(100, struct('value', 10, 'std_dev', 0.5), 2, struct('value', 0.1, 'std_dev', 0.02));
+printf('%.6f %.6f %.6f\n', plain, measured.value, measured.std_dev);
+```
+
+The plain call is unchanged: it takes numbers, returns an array of the same class and gives the same bits as before. The measured call returns a struct with `value`, `std_dev` and `gradient`. `value` equals the plain result for the same nominal inputs. `gradient` is a row vector with the derivative of the output with respect to each input, in the argument order. The `std_dev` of a call whose structs all have `std_dev` 0 is 0. A measured call takes scalars only, and it computes in double precision.
+
+The two inputs `loc` and `shape` above are treated as independent. If your inputs are correlated, for example the parameters of one fit, use the gradient with your own covariance matrix. The variance of the output is `g * C * g'`, with `g` the gradient row and `C` the covariance of the inputs. A plain number counts as exact and has a row and a column of zeros.
+
+```matlab
+% Covariance of (period, loc, scale, shape). Period is exact.
+cov_in = [0 0 0 0; 0 0.25 0.05 0; 0 0.05 0.04 0; 0 0 0 0.0004];
+r = ricemath.extreme.gev_return_level(100, struct('value', 10, 'std_dev', 0.5), struct('value', 2, 'std_dev', 0.2), struct('value', 0.1, 'std_dev', 0.02));
+printf('std_dev with correlation: %.6f\n', sqrt(r.gradient * cov_in * r.gradient'));
+```
+
+Notes on the result:
+
+- `near_limit`: when the nominal value of an input is valid but its value plus or minus 2 standard deviations leaves the range of that input, you get the full result and a warning with the identifier `ricemath:extreme:near_limit` that names the input.
+- Near a seam where the formula changes, for example shape 0, the call uses the complete side combination that gives the largest deviation. When the runtime step is at most 0.01 of the nominal value, it warns `near_limit` and returns the value plus the step, with the gradient scaled to match.
+- Near a jump above that size, the affected outputs are `NaN`, the result has an `unavailable` struct from the output name to its reason, and the other outputs stay valid. The L-moments and the gradient functions return one such struct per output name (`l1`, `l2`, `l3` or `loc`/`rate`, `scale`, `shape`). A call with no available output raises an error.
+- A `std_dev` that is negative, infinite or NaN raises `ricemath:extreme:invalid_input` and the message names `std_dev`. A nominal value outside the range and every other core error give the same errors as a plain call.
+- A RiceMath Uncertain handle stored in a plain `double` cannot be recognized: the call sees only a number and treats it as exact. Pass structs, or use the gradient with your own covariance as shown above.
+
 ## Release notes
 
 No version of this binding is released. It is not in a package registry, and it has no version number of its own. Build it from a checkout, as the Install section shows. The newest changes of the library are in [CHANGELOG.md](https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md).
