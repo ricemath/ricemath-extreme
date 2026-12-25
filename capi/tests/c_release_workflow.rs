@@ -56,6 +56,12 @@ fn workflow_builds_ten_archives_and_releases_only_tag_pushes() -> std::io::Resul
     for target in TARGETS {
         assert!(workflow.contains(&format!("target: {target}\n")));
     }
+    Ok(())
+}
+
+#[test]
+fn matrix_has_ten_entries_with_levels_and_no_fma() -> std::io::Result<()> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
     assert!(workflow.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
     // Given the matrix, when counted, then 6 baseline and 4 level entries exist.
     let matrix = workflow
