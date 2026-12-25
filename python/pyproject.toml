@@ -10,6 +10,8 @@ keywords = ["extreme value", "GEV", "GPD", "return level", "L-moments", "statist
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 # The pyo3 module uses the stable ABI from Python 3.11 (abi3-py311 in pyo3/Cargo.toml).
+# No license-files key: the source package holds the licence files of the repository root, and a
+# second copy from python/ would collide with them (the gate compares python/LICENSE-* with the root).
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
