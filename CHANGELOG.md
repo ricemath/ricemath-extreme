@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Ada, not released yet
+
+- Seven new functions: `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Level_Gradient`, `Gpd_Return_Level_Gradient`, `Hill_Estimator`, `Moment_Estimator` and `Pickands_Estimator`, with tests against the reference data and a section each on `docs/ada.md`.
+
 ## COBOL, not released yet
 
 - New copybook `rmuncert.cpy` with a `-U` entry for 17 functions (measured inputs in plain order, deviations, correlation, gradient, output note and input names), a test program, an example `cobol/example/uncertain.cob` and a user page `cobol/README.md`. The calls are the C `_propagate` functions with arrays by reference. Plain calls and copybooks do not change.
