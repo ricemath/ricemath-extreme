@@ -50,7 +50,6 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathextreme._native_pyo3"
 python-source = "."
-features = ["pyo3/abi3-py311"]
 locked = true
 include = [{ path = "pyrmathextreme/_lib/*", format = "wheel" }]
 exclude = ["pyrmathextreme/__pycache__/**"]
