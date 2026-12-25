@@ -278,4 +278,184 @@ is
               (Loc => Threshold, Scale => Scale, Shape => Fit.Theta (2)));
       end;
    end Gpd_Fit_Mle;
+
+   function Gpd_Profile_Log_Likelihood
+     (Data : Real_Array; Threshold, Shape : Real) return Profile_Result
+   is
+      Checked : constant Result := Profile_Data (Data, Threshold);
+      Sum     : Real := 0.0;
+      Largest : Real := 0.0;
+      Count   : Real;
+      Start   : Real;
+
+      function Eval (Theta : Vec) return Point;
+      function Eval (Theta : Vec) return Point is
+         S                 : constant Real := Theta (1);
+         Inverse_Scale     : constant Real := M.Exp (-S);
+         P                 : Point;
+         V, U, R, T, A, AV : Real;
+      begin
+         for X of Data loop
+            V := (X - Threshold) * Inverse_Scale;
+            U := Shape * V;
+            if not M.Is_Finite (U) or else 1.0 + U <= 0.0 then
+               return (Ok => False, others => <>);
+            end if;
+            R := (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
+            T := 1.0 / (1.0 + U);
+            A := 1.0 + Shape;
+            AV := A * V;
+            P.V := P.V - S - AV * R;
+            P.G (1) := P.G (1) - 1.0 + AV * T;
+            P.H (1, 1) := P.H (1, 1) - (AV * T) * T;
+         end loop;
+         P.Ok := M.Is_Finite (P.V);
+         return P;
+      end Eval;
+   begin
+      if not Checked.Ok then
+         return (Ok => False, Failure => Checked.Failure);
+      end if;
+      if not M.Is_Finite (Shape) then
+         return (Ok => False, Failure => Invalid ("shape", "must be finite"));
+      end if;
+      if Shape <= -1.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("no interior scale maximum for shape <= -1"));
+      end if;
+      for X of Data loop
+         Sum := Sum + (X - Threshold);
+         Largest := M.Max (Largest, X - Threshold);
+      end loop;
+      Count := Real (Data'Length);
+      Start := M.Max ((Sum / Count) * (1.0 - Shape), -2.0 * Shape * Largest);
+      if Start <= 0.0 or else not M.Is_Finite (Start) then
+         return (Ok => False, Failure => No_Value_Error ("unusable start"));
+      end if;
+      declare
+         Fit : constant Newton_Result :=
+           Newton_Max (Eval'Access, [M.Ln (Start), 0.0], [1.0, 1.0], 1);
+      begin
+         if not Fit.Ok then
+            return (Ok => False, Failure => Fit.Failure);
+         end if;
+         declare
+            Scale  : constant Real := M.Exp (Fit.Theta (1));
+            At_Max : constant Point := Eval (Fit.Theta);
+         begin
+            if not At_Max.Ok
+              or else not M.Is_Finite (Scale)
+              or else Scale <= 0.0
+            then
+               return
+                 (Ok      => False,
+                  Failure => No_Value_Error ("nonfinite profile scale"));
+            end if;
+            return (Ok => True, Scale => Scale, Log_Likelihood => At_Max.V);
+         end;
+      end;
+   end Gpd_Profile_Log_Likelihood;
+   function Gpd_Shape_Profile_Interval
+     (Data : Real_Array; Threshold, Critical : Real) return Interval_Result
+   is
+      Checked       : constant Result := Profile_Data (Data, Threshold);
+      Fit           : constant Fit_Result := Gpd_Fit_Mle (Data, Threshold);
+      Lm            : Types.Result (True);
+      Lower         : Real := 0.0;
+      Upper         : Real := 0.0;
+      Failed_Out    : Boolean := False;
+      Failure_Value : Error;
+
+      function Deviance (Xi : Real) return Types.Result;
+      function Deviance (Xi : Real) return Types.Result is
+         Prof : constant Profile_Result :=
+           Gpd_Profile_Log_Likelihood (Data, Threshold, Xi);
+      begin
+         if not Prof.Ok then
+            return (Ok => False, Failure => Prof.Failure);
+         end if;
+         return (Ok => True, Value => 2.0 * (Lm.Value - Prof.Log_Likelihood));
+      end Deviance;
+
+      --  Returns the crossing from Dir, or sets Failed_Out.
+      function Walk (Dir : Real) return Real;
+      function Walk (Dir : Real) return Real is
+         Inner       : Real := Fit.Value.Shape;
+         Outer       : Real;
+         Dev         : Types.Result (True);
+         Lo, Hi, Mid : Real;
+      begin
+         loop
+            Outer := M.Min (M.Max (Inner + Dir * 0.1, -0.99), 3.0);
+            Dev := Deviance (Outer);
+            if not Dev.Ok then
+               Failed_Out := True;
+               Failure_Value := Dev.Failure;
+               return 0.0;
+            end if;
+            if Dev.Value > Critical then
+               Lo := Inner;
+               Hi := Outer;
+               for I in 1 .. 200 loop
+                  exit when abs (Hi - Lo) <= 1.0e-12;
+                  Mid := (Lo + Hi) / 2.0;
+                  Dev := Deviance (Mid);
+                  if not Dev.Ok then
+                     Failed_Out := True;
+                     Failure_Value := Dev.Failure;
+                     return 0.0;
+                  end if;
+                  if Dev.Value > Critical then
+                     Hi := Mid;
+                  else
+                     Lo := Mid;
+                  end if;
+               end loop;
+               return (Lo + Hi) / 2.0;
+            end if;
+            if Outer = Inner then
+               Failed_Out := True;
+               Failure_Value := No_Value_Error ("missing crossing in range");
+               return 0.0;
+            end if;
+            Inner := Outer;
+         end loop;
+      end Walk;
+   begin
+      if not Checked.Ok then
+         return (Ok => False, Failure => Checked.Failure);
+      end if;
+      if not M.Is_Finite (Critical) or else Critical <= 0.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid ("critical", "must be finite and greater than 0"));
+      end if;
+      if not Fit.Ok then
+         return (Ok => False, Failure => Fit.Failure);
+      end if;
+      Lm :=
+        L.Gpd_Log_Likelihood
+          (Data, Threshold, Fit.Value.Scale, Fit.Value.Shape);
+      if not Lm.Ok then
+         return (Ok => False, Failure => Lm.Failure);
+      end if;
+      if Fit.Value.Shape <= -0.99 or else Fit.Value.Shape >= 3.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("fitted shape outside profile search range"));
+      end if;
+      Lower := Walk (-1.0);
+      if Failed_Out then
+         return (Ok => False, Failure => Failure_Value);
+      end if;
+      Upper := Walk (1.0);
+      if Failed_Out then
+         return (Ok => False, Failure => Failure_Value);
+      end if;
+      return (Ok => True, Lower => Lower, Upper => Upper);
+   end Gpd_Shape_Profile_Interval;
 end Ricemath_Extreme.Gpd_Mle;

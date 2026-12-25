@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with Ada.Exceptions;   use Ada.Exceptions;
 with Fixtures;
 with Docs_Tests;
+with Coverage_Tests;
 with Gev_Tests;
 with Uncertain_Tests;
 with Gpd_Tests;
@@ -173,6 +174,7 @@ procedure Test_Runner with SPARK_Mode => Off is
       Threshold_Tests.Run;
       New_Function_Tests.Run;
       Docs_Tests.Run;
+      Coverage_Tests.Run;
    end Run_Test;
    Gev_Item : aliased Gev_Case;
    Item     : aliased Core_Case;
