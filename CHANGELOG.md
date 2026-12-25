@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Excel, not released yet
+
+- A `_U` form for each of the 25 functions that Excel already has and that `docs/uncertainty-scope.md` marks in scope, in the add-in and in the XLL. The arguments are the inputs, then one standard deviation for each. The result is a row of value, std_dev and note, one row for each output. Existing formulas do not change. `docs/excel.md` and `docs/excel-xll.md` have an Uncertainty section.
+
 ## Python, not released yet
 
 - A source package without a built C library and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; they are not on PyPI yet.
