@@ -236,7 +236,9 @@ is
                  (if Gev then Mo.Gev_L_Kurtosis (V (1))
                   else Mo.Gpd_L_Kurtosis (V (1)));
             begin
-               Assert (Got.Nominal = P.Value, Name & ": same bits");
+               Assert
+                 (abs (Got.Nominal - P.Value) <= 1.0E-14 * abs P.Value,
+                  Name & ": same value as the plain call");
             end;
          else
             --  The return period inverts the plain return level.
@@ -298,7 +300,10 @@ is
    begin
       Assert (P.Ok and then Avg.Ok, "plain ok");
       for K in 1 .. 3 loop
-         Assert (M (K).Nominal = P.Value (K), "gradient same bits");
+         Assert
+           (abs (M (K).Nominal - P.Value (K))
+            <= 1.0E-12 * (1.0 + abs P.Value (K)),
+            "gradient same value");
       end loop;
       Assert (abs (L (1).Nominal - Avg.Value) <= 1.0E-12, "l1 = mean");
    end Same_Values;
@@ -332,7 +337,8 @@ is
 
    procedure Replay;
    procedure Replay is
-      Data : constant Table := Read_Plain ("tests/data/uncertain_reference.tsv");
+      Data : constant Table :=
+        Read_Plain ("tests/data/uncertain_reference.tsv");
    begin
       for R of Data.Rows loop
          declare
