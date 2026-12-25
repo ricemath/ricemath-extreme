@@ -4,6 +4,7 @@ This file lists what is new in each release, newest first.
 
 ## Ada, not released yet
 
+- Measured (uncertainty) forms for `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Period`, `Gpd_Return_Period`, `Gev_L_Moments`, `Gpd_L_Moments`, `Gev_Return_Level_Gradient` and `Gpd_Return_Level_Gradient`. Every function with an uncertainty form in the C header now has one in Ada. The test `tests/ada_uncertainty_coverage.rs` in the gate checks this, and the generator check is in the gate. `docs/ada.md` has the new sections and an example.
 - Seven new functions: `Gev_L_Kurtosis`, `Gpd_L_Kurtosis`, `Gev_Return_Level_Gradient`, `Gpd_Return_Level_Gradient`, `Hill_Estimator`, `Moment_Estimator` and `Pickands_Estimator`, with tests against the reference data and a section each on `docs/ada.md`.
 
 ## COBOL, not released yet
