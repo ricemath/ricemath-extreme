@@ -66,11 +66,11 @@
   sds <- vapply(items, function(i) i$sd, numeric(1L))
   res <- .Call(rm_propagate, base, as.integer(width), nom, sds, .rm_correlation(items))
   if (res[[1L]] != 0L) {
-    pos <- bitwShiftR(res[[1L]], 8L) - 1L
-    input <- if (pos >= 0L && pos < length(formal)) formal[[pos + 1L]] else NA_character_
     param <- res[[2L]]
+    bad <- which(!is.finite(sds) | sds < 0)
+    input <- if (identical(param, "std_dev") && length(bad)) formal[[bad[[1L]]]] else param
     reason <- res[[3L]]
-    where <- if (identical(param, "std_dev") && !is.na(input)) sprintf("std_dev of `%s`", input) else param
+    where <- if (identical(param, "std_dev")) sprintf("std_dev of `%s`", input) else param
     msg <- sprintf("%s: %s: %s", name, where, if (nzchar(reason)) reason else res[[4L]])
     stop(structure(
       class = c("ricemath_extreme_error", "error", "condition"),
