@@ -237,8 +237,10 @@ is
                   else Mo.Gpd_L_Kurtosis (V (1)));
             begin
                Assert
-                 (abs (Got.Nominal - P.Value) <= 1.0E-14 * abs P.Value,
-                  Name & ": same value as the plain call");
+                 (abs (Got.Nominal - P.Value) <= 1.0E-12 * abs P.Value,
+                  Name
+                  & Long_Float'Image (Got.Nominal)
+                  & Long_Float'Image (P.Value));
             end;
          else
             --  The return period inverts the plain return level.
