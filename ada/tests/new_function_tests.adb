@@ -1,0 +1,211 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Fixtures;
+with Ricemath_Extreme; use Ricemath_Extreme;
+with Ricemath_Extreme.Moments;
+with Ricemath_Extreme.Return_Level;
+with Ricemath_Extreme.Threshold;
+
+package body New_Function_Tests
+  with SPARK_Mode => Off
+is
+   generic
+      type Real is digits <>;
+      Suffix : String;
+   package Precision_Tests is
+      procedure Run;
+   end Precision_Tests;
+   package body Precision_Tests is
+      use Fixtures;
+      package Mo is new Ricemath_Extreme.Moments (Real);
+      package Rl is new Ricemath_Extreme.Return_Level (Real);
+      package Th is new Ricemath_Extreme.Threshold (Real);
+      Eps : constant Real := Real'Epsilon;
+      function Arg (R : Row; K : Positive) return Real
+      is (Real (Number (Field (R, K))));
+      function Data_Of (Name : String) return Th.Data_Array;
+      function Matches
+        (Want : String; Failed : Boolean; Failure : Error) return Boolean;
+      procedure Near
+        (Y : Real; R : Row; O, S, K : Positive; What : String);
+      procedure Replay_Kurtosis;
+      procedure Replay_Tail;
+      procedure Replay_Gradient;
+      procedure Invalid_Inputs;
+
+      function Data_Of (Name : String) return Th.Data_Array is
+         T : constant Table := Read ("tests/fixtures/samples.tsv");
+         N : Natural := 0;
+      begin
+         for R of T.Rows loop
+            if Field (R, 1) = Name then
+               N := N + 1;
+            end if;
+         end loop;
+         declare
+            D : Th.Data_Array (1 .. N);
+         begin
+            N := 0;
+            for R of T.Rows loop
+               if Field (R, 1) = Name then
+                  N := N + 1;
+                  D (N) := Real (Number (Field (R, 3)));
+               end if;
+            end loop;
+            return D;
+         end;
+      end Data_Of;
+
+      --  An expected error is "-" for a value, else its kind and name.
+      function Matches
+        (Want : String; Failed : Boolean; Failure : Error) return Boolean is
+      begin
+         if Want = "-" then
+            return not Failed;
+         elsif not Failed then
+            return False;
+         end if;
+         return
+           (case Failure.Kind is
+              when Invalid_Input  =>
+                Want = "InvalidInput:" & Image (Failure.Name),
+              when No_Value       => Want = "NoValue",
+              when No_Convergence => False);
+      end Matches;
+
+      --  abs (Y - O) <= K eps scale, the rule of the file header.
+      procedure Near (Y : Real; R : Row; O, S, K : Positive; What : String) is
+         Oracle : constant Long_Float := Number (Field (R, O));
+         Bound  : constant Long_Float :=
+           Number (Field (R, K)) * Long_Float (Eps) * Number (Field (R, S));
+      begin
+         Assert (abs (Long_Float (Y) - Oracle) <= Bound, What);
+      end Near;
+
+      procedure Replay_Kurtosis is
+         Data : constant Table :=
+           Read ("tests/data/l_kurtosis" & Suffix & ".tsv");
+         Count : Natural := 0;
+      begin
+         for R of Data.Rows loop
+            declare
+               Gev : constant Boolean := Field (R, 1) = "gev_l_kurtosis";
+               Got : constant Mo.Types.Result :=
+                 (if Gev then Mo.Gev_L_Kurtosis (Arg (R, 2))
+                  else Mo.Gpd_L_Kurtosis (Arg (R, 2)));
+            begin
+               Assert
+                 (Matches (Field (R, 3), not Got.Ok, Got.Failure),
+                  "l_kurtosis error " & Field (R, 1) & " " & Field (R, 2));
+               if Got.Ok then
+                  Near (Got.Value, R, 4, 5, 6, "l_kurtosis " & Field (R, 2));
+               end if;
+               Count := Count + 1;
+            end;
+         end loop;
+         Assert (Count = 34, "all L-kurtosis rows");
+      end Replay_Kurtosis;
+
+      procedure Replay_Tail is
+         Data  : constant Table :=
+           Read ("tests/data/tail_index" & Suffix & ".tsv");
+         Count : Natural := 0;
+      begin
+         for R of Data.Rows loop
+            declare
+               D    : constant Th.Data_Array := Data_Of (Field (R, 2));
+               F    : constant String := Field (R, 1);
+               Base : Positive := 3;
+            begin
+               while Base + 5 <= Natural (R.Length) loop
+                  declare
+                     K   : constant Natural :=
+                       Natural (Number (Field (R, Base)));
+                     Got : constant Th.Types.Result :=
+                       (if F = "hill_estimator" then Th.Hill_Estimator (D, K)
+                        elsif F = "moment_estimator"
+                        then Th.Moment_Estimator (D, K)
+                        else Th.Pickands_Estimator (D, K));
+                  begin
+                     Assert
+                       (Matches (Field (R, Base + 1), not Got.Ok, Got.Failure),
+                        "tail error " & F & " " & Field (R, 2));
+                     if Got.Ok then
+                        Near (Got.Value, R, Base + 2, Base + 3, Base + 4,
+                              "tail " & F & " " & Field (R, 2));
+                     end if;
+                     Count := Count + 1;
+                  end;
+                  Base := Base + 6;
+               end loop;
+            end;
+         end loop;
+         Assert (Count = 104, "all tail index cases");
+      end Replay_Tail;
+
+      procedure Replay_Gradient is
+         Data  : constant Table :=
+           Read ("tests/data/rl_delta" & Suffix & ".tsv");
+         Count : Natural := 0;
+      begin
+         for R of Data.Rows loop
+            declare
+               F : constant String := Field (R, 1);
+               C : constant Natural := Natural (Number (Field (R, 2)));
+               G : Rl.Gradient_Result;
+            begin
+               if F = "gev_return_level_gradient" then
+                  G := Rl.Gev_Return_Level_Gradient
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6));
+               elsif F = "gpd_return_level_gradient" then
+                  G := Rl.Gpd_Return_Level_Gradient
+                    (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
+                     Arg (R, 7));
+               end if;
+               if F in "gev_return_level_gradient" | "gpd_return_level_gradient"
+               then
+                  Assert
+                    (Matches (Field (R, 9), not G.Ok, G.Failure),
+                     "gradient error " & F);
+                  if G.Ok then
+                     Near (G.Value (C + 1), R, 10, 12, 13, "gradient " & F);
+                  end if;
+                  Count := Count + 1;
+               end if;
+            end;
+         end loop;
+         Assert (Count = 100, "all gradient rows");
+      end Replay_Gradient;
+
+      procedure Invalid_Inputs is
+         Sorted : constant Th.Data_Array := [1.0, 2.0, 4.0, 8.0];
+      begin
+         Assert (not Mo.Gev_L_Kurtosis (Real'Last * 2.0).Ok, "gev kurtosis");
+         Assert (Mo.Gpd_L_Kurtosis (1.0).Failure.Kind = No_Value, "gpd t4");
+         Assert (Image (Th.Hill_Estimator (Sorted, 0).Failure.Name) = "k",
+                 "hill k");
+         Assert (Th.Moment_Estimator ([2.0, 1.0, 3.0], 1).Failure.Kind
+                 = Invalid_Input, "moment unsorted");
+         Assert (Th.Pickands_Estimator (Sorted, 2).Failure.Kind
+                 = Invalid_Input, "pickands k");
+         Assert (not Rl.Gev_Return_Level_Gradient (1.0, 0.0, 1.0, 0.0).Ok,
+                 "gev gradient period");
+         Assert (Rl.Gpd_Return_Level_Gradient (1.0, 0.5, 0.0, 1.0, 0.0)
+                   .Failure.Kind = No_Value, "gpd gradient below threshold");
+      end Invalid_Inputs;
+
+      procedure Run is
+      begin
+         Replay_Kurtosis;
+         Replay_Tail;
+         Replay_Gradient;
+         Invalid_Inputs;
+      end Run;
+   end Precision_Tests;
+   package Cases64 is new Precision_Tests (Long_Float, "");
+   package Cases32 is new Precision_Tests (Float, "_f32");
+   procedure Run is
+   begin
+      Cases64.Run;
+      Cases32.Run;
+   end Run;
+end New_Function_Tests;
