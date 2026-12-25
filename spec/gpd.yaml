@@ -18,7 +18,7 @@ citations:
   - source: "The definitions of the distributions and the estimators, written from the mathematics; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (not read)"
     locator: "missing"
     read: none
   - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats genpareto (c = xi)"
