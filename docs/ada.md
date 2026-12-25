@@ -115,6 +115,15 @@ Every `Real` parameter is a finite number in the units of your data. Loc, Scale 
 ### Sample_L_Moments
 **In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
 
+### Gev_Fit_Mle
+**In plain words:** Finds the GEV curve that makes your block maxima most likely. Use it when you have enough data. Call: `function Gev_Fit_Mle (Data : Real_Array) return Fit_Result`. Data may be in any order and is in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gev_Mle.Gev_Fit_Mle (Data)`.
+
+### Gev_Fit_Pwm
+**In plain words:** Fits a GEV curve to your block maxima by L-moments. It is quick and a good check on the maximum likelihood fit. Call: `function Gev_Fit_Pwm (Data : Data_Array) return Fit_Result`. Data must be in ascending order. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Pwm_Fit.Gev_Fit_Pwm (Data)`.
+
+### Gpd_Fit_Pwm
+**In plain words:** Fits a GPD curve to the values above a threshold by L-moments. It is quick. Call: `function Gpd_Fit_Pwm (Data : Data_Array; Threshold : Real) return Fit_Result`. Data must be in ascending order. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Pwm_Fit.Gpd_Fit_Pwm (Data, Threshold)`.
+
 ### Gpd_Fit_Mle
 **In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
 
