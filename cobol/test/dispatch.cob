@@ -8,10 +8,10 @@ working-storage section.
 *> A static CALL has no prototype: a by value float would be widened to a double. The callee reads
 *> the low 32 bits of the register, so each scalar float is passed as a double slot whose low 4
 *> bytes are the float (fs) and whose high 4 bytes are zero.
-01 fd-tab.
-   05 fd-slot occurs 512.
-      10 fd comp-2.
-      10 fs redefines fd comp-1.
+01 fdv-tab.
+   05 fdv-slot occurs 512.
+      10 fdv comp-2.
+      10 fs redefines fdv comp-1.
 01 out8-tab.
    05 out8 comp-2 occurs 9.
 01 outf-tab.
@@ -40,7 +40,7 @@ main.
     if l-single = 1
         perform varying i from 1 until i > l-nv
             move v(i) to f(i)
-            move 0 to fd(i)
+            move 0 to fdv(i)
             move f(i) to fs(i)
         end-perform
     end-if
@@ -116,7 +116,7 @@ main.
         call "rm_extreme_gpd_fit_pwm_f32" using
             by reference f(2)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -170,7 +170,7 @@ main.
         call "rm_extreme_gpd_fit_mle_f32" using
             by reference f(2)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -200,9 +200,9 @@ main.
         call "rm_extreme_gev_log_likelihood_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -232,9 +232,9 @@ main.
         call "rm_extreme_gpd_log_likelihood_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -262,7 +262,7 @@ main.
         call "rm_extreme_mean_excess_f32" using
             by reference f(2)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -289,10 +289,10 @@ main.
     when 17
         move 0 to dlen
         call "rm_extreme_gev_return_level_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -320,11 +320,11 @@ main.
     when 19
         move 0 to dlen
         call "rm_extreme_gpd_return_level_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -351,10 +351,10 @@ main.
     when 21
         move 0 to dlen
         call "rm_extreme_gpd_mean_excess_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -383,10 +383,10 @@ main.
     when 23
         move 0 to dlen
         call "rm_extreme_gev_return_level_gradient_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference outf(2)
             by reference outf(3)
@@ -416,10 +416,10 @@ main.
     when 25
         move 0 to dlen
         call "rm_extreme_gev_return_level_variance_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference f(5)
             by reference outf(1)
             by reference rm-extreme-error-detail
@@ -450,11 +450,11 @@ main.
     when 27
         move 0 to dlen
         call "rm_extreme_gpd_return_level_gradient_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference outf(1)
             by reference outf(2)
             by reference outf(3)
@@ -485,11 +485,11 @@ main.
     when 29
         move 0 to dlen
         call "rm_extreme_gpd_return_level_variance_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference f(6)
             by reference outf(1)
             by reference rm-extreme-error-detail
@@ -517,10 +517,10 @@ main.
     when 31
         move 0 to dlen
         call "rm_extreme_gev_pdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -547,10 +547,10 @@ main.
     when 33
         move 0 to dlen
         call "rm_extreme_gev_ln_pdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -577,10 +577,10 @@ main.
     when 35
         move 0 to dlen
         call "rm_extreme_gev_cdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -607,10 +607,10 @@ main.
     when 37
         move 0 to dlen
         call "rm_extreme_gev_sf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -637,10 +637,10 @@ main.
     when 39
         move 0 to dlen
         call "rm_extreme_gev_quantile_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -667,10 +667,10 @@ main.
     when 41
         move 0 to dlen
         call "rm_extreme_gpd_pdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -697,10 +697,10 @@ main.
     when 43
         move 0 to dlen
         call "rm_extreme_gpd_ln_pdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -727,10 +727,10 @@ main.
     when 45
         move 0 to dlen
         call "rm_extreme_gpd_cdf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -757,10 +757,10 @@ main.
     when 47
         move 0 to dlen
         call "rm_extreme_gpd_sf_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -787,10 +787,10 @@ main.
     when 49
         move 0 to dlen
         call "rm_extreme_gpd_quantile_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -816,9 +816,9 @@ main.
     when 51
         move 0 to dlen
         call "rm_extreme_gev_mean_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -844,9 +844,9 @@ main.
     when 53
         move 0 to dlen
         call "rm_extreme_gev_variance_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -872,9 +872,9 @@ main.
     when 55
         move 0 to dlen
         call "rm_extreme_gpd_mean_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -900,9 +900,9 @@ main.
     when 57
         move 0 to dlen
         call "rm_extreme_gpd_variance_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -928,9 +928,9 @@ main.
     when 59
         move 0 to dlen
         call "rm_extreme_gev_l_moments_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -956,9 +956,9 @@ main.
     when 61
         move 0 to dlen
         call "rm_extreme_gpd_l_moments_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -987,8 +987,8 @@ main.
         call "rm_extreme_gpd_profile_log_likelihood_f32" using
             by reference f(3)
             by value dlen
-            by value fd(1)
-            by value fd(2)
+            by value fdv(1)
+            by value fdv(2)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1017,8 +1017,8 @@ main.
         call "rm_extreme_gpd_shape_profile_interval_f32" using
             by reference f(3)
             by value dlen
-            by value fd(1)
-            by value fd(2)
+            by value fdv(1)
+            by value fdv(2)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1052,9 +1052,9 @@ main.
             by reference f(5)
             by value dlen
             by value sz(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1086,11 +1086,11 @@ main.
         call "rm_extreme_point_process_log_likelihood_f32" using
             by reference f(6)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1120,9 +1120,9 @@ main.
         call "rm_extreme_gev_score_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1152,9 +1152,9 @@ main.
         call "rm_extreme_gev_observed_information_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1184,9 +1184,9 @@ main.
         call "rm_extreme_gpd_score_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1216,9 +1216,9 @@ main.
         call "rm_extreme_gpd_observed_information_f32" using
             by reference f(4)
             by value dlen
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1242,7 +1242,7 @@ main.
     when 79
         move 0 to dlen
         call "rm_extreme_gev_l_kurtosis_f32" using
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1266,7 +1266,7 @@ main.
     when 81
         move 0 to dlen
         call "rm_extreme_gpd_l_kurtosis_f32" using
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1293,10 +1293,10 @@ main.
     when 83
         move 0 to dlen
         call "rm_extreme_gev_return_period_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1324,11 +1324,11 @@ main.
     when 85
         move 0 to dlen
         call "rm_extreme_gpd_return_period_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1357,12 +1357,12 @@ main.
     when 87
         move 0 to dlen
         call "rm_extreme_gev_return_level_interval_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
             by reference f(5)
-            by value fd(14)
+            by value fdv(14)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1392,13 +1392,13 @@ main.
     when 89
         move 0 to dlen
         call "rm_extreme_gpd_return_level_interval_f32" using
-            by value fd(1)
-            by value fd(2)
-            by value fd(3)
-            by value fd(4)
-            by value fd(5)
+            by value fdv(1)
+            by value fdv(2)
+            by value fdv(3)
+            by value fdv(4)
+            by value fdv(5)
             by reference f(6)
-            by value fd(15)
+            by value fdv(15)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status
@@ -1427,7 +1427,7 @@ main.
         call "rm_extreme_runs_cluster_count_f32" using
             by reference f(3)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by value sz(1)
             by reference outz
             by reference rm-extreme-error-detail
@@ -1457,7 +1457,7 @@ main.
         call "rm_extreme_runs_extremal_index_f32" using
             by reference f(3)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by value sz(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
@@ -1486,7 +1486,7 @@ main.
         call "rm_extreme_intervals_extremal_index_f32" using
             by reference f(2)
             by value dlen
-            by value fd(1)
+            by value fdv(1)
             by reference outf(1)
             by reference rm-extreme-error-detail
             returning l-status

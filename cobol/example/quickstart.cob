@@ -15,6 +15,7 @@ copy rmdetail.
 01 rc binary-long.
 01 ptr usage pointer.
 01 shown pic -(5)9.9(6).
+01 kind-word pic x(32).
 linkage section.
 01 name-txt pic x(64).
 
@@ -46,7 +47,9 @@ main.
     end-call
     call "rm_extreme_error_kind_name" using by value rc returning ptr end-call
     set address of name-txt to ptr
-    display "error: " function substitute(name-txt, low-value, " ")
+    *> The name ends with a NUL byte: keep the text before it.
+    unstring name-txt delimited by low-value into kind-word end-unstring
+    display "error: " function trim(kind-word trailing)
     display "field: " function trim(rm-detail-field trailing)
     stop run returning 0.
 
