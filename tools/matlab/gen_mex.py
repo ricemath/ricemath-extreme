@@ -186,8 +186,7 @@ def table(bound: list[dict]) -> str:
         "#ifndef RICEMATH_EXTREME_MEX_TABLE_H",
         "#define RICEMATH_EXTREME_MEX_TABLE_H",
     ]
-    out.append('#include "ricemath_extreme.h"')
-    out.append('#include "ricemath_extreme_uncertain.h"')
+    out.extend(('#include "ricemath_extreme.h"', '#include "ricemath_extreme_uncertain.h"'))
     max_in = max(len(b["inputs"]) for b in bound)
     max_out = max(max(len(b["fields"]), b["buffer"]) for b in bound)
     out += [f"#define RM_MEX_MAX_IN {max_in}", f"#define RM_MEX_MAX_OUT {max_out}"]
