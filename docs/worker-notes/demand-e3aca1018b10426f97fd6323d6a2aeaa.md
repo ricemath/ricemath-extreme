@@ -5,3 +5,4 @@
 - Docs: removed gev_fit_mle/pwm from Ada not-list (docs/ada.md, functions.md). Next: check Ada build, add replay tests.
 - Fixed Ada style errors (gev_mle forward decls, pwm_fit line length). Next: build + add replay tests.
 - Ada lib builds now. Next: add pwm/gev-mle replay test (ada/tests).
+- Wrote ada/tests/extreme_fit_tests.{ads,adb}, registered in test_runner. Next: compile tests (aunit at /usr/share/gpr?).
