@@ -23,7 +23,7 @@ copy rmdetail.
 01 res-bytes redefines res-tab.
    05 res-b pic x(8) occurs 16.
 01 exp-tab.
-   05 exp-b pic x(8) occurs 16.
+   05 exp-b pic x(8) occurs 512.
 01 nv binary-long.
 01 n binary-long.
 01 rcode binary-long.
@@ -171,7 +171,7 @@ one-row.
         add 1 to failures
         if failures <= 10
             display "FAIL function " findex " case " function trim(case-name)
-                ": rcode " rcode ", expected " want
+                ": rcode " rcode ", expected " want " field " rm-detail-field
         end-if
     end-if.
 
