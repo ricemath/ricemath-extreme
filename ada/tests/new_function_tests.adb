@@ -341,6 +341,7 @@ is
          Replay_Kurtosis;
          Replay_Tail;
          Replay_Gradient;
+         Replay_Uncertainty;
          Invalid_Inputs;
       end Run;
    end Precision_Tests;
