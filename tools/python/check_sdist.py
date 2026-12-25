@@ -1,4 +1,4 @@
-"""Check the source package: Rust sources of three crates, lock files, licences, no built library."""
+"""Check the source package: Rust sources of three crates, lock files, licences, no built lib."""
 
 import pathlib
 import sys
