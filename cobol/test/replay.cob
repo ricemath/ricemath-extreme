@@ -171,7 +171,8 @@ one-row.
         add 1 to failures
         if failures <= 10
             display "FAIL function " findex " case " function trim(case-name)
-                ": rcode " rcode ", expected " want
+                ": rcode " rcode ", expected " want " field " rm-detail-field
+                " reason " rm-detail-reason(1:60) " n " nv " idx " rm-detail-index " fnd " rm-detail-found-value " exp " rm-detail-expected-value
         end-if
     end-if.
 
