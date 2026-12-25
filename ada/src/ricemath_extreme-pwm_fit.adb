@@ -1,7 +1,9 @@
 --  GEV and GPD fits by probability-weighted moments (float math: no SPARK).
 with Ricemath_Extreme.Float_Helpers;
 
-package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
+package body Ricemath_Extreme.Pwm_Fit
+  with SPARK_Mode => Off
+is
    package H is new Ricemath_Extreme.Float_Helpers (Real);
 
    --  Forward declarations: the helpers are private to the body.
@@ -42,18 +44,18 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
    end Fail;
 
    function Gev_Fit_Pwm (Data : Data_Array) return Fit_Result is
-      L      : constant Smp.Weights := Smp.L_Sums (Data);
-      T3     : Real;
-      Lo     : Real := -20.0;
-      Hi     : Real := 0.999;
-      Mid    : Real;
-      Shape  : Real;
-      Scale  : Real;
-      Loc    : Real;
+      L     : constant Smp.Weights := Smp.L_Sums (Data);
+      T3    : Real;
+      Lo    : Real := -20.0;
+      Hi    : Real := 0.999;
+      Mid   : Real;
+      Shape : Real;
+      Scale : Real;
+      Loc   : Real;
    begin
       if Data'Length < 3 or else not Sorted_Finite (Data) then
-         return Fail
-           (Invalid ("data", "need 3 or more finite values, sorted"));
+         return
+           Fail (Invalid ("data", "need 3 or more finite values, sorted"));
       end if;
       if L (2) <= 0.0 then
          return Fail (No_Value_Error ("l2 is not positive"));
@@ -82,8 +84,7 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
         (Ok => True, Value => (Loc => Loc, Scale => Scale, Shape => Shape));
    end Gev_Fit_Pwm;
 
-   function Gpd_Fit_Pwm
-     (Data : Data_Array; Threshold : Real) return Fit_Result
+   function Gpd_Fit_Pwm (Data : Data_Array; Threshold : Real) return Fit_Result
    is
       Excess : Data_Array (Data'Range);
    begin
@@ -91,13 +92,15 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
          return Fail (Invalid ("threshold", "must be finite"));
       end if;
       if Data'Length < 3 or else not Sorted_Finite (Data) then
-         return Fail
-           (Invalid ("data", "need 3 or more finite values, sorted"));
+         return
+           Fail (Invalid ("data", "need 3 or more finite values, sorted"));
       end if;
       for I in Data'Range loop
          if Data (I) < Threshold then
-            return Fail
-              (Invalid ("data", "every value must be at least the threshold"));
+            return
+              Fail
+                (Invalid
+                   ("data", "every value must be at least the threshold"));
          end if;
          Excess (I) := Data (I) - Threshold;
       end loop;
@@ -115,8 +118,9 @@ package body Ricemath_Extreme.Pwm_Fit with SPARK_Mode => Off is
          if not (H.Is_Finite (Scale) and then H.Is_Finite (Shape)) then
             return Fail (No_Value_Error ("result is not finite"));
          end if;
-         return (Ok => True,
-                 Value => (Loc => Threshold, Scale => Scale, Shape => Shape));
+         return
+           (Ok    => True,
+            Value => (Loc => Threshold, Scale => Scale, Shape => Shape));
       end;
    end Gpd_Fit_Pwm;
 end Ricemath_Extreme.Pwm_Fit;

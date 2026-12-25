@@ -20,10 +20,8 @@ is
    --  Forward declarations: the helpers are private to the body.
    function Log_Ratio (U : Real) return Real;
    procedure Ratio_Derivatives (U, R : Real; First, Second : out Real);
-   function Evaluate
-     (Data : Real_Array; Theta : Vec) return Point;
-   procedure Direction
-     (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean);
+   function Evaluate (Data : Real_Array; Theta : Vec) return Point;
+   procedure Direction (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean);
    function Dot (A, B : Vec) return Real;
 
    --  r(u) = ln(1 + u) / u, by its series for |u| < 1/8.
@@ -79,9 +77,7 @@ is
    end Ratio_Derivatives;
 
    --  Likelihood, score and Hessian in (loc, ln scale, shape).
-   function Evaluate
-     (Data : Real_Array; Theta : Vec) return Point
-   is
+   function Evaluate (Data : Real_Array; Theta : Vec) return Point is
       M0 : constant Real := Theta (1);
       S  : constant Real := Theta (2);
       Xi : constant Real := Theta (3);
@@ -92,15 +88,18 @@ is
       P.V := 0.0;
       for X of Data loop
          declare
-            Z    : constant Real := (X - M0) * Q;
-            U    : constant Real := Xi * Z;
+            Z                              : constant Real := (X - M0) * Q;
+            U                              : constant Real := Xi * Z;
             R, Rp, Rpp, Inv, Inv2, L, E, A : Real;
-            Dl   : Vec;
-            Ddl  : Mat;
+            Dl                             : Vec;
+            Ddl                            : Mat;
          begin
             if not M.Is_Finite (U) or else 1.0 + U <= 0.0 then
-               return (Ok => False, V => 0.0, G => [others => 0.0],
-                       H => [others => [others => 0.0]]);
+               return
+                 (Ok => False,
+                  V  => 0.0,
+                  G  => [others => 0.0],
+                  H  => [others => [others => 0.0]]);
             end if;
             R := Log_Ratio (U);
             Ratio_Derivatives (U, R, Rp, Rpp);
@@ -124,7 +123,9 @@ is
                        + (if K = 3 then Dl (J) else 0.0);
                   begin
                      P.H (J, K) :=
-                       P.H (J, K) + A * Ddl (J, K) - E * Dl (J) * Dl (K)
+                       P.H (J, K)
+                       + A * Ddl (J, K)
+                       - E * Dl (J) * Dl (K)
                        - Cross;
                   end;
                end loop;
@@ -140,13 +141,11 @@ is
    end Evaluate;
 
    --  Solve H d = -g by Gaussian elimination with partial pivoting.
-   procedure Direction
-     (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean)
-   is
-      H    : Mat := Hess;
-      B    : Vec := [for I in Dim => -G (I)];
-      Big  : Real;
-      Pivot : Dim;
+   procedure Direction (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean) is
+      H                : Mat := Hess;
+      B                : Vec := [for I in Dim => -G (I)];
+      Big              : Real;
+      Pivot            : Dim;
       Tmp, Factor, Sum : Real;
    begin
       D := [others => 0.0];
@@ -199,24 +198,24 @@ is
    end Dot;
 
    function Gev_Fit_Mle (Data : Real_Array) return Fit_Result is
-      Bound  : constant Real := 0.4;
-      N      : constant Natural := Data'Length;
-      Sorted : Boolean := True;
+      Bound                        : constant Real := 0.4;
+      N                            : constant Natural := Data'Length;
+      Sorted                       : Boolean := True;
       Sum, Sum2, Mean, Var, Scale0 : Real := 0.0;
-      Theta, Weights, D, Next : Vec;
-      Cur, Trial : Point;
-      Dir_Ok, Is_Newton, Accepted : Boolean;
-      Slack, Size, Norm : Real;
-      Pw_Fit : Pw.Fit_Result;
+      Theta, Weights, D, Next      : Vec;
+      Cur, Trial                   : Point;
+      Dir_Ok, Is_Newton, Accepted  : Boolean;
+      Slack, Size, Norm            : Real;
+      Pw_Fit                       : Pw.Fit_Result;
    begin
       if N < 3 then
-         return (Ok => False,
-                 Failure => Invalid ("data", "fewer than 3 values"));
+         return
+           (Ok => False, Failure => Invalid ("data", "fewer than 3 values"));
       end if;
       for I in Data'Range loop
          if not M.Is_Finite (Data (I)) then
-            return (Ok => False,
-                    Failure => Invalid ("data", "nonfinite value"));
+            return
+              (Ok => False, Failure => Invalid ("data", "nonfinite value"));
          end if;
          Sum := Sum + Data (I);
          if I > Data'First and then Data (I) < Data (I - 1) then
@@ -228,7 +227,7 @@ is
       end if;
       Mean := Sum / Real (N);
       for I in Data'Range loop
-         Sum2 := Sum2 + (Data (I) - Mean) ** 2;
+         Sum2 := Sum2 + (Data (I) - Mean)**2;
       end loop;
       Var := Sum2 / Real (N);
 
@@ -239,8 +238,7 @@ is
          end if;
          Theta (1) := Pw_Fit.Value.Loc;
          Theta (2) := M.Ln (Pw_Fit.Value.Scale);
-         Theta (3) :=
-           M.Max (-Bound, M.Min (Bound, Pw_Fit.Value.Shape));
+         Theta (3) := M.Max (-Bound, M.Min (Bound, Pw_Fit.Value.Shape));
       else
          --  Moment start: scale from the standard deviation, location one
          --  scale below the mean, shape 0.1 (0 when the support misses data).
@@ -256,12 +254,12 @@ is
       end if;
 
       --  Stop weights: location in units of the scale.
-      Weights :=
-        [M.Exp (Theta (2)) / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
+      Weights := [M.Exp (Theta (2)) / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
       Cur := Evaluate (Data, Theta);
       if not Cur.Ok then
-         return (Ok => False,
-                 Failure => No_Value_Error ("start outside parameter space"));
+         return
+           (Ok      => False,
+            Failure => No_Value_Error ("start outside parameter space"));
       end if;
 
       for Step in 1 .. 100 loop
@@ -283,16 +281,15 @@ is
             D := [for I in Dim => D (I) * 0.5];
          end loop;
          if not Accepted then
-            return (Ok => False,
-                    Failure =>
-                      No_Convergence_Error ("no acceptable Newton step"));
+            return
+              (Ok      => False,
+               Failure => No_Convergence_Error ("no acceptable Newton step"));
          end if;
          Size := 0.0;
          for I in Dim loop
             Size :=
               Real'Max
-                (Size,
-                 abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
+                (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
          end loop;
          Theta := Next;
          Cur := Trial;
@@ -302,17 +299,20 @@ is
                Scale : constant Real := M.Exp (Theta (2));
                Shape : constant Real := Theta (3);
             begin
-               if not M.Is_Finite (Loc) or else not M.Is_Finite (Scale)
-                 or else Scale <= 0.0 or else not M.Is_Finite (Shape)
+               if not M.Is_Finite (Loc)
+                 or else not M.Is_Finite (Scale)
+                 or else Scale <= 0.0
+                 or else not M.Is_Finite (Shape)
                then
-                  return (Ok => False,
-                          Failure => No_Value_Error ("nonfinite estimate"));
+                  return
+                    (Ok      => False,
+                     Failure => No_Value_Error ("nonfinite estimate"));
                end if;
                return (Ok => True, Value => (Loc, Scale, Shape));
             end;
          end if;
       end loop;
-      return (Ok => False,
-              Failure => No_Convergence_Error ("100 Newton steps"));
+      return
+        (Ok => False, Failure => No_Convergence_Error ("100 Newton steps"));
    end Gev_Fit_Mle;
 end Ricemath_Extreme.Gev_Mle;
