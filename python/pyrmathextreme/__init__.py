@@ -13,6 +13,7 @@ from . import _errors
 from ._errors import Kind
 from ._functions import PUBLIC, LMoments, Params
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import NearLimitWarning
 
 try:
     # The compiled module has a stub but no source, so it is imported by name.
@@ -41,6 +42,7 @@ __all__ = [
     "Kind",
     "LMoments",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
