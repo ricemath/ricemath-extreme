@@ -36,6 +36,13 @@ data division.
 working-storage section.
 01 f-tab.
    05 f comp-1 occurs 512.
+*> A static CALL has no prototype: a by value float would be widened to a double. The callee reads
+*> the low 32 bits of the register, so each scalar float is passed as a double slot whose low 4
+*> bytes are the float (fs) and whose high 4 bytes are zero.
+01 fd-tab.
+   05 fd-slot occurs 512.
+      10 fd comp-2.
+      10 fs redefines fd comp-1.
 01 out8-tab.
    05 out8 comp-2 occurs 9.
 01 outf-tab.
@@ -64,6 +71,8 @@ main.
     if l-single = 1
         perform varying i from 1 until i > l-nv
             move v(i) to f(i)
+            move 0 to fd(i)
+            move f(i) to fs(i)
         end-perform
     end-if
     evaluate l-index * 2 + l-single"""
@@ -231,7 +240,7 @@ def case(full: str, params: list, single: int) -> list:
             call.append(f"by value sz({nsz})")
             offset += 1
         elif not pointer:
-            call.append(f"by value {arr}({offset})")
+            call.append(f"by value {'fd' if single else 'v'}({offset})")
             offset += 1
         elif ctype == "size_t":
             call.append("by reference outz")
