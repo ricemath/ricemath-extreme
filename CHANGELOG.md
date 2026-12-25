@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - A `_U` form for each of the 25 functions that Excel already has and that `docs/uncertainty-scope.md` marks in scope, in the add-in and in the XLL. The arguments are the inputs, then one standard deviation for each. The result is a row of value, std_dev and note, one row for each output. Existing formulas do not change. `docs/excel.md` and `docs/excel-xll.md` have an Uncertainty section.
 
+## R, not released yet
+
+- Scalar arguments of the in-scope functions may be objects of the S3 class `uncertain`. Plain calls do not change. Near-limit results signal a `near_limit` warning; unavailable fields are `NA` with a printed reason.
+
 ## Python, not released yet
 
 - A source package without a built C library and wheels for free-threaded Python 3.14t, built by `wheels.yml` as `extra-` artifacts; they are not on PyPI yet.
