@@ -13,12 +13,11 @@ and docs/sources/ are not read.
 Usage: python3 -I tools/check_user_text.py [--self-test]
 """
 
-import glob
-import os
 import re
 import sys
+from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/*.md that no page links to. Each one is listed with its reason.
 UNLINKED_WORK_NOTES = {
@@ -33,34 +32,36 @@ PATTERNS = [
 
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
 DOC_COMMENT = re.compile(r"^\s*(?:///|//!)")
+SKIP = ("cobol", "PROVENANCE.md", "PLAN.md", "docs/planning", "docs/expansion", "docs/sources")
 
 
-def check_line(text):
+def check_line(text: str) -> list[str]:
     """Return a list of reasons found in one line of text."""
     return [reason for pattern, reason in PATTERNS if pattern.search(text)]
 
 
-def prose_lines(lines, markdown):
-    """Yield (number, text) for lines that a user reads. Skip fenced code."""
+def prose_lines(lines: list[str], markdown: bool) -> list[tuple[int, str]]:
+    """Return (number, text) for lines that a user reads. Skip fenced code."""
+    kept = []
     fenced = False
     for number, text in enumerate(lines, start=1):
         if markdown and text.lstrip().startswith("```"):
             fenced = not fenced
             continue
-        if fenced:
-            continue
-        yield number, text
+        if not fenced:
+            kept.append((number, text))
+    return kept
 
 
-def scan_file(path, rel, mode):
-    with open(path, encoding="utf-8") as handle:
-        lines = handle.read().splitlines()
+def scan_file(path: Path, rel: str, mode: str) -> list[tuple[str, int, str, str]]:
+    """Return the problems found in one file, as (file, line, reason, text)."""
+    lines = path.read_text(encoding="utf-8").splitlines()
     if mode == "markdown":
-        selected = prose_lines(lines, True)
+        selected = prose_lines(lines, markdown=True)
     elif mode == "spec":
-        selected = ((n, t) for n, t in enumerate(lines, start=1) if CITATION.match(t))
+        selected = [(n, t) for n, t in enumerate(lines, start=1) if CITATION.match(t)]
     else:
-        selected = ((n, t) for n, t in enumerate(lines, start=1) if DOC_COMMENT.match(t))
+        selected = [(n, t) for n, t in enumerate(lines, start=1) if DOC_COMMENT.match(t)]
     problems = []
     for number, text in selected:
         for reason in check_line(text):
@@ -68,41 +69,36 @@ def scan_file(path, rel, mode):
     return problems
 
 
-def collect():
-    """Return (path, relative path, mode) for each file a user reads."""
-    found = []
+def is_skipped(rel: str) -> bool:
+    """Return True when a file is outside the user text."""
+    if rel in UNLINKED_WORK_NOTES:
+        return True
+    return any(rel == s or rel.startswith(s + "/") for s in SKIP)
 
-    def add(pattern, mode, recursive=False):
-        for path in sorted(glob.glob(os.path.join(ROOT, pattern), recursive=recursive)):
-            if os.path.isfile(path):
-                found.append((path, os.path.relpath(path, ROOT), mode))
+
+def collect() -> list[tuple[Path, str, str]]:
+    """Return (path, relative path, mode) for each file a user reads."""
+    found: list[tuple[Path, str, str]] = []
+
+    def add(pattern: str, mode: str) -> None:
+        for path in sorted(ROOT.glob(pattern)):
+            if path.is_file():
+                found.append((path, path.relative_to(ROOT).as_posix(), mode))
 
     add("README.md", "markdown")
     add("CHANGELOG.md", "markdown")
     add("*/README.md", "markdown")
     add("docs/*.md", "markdown")
-    add("docs/pages/**/*.md", "markdown", recursive=True)
-    add("docs/guide/**/*.md", "markdown", recursive=True)
-    add("docs/validation/**/*.md", "markdown", recursive=True)
+    add("docs/pages/**/*.md", "markdown")
+    add("docs/guide/**/*.md", "markdown")
+    add("docs/validation/**/*.md", "markdown")
     add("spec/*.yaml", "spec")
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.rs"), recursive=True)):
-        found.append((path, os.path.relpath(path, ROOT), "rust"))
-
-    skip = {"cobol", "PROVENANCE.md", "PLAN.md", "docs/planning", "docs/expansion", "docs/sources"}
-    kept = []
-    for path, rel, mode in found:
-        parts = rel.replace(os.sep, "/").split("/")
-        if parts[0] in skip or rel.replace(os.sep, "/") in skip:
-            continue
-        if any(rel.replace(os.sep, "/").startswith(s + "/") for s in skip):
-            continue
-        if rel.replace(os.sep, "/") in UNLINKED_WORK_NOTES:
-            continue
-        kept.append((path, rel, mode))
-    return kept
+    add("src/**/*.rs", "rust")
+    return [item for item in found if not is_skipped(item[1])]
 
 
-def self_test():
+def self_test() -> int:
+    """Check that the rules fail on the bad words and pass on a COBOL name."""
     failures = []
     if not check_line("The plan row STAT-5 names the source."):
         failures.append("plan row was not found")
@@ -120,7 +116,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check over the user text, or the self-test with --self-test."""
     if "--self-test" in argv:
         return self_test()
     problems = []
