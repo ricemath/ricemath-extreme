@@ -16,6 +16,7 @@ is
    end Precision_Tests;
    package body Precision_Tests is
       use Fixtures;
+      use type Ricemath_Extreme.Status_Kind;
       package Pw is new Ricemath_Extreme.Pwm_Fit (Real);
       package Ml is new Ricemath_Extreme.Gev_Mle (Real);
       package Replay is new Fixtures.Checks (Real);
@@ -120,11 +121,13 @@ is
                end if;
             end;
          end loop;
-         Assert (Count > 0, Path & ": no gev_fit_pwm, gpd_fit_pwm or gev_fit_mle rows");
+         Assert
+           (Count > 0,
+            Path & ": no gev_fit_pwm, gpd_fit_pwm or gev_fit_mle rows");
 
          --  One invalid input: two values are too few for a PWM fit.
          declare
-            Few : constant Real_Array := (1.0, 2.0);
+            Few : constant Real_Array := [1.0, 2.0];
             F   : constant Pw.Fit_Result :=
               Pw.Gev_Fit_Pwm (Pw.Data_Array (Few));
          begin
