@@ -2,3 +2,4 @@
 - added ada/tests/coverage_tests.adb (header vs ada/src word match), wired in test_runner; next: build+run test binary, see missing names
 - base test_runner.adb line 102 used [ ] for array aggregate: fixed to ( ). Build still next
 - NOT a bug: [..] is Ada2022 aggregate; my test gpr lacked Compiler renames. reverted bracket edit
+- ada test project compiles (added ada/examples/example.ads, fixed gpr); link needs capi .a; trying cargo build
