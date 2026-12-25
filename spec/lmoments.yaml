@@ -18,7 +18,7 @@ citations:
   - source: "Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. J. R. Statist. Soc. B 52 (paper; not read)"
     locator: "missing"
     read: none
-  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (book; the source that the plan row STAT-5 names; not on this machine)"
+  - source: "Coles, S. (2001). An Introduction to Statistical Modeling of Extreme Values. Springer (not read)"
     locator: "missing"
     read: none
 validation:
