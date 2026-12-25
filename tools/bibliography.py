@@ -181,7 +181,7 @@ def check_names(root: Path, d: dict, fns: dict) -> list[str]:
     ]
     errs.extend(
         f"{name}: does not exist in src/; remove it"
-        for name in [*funcs, *gaps]
+        for name in (*funcs, *gaps)
         if not exists_in_src(name, fns)
     )
     for name in gaps:
@@ -295,8 +295,7 @@ def render_bib(works: dict) -> str:
     out = []
     for k, w in works.items():
         t = {"paper": "article", "book": "book"}.get(w.get("kind"), "misc")
-        out.append(f"@{t}{{{k},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend((f"@{t}{{{k},", "  author = {" + " and ".join(w.get("authors", [])) + "},"))
         out.append("  title = {" + w.get("title", "") + "},")
         out.append(f"  year = {{{w.get('year')}}},")
         keys = ("container", "volume", "issue", "pages", "publisher", "edition", "doi", "url")
@@ -370,7 +369,7 @@ def render_rust(src: str, funcs: dict) -> str:
             k -= 1
         stripped = [b.strip() for b in lines[k:j]]
         at = k + stripped.index("/// # See also") if "/// # See also" in stripped else j
-        indent = re.match(r"\s*", lines[i]).group(0)
+        indent = lines[i][: len(lines[i]) - len(lines[i].lstrip())]
         body = [REF_BEGIN, *ref_lines(name, entry_for(funcs, name)), REF_END]
         lead = [] if lines[at - 1].strip() == "///" else [indent + "///"]
         lines[at:at] = lead + [indent + x for x in body]
