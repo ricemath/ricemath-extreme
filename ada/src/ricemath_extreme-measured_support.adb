@@ -205,4 +205,102 @@ is
       end if;
       return (Ok => True, Output => Item);
    end One;
+   function Three
+     (Double, Single : Ricemath_Extreme.C_Uncertain.Propagate_3;
+      Names          : String;
+      Inputs         : Types.Measured_Array;
+      Correlation    : Correlation_Matrix) return Types.Measured_Results
+   is
+      N      : constant Natural := Inputs'Length;
+      Corr   : array (1 .. N * N) of Long_Float := [others => 0.0];
+      Use32  : constant Boolean := Real'Digits <= Float'Digits;
+      V64    : array (1 .. N) of Long_Float;
+      S64    : array (1 .. N) of Long_Float;
+      V32    : array (1 .. N) of Float;
+      S32    : array (1 .. N) of Float;
+      G64    : array (1 .. 3 * N) of Long_Float := [others => 0.0];
+      G32    : array (1 .. 3 * N) of Float := [others => 0.0];
+      O64    : array (1 .. 3) of Out_64 := [others => (0.0, 0.0, 0)];
+      O32    : array (1 .. 3) of Out_32 := [others => (0.0, 0.0, 0)];
+      Detail : Detail_Record;
+      Code   : Interfaces.C.int;
+      Corr_A : System.Address := System.Null_Address;
+      Items  : Types.Output_Array (1 .. 3);
+   begin
+      if Correlation'Length (1) /= 0 then
+         if Correlation'Length (1) /= N or else Correlation'Length (2) /= N
+         then
+            return
+              (Ok      => False,
+               Failure =>
+                 Invalid ("correlation", "must have one row per input"));
+         end if;
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               Corr (N * (I - 1) + J) :=
+                 Correlation
+                   (Correlation'First (1) + I - 1,
+                    Correlation'First (2) + J - 1);
+            end loop;
+         end loop;
+         Corr_A := Corr (1)'Address;
+      end if;
+      for I in 1 .. N loop
+         declare
+            M : constant Types.Measured := Inputs (Inputs'First + I - 1);
+         begin
+            if Use32 then
+               V32 (I) := Float (M.Value);
+               S32 (I) := Float (M.Std_Dev);
+            else
+               V64 (I) := Long_Float (M.Value);
+               S64 (I) := Long_Float (M.Std_Dev);
+            end if;
+         end;
+      end loop;
+      if Use32 then
+         Code :=
+           Single
+             (V32 (1)'Address,
+              S32 (1)'Address,
+              Corr_A,
+              O32 (1)'Address,
+              O32 (2)'Address,
+              O32 (3)'Address,
+              G32 (1)'Address,
+              Detail'Address);
+      else
+         Code :=
+           Double
+             (V64 (1)'Address,
+              S64 (1)'Address,
+              Corr_A,
+              O64 (1)'Address,
+              O64 (2)'Address,
+              O64 (3)'Address,
+              G64 (1)'Address,
+              Detail'Address);
+      end if;
+      if Code /= 0 then
+         return (Ok => False, Failure => Failure_Of (Code, Detail));
+      end if;
+      for K in 1 .. 3 loop
+         if Use32 then
+            Items (K).Nominal := Real (O32 (K).Value);
+            Items (K).Spread := Real (O32 (K).Std_Dev);
+            Items (K).Note := Note_Of (Integer (O32 (K).Note), Names, "");
+            for I in 1 .. N loop
+               Items (K).Gradient (I) := Real (G32 (N * (K - 1) + I));
+            end loop;
+         else
+            Items (K).Nominal := Real (O64 (K).Value);
+            Items (K).Spread := Real (O64 (K).Std_Dev);
+            Items (K).Note := Note_Of (Integer (O64 (K).Note), Names, "");
+            for I in 1 .. N loop
+               Items (K).Gradient (I) := Real (G64 (N * (K - 1) + I));
+            end loop;
+         end if;
+      end loop;
+      return (Ok => True, Outputs => Items);
+   end Three;
 end Ricemath_Extreme.Measured_Support;

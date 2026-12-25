@@ -217,5 +217,57 @@ is
            [Loc, Scale, Shape],
            Correlation);
    end Gpd_Variance;
+   function Gev_L_Kurtosis
+     (Shape       : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gev_L_Kurtosis_F64'Access,
+           C_Uncertain.Gev_L_Kurtosis_F32'Access,
+           "shape",
+           [Shape],
+           Correlation);
+   end Gev_L_Kurtosis;
+   function Gpd_L_Kurtosis
+     (Shape       : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result is
+   begin
+      return
+        Support.One
+          (C_Uncertain.Gpd_L_Kurtosis_F64'Access,
+           C_Uncertain.Gpd_L_Kurtosis_F32'Access,
+           "shape",
+           [Shape],
+           Correlation);
+   end Gpd_L_Kurtosis;
+   function Gev_L_Moments
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation       : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results is
+   begin
+      return
+        Support.Three
+          (C_Uncertain.Gev_L_Moments_F64'Access,
+           C_Uncertain.Gev_L_Moments_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gev_L_Moments;
+   function Gpd_L_Moments
+     (Loc, Scale, Shape : Types.Measured;
+      Correlation       : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results is
+   begin
+      return
+        Support.Three
+          (C_Uncertain.Gpd_L_Moments_F64'Access,
+           C_Uncertain.Gpd_L_Moments_F32'Access,
+           "loc,scale,shape",
+           [Loc, Scale, Shape],
+           Correlation);
+   end Gpd_L_Moments;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Moments;
