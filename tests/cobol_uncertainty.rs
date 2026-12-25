@@ -182,8 +182,16 @@ fn cobol_agrees_with_the_reference_table() {
     assert_eq!(at, all.len());
     let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1e-3);
     for (g, (name, k, n, p)) in got.iter().zip(&rows) {
-        let suffix = if multi(name) { format!("#{}", k + 1) } else { String::new() };
-        let suffix = if suffix == "#1" { String::new() } else { suffix };
+        let suffix = if multi(name) {
+            format!("#{}", k + 1)
+        } else {
+            String::new()
+        };
+        let suffix = if suffix == "#1" {
+            String::new()
+        } else {
+            suffix
+        };
         let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
         assert_eq!(g[1], format!("{name}{suffix}"));
         assert_eq!(nums[0], 0.0, "{name}: status");
@@ -255,7 +263,10 @@ fn every_c_uncertainty_form_has_a_cobol_entry() {
     }
     names.sort();
     names.dedup();
-    assert!(names.len() >= 25, "functions with an uncertainty form: {names:?}");
+    assert!(
+        names.len() >= 25,
+        "functions with an uncertainty form: {names:?}"
+    );
     let mut missing = Vec::new();
     for name in &names {
         let entry = format!("01 RM-{}-U.", name.to_uppercase().replace('_', "-"));
@@ -272,7 +283,10 @@ fn every_c_uncertainty_form_has_a_cobol_entry() {
         }
     }
     for (name, _) in CANNOT {
-        assert!(names.iter().any(|n| n == name), "{name} is not in the header");
+        assert!(
+            names.iter().any(|n| n == name),
+            "{name} is not in the header"
+        );
     }
     assert!(missing.is_empty(), "no -U entry in cobol/ for: {missing:?}");
 }
