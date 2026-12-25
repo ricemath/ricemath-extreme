@@ -99,13 +99,13 @@ procedure Test_Runner with SPARK_Mode => Off is
       is (M.Powf (X, 10.0));
       type Operation is access function (X : Real) return Real;
       Ops       : constant array (1 .. 7) of Operation :=
-        (M.Sqrt'Access,
+        [M.Sqrt'Access,
          M.Exp'Access,
          M.Exp_M1'Access,
          M.Ln'Access,
          M.Ln_1p'Access,
          Power'Access,
-         M.Ln_Gamma'Access);
+         M.Ln_Gamma'Access];
       Ref       : constant Table := Read ("target/ada/math.tsv");
       X, Y, Got : Real;
    begin

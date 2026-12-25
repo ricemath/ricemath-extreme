@@ -1,3 +1,4 @@
 - start: checking ada/ state vs C header; 2 of 6 functions appear done in 1bcb363c; plan: add remaining 4 (gev/gpd return level interval/variance) in Ada, tests first
 - added ada/tests/coverage_tests.adb (header vs ada/src word match), wired in test_runner; next: build+run test binary, see missing names
 - base test_runner.adb line 102 used [ ] for array aggregate: fixed to ( ). Build still next
+- NOT a bug: [..] is Ada2022 aggregate; my test gpr lacked Compiler renames. reverted bracket edit
