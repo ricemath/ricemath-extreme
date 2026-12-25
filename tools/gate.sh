@@ -369,10 +369,10 @@ ruff format --config tools/lint/ruff.toml --check python
 
 step "Python bindings: build C library and run tests"
 cargo build --offline --locked $J --release -p ricemath-extreme-capi
-PYTHONPATH=python python3 -m pytest -q python/tests --ignore=python/tests/test_replay.py
+PYTHONPATH=python python3 -m pytest -q python/tests --ignore=python/tests/test_replay.py --ignore=python/tests/test_threads_four.py
 mkdir -p target/python
 cargo run --offline --locked ${J:-} --quiet -p ricemath-extreme-wasm --example fixture_results > target/python/fixture_results.tsv
-RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py
+RICEMATH_EXTREME_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH=python python3 -m pytest -q python/tests/test_replay.py python/tests/test_threads_four.py
 
 step "Java: required tools, Java 22 FFM compile, header coverage and native replay"
 require_tool javac
