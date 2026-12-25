@@ -326,7 +326,7 @@ static mxArray *measured_result(const rm_mex_entry *entry, const rm_measured_out
         int gone = (out[j].note & 255) == RM_EXTREME_NOTE_UNAVAILABLE;
         bad[j] = gone ? entry->labels[j] : NULL;
         missing += gone;
-        items[j] = measured_item(&out[j], &grad[j * entry->nin], entry->nin, gone,
+        items[j] = measured_item(&out[j], &grad[(size_t)j * (size_t)entry->nin], entry->nin, gone,
                                  count == 1 && gone);
     }
     mxArray *reasons = NULL;
@@ -397,6 +397,17 @@ static void call_measured(const rm_mex_entry *entry, int nlhs, int nrhs, const m
     }
 }
 
+static void make_arrays(const rm_mex_entry *entry, const rm_mex_args *args, mxArray *arrays[])
+{
+    int narrays = entry->slice >= 0 && entry->fields[0] == NULL ? 1 : entry->nout;
+    for (int k = 0; k < narrays; k++) {
+        arrays[k] = entry->slice >= 0
+            ? mxCreateNumericMatrix((mwSize)(narrays == 1 ? entry->nout : 1), 1,
+                                    args->single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL)
+            : make_array(args);
+    }
+}
+
 static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxArray *prhs[],
                        mxArray *plhs[])
 {
@@ -410,13 +421,7 @@ static void call_entry(const rm_mex_entry *entry, int nlhs, int nrhs, const mxAr
     }
     read_args(entry, nrhs, prhs, &args);
     memset(&detail, 0, sizeof detail);
-    int narrays = entry->slice >= 0 && entry->fields[0] == NULL ? 1 : entry->nout;
-    for (int k = 0; k < narrays; k++) {
-        arrays[k] = entry->slice >= 0
-            ? mxCreateNumericMatrix((mwSize)(narrays == 1 ? entry->nout : 1), 1,
-                                    args.single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL)
-            : make_array(&args);
-    }
+    make_arrays(entry, &args, arrays);
     status = args.single ? run_f32(entry, &args, arrays, &detail)
                          : run_f64(entry, &args, arrays, &detail);
     if (status != 0 && nlhs < 2) {
