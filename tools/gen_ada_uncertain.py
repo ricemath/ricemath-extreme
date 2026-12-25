@@ -13,6 +13,7 @@ SRC = ROOT / "ada/src"
 BEGIN = "   --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py\n"
 END = "   --  END GENERATED measured overloads\n"
 GEV = ["loc", "scale", "shape"]
+GPD_RL = ["rate", "threshold", "scale", "shape"]
 # (unit, Ada name, C name, inputs) for each plain Ada function in scope.
 FUNCTIONS = []
 for unit in ("gev", "gpd"):
@@ -22,9 +23,24 @@ for fam in ("gev", "gpd"):
     FUNCTIONS.extend(("moments", f"{fam}_{fn}", GEV) for fn in ("mean", "variance"))
 FUNCTIONS += [
     ("return_level", "gev_return_level", ["period", *GEV]),
-    ("return_level", "gpd_return_level", ["period", "rate", "threshold", "scale", "shape"]),
+    ("return_level", "gpd_return_level", ["period", *GPD_RL]),
     ("threshold", "gpd_mean_excess", ["level", "threshold", "scale", "shape"]),
+    ("moments", "gev_l_kurtosis", ["shape"]),
+    ("moments", "gpd_l_kurtosis", ["shape"]),
+    ("return_level", "gev_return_period", ["level", *GEV]),
+    ("return_level", "gpd_return_period", ["level", *GPD_RL]),
+    ("moments", "gev_l_moments", GEV),
+    ("moments", "gpd_l_moments", GEV),
+    ("return_level", "gev_return_level_gradient", ["period", *GEV]),
+    ("return_level", "gpd_return_level_gradient", ["period", *GPD_RL]),
 ]
+# Functions with three outputs: they use Support.Three and Propagate_3.
+THREE = {"gev_l_moments", "gpd_l_moments", "gev_return_level_gradient", "gpd_return_level_gradient"}
+
+
+def result_type(fn: str) -> str:
+    """Return the Ada result type of a function."""
+    return "Measured_Results" if fn in THREE else "Measured_Result"
 
 
 def squash(text: str) -> str:
@@ -57,12 +73,23 @@ def imports() -> str:
         "      return Status",
         "   with Convention => C;",
         "",
+        "   type Propagate_3 is access function",
+        "     (Value, Std_Dev, Correlation, Output_1, Output_2, Output_3,",
+        "      Gradient, Detail : A) return Status",
+        "   with Convention => C;",
+        "",
     ]
     for _, fn, _ in FUNCTIONS:
         for suffix, label in (("", "F64"), ("_f32", "F32")):
+            args = (
+                "Value, Std_Dev, Correlation, Output_1, Output_2, Output_3,\n"
+                "      Gradient, Detail : A"
+                if fn in THREE
+                else "Value, Std_Dev, Correlation, Output, Gradient, Detail : A"
+            )
             out += [
                 f"   function {ada(fn)}_{label}",
-                "     (Value, Std_Dev, Correlation, Output, Gradient, Detail : A)",
+                f"     ({args})",
                 "      return Status",
                 "   with Import,",
                 "        Convention => C,",
@@ -84,7 +111,7 @@ def spec(unit: str) -> str:
             f"   function {ada(fn)}",
             f"     ({', '.join(ada(i) for i in ins)} : Types.Measured;",
             "      Correlation : Correlation_Matrix := No_Correlation)",
-            "      return Types.Measured_Result;",
+            f"      return Types.{result_type(fn)};",
         ]
     out.append(END.rstrip("\n"))
     return "\n".join(out) + "\n"
@@ -104,10 +131,10 @@ def body(unit: str) -> str:
             f"   function {ada(fn)}",
             f"     ({', '.join(ada(i) for i in ins)} : Types.Measured;",
             "      Correlation : Correlation_Matrix := No_Correlation)",
-            "      return Types.Measured_Result is",
+            f"      return Types.{result_type(fn)} is",
             "   begin",
             "      return",
-            "        Support.One",
+            f"        Support.{'Three' if fn in THREE else 'One'}",
             f"          (C_Uncertain.{ada(fn)}_F64'Access,",
             f"           C_Uncertain.{ada(fn)}_F32'Access,",
             f'           "{names}",',
