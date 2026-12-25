@@ -68,7 +68,7 @@ def _split(arg: object) -> tuple[float, float, object | None]:
 
 
 def has_uncertain(args: tuple) -> bool:
-    """True when some argument is a non-number with `nominal` and `std_dev`."""
+    """Return True when some argument is a non-number with `nominal` and `std_dev`."""
     for arg in args:
         try:
             float(arg)
@@ -92,6 +92,52 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
             matrix[i * count + j] = float(a.covariance(b)) / (sd_i * sd_j)  # type: ignore[attr-defined]
             linked = True
     return matrix if linked else None
+
+
+def _assemble(  # noqa: PLR0913
+    name: str,
+    names: tuple[str, ...],
+    fields: tuple[str, ...],
+    cls: type[Measured] | None,
+    items: list[tuple[float, float, object | None]],
+    grad: Any,  # noqa: ANN401
+    outs: list[Any],
+    detail: Any,  # noqa: ANN401
+    note_text: Any,  # noqa: ANN401
+) -> object:
+    """Build the caller-typed result of each available output and collect the unavailable ones."""
+    count = len(items)
+    built: dict[str, Any] = {}
+    unavailable: dict[str, str] = {}
+    for k, (field, out) in enumerate(zip(fields, outs, strict=True)):
+        kind = out.note & 255
+        if kind == NOTE_UNAVAILABLE:
+            reason = note_text(out.note).decode()
+            if detail.field.decode() == field and detail.reason:
+                reason = detail.reason.decode()
+            unavailable[field] = reason
+            continue
+        if kind == NOTE_NEAR_LIMIT:
+            position = (out.note >> 8) - 1
+            label = names[position] if 0 <= position < len(names) else "input"
+            warnings.warn(
+                f"{name}: {field} is near a limit of input {label}",
+                NearLimitWarning,
+                stacklevel=5,
+            )
+        total: Any = None
+        for j, (nominal, _, obj) in enumerate(items):
+            if obj is None:
+                continue
+            term = float(grad[k * count + j]) * (obj - nominal)  # type: ignore[operator]
+            total = term if total is None else total + term
+        built[field] = float(out.value) + total
+    if cls is None:
+        return built[fields[0]]
+    for field in cls._names:
+        if field not in fields:
+            unavailable[field] = "no propagated output for this field"
+    return cls(built, unavailable)
 
 
 def make(
@@ -141,36 +187,6 @@ def make(
             ctypes.byref(detail),
         )
         check(code, detail)
-        built: dict[str, Any] = {}
-        unavailable: dict[str, str] = {}
-        for k, (field, out) in enumerate(zip(fields, outs, strict=True)):
-            kind = out.note & 255
-            if kind == NOTE_UNAVAILABLE:
-                reason = note_text(out.note).decode()
-                if detail.field.decode() == field and detail.reason:
-                    reason = detail.reason.decode()
-                unavailable[field] = reason
-                continue
-            if kind == NOTE_NEAR_LIMIT:
-                position = (out.note >> 8) - 1
-                label = names[position] if 0 <= position < len(names) else "input"
-                warnings.warn(
-                    f"{name}: {field} is near a limit of input {label}",
-                    NearLimitWarning,
-                    stacklevel=4,
-                )
-            total: Any = None
-            for j, (nominal, _, obj) in enumerate(items):
-                if obj is None:
-                    continue
-                term = float(grad[k * count + j]) * (obj - nominal)  # type: ignore[operator]
-                total = term if total is None else total + term
-            built[field] = float(out.value) + total
-        if cls is None:
-            return built[fields[0]]
-        for field in cls._names:
-            if field not in fields:
-                unavailable[field] = "no propagated output for this field"
-        return cls(built, unavailable)
+        return _assemble(name, names, fields, cls, items, grad, outs, detail, note_text)
 
     return propagate

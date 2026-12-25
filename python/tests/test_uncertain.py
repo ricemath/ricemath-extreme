@@ -1,3 +1,4 @@
+# ruff: noqa: D102, D105, D107
 """Uncertain scalar inputs of the ctypes layer, with a small offline measurement class."""
 
 from __future__ import annotations
@@ -46,7 +47,7 @@ class M:
 
     def __mul__(self, k: float) -> M:
         terms = {key: (s, c * k) for key, (s, c) in self.terms.items()}
-        return M(self.nominal * k, abs(self.std_dev * k), {key: v for key, v in terms.items()})
+        return M(self.nominal * k, abs(self.std_dev * k), terms)
 
     __rmul__ = __mul__
 
@@ -125,7 +126,7 @@ def test_multi_field_results() -> None:
 
 
 def test_stub_and_arrays() -> None:
-    """Given the stub and arrays, then the plain overload is first and arrays reject measurements."""
+    """Given the stub and arrays, then plain overload is first."""
     text = (ROOT / "python/pyrmathextreme/__init__.pyi").read_text(encoding="utf-8")
     start = text.index("def gev_quantile(")
     assert text.rindex("@overload", 0, start) < start
