@@ -7,6 +7,22 @@ use std::process::Command;
 #[test]
 fn python_uncertain_inputs_pass() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    // Build the C library when it is missing, so the test gives evidence instead of a skip.
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let built = Command::new(cargo)
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-extreme-capi",
+        ])
+        .current_dir(&root)
+        .status();
+    assert!(
+        built.map(|s| s.success()).unwrap_or(false),
+        "C library build failed"
+    );
     let library = [
         "libricemath_extreme_capi.so",
         "libricemath_extreme_capi.dylib",
