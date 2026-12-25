@@ -36,12 +36,31 @@ copy rmuncert.
    05 w-val comp-2 occurs 5.
 01 w-sds.
    05 w-sd comp-2 occurs 5.
-01 w-out.
-   05 w-out-value comp-2.
-   05 w-out-std comp-2.
-   05 w-out-note binary-long.
+*> Three result slots of 24 bytes each, the size of the C struct (value, deviation, note, pad).
+01 w-outs.
+   05 w-out.
+      10 w-out-value comp-2.
+      10 w-out-std comp-2.
+      10 w-out-note binary-long.
+      10 filler binary-long.
+   05 w-out2.
+      10 w-out2-value comp-2.
+      10 w-out2-std comp-2.
+      10 w-out2-note binary-long.
+      10 filler binary-long.
+   05 w-out3.
+      10 w-out3-value comp-2.
+      10 w-out3-std comp-2.
+      10 w-out3-note binary-long.
+      10 filler binary-long.
+01 w-nout binary-long.
 01 w-grad.
-   05 w-g comp-2 occurs 5.
+   05 w-g comp-2 occurs 15.
+01 w-corr.
+   05 w-c comp-2 occurs 9.
+01 w-var comp-2.
+01 j binary-long.
+01 k binary-long.
 01 shown pic x(30).
 01 count-shown pic 9.
 01 eof-flag pic 9 value 0.
@@ -188,14 +207,23 @@ replay-line.
         move function numval-f(fld(2 + i)) to w-val(i)
         move 0.000001 to w-sd(i)
     end-perform
-    call "rm-udispatch" using entry-name w-vals w-sds w-out w-grad
-        rm-extreme-error-detail rc
+    call "rm-udispatch" using entry-name w-vals w-sds w-outs w-grad
+        rm-extreme-error-detail rc w-nout
     end-call
-    display "ROW " function trim(fld(1)) " " rc " " w-out-note with no advancing
-    display " " w-out-value " " w-out-std with no advancing
-    perform varying i from 1 until i > line-n
-        display " " w-g(i) with no advancing
-    end-perform
-    display " ".
+    *> One ROW line for each output: name (name#k for the outputs of a three-output call).
+    perform varying k from 1 until k > w-nout
+        evaluate k
+            when 1 display "ROW " function trim(fld(1)) with no advancing
+            when 2 display "ROW " function trim(fld(1)) "#2" with no advancing
+            when 3 display "ROW " function trim(fld(1)) "#3" with no advancing
+        end-evaluate
+        if k = 1 display " " rc " " w-out-note " " w-out-value " " w-out-std with no advancing end-if
+        if k = 2 display " " rc " " w-out2-note " " w-out2-value " " w-out2-std with no advancing end-if
+        if k = 3 display " " rc " " w-out3-note " " w-out3-value " " w-out3-std with no advancing end-if
+        perform varying i from 1 until i > line-n
+            display " " w-g((k - 1) * line-n + i) with no advancing
+        end-perform
+        display " "
+    end-perform.
 
 end program uncertain.
