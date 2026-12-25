@@ -17,6 +17,7 @@ class M:
     """Offline test class: nominal, std_dev, linear terms and a covariance facility."""
 
     def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+        """Store the nominal value, deviation and linear terms."""
         self.nominal = nominal
         self.std_dev = std_dev
         self.terms = terms if terms is not None else {id(self): (self, std_dev)}
@@ -34,23 +35,28 @@ class M:
         return M(value, math.sqrt(sum(c * c for _, c in terms.values())), terms)
 
     def __add__(self, other: object) -> M:
+        """Add."""
         return self._combine(other)
 
     __radd__ = __add__
 
     def __sub__(self, other: object) -> M:
+        """Subtract."""
         return self._combine(other, 1.0, -1.0)
 
     def __rsub__(self, other: object) -> M:
+        """Subtract from."""
         return self._combine(other, -1.0, 1.0)
 
     def __mul__(self, k: float) -> M:
+        """Scale."""
         terms = {key: (s, c * k) for key, (s, c) in self.terms.items()}
         return M(self.nominal * k, abs(self.std_dev * k), terms)
 
     __rmul__ = __mul__
 
     def covariance(self, other: M) -> float:
+        """Covariance of the shared linear terms."""
         return sum(c * other.terms[k][1] for k, (_, c) in self.terms.items() if k in other.terms)
 
 
@@ -58,9 +64,11 @@ class Plain:
     """Fails if the plain path inspects it."""
 
     def __float__(self) -> float:
+        """Act as a number."""
         return 1.0
 
     def __getattr__(self, name: str) -> object:
+        """Fail on any attribute read."""
         raise AssertionError(name)
 
 

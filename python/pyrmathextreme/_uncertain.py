@@ -9,10 +9,13 @@ from __future__ import annotations
 import ctypes
 import warnings
 from contextlib import suppress
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from . import _native
 from ._errors import check
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 NOTE_NEAR_LIMIT = 1
 NOTE_UNAVAILABLE = 2
@@ -44,7 +47,7 @@ class Measured:
             setattr(self, key, values.get(key))
         self.unavailable = unavailable
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[object]:
         return iter(getattr(self, key) for key in self._names)
 
     def __repr__(self) -> str:
@@ -93,16 +96,16 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
     return matrix if linked else None
 
 
-def _assemble(
+def _assemble(  # noqa: PLR0913, PLR0917
     name: str,
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
     items: list[tuple[float, float, object | None]],
-    grad: Any,
+    grad: Any,  # noqa: ANN401
     outs: list[Any],
-    detail: Any,
-    note_text: Any,
+    detail: Any,  # noqa: ANN401
+    note_text: Any,  # noqa: ANN401
 ) -> object:
     """Build the caller-typed result of each available output and collect the unavailable ones."""
     count = len(items)
@@ -145,7 +148,7 @@ def make(
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
-) -> Any:
+) -> Any:  # noqa: ANN401
     """Return `propagate(args)` for one function, or None when the C library lacks it."""
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}_propagate", None)
     if function is None:
