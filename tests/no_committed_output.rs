@@ -3,11 +3,13 @@
 //! Given the ignore rules, when a new build writes those outputs, then git status is unchanged.
 //! Hand-written sources and summaries stay visible to git.
 
+mod tool_present;
 use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -126,6 +128,9 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
     assert!(contains_home_dir(&marker("/ho", "me/")));
     assert!(!contains_home_dir(b"relative/src/lib.rs"));
 
+    if !tool_present("git", "--version") {
+        return Ok(());
+    }
     let tracked = listed(&[])?;
     let deleted: HashSet<String> = listed(&["-d"])?.into_iter().collect();
     for path in &tracked {
@@ -158,6 +163,9 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
 
 #[test]
 fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() -> io::Result<()> {
+    if !tool_present("git", "--version") {
+        return Ok(());
+    }
     let probes = [
         "ada/obj/new-compile.o",
         "ada/obj/lib/new-lib.a",
@@ -195,6 +203,9 @@ fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() 
 #[test]
 fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible()
 -> io::Result<()> {
+    if !tool_present("git", "--version") {
+        return Ok(());
+    }
     let kept = [
         "src/lib.rs",
         "ada/src/ricemath_extreme.adb",

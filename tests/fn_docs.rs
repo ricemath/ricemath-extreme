@@ -1,9 +1,11 @@
 //! `tools/lint/check_fn_docs.py` fails on missing rustdoc sections, passes on the crate and is
 //! in the gate.
 
+mod tool_present;
 use std::io;
 use std::path::Path;
 use std::process::{Command, Output};
+use tool_present::tool_present;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -31,6 +33,9 @@ const FULL: &str = "/// A.\n/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let (ok, report) = check_source("bare", "/// A.\npub fn bare() {}\n")?;
     assert!(!ok);
     assert_eq!(
@@ -42,6 +47,9 @@ fn each_missing_section_is_reported_with_file_and_line() -> io::Result<()> {
 
 #[test]
 fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let source = format!(
         "{FULL}#[expect(\n    unused,\n    reason = \"x\"\n)]\npub fn f<F: Fn(u8) -> u8>(\n    \
          g: F,\n) -> Result<[u8; 2], ()> {{}}\n"
@@ -56,6 +64,9 @@ fn a_result_needs_errors_also_with_a_long_signature() -> io::Result<()> {
 
 #[test]
 fn only_the_return_type_asks_for_errors() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let source = format!("{FULL}pub const fn f(g: fn() -> Result<(), ()>) -> u8 {{}}\n");
     let (ok, report) = check_source("argument", &source)?;
     assert!(ok, "{report}");
@@ -64,6 +75,9 @@ fn only_the_return_type_asks_for_errors() -> io::Result<()> {
 
 #[test]
 fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let fenced = "/// ```\n/// # Usage\n/// ```\n/// # Examples\n/// # See also\npub fn f() {}\n";
     let (ok, report) = check_source("fence", fenced)?;
     assert!(!ok);
@@ -76,6 +90,9 @@ fn a_heading_in_a_code_fence_or_of_another_item_does_not_count() -> io::Result<(
 
 #[test]
 fn a_tree_without_public_functions_fails() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let (ok, _) = check_source("empty", "pub(crate) fn f() {}\n")?;
     assert!(!ok);
     Ok(())
@@ -83,6 +100,9 @@ fn a_tree_without_public_functions_fails() -> io::Result<()> {
 
 #[test]
 fn the_crate_passes() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
     let out = check(Path::new(ROOT))?;
     let report = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{report}");

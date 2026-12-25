@@ -2,6 +2,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -12,6 +15,7 @@ fn scratch(name: &str) -> std::io::Result<PathBuf> {
     Ok(dir.join(name))
 }
 
+#[cfg(unix)]
 /// Compiles and runs `source` with `compiler` and `flags`; returns whether both steps succeed.
 fn build_and_run(
     compiler: &str,
@@ -37,6 +41,7 @@ fn build_and_run(
     Ok(built && Command::new(&exe).status()?.success())
 }
 
+#[cfg(unix)]
 const LAYOUT: &str = r#"
 #include <stddef.h>
 #include "ricemath_extreme_uncertain.h"
@@ -53,13 +58,18 @@ int main(void) {
 }
 "#;
 
+#[cfg(unix)]
 #[test]
 fn frozen_measured_layouts() -> std::io::Result<()> {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     // Given the four measured types, when a C99 program checks them, then sizes and offsets match.
     assert!(build_and_run("cc", &["-std=c99"], "layout", LAYOUT)?);
     Ok(())
 }
 
+#[cfg(unix)]
 fn coexist(first: &str, second: &str) -> String {
     format!(
         "#include \"{first}\"\n#include \"{second}\"\n#include \"ricemath_extreme.h\"\n\
@@ -68,8 +78,15 @@ fn coexist(first: &str, second: &str) -> String {
     )
 }
 
+#[cfg(unix)]
 #[test]
 fn shared_types_coexist_in_c_and_cpp() -> std::io::Result<()> {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
+    if !tool_present("c++", "--version") {
+        return Ok(());
+    }
     // Given a second header with the same guarded types, when included in either order, then both compile.
     let other = "#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n\
                  #ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\n#include <stdint.h>\ntypedef struct { double value, std_dev; int32_t note; } rm_measured_out;\n#endif\n";
@@ -92,13 +109,17 @@ fn shared_types_coexist_in_c_and_cpp() -> std::io::Result<()> {
     Ok(())
 }
 
+#[cfg(unix)]
 #[test]
 fn plain_header_does_not_show_measured_types() -> std::io::Result<()> {
     // Given only the plain header, when a program defines its own rm_measured, then it compiles.
-    let source = "#include \"ricemath_extreme.h\"\ntypedef int rm_measured;\nint main(void) { rm_measured x = 0; return x; }\n";
-    assert!(build_and_run("cc", &["-std=c99"], "plain_only", source)?);
     let plain = std::fs::read_to_string(root().join("capi/include/ricemath_extreme.h"))?;
     assert!(!plain.contains("rm_measured") && !plain.contains("note_text"));
+    if !tool_present("cc", "--version") || !tool_present("python3", "--version") {
+        return Ok(());
+    }
+    let source = "#include \"ricemath_extreme.h\"\ntypedef int rm_measured;\nint main(void) { rm_measured x = 0; return x; }\n";
+    assert!(build_and_run("cc", &["-std=c99"], "plain_only", source)?);
     let generated = Command::new("python3")
         .args(["-I", "tools/gen_capi.py", "--check"])
         .current_dir(root())

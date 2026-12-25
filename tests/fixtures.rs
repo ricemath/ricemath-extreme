@@ -3,10 +3,12 @@
 //! and the hard cases of `PLAN.md` are there. This file reads the files with its own small
 //! reader (it does not use `tests/common/`).
 
+mod tool_present;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use tool_present::tool_present;
 
 const FUNCTIONS: [&str; 27] = [
     "gev_pdf",
@@ -177,6 +179,9 @@ fn generator_header_must_precede_columns() {
 
 #[test]
 fn fixture_checker_accepts_density_metadata_and_keeps_integrity_checks() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given density metadata, the gate must accept provenance only before the columns.
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let scratch = root

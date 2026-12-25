@@ -4,11 +4,13 @@ mod common;
 mod edge_grid;
 #[path = "sverif/iteration_limit_witness.rs"]
 mod iteration_limit_witness;
+mod tool_present;
 use ricemath_extreme::{Error, Float, LMoments, Params};
 use ricemath_extreme::{
     gev::*, gev_mle::*, gpd::*, gpd_mle::*, likelihood::*, lmoments::*, moments::*, pwm_fit::*,
     return_level::*, sample::*, threshold::*,
 };
+use tool_present::tool_present;
 macro_rules! component_types {
     () => {
         trait Components<T> {
@@ -342,6 +344,10 @@ fn rule_generator_is_reproducible() {
     // Given the generator, when it runs twice with the same tool versions, then the rows are
     // identical on every machine (and equal to the committed rows in every column).
     let committed = include_str!("sverif/generated/eval_rule_points.tsv");
+    assert!(committed.lines().count() > 2);
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let run = || {
         std::process::Command::new("python3")
             .args(["-I", "tools/sverif/fresh_points.py", "--rules", "--stdout"])
