@@ -133,8 +133,11 @@ func TestGpdCorrelated(t *testing.T) {
 	r := momentRows(t, "gpd_return_level")[0]
 	sd := []float64{0.1, 0.002, 0.3, 0.2, 0.05}
 	c := [][]float64{
-		{1, 0.3, 0, 0, 0}, {0.3, 1, -0.4, 0.2, 0}, {0, -0.4, 1, 0.5, 0},
-		{0, 0.2, 0.5, 1, -0.3}, {0, 0, 0, -0.3, 1},
+		{1, 0.3, 0, 0, 0},
+		{0.3, 1, -0.4, 0.2, 0},
+		{0, -0.4, 1, 0.5, 0},
+		{0, 0.2, 0.5, 1, -0.3},
+		{0, 0, 0, -0.3, 1},
 	}
 	res, err := GpdReturnLevelPropagate(r.in, sd, c)
 	if err != nil || res.Err != nil {
