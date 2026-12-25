@@ -35,7 +35,7 @@ is
             return Sum;
          end;
       else
-         return Real'Log (1.0 + U) / U;
+         return M.Ln (1.0 + U) / U;
       end if;
    end Log_Ratio;
 
@@ -77,7 +77,7 @@ is
       M0 : constant Real := Theta (1);
       S  : constant Real := Theta (2);
       Xi : constant Real := Theta (3);
-      Q  : constant Real := Real'Exp (-S);
+      Q  : constant Real := M.Exp (-S);
       P  : Point;
    begin
       P.Ok := True;
@@ -99,7 +99,7 @@ is
             Inv := 1.0 / (1.0 + U);
             Inv2 := Inv * Inv;
             L := Z * R;
-            E := Real'Exp (-L);
+            E := M.Exp (-L);
             A := E - 1.0 - Xi;
             Dl := [-Q * Inv, -Z * Inv, Z * Z * Rp];
             Ddl :=
@@ -200,7 +200,6 @@ is
       Dir_Ok, Is_Newton, Accepted : Boolean;
       Slack, Size, Norm : Real;
       Pw_Fit : Pw.Fit_Result;
-      Data_View : Pw.Data_Array (Data'Range);
    begin
       if N < 3 then
          return (Ok => False,
@@ -231,15 +230,15 @@ is
             return (Ok => False, Failure => Pw_Fit.Failure);
          end if;
          Theta (1) := Pw_Fit.Value.Loc;
-         Theta (2) := Real'Log (Pw_Fit.Value.Scale);
+         Theta (2) := M.Ln (Pw_Fit.Value.Scale);
          Theta (3) :=
-           Real'Max (-Bound, Real'Min (Bound, Pw_Fit.Value.Shape));
+           M.Max (-Bound, M.Min (Bound, Pw_Fit.Value.Shape));
       else
          --  Moment start: scale from the standard deviation, location one
          --  scale below the mean, shape 0.1 (0 when the support misses data).
-         Scale0 := Real'Sqrt (6.0 * Var) / Ada.Numerics.Pi;
+         Scale0 := M.Sqrt (6.0 * Var) / Ada.Numerics.Pi;
          Theta (1) := Mean - Scale0;
-         Theta (2) := Real'Log (Scale0);
+         Theta (2) := M.Ln (Scale0);
          Theta (3) := 0.1;
          for I in Data'Range loop
             if 1.0 + Theta (3) * (Data (I) - Theta (1)) / Scale0 <= 0.0 then
@@ -250,7 +249,7 @@ is
 
       --  Stop weights: location in units of the scale.
       Weights :=
-        [Real'Exp (Theta (2)) / Real'Max (1.0, abs Theta (1)), 1.0, 1.0];
+        [M.Exp (Theta (2)) / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
       Cur := Evaluate (Data, Theta);
       if not Cur.Ok then
          return (Ok => False,
@@ -261,7 +260,7 @@ is
          Direction (Cur.H, Cur.G, D, Dir_Ok);
          Is_Newton := Dir_Ok and then Dot (D, Cur.G) > 0.0;
          if not Is_Newton then
-            Norm := Real'Sqrt (Dot (Cur.G, Cur.G));
+            Norm := M.Sqrt (Dot (Cur.G, Cur.G));
             D := [for I in Dim => Cur.G (I) / (1.0 + Norm)];
          end if;
          Slack := 8.0 * M.Epsilon * (1.0 + abs Cur.V);
@@ -284,14 +283,14 @@ is
             Size :=
               Real'Max
                 (Size,
-                 abs D (I) / (Weights (I) * Real'Max (1.0, abs Theta (I))));
+                 abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
          end loop;
          Theta := Next;
          Cur := Trial;
-         if Size <= Real'Sqrt (M.Epsilon) then
+         if Size <= M.Sqrt (M.Epsilon) then
             declare
                Loc   : constant Real := Theta (1);
-               Scale : constant Real := Real'Exp (Theta (2));
+               Scale : constant Real := M.Exp (Theta (2));
                Shape : constant Real := Theta (3);
             begin
                if not M.Is_Finite (Loc) or else not M.Is_Finite (Scale)
