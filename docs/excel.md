@@ -1789,6 +1789,54 @@ All inputs must be finite numbers. `U` is the unit of your data. The library doe
 
 - **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
 
+## Uncertainty
+
+Existing formulas do not change. `=EXTREME.GEV_RETURN_LEVEL(100, 10, 2, 0.1)` gives the same number as before.
+
+Some inputs come from measurements. For each function that has an uncertain form, add `_U` to the name. The arguments are the same inputs in the same order. Then add one standard deviation for each input, in the same order. The same name cannot work, because a cell holds one number. The `_U` function gives a row of three cells: value, std_dev and note.
+
+| Plain formula | Uncertain formula |
+| --- | --- |
+| `=EXTREME.GEV_RETURN_LEVEL(100, 10, 2, 0.1)` | `=EXTREME.GEV_RETURN_LEVEL_U(100, 10, 2, 0.1, 0, 0.5, 0.2, 0)` |
+| 21.681952475926458 | 21.681952475926458 \| 1.270700647870317 \| (empty) |
+
+- The value is the same as the plain result, bit for bit.
+- An empty standard deviation cell counts as 0, which means an exact input. If all inputs are exact, std_dev is 0.
+- The std_dev has the unit of its input. For a temperature it is a difference.
+- The inputs are independent of each other.
+- The note cell is empty. It holds `near_limit: shape` when the input `shape`, plus or minus 2 standard deviations, leaves its range. The result is complete. The nominal value must still be in the range.
+- A function with three results (`GEV_L_MOMENTS_U`, `GPD_L_MOMENTS_U`, `GEV_RETURN_LEVEL_GRADIENT_U`, `GPD_RETURN_LEVEL_GRADIENT_U`) gives three rows. A result that cannot be given has `#N/A` in the first two cells and the reason in the note cell. A function with one result gives an error in that case.
+- A negative, infinite or NaN standard deviation gives the error that the add-in uses for bad input. The text names `stdDev`.
+- Every function that the library marks in scope has a `_U` form. No in-scope function is missing from Excel.
+
+| Function | What it gives |
+| --- | --- |
+| `EXTREME.GEV_CDF_U` | `EXTREME.GEV_CDF` with standard deviations. |
+| `EXTREME.GEV_L_KURTOSIS_U` | `EXTREME.GEV_L_KURTOSIS` with standard deviations. |
+| `EXTREME.GEV_L_MOMENTS_U` | `EXTREME.GEV_L_MOMENTS` with standard deviations. |
+| `EXTREME.GEV_LN_PDF_U` | `EXTREME.GEV_LN_PDF` with standard deviations. |
+| `EXTREME.GEV_MEAN_U` | `EXTREME.GEV_MEAN` with standard deviations. |
+| `EXTREME.GEV_PDF_U` | `EXTREME.GEV_PDF` with standard deviations. |
+| `EXTREME.GEV_QUANTILE_U` | `EXTREME.GEV_QUANTILE` with standard deviations. |
+| `EXTREME.GEV_RETURN_LEVEL_U` | `EXTREME.GEV_RETURN_LEVEL` with standard deviations. |
+| `EXTREME.GEV_RETURN_LEVEL_GRADIENT_U` | `EXTREME.GEV_RETURN_LEVEL_GRADIENT` with standard deviations. |
+| `EXTREME.GEV_RETURN_PERIOD_U` | `EXTREME.GEV_RETURN_PERIOD` with standard deviations. |
+| `EXTREME.GEV_SF_U` | `EXTREME.GEV_SF` with standard deviations. |
+| `EXTREME.GEV_VARIANCE_U` | `EXTREME.GEV_VARIANCE` with standard deviations. |
+| `EXTREME.GPD_CDF_U` | `EXTREME.GPD_CDF` with standard deviations. |
+| `EXTREME.GPD_L_KURTOSIS_U` | `EXTREME.GPD_L_KURTOSIS` with standard deviations. |
+| `EXTREME.GPD_L_MOMENTS_U` | `EXTREME.GPD_L_MOMENTS` with standard deviations. |
+| `EXTREME.GPD_LN_PDF_U` | `EXTREME.GPD_LN_PDF` with standard deviations. |
+| `EXTREME.GPD_MEAN_U` | `EXTREME.GPD_MEAN` with standard deviations. |
+| `EXTREME.GPD_MEAN_EXCESS_U` | `EXTREME.GPD_MEAN_EXCESS` with standard deviations. |
+| `EXTREME.GPD_PDF_U` | `EXTREME.GPD_PDF` with standard deviations. |
+| `EXTREME.GPD_QUANTILE_U` | `EXTREME.GPD_QUANTILE` with standard deviations. |
+| `EXTREME.GPD_RETURN_LEVEL_U` | `EXTREME.GPD_RETURN_LEVEL` with standard deviations. |
+| `EXTREME.GPD_RETURN_LEVEL_GRADIENT_U` | `EXTREME.GPD_RETURN_LEVEL_GRADIENT` with standard deviations. |
+| `EXTREME.GPD_RETURN_PERIOD_U` | `EXTREME.GPD_RETURN_PERIOD` with standard deviations. |
+| `EXTREME.GPD_SF_U` | `EXTREME.GPD_SF` with standard deviations. |
+| `EXTREME.GPD_VARIANCE_U` | `EXTREME.GPD_VARIANCE` with standard deviations. |
+
 ## Errors
 
 | Condition | Excel cell | Hover message |

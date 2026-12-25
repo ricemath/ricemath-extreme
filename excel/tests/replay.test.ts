@@ -29,7 +29,11 @@ function checkCoverage(exports: Record<string, ExcelFunction>): void {
       member,
     );
   }
-  assert.equal(Object.keys(exports).length, members.size);
+  // Each _U function is a measured form of a plain function: it has no wrapper member of its own.
+  assert.equal(
+    Object.keys(exports).filter((key): boolean => !key.endsWith("_u")).length,
+    members.size,
+  );
 }
 await test("Given wrapper members, when coverage runs, then each has exactly one custom function", (): void => {
   checkCoverage(bound);

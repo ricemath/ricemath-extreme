@@ -1634,6 +1634,1373 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "GEV_PDF_U",
+      "name": "GEV_PDF_U",
+      "description": "The GEV probability density of block maxima at x, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; density is zero outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_LN_PDF_U",
+      "name": "GEV_LN_PDF_U",
+      "description": "The natural logarithm of the GEV probability density at x, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; requires x inside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_CDF_U",
+      "name": "GEV_CDF_U",
+      "description": "The GEV cumulative probability P(X <= x) for block maxima, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; probability is zero or one outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_SF_U",
+      "name": "GEV_SF_U",
+      "description": "The GEV exceedance probability P(X > x), computed directly for upper tails, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation, in data units; probability is zero or one outside the support.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_QUANTILE_U",
+      "name": "GEV_QUANTILE_U",
+      "description": "The GEV quantile, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability in [0, 1]; endpoints require finite support ends.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; p = 0 requires shape > 0, and p = 1 requires shape < 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_PDF_U",
+      "name": "GPD_PDF_U",
+      "description": "The GPD probability density, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_LN_PDF_U",
+      "name": "GPD_LN_PDF_U",
+      "description": "The GPD natural log density, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_CDF_U",
+      "name": "GPD_CDF_U",
+      "description": "The GPD cumulative probability, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_SF_U",
+      "name": "GPD_SF_U",
+      "description": "The GPD exceedance probability, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; observations must be inside the support for log densities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_QUANTILE_U",
+      "name": "GPD_QUANTILE_U",
+      "description": "The GPD quantile, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability in [0, 1]; p = 0 returns loc.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; p = 1 requires shape < 0 for a finite upper end.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_MEAN_U",
+      "name": "GEV_MEAN_U",
+      "description": "Population mean of the GEV, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_VARIANCE_U",
+      "name": "GEV_VARIANCE_U",
+      "description": "Population variance of the GEV, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_L_MOMENTS_U",
+      "name": "GEV_L_MOMENTS_U",
+      "description": "Population l-moments of the GEV, with standard deviations: rows of value, std_dev, note for l1, l2, l3.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_MEAN_U",
+      "name": "GPD_MEAN_U",
+      "description": "Population mean of the GPD, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_VARIANCE_U",
+      "name": "GPD_VARIANCE_U",
+      "description": "Population variance of the GPD, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 0.5.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_L_MOMENTS_U",
+      "name": "GPD_L_MOMENTS_U",
+      "description": "Population l-moments of the GPD, with standard deviations: rows of value, std_dev, note for l1, l2, l3.",
+      "parameters": [
+        {
+          "name": "loc",
+          "description": "Finite known threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_L_KURTOSIS_U",
+      "name": "GEV_L_KURTOSIS_U",
+      "description": "Population GEV L-kurtosis, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Finite unitless shape; finite results require shape < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_L_KURTOSIS_U",
+      "name": "GPD_L_KURTOSIS_U",
+      "description": "Population GPD L-kurtosis, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Finite unitless shape below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL_U",
+      "name": "GEV_RETURN_LEVEL_U",
+      "description": "GEV return level, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "period_sd",
+          "description": "Standard deviation of period, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_RETURN_LEVEL_GRADIENT_U",
+      "name": "GEV_RETURN_LEVEL_GRADIENT_U",
+      "description": "GEV return level gradient, with standard deviations: rows of value, std_dev, note for loc, scale, shape.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite blocks > 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "period_sd",
+          "description": "Standard deviation of period, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GEV_RETURN_PERIOD_U",
+      "name": "GEV_RETURN_PERIOD_U",
+      "description": "GEV return period, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc",
+          "description": "Finite location in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "level_sd",
+          "description": "Standard deviation of level, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loc_sd",
+          "description": "Standard deviation of loc, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL_U",
+      "name": "GPD_RETURN_LEVEL_U",
+      "description": "GPD return level, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "period_sd",
+          "description": "Standard deviation of period, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate_sd",
+          "description": "Standard deviation of rate, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold_sd",
+          "description": "Standard deviation of threshold, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_RETURN_LEVEL_GRADIENT_U",
+      "name": "GPD_RETURN_LEVEL_GRADIENT_U",
+      "description": "GPD return level gradient, with standard deviations: rows of value, std_dev, note for rate, scale, shape.",
+      "parameters": [
+        {
+          "name": "period",
+          "description": "Finite observations > 0; period * rate >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "period_sd",
+          "description": "Standard deviation of period, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate_sd",
+          "description": "Standard deviation of rate, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold_sd",
+          "description": "Standard deviation of threshold, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_RETURN_PERIOD_U",
+      "name": "GPD_RETURN_PERIOD_U",
+      "description": "GPD return period, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level in data units; at least threshold.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate",
+          "description": "Finite unitless exceedance probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "level_sd",
+          "description": "Standard deviation of level, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate_sd",
+          "description": "Standard deviation of rate, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold_sd",
+          "description": "Standard deviation of threshold, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GPD_MEAN_EXCESS_U",
+      "name": "GPD_MEAN_EXCESS_U",
+      "description": "Theoretical GPD mean excess, with standard deviations: rows of value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Finite level >= threshold, below the upper endpoint, in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Finite threshold in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Finite positive scale in data units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape",
+          "description": "Finite unitless shape below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "level_sd",
+          "description": "Standard deviation of level, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold_sd",
+          "description": "Standard deviation of threshold, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale_sd",
+          "description": "Standard deviation of scale, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shape_sd",
+          "description": "Standard deviation of shape, in its units; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -6,9 +6,11 @@
 #include <libloaderapi.h>
 #include <heapapi.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_extreme.h"
+#include "ricemath_extreme_uncertain.h"
 typedef int (__stdcall *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 cells[9];
@@ -88,10 +90,87 @@ static XLOPER12 *finish(int error, int32_t status, const double *out, size_t n) 
     XLOPER12 *__stdcall xll_##name SIG_##shape { return shape(rm_extreme_##name, EXPAND(ARGS_##shape)); }
 #include "udf_list.h"
 #undef UDF
+/* Uncertain forms: inputs then one standard deviation each; a row of value, std_dev, note per result. */
+static _Thread_local XLOPER12 u_cells[9];
+static _Thread_local XCHAR u_notes[3][160];
+static void u_text(XCHAR *buffer, const char *text) {
+    size_t n = strlen(text);
+    if (n > 150) { n = 150; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
+    buffer[0] = (XCHAR)n;
+}
+static void u_input_name(const char *names, int32_t position, char *out, size_t capacity) {
+    const char *at = names;
+    for (int32_t i = 0; i < position && at != NULL; ++i) {
+        at = strchr(at, ',');
+        if (at != NULL) { ++at; }
+    }
+    if (at == NULL) { at = ""; }
+    size_t n = strcspn(at, ",");
+    if (n >= capacity) { n = capacity - 1; }
+    memcpy(out, at, n);
+    out[n] = 0;
+}
+static void u_row(size_t row, const rm_measured_out *o, const char *names) {
+    XLOPER12 *cell = &u_cells[row * 3];
+    char text[128] = "";
+    int32_t kind = o->note & 255;
+    if (kind == RM_EXTREME_NOTE_UNAVAILABLE) {
+        cell[0].xltype = xltypeErr; cell[0].val.err = xlerrNA;
+        cell[1].xltype = xltypeErr; cell[1].val.err = xlerrNA;
+        (void)strncpy(text, rm_extreme_note_text(o->note), sizeof text - 1);
+    } else {
+        cell[0].xltype = xltypeNum; cell[0].val.num = o->value;
+        cell[1].xltype = xltypeNum; cell[1].val.num = o->std_dev;
+        if (kind == RM_EXTREME_NOTE_NEAR_LIMIT) {
+            char name[48];
+            u_input_name(names, (o->note >> 8) - 1, name, sizeof name);
+            (void)snprintf(text, sizeof text, "near_limit: %s", name);
+        }
+    }
+    u_text(u_notes[row], text);
+    cell[2].xltype = xltypeStr; cell[2].val.str = u_notes[row];
+}
+static XLOPER12 *finish_u(int32_t status, const rm_measured_out *o, size_t rows, const char *names) {
+    int32_t kind = rm_extreme_error_kind(status);
+    if (kind != RM_EXTREME_OK) {
+        result.xltype = xltypeErr;
+        result.val.err = (kind == RM_EXTREME_INVALID_INPUT || kind == RM_EXTREME_NO_VALUE || kind == RM_EXTREME_INVALID_STD_DEV) ? xlerrNum : xlerrValue;
+        return &result;
+    }
+    size_t usable = 0;
+    for (size_t i = 0; i < rows; ++i) { if ((o[i].note & 255) != RM_EXTREME_NOTE_UNAVAILABLE) { ++usable; } }
+    if (usable == 0) { result.xltype = xltypeErr; result.val.err = xlerrNum; return &result; }
+    for (size_t i = 0; i < rows; ++i) { u_row(i, &o[i], names); }
+    result.xltype = xltypeMulti; result.val.array.lparray = u_cells; result.val.array.rows = (int32_t)rows; result.val.array.columns = 3;
+    return &result;
+}
+#define UPARAMS_1 double a0, double s0
+#define UPARAMS_3 double a0, double a1, double a2, double s0, double s1, double s2
+#define UPARAMS_4 double a0, double a1, double a2, double a3, double s0, double s1, double s2, double s3
+#define UPARAMS_5 double a0, double a1, double a2, double a3, double a4, double s0, double s1, double s2, double s3, double s4
+#define UIN_1 (rm_measured){a0, s0}
+#define UIN_3 (rm_measured){a0, s0}, (rm_measured){a1, s1}, (rm_measured){a2, s2}
+#define UIN_4 UIN_3, (rm_measured){a3, s3}
+#define UIN_5 UIN_4, (rm_measured){a4, s4}
+#define UOUT_1 &o[0]
+#define UOUT_3 &o[0], &o[1], &o[2]
+#define UDFU(name, id, n, k, types, names, inputs) \
+    __declspec(dllexport) XLOPER12 *__stdcall xll_##name##_u(UPARAMS_##n); \
+    XLOPER12 *__stdcall xll_##name##_u(UPARAMS_##n) { \
+        rm_measured_out o[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}; \
+        int32_t status = rm_extreme_##name##_u(UIN_##n, UOUT_##k, NULL); \
+        return finish_u(status, o, k, inputs); \
+    }
+#include "udf_u_list.h"
+#undef UDFU
 static const struct { const char *symbol; const char *id; const char *help; const char *types; const char *names; } registrations[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, "EXTREME." #id, help, types_##shape, names_##shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, k, types, names, inputs) {"xll_" #name "_u", "EXTREME." #id "_U", "Value, std_dev and note rows; standard deviations follow the inputs.", types, names},
+#include "udf_u_list.h"
+#undef UDFU
 };
 static int string(XLOPER12 *out, XCHAR *buffer, const char *text) {
     size_t n = strlen(text);

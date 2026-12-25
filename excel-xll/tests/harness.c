@@ -23,7 +23,11 @@ static struct { const char *symbol; const char *id; const char *types; const cha
 #define UDF(name, id, shape, help) {"xll_" #name, "EXTREME." #id, types_##shape, names_##shape, 0},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, k, types, names, inputs) {"xll_" #name "_u", "EXTREME." #id "_U", types, names, 0},
+#include "udf_u_list.h"
+#undef UDFU
 };
+int check_uncertain(HMODULE module, const char *path);
 int check_docs(HMODULE module, const char *const *ids, unsigned *seen, size_t count);
 static unsigned failures;
 static unsigned frees;
@@ -93,6 +97,7 @@ int main(int argc, char **argv) {
     check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(replay(module, argv[2]) == 0);
+    check(check_uncertain(module, "tests/data/uncertain_reference.tsv") == 0);
     check(FreeLibrary(module) != 0);
     (void)printf("XLL: %u UDFs, registration, bits, errors, lifecycle: %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
