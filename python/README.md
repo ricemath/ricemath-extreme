@@ -2214,7 +2214,8 @@ The call then returns an object of the same kind, built with your own operators.
 
 ```python
 plain = gev_quantile(0.99, 10.0, 2.0, 0.1)
-measured = gev_quantile(0.99, Measured(10.0, 0.5), 2.0, 0.1)  # your own class with nominal and std_dev
+# Measured is your own class with nominal and std_dev
+measured = gev_quantile(0.99, Measured(10.0, 0.5), 2.0, 0.1)
 print(plain, measured.nominal, measured.std_dev)
 ```
 
