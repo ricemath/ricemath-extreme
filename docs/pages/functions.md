@@ -941,7 +941,7 @@ Each also has a `_propagate` form. It takes arrays of values and standard deviat
 
 ## Ada: new functions
 
-The [Ada page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) now has seven more functions: `gev_l_kurtosis`, `gpd_l_kurtosis`, `gev_return_level_gradient`, `gpd_return_level_gradient`, `hill_estimator`, `moment_estimator` and `pickands_estimator`. Units and errors are as for the C functions. Example: `gev_l_kurtosis` with shape 0.1 gives 0.1797434512. A gradient is an array of three values (location, scale, shape; for the GPD rate, scale, shape). Ada has no uncertain form of the two gradients. In Ada the L-moments are `Sample_L_Moments` and the GPD fit is `Gpd_Fit_Mle`; `gev_l_moments`, `gpd_l_moments`, `gev_fit_pwm`, `gpd_fit_pwm` and `gev_fit_mle` are not offered in Ada yet.
+The [Ada page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) now has seven more functions: `gev_l_kurtosis`, `gpd_l_kurtosis`, `gev_return_level_gradient`, `gpd_return_level_gradient`, `hill_estimator`, `moment_estimator` and `pickands_estimator`. Units and errors are as for the C functions. Example: `gev_l_kurtosis` with shape 0.1 gives 0.1797434512. A gradient is an array of three values (location, scale, shape; for the GPD rate, scale, shape). Ada has no uncertain form of the two gradients. In Ada the L-moments are `Sample_L_Moments` and the GPD fit is `Gpd_Fit_Mle`; `gev_l_moments` and `gpd_l_moments` are not offered in Ada yet. `gev_fit_pwm`, `gpd_fit_pwm` and `gev_fit_mle` are offered in Ada as `Gev_Fit_Pwm`, `Gpd_Fit_Pwm` and `Gev_Fit_Mle`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

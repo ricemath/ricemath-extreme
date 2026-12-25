@@ -115,6 +115,15 @@ Every `Real` parameter is a finite number in the units of your data. Loc, Scale 
 ### Sample_L_Moments
 **In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve. Call: `function Sample_L_Moments (Data : Data_Array) return Moments_Result`. Data is in the units of your data. `Invalid_Input` for bad data. Example: `Gev.Sample_L_Moments (Data)`.
 
+### Gev_Fit_Mle
+**In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit. Call: `function Gev_Fit_Mle (Data : Real_Array) return Fit_Result`. Data may be in any order and is in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gev_Mle.Gev_Fit_Mle (Data)`.
+
+### Gev_Fit_Pwm
+**In plain words:** Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples. Call: `function Gev_Fit_Pwm (Data : Data_Array) return Fit_Result`. Data must be in ascending order. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Pwm_Fit.Gev_Fit_Pwm (Data)`.
+
+### Gpd_Fit_Pwm
+**In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable. Call: `function Gpd_Fit_Pwm (Data : Data_Array; Threshold : Real) return Fit_Result`. Data must be in ascending order. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Pwm_Fit.Gpd_Fit_Pwm (Data, Threshold)`.
+
 ### Gpd_Fit_Mle
 **In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold. Call: `function Gpd_Fit_Mle (Data : Real_Array; Threshold : Real) return Fit_Result`. Data and Threshold are in the units of your data. Errors: `Invalid_Input`, `No_Value` or `No_Convergence`. Example: `Gpd_Mle.Gpd_Fit_Mle (Data, Threshold)`.
 
@@ -217,7 +226,7 @@ Each function that has an uncertainty form in the C header has a measured overlo
 ### Gpd_Shape_Profile_Interval
 **In plain words:** Computes a profile-likelihood confidence interval for the GPD shape parameter. Call: `function Gpd_Shape_Profile_Interval (Data : Real_Array; Threshold, Critical : Real) return Interval_Result` in `Ricemath_Extreme.Gpd_Mle`. `Invalid_Input` for bad data, threshold, or non-positive critical value; `No_Value` if the interval is not found. Example: `G.Gpd_Shape_Profile_Interval (D, 5.0, 3.841458820694124)`.
 
-Not in this language: gev_l_moments gpd_l_moments gev_fit_pwm gpd_fit_pwm gev_fit_mle gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_level_propagate gev_return_level_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gpd_mean_excess_propagate gpd_mean_excess_u gpd_return_level_propagate gpd_return_level_u gpd_return_period_propagate gpd_return_period_u gpd_variance_propagate gpd_variance_u gev_return_level_gradient_u gev_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_level_gradient_propagate
+Not in this language: gev_l_moments gpd_l_moments gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_level_propagate gev_return_level_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gpd_mean_excess_propagate gpd_mean_excess_u gpd_return_level_propagate gpd_return_level_u gpd_return_period_propagate gpd_return_period_u gpd_variance_propagate gpd_variance_u gev_return_level_gradient_u gev_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_level_gradient_propagate
 
 ## Release notes
 
