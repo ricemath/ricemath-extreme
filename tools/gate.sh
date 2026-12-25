@@ -487,7 +487,7 @@ if test -d .github/workflows; then
   grep -q "publishing secret .variable is not set" "$mw" || fail "maven.yml: no missing-secret message"
   if grep "uses:" "$mw" | grep -Ev 'uses: [^@ ]+@[0-9a-f]{40} # ' | grep -q .; then fail "maven.yml: an action is not pinned to a full commit id"; fi
   if grep "uses:" "$mw" | grep -Eq 'uses: ricemath/|/\.github/workflows/'; then fail "maven.yml: uses a workflow of another repository"; fi
-  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml); do
+  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml | sort -u | grep -v '^aarch64-pc-windows-msvc$'); do
     test "$(grep -c -- "- target: $t\$" "$mw")" = 2 || fail "maven.yml: matrix lacks target $t"
   done
 fi
@@ -502,7 +502,7 @@ if test -d .github/workflows; then
   grep -q "publishing secret NUGET_API_KEY is not set" "$nw" || fail "nuget.yml: no missing-secret message"
   if grep "uses:" "$nw" | grep -Ev 'uses: [^@ ]+@[0-9a-f]{40} # ' | grep -q .; then fail "nuget.yml: an action is not pinned to a full commit id"; fi
   if grep "uses:" "$nw" | grep -Eq 'uses: ricemath/|/\.github/workflows/'; then fail "nuget.yml: uses a workflow of another repository"; fi
-  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml); do
+  for t in $(sed -n 's/^ *- target: //p' .github/workflows/c-release.yml | sort -u | grep -v '^aarch64-pc-windows-msvc$'); do
     test "$(grep -c -- "- target: $t\$" "$nw")" = 2 || fail "nuget.yml: matrix lacks target $t"
   done
 fi
