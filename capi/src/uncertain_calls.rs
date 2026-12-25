@@ -252,7 +252,7 @@ macro_rules! measured_u {
 }
 
 macro_rules! measured_p {
-    ($f:ident, $t:ty, $core:ident, $conv:ident, $n:literal, [$($out:ident => $label:literal),+]) => {
+    ($f:ident, $t:ty, $core:ident, $conv:ident, $n:literal, [$($arg:ident),+], [$($out:ident => $label:literal),+]) => {
         #[doc = concat!("The `_propagate` call of `", stringify!($core), "`: arrays in plain order, a row-major correlation or null, row-major `out_grad` or null.")]
         ///
         /// # Safety
@@ -275,7 +275,9 @@ macro_rules! measured_p {
                 // SAFETY: the caller guarantees the square when the pointer is nonnull.
                 let corr = unsafe { read_corr::<$n>(correlation) };
                 let fields = $conv::<$t, $n>(ricemath_extreme::$core(v, s, corr.as_ref()), &params)?;
-                let staged = stage(fields, &params, [$($label),+])?;
+                // The input names let a near_limit note carry the input position.
+                let names = [$(stringify!($arg)),+];
+                let staged = stage(fields, &names, [$($label),+])?;
                 why = staged.why;
                 // SAFETY: every output pointer was checked and the caller guarantees separate storage.
                 unsafe { write_all([$($out),+], out_grad, &staged) };
@@ -290,24 +292,24 @@ macro_rules! one_fn {
     ($u:ident, $u32:ident, $p:ident, $p32:ident, $cu:ident, $cp:ident, $n:literal, [$($arg:ident),+]) => {
         measured_u! { $u, f64, $cu, conv_one_u, $n, [$($arg),+], [out => "out"] }
         measured_u! { $u32, f32, $cu, conv_one_u, $n, [$($arg),+], [out => "out"] }
-        measured_p! { $p, f64, $cp, conv_one_p, $n, [out => "out"] }
-        measured_p! { $p32, f32, $cp, conv_one_p, $n, [out => "out"] }
+        measured_p! { $p, f64, $cp, conv_one_p, $n, [$($arg),+], [out => "out"] }
+        measured_p! { $p32, f32, $cp, conv_one_p, $n, [$($arg),+], [out => "out"] }
     };
 }
 macro_rules! lm_fn {
     ($u:ident, $u32:ident, $p:ident, $p32:ident, $cu:ident, $cp:ident) => {
         measured_u! { $u, f64, $cu, conv_lm_u, 3, [loc, scale, shape], [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
         measured_u! { $u32, f32, $cu, conv_lm_u, 3, [loc, scale, shape], [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
-        measured_p! { $p, f64, $cp, conv_many_p, 3, [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
-        measured_p! { $p32, f32, $cp, conv_many_p, 3, [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
+        measured_p! { $p, f64, $cp, conv_many_p, 3, [loc, scale, shape], [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
+        measured_p! { $p32, f32, $cp, conv_many_p, 3, [loc, scale, shape], [out_l1 => "l1", out_l2 => "l2", out_l3 => "l3"] }
     };
 }
 macro_rules! grad_fn {
     ($u:ident, $u32:ident, $p:ident, $p32:ident, $cu:ident, $cp:ident, $n:literal, [$($arg:ident),+], [$a:ident, $b:ident, $c:ident]) => {
         measured_u! { $u, f64, $cu, conv_grad_u, $n, [$($arg),+], [$a => "first", $b => "scale", $c => "shape"] }
         measured_u! { $u32, f32, $cu, conv_grad_u, $n, [$($arg),+], [$a => "first", $b => "scale", $c => "shape"] }
-        measured_p! { $p, f64, $cp, conv_many_p, $n, [$a => "first", $b => "scale", $c => "shape"] }
-        measured_p! { $p32, f32, $cp, conv_many_p, $n, [$a => "first", $b => "scale", $c => "shape"] }
+        measured_p! { $p, f64, $cp, conv_many_p, $n, [$($arg),+], [$a => "first", $b => "scale", $c => "shape"] }
+        measured_p! { $p32, f32, $cp, conv_many_p, $n, [$($arg),+], [$a => "first", $b => "scale", $c => "shape"] }
     };
 }
 
