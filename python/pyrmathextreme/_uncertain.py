@@ -127,7 +127,7 @@ def _assemble(
         for j, (nominal, _, obj) in enumerate(items):
             if obj is None:
                 continue
-            term = float(grad[k * count + j]) * (obj - nominal)  # type: ignore[operator]
+            term = grad[k * count + j] * (obj - nominal)  # type: ignore[operator]
             total = term if total is None else total + term
         built[field] = float(out.value) + total
     if cls is None:
