@@ -161,7 +161,8 @@ is
                     (Arg (R, 3), Arg (R, 4), Arg (R, 5), Arg (R, 6),
                      Arg (R, 7));
                end if;
-               if F in "gev_return_level_gradient" | "gpd_return_level_gradient"
+               if F in "gev_return_level_gradient"
+                     | "gpd_return_level_gradient"
                then
                   Assert
                     (Matches (Field (R, 9), not G.Ok, G.Failure),
@@ -179,7 +180,7 @@ is
       procedure Invalid_Inputs is
          Sorted : constant Th.Data_Array := [1.0, 2.0, 4.0, 8.0];
       begin
-         Assert (not Mo.Gev_L_Kurtosis (Real'Last * 2.0).Ok, "gev kurtosis");
+         Assert (not Mo.Gev_L_Kurtosis (Real'Last).Ok, "gev kurtosis");
          Assert (Mo.Gpd_L_Kurtosis (1.0).Failure.Kind = No_Value, "gpd t4");
          Assert (Image (Th.Hill_Estimator (Sorted, 0).Failure.Name) = "k",
                  "hill k");
