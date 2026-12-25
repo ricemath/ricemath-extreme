@@ -56,6 +56,24 @@ fn workflow_builds_ten_archives_and_releases_only_tag_pushes() -> std::io::Resul
     for target in TARGETS {
         assert!(workflow.contains(&format!("target: {target}\n")));
     }
+    for required in [
+        "cargo build --offline --locked --release --target",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "capi/include/\"$LIB_HEADER\"",
+        "LICENSE-MIT LICENSE-APACHE NOTICE",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "${LIB_CAPI_FILE}.${{ matrix.static }}",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "secrets.GITHUB_TOKEN",
+        "capi/Cargo.toml",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
     Ok(())
 }
 
@@ -91,31 +109,6 @@ fn matrix_has_ten_entries_with_levels_and_no_fma() -> std::io::Result<()> {
     assert!(workflow.contains("built and not run"));
     assert!(workflow.contains("test_replay.py"));
     assert!(workflow.contains("RICEMATH_EXTREME_BACKEND=ctypes"));
-    let cpu = read_repo("tests/c-archives/cpu.rs")?;
-    for feature in ["avx512vl", "avx512bw", "movbe", "lzcnt", "f16c", "bmi2"] {
-        assert!(
-            cpu.contains(&format!("has!(\"{feature}\")")),
-            "cpu.rs lacks {feature}"
-        );
-    }
-    for required in [
-        "cargo build --offline --locked --release --target",
-        "-p \"$LIB_CAPI_PACKAGE\"",
-        "capi/include/\"$LIB_HEADER\"",
-        "LICENSE-MIT LICENSE-APACHE NOTICE",
-        "${LIB_CAPI_FILE}.dll.lib",
-        "${LIB_CAPI_FILE}.${{ matrix.static }}",
-        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
-        "sha256sum -c SHA256SUMS.txt",
-        "gh release view",
-        "gh release create",
-        "gh release upload",
-        "--clobber",
-        "secrets.GITHUB_TOKEN",
-        "capi/Cargo.toml",
-    ] {
-        assert!(workflow.contains(required), "missing {required}");
-    }
     Ok(())
 }
 
@@ -136,6 +129,18 @@ fn workflow_check_rejects_manual_releases_and_removed_pins() -> std::io::Result<
     assert!(!pinned_actions(
         &workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7")
     ));
+    Ok(())
+}
+
+#[test]
+fn cpu_program_checks_the_level_features() -> std::io::Result<()> {
+    let cpu = read_repo("tests/c-archives/cpu.rs")?;
+    for feature in ["avx512vl", "avx512bw", "movbe", "lzcnt", "f16c", "bmi2"] {
+        assert!(
+            cpu.contains(&format!("has!(\"{feature}\")")),
+            "cpu.rs lacks {feature}"
+        );
+    }
     Ok(())
 }
 
