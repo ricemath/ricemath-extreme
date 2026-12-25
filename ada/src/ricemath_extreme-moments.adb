@@ -90,6 +90,74 @@ is
       Q := Scale / (1.0 - Shape);
       return Finite (Q * Q / (1.0 - (Shape + Shape)));
    end Gpd_Variance;
+   function A_Term (Xi, C : Real) return Real is
+      Ln_C : constant Real := M.Ln (C);
+   begin
+      return Ln_C * S.Exprel (Xi * Ln_C);
+   end A_Term;
+   function Shape_Check (Shape : Real) return Result is
+   begin
+      if not M.Is_Finite (Shape) then
+         return Failed (Invalid ("shape", "must be finite"));
+      elsif Shape >= 1.0 then
+         return
+           Failed
+             (No_Value_Error ("the L-kurtosis is undefined for shape >= 1"));
+      end if;
+      return Success (0.0);
+   end Shape_Check;
+   --  Series of the numerator for abs Shape <= 1, as in the Rust code.
+   function Gev_L_Kurtosis_Series (Shape : Real) return Real is
+      Ln2    : constant Real := M.Ln (2.0);
+      Ln3    : constant Real := M.Ln (3.0);
+      Ln4    : constant Real := 2.0 * Ln2;
+      Num    : Real :=
+        Real (6.0 * Long_Float'Log (2.0) - 10.0 * Long_Float'Log (1.5));
+      Sp     : Real := 1.0;
+      Fact   : Real := 1.0;
+      P2     : Real := Ln2;
+      P3     : Real := Ln3;
+      P4     : Real := Ln4;
+      N      : Real := 2.0;
+   begin
+      for Step in 2 .. 24 loop
+         Sp := Sp * Shape;
+         Fact := Fact * N;
+         P2 := P2 * Ln2;
+         P3 := P3 * Ln3;
+         P4 := P4 * Ln4;
+         Num := Num + Sp * (5.0 * P4 - 10.0 * P3 + 6.0 * P2) / Fact;
+         N := N + 1.0;
+      end loop;
+      return Num / A_Term (Shape, 2.0);
+   end Gev_L_Kurtosis_Series;
+   function Gev_L_Kurtosis (Shape : Real) return Result is
+      Checked : constant Result := Shape_Check (Shape);
+   begin
+      if not Checked.Ok then
+         return Checked;
+      elsif abs Shape <= 1.0 then
+         return Finite (Gev_L_Kurtosis_Series (Shape));
+      end if;
+      declare
+         A2 : constant Real := A_Term (Shape, 2.0);
+         A3 : constant Real := A_Term (Shape, 3.0);
+         A4 : constant Real := A_Term (Shape, 4.0);
+      begin
+         return Finite ((5.0 * A4 - 10.0 * A3 + 6.0 * A2) / A2);
+      end;
+   end Gev_L_Kurtosis;
+   function Gpd_L_Kurtosis (Shape : Real) return Result is
+      Checked : constant Result := Shape_Check (Shape);
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      return
+        Finite
+          ((1.0 + Shape) * (2.0 + Shape)
+           / ((3.0 - Shape) * (4.0 - Shape)));
+   end Gpd_L_Kurtosis;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Mean
