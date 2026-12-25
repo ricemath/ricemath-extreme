@@ -162,8 +162,9 @@ is
    begin
       for I in 1 .. 3 loop
          for J in 1 .. 3 loop
-            if not M.Is_Finite (Cov (I, J)) then
-               return Bad ("cov", "must be finite");
+            if not M.Is_Finite (Cov (I, J)) or else Cov (I, J) /= Cov (J, I)
+            then
+               return Bad ("cov", "must be finite and symmetric");
             end if;
          end loop;
       end loop;
