@@ -90,7 +90,8 @@ end
 %! assert(checked > 400);
 
 %!test
-%! % Given bad inputs, the call is rejected with the reason and std_dev is named for a bad deviation.
+%! % Given bad inputs, the call is rejected with the reason.
+%! % Given a bad deviation, the error names std_dev.
 %! bad = {-1, Inf, NaN};
 %! for k = 1:3
 %!   caught = false;
