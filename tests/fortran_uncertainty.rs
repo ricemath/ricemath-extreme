@@ -3,6 +3,9 @@
 //! Each test says which owner criterion it proves. A test that needs gfortran or the built
 //! C library says so and returns when it is absent; the gate builds both first.
 
+#[allow(dead_code)]
+mod tool_present;
+use tool_present::tool_present;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -71,8 +74,12 @@ fn read(path: &str) -> String {
 
 /// Given the C header and the generator, when it is checked, then the module is current
 /// and each in-scope procedure has a generic name with a measured specific procedure.
+#[cfg(unix)]
 #[test]
 fn fortran_generator_is_current_and_generic() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let check = Command::new("python3")
         .args(["-I", "fortran/tools/gen.py", "--check"])
         .current_dir(root())

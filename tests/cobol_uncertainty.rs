@@ -3,6 +3,9 @@
 //! A test that needs cobc or the built C library says so and returns when it is absent;
 //! the gate builds both first. Each test names the criterion it proves.
 
+#[allow(dead_code)]
+mod tool_present;
+use tool_present::tool_present;
 use core::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
@@ -87,8 +90,12 @@ fn read(path: &str) -> String {
 
 /// Given the C header and the generator, when it is checked, then the copybook is current
 /// and each in-scope function has a -U entry that names its C _propagate call.
+#[cfg(unix)]
 #[test]
 fn cobol_generator_is_current_and_has_u_entries() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let check = Command::new("python3")
         .args(["-I", "cobol/tools/gen.py", "--check"])
         .current_dir(root())
