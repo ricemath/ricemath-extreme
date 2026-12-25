@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Extreme.C_Uncertain;
 with Ricemath_Extreme.Measured_Support;
 with Ricemath_Extreme.Float_Helpers;
@@ -90,6 +91,8 @@ is
       Q := Scale / (1.0 - Shape);
       return Finite (Q * Q / (1.0 - (Shape + Shape)));
    end Gpd_Variance;
+   function Log64 (X : Long_Float) return Long_Float
+   renames Ada.Numerics.Long_Elementary_Functions.Log;
    function A_Term (Xi, C : Real) return Real is
       Ln_C : constant Real := M.Ln (C);
    begin
@@ -112,22 +115,22 @@ is
       Ln3    : constant Real := M.Ln (3.0);
       Ln4    : constant Real := 2.0 * Ln2;
       Num    : Real :=
-        Real (6.0 * Long_Float'Log (2.0) - 10.0 * Long_Float'Log (1.5));
+        Real (6.0 * Log64 (2.0) - 10.0 * Log64 (1.5));
+      N      : Real;
       Sp     : Real := 1.0;
       Fact   : Real := 1.0;
       P2     : Real := Ln2;
       P3     : Real := Ln3;
       P4     : Real := Ln4;
-      N      : Real := 2.0;
    begin
       for Step in 2 .. 24 loop
+         N := Real (Step);
          Sp := Sp * Shape;
          Fact := Fact * N;
          P2 := P2 * Ln2;
          P3 := P3 * Ln3;
          P4 := P4 * Ln4;
          Num := Num + Sp * (5.0 * P4 - 10.0 * P3 + 6.0 * P2) / Fact;
-         N := N + 1.0;
       end loop;
       return Num / A_Term (Shape, 2.0);
    end Gev_L_Kurtosis_Series;

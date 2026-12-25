@@ -188,6 +188,115 @@ is
       end if;
       return Value (Numerator / (1.0 - Shape));
    end Gpd_Mean_Excess;
+   function Check_Sorted (Data : Data_Array) return Result is
+   begin
+      for I in Data'First .. Data'Last - 1 loop
+         if Data (I) > Data (I + 1) then
+            return Fail_Inv ("data", "must be sorted ascending");
+         end if;
+      end loop;
+      return Success (0.0);
+   end Check_Sorted;
+
+   --  Log of x / threshold, safe when the ratio overflows.
+   function Log_Ratio (X, Threshold : Real) return Real is
+      Ratio : constant Real := (X - Threshold) / Threshold;
+   begin
+      return
+        (if M.Is_Finite (Ratio)
+         then M.Ln_1p (Ratio)
+         else M.Ln (X) - M.Ln (Threshold));
+   end Log_Ratio;
+
+   --  Common checks of Hill and Moment; Success (Threshold) when they pass.
+   function Tail_Threshold (Data : Data_Array; K : Natural) return Result is
+      Checked : Result := Check_Data (Data, 0);
+   begin
+      if Checked.Ok then
+         Checked := Check_Sorted (Data);
+      end if;
+      if not Checked.Ok then
+         return Checked;
+      elsif K = 0 or else K >= Data'Length then
+         return Fail_Inv ("k", "requires 1 <= k < n");
+      end if;
+      declare
+         T : constant Real := Data (Data'Last - K);
+      begin
+         if T <= 0.0 then
+            return Fail_Nv ("the threshold must be positive");
+         end if;
+         return Success (T);
+      end;
+   end Tail_Threshold;
+
+   function Hill_Estimator (Data : Data_Array; K : Natural) return Result is
+      Th  : constant Result := Tail_Threshold (Data, K);
+      Sum : Real := 0.0;
+   begin
+      if not Th.Ok then
+         return Th;
+      end if;
+      for I in Data'Last - K + 1 .. Data'Last loop
+         Sum := Sum + Log_Ratio (Data (I), Th.Value);
+      end loop;
+      return Value (Sum / Real (K));
+   end Hill_Estimator;
+
+   function Moment_Estimator (Data : Data_Array; K : Natural) return Result is
+      H       : constant Result := Hill_Estimator (Data, K);
+      Squares : Real := 0.0;
+      L       : Real;
+      M2, Den : Real;
+   begin
+      if not H.Ok then
+         return H;
+      end if;
+      for I in Data'Last - K + 1 .. Data'Last loop
+         L := Log_Ratio (Data (I), Data (Data'Last - K));
+         Squares := Squares + L * L;
+      end loop;
+      M2 := Squares / Real (K);
+      Den := 1.0 - H.Value * H.Value / M2;
+      if not M.Is_Finite (Den) or else M2 <= 0.0 or else Den <= 0.0 then
+         return Fail_Nv ("the log moments are degenerate");
+      end if;
+      return Value (H.Value + 1.0 - 0.5 / Den);
+   end Moment_Estimator;
+
+   function Log_Gap (A, B : Real) return Real is
+      Gap : constant Real := A - B;
+   begin
+      return
+        (if M.Is_Finite (Gap)
+         then M.Ln (Gap)
+         else M.Ln (A * 0.5 - B * 0.5) + M.Ln (2.0));
+   end Log_Gap;
+
+   function Pickands_Estimator
+     (Data : Data_Array; K : Natural) return Result
+   is
+      Checked : Result := Check_Data (Data, 0);
+   begin
+      if Checked.Ok then
+         Checked := Check_Sorted (Data);
+      end if;
+      if not Checked.Ok then
+         return Checked;
+      elsif K = 0 or else K > Data'Length / 4 then
+         return Fail_Inv ("k", "requires 1 <= k <= n/4");
+      end if;
+      declare
+         A : constant Real := Data (Data'Last + 1 - K);
+         B : constant Real := Data (Data'Last + 1 - 2 * K);
+         C : constant Real := Data (Data'Last + 1 - 4 * K);
+      begin
+         if A <= B or else B <= C then
+            return Fail_Nv ("the rank gaps must be positive");
+         end if;
+         return Value ((Log_Gap (A, B) - Log_Gap (B, C)) / M.Ln (2.0));
+      end;
+   end Pickands_Estimator;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gpd_Mean_Excess

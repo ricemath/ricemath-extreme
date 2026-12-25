@@ -59,6 +59,98 @@ is
       V := Threshold + Scale * (Lm * S.Exprel (Shape * Lm));
       return From (Mo.Finite (V));
    end Gpd_Return_Level;
+   function Gradient_Failure (R : Result) return Gradient_Result
+   is (Gradient_Result'(Ok => False, Failure => R.Failure));
+   --  h(u) = (1 - e^u + u e^u) / u^2, a series for abs u < 0.5.
+   function Delta_H (U : Real) return Real is
+      Term : Real := 0.5;
+      Sum  : Real := 0.5;
+      Kf   : Real;
+   begin
+      if abs U < 0.5 then
+         for K in 1 .. 17 loop
+            Kf := Real (K);
+            Term := Term * U * (Kf + 1.0) / (Kf * (Kf + 2.0));
+            Sum := Sum + Term;
+         end loop;
+         return Sum;
+      end if;
+      return (U * M.Exp (U) - M.Exp_M1 (U)) / (U * U);
+   end Delta_H;
+   function Gev_Return_Level_Gradient
+     (Period, Loc, Scale, Shape : Real) return Gradient_Result
+   is
+      Check : Result;
+      Ly, U : Real;
+      G     : Gradient;
+   begin
+      if not M.Is_Finite (Period) or else Period <= 1.0 then
+         return
+           Gradient_Failure
+             (Bad ("period", "must be finite and greater than 1"));
+      end if;
+      Check := From (Mo.Check_Params (Loc, Scale, Shape));
+      if not Check.Ok then
+         return Gradient_Failure (Check);
+      end if;
+      Ly := M.Ln (-M.Ln_1p (-1.0 / Period));
+      U := -Shape * Ly;
+      G := [1.0, -Ly * S.Exprel (U), Scale * Ly * Ly * Delta_H (U)];
+      for C of G loop
+         if not M.Is_Finite (C) then
+            return
+              Gradient_Failure
+                (Failed
+                   (No_Value_Error
+                      ("the result is not a finite value of the type")));
+         end if;
+      end loop;
+      return (Ok => True, Value => G);
+   end Gev_Return_Level_Gradient;
+   function Gpd_Return_Level_Gradient
+     (Period, Rate, Threshold, Scale, Shape : Real) return Gradient_Result
+   is
+      Mm, Lm, U : Real;
+      G         : Gradient;
+   begin
+      if not M.Is_Finite (Period) or else Period <= 0.0 then
+         return
+           Gradient_Failure
+             (Bad ("period", "must be finite and greater than 0"));
+      elsif not Rate_Ok (Rate) then
+         return
+           Gradient_Failure
+             (Bad ("rate", "must be finite, greater than 0 and at most 1"));
+      elsif not M.Is_Finite (Threshold) then
+         return Gradient_Failure (Bad ("threshold", "must be finite"));
+      elsif not M.Is_Finite (Scale) or else Scale <= 0.0 then
+         return
+           Gradient_Failure
+             (Bad ("scale", "must be finite and greater than 0"));
+      elsif not M.Is_Finite (Shape) then
+         return Gradient_Failure (Bad ("shape", "must be finite"));
+      end if;
+      Mm := Period * Rate;
+      if Mm < 1.0 then
+         return
+           Gradient_Failure
+             (Failed (No_Value_Error ("the level is below the threshold")));
+      end if;
+      Lm := M.Ln (Mm);
+      U := Shape * Lm;
+      G := [Scale * M.Exp (U) / Rate, Lm * S.Exprel (U),
+            Scale * Lm * Lm * Delta_H (U)];
+      for C of G loop
+         if not M.Is_Finite (C) then
+            return
+              Gradient_Failure
+                (Failed
+                   (No_Value_Error
+                      ("the result is not a finite value of the type")));
+         end if;
+      end loop;
+      return (Ok => True, Value => G);
+   end Gpd_Return_Level_Gradient;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    package Support is new Ricemath_Extreme.Measured_Support (Real, Types);
    function Gev_Return_Level
