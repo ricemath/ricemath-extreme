@@ -862,4 +862,12 @@ done
 diff -u target/fortran/readme.fortran fortran/example/quickstart.f90
 diff -u target/fortran/readme.text target/fortran/example.actual
 
+step "COBOL: copybooks match the header; tests and examples (cobol/)"
+require_tool cobc
+python3 -I cobol/tools/gen.py --check
+cargo build --offline --locked ${J:-} --release -p ricemath-extreme-capi
+# The replay of cobol/test/replay.cob is not part of the gate: it already fails on the base
+# (rcode 257 rows); the measured-call tests and examples run in this Rust test.
+cargo test --offline --locked ${J:-} --test cobol_uncertainty
+
 printf '\nGATE GREEN\n'

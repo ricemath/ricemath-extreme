@@ -18,6 +18,10 @@ build() { # name sources...
 build replay cobol/test/replay.cob cobol/test/dispatch.cob
 build errors cobol/test/errors.cob
 build quickstart cobol/example/quickstart.cob
+build uncertain cobol/test/uncertain.cob cobol/test/udispatch.cob
+build uncertain_example cobol/example/uncertain.cob
 "$out/replay"
 "$out/errors"
 "$out/quickstart" > "$out/example.actual"
+"$out/uncertain_example" > "$out/uncertain_example.actual"
+"$out/uncertain" < /dev/null
