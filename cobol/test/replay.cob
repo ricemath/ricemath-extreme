@@ -169,8 +169,8 @@ one-row.
     add 1 to seen(k)
     if good = "N"
         add 1 to failures
-        if failures <= 10
-            display "FAIL function " findex " case " function trim(case-name)
+        if failures <= 100000
+            display "FAIL function " findex " s" single " case " function trim(case-name)
                 ": rcode " rcode ", expected " want " field " rm-detail-field
         end-if
     end-if.
