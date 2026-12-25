@@ -11,7 +11,7 @@ from test_threads import outcome
 
 
 def test_four_threads_equal_one_thread() -> None:
-    """Given the replay rows, when 4 threads run them, then each result equals the one-thread run."""
+    """Given the replay rows, when 4 threads run them, then each result equals one thread."""
     rows = read_rows()
     assert rows
     single = [outcome(row) for row in rows]
