@@ -328,7 +328,7 @@ is
                    (1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
                  "gev interval period");
          Assert (not Rl.Gpd_Return_Level_Interval
-                   (1.0, 1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
+                   (0.5, 1.0, 0.0, 1.0, 0.0, Zero, 1.96).Ok,
                  "gpd interval period");
          Assert (not Mo.Gev_L_Kurtosis (Real'Last).Ok, "gev kurtosis");
          Assert (Mo.Gpd_L_Kurtosis (1.0).Failure.Kind = No_Value, "gpd t4");
