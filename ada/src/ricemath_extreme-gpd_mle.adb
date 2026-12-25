@@ -290,9 +290,9 @@ is
 
       function Eval (Theta : Vec) return Point;
       function Eval (Theta : Vec) return Point is
-         S             : constant Real := Theta (1);
-         Inverse_Scale : constant Real := M.Exp (-S);
-         P             : Point;
+         S                 : constant Real := Theta (1);
+         Inverse_Scale     : constant Real := M.Exp (-S);
+         P                 : Point;
          V, U, R, T, A, AV : Real;
       begin
          for X of Data loop
@@ -332,8 +332,7 @@ is
       Count := Real (Data'Length);
       Start := M.Max ((Sum / Count) * (1.0 - Shape), -2.0 * Shape * Largest);
       if Start <= 0.0 or else not M.Is_Finite (Start) then
-         return
-           (Ok => False, Failure => No_Value_Error ("unusable start"));
+         return (Ok => False, Failure => No_Value_Error ("unusable start"));
       end if;
       declare
          Fit : constant Newton_Result :=
@@ -343,30 +342,30 @@ is
             return (Ok => False, Failure => Fit.Failure);
          end if;
          declare
-            Scale : constant Real := M.Exp (Fit.Theta (1));
+            Scale  : constant Real := M.Exp (Fit.Theta (1));
             At_Max : constant Point := Eval (Fit.Theta);
          begin
-            if not At_Max.Ok or else not M.Is_Finite (Scale)
+            if not At_Max.Ok
+              or else not M.Is_Finite (Scale)
               or else Scale <= 0.0
             then
                return
                  (Ok      => False,
                   Failure => No_Value_Error ("nonfinite profile scale"));
             end if;
-            return
-              (Ok => True, Scale => Scale, Log_Likelihood => At_Max.V);
+            return (Ok => True, Scale => Scale, Log_Likelihood => At_Max.V);
          end;
       end;
    end Gpd_Profile_Log_Likelihood;
    function Gpd_Shape_Profile_Interval
      (Data : Real_Array; Threshold, Critical : Real) return Interval_Result
    is
-      Checked : constant Result := Profile_Data (Data, Threshold);
-      Fit     : constant Fit_Result := Gpd_Fit_Mle (Data, Threshold);
-      Lm      : Types.Result (True);
-      Lower   : Real := 0.0;
-      Upper   : Real := 0.0;
-      Failed_Out : Boolean := False;
+      Checked       : constant Result := Profile_Data (Data, Threshold);
+      Fit           : constant Fit_Result := Gpd_Fit_Mle (Data, Threshold);
+      Lm            : Types.Result (True);
+      Lower         : Real := 0.0;
+      Upper         : Real := 0.0;
+      Failed_Out    : Boolean := False;
       Failure_Value : Error;
 
       function Deviance (Xi : Real) return Types.Result;
@@ -383,9 +382,9 @@ is
       --  Returns the crossing from Dir, or sets Failed_Out.
       function Walk (Dir : Real) return Real;
       function Walk (Dir : Real) return Real is
-         Inner : Real := Fit.Value.Shape;
-         Outer : Real;
-         Dev   : Types.Result (True);
+         Inner       : Real := Fit.Value.Shape;
+         Outer       : Real;
+         Dev         : Types.Result (True);
          Lo, Hi, Mid : Real;
       begin
          loop
@@ -437,8 +436,9 @@ is
       if not Fit.Ok then
          return (Ok => False, Failure => Fit.Failure);
       end if;
-      Lm := L.Gpd_Log_Likelihood
-        (Data, Threshold, Fit.Value.Scale, Fit.Value.Shape);
+      Lm :=
+        L.Gpd_Log_Likelihood
+          (Data, Threshold, Fit.Value.Scale, Fit.Value.Shape);
       if not Lm.Ok then
          return (Ok => False, Failure => Lm.Failure);
       end if;

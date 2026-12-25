@@ -37,38 +37,54 @@ is
          Count   : Natural := 0;
       begin
          --  Replay gpd_profile_log_likelihood rows: scale and log-likelihood
-         --  within k epsilon of the expected value, and one invalid input.
+         --  within k epsilon of the scale in column 7; a row with an error
+         --  kind must fail.
          for R of Data.Rows loop
             if Field (R, 1) = "gpd_profile_log_likelihood" then
                declare
-                  Name  : constant String := Field (R, 2);
-                  D     : constant G.Real_Array :=
-                    Sample (Samples, Name);
-                  Pair  : constant String := Field (R, 6);
-                  Comma : constant Natural :=
-                    Ada.Strings.Fixed.Index (Pair, ",");
-                  Want_Scale : constant Real :=
-                    Real (Number (Pair (Pair'First .. Comma - 1)));
-                  Want_Ll    : constant Real :=
-                    Real (Number (Pair (Comma + 1 .. Pair'Last)));
-                  K          : constant Real :=
-                    Real (Number (Field (R, 8))) * Real'Epsilon;
-                  Tol_Scale  : constant Real :=
-                    K * (if abs Want_Scale > 1.0 then abs Want_Scale else 1.0);
-                  Tol_Ll     : constant Real :=
-                    K * (if abs Want_Ll > 1.0 then abs Want_Ll else 1.0);
-                  F     : constant G.Profile_Result :=
+                  Name : constant String := Field (R, 2);
+                  D    : constant G.Real_Array := Sample (Samples, Name);
+                  F    : constant G.Profile_Result :=
                     G.Gpd_Profile_Log_Likelihood
                       (D, Real (Number (Field (R, 3))),
                        Real (Number (Field (R, 4))));
                begin
-                  Assert (F.Ok, Profile_Path & ": " & Name & " failed");
-                  Assert
-                    (abs (F.Scale - Want_Scale) <= Tol_Scale,
-                     Profile_Path & ": scale " & Name);
-                  Assert
-                    (abs (F.Log_Likelihood - Want_Ll) <= Tol_Ll,
-                     Profile_Path & ": log-likelihood " & Name);
+                  if Field (R, 5) = "-" then
+                     Assert (F.Ok, Profile_Path & ": " & Name & " failed");
+                     declare
+                        Pair       : constant String := Field (R, 6);
+                        Comma      : constant Natural :=
+                          Ada.Strings.Fixed.Index (Pair, ",");
+                        Want_Scale : constant Real :=
+                          Real (Number (Pair (Pair'First .. Comma - 1)));
+                        Want_Ll    : constant Real :=
+                          Real (Number (Pair (Comma + 1 .. Pair'Last)));
+                        Scale_Pair : constant String := Field (R, 7);
+                        Scale_Comma : constant Natural :=
+                          Ada.Strings.Fixed.Index (Scale_Pair, ",");
+                        C9_Scale   : constant Real :=
+                          Real (Number
+                            (Scale_Pair (Scale_Pair'First .. Scale_Comma - 1)));
+                        C9_Ll      : constant Real :=
+                          Real (Number
+                            (Scale_Pair (Scale_Comma + 1 .. Scale_Pair'Last)));
+                        K          : constant Real :=
+                          Real (Number (Field (R, 8))) * Real'Model_Epsilon;
+                        Tol_Scale  : constant Real := K * C9_Scale;
+                        Tol_Ll     : constant Real := K * C9_Ll;
+                     begin
+                        Assert
+                          (abs (F.Scale - Want_Scale) <= Tol_Scale,
+                           Profile_Path & ": scale " & Name);
+                        Assert
+                          (abs (F.Log_Likelihood - Want_Ll) <= Tol_Ll,
+                           Profile_Path & ": log-likelihood " & Name);
+                     end;
+                  else
+                     Assert
+                       (not F.Ok,
+                        Profile_Path & ": " & Name & " must fail");
+                  end if;
                   Count := Count + 1;
                end;
             end if;

@@ -228,8 +228,7 @@ is
       end if;
       if not M.Is_Finite (Z) or else Z <= 0.0 then
          return
-           Interval_Failure
-             (Bad ("z", "must be finite and greater than 0"));
+           Interval_Failure (Bad ("z", "must be finite and greater than 0"));
       end if;
       Level := Gev_Return_Level (Period, Loc, Scale, Shape);
       if not Level.Ok then
@@ -238,8 +237,8 @@ is
       return Make_Bounds (Level.Value, Z * M.Sqrt (V.Value));
    end Gev_Return_Level_Interval;
    function Gpd_Return_Level_Interval
-     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix;
-      Z                                      : Real) return Bounds_Result
+     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix; Z : Real)
+      return Bounds_Result
    is
       V     : constant Result :=
         Gpd_Return_Level_Variance (Period, Rate, Threshold, Scale, Shape, Cov);
@@ -250,8 +249,7 @@ is
       end if;
       if not M.Is_Finite (Z) or else Z <= 0.0 then
          return
-           Interval_Failure
-             (Bad ("z", "must be finite and greater than 0"));
+           Interval_Failure (Bad ("z", "must be finite and greater than 0"));
       end if;
       Level := Gpd_Return_Level (Period, Rate, Threshold, Scale, Shape);
       if not Level.Ok then

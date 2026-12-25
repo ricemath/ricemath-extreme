@@ -65,8 +65,8 @@ package Ricemath_Extreme.Return_Level with SPARK_Mode => Off, Pure is
       return Bounds_Result;
    --  GPD twin of Gev_Return_Level_Interval, with the same error order.
    function Gpd_Return_Level_Interval
-     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix;
-      Z                                      : Real) return Bounds_Result;
+     (Period, Rate, Threshold, Scale, Shape : Real; Cov : Cov_Matrix; Z : Real)
+      return Bounds_Result;
    --  BEGIN GENERATED measured overloads: tools/gen_ada_uncertain.py
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gev_Return_Level
