@@ -14,7 +14,12 @@ is
    function Lower (S : String) return String
    renames Ada.Characters.Handling.To_Lower;
 
-   --  All lines of the Ada folder sources, in lower case.
+   --  All lines of the Ada folder sources (*.ads, *.adb), in lower case.
+   function Folder_Text return String;
+
+   --  True when Name occurs in Text as a whole identifier.
+   function Has_Word (Text, Name : String) return Boolean;
+
    function Folder_Text return String is
       use Ada.Strings.Unbounded;
       Text   : Unbounded_String;
@@ -41,7 +46,6 @@ is
       return To_String (Text);
    end Folder_Text;
 
-   --  True when Name occurs in Text as a whole identifier.
    function Has_Word (Text, Name : String) return Boolean is
       function Ident (C : Character) return Boolean
       is (C in 'a' .. 'z' or else C in '0' .. '9' or else C = '_');
@@ -86,9 +90,9 @@ is
                 = Prefix
             then
                declare
-                  Rest  : constant String :=
+                  Rest : constant String :=
                     Line (Line'First + Prefix'Length .. Line'Last);
-                  Last  : Natural := Rest'First - 1;
+                  Last : Natural := Rest'First - 1;
                begin
                   for I in Rest'Range loop
                      exit when not (Rest (I) in 'a' .. 'z'
@@ -97,13 +101,14 @@ is
                      Last := I;
                   end loop;
                   declare
-                     Base : constant String := Lower (Rest (Rest'First .. Last));
+                     Base   : constant String :=
+                       Lower (Rest (Rest'First .. Last));
                      Is_F32 : constant Boolean :=
                        Base'Length > 4
                        and then Base (Base'Last - 3 .. Base'Last) = "_f32";
                   begin
                      --  The f32 entry is the same Ada function, instantiated
-                     --  for Float; check only the base name.
+                     --  for Float; only the base name is checked.
                      if not Is_F32 then
                         Count := Count + 1;
                         if not Has_Word (Text, Base) then
