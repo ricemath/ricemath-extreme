@@ -13,7 +13,7 @@ PREFIX = "rm_extreme_"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is not at the environment path, in _lib/, in the build directory or in the pyo3 module."""
+    """The C library is not at the environment path, in _lib/, in the build folder or in the module."""
 
 
 class Detail(ctypes.Structure):
