@@ -14,8 +14,8 @@ function die(message) {
   process.exit(1);
 }
 function shape(type) {
-  if (type !== "number" && type !== "Grid") die(`unsupported type ${type}`);
-  return { type: "number", dimensionality: type === "Grid" ? "matrix" : "scalar" };
+  if (type !== "number" && type !== "Grid" && type !== "Cells") die(`unsupported type ${type}`);
+  return { type: "number", dimensionality: type !== "number" ? "matrix" : "scalar" };
 }
 function parseBlock(block, signature) {
   const lines = block

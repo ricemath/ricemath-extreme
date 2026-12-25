@@ -1,6 +1,6 @@
 import { ExtremeError } from "../../wasm/js/extreme.js";
 import type { Covariance } from "../../wasm/js/extreme.js";
-import { call, engine } from "./engine.ts";
+import { call, engine, errorCell } from "./engine.ts";
 
 type Grid = number[][];
 function column(values: readonly number[]): Grid {
@@ -667,4 +667,761 @@ export function gpd_mean_excess(
   shape: number,
 ): number {
   return call((): number => engine().f64.gpdMeanExcess(level, threshold, scale, shape));
+}
+
+/** One result cell of a _U row: a number, the note text, or an Excel error. */
+type Cell = number | string | Error;
+type Cells = Cell[][];
+interface Measure {
+  value: number;
+  stdDev: number;
+}
+function measure(value: number, stdDev: number | undefined): Measure {
+  return { value, stdDev: stdDev ?? 0 };
+}
+function noteText(near: readonly string[]): string {
+  return near.length === 0 ? "" : `near_limit: ${near.join(", ")}`;
+}
+interface Notes {
+  near_limit: readonly string[];
+  unavailable: Readonly<Record<string, string>>;
+}
+interface Result {
+  value: number;
+  stdDev: number;
+}
+function resultRow(r: Result | null, notes: Notes, key: string): Cell[] {
+  if (r === null) {
+    const reason = notes.unavailable[key] ?? "unavailable";
+    return [errorCell("#N/A", reason), errorCell("#N/A", reason), reason];
+  }
+  return [r.value, r.stdDev, noteText(notes.near_limit)];
+}
+/** The GEV probability density of block maxima at x, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_PDF_U
+ * @param x Finite observation, in data units; density is zero outside the support.
+ * @param loc Finite location, in data units.
+ * @param scale Finite positive scale, in data units.
+ * @param shape Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_pdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevPdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The natural logarithm of the GEV probability density at x, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_LN_PDF_U
+ * @param x Finite observation, in data units; requires x inside the support.
+ * @param loc Finite location, in data units.
+ * @param scale Finite positive scale, in data units.
+ * @param shape Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_ln_pdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevLnPdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GEV cumulative probability P(X <= x) for block maxima, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_CDF_U
+ * @param x Finite observation, in data units; probability is zero or one outside the support.
+ * @param loc Finite location, in data units.
+ * @param scale Finite positive scale, in data units.
+ * @param shape Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_cdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevCdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GEV exceedance probability P(X > x), computed directly for upper tails, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_SF_U
+ * @param x Finite observation, in data units; probability is zero or one outside the support.
+ * @param loc Finite location, in data units.
+ * @param scale Finite positive scale, in data units.
+ * @param shape Finite shape, unitless; support is 1 + shape * (x - loc) / scale > 0.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_sf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevSf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GEV quantile, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_QUANTILE_U
+ * @param p Finite unitless probability in [0, 1]; endpoints require finite support ends.
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; p = 0 requires shape > 0, and p = 1 requires shape < 0.
+ * @param p_sd Standard deviation of p, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_quantile_u(
+  p: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  p_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevQuantile(
+      measure(p, p_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GPD probability density, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_PDF_U
+ * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_pdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdPdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GPD natural log density, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_LN_PDF_U
+ * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_ln_pdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdLnPdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GPD cumulative probability, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_CDF_U
+ * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_cdf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdCdf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GPD exceedance probability, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_SF_U
+ * @param x Finite observation in data units; GPD support is x >= loc and 1 + shape * (x-loc)/scale > 0.
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; observations must be inside the support for log densities.
+ * @param x_sd Standard deviation of x, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_sf_u(
+  x: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  x_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdSf(
+      measure(x, x_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** The GPD quantile, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_QUANTILE_U
+ * @param p Finite unitless probability in [0, 1]; p = 0 returns loc.
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; p = 1 requires shape < 0 for a finite upper end.
+ * @param p_sd Standard deviation of p, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_quantile_u(
+  p: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  p_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdQuantile(
+      measure(p, p_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population mean of the GEV, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_MEAN_U
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 1.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_mean_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevMean(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population variance of the GEV, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_VARIANCE_U
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 0.5.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_variance_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevVariance(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population l-moments of the GEV, with standard deviations: rows of value, std_dev, note for l1, l2, l3.
+ * @customfunction GEV_L_MOMENTS_U
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 1.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row of value, std_dev, note for each of l1, l2, l3; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_l_moments_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevLMoments(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r.l1, r, "l1"), resultRow(r.l2, r, "l2"), resultRow(r.l3, r, "l3")];
+  });
+}
+/** Population mean of the GPD, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_MEAN_U
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 1.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_mean_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdMean(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population variance of the GPD, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_VARIANCE_U
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 0.5.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_variance_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdVariance(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population l-moments of the GPD, with standard deviations: rows of value, std_dev, note for l1, l2, l3.
+ * @customfunction GPD_L_MOMENTS_U
+ * @param loc Finite known threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape; finite results require shape < 1.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row of value, std_dev, note for each of l1, l2, l3; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_l_moments_u(
+  loc: number,
+  scale: number,
+  shape: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdLMoments(
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r.l1, r, "l1"), resultRow(r.l2, r, "l2"), resultRow(r.l3, r, "l3")];
+  });
+}
+/** Population GEV L-kurtosis, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_L_KURTOSIS_U
+ * @param shape Finite unitless shape; finite results require shape < 1.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_l_kurtosis_u(shape: number, shape_sd: number): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevLKurtosis(measure(shape, shape_sd));
+    return [resultRow(r, r, "")];
+  });
+}
+/** Population GPD L-kurtosis, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_L_KURTOSIS_U
+ * @param shape Finite unitless shape below 1.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_l_kurtosis_u(shape: number, shape_sd: number): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdLKurtosis(measure(shape, shape_sd));
+    return [resultRow(r, r, "")];
+  });
+}
+/** GEV return level, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_RETURN_LEVEL_U
+ * @param period Finite blocks > 1.
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param period_sd Standard deviation of period, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_return_level_u(
+  period: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  period_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevReturnLevel(
+      measure(period, period_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** GEV return level gradient, with standard deviations: rows of value, std_dev, note for loc, scale, shape.
+ * @customfunction GEV_RETURN_LEVEL_GRADIENT_U
+ * @param period Finite blocks > 1.
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param period_sd Standard deviation of period, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row of value, std_dev, note for each of loc, scale, shape; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_return_level_gradient_u(
+  period: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  period_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevReturnLevelGradient(
+      measure(period, period_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [
+      resultRow(r.loc, r, "loc"),
+      resultRow(r.scale, r, "scale"),
+      resultRow(r.shape, r, "shape"),
+    ];
+  });
+}
+/** GEV return period, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GEV_RETURN_PERIOD_U
+ * @param level Finite level in data units.
+ * @param loc Finite location in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param level_sd Standard deviation of level, in its units; empty counts as 0.
+ * @param loc_sd Standard deviation of loc, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gev_return_period_u(
+  level: number,
+  loc: number,
+  scale: number,
+  shape: number,
+  level_sd: number,
+  loc_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gevReturnPeriod(
+      measure(level, level_sd),
+      measure(loc, loc_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** GPD return level, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_RETURN_LEVEL_U
+ * @param period Finite observations > 0; period * rate >= 1.
+ * @param rate Finite unitless exceedance probability in (0, 1].
+ * @param threshold Finite threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param period_sd Standard deviation of period, in its units; empty counts as 0.
+ * @param rate_sd Standard deviation of rate, in its units; empty counts as 0.
+ * @param threshold_sd Standard deviation of threshold, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_return_level_u(
+  period: number,
+  rate: number,
+  threshold: number,
+  scale: number,
+  shape: number,
+  period_sd: number,
+  rate_sd: number,
+  threshold_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdReturnLevel(
+      measure(period, period_sd),
+      measure(rate, rate_sd),
+      measure(threshold, threshold_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** GPD return level gradient, with standard deviations: rows of value, std_dev, note for rate, scale, shape.
+ * @customfunction GPD_RETURN_LEVEL_GRADIENT_U
+ * @param period Finite observations > 0; period * rate >= 1.
+ * @param rate Finite unitless exceedance probability in (0, 1].
+ * @param threshold Finite threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param period_sd Standard deviation of period, in its units; empty counts as 0.
+ * @param rate_sd Standard deviation of rate, in its units; empty counts as 0.
+ * @param threshold_sd Standard deviation of threshold, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row of value, std_dev, note for each of rate, scale, shape; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_return_level_gradient_u(
+  period: number,
+  rate: number,
+  threshold: number,
+  scale: number,
+  shape: number,
+  period_sd: number,
+  rate_sd: number,
+  threshold_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdReturnLevelGradient(
+      measure(period, period_sd),
+      measure(rate, rate_sd),
+      measure(threshold, threshold_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [
+      resultRow(r.rate, r, "rate"),
+      resultRow(r.scale, r, "scale"),
+      resultRow(r.shape, r, "shape"),
+    ];
+  });
+}
+/** GPD return period, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_RETURN_PERIOD_U
+ * @param level Finite level in data units; at least threshold.
+ * @param rate Finite unitless exceedance probability in (0, 1].
+ * @param threshold Finite threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape.
+ * @param level_sd Standard deviation of level, in its units; empty counts as 0.
+ * @param rate_sd Standard deviation of rate, in its units; empty counts as 0.
+ * @param threshold_sd Standard deviation of threshold, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_return_period_u(
+  level: number,
+  rate: number,
+  threshold: number,
+  scale: number,
+  shape: number,
+  level_sd: number,
+  rate_sd: number,
+  threshold_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdReturnPeriod(
+      measure(level, level_sd),
+      measure(rate, rate_sd),
+      measure(threshold, threshold_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
+}
+/** Theoretical GPD mean excess, with standard deviations: rows of value, std_dev, note.
+ * @customfunction GPD_MEAN_EXCESS_U
+ * @param level Finite level >= threshold, below the upper endpoint, in data units.
+ * @param threshold Finite threshold in data units.
+ * @param scale Finite positive scale in data units.
+ * @param shape Finite unitless shape below 1.
+ * @param level_sd Standard deviation of level, in its units; empty counts as 0.
+ * @param threshold_sd Standard deviation of threshold, in its units; empty counts as 0.
+ * @param scale_sd Standard deviation of scale, in its units; empty counts as 0.
+ * @param shape_sd Standard deviation of shape, in its units; empty counts as 0.
+ * @returns One row: value, std_dev, note; note is empty or the near_limit warning; an unavailable output has #N/A and the reason. */
+export function gpd_mean_excess_u(
+  level: number,
+  threshold: number,
+  scale: number,
+  shape: number,
+  level_sd: number,
+  threshold_sd: number,
+  scale_sd: number,
+  shape_sd: number,
+): Cells {
+  return call((): Cells => {
+    const r = engine().f64.gpdMeanExcess(
+      measure(level, level_sd),
+      measure(threshold, threshold_sd),
+      measure(scale, scale_sd),
+      measure(shape, shape_sd),
+    );
+    return [resultRow(r, r, "")];
+  });
 }
