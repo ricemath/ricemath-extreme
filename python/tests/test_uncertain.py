@@ -122,7 +122,7 @@ def test_multi_field_results() -> None:
     assert "t3" in out.unavailable
     assert "unavailable" in repr(out)
     grad = rx.gev_return_level_gradient(100.0, M(10.0, 0.5), 2.0, 0.1)
-    assert getattr(grad, "loc").nominal == rx.gev_return_level_gradient(100.0, 10.0, 2.0, 0.1)[0]
+    assert grad.loc.nominal == rx.gev_return_level_gradient(100.0, 10.0, 2.0, 0.1)[0]  # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_stub_and_arrays() -> None:
