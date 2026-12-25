@@ -358,4 +358,104 @@ is
          end;
       end;
    end Gpd_Profile_Log_Likelihood;
+   function Gpd_Shape_Profile_Interval
+     (Data : Real_Array; Threshold, Critical : Real) return Interval_Result
+   is
+      Checked : constant Result := Profile_Data (Data, Threshold);
+      Fit     : constant Fit_Result := Gpd_Fit_Mle (Data, Threshold);
+      Lm      : Types.Result (True);
+      Lower   : Real := 0.0;
+      Upper   : Real := 0.0;
+      Failed_Out : Boolean := False;
+      Failure_Value : Error;
+
+      function Deviance (Xi : Real) return Types.Result;
+      function Deviance (Xi : Real) return Types.Result is
+         Prof : constant Profile_Result :=
+           Gpd_Profile_Log_Likelihood (Data, Threshold, Xi);
+      begin
+         if not Prof.Ok then
+            return (Ok => False, Failure => Prof.Failure);
+         end if;
+         return (Ok => True, Value => 2.0 * (Lm.Value - Prof.Log_Likelihood));
+      end Deviance;
+
+      --  Returns the crossing from Dir, or sets Failed_Out.
+      function Walk (Dir : Real) return Real;
+      function Walk (Dir : Real) return Real is
+         Inner : Real := Fit.Value.Shape;
+         Outer : Real;
+         Dev   : Types.Result (True);
+         Lo, Hi, Mid : Real;
+      begin
+         loop
+            Outer := M.Min (M.Max (Inner + Dir * 0.1, -0.99), 3.0);
+            Dev := Deviance (Outer);
+            if not Dev.Ok then
+               Failed_Out := True;
+               Failure_Value := Dev.Failure;
+               return 0.0;
+            end if;
+            if Dev.Value > Critical then
+               Lo := Inner;
+               Hi := Outer;
+               for I in 1 .. 200 loop
+                  exit when abs (Hi - Lo) <= 1.0e-12;
+                  Mid := (Lo + Hi) / 2.0;
+                  Dev := Deviance (Mid);
+                  if not Dev.Ok then
+                     Failed_Out := True;
+                     Failure_Value := Dev.Failure;
+                     return 0.0;
+                  end if;
+                  if Dev.Value > Critical then
+                     Hi := Mid;
+                  else
+                     Lo := Mid;
+                  end if;
+               end loop;
+               return (Lo + Hi) / 2.0;
+            end if;
+            if Outer = Inner then
+               Failed_Out := True;
+               Failure_Value := No_Value_Error ("missing crossing in range");
+               return 0.0;
+            end if;
+            Inner := Outer;
+         end loop;
+      end Walk;
+   begin
+      if not Checked.Ok then
+         return (Ok => False, Failure => Checked.Failure);
+      end if;
+      if not M.Is_Finite (Critical) or else Critical <= 0.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid ("critical", "must be finite and greater than 0"));
+      end if;
+      if not Fit.Ok then
+         return (Ok => False, Failure => Fit.Failure);
+      end if;
+      Lm := L.Gpd_Log_Likelihood
+        (Data, Threshold, Fit.Value.Scale, Fit.Value.Shape);
+      if not Lm.Ok then
+         return (Ok => False, Failure => Lm.Failure);
+      end if;
+      if Fit.Value.Shape <= -0.99 or else Fit.Value.Shape >= 3.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("fitted shape outside profile search range"));
+      end if;
+      Lower := Walk (-1.0);
+      if Failed_Out then
+         return (Ok => False, Failure => Failure_Value);
+      end if;
+      Upper := Walk (1.0);
+      if Failed_Out then
+         return (Ok => False, Failure => Failure_Value);
+      end if;
+      return (Ok => True, Lower => Lower, Upper => Upper);
+   end Gpd_Shape_Profile_Interval;
 end Ricemath_Extreme.Gpd_Mle;

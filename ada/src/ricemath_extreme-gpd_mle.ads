@@ -45,4 +45,21 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
    --  start or a nonfinite profile; No_Convergence when Newton fails.
    function Gpd_Profile_Log_Likelihood
      (Data : Real_Array; Threshold, Shape : Real) return Profile_Result;
+   type Interval_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Lower : Real := 0.0;
+            Upper : Real := 0.0;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   --  Shape endpoints whose profile deviance 2*(l_fit - l_profile) is at most
+   --  Critical. Walks from the fitted shape in steps of 0.1 toward -0.99 and
+   --  3, then bisects the first crossing. Errors in order: Invalid_Input
+   --  "threshold", "data", "critical" (finite, >0); No_Value for an unusable
+   --  fit, a fitted shape outside [-0.99, 3] or a missing crossing.
+   function Gpd_Shape_Profile_Interval
+     (Data : Real_Array; Threshold, Critical : Real) return Interval_Result;
 end Ricemath_Extreme.Gpd_Mle;
