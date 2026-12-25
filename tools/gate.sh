@@ -289,6 +289,9 @@ step "user pages: plain words, Languages line, footer, banned text (standard-lib
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bibliography register: each listed public function has its sources and its method (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "user text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

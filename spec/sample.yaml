@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. J. R. Statist. Soc. B 52 (paper; not read)"
+    work: hosking1990
     locator: "missing"
     read: none
   - source: "scipy (BSD-3-Clause), scipy 1.18.1, scipy.stats lmoment (standardize=False)"

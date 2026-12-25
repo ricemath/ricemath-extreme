@@ -16,9 +16,11 @@ citations:
     locator: "missing"
     read: none
   - source: "Hosking, J. R. M., Wallis, J. R. and Wood, E. F. (1985). Estimation of the generalized extreme-value distribution by the method of probability-weighted moments. Technometrics 27 (paper; not read)"
+    work: hosking1985
     locator: "missing"
     read: none
   - source: "Hosking, J. R. M. and Wallis, J. R. (1987). Parameter and quantile estimation for the generalized Pareto distribution. Technometrics 29 (paper; not read)"
+    work: hosking1987
     locator: "missing"
     read: none
 validation:

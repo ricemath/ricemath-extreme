@@ -64,7 +64,6 @@ use crate::special::log1p_ratio;
 ///
 /// It adds the values of [`gev_ln_pdf`](crate::gev::gev_ln_pdf) over the sample, and the result is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood). [`gev_fit_mle`](crate::gev_mle::gev_fit_mle) finds the curve with the best score. For values above a threshold, call [`gpd_log_likelihood`].
 ///
-///
 /// # References
 /// - No outside source: kind derived.
 /// - Method: docs/methods/likelihood.md#gev_log_likelihood
@@ -124,7 +123,6 @@ pub fn gev_log_likelihood<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> R
 /// # How it fits
 ///
 /// It adds the values of [`gpd_ln_pdf`](crate::gpd::gpd_ln_pdf) over the sample, and the result is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood). [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) finds the curve with the best score. For block maxima, call [`gev_log_likelihood`].
-///
 ///
 /// # References
 /// - No outside source: kind derived.
@@ -194,7 +192,6 @@ pub fn gpd_log_likelihood<T: Float>(
 /// # How it fits
 ///
 /// For `r = 1` it is the same as [`gev_log_likelihood`]. [`point_process_log_likelihood`] is the model for all values above a threshold. This is the [order statistics](https://en.wikipedia.org/wiki/Order_statistic) form of the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none
@@ -278,7 +275,6 @@ pub fn gev_r_largest_log_likelihood<T: Float>(
 /// # How it fits
 ///
 /// [`gev_r_largest_log_likelihood`] is the model for the largest values of each block. [`gpd_log_likelihood`] scores the sizes only and ignores how often the threshold is passed. The model is a [Poisson point process](https://en.wikipedia.org/wiki/Poisson_point_process).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none
@@ -430,7 +426,6 @@ fn finite_vector<T: Float, const N: usize>(v: [T; N]) -> Result<[T; N], Error> {
 ///
 /// It is the first derivative of [`gev_log_likelihood`]. [`gev_observed_information`] gives the second derivatives. The slope is the [score](https://en.wikipedia.org/wiki/Score_(statistics)) of the sample.
 ///
-///
 /// # References
 /// - coles2001: formula, locator missing, read none
 /// - Method: docs/methods/likelihood.md#gev_score
@@ -465,7 +460,6 @@ pub fn gev_score<T: Float>(data: &[T], loc: T, scale: T, shape: T) -> Result<[T;
 /// # How it fits
 ///
 /// It is the negative of the second derivatives of [`gev_log_likelihood`]. Invert it to get a covariance matrix, and pass that to [`gev_return_level_variance`](crate::return_level::gev_return_level_variance). [`gev_score`] gives the first derivatives. The matrix is the [observed information](https://en.wikipedia.org/wiki/Observed_information).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none
@@ -513,7 +507,6 @@ pub fn gev_observed_information<T: Float>(
 ///
 /// It is the first derivative of [`gpd_log_likelihood`]. [`gpd_observed_information`] gives the second derivatives. The slope is the [score](https://en.wikipedia.org/wiki/Score_(statistics)) of the sample.
 ///
-///
 /// # References
 /// - coles2001: formula, locator missing, read none
 /// - Method: docs/methods/likelihood.md#gpd_score
@@ -549,7 +542,6 @@ pub fn gpd_score<T: Float>(data: &[T], threshold: T, scale: T, shape: T) -> Resu
 /// # How it fits
 ///
 /// It is the negative of the second derivatives of [`gpd_log_likelihood`]. Invert it to get a covariance matrix. [`gpd_score`] gives the first derivatives. The matrix is the [observed information](https://en.wikipedia.org/wiki/Observed_information).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none

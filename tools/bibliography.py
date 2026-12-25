@@ -300,7 +300,8 @@ def render_rust(src, funcs):
         at = k + stripped.index("/// # See also") if "/// # See also" in stripped else j
         indent = re.match(r"\s*", lines[i]).group(0)
         body = [REF_BEGIN] + ref_lines(name, entry_for(funcs, name)) + [REF_END]
-        lines[at:at] = [indent + "///"] + [indent + x for x in body]
+        lead = [] if lines[at - 1].strip() == "///" else [indent + "///"]
+        lines[at:at] = lead + [indent + x for x in body]
     return "\n".join(lines)
 
 

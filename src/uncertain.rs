@@ -56,7 +56,6 @@ impl<T: Float> Measured<T> {
     /// assert!(Measured::new(1.0_f64, -0.1).is_err());
     /// ```
     ///
-    ///
     /// # References
     /// - No outside source: kind definition.
     /// - Method: docs/methods/uncertain.md#Measured-new
@@ -84,7 +83,6 @@ impl<T: Float> Measured<T> {
     /// use ricemath_extreme::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
     /// ```
-    ///
     ///
     /// # References
     /// - No outside source: kind definition.
@@ -114,7 +112,6 @@ impl<T: Float> Measured<T> {
     /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
     /// ```
     ///
-    ///
     /// # References
     /// - No outside source: kind definition.
     /// - Method: docs/methods/uncertain.md#Measured-accessors
@@ -139,7 +136,6 @@ impl<T: Float> Measured<T> {
     /// use ricemath_extreme::uncertain::Measured;
     /// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().std_dev(), 0.5);
     /// ```
-    ///
     ///
     /// # References
     /// - No outside source: kind definition.

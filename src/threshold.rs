@@ -33,7 +33,6 @@ use crate::float::Float;
 ///
 /// [`runs_extremal_index`] divides this count by the number of exceedances. [`intervals_extremal_index`] is another way to estimate the same thing. This is the runs method for the extremal index, a number that tells how much high values cluster.
 ///
-///
 /// # References
 /// - No outside source: kind published.
 /// - Method: docs/methods/threshold.md#runs_cluster_count
@@ -80,7 +79,6 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 ///
 /// It divides [`runs_cluster_count`] by the number of values above the threshold. [`intervals_extremal_index`] estimates the same number from the gaps between exceedances. The inverse of the index is roughly the mean size of a cluster.
 ///
-///
 /// # References
 /// - No outside source: kind published.
 /// - Method: docs/methods/threshold.md#runs_extremal_index
@@ -126,7 +124,6 @@ pub fn runs_extremal_index<T: Float>(data: &[T], threshold: T, run: usize) -> Re
 /// # How it fits
 ///
 /// [`runs_extremal_index`] estimates the same number with the runs method and needs a run length. This estimator is the one of Ferro and Segers. The result is at most 1.
-///
 ///
 /// # References
 /// - No outside source: kind published.
@@ -204,7 +201,6 @@ pub fn intervals_extremal_index<T: Float>(data: &[T], threshold: T) -> Result<T,
 ///
 /// Use it before [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) or [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) to choose a threshold. After the fit, compare it with [`gpd_mean_excess`] of the fitted curve. A plot of this value against the threshold is the mean residual life plot.
 ///
-///
 /// # References
 /// - No outside source: kind definition.
 /// - Method: docs/methods/threshold.md#mean_excess
@@ -270,7 +266,6 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 ///
 /// [`mean_excess`] gives the same number for a sample. [`gpd_mean`](crate::moments::gpd_mean) gives the mean of the values themselves, threshold included. [`gpd_return_level`](crate::return_level::gpd_return_level) gives the level for a return period.
 ///
-///
 /// # References
 /// - coles2001: formula, locator missing, read none
 /// - Method: docs/methods/threshold.md#gpd_mean_excess
@@ -310,7 +305,6 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// # How it fits
 ///
 /// Try several values of `k` and look for a flat stretch. [`moment_estimator`] and [`pickands_estimator`] also work when the shape is not positive. [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) fit the full curve. See the [Hill estimator](https://en.wikipedia.org/wiki/Hill_estimator).
-///
 ///
 /// # References
 /// - No outside source: kind published.
@@ -364,7 +358,6 @@ pub fn hill_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 ///
 /// [`hill_estimator`] works for a positive shape only. [`pickands_estimator`] also works for data that are not positive. Try several values of `k` and look for a flat stretch. The estimator is that of Dekkers, Einmahl and de Haan.
 ///
-///
 /// # References
 /// - No outside source: kind published.
 /// - Method: docs/methods/threshold.md#moment_estimator
@@ -414,7 +407,6 @@ pub fn moment_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 /// # How it fits
 ///
 /// [`hill_estimator`] and [`moment_estimator`] use more of the top values. Try several values of `k` and look for a flat stretch. The estimator is that of Pickands.
-///
 ///
 /// # References
 /// - No outside source: kind published.

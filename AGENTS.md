@@ -9,7 +9,8 @@
    first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
    text), GSL, the R packages `ismev`, `evd`, `extRemes` and `lmom`, the Python package `lmoments3`, and
-   any other GPL or LGPL code. Papers, reports and books may be read.
+   any other GPL or LGPL code.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names scipy (BSD) as a source: its source code was not read for the seed, and a row does not
    write scipy code from memory. mpmath, numpy and scipy are reference value sources only: their functions
@@ -72,6 +73,12 @@
    locator is written `missing`. In the seed every citation is `read: none`: Coles (2001) and the papers
    of Hosking on L-moments and probability-weighted moments were not read (they were not on the machine
    of the seed session); the formulas are the definitions of the distributions and of the estimators.
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+`docs/methods/` (form: `docs/bibliography/README.md`). `python3 -I tools/bibliography.py --check` runs in the
+gate. Write "the formula is published in ..."; never write that a paper makes a work public domain. A function
+whose only named source is a paid standard stays in `docs/missing-citations.txt` with the reason "only a paid
+standard; closed by the owner's decision of 2026-12-25".
 
 ## 5. Quality rules
 

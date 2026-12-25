@@ -90,7 +90,6 @@ fn checked<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<Support<T>, Err
 ///
 /// Call [`gpd_cdf`] to turn the curve into probabilities, and [`gpd_ln_pdf`] to add the scores of many values. [`gev_pdf`](crate::gev::gev_pdf) is the matching curve for block maxima. The curve belongs to the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 ///
-///
 /// # References
 /// - No outside source: kind derived.
 /// - Method: docs/methods/gpd.md#gpd_pdf
@@ -138,7 +137,6 @@ pub fn gpd_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// [`gpd_log_likelihood`](crate::likelihood::gpd_log_likelihood) adds these logarithms for a whole sample, and [`gpd_fit_mle`](crate::gpd_mle::gpd_fit_mle) makes that sum as large as it can. The sum is the [log-likelihood](https://en.wikipedia.org/wiki/Likelihood_function#Log-likelihood) of the sample. For the density itself, call [`gpd_pdf`].
-///
 ///
 /// # References
 /// - No outside source: kind derived.
@@ -191,7 +189,6 @@ pub fn gpd_ln_pdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error
 ///
 /// [`gpd_sf`] gives the chance above `x`, and [`gpd_quantile`] goes from a chance back to a level. [`gev_cdf`](crate::gev::gev_cdf) is the twin for block maxima. The function is the [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 ///
-///
 /// # References
 /// - No outside source: kind definition.
 /// - Method: docs/methods/gpd.md#gpd_cdf
@@ -242,7 +239,6 @@ pub fn gpd_cdf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// It is the upper tail of [`gpd_cdf`]. Multiply it by the rate of exceedance to get the chance for one observation; [`gpd_return_level`](crate::return_level::gpd_return_level) does this for a return period. The function is the [survival function](https://en.wikipedia.org/wiki/Survival_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
 ///
-///
 /// # References
 /// - No outside source: kind definition.
 /// - Method: docs/methods/gpd.md#gpd_sf
@@ -292,7 +288,6 @@ pub fn gpd_sf<T: Float>(x: T, loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// It undoes [`gpd_cdf`]. [`gpd_return_level`](crate::return_level::gpd_return_level) uses the same idea with a return period and a rate. [`gev_quantile`](crate::gev::gev_quantile) is the twin for block maxima. The function is the [quantile function](https://en.wikipedia.org/wiki/Quantile_function) of the [generalized Pareto distribution](https://en.wikipedia.org/wiki/Generalized_Pareto_distribution).
-///
 ///
 /// # References
 /// - No outside source: kind derived.

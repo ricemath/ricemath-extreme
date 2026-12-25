@@ -72,7 +72,6 @@ pub(crate) fn gamma_mean_term<T: Float>(xi: T) -> T {
 ///
 /// [`gev_variance`] gives the spread around the mean. The mean equals `l1` of [`gev_l_moments`](crate::lmoments::gev_l_moments). [`gev_return_level`](crate::return_level::gev_return_level) gives the level for a chosen return period. [`gpd_mean`] is the twin for values above a threshold. See [expected value](https://en.wikipedia.org/wiki/Expected_value).
 ///
-///
 /// # References
 /// - coles2001: formula, locator missing, read none
 /// - Method: docs/methods/moments.md#gev_mean
@@ -124,7 +123,6 @@ pub fn gev_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use it with [`gev_mean`]. [`gpd_variance`] is the twin for values above a threshold. See [variance](https://en.wikipedia.org/wiki/Variance).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none
@@ -184,7 +182,6 @@ pub fn gev_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 ///
 /// [`gpd_variance`] gives the spread above the threshold. [`gpd_mean_excess`](crate::threshold::gpd_mean_excess) gives the average excess above any level. [`gev_mean`] is the twin for block maxima. See [expected value](https://en.wikipedia.org/wiki/Expected_value).
 ///
-///
 /// # References
 /// - coles2001: formula, locator missing, read none
 /// - Method: docs/methods/moments.md#gpd_mean
@@ -236,7 +233,6 @@ pub fn gpd_mean<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
 /// # How it fits
 ///
 /// Use it with [`gpd_mean`]. [`gev_variance`] is the twin for block maxima. See [variance](https://en.wikipedia.org/wiki/Variance).
-///
 ///
 /// # References
 /// - coles2001: formula, locator missing, read none
