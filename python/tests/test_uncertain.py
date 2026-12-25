@@ -1,4 +1,3 @@
-# ruff: noqa: D102, D105, D107
 """Uncertain scalar inputs of the ctypes layer, with a small offline measurement class."""
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ class M:
                 terms[k] = (s, old + shift * c)
             value += shift * other.nominal
         else:
-            value += shift * other
+            value += shift * float(other)  # pyright: ignore[reportArgumentType]
         return M(value, math.sqrt(sum(c * c for _, c in terms.values())), terms)
 
     def __add__(self, other: object) -> M:
@@ -117,12 +116,13 @@ def test_errors_and_warnings() -> None:
 def test_multi_field_results() -> None:
     """Given a measured loc, when L-moments are called, then fields are measured or None."""
     out = rx.gev_l_moments(M(10.0, 0.5), 2.0, 0.1)
+    assert out.l1 is not None
     assert out.l1.nominal == rx.gev_l_moments(10.0, 2.0, 0.1).l1
     assert out.t3 is None
     assert "t3" in out.unavailable
     assert "unavailable" in repr(out)
     grad = rx.gev_return_level_gradient(100.0, M(10.0, 0.5), 2.0, 0.1)
-    assert grad.loc.nominal == rx.gev_return_level_gradient(100.0, 10.0, 2.0, 0.1)[0]
+    assert getattr(grad, "loc").nominal == rx.gev_return_level_gradient(100.0, 10.0, 2.0, 0.1)[0]
 
 
 def test_stub_and_arrays() -> None:

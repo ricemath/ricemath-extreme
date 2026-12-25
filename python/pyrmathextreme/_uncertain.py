@@ -43,7 +43,7 @@ class Measured:
             setattr(self, key, values.get(key))
         self.unavailable = unavailable
 
-    def __iter__(self):  # noqa: ANN204
+    def __iter__(self):
         return iter(getattr(self, key) for key in self._names)
 
     def __repr__(self) -> str:
@@ -94,16 +94,16 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
     return matrix if linked else None
 
 
-def _assemble(  # noqa: PLR0913, PLR0917
+def _assemble(
     name: str,
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
     items: list[tuple[float, float, object | None]],
-    grad: Any,  # noqa: ANN401
+    grad: Any,
     outs: list[Any],
-    detail: Any,  # noqa: ANN401
-    note_text: Any,  # noqa: ANN401
+    detail: Any,
+    note_text: Any,
 ) -> object:
     """Build the caller-typed result of each available output and collect the unavailable ones."""
     count = len(items)
@@ -146,7 +146,7 @@ def make(
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
-) -> Any:  # noqa: ANN401
+) -> Any:
     """Return `propagate(args)` for one function, or None when the C library lacks it."""
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}_propagate", None)
     if function is None:

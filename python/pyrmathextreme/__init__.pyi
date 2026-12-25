@@ -243,13 +243,13 @@ class LMoments:
     t3: float
 
 @overload
-def gev_l_moments(loc: float, scale: float, shape: float) -> LMoments: ...
+def gev_l_moments(loc: float, scale: float, shape: float) -> LMoments: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gev_l_moments(
     loc: float | _U, scale: float | _U, shape: float | _U
 ) -> MeasuredLMoments[_U]: ...
 @overload
-def gev_l_moments_f32(loc: float, scale: float, shape: float) -> LMoments: ...
+def gev_l_moments_f32(loc: float, scale: float, shape: float) -> LMoments: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gev_l_moments_f32(
     loc: float | _U, scale: float | _U, shape: float | _U
@@ -275,7 +275,7 @@ def gev_return_level_f32(
     period: float | _U, loc: float | _U, scale: float | _U, shape: float | _U
 ) -> _U: ...
 @overload
-def gev_return_level_gradient(
+def gev_return_level_gradient(  # pyright: ignore[reportOverlappingOverload]
     period: float, loc: float, scale: float, shape: float
 ) -> tuple[float, float, float]: ...
 @overload
@@ -283,7 +283,7 @@ def gev_return_level_gradient(
     period: float | _U, loc: float | _U, scale: float | _U, shape: float | _U
 ) -> MeasuredGradient[_U]: ...
 @overload
-def gev_return_level_gradient_f32(
+def gev_return_level_gradient_f32(  # pyright: ignore[reportOverlappingOverload]
     period: float, loc: float, scale: float, shape: float
 ) -> tuple[float, float, float]: ...
 @overload
@@ -315,13 +315,13 @@ def gev_return_period_f32(
     level: float | _U, loc: float | _U, scale: float | _U, shape: float | _U
 ) -> _U: ...
 @overload
-def gpd_l_moments(loc: float, scale: float, shape: float) -> LMoments: ...
+def gpd_l_moments(loc: float, scale: float, shape: float) -> LMoments: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gpd_l_moments(
     loc: float | _U, scale: float | _U, shape: float | _U
 ) -> MeasuredLMoments[_U]: ...
 @overload
-def gpd_l_moments_f32(loc: float, scale: float, shape: float) -> LMoments: ...
+def gpd_l_moments_f32(loc: float, scale: float, shape: float) -> LMoments: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def gpd_l_moments_f32(
     loc: float | _U, scale: float | _U, shape: float | _U
@@ -359,7 +359,7 @@ def gpd_return_level_f32(
     shape: float | _U,
 ) -> _U: ...
 @overload
-def gpd_return_level_gradient(
+def gpd_return_level_gradient(  # pyright: ignore[reportOverlappingOverload]
     period: float, rate: float, threshold: float, scale: float, shape: float
 ) -> tuple[float, float, float]: ...
 @overload
@@ -371,7 +371,7 @@ def gpd_return_level_gradient(
     shape: float | _U,
 ) -> MeasuredGradient[_U]: ...
 @overload
-def gpd_return_level_gradient_f32(
+def gpd_return_level_gradient_f32(  # pyright: ignore[reportOverlappingOverload]
     period: float, rate: float, threshold: float, scale: float, shape: float
 ) -> tuple[float, float, float]: ...
 @overload
