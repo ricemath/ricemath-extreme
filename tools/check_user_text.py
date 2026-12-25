@@ -38,11 +38,7 @@ DOC_COMMENT = re.compile(r"^\s*(?:///|//!)")
 
 def check_line(text):
     """Return a list of reasons found in one line of text."""
-    found = []
-    for pattern, reason in PATTERNS:
-        if pattern.search(text):
-            found.append(reason)
-    return found
+    return [reason for pattern, reason in PATTERNS if pattern.search(text)]
 
 
 def prose_lines(lines, markdown):
