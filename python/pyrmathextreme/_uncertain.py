@@ -15,7 +15,7 @@ from . import _native
 from ._errors import check
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator, Sequence
 
 NOTE_NEAR_LIMIT = 1
 NOTE_UNAVAILABLE = 2
@@ -96,18 +96,14 @@ def _correlation(items: list[tuple[float, float, object | None]]) -> list[float]
     return matrix if linked else None
 
 
-def _assemble(  # noqa: PLR0913, PLR0917
-    name: str,
-    names: tuple[str, ...],
-    fields: tuple[str, ...],
-    cls: type[Measured] | None,
+def _assemble(
+    spec: tuple[str, tuple[str, ...], tuple[str, ...], type[Measured] | None],
     items: list[tuple[float, float, object | None]],
-    grad: Any,  # noqa: ANN401
-    outs: list[Any],
-    detail: Any,  # noqa: ANN401
-    note_text: Any,  # noqa: ANN401
+    raw: tuple[Sequence[float], list[Any], ctypes.Structure, Callable[[int], bytes]],
 ) -> object:
     """Build the caller-typed result of each available output and collect the unavailable ones."""
+    name, names, fields, cls = spec
+    grad, outs, detail, note_text = raw
     count = len(items)
     built: dict[str, Any] = {}
     unavailable: dict[str, str] = {}
@@ -148,11 +144,12 @@ def make(
     names: tuple[str, ...],
     fields: tuple[str, ...],
     cls: type[Measured] | None,
-) -> Any:  # noqa: ANN401
+) -> Callable[[tuple], object] | None:
     """Return `propagate(args)` for one function, or None when the C library lacks it."""
     function = getattr(_native.LIB, f"{_native.PREFIX}{name}{suffix}_propagate", None)
     if function is None:
         return None
+    spec = (name, names, fields, cls)
     single = suffix == "_f32"
     number: Any = ctypes.c_float if single else ctypes.c_double
     out_type = MeasuredOutF32 if single else MeasuredOut
@@ -189,6 +186,6 @@ def make(
             ctypes.byref(detail),
         )
         check(code, detail)
-        return _assemble(name, names, fields, cls, items, grad, outs, detail, note_text)
+        return _assemble(spec, items, (grad, outs, detail, note_text))
 
     return propagate
