@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 import warnings
+from contextlib import suppress
 from typing import Any
 
 from . import _native
@@ -58,10 +59,8 @@ def result_type(name: str, fields: tuple[str, ...]) -> type[Measured]:
 
 def _split(arg: object) -> tuple[float, float, object | None]:
     """Return nominal, std_dev and the object itself (None when the argument is a number)."""
-    try:
+    with suppress(TypeError):
         return float(arg), 0.0, None  # type: ignore[arg-type]
-    except TypeError:
-        pass
     if not (hasattr(arg, "nominal") and hasattr(arg, "std_dev")):
         raise TypeError
     return float(arg.nominal), float(arg.std_dev), arg  # type: ignore[attr-defined]
