@@ -10,6 +10,7 @@ import * as functions from "../src/functions.ts";
 
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const doc = await readFile(new URL("../../docs/excel.md", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 
 function outputBlock(text: string): { lines: string[]; firstLine: number } {
   const start = text.indexOf(marker);
@@ -85,6 +86,8 @@ await test("Given the guide, when checked, then every function id and required s
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string; parameters: { name: string }[] }[] };
+  // The _U functions share one section, "Uncertainty"; each plain function has its own.
+  metadata.functions = metadata.functions.filter((fn): boolean => !fn.id.endsWith("_U"));
   for (const fn of metadata.functions) {
     const row = doc
       .split("\n")
@@ -198,10 +201,23 @@ await test("Given each function example, when replayed through the add-in code, 
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  assert.equal(blocks.length, metadata.functions.length, "one example per function");
+  const plainCount = metadata.functions.filter((fn): boolean => !fn.id.endsWith("_U")).length;
+  assert.equal(blocks.length, plainCount, "one example per function");
   for (const block of blocks) {
     const id = block[1] ?? "";
     assert.ok(block[2]?.startsWith(`=EXTREME.${id}(`), `example of ${id}`);
     assert.equal(replay(block[2] ?? ""), block[3], `docs/excel.md example ${id}`);
   }
+});
+
+await test("Given the guide, when read, then the Uncertainty section lists each _U function and the unchanged-formula sentence", (): void => {
+  const head = doc.indexOf("\n## Uncertainty\n");
+  assert.ok(head >= 0, "missing section Uncertainty");
+  const body = doc.slice(head + 1).split("\n## ")[0] ?? "";
+  assert.ok(body.includes("Existing formulas do not change."));
+  assert.ok(body.includes("a cell holds one number"));
+  for (const match of source.matchAll(/@customfunction (\w+_U)\b/g)) {
+    assert.ok(body.includes(`\`EXTREME.${match[1] ?? ""}\``), `Uncertainty lists ${match[1] ?? ""}`);
+  }
+  assert.ok(body.indexOf("=EXTREME.GEV_RETURN_LEVEL(") < body.indexOf("=EXTREME.GEV_RETURN_LEVEL_U("));
 });
