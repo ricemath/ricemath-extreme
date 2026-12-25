@@ -20,29 +20,20 @@ is
    --  Forward declarations: the helpers are private to the body.
    function Log_Ratio (U : Real) return Real;
    procedure Ratio_Derivatives (U, R : Real; First, Second : out Real);
-   function Evaluate (Data : Real_Array; Theta : Vec) return Point;
+   function Evaluate
+     (Data : Real_Array; Theta : Vec; Shift, Unit : Real;
+      Compensated : Boolean)
+      return Point;
    procedure Direction (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean);
    function Dot (A, B : Vec) return Real;
 
-   --  r(u) = ln(1 + u) / u, by its series for |u| < 1/8.
+   --  r(u) = ln(1 + u) / u, with the limit 1 at zero.
    function Log_Ratio (U : Real) return Real is
    begin
-      if abs U < 0.125 then
-         declare
-            Sum  : Real := 0.0;
-            Pow  : Real := 1.0;
-            Sign : Real := 1.0;
-         begin
-            for K in 0 .. 40 loop
-               Sum := Sum + Sign * Pow / Real (K + 1);
-               Pow := Pow * U;
-               Sign := -Sign;
-            end loop;
-            return Sum;
-         end;
-      else
-         return M.Ln (1.0 + U) / U;
+      if U = 0.0 then
+         return 1.0;
       end if;
+      return M.Ln_1p (U) / U;
    end Log_Ratio;
 
    --  First and second derivatives of r(u), continued through zero.
@@ -77,18 +68,24 @@ is
    end Ratio_Derivatives;
 
    --  Likelihood, score and Hessian in (loc, ln scale, shape).
-   function Evaluate (Data : Real_Array; Theta : Vec) return Point is
+   function Evaluate
+     (Data : Real_Array; Theta : Vec; Shift, Unit : Real;
+      Compensated : Boolean)
+      return Point
+   is
       M0 : constant Real := Theta (1);
       S  : constant Real := Theta (2);
       Xi : constant Real := Theta (3);
       Q  : constant Real := M.Exp (-S);
-      P  : Point;
+      P    : Point;
+      Corr : Real := 0.0;
    begin
       P.Ok := True;
       P.V := 0.0;
       for X of Data loop
          declare
-            Z                              : constant Real := (X - M0) * Q;
+            Z                              : constant Real :=
+              ((X - Shift) / Unit - M0) * Q;
             U                              : constant Real := Xi * Z;
             R, Rp, Rpp, Inv, Inv2, L, E, A : Real;
             Dl                             : Vec;
@@ -113,7 +110,17 @@ is
               [[-Xi * Q * Q * Inv2, Q * Inv2, Q * Z * Inv2],
                [Q * Inv2, Z * Inv2, Z * Z * Inv2],
                [Q * Z * Inv2, Z * Z * Inv2, Z * Z * Z * Rpp]];
-            P.V := P.V - S - (1.0 + Xi) * L - E;
+            if Compensated then
+               declare
+                  Term : constant Real := -S - (1.0 + Xi) * L - E - Corr;
+                  Next : constant Real := P.V + Term;
+               begin
+                  Corr := (Next - P.V) - Term;
+                  P.V := Next;
+               end;
+            else
+               P.V := P.V - S - (1.0 + Xi) * L - E;
+            end if;
             for J in Dim loop
                P.G (J) := P.G (J) + A * Dl (J);
                for K in Dim loop
@@ -197,17 +204,105 @@ is
       return A (1) * B (1) + A (2) * B (2) + A (3) * B (3);
    end Dot;
 
+   type Newton_Status is (Fit_Ok, Fit_No_Convergence, Fit_Invalid);
+
+   procedure Newton_Max
+     (Data         : Real_Array;
+      Shift, Unit  : Real;
+      Compensated  : Boolean;
+      Start        : Vec;
+      Weights      : Vec;
+      Theta        : out Vec;
+      Status       : out Newton_Status);
+
+   --  One damped Newton maximization shared by both fits: the first on the
+   --  data as given, the restart on (x - Shift) / Unit with compensated sums.
+   procedure Newton_Max
+     (Data         : Real_Array;
+      Shift, Unit  : Real;
+      Compensated  : Boolean;
+      Start        : Vec;
+      Weights      : Vec;
+      Theta        : out Vec;
+      Status       : out Newton_Status)
+   is
+      Cur, Trial  : Point;
+      D, Next     : Vec;
+      Dir_Ok, Is_Newton, Accepted, Full : Boolean;
+      Slack, Size, Norm, Prev_Size : Real;
+      Consecutive : Natural := 0;
+   begin
+      Theta := Start;
+      Status := Fit_Invalid;
+      Cur := Evaluate (Data, Theta, Shift, Unit, Compensated);
+      if not Cur.Ok then
+         return;
+      end if;
+      Prev_Size := Real'Last;
+      for Step in 1 .. 100 loop
+         Direction (Cur.H, Cur.G, D, Dir_Ok);
+         Is_Newton := Dir_Ok and then Dot (D, Cur.G) > 0.0;
+         if not Is_Newton then
+            Norm := M.Sqrt (Dot (Cur.G, Cur.G));
+            D := [for I in Dim => Cur.G (I) / (1.0 + Norm)];
+         end if;
+         Slack := 8.0 * M.Epsilon * (1.0 + abs Cur.V);
+         Accepted := False;
+         Full := False;
+         for Halves in 0 .. 60 loop
+            Next := [for I in Dim => Theta (I) + D (I)];
+            Trial := Evaluate (Data, Next, Shift, Unit, Compensated);
+            if Trial.Ok and then Trial.V >= Cur.V - Slack then
+               Accepted := True;
+               Full := Halves = 0;
+               exit;
+            end if;
+            D := [for I in Dim => D (I) * 0.5];
+         end loop;
+         if not Accepted then
+            Status := Fit_No_Convergence;
+            return;
+         end if;
+         Size := 0.0;
+         for I in Dim loop
+            Size :=
+              Real'Max
+                (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
+         end loop;
+         if Is_Newton and then Full then
+            Consecutive := Consecutive + 1;
+         else
+            Consecutive := 0;
+         end if;
+         Theta := Next;
+         Cur := Trial;
+         if Size <= 4.0 * M.Epsilon
+           or else (Consecutive >= 4 and then Size >= 0.5 * Prev_Size)
+         then
+            if not M.Is_Finite (Theta (1))
+              or else not M.Is_Finite (M.Exp (Theta (2)))
+              or else not M.Is_Finite (Theta (3))
+            then
+               Status := Fit_Invalid;
+            else
+               Status := Fit_Ok;
+            end if;
+            return;
+         end if;
+         Prev_Size := Size;
+      end loop;
+      Status := Fit_No_Convergence;
+   end Newton_Max;
+
    function Gev_Fit_Mle (Data : Real_Array) return Fit_Result is
       Bound                        : constant Real := 0.4;
+      Euler                        : constant Real := 0.577_215_664_901_532_9;
       N                            : constant Natural := Data'Length;
       Sorted                       : Boolean := True;
       Sum, Sum2, Mean, Var, Scale0 : Real := 0.0;
-      Theta, Weights, D, Next      : Vec;
-      Cur, Trial                   : Point;
-      Dir_Ok, Is_Newton, Accepted  : Boolean;
-      Slack, Size, Norm, Prev_Size : Real;
-      Consecutive                  : Natural := 0;
-      Full                         : Boolean;
+      Theta, Weights, Restart_Start, Fit, Fit2 : Vec;
+      Status, Status2              : Newton_Status;
+      Loc, Log_Scale, Shape        : Real;
       Pw_Fit                       : Pw.Fit_Result;
    begin
       if N < 3 then
@@ -238,94 +333,86 @@ is
          if not Pw_Fit.Ok then
             return (Ok => False, Failure => Pw_Fit.Failure);
          end if;
+         Scale0 := Pw_Fit.Value.Scale;
          Theta (1) := Pw_Fit.Value.Loc;
-         Theta (2) := M.Ln (Pw_Fit.Value.Scale);
+         Theta (2) := M.Ln (Scale0);
          Theta (3) := M.Max (-Bound, M.Min (Bound, Pw_Fit.Value.Shape));
       else
-         --  Moment start: scale from the standard deviation, location one
-         --  scale below the mean, shape 0.1 (0 when the support misses data).
+         --  Gumbel moments: scale from the standard deviation, location
+         --  mean - Euler * scale, shape 0.1.
          Scale0 := M.Sqrt (6.0 * Var) / Ada.Numerics.Pi;
-         Theta (1) := Mean - Scale0;
+         Theta (1) := Mean - Euler * Scale0;
          Theta (2) := M.Ln (Scale0);
          Theta (3) := 0.1;
-         for I in Data'Range loop
-            if 1.0 + Theta (3) * (Data (I) - Theta (1)) / Scale0 <= 0.0 then
-               Theta (3) := 0.0;
-            end if;
-         end loop;
       end if;
-
-      --  Stop weights: location in units of the scale.
-      Weights := [M.Exp (Theta (2)) / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
-      Cur := Evaluate (Data, Theta);
-      if not Cur.Ok then
+      if Scale0 <= 0.0 or else not M.Is_Finite (Scale0)
+      then
+         return
+           (Ok      => False,
+            Failure => No_Value_Error ("nonfinite starting scale"));
+      end if;
+      --  A start whose likelihood is not valid takes shape 0.
+      if not Evaluate (Data, Theta, 0.0, 1.0, False).Ok then
+         Theta (3) := 0.0;
+      end if;
+      if not Evaluate (Data, Theta, 0.0, 1.0, False).Ok then
          return
            (Ok      => False,
             Failure => No_Value_Error ("start outside parameter space"));
       end if;
 
-      Prev_Size := Real'Last;
-      for Step in 1 .. 100 loop
-         Direction (Cur.H, Cur.G, D, Dir_Ok);
-         Is_Newton := Dir_Ok and then Dot (D, Cur.G) > 0.0;
-         if not Is_Newton then
-            Norm := M.Sqrt (Dot (Cur.G, Cur.G));
-            D := [for I in Dim => Cur.G (I) / (1.0 + Norm)];
-         end if;
-         Slack := 8.0 * M.Epsilon * (1.0 + abs Cur.V);
-         Accepted := False;
-         Full := False;
-         for Halves in 0 .. 60 loop
-            Next := [for I in Dim => Theta (I) + D (I)];
-            Trial := Evaluate (Data, Next);
-            if Trial.Ok and then Trial.V >= Cur.V - Slack then
-               Accepted := True;
-               Full := Halves = 0;
-               exit;
-            end if;
-            D := [for I in Dim => D (I) * 0.5];
-         end loop;
-         if not Accepted then
+      --  Stop weights: location in units of the scale.
+      Weights := [Scale0 / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
+      Newton_Max (Data, 0.0, 1.0, False, Theta, Weights, Fit, Status);
+      case Status is
+         when Fit_Ok =>
+            Loc := Fit (1);
+            Log_Scale := Fit (2);
+            Shape := Fit (3);
+         when Fit_Invalid =>
             return
-              (Ok      => False,
-               Failure => No_Convergence_Error ("no acceptable Newton step"));
-         end if;
-         Size := 0.0;
-         for I in Dim loop
-            Size :=
-              Real'Max
-                (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
-         end loop;
-         if Is_Newton and then Full then
-            Consecutive := Consecutive + 1;
-         else
-            Consecutive := 0;
-         end if;
-         Theta := Next;
-         Cur := Trial;
-         if Size <= 4.0 * M.Epsilon
-           or else (Consecutive >= 4 and then Size >= 0.5 * Prev_Size)
-         then
-            declare
-               Loc   : constant Real := Theta (1);
-               Scale : constant Real := M.Exp (Theta (2));
-               Shape : constant Real := Theta (3);
-            begin
-               if not M.Is_Finite (Loc)
-                 or else not M.Is_Finite (Scale)
-                 or else Scale <= 0.0
-                 or else not M.Is_Finite (Shape)
-               then
+              (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
+         when Fit_No_Convergence =>
+            --  Restart in units of the starting scale; a shape at or below
+            --  -1 does not give a stationary maximum, so keep the first error.
+            Restart_Start := [0.0, 0.0, Theta (3)];
+            Newton_Max
+              (Data, Theta (1), Scale0, True, Restart_Start, [1.0, 1.0, 1.0],
+               Fit2, Status2);
+            case Status2 is
+               when Fit_Ok =>
+                  null;
+               when Fit_Invalid =>
                   return
                     (Ok      => False,
                      Failure => No_Value_Error ("nonfinite estimate"));
-               end if;
-               return (Ok => True, Value => (Loc, Scale, Shape));
-            end;
+               when Fit_No_Convergence =>
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Convergence_Error ("100 Newton steps"));
+            end case;
+            if Fit2 (3) <= -1.0 then
+               return
+                 (Ok      => False,
+                  Failure => No_Convergence_Error ("100 Newton steps"));
+            end if;
+            Loc := Theta (1) + Scale0 * Fit2 (1);
+            Log_Scale := M.Ln (Scale0) + Fit2 (2);
+            Shape := Fit2 (3);
+      end case;
+      declare
+         Scale : constant Real := M.Exp (Log_Scale);
+      begin
+         if not M.Is_Finite (Loc)
+           or else not M.Is_Finite (Scale)
+           or else Scale <= 0.0
+           or else not M.Is_Finite (Shape)
+         then
+            return
+              (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
          end if;
-         Prev_Size := Size;
-      end loop;
-      return
-        (Ok => False, Failure => No_Convergence_Error ("100 Newton steps"));
+         return (Ok => True, Value => (Loc, Scale, Shape));
+      end;
    end Gev_Fit_Mle;
 end Ricemath_Extreme.Gev_Mle;
