@@ -39,11 +39,27 @@ package Ricemath_Extreme.Return_Level with SPARK_Mode => Off, Pure is
    --  Measured inputs in plain argument order; Correlation is optional.
    function Gev_Return_Level
      (Period, Loc, Scale, Shape : Types.Measured;
-      Correlation               : Correlation_Matrix := No_Correlation)
+      Correlation : Correlation_Matrix := No_Correlation)
       return Types.Measured_Result;
    function Gpd_Return_Level
      (Period, Rate, Threshold, Scale, Shape : Types.Measured;
-      Correlation                           : Correlation_Matrix :=
-        No_Correlation) return Types.Measured_Result;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Return_Period
+     (Level, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gpd_Return_Period
+     (Level, Rate, Threshold, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Result;
+   function Gev_Return_Level_Gradient
+     (Period, Loc, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results;
+   function Gpd_Return_Level_Gradient
+     (Period, Rate, Threshold, Scale, Shape : Types.Measured;
+      Correlation : Correlation_Matrix := No_Correlation)
+      return Types.Measured_Results;
    --  END GENERATED measured overloads
 end Ricemath_Extreme.Return_Level;

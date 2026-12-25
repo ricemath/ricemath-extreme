@@ -15,4 +15,12 @@ package Ricemath_Extreme.Measured_Support with SPARK_Mode => Off, Pure is
       Names          : String;
       Inputs         : Types.Measured_Array;
       Correlation    : Correlation_Matrix) return Types.Measured_Result;
+
+   --  Calls a three-output propagate function (the gradient is one row per
+   --  output, one column per input).
+   function Three
+     (Double, Single : Ricemath_Extreme.C_Uncertain.Propagate_3;
+      Names          : String;
+      Inputs         : Types.Measured_Array;
+      Correlation    : Correlation_Matrix) return Types.Measured_Results;
 end Ricemath_Extreme.Measured_Support;
