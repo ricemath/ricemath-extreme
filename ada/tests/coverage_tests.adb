@@ -77,14 +77,12 @@ is
    --  C functions that the Ada folder does not offer, each with its reason.
    --  error_kind: C error code to name helper; Ada reports errors as typed
    --  results, so no code-to-name function is offered.
-   --  gev_fit_pwm, gpd_fit_pwm, gev_fit_mle: fitting functions outside the
-   --  six functions of the Ada extreme-functions task; not in Ada yet.
+   --  gev_fit_mle: maximum likelihood GEV fit; not written in Ada yet
+   --  (the PWM fits are in Ricemath_Extreme.Pwm_Fit).
    --  Any other missing C function fails the coverage test.
    function Excepted (Base : String) return Boolean is
    begin
       return Base = "error_kind"
-        or else Base = "gev_fit_pwm"
-        or else Base = "gpd_fit_pwm"
         or else Base = "gev_fit_mle";
    end Excepted;
 
