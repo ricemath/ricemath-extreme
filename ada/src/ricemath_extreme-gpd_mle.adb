@@ -278,4 +278,84 @@ is
               (Loc => Threshold, Scale => Scale, Shape => Fit.Theta (2)));
       end;
    end Gpd_Fit_Mle;
+
+   function Gpd_Profile_Log_Likelihood
+     (Data : Real_Array; Threshold, Shape : Real) return Profile_Result
+   is
+      Checked : constant Result := Profile_Data (Data, Threshold);
+      Sum     : Real := 0.0;
+      Largest : Real := 0.0;
+      Count   : Real;
+      Start   : Real;
+
+      function Eval (Theta : Vec) return Point;
+      function Eval (Theta : Vec) return Point is
+         S             : constant Real := Theta (1);
+         Inverse_Scale : constant Real := M.Exp (-S);
+         P             : Point;
+         V, U, R, T, A, AV : Real;
+      begin
+         for X of Data loop
+            V := (X - Threshold) * Inverse_Scale;
+            U := Shape * V;
+            if not M.Is_Finite (U) or else 1.0 + U <= 0.0 then
+               return (Ok => False, others => <>);
+            end if;
+            R := (if U = 0.0 then 1.0 else M.Ln_1p (U) / U);
+            T := 1.0 / (1.0 + U);
+            A := 1.0 + Shape;
+            AV := A * V;
+            P.V := P.V - S - AV * R;
+            P.G (1) := P.G (1) - 1.0 + AV * T;
+            P.H (1, 1) := P.H (1, 1) - (AV * T) * T;
+         end loop;
+         P.Ok := M.Is_Finite (P.V);
+         return P;
+      end Eval;
+   begin
+      if not Checked.Ok then
+         return (Ok => False, Failure => Checked.Failure);
+      end if;
+      if not M.Is_Finite (Shape) then
+         return (Ok => False, Failure => Invalid ("shape", "must be finite"));
+      end if;
+      if Shape <= -1.0 then
+         return
+           (Ok      => False,
+            Failure =>
+              No_Value_Error ("no interior scale maximum for shape <= -1"));
+      end if;
+      for X of Data loop
+         Sum := Sum + (X - Threshold);
+         Largest := M.Max (Largest, X - Threshold);
+      end loop;
+      Count := Real (Data'Length);
+      Start := M.Max ((Sum / Count) * (1.0 - Shape), -2.0 * Shape * Largest);
+      if Start <= 0.0 or else not M.Is_Finite (Start) then
+         return
+           (Ok => False, Failure => No_Value_Error ("unusable start"));
+      end if;
+      declare
+         Fit : constant Newton_Result :=
+           Newton_Max (Eval'Access, [M.Ln (Start), 0.0], [1.0, 1.0], 1);
+      begin
+         if not Fit.Ok then
+            return (Ok => False, Failure => Fit.Failure);
+         end if;
+         declare
+            Scale : constant Real := M.Exp (Fit.Theta (1));
+            At_Max : constant Point := Eval (Fit.Theta);
+         begin
+            if not At_Max.Ok or else not M.Is_Finite (Scale)
+              or else Scale <= 0.0
+            then
+               return
+                 (Ok      => False,
+                  Failure => No_Value_Error ("nonfinite profile scale"));
+            end if;
+            return
+              (Ok => True, Scale => Scale, Log_Likelihood => At_Max.V);
+         end;
+      end;
+   end Gpd_Profile_Log_Likelihood;
 end Ricemath_Extreme.Gpd_Mle;

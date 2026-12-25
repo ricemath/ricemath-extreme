@@ -26,4 +26,23 @@ package Ricemath_Extreme.Gpd_Mle with SPARK_Mode => Off, Pure is
    --  No_Convergence (no Newton step, or 100 steps).
    function Gpd_Fit_Mle
      (Data : Real_Array; Threshold : Real) return Fit_Result;
+
+   type Profile_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Scale          : Real := 1.0;
+            Log_Likelihood : Real := 0.0;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   --  Maximizes the fixed-shape GPD log-likelihood over log scale by Newton
+   --  steps from max(mean*(1-shape), -2*shape*max_excess). Returns the
+   --  maximizing scale (data unit) and the profile log-likelihood.
+   --  Errors in order: Invalid_Input "threshold", "data" (as Gpd_Fit_Mle),
+   --  "shape" (finite); No_Value for constant data, shape <= -1, an unusable
+   --  start or a nonfinite profile; No_Convergence when Newton fails.
+   function Gpd_Profile_Log_Likelihood
+     (Data : Real_Array; Threshold, Shape : Real) return Profile_Result;
 end Ricemath_Extreme.Gpd_Mle;
