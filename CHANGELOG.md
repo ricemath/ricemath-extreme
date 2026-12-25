@@ -12,6 +12,7 @@ This file lists what is new in each release, newest first.
 
 ## C library, not released yet
 
+- The C release adds archives for Windows on ARM64 and, for Linux and Windows on x86-64, archives for the levels x86-64-v3 and x86-64-v4 (10 archives in all). The normal archives stay baseline.
 - New optional header `ricemath_extreme_uncertain.h` with the measured types `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, the note encoding, `rm_extreme_note_text` and error kind 7 (`RM_EXTREME_INVALID_STD_DEV`). Callers must inspect `note`. The plain header has no change.
 - New measured calls `rm_extreme_<name>_u`, `rm_extreme_<name>_f32_u`, `rm_extreme_<name>_propagate` and `rm_extreme_<name>_f32_propagate` for every function that accepts uncertain inputs. The plain calls have no change.
 

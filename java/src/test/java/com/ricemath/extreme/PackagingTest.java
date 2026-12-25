@@ -140,13 +140,19 @@ public final class PackagingTest {
         }
         String cWorkflow = Files.readString(Path.of(".github/workflows/c-release.yml"));
         var targets = Pattern.compile("- target: ([^\\s]+)\\s+os: ([^\\s]+)").matcher(cWorkflow);
-        int count = 0;
+        var distinct = new java.util.TreeSet<String>();
+        int entries = 0;
         while (targets.find()) {
+            entries++;
+            distinct.add(targets.group(1));
+            // maven.yml does not bundle Windows on ARM64.
+            if (targets.group(1).equals("aarch64-pc-windows-msvc")) {
+                continue;
+            }
             check(workflow.contains("- target: " + targets.group(1) + "\n            os: "
                     + targets.group(2)), "missing runner " + targets.group(1));
-            count++;
         }
-        check(count == 5, "C platform matrix changed; review Java packaging");
+        check(entries == 10 && distinct.size() == 6, "C platform matrix changed; review Java packaging");
         System.out.println("Java POM and Maven workflow: PASS");
     }
 }
