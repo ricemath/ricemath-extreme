@@ -109,6 +109,42 @@ fn cobol_generator_is_current_and_has_u_entries() {
     assert!(copy.contains("RM-GEV-RETURN-LEVEL-U-NAME-1 PIC X(12) VALUE \"period\"."));
 }
 
+type Row = (String, usize, usize, Vec<f64>);
+
+fn is_multi(entry: &str) -> bool {
+    entry.ends_with("_l_moments") || entry.ends_with("_gradient")
+}
+
+/// Compare each COBOL output line with its table row: status, gradient and `std_dev`.
+fn check_rows(got: &[Vec<&str>], rows: &[Row]) {
+    let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1e-3);
+    for (g, (name, k, n, p)) in got.iter().zip(rows) {
+        let suffix = if is_multi(name) {
+            format!("#{}", k + 1)
+        } else {
+            String::new()
+        };
+        let suffix = if suffix == "#1" {
+            String::new()
+        } else {
+            suffix
+        };
+        let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
+        assert_eq!(g[1], format!("{name}{suffix}"));
+        assert_eq!(nums[0], 0.0, "{name}: status");
+        let (std, grad) = (nums[3], &nums[4..4 + n]);
+        for (i, gi) in grad.iter().enumerate() {
+            assert!(
+                close(*gi, p[n + i]),
+                "{name}: gradient {i}: {gi} vs {}",
+                p[n + i]
+            );
+        }
+        let want = 1e-6 * p[*n..].iter().map(|x| x * x).sum::<f64>().sqrt();
+        assert!(close(std, want), "{name}: std_dev {std} vs {want}");
+    }
+}
+
 /// Given the reference table, when the uncertain calls run in COBOL, then `std_dev` and
 /// gradient agree with it (a table row has inputs, then gradient; deviation 1e-6 on every input, independent).
 #[test]
@@ -139,7 +175,6 @@ fn cobol_agrees_with_the_reference_table() {
         }
         None
     };
-    let multi = |entry: &str| entry.ends_with("_l_moments") || entry.ends_with("_gradient");
     let table = read("tests/data/uncertain_reference.tsv");
     let mut input = String::new();
     let mut rows = Vec::new();
@@ -175,37 +210,12 @@ fn cobol_agrees_with_the_reference_table() {
     let mut got = Vec::new();
     let mut at = 0;
     for (name, k, _, _) in &rows {
-        let width = if multi(name) { 3 } else { 1 };
+        let width = if is_multi(name) { 3 } else { 1 };
         got.push(all[at + k].clone());
         at += width;
     }
     assert_eq!(at, all.len());
-    let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs().max(1e-3);
-    for (g, (name, k, n, p)) in got.iter().zip(&rows) {
-        let suffix = if multi(name) {
-            format!("#{}", k + 1)
-        } else {
-            String::new()
-        };
-        let suffix = if suffix == "#1" {
-            String::new()
-        } else {
-            suffix
-        };
-        let nums: Vec<f64> = g[2..].iter().map(|x| x.parse().unwrap()).collect();
-        assert_eq!(g[1], format!("{name}{suffix}"));
-        assert_eq!(nums[0], 0.0, "{name}: status");
-        let (std, grad) = (nums[3], &nums[4..4 + n]);
-        for (i, gi) in grad.iter().enumerate() {
-            assert!(
-                close(*gi, p[n + i]),
-                "{name}: gradient {i}: {gi} vs {}",
-                p[n + i]
-            );
-        }
-        let want = 1e-6 * p[*n..].iter().map(|x| x * x).sum::<f64>().sqrt();
-        assert!(close(std, want), "{name}: std_dev {std} vs {want}");
-    }
+    check_rows(&got, &rows);
 }
 
 /// Given errors, near limits, jumps and bad deviations, when the COBOL test runs, then the
