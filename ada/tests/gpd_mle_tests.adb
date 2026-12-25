@@ -74,6 +74,55 @@ is
             end if;
          end loop;
          Assert (Count > 0, "gpd_profile row count");
+         --  Replay gpd_shape_profile_interval rows: lower and upper shape
+         --  within k epsilon of the expected pair; a row with an error
+         --  kind must not give an interval.
+         Count := 0;
+         for R of Data.Rows loop
+            if Field (R, 1) = "gpd_shape_profile_interval" then
+               declare
+                  Name : constant String := Field (R, 2);
+                  D    : constant G.Real_Array := Sample (Samples, Name);
+                  F    : constant G.Interval_Result :=
+                    G.Gpd_Shape_Profile_Interval
+                      (D, Real (Number (Field (R, 3))),
+                       Real (Number (Field (R, 4))));
+               begin
+                  if Field (R, 5) = "-" then
+                     Assert
+                       (F.Ok, Profile_Path & ": " & Name & " interval failed");
+                     declare
+                        Pair    : constant String := Field (R, 6);
+                        Comma   : constant Natural :=
+                          Ada.Strings.Fixed.Index (Pair, ",");
+                        Want_Lo : constant Real :=
+                          Real (Number (Pair (Pair'First .. Comma - 1)));
+                        Want_Hi : constant Real :=
+                          Real (Number (Pair (Comma + 1 .. Pair'Last)));
+                        K       : constant Real :=
+                          Real (Number (Field (R, 8))) * Real'Epsilon;
+                        Tol_Lo  : constant Real :=
+                          K * (if abs Want_Lo > 1.0 then abs Want_Lo else 1.0);
+                        Tol_Hi  : constant Real :=
+                          K * (if abs Want_Hi > 1.0 then abs Want_Hi else 1.0);
+                     begin
+                        Assert
+                          (abs (F.Lower - Want_Lo) <= Tol_Lo,
+                           Profile_Path & ": lower shape " & Name);
+                        Assert
+                          (abs (F.Upper - Want_Hi) <= Tol_Hi,
+                           Profile_Path & ": upper shape " & Name);
+                     end;
+                  else
+                     Assert
+                       (not F.Ok, Profile_Path & ": " & Name
+                        & " interval must fail");
+                  end if;
+                  Count := Count + 1;
+               end;
+            end if;
+         end loop;
+         Assert (Count > 0, "gpd_shape_profile_interval row count");
          declare
             Bad : constant G.Profile_Result :=
               G.Gpd_Profile_Log_Likelihood
