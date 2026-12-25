@@ -21,9 +21,10 @@ is
    function Log_Ratio (U : Real) return Real;
    procedure Ratio_Derivatives (U, R : Real; First, Second : out Real);
    function Evaluate
-     (Data : Real_Array; Theta : Vec; Shift, Unit : Real;
-      Compensated : Boolean)
-      return Point;
+     (Data        : Real_Array;
+      Theta       : Vec;
+      Shift, Unit : Real;
+      Compensated : Boolean) return Point;
    procedure Direction (Hess : Mat; G : Vec; D : out Vec; Ok : out Boolean);
    function Dot (A, B : Vec) return Real;
 
@@ -69,14 +70,15 @@ is
 
    --  Likelihood, score and Hessian in (loc, ln scale, shape).
    function Evaluate
-     (Data : Real_Array; Theta : Vec; Shift, Unit : Real;
-      Compensated : Boolean)
-      return Point
+     (Data        : Real_Array;
+      Theta       : Vec;
+      Shift, Unit : Real;
+      Compensated : Boolean) return Point
    is
-      M0 : constant Real := Theta (1);
-      S  : constant Real := Theta (2);
-      Xi : constant Real := Theta (3);
-      Q  : constant Real := M.Exp (-S);
+      M0   : constant Real := Theta (1);
+      S    : constant Real := Theta (2);
+      Xi   : constant Real := Theta (3);
+      Q    : constant Real := M.Exp (-S);
       P    : Point;
       Corr : Real := 0.0;
    begin
@@ -207,30 +209,30 @@ is
    type Newton_Status is (Fit_Ok, Fit_No_Convergence, Fit_Invalid);
 
    procedure Newton_Max
-     (Data         : Real_Array;
-      Shift, Unit  : Real;
-      Compensated  : Boolean;
-      Start        : Vec;
-      Weights      : Vec;
-      Theta        : out Vec;
-      Status       : out Newton_Status);
+     (Data        : Real_Array;
+      Shift, Unit : Real;
+      Compensated : Boolean;
+      Start       : Vec;
+      Weights     : Vec;
+      Theta       : out Vec;
+      Status      : out Newton_Status);
 
    --  One damped Newton maximization shared by both fits: the first on the
    --  data as given, the restart on (x - Shift) / Unit with compensated sums.
    procedure Newton_Max
-     (Data         : Real_Array;
-      Shift, Unit  : Real;
-      Compensated  : Boolean;
-      Start        : Vec;
-      Weights      : Vec;
-      Theta        : out Vec;
-      Status       : out Newton_Status)
+     (Data        : Real_Array;
+      Shift, Unit : Real;
+      Compensated : Boolean;
+      Start       : Vec;
+      Weights     : Vec;
+      Theta       : out Vec;
+      Status      : out Newton_Status)
    is
-      Cur, Trial  : Point;
-      D, Next     : Vec;
+      Cur, Trial                        : Point;
+      D, Next                           : Vec;
       Dir_Ok, Is_Newton, Accepted, Full : Boolean;
-      Slack, Size, Norm, Prev_Size : Real;
-      Consecutive : Natural := 0;
+      Slack, Size, Norm, Prev_Size      : Real;
+      Consecutive                       : Natural := 0;
    begin
       Theta := Start;
       Status := Fit_Invalid;
@@ -295,15 +297,17 @@ is
    end Newton_Max;
 
    function Gev_Fit_Mle (Data : Real_Array) return Fit_Result is
-      Bound                        : constant Real := 0.4;
-      Euler                        : constant Real := 0.577_215_664_901_532_9;
-      N                            : constant Natural := Data'Length;
-      Sorted                       : Boolean := True;
-      Sum, Sum2, Mean, Var, Scale0 : Real := 0.0;
+      Bound                                    : constant Real := 0.4;
+      Euler                                    : constant Real :=
+        0.577_215_664_901_532_9;
+      N                                        : constant Natural :=
+        Data'Length;
+      Sorted                                   : Boolean := True;
+      Sum, Sum2, Mean, Var, Scale0             : Real := 0.0;
       Theta, Weights, Restart_Start, Fit, Fit2 : Vec;
-      Status, Status2              : Newton_Status;
-      Loc, Log_Scale, Shape        : Real;
-      Pw_Fit                       : Pw.Fit_Result;
+      Status, Status2                          : Newton_Status;
+      Loc, Log_Scale, Shape                    : Real;
+      Pw_Fit                                   : Pw.Fit_Result;
    begin
       if N < 3 then
          return
@@ -345,8 +349,7 @@ is
          Theta (2) := M.Ln (Scale0);
          Theta (3) := 0.1;
       end if;
-      if Scale0 <= 0.0 or else not M.Is_Finite (Scale0)
-      then
+      if Scale0 <= 0.0 or else not M.Is_Finite (Scale0) then
          return
            (Ok      => False,
             Failure => No_Value_Error ("nonfinite starting scale"));
@@ -365,32 +368,41 @@ is
       Weights := [Scale0 / M.Max (1.0, abs Theta (1)), 1.0, 1.0];
       Newton_Max (Data, 0.0, 1.0, False, Theta, Weights, Fit, Status);
       case Status is
-         when Fit_Ok =>
+         when Fit_Ok             =>
             Loc := Fit (1);
             Log_Scale := Fit (2);
             Shape := Fit (3);
-         when Fit_Invalid =>
+
+         when Fit_Invalid        =>
             return
               (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
+
          when Fit_No_Convergence =>
             --  Restart in units of the starting scale; a shape at or below
             --  -1 does not give a stationary maximum, so keep the first error.
             Restart_Start := [0.0, 0.0, Theta (3)];
             Newton_Max
-              (Data, Theta (1), Scale0, True, Restart_Start, [1.0, 1.0, 1.0],
-               Fit2, Status2);
+              (Data,
+               Theta (1),
+               Scale0,
+               True,
+               Restart_Start,
+               [1.0, 1.0, 1.0],
+               Fit2,
+               Status2);
             case Status2 is
-               when Fit_Ok =>
+               when Fit_Ok             =>
                   null;
-               when Fit_Invalid =>
+
+               when Fit_Invalid        =>
                   return
                     (Ok      => False,
                      Failure => No_Value_Error ("nonfinite estimate"));
+
                when Fit_No_Convergence =>
                   return
                     (Ok      => False,
-                     Failure =>
-                       No_Convergence_Error ("100 Newton steps"));
+                     Failure => No_Convergence_Error ("100 Newton steps"));
             end case;
             if Fit2 (3) <= -1.0 then
                return
