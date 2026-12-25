@@ -9,7 +9,6 @@ description = "Estimate rare events, such as a 100-year flood, from your data. F
 keywords = ["extreme value", "GEV", "GPD", "return level", "L-moments", "statistics", "flood", "risk"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 # The pyo3 module uses the stable ABI from Python 3.11 (abi3-py311 in pyo3/Cargo.toml).
 requires-python = ">=3.11"
 dependencies = []
