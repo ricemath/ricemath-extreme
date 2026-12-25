@@ -80,7 +80,9 @@ scenarios.
         returning rc
     end-call
     if rc not = 0 add 1 to fails display "near-limit call failed" end-if
-    if rm-gev-cdf-u-out-note not = RM-EXTREME-NOTE-NEAR-LIMIT
+    *> The note is kind + 256 * (input position + 1): the kind is the rest after 256.
+    if function mod(rm-gev-cdf-u-out-note, 256) not = RM-EXTREME-NOTE-NEAR-LIMIT
+        or rm-gev-cdf-u-out-note / 256 not = 3
         add 1 to fails display "near-limit note: " rm-gev-cdf-u-out-note
     end-if
     if rm-gev-cdf-u-out-std-dev not > 0 add 1 to fails display "near-limit result" end-if
