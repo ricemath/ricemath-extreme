@@ -219,44 +219,60 @@ def store_lines(count: int, outs: str, *, size_out: bool) -> list:
             f"            move {outs}(i) to res(i)", "        end-perform"]
 
 
+def input_arg(st: dict, ctype: str, arg: str) -> None:
+    """Add the CALL argument of one by-value or data parameter to st."""
+    single, offset = st["single"], st["offset"]
+    if arg == "data_len":
+        st["call"].append("by value dlen")
+    elif arg == "data":
+        st["call"].append("DATA")
+    elif arg == "cov":
+        st["call"].append(f"by reference {st['arr']}({offset})")
+        st["offset"] += 9
+    elif ctype == "size_t":
+        st["nsz"] += 1
+        st["lines"].append(f"        move v({offset}) to sz({st['nsz']})")
+        st["call"].append(f"by value sz({st['nsz']})")
+        st["offset"] += 1
+    else:
+        st["call"].append(f"by value {'fdv' if single else 'v'}({offset})")
+        st["offset"] += 1
+
+
+def output_arg(st: dict, ctype: str, arg: str, base: str) -> None:
+    """Add the CALL argument of one output pointer to st."""
+    outs = st["outs"]
+    if ctype == "size_t":
+        st["call"].append("by reference outz")
+        st["count"], st["size_out"] = 1, True
+    elif ctype in STRUCTS:
+        st["call"].append(f"by reference {outs}(1)")
+        st["count"] = STRUCTS[ctype]
+    else:
+        st["call"].append(f"by reference {outs}({st['slot']})")
+        fixed = arg == "out" and base in ARRAYS
+        st["count"] = ARRAYS[base] if fixed else st["count"] + 1
+        st["slot"] += 1
+
+
 def case(full: str, params: list, single: int) -> list:
     """Return the lines of one case: the CALL of one C function."""
-    arr = "f" if single else "v"
-    outs = "outf" if single else "out8"
+    st = {"single": single, "arr": "f" if single else "v", "outs": "outf" if single else "out8",
+          "call": [], "offset": 1, "slot": 1, "nsz": 0, "count": 0, "size_out": False,
+          "lines": []}
     base = full.removesuffix("_f32")
-    call, offset, slot, nsz, count, size_out = [], 1, 1, 0, 0, False
-    lines = []
     for ctype, arg, pointer in params:
-        if arg == "data_len":
-            call.append("by value dlen")
-        elif arg == "data":
-            call.append("DATA")
-        elif arg == "cov":
-            call.append(f"by reference {arr}({offset})")
-            offset += 9
-        elif not pointer and ctype == "size_t":
-            nsz += 1
-            lines.append(f"        move v({offset}) to sz({nsz})")
-            call.append(f"by value sz({nsz})")
-            offset += 1
-        elif not pointer:
-            call.append(f"by value {'fdv' if single else 'v'}({offset})")
-            offset += 1
-        elif ctype == "size_t":
-            call.append("by reference outz")
-            count, size_out = 1, True
-        elif ctype in STRUCTS:
-            call.append(f"by reference {outs}(1)")
-            count = STRUCTS[ctype]
+        if pointer and arg != "data" and arg != "cov":
+            output_arg(st, ctype, arg, base)
         else:
-            call.append(f"by reference {outs}({slot})")
-            count = ARRAYS[base] if arg == "out" and base in ARRAYS else count + 1
-            slot += 1
-    lines.extend((data_line(call, arr, offset), f'        call "rm_extreme_{full}" using'))
+            input_arg(st, ctype, arg)
+    lines, call, count = st["lines"], st["call"], st["count"]
+    lines.extend((data_line(call, st["arr"], st["offset"]),
+                  f'        call "rm_extreme_{full}" using'))
     lines += [f"            {c}" for c in call]
     lines += ["            by reference rm-extreme-error-detail", "            returning l-status",
               "        end-call", f"        move {count} to l-n"]
-    return lines + store_lines(count, outs, size_out=size_out)
+    return lines + store_lines(count, st["outs"], size_out=st["size_out"])
 
 
 def dispatcher(funcs: list) -> str:
