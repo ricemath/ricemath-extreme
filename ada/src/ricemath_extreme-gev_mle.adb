@@ -205,7 +205,9 @@ is
       Theta, Weights, D, Next      : Vec;
       Cur, Trial                   : Point;
       Dir_Ok, Is_Newton, Accepted  : Boolean;
-      Slack, Size, Norm            : Real;
+      Slack, Size, Norm, Prev_Size : Real;
+      Consecutive                  : Natural := 0;
+      Full                         : Boolean;
       Pw_Fit                       : Pw.Fit_Result;
    begin
       if N < 3 then
@@ -262,6 +264,7 @@ is
             Failure => No_Value_Error ("start outside parameter space"));
       end if;
 
+      Prev_Size := Real'Last;
       for Step in 1 .. 100 loop
          Direction (Cur.H, Cur.G, D, Dir_Ok);
          Is_Newton := Dir_Ok and then Dot (D, Cur.G) > 0.0;
@@ -271,11 +274,13 @@ is
          end if;
          Slack := 8.0 * M.Epsilon * (1.0 + abs Cur.V);
          Accepted := False;
+         Full := False;
          for Halves in 0 .. 60 loop
             Next := [for I in Dim => Theta (I) + D (I)];
             Trial := Evaluate (Data, Next);
             if Trial.Ok and then Trial.V >= Cur.V - Slack then
                Accepted := True;
+               Full := Halves = 0;
                exit;
             end if;
             D := [for I in Dim => D (I) * 0.5];
@@ -291,9 +296,16 @@ is
               Real'Max
                 (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
          end loop;
+         if Is_Newton and then Full then
+            Consecutive := Consecutive + 1;
+         else
+            Consecutive := 0;
+         end if;
          Theta := Next;
          Cur := Trial;
-         if Size <= M.Sqrt (M.Epsilon) then
+         if Size <= 4.0 * M.Epsilon
+           or else (Consecutive >= 4 and then Size >= 0.5 * Prev_Size)
+         then
             declare
                Loc   : constant Real := Theta (1);
                Scale : constant Real := M.Exp (Theta (2));
@@ -311,6 +323,7 @@ is
                return (Ok => True, Value => (Loc, Scale, Shape));
             end;
          end if;
+         Prev_Size := Size;
       end loop;
       return
         (Ok => False, Failure => No_Convergence_Error ("100 Newton steps"));
