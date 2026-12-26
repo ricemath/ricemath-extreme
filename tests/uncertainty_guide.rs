@@ -27,7 +27,9 @@ fn on_page(text: &str) {
     // The printed text is in a block of the page, after a line with `output`.
     let blocks: Vec<&str> = PAGE.split("```").collect();
     assert!(
-        blocks.iter().any(|b| b.starts_with("text\n") && b[5..].trim_end() == text),
+        blocks
+            .iter()
+            .any(|b| b.starts_with("text\n") && b[5..].trim_end() == text),
         "output not on the page: {text}"
     );
 }
