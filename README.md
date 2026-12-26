@@ -120,7 +120,7 @@ bad input period: must be finite and greater than 1
 
 ## Functions
 
-<!-- bibliography -->Sources: 19 of 57 listed functions are complete and 38 are in the gap list; see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->
+<!-- bibliography -->Sources: 15 of 53 listed functions are complete and 38 are in the gap list; see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->
 
 ### Guides by task
 
@@ -1417,6 +1417,8 @@ The formulas come from the mathematical definitions of the GEV and GPD distribut
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-extreme/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-extreme/blob/main/NOTICE) for third-party material.
 
 ## Numbers with an uncertainty
+
+The `Measured` type is shared by the ricemath libraries: it is the type `Measured` of the crate `ricemath-core` (`num_core::measured`), so a measured value of one library goes into a `_u` function of another.
 
 Use this section only if you know how sure each input is. The plain call above does not change. The uncertain call takes one `Measured` number (value, `std_dev`) for each input, in the same order. The value of the result is the same.
 

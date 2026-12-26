@@ -20,7 +20,8 @@ mod private {
 /// Range: `f32` or `f64` only. Unit: not applicable (the unit is that of each argument).
 /// Errors: not applicable. Provenance: design point C1 of `PLAN.md`; IEEE 754 binary32/binary64 values of `core`.
 pub trait Float:
-    Copy
+    num_core::measured::MeasuredFloat
+    + Copy
     + Debug
     + Display
     + PartialOrd

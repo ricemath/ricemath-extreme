@@ -57,7 +57,7 @@ fn lift<T: Float, const N: usize>(f: Field<T>) -> Result<Propagated<T, N>, Unava
 }
 
 fn measured<T: Float>(m: RmMeasured<T>, params: &[&str]) -> Result<Measured<T>, Fault> {
-    Measured::new(m.value, m.std_dev).map_err(|e| fault_u(e, params))
+    Measured::new(m.value, m.std_dev).map_err(|e| fault_u(e.into(), params))
 }
 
 fn conv_one_u<T: Float, const N: usize>(

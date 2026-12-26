@@ -26,6 +26,9 @@ workspace = true
 
 # Its own workspace (the root workspace excludes python/pyo3). Copies of the lint tables of the
 # root Cargo.toml (lint standard v1); keep them equal.
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [workspace]
 
 [workspace.lints.rust]

@@ -107,3 +107,7 @@ For JavaScript, Perl and MATLAB, the inputs count as independent.
 ## Which functions
 
 See [the function reference](../pages/functions.md): each function says if it has an uncertain form, when it warns and when an output is unavailable.
+
+## One type for all ricemath libraries
+
+The `Measured` type is shared by the ricemath libraries: it is the type `Measured` of the crate `ricemath-core` (`num_core::measured`), so a measured value of one library goes into a `_u` function of another.

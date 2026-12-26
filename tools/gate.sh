@@ -99,6 +99,10 @@ done
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
 
+step "shared number crate copy matches vendor/generated/num-core/SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 
@@ -290,6 +294,8 @@ import sys
 import tarfile
 import tempfile
 
+# Uses the local ricemath-core until 0.1.3 is on crates.io; this goes away then.
+LOCAL_CORE_PATCH = 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
 repo = sys.argv[1]
 
 
@@ -300,7 +306,8 @@ def stop(message):
 for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-extreme-*.crate")):
     os.remove(old)
 result = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    # Uses the local ricemath-core until 0.1.3 is on crates.io; this goes away then.
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", LOCAL_CORE_PATCH],
     cwd=repo, capture_output=True, text=True, check=False,
 )
 if result.returncode != 0:
@@ -320,6 +327,9 @@ try:
     unpacked = glob.glob(os.path.join(work, "ricemath-extreme-*"))
     if len(unpacked) != 1:
         stop("the crate holds no single package folder")
+    # The unpacked folder gets the same local copy of ricemath-core as the package step used.
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(unpacked[0], "vendor", "generated", "num-core"))
     bindir = os.path.join(work, "bin")
     os.mkdir(bindir)
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
@@ -339,7 +349,7 @@ try:
         if key in os.environ:
             env[key] = os.environ[key]
     run = subprocess.run(
-        [os.path.join(bindir, "cargo"), "test", "--offline"],
+        [os.path.join(bindir, "cargo"), "test", "--offline", "--config", LOCAL_CORE_PATCH],
         cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
     )
     output = run.stdout + run.stderr
@@ -623,6 +633,7 @@ else
   command -v maturin >/dev/null 2>&1 || fail "required program maturin (source package build) is missing"
   (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out)
 fi
+python3 -I tools/python/add_core_to_sdist.py target/sdist-out || fail "the checked copy of ricemath-core could not be added to the source package"
 python3 -I tools/python/check_sdist.py target/sdist-out || fail "the source package has wrong content"
 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/target/sdist-build" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 cargo check --offline ${J:-} --manifest-path python/pyo3/Cargo.toml --target-dir "$PWD/target/pyo3" --no-default-features --features free-threaded
