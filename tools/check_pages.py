@@ -150,7 +150,8 @@ def check_guide(root: pathlib.Path) -> list[str]:
     if len(heads) < 2 or heads[1] != "## Without uncertainty nothing changes":
         errs.append(f"{GUIDE}: the second section is not 'Without uncertainty nothing changes'")
     index = root / "docs/guide/index.md"
-    if index.is_file() and "numbers-with-an-uncertainty.md" not in index.read_text(encoding="utf-8"):
+    linked = index.is_file() and "numbers-with-an-uncertainty.md" in index.read_text(encoding="utf-8")
+    if index.is_file() and not linked:
         errs.append("docs/guide/index.md: no link to the uncertainty guide")
     return errs
 
