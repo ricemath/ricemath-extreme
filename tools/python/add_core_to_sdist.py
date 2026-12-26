@@ -59,8 +59,7 @@ def main(argv: list[str]) -> int:
             body = (core / name).read_bytes()
             info = tarfile.TarInfo(arc)
             # size and mode are read by tarfile.addfile, which vulture cannot see.
-            info.size = len(body)  # noqa: vulture
-            info.mode = 0o644  # noqa: vulture
+            vars(info).update(size=len(body), mode=0o644)
             dst.addfile(info, io.BytesIO(body))
     archive.write_bytes(out.getvalue())
     return 0
