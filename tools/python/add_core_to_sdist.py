@@ -1,9 +1,10 @@
 """Add the checked copy of ricemath-core to the source package.
 
-The pyo3 crate patches ricemath-core to vendor/generated/num-core (python/pyo3/Cargo.toml). Maturin
-follows path dependencies, not patch entries, and refuses ".." in include patterns, so the folder is
-missing from the package. This tool copies each file of the folder listed in SNAPSHOT (plus SNAPSHOT)
-into the one .tar.gz of the folder given. Remove it when ricemath-core is used from the registry.
+The pyo3 crate patches ricemath-core to vendor/generated/num-core (python/pyo3/Cargo.toml).
+Maturin follows path dependencies, not patch entries, and refuses ".." in include patterns, so
+the folder is missing from the package. This tool copies each file of the folder listed in SNAPSHOT
+(plus SNAPSHOT) into the one .tar.gz of the folder given. Remove it when ricemath-core is used from
+the registry.
 
 Usage: add_core_to_sdist.py <folder with the .tar.gz> [core folder]
 """
