@@ -50,7 +50,7 @@ fn moments_from_gamma_formulas() {
     // Gumbel limit: pi^2/6 scale^2, mean loc + EULER scale.
     close(
         gev_variance(0.0_f64, 1.0, 0.0).unwrap(),
-        std::f64::consts::PI.powi(2) / 6.0,
+        core::f64::consts::PI.powi(2) / 6.0,
         1e-14,
     );
     close(
@@ -99,7 +99,7 @@ fn sample_weights_are_the_unbiased_ones() {
     let b1: f64 = x
         .iter()
         .enumerate()
-        .map(|(i, v)| i as f64 / (n - 1.0) * v)
+        .map(|(i, v)| f64::from(u8::try_from(i).unwrap()) / (n - 1.0) * v)
         .sum::<f64>()
         / n;
     let l = sample_l_moments(&x).unwrap();
@@ -232,7 +232,7 @@ fn runs_and_hill_definitions() {
     // k = 2: u = 2; mean of ln(8/2), ln(4/2).
     close(
         hill_estimator(&x, 2).unwrap(),
-        (4f64.ln() + 2f64.ln()) / 2.0,
+        f64::midpoint(4f64.ln(), 2f64.ln()),
         1e-14,
     );
 }
