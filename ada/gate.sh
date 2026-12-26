@@ -35,6 +35,10 @@ fi
 ADA_OBJ="$PWD/target/ada"
 ADA_X="-XRICEMATH_ADA_OBJ=$ADA_OBJ"
 GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
+# The installed AUnit (/usr/share/gpr/aunit.gpr) and gnatcheck (not on the default PATH).
+GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+export GPR_PROJECT_PATH
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 before=$(find ada -type f -print | LC_ALL=C sort)
 
 step "Ada: build with warnings as errors (ada/)"
@@ -52,7 +56,18 @@ fi
 step "Ada: gnatcheck"
 if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
 else
-  gnatcheck -P ada/ricemath_extreme.gpr "$ADA_X" --subdirs=check -rules -from=ada/gnatcheck.rules
+  gc_log="$(mktemp)"
+  gc_rc=0
+  gnatcheck -P ada/ricemath_extreme.gpr "$ADA_X" --subdirs=check -rules -from="$PWD/ada/gnatcheck.rules" >"$gc_log" 2>&1 || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    echo "gnatcheck exit code $gc_rc"
+    gc_out=$(find "$ADA_OBJ" -name gnatcheck.out -print 2>/dev/null | head -n 1)
+    if [ -n "$gc_out" ] && [ -s "$gc_out" ]; then cat "$gc_out"; fi
+    cat "$gc_log"
+    rm -f "$gc_log"
+    fail "gnatcheck exit code $gc_rc"
+  fi
+  rm -f "$gc_log"
 fi
 
 step "Ada: gnatprove level 2, silver, SPARK units"
@@ -68,7 +83,7 @@ else
   for d in /usr/share/gpr ${GPR_PROJECT_PATH//:/ }; do
     if [ -f "$d/aunit.gpr" ]; then aunit_found=1; fi
   done
-  if [ "$aunit_found" -eq 0 ]; then echo "SKIPPED: aunit"
+  if [ "$aunit_found" -eq 0 ]; then fail "AUnit (aunit.gpr) was not found; install AUnit (/usr/share/gpr/aunit.gpr)"
   else
     mkdir -p "$ADA_OBJ"
     cat > "$ADA_OBJ/tests.gpr" <<ADA_TEST_PROJECT
