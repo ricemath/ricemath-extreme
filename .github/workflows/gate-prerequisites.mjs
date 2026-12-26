@@ -264,7 +264,7 @@ if (process.argv[2] === '--wasm-types') {
   test('CI runs setup, prerequisites and gate with pinned actions', () => {
     const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
     assert.match(workflow, /^name: gate$/m);
-    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n/m);
     assert.match(workflow, /permissions:\n  contents: read/);
     assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
     assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
