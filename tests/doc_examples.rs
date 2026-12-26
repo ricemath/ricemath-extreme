@@ -294,6 +294,23 @@ fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
+fn readme_block_58() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_return_level;
+    let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+    println!("plain: {level:.4}");
+    Ok(())
+}
+
+#[rustfmt::skip]
+fn readme_block_59() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
+    let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
+    let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5),
+        m(2.0, 0.1), m(0.1, 0.02))?;
+    println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
+    Ok(())
+}
+
 type Example = fn() -> Result<(), ricemath_extreme::Error>;
 
 const README_EXAMPLES: &[(usize, Example)] = &[
@@ -326,6 +343,8 @@ const README_EXAMPLES: &[(usize, Example)] = &[
     (53, readme_block_53),
     (55, readme_block_55),
     (57, readme_block_57),
+    (58, readme_block_58),
+    (59, readme_block_59),
 ];
 
 // README-EXAMPLES-END
