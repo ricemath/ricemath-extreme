@@ -240,6 +240,24 @@ fn near_limit<const N: usize>(
     None
 }
 
+/// The last seam within 2 standard deviations and the number of such seams.
+fn near_seams<'a, const N: usize>(
+    seams: &'a [Option<Seam<N>>; 2],
+    sd: &[f64; N],
+    corr: Option<&[[f64; N]; N]>,
+) -> (Option<&'a Seam<N>>, usize) {
+    let mut near: Option<&Seam<N>> = None;
+    let mut count = 0;
+    for s in seams.iter().flatten() {
+        let sdw = variance_sd(&s.wgrad, sd, corr);
+        if sdw > 0.0 && s.w.abs() <= 2.0 * sdw {
+            near = Some(s);
+            count += 1;
+        }
+    }
+    (near, count)
+}
+
 fn run<T: Float, const N: usize>(
     names: &[&'static str; N],
     values: [T; N],
@@ -286,25 +304,12 @@ fn run<T: Float, const N: usize>(
             return Err(unavailable(no_slope(names[i])));
         }
     }
-    let mut g = e.g;
-    for gi in &mut g {
-        if !gi.is_finite() {
-            *gi = 0.0;
-        }
-    }
+    let g = e.g.map(|x| if x.is_finite() { x } else { 0.0 });
     if all_exact && !propagate {
         return Ok(out(0.0, &g, None));
     }
     let warning = near_limit(names, &v, &sd, &e.lim);
-    let mut near: Option<&Seam<N>> = None;
-    let mut count = 0;
-    for s in e.seams.iter().flatten() {
-        let sdw = variance_sd(&s.wgrad, &sd, corr);
-        if sdw > 0.0 && s.w.abs() <= 2.0 * sdw {
-            near = Some(s);
-            count += 1;
-        }
-    }
+    let (near, count) = near_seams(&e.seams, &sd, corr);
     if count > 1 {
         return Err(unavailable("two seams are within 2 standard deviations"));
     }
