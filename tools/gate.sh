@@ -294,6 +294,8 @@ import sys
 import tarfile
 import tempfile
 
+# Uses the local ricemath-core until 0.1.3 is on crates.io; this goes away then.
+LOCAL_CORE_PATCH = 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
 repo = sys.argv[1]
 
 
@@ -304,7 +306,8 @@ def stop(message):
 for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-extreme-*.crate")):
     os.remove(old)
 result = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    # Uses the local ricemath-core until 0.1.3 is on crates.io; this goes away then.
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", LOCAL_CORE_PATCH],
     cwd=repo, capture_output=True, text=True, check=False,
 )
 if result.returncode != 0:
@@ -324,6 +327,9 @@ try:
     unpacked = glob.glob(os.path.join(work, "ricemath-extreme-*"))
     if len(unpacked) != 1:
         stop("the crate holds no single package folder")
+    # The unpacked folder gets the same local copy of ricemath-core as the package step used.
+    shutil.copytree(os.path.join(repo, "vendor", "generated", "num-core"),
+                    os.path.join(unpacked[0], "vendor", "generated", "num-core"))
     bindir = os.path.join(work, "bin")
     os.mkdir(bindir)
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
@@ -343,7 +349,7 @@ try:
         if key in os.environ:
             env[key] = os.environ[key]
     run = subprocess.run(
-        [os.path.join(bindir, "cargo"), "test", "--offline"],
+        [os.path.join(bindir, "cargo"), "test", "--offline", "--config", LOCAL_CORE_PATCH],
         cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
     )
     output = run.stdout + run.stderr
