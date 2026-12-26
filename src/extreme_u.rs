@@ -7,13 +7,8 @@
 //! (f32 forms round once at the end). Seams and limits follow `docs/uncertainty-scope.md`.
 
 #![expect(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::too_many_lines,
-    reason = "fixed-size gradient arrays indexed below the const generic size, small loop counters, and exact comparisons at the ends of a support"
+    reason = "fixed-size gradient arrays and sd, v, lim arrays are indexed below the const generic size N; a get with an error path would add dead branches to about 38 sites"
 )]
 
 use crate::error::Error;
@@ -39,7 +34,7 @@ fn exprel_prime(v: f64) -> f64 {
         let mut c = [0.0_f64; 30];
         let mut fact = 1.0_f64;
         for (i, slot) in c.iter_mut().enumerate() {
-            let k = (i + 1) as f64;
+            let k = small(i + 1);
             fact *= k + 1.0;
             *slot = k / fact;
         }
@@ -60,7 +55,7 @@ fn exprel_second(v: f64) -> f64 {
         let mut c = [0.0_f64; 30];
         let mut fact = 1.0_f64;
         for (i, slot) in c.iter_mut().enumerate() {
-            let k = (i + 2) as f64;
+            let k = small(i + 2);
             fact = if i == 0 { 6.0 } else { fact * (k + 1.0) };
             *slot = k * (k - 1.0) / fact;
         }
@@ -100,9 +95,9 @@ fn digamma(mut y: f64) -> f64 {
         let mut binom = 1.0_f64; // C(m+1, 0)
         for (j, bj) in b.iter().enumerate().take(m) {
             s += binom * bj;
-            binom = binom * ((m + 1 - j) as f64) / ((j + 1) as f64);
+            binom = binom * small(m + 1 - j) / small(j + 1);
         }
-        b[m] = -s / ((m + 1) as f64);
+        b[m] = -s / small(m + 1);
     }
     let mut acc = 0.0;
     while y < 20.0 {
@@ -114,7 +109,7 @@ fn digamma(mut y: f64) -> f64 {
     let mut series = 0.0;
     for k in 1..=8 {
         term /= y2;
-        series += b[2 * k] / ((2 * k) as f64) * term;
+        series += b[2 * k] / small(2 * k) * term;
     }
     acc + libm::log(y) - 0.5 / y - series
 }
@@ -154,8 +149,8 @@ fn gamma_variance_ratio_prime(xi: f64) -> f64 {
     let mut acc = 0.0;
     for i in (0..58).rev() {
         // ZETA[i + 1] is zeta(n) with n = i + 3, the coefficient of xi^i.
-        let n = (i + 3) as f64;
-        let c = ZETA[i + 1] * (libm::ldexp(1.0, i as i32 + 3) - 2.0) * (n - 2.0) / n;
+        let n = small(i + 3);
+        let c = ZETA[i + 1] * (libm::ldexp(1.0, small_i32(i) + 3) - 2.0) * (n - 2.0) / n;
         acc = acc * xi + c;
     }
     acc
@@ -217,6 +212,52 @@ fn variance_sd<const N: usize>(g: &[f64; N], sd: &[f64; N], corr: Option<&[[f64;
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
 }
 
+/// Converts a small count (a loop index below 2^32) to f64 exactly.
+fn small(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap_or(u32::MAX))
+}
+
+/// Converts a small loop index to i32.
+fn small_i32(i: usize) -> i32 {
+    i32::try_from(i).unwrap_or(i32::MAX)
+}
+
+/// The warning for the first input whose 2-sigma range reaches a limit of its support.
+fn near_limit<const N: usize>(
+    names: &[&'static str; N],
+    v: &[f64; N],
+    sd: &[f64; N],
+    lim: &[(f64, f64); N],
+) -> Option<Warning> {
+    for i in 0..N {
+        if sd[i] > 0.0 && (v[i] - 2.0 * sd[i] <= lim[i].0 || v[i] + 2.0 * sd[i] >= lim[i].1) {
+            return Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
+        }
+    }
+    None
+}
+
+/// The last seam within 2 standard deviations and the number of such seams.
+fn near_seams<'a, const N: usize>(
+    seams: &'a [Option<Seam<N>>; 2],
+    sd: &[f64; N],
+    corr: Option<&[[f64; N]; N]>,
+) -> (Option<&'a Seam<N>>, usize) {
+    let mut near: Option<&Seam<N>> = None;
+    let mut count = 0;
+    for s in seams.iter().flatten() {
+        let sdw = variance_sd(&s.wgrad, sd, corr);
+        if sdw > 0.0 && s.w.abs() <= 2.0 * sdw {
+            near = Some(s);
+            count += 1;
+        }
+    }
+    (near, count)
+}
+
 fn run<T: Float, const N: usize>(
     names: &[&'static str; N],
     values: [T; N],
@@ -256,41 +297,21 @@ fn run<T: Float, const N: usize>(
             gradient,
         }
     };
-    let all_exact = sd.iter().all(|s| *s == 0.0);
+    let all_exact = sd
+        .iter()
+        .all(|s| s.partial_cmp(&0.0) == Some(core::cmp::Ordering::Equal));
     let e = eval(v);
     for i in 0..N {
         if !e.g[i].is_finite() && (propagate || sd[i] > 0.0) {
             return Err(unavailable(no_slope(names[i])));
         }
     }
-    let mut g = e.g;
-    for gi in &mut g {
-        if !gi.is_finite() {
-            *gi = 0.0;
-        }
-    }
+    let g = e.g.map(|x| if x.is_finite() { x } else { 0.0 });
     if all_exact && !propagate {
         return Ok(out(0.0, &g, None));
     }
-    let mut warning = None;
-    for i in 0..N {
-        if sd[i] > 0.0 && (v[i] - 2.0 * sd[i] <= e.lim[i].0 || v[i] + 2.0 * sd[i] >= e.lim[i].1) {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: names[i],
-            });
-            break;
-        }
-    }
-    let mut near: Option<&Seam<N>> = None;
-    let mut count = 0;
-    for s in e.seams.iter().flatten() {
-        let sdw = variance_sd(&s.wgrad, &sd, corr);
-        if sdw > 0.0 && s.w.abs() <= 2.0 * sdw {
-            near = Some(s);
-            count += 1;
-        }
-    }
+    let warning = near_limit(names, &v, &sd, &e.lim);
+    let (near, count) = near_seams(&e.seams, &sd, corr);
     if count > 1 {
         return Err(unavailable("two seams are within 2 standard deviations"));
     }
@@ -403,7 +424,7 @@ fn edge_slope_zero(kind: Kind, xi: f64) -> bool {
 fn edge_step(kind: Kind, xi: f64, sc: f64) -> f64 {
     match kind {
         Kind::Pdf if xi > -1.0 => 0.0,
-        Kind::Pdf if xi == -1.0 => 1.0 / sc,
+        Kind::Pdf if xi >= -1.0 => 1.0 / sc,
         Kind::Cdf | Kind::Sf => 0.0,
         _ => f64::INFINITY,
     }
@@ -488,7 +509,7 @@ fn dist_eval(kind: Kind, is_gpd: bool, v: [f64; 4]) -> Eval<4> {
 fn end_slope_p(xi: f64, sc: f64, at_zero: bool) -> f64 {
     if at_zero || xi > -1.0 {
         f64::INFINITY
-    } else if xi == -1.0 {
+    } else if xi >= -1.0 {
         sc
     } else {
         0.0
@@ -499,10 +520,11 @@ fn quantile_eval(is_gpd: bool, v: [f64; 4]) -> Eval<4> {
     let [p, loc, sc, xi] = v;
     let _ = loc;
     let lim = [(0.0, 1.0), NO_LIM, POS_LIM, NO_LIM];
+    // The plain function has already checked that `p` is in 0 to 1.
     let at_end = if is_gpd {
-        p == 1.0
+        p >= 1.0
     } else {
-        p == 0.0 || p == 1.0
+        p <= 0.0 || p >= 1.0
     };
     let g = if at_end {
         [
