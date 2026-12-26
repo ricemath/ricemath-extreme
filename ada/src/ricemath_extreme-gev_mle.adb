@@ -208,6 +208,12 @@ is
 
    type Newton_Status is (Fit_Ok, Fit_No_Convergence, Fit_Invalid);
 
+   function Step_Size (D, Weights, Theta : Vec) return Real;
+   function Theta_Finite (Theta : Vec) return Boolean;
+   function Variance (Data : Real_Array; Mean : Real) return Real;
+   function Valid_Start (Data : Real_Array; Theta : in out Vec) return Boolean;
+   function Finish (Loc, Log_Scale, Shape : Real) return Fit_Result;
+
    --  Largest scaled step, as the stop test of Newton_Max uses it.
    function Step_Size (D, Weights, Theta : Vec) return Real is
       Size : Real := 0.0;
