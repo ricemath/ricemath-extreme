@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
 
+## Tests, not released yet
+
+- The committed-output test now shows the exit code and stderr of a failed `git` call. It prints a `NOT-RUN:` line with the reason when it is skipped, and `tools/gate.sh` fails on that line.
+
 ## Ada, not released yet
 
 - Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`), and `Gev_Fit_Mle` (package `Ricemath_Extreme.Gev_Mle`), with replay tests in `ada/tests/extreme_fit_tests.adb`.
