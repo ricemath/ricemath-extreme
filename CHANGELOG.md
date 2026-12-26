@@ -17,6 +17,7 @@ This file lists what is new in each release, newest first.
 
 ## Ada, not released yet
 
+- The Ada gate now puts `$HOME/.local/opt/gnatcheck/gate-bin` on PATH when it exists, so gnatcheck runs instead of printing `SKIPPED: gnatcheck`. A gnatcheck exit code other than 0, or an unknown rule, makes the gate red. A missing AUnit, when gprbuild is found, is an error that names AUnit. The rule `Metrics_Cyclomatic_Complexity:20` is now spelled correctly, and `Newton_Max` and `Gev_Fit_Mle` use private helpers; results do not change.
 - Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`), and `Gev_Fit_Mle` (package `Ricemath_Extreme.Gev_Mle`), with replay tests in `ada/tests/extreme_fit_tests.adb`.
 - Added `Gev_Return_Level_Interval`, `Gev_Return_Level_Variance`, `Gpd_Profile_Log_Likelihood`, `Gpd_Return_Level_Interval`, `Gpd_Return_Level_Variance`, and `Gpd_Shape_Profile_Interval` to `Ricemath_Extreme` with replay tests.
 
