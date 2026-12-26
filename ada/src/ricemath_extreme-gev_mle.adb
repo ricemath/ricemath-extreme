@@ -208,6 +208,60 @@ is
 
    type Newton_Status is (Fit_Ok, Fit_No_Convergence, Fit_Invalid);
 
+   --  Largest scaled step, as the stop test of Newton_Max uses it.
+   function Step_Size (D, Weights, Theta : Vec) return Real is
+      Size : Real := 0.0;
+   begin
+      for I in Dim loop
+         Size :=
+           Real'Max
+             (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
+      end loop;
+      return Size;
+   end Step_Size;
+
+   --  True when the three estimated parameters are finite.
+   function Theta_Finite (Theta : Vec) return Boolean
+   is (M.Is_Finite (Theta (1))
+       and then M.Is_Finite (M.Exp (Theta (2)))
+       and then M.Is_Finite (Theta (3)));
+
+   --  Sum of squared deviations over N, in the order of the data.
+   function Variance (Data : Real_Array; Mean : Real) return Real is
+      Sum2 : Real := 0.0;
+   begin
+      for I in Data'Range loop
+         Sum2 := Sum2 + (Data (I) - Mean)**2;
+      end loop;
+      return Sum2 / Real (Data'Length);
+   end Variance;
+
+   --  A start whose likelihood is not valid takes shape 0; False when it is
+   --  still not valid.
+   function Valid_Start (Data : Real_Array; Theta : in out Vec) return Boolean
+   is
+   begin
+      if not Evaluate (Data, Theta, 0.0, 1.0, False).Ok then
+         Theta (3) := 0.0;
+      end if;
+      return Evaluate (Data, Theta, 0.0, 1.0, False).Ok;
+   end Valid_Start;
+
+   --  The final checks and the result record.
+   function Finish (Loc, Log_Scale, Shape : Real) return Fit_Result is
+      Scale : constant Real := M.Exp (Log_Scale);
+   begin
+      if not M.Is_Finite (Loc)
+        or else not M.Is_Finite (Scale)
+        or else Scale <= 0.0
+        or else not M.Is_Finite (Shape)
+      then
+         return
+           (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
+      end if;
+      return (Ok => True, Value => (Loc, Scale, Shape));
+   end Finish;
+
    procedure Newton_Max
      (Data        : Real_Array;
       Shift, Unit : Real;
@@ -265,12 +319,7 @@ is
             Status := Fit_No_Convergence;
             return;
          end if;
-         Size := 0.0;
-         for I in Dim loop
-            Size :=
-              Real'Max
-                (Size, abs D (I) / (Weights (I) * M.Max (1.0, abs Theta (I))));
-         end loop;
+         Size := Step_Size (D, Weights, Theta);
          if Is_Newton and then Full then
             Consecutive := Consecutive + 1;
          else
@@ -281,10 +330,7 @@ is
          if Size <= 4.0 * M.Epsilon
            or else (Consecutive >= 4 and then Size >= 0.5 * Prev_Size)
          then
-            if not M.Is_Finite (Theta (1))
-              or else not M.Is_Finite (M.Exp (Theta (2)))
-              or else not M.Is_Finite (Theta (3))
-            then
+            if not Theta_Finite (Theta) then
                Status := Fit_Invalid;
             else
                Status := Fit_Ok;
@@ -303,7 +349,7 @@ is
       N                                        : constant Natural :=
         Data'Length;
       Sorted                                   : Boolean := True;
-      Sum, Sum2, Mean, Var, Scale0             : Real := 0.0;
+      Sum, Mean, Var, Scale0                   : Real := 0.0;
       Theta, Weights, Restart_Start, Fit, Fit2 : Vec;
       Status, Status2                          : Newton_Status;
       Loc, Log_Scale, Shape                    : Real;
@@ -327,10 +373,7 @@ is
          return (Ok => False, Failure => No_Value_Error ("constant data"));
       end if;
       Mean := Sum / Real (N);
-      for I in Data'Range loop
-         Sum2 := Sum2 + (Data (I) - Mean)**2;
-      end loop;
-      Var := Sum2 / Real (N);
+      Var := Variance (Data, Mean);
 
       if Sorted then
          Pw_Fit := Pw.Gev_Fit_Pwm (Pw.Data_Array (Data));
@@ -355,10 +398,7 @@ is
             Failure => No_Value_Error ("nonfinite starting scale"));
       end if;
       --  A start whose likelihood is not valid takes shape 0.
-      if not Evaluate (Data, Theta, 0.0, 1.0, False).Ok then
-         Theta (3) := 0.0;
-      end if;
-      if not Evaluate (Data, Theta, 0.0, 1.0, False).Ok then
+      if not Valid_Start (Data, Theta) then
          return
            (Ok      => False,
             Failure => No_Value_Error ("start outside parameter space"));
@@ -413,18 +453,6 @@ is
             Log_Scale := M.Ln (Scale0) + Fit2 (2);
             Shape := Fit2 (3);
       end case;
-      declare
-         Scale : constant Real := M.Exp (Log_Scale);
-      begin
-         if not M.Is_Finite (Loc)
-           or else not M.Is_Finite (Scale)
-           or else Scale <= 0.0
-           or else not M.Is_Finite (Shape)
-         then
-            return
-              (Ok => False, Failure => No_Value_Error ("nonfinite estimate"));
-         end if;
-         return (Ok => True, Value => (Loc, Scale, Shape));
-      end;
+      return Finish (Loc, Log_Scale, Shape);
    end Gev_Fit_Mle;
 end Ricemath_Extreme.Gev_Mle;
