@@ -1709,6 +1709,18 @@ A Go result is not bit-identical to the Rust result. The functions of Go's `math
 
 The Go tests compare each result with independent reference values from a high-precision calculation. Every result is within the tolerance of its reference row. The bounds are the same as the bounds of the Rust tests. The largest error that each row allows is a small multiple of the machine epsilon of the number type, times the scale of the value.
 
+## Numbers with an uncertainty
+
+Use this section only if you know how sure each input is. The plain call does not change. The call with the suffix `U` takes one `Measured` (value, `StdDev`) for each input, in the same order, and gives the same value with its `StdDev`.
+
+```go
+plain, _ := GevReturnLevel(100.0, 10.0, 2.0, 0.1)
+r, _ := GevReturnLevelU(Exact(100), Measured{10, 0.5}, Measured{2, 0.1}, Measured{0.1, 0.02})
+fmt.Printf("%.4f and %.4f +/- %.4f\n", plain, r.Value, r.StdDev)
+```
+
+See the [guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-extreme/blob/main/CHANGELOG.md).

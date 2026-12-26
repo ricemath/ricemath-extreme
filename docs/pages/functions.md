@@ -96,6 +96,10 @@ The answer is 21.6820 in the unit of your data. A yearly maximum passes this lev
 - **Check a fit.** Compare the L-moments of the curve ([gev_l_moments](#gev_l_moments), [gpd_l_moments](#gpd_l_moments)) with the L-moments of your data. For a GPD, compare [gpd_mean_excess](#gpd_mean_excess) with [mean_excess](#mean_excess).
 - **Use instead of:** [gev_return_level](#gev_return_level) instead of [gev_quantile](#gev_quantile) when you think in return periods and not in probabilities. [gev_sf](#gev_sf) instead of `1 - gev_cdf` for very small chances.
 
+## Numbers with an uncertainty
+
+The plain functions take plain numbers. Each function below that has an uncertain form says so in its **Uncertain form** line. How to use it is in [the guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## GEV distribution
 
 These functions work on the curve for block maxima, such as the highest level of each year. The shape number changes the form of the curve a lot, as the drawing shows.
@@ -126,6 +130,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Sources:** no outside source. Method: docs/methods/gev.md#gev_pdf.
 
+**Uncertain form:** [gev_pdf_u](#gev_pdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0). An output is unavailable, with the reason, near a jump: at the edge of the support, where the density drops or grows without limit.
+
 ### gev_ln_pdf
 
 **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
@@ -147,6 +153,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 **Method:** Takes the log of the GEV density in one step, so no precision is lost.
 
 **Sources:** no outside source. Method: docs/methods/gev.md#gev_ln_pdf.
+
+**Uncertain form:** [gev_ln_pdf_u](#gev_ln_pdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0). An output is unavailable, with the reason, near a jump: at the edge of the support, where the log density is not defined.
 
 ### gev_cdf
 
@@ -170,6 +178,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Sources:** no outside source. Method: docs/methods/gev.md#gev_cdf.
 
+**Uncertain form:** [gev_cdf_u](#gev_cdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0 or near the edge of the support). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gev_sf
 
 **In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
@@ -192,6 +202,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 
 **Sources:** no outside source. Method: docs/methods/gev.md#gev_sf.
 
+**Uncertain form:** [gev_sf_u](#gev_sf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0 or near the edge of the support). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gev_quantile
 
 **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
@@ -213,6 +225,8 @@ The three curves use `loc` 0 and `scale` 1. The curves come from the GEV density
 **Method:** Inverts the GEV cumulative formula.
 
 **Sources:** no outside source. Method: docs/methods/gev.md#gev_quantile.
+
+**Uncertain form:** [gev_quantile_u](#gev_quantile_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `p` between 0 and 1) or when a corner is near (a nominal point near the join at shape 0 (GEV: also near `p = exp(-1)`)). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ## GPD distribution
 
@@ -240,6 +254,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Sources:** no outside source. Method: docs/methods/gpd.md#gpd_pdf.
 
+**Uncertain form:** [gpd_pdf_u](#gpd_pdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0). An output is unavailable, with the reason, near a jump: at the edge of the support, where the density drops or grows without limit.
+
 ### gpd_ln_pdf
 
 **In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
@@ -261,6 +277,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 **Method:** Takes the log of the GPD density in one step.
 
 **Sources:** no outside source. Method: docs/methods/gpd.md#gpd_ln_pdf.
+
+**Uncertain form:** [gpd_ln_pdf_u](#gpd_ln_pdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0). An output is unavailable, with the reason, near a jump: at the edge of the support, where the log density is not defined.
 
 ### gpd_cdf
 
@@ -284,6 +302,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Sources:** no outside source. Method: docs/methods/gpd.md#gpd_cdf.
 
+**Uncertain form:** [gpd_cdf_u](#gpd_cdf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0 or near the edge of the support). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gpd_sf
 
 **In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
@@ -306,6 +326,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 
 **Sources:** no outside source. Method: docs/methods/gpd.md#gpd_sf.
 
+**Uncertain form:** [gpd_sf_u](#gpd_sf_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0) or when a corner is near (a nominal point near the join at shape 0 or near the edge of the support). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gpd_quantile
 
 **In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
@@ -327,6 +349,8 @@ These functions work on the excesses above a threshold. Here `loc` is the thresh
 **Method:** Inverts the GPD cumulative formula.
 
 **Sources:** no outside source. Method: docs/methods/gpd.md#gpd_quantile.
+
+**Uncertain form:** [gpd_quantile_u](#gpd_quantile_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `p` between 0 and 1) or when a corner is near (a nominal point near the join at shape 0 (GEV: also near `p = exp(-1)`)). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ## Means and variances
 
@@ -353,6 +377,8 @@ These functions tell you the average and the spread of a curve that you already 
 
 **Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gev_mean. The source is not checked yet.
 
+**Uncertain form:** [gev_mean_u](#gev_mean_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1) or when a corner is near (a nominal point near `shape = 0` (GEV)). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gev_variance
 
 **In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
@@ -373,6 +399,8 @@ These functions tell you the average and the spread of a curve that you already 
 **Method:** Evaluates the closed formula for the GEV variance, which uses the gamma function.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gev_variance. The source is not checked yet.
+
+**Uncertain form:** [gev_variance_u](#gev_variance_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1/2) or when a corner is near (a nominal point near `shape = 0` (GEV)). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ### gpd_mean
 
@@ -395,6 +423,8 @@ These functions tell you the average and the spread of a curve that you already 
 
 **Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gpd_mean. The source is not checked yet.
 
+**Uncertain form:** [gpd_mean_u](#gpd_mean_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1) or when a corner is near (none beyond the input limits). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gpd_variance
 
 **In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
@@ -415,6 +445,8 @@ These functions tell you the average and the spread of a curve that you already 
 **Method:** Evaluates the closed formula for the GPD variance.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/moments.md#gpd_variance. The source is not checked yet.
+
+**Uncertain form:** [gpd_variance_u](#gpd_variance_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1/2) or when a corner is near (none beyond the input limits). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ## L-moments
 
@@ -441,6 +473,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 
 **Sources:** hosking1990 (read: none). Method: docs/methods/lmoments.md#gev_l_moments. The source is not checked yet.
 
+**Uncertain form:** [gev_l_moments_u](#gev_l_moments_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1) or when a corner is near (a nominal point near `shape = 0` (GEV)). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gpd_l_moments
 
 **In plain words:** Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
@@ -462,6 +496,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 
 **Sources:** hosking1990 (read: none). Method: docs/methods/lmoments.md#gpd_l_moments. The source is not checked yet.
 
+**Uncertain form:** [gpd_l_moments_u](#gpd_l_moments_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0 and `shape` below 1) or when a corner is near (none beyond the input limits). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### sample_l_moments
 
 **In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
@@ -480,6 +516,8 @@ L-moments are a few numbers that sum up a curve or a sample. The result has four
 **Method:** Computes the sample L-moments from weighted sums of the sorted data.
 
 **Sources:** hosking1990 (read: none). Method: docs/methods/sample.md#sample_l_moments. The source is not checked yet.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ## Fitting a curve to data
 
@@ -504,6 +542,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **Sources:** hosking1985 (read: none). Method: docs/methods/pwm_fit.md#gev_fit_pwm. The source is not checked yet.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### gpd_fit_pwm
 
 **In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
@@ -524,6 +564,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 
 **Sources:** hosking1987 (read: none). Method: docs/methods/pwm_fit.md#gpd_fit_pwm. The source is not checked yet.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### gev_fit_mle
 
 **In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
@@ -542,6 +584,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 **Method:** Maximum likelihood, with a numerical search.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/gev_mle.md#gev_fit_mle. The source is not checked yet.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ### gpd_fit_mle
 
@@ -562,6 +606,8 @@ These functions find the `loc`, `scale` and `shape` that suit your data. The res
 **Method:** Maximum likelihood, with a numerical search.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/gpd_mle.md#gpd_fit_mle. The source is not checked yet.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ## Log-likelihood scores
 
@@ -589,6 +635,8 @@ A log-likelihood is a score of how well a curve fits your data. Use it to compar
 
 **Sources:** no outside source. Method: docs/methods/likelihood.md#gev_log_likelihood.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### gpd_log_likelihood
 
 **In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
@@ -610,6 +658,8 @@ A log-likelihood is a score of how well a curve fits your data. Use it to compar
 **Method:** Adds up the log density of each value.
 
 **Sources:** no outside source. Method: docs/methods/likelihood.md#gpd_log_likelihood.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 ## Return levels
 
@@ -641,6 +691,8 @@ The curve is the one of the example at the top of the page. The tail area is dra
 
 **Sources:** coles2001 (read: none). Method: docs/methods/return_level.md#gev_return_level. The source is not checked yet.
 
+**Uncertain form:** [gev_return_level_u](#gev_return_level_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0, `period` above 1 for GEV (`period * rate` at least 1 for GPD)) or when a corner is near (a nominal point near the join at shape 0 or near the point where the level equals `loc`). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
+
 ### gpd_return_level
 
 **In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
@@ -663,6 +715,8 @@ The curve is the one of the example at the top of the page. The tail area is dra
 **Method:** Evaluates the GPD quantile for the chance `1 / (period * rate)`.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/return_level.md#gpd_return_level. The source is not checked yet.
+
+**Uncertain form:** [gpd_return_level_u](#gpd_return_level_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0, `period` above 1 for GEV (`period * rate` at least 1 for GPD)) or when a corner is near (a nominal point near the join at shape 0 or near the point where the level equals `loc`). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ## Mean excess
 
@@ -688,6 +742,8 @@ The mean excess helps you to choose a threshold.
 
 **Sources:** no outside source. Method: docs/methods/threshold.md#mean_excess.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 ### gpd_mean_excess
 
 **In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
@@ -709,6 +765,8 @@ The mean excess helps you to choose a threshold.
 **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
 
 **Sources:** coles2001 (read: none). Method: docs/methods/threshold.md#gpd_mean_excess. The source is not checked yet.
+
+**Uncertain form:** [gpd_mean_excess_u](#gpd_mean_excess_u) takes one measured number (value, `std_dev`) for each input, in the order above. A `near_limit` warning names an input when its value plus or minus 2 `std_dev` leaves its range (`scale` above 0, `shape` below 1, `level` at least `threshold`) or when a corner is near (none beyond the input limits). An output is unavailable, with the reason, near a jump: none: the seams of this function are corners or limits of the input.
 
 ## Numbers with an uncertainty
 

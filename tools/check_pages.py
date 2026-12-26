@@ -136,9 +136,29 @@ def page_files(root: pathlib.Path) -> list[str]:
     return [f for f in files if (root / f).is_file()]
 
 
+GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
+
+
+def check_guide(root: pathlib.Path) -> list[str]:
+    """Return the faults of the uncertainty guide page, when it exists."""
+    path = root / GUIDE
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8")
+    heads = [h for h in text.splitlines() if h.startswith("## ")]
+    errs = [f"{GUIDE}: banned text '{w}'" for w in BANNED if w in text]
+    if len(heads) < 2 or heads[1] != "## Without uncertainty nothing changes":
+        errs.append(f"{GUIDE}: the second section is not 'Without uncertainty nothing changes'")
+    index = root / "docs/guide/index.md"
+    text = index.read_text(encoding="utf-8") if index.is_file() else None
+    if text is not None and "numbers-with-an-uncertainty.md" not in text:
+        errs.append("docs/guide/index.md: no link to the uncertainty guide")
+    return errs
+
+
 def run(root: pathlib.Path) -> list[str]:
     """Return all faults of the repository at `root`."""
-    errs, ref = check_reference(root), reference(root)
+    errs, ref = check_reference(root) + check_guide(root), reference(root)
     for rel in page_files(root):
         errs += check_page(rel, (root / rel).read_text(encoding="utf-8"), ref)
     return errs

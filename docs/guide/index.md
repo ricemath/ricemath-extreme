@@ -9,6 +9,7 @@ Find Rust functions for generalized extreme value (GEV) block maxima and general
 - [Compute means, variances, and sample or distribution L-moments](moments-and-l-moments.md): Summarize a distribution or sorted sample using moments and Hosking L-moments.
 - [Fit GEV and GPD parameters with PWM or maximum likelihood](fit-gev-gpd-parameters.md): Estimate parameters with Hosking probability-weighted moments (the L-moment method) or maximum likelihood.
 - [Compute mean excess to assess a threshold](mean-excess-for-threshold-selection.md): Compare sample mean residual life with a GPD mean-excess line.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a standard deviation and get the standard deviation of the result. Plain calls do not change.
 
 ## Which function do I need?
 

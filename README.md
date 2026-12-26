@@ -110,7 +110,7 @@ match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
     Err(Error::InvalidInput { name, reason }) => {
         println!("bad input {name}: {reason}");
     }
-    Err(error) => return Err(error),
+    Err(error) => return Err(error.into()),
 }
 ```
 
@@ -1415,6 +1415,34 @@ The formulas come from the mathematical definitions of the GEV and GPD distribut
 [PROVENANCE.md](https://github.com/ricemath/ricemath-extreme/blob/main/PROVENANCE.md) gives each source, its licence and what was read. The [specs](https://github.com/ricemath/ricemath-extreme/blob/main/spec) give the formulas.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-extreme/blob/main/Cargo.toml). See [NOTICE](https://github.com/ricemath/ricemath-extreme/blob/main/NOTICE) for third-party material.
+
+## Numbers with an uncertainty
+
+Use this section only if you know how sure each input is. The plain call above does not change. The uncertain call takes one `Measured` number (value, `std_dev`) for each input, in the same order. The value of the result is the same.
+
+```rust
+use ricemath_extreme::gev_return_level;
+let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+println!("plain: {level:.4}");
+```
+
+```text
+plain: 21.6820
+```
+
+```rust
+use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
+let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
+let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5),
+    m(2.0, 0.1), m(0.1, 0.02))?;
+println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
+```
+
+```text
+uncertain: 21.6820 +/- 0.9622
+```
+
+See the [guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, corners and correlated inputs.
 
 ## Release notes
 
