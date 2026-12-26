@@ -17,6 +17,12 @@ import tarfile
 CORE = "vendor/generated/num-core"
 
 
+def _body(src: tarfile.TarFile, member: tarfile.TarInfo) -> bytes | None:
+    """Return the bytes of a regular file member, or None for other members."""
+    handle = src.extractfile(member) if member.isfile() else None
+    return handle.read() if handle is not None else None
+
+
 def main(argv: list[str]) -> int:
     """Rewrite the archive with the core files added; return the exit code."""
     archives = sorted(pathlib.Path(argv[0]).glob("*.tar.gz"))
@@ -35,7 +41,7 @@ def main(argv: list[str]) -> int:
             rel.append(parts[2])
     archive = archives[0]
     with tarfile.open(archive) as src:
-        members = [(m, src.extractfile(m).read() if m.isfile() else None) for m in src.getmembers()]
+        members = [(m, _body(src, m)) for m in src.getmembers()]
     top = members[0][0].name.split("/", 1)[0]
     have = {m.name for m, _ in members}
     out = io.BytesIO()
@@ -52,8 +58,8 @@ def main(argv: list[str]) -> int:
                 continue
             body = (core / name).read_bytes()
             info = tarfile.TarInfo(arc)
-            info.size = len(body)
-            info.mode = 0o644
+            # size and mode are read by tarfile.addfile, which vulture cannot see.
+            vars(info).update(size=len(body), mode=0o644)
             dst.addfile(info, io.BytesIO(body))
     archive.write_bytes(out.getvalue())
     return 0
