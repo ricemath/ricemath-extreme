@@ -110,7 +110,7 @@ match gev_return_level(0.5_f64, 10.0, 2.0, 0.1) {
     Err(Error::InvalidInput { name, reason }) => {
         println!("bad input {name}: {reason}");
     }
-    Err(error) => return Err(error),
+    Err(error) => return Err(error.into()),
 }
 ```
 

@@ -539,7 +539,7 @@ fn package_and_repository_search_metadata() {
 }
 
 #[test]
-fn gev_gpd_probabilities_and_quantiles_block_1() -> Result<(), ricemath_extreme::Error> {
+fn gev_gpd_probabilities_and_quantiles_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::{gev_quantile, gev_sf, gpd_quantile, gpd_sf};
     // GEV of annual maximum water level in metres.
     let (loc, scale, shape) = (3.0_f64, 0.5, 0.1);
@@ -554,7 +554,7 @@ fn gev_gpd_probabilities_and_quantiles_block_1() -> Result<(), ricemath_extreme:
 }
 
 #[test]
-fn return_levels_from_return_periods_block_1() -> Result<(), ricemath_extreme::Error> {
+fn return_levels_from_return_periods_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::{gev_return_level, gpd_return_level};
     // Annual maxima in m/s: one block is one year, so period counts years.
     let annual = gev_return_level(100.0_f64, 25.0, 3.0, -0.1)?;
@@ -568,7 +568,7 @@ fn return_levels_from_return_periods_block_1() -> Result<(), ricemath_extreme::E
 }
 
 #[test]
-fn moments_and_l_moments_block_1() -> Result<(), ricemath_extreme::Error> {
+fn moments_and_l_moments_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::{gev_l_moments, gev_mean, gev_variance, sample_l_moments};
     // Annual maximum rainfall in mm; the data must be sorted ascending.
     let mut data = [61.0_f64, 48.0, 90.0, 55.0, 72.0, 66.0, 120.0, 52.0];
@@ -585,7 +585,7 @@ fn moments_and_l_moments_block_1() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[test]
-fn fit_gev_gpd_parameters_block_1() -> Result<(), ricemath_extreme::Error> {
+fn fit_gev_gpd_parameters_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::{gev_fit_mle, gev_fit_pwm, gpd_fit_mle, gpd_fit_pwm};
     // Annual maximum river level in m, sorted ascending (PWM needs this).
     let maxima = [2.1_f64, 2.4, 2.5, 2.8, 3.0, 3.1, 3.4, 3.9, 4.3, 5.2];
@@ -653,7 +653,7 @@ fn guide_pages_have_sections_links_and_tested_blocks() {
             let body = block.split_once("```").map_or("", |(body, _)| body);
             let body: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
             let function = format!(
-                "fn {}_block_{}() -> Result<(), ricemath_extreme::Error> {{\n{body}    Ok(())\n}}\n",
+                "fn {}_block_{}() -> Result<(), Box<dyn core::error::Error>> {{\n{body}    Ok(())\n}}\n",
                 name.replace('-', "_"),
                 index + 1
             );
@@ -793,7 +793,7 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
             let body = block.split_once("```").map_or("", |(body, _)| body);
             let body: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
             let function = format!(
-                "fn {}_block_{}() -> Result<(), ricemath_extreme::Error> {{\n{body}    Ok(())\n}}\n",
+                "fn {}_block_{}() -> Result<(), Box<dyn core::error::Error>> {{\n{body}    Ok(())\n}}\n",
                 name.to_lowercase().replace('-', "_"),
                 index + 1
             );
@@ -809,7 +809,7 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
 }
 
 #[test]
-fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_extreme::Error> {
+fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::gev_return_level;
     let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
     println!("100-block return level: {level:.4}");
@@ -829,7 +829,7 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Erro
 }
 
 #[test]
-fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme::Error> {
+fn mean_excess_for_threshold_selection_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_extreme::{Error, gpd_mean_excess, mean_excess};
     // Rainfall observations in mm, in any order and in their original units.
     let data = [16.0_f64, 8.0, 24.0, 10.0, 12.0];
