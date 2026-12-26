@@ -1418,6 +1418,8 @@ Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](https://github.com/ric
 
 ## Numbers with an uncertainty
 
+The `Measured` type is shared by the ricemath libraries: it is the type `Measured` of the crate `ricemath-core` (`num_core::measured`), so a measured value of one library goes into a `_u` function of another.
+
 Use this section only if you know how sure each input is. The plain call above does not change. The uncertain call takes one `Measured` number (value, `std_dev`) for each input, in the same order. The value of the result is the same.
 
 ```rust

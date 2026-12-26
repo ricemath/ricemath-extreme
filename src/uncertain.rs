@@ -1,5 +1,8 @@
 //! Numbers with an uncertainty: the types of the `_u` and `_propagate` calls.
 //!
+//! The types are shared by the ricemath libraries: they are those of `ricemath-core`
+//! (`num_core::measured`), re-exported here.
+//!
 //! A [`Measured`] number is a value and a standard deviation. A `_u` function takes one
 //! `Measured` for each real input and returns an [`Uncertain`] result. The plain functions do not
 //! use these types. The model is the first-order propagation
@@ -10,7 +13,7 @@ use crate::error::Error;
 use core::fmt;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// The error of an uncertain call.
 #[derive(Debug, Clone, Copy, PartialEq)]

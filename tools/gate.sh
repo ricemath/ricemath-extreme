@@ -99,6 +99,10 @@ done
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
 
+step "shared number crate copy matches vendor/generated/num-core/SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "workflow actions are pinned by full commit hash"
 check_workflow_pins .github/workflows
 

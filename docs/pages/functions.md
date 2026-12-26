@@ -774,6 +774,8 @@ You can skip this section: the calls above work as they are. Use it when your in
 
 Each function below has a `_u` form. Give each input as a pair (value, `std_dev`), in the order of the plain function. The value of the answer is the same as the plain answer. The answer also has a `std_dev` and, sometimes, a warning. Set `std_dev` to 0 for an input that is exact. A `std_dev` that is negative, infinite or NaN is an error.
 
+The `Measured` type is shared by the ricemath libraries (it is the type of the crate `ricemath-core`), so a measured value of one library goes into a `_u` function of another with no conversion.
+
 Plain call and uncertain call side by side:
 
 ```rust

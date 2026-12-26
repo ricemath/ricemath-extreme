@@ -2,6 +2,10 @@
 
 Every measured number has an error. This page shows how to give the error with each input and get the error of the result. Read it after you can use the plain functions. You can use the whole library without it.
 
+## One type for all ricemath libraries
+
+The `Measured` type is shared by the ricemath libraries: it is the type `Measured` of the crate `ricemath-core` (`num_core::measured`), so a measured value of one library goes into a `_u` function of another.
+
 ## When to use it
 
 Use it when you know how sure each input is, for example the standard error of a fitted `loc`, `scale` or `shape`. You then get the result and its `std_dev`: one number that says how much the result can change because of the inputs.
