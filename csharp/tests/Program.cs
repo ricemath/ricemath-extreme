@@ -5,7 +5,7 @@ using RiceMath.Extreme;
 
 namespace RiceMath.Extreme.Tests;
 
-internal static class Program
+internal static partial class Program
 {
     private static int failures;
 
@@ -21,7 +21,11 @@ internal static class Program
 #if !PACKAGE_REPLAY
         Run("loader message", LoaderMessage);
 #endif
+        Run("plain overloads stay unambiguous", PlainOverloads);
+        Run("uncertain reference replay", UncertainReplay);
+        Run("uncertain behaviour", UncertainBehaviour);
         Run("page example", PageExample);
+        Run("uncertain page example", UncertainPageExample);
         Run("four threads", Threads);
         Console.WriteLine(failures == 0 ? "C# tests: all passed" : $"C# tests: {failures} failed");
         return failures == 0 ? 0 : 1;

@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
     <Compile Include="../tests/Dispatch.g.cs" />
+    <Compile Include="../tests/Uncertain.cs" />
     <PackageReference Include="RiceMath.Extreme" Version="[$(RiceMathVersion)]" />
   </ItemGroup>
 </Project>

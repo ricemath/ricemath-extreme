@@ -53,6 +53,12 @@ public enum ErrorKind
 
     /// <summary>An error that has no other kind.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    InvalidStdDev = 7,
+
+    /// <summary>An output of an uncertain call is not available.</summary>
+    Unavailable = 8,
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -115,7 +121,7 @@ public sealed class ExtremeException : Exception
     internal static unsafe ExtremeException FromStatus(string function, int status, in NativeDetail detail)
     {
         int rawKind = status & 255;
-        var kind = rawKind is >= 1 and <= 6 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
+        var kind = rawKind is >= 1 and <= 7 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
         int? position = (status >> 8) > 0 ? (status >> 8) - 1 : null;
         string field;
         string reason;
@@ -141,6 +147,18 @@ public sealed class ExtremeException : Exception
             FoundValue = (detail.Set & 16) != 0 ? detail.FoundValue : null,
         };
     }
+
+    internal static ExtremeException InvalidStdDev(string name, double found) =>
+        new($"std_dev: {ErrorKind.InvalidStdDev} at {name}: std_dev must be finite and not negative", "propagate", ErrorKind.InvalidStdDev, null, "std_dev", $"std_dev of {name} must be finite and not negative")
+        {
+            FoundValue = found,
+        };
+
+    internal static ExtremeException Invalid(string function, string field, string reason) =>
+        new($"{function}: {ErrorKind.InvalidInput} at {field}: {reason}", function, ErrorKind.InvalidInput, null, field, reason);
+
+    internal static ExtremeException Unavailable(string function, string reason) =>
+        new($"{function}: {ErrorKind.Unavailable}: {reason}", function, ErrorKind.Unavailable, null, string.Empty, reason);
 
     private static unsafe string Text(byte* start, int size)
     {

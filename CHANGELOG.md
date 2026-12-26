@@ -10,6 +10,10 @@ This file lists what is new in each release, newest first.
 
 - The committed-output test now shows the exit code and stderr of a failed `git` call. It prints a `NOT-RUN:` line with the reason when it is skipped, and `tools/gate.sh` fails on that line.
 
+## C#, not released yet
+
+- Each in-scope method has an overload with the same name that takes `Measured` inputs and returns an `UncertainResult` (value, standard deviation, gradient, warnings). Methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
+
 ## Ada, not released yet
 
 - Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`), and `Gev_Fit_Mle` (package `Ricemath_Extreme.Gev_Mle`), with replay tests in `ada/tests/extreme_fit_tests.adb`.
