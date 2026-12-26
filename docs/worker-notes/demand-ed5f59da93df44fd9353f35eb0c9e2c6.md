@@ -1,0 +1,5 @@
+- Plan: find C-import packages in ada/src, add a one-paragraph C-library note with a gate-checked link line to docs/ada.md, ada/README.md, README.md, docs/pages/functions.md; add tools/ checker with self-test.
+- Started: reading ada/src imports and the four docs.
+- Found branch already has the docs paragraph and tools/check_ada_c.py; verifying checker and self-test now.
+- Fixed doc: link line is run by ada/gate.sh (not tools/gate.sh). Checker and self-test pass. Gate-only full run not done (time limit).
+- Last line: work committed; remaining 5-minute note written.
