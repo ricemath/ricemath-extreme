@@ -27,8 +27,30 @@ fn git_success(args: &[&str]) -> io::Result<Vec<u8>> {
     if output.status.success() {
         Ok(output.stdout)
     } else {
-        Err(io::Error::other(format!("git {} failed", args.join(" "))))
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        Err(io::Error::other(format!(
+            "git {} failed with exit code {:?}: {}",
+            args.join(" "),
+            output.status.code(),
+            stderr.trim()
+        )))
     }
+}
+
+/// Returns the reason this run must not execute the status test, or None when it may run.
+/// The status test runs only on a native x86_64 or aarch64 host, not in a cross container.
+fn skip_reason() -> Option<String> {
+    let arch = std::env::consts::ARCH;
+    if arch != "x86_64" && arch != "aarch64" {
+        return Some(format!("architecture {arch} is not x86_64 or aarch64"));
+    }
+    if std::env::var_os("CROSS_RUNNER").is_some() {
+        return Some("CROSS_RUNNER is set (emulated run)".to_string());
+    }
+    if Path::new("/.dockerenv").exists() {
+        return Some("/.dockerenv is present (cross container)".to_string());
+    }
+    None
 }
 
 fn nul_paths(bytes: &[u8]) -> io::Result<Vec<String>> {
@@ -163,6 +185,10 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
 
 #[test]
 fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() -> io::Result<()> {
+    if let Some(reason) = skip_reason() {
+        println!("NOT-RUN: given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged: {reason}");
+        return Ok(());
+    }
     if !tool_present("git", "--version") {
         return Ok(());
     }
