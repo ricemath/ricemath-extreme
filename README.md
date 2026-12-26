@@ -1434,7 +1434,7 @@ plain: 21.6820
 use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
 let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
 let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5),
-    m(2.0, 0.1), m(0.1, 0.02))?;
+    m(2.0, 0.1), m(0.1, 0.02)).expect("valid");
 println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
 ```
 
