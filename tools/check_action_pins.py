@@ -125,7 +125,8 @@ def self_test() -> int:
         ("short sha", short_body, True),
         ("correct file", good_publish + good_checkout, False),
         ("run colon", "      - name: x\n        run: echo a: b\n", True),
-        ("uses with run", "      - uses: actions/checkout@" + "3" * 40 + "\n        run: ls\n", True),
+        ("uses with run", "      - uses: actions/checkout@" + "3" * 40 + "\n"
+         "        run: ls\n", True),
         ("block run", "      - name: x\n        run: |\n          echo a: b\n", False),
     ]
     failures: list[str] = []
