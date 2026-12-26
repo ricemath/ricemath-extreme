@@ -14,10 +14,11 @@ fn shared_measured_goes_into_u_function() {
 #[test]
 fn from_fraction_has_no_uncertainty() {
     use num_core::{Fraction, measured::Measured};
+    use ricemath_extreme::uncertain::Measured as Ours;
     let m = Measured::<f64>::from_fraction(Fraction::new(1, 4).unwrap()).unwrap();
     assert_eq!(m.value(), 0.25);
     assert_eq!(m.std_dev(), 0.0);
-    let same: ricemath_extreme::uncertain::Measured<f64> = m;
+    let same: Ours<f64> = m;
     assert_eq!(same.value(), 0.25);
 }
 

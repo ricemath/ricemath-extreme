@@ -243,15 +243,3 @@ method = "docs/methods/kernel.md#batch_kernel"
 ["force_scalar_kernel"]
 kind = "definition"
 method = "docs/methods/kernel.md#force_scalar_kernel"
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#Measured-new"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#Measured-exact"
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#Measured-accessors"
