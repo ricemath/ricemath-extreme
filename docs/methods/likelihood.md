@@ -70,7 +70,7 @@ Steps: Check the data and parameters, then sum the terms in data order.
 
 Range and errors: Errors: InvalidInput, NoValue.
 
-Derivation: The log-likelihood of the data is l = sum_i ( -ln(scale) - (1 + xi) L_i - exp(-L_i) ) with z_i = (x_i - loc)/scale, t_i = 1 + xi z_i and L_i = ln(t_i)/xi, derived in gev_log_likelihood. The observed information is the minus Hessian, the matrix of the minus second derivatives of l in (loc, scale, xi), by the chain rule through z and t as in gev_score: the second derivatives of t are d2 t/(d loc d scale) = -xi/scale^2 * (-1) = xi/scale^2 only through z, d2 t/(d loc d xi) = -1/scale, d2 t/(d scale d xi) = -z/scale, d2 t/(d scale)^2 = 2 xi z/scale^2; each derivative of l_i is differentiated again by the product rule, and the sums are taken in data order. The matrix is symmetric. The code was tested against central differences of gev_score.
+Derivation: The log-likelihood of the data is l = sum_i ( -ln(scale) - (1 + xi) L_i - exp(-L_i) ) with z_i = (x_i - loc)/scale, t_i = 1 + xi z_i and L_i = ln(t_i)/xi, derived in gev_log_likelihood. The observed information is the minus Hessian, the matrix of the minus second derivatives of l in (loc, scale, xi), by the chain rule through z and t as in gev_score: the second derivatives of t are d2 t/(d loc d scale) = xi/scale^2, d2 t/(d loc d xi) = -1/scale, d2 t/(d scale d xi) = -z/scale, d2 t/(d scale)^2 = 2 xi z/scale^2; each derivative of l_i is differentiated again by the product rule, and the sums are taken in data order. The matrix is symmetric. The code was tested against central differences of gev_score.
 
 ## gpd_score
 

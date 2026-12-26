@@ -34,7 +34,7 @@ use crate::float::Float;
 /// [`runs_extremal_index`] divides this count by the number of exceedances. [`intervals_extremal_index`] is another way to estimate the same thing. This is the runs method for the extremal index, a number that tells how much high values cluster.
 ///
 /// # References
-/// - No outside source: kind published.
+/// - No outside source: kind definition.
 /// - Method: `docs/methods/threshold.md#runs_cluster_count`
 /// <!-- end references -->
 /// # See also
@@ -80,7 +80,7 @@ pub fn runs_cluster_count<T: Float>(data: &[T], threshold: T, run: usize) -> Res
 /// It divides [`runs_cluster_count`] by the number of values above the threshold. [`intervals_extremal_index`] estimates the same number from the gaps between exceedances. The inverse of the index is roughly the mean size of a cluster.
 ///
 /// # References
-/// - No outside source: kind published.
+/// - No outside source: kind definition.
 /// - Method: `docs/methods/threshold.md#runs_extremal_index`
 /// <!-- end references -->
 /// # See also
@@ -267,7 +267,7 @@ pub fn mean_excess<T: Float>(data: &[T], threshold: T) -> Result<T, Error> {
 /// [`mean_excess`] gives the same number for a sample. [`gpd_mean`](crate::moments::gpd_mean) gives the mean of the values themselves, threshold included. [`gpd_return_level`](crate::return_level::gpd_return_level) gives the level for a return period.
 ///
 /// # References
-/// - `coles2001`: formula, locator missing, read none
+/// - No outside source: kind derived.
 /// - Method: `docs/methods/threshold.md#gpd_mean_excess`
 /// <!-- end references -->
 /// # See also
@@ -307,7 +307,7 @@ pub fn gpd_mean_excess<T: Float>(level: T, threshold: T, scale: T, shape: T) -> 
 /// Try several values of `k` and look for a flat stretch. [`moment_estimator`] and [`pickands_estimator`] also work when the shape is not positive. [`gev_fit_pwm`](crate::pwm_fit::gev_fit_pwm) and [`gpd_fit_pwm`](crate::pwm_fit::gpd_fit_pwm) fit the full curve. See the [Hill estimator](https://en.wikipedia.org/wiki/Hill_estimator).
 ///
 /// # References
-/// - No outside source: kind published.
+/// - No outside source: kind definition.
 /// - Method: `docs/methods/threshold.md#hill_estimator`
 /// <!-- end references -->
 /// # See also

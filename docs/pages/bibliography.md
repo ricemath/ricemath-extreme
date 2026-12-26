@@ -11,7 +11,7 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: Not read by the authors of this library. It is named as a source and no formula was taken from it.
 
-Functions: `gev_fit_mle`, `gev_mean`, `gev_observed_information`, `gev_r_largest_log_likelihood`, `gev_return_level`, `gev_return_level_gradient`, `gev_return_level_interval`, `gev_return_level_variance`, `gev_return_period`, `gev_score`, `gev_variance`, `gpd_fit_mle`, `gpd_mean`, `gpd_mean_excess`, `gpd_observed_information`, `gpd_profile_log_likelihood`, `gpd_return_level`, `gpd_return_level_gradient`, `gpd_return_level_interval`, `gpd_return_level_variance`, `gpd_return_period`, `gpd_score`, `gpd_shape_profile_interval`, `gpd_variance`, `point_process_log_likelihood`
+Functions: none
 
 ## hosking1990
 
@@ -21,7 +21,7 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: Not read by the authors of this library. It is named as a source and no formula was taken from it.
 
-Functions: `gev_l_kurtosis`, `gev_l_moments`, `gpd_l_kurtosis`, `gpd_l_moments`, `sample_l_moments`
+Functions: none
 
 ## hosking1987
 
@@ -31,7 +31,7 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: Not read by the authors of this library. It is named as a source and no formula was taken from it.
 
-Functions: `gpd_fit_pwm`
+Functions: none
 
 ## hosking1985
 
@@ -41,4 +41,4 @@ Data checked: Crossref register, 2026-12-25
 
 Read state: Not read by the authors of this library. It is named as a source and no formula was taken from it.
 
-Functions: `gev_fit_pwm`
+Functions: none
