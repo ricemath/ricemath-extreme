@@ -18,12 +18,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ADA_PAGE = "docs/ada.md"
 PAGES = ["docs/ada.md", "ada/README.md", "README.md", "docs/pages/functions.md"]
 LINK = "target/release/libricemath_extreme_capi.a -ldl -lpthread -lm"
-WITH_RE = re.compile(r"^\s*with\s+(Ricemath_Extreme\.[A-Za-z_0-9.]+)\s*;", re.M | re.I)
-IMPORT_RE = re.compile(r"\bImport\b", re.I)
+WITH_RE = re.compile(r"^\s*with\s+(Ricemath_Extreme\.[A-Za-z_0-9.]+)\s*;", re.MULTILINE | re.IGNORECASE)
+IMPORT_RE = re.compile(r"\bImport\b", re.IGNORECASE)
 FALSE_RE = re.compile(
     r"no C library|without (?:the|a) C library|does not need (?:the|a) C library|"
     r"needs no C|no C library is needed",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -55,7 +55,7 @@ def c_needing(root):
             if pkg not in needs and deps & needs:
                 needs.add(pkg)
                 changed = True
-    return {package_name(s) for s in imports}, needs
+    return needs & {package_name(s) for s in imports}, needs
 
 
 def problems(root):
