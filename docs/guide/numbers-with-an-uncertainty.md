@@ -64,6 +64,17 @@ fmt.Printf("level: %.4f +/- %.4f\n", r.Value, r.StdDev)
 level: 21.6820 +/- 0.9622
 ```
 
+**C#:** the method name stays the same. Give `Measured` inputs (`Measured.Exact(x)` for an exact one) and read `Value` and `StdDev` of the result. See the [C# page](../../csharp/README.md).
+
+```csharp
+var level = Extreme.GevReturnLevel(Measured.Exact(100), new Measured(10, 0.5), new Measured(2, 0.2), new Measured(0.1, 0.05));
+Console.WriteLine("uncertain return level: " + level);
+```
+
+```text
+uncertain return level: 21.681952475926458 +/- 1.9250745482643004
+```
+
 **Java:** the method name stays the same. Give `Measured` inputs and read `value()` and `stdDev()` of the result. See the [Java page](../../java/README.md).
 
 ## How the result is calculated

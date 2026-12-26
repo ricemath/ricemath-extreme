@@ -1054,7 +1054,7 @@ Console.WriteLine("warning output: " + warn);
 ```
 
 ```text
-WARNOUT
+warning output: 21.681952475926458 +/- 7.174239805986868 (warning: near_limit: input scale)
 ```
 
 ### An output that is unavailable
