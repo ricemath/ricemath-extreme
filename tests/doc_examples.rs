@@ -302,6 +302,7 @@ fn readme_block_58() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
+#[expect(clippy::unnecessary_wraps, reason = "same signature as the other README blocks in the table")]
 fn readme_block_59() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
     let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
@@ -818,6 +819,7 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_extreme::Error> 
 
 #[rustfmt::skip]
 #[test]
+#[expect(clippy::unnecessary_wraps, reason = "same form as the other guide blocks")]
 fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_return_level_u;
     use ricemath_extreme::uncertain::Measured;
