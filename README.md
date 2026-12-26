@@ -120,7 +120,7 @@ bad input period: must be finite and greater than 1
 
 ## Functions
 
-<!-- bibliography -->Sources: 19 of 57 listed functions are complete and 38 are in the gap list; see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->
+<!-- bibliography -->Sources: 15 of 53 listed functions are complete and 38 are in the gap list; see [the bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md).<!-- /bibliography -->
 
 ### Guides by task
 
