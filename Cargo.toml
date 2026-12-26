@@ -17,6 +17,15 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/fixtures.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
     "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
+    # Tests that read a file outside the package or start another program (python3, node, git, a
+    # compiler, R), with the support files that only these tests use.
+    "!/tests/ada_uncertainty_coverage.rs", "!/tests/bibliography.rs",
+    "!/tests/cobol_uncertainty.rs", "!/tests/fortran_uncertainty.rs",
+    "!/tests/go_uncertainty_coverage.rs", "!/tests/java_uncertainty_release.rs",
+    "!/tests/matlab_measured.rs", "!/tests/matlab_page.rs", "!/tests/no_committed_output.rs",
+    "!/tests/perl_measured.rs", "!/tests/python_uncertain.rs", "!/tests/r_uncertain.rs",
+    "!/tests/uncertainty_guide.rs", "!/tests/workflow_files.rs",
+    "!/tests/tool_present/**", "!/tests/sverif/**", "!/tests/neon_gate.mjs",
 ]
 # Oracle generation and worker records are not needed to build or test the crate archive.
 exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]
