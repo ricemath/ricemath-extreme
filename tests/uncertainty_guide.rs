@@ -1,5 +1,7 @@
 //! The examples of docs/guide/numbers-with-an-uncertainty.md: each printed output is on the page.
 
+use core::fmt::Write;
+
 use ricemath_extreme::uncertain::Measured;
 use ricemath_extreme::{gev_return_level, gev_return_level_u};
 
@@ -18,7 +20,7 @@ fn uncertain_lines(scale: f64) -> String {
     let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5), m(scale, 0.1), m(0.1, 0.02)).unwrap();
     let mut text = format!("level: {:.4} +/- {:.4}", r.value, r.std_dev);
     if let Some(w) = r.warning {
-        text.push_str(&format!("\nwarning: {w}"));
+        let _ = write!(text, "\nwarning: {w}");
     }
     text
 }
