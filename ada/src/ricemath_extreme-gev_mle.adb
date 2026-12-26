@@ -295,8 +295,6 @@ is
       Consecutive                       : Natural := 0;
    begin
       Theta := Start;
-      goto Here;
-      <<Here>>
       Status := Fit_Invalid;
       Cur := Evaluate (Data, Theta, Shift, Unit, Compensated);
       if not Cur.Ok then
