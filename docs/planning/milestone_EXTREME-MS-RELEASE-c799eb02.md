@@ -1,0 +1,37 @@
+# Milestone EXTREME-MS-RELEASE-c799eb02: Release: the next version
+
+- EXTREME-CSHARP-1-BINDING-TESTS-AND-PAGE | extreme: C# binding in csharp/ over the C library, with replay tests and the user page | 66c514e1c63fa502965a0f298f9eeeff97fab410
+  - EXTREME-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | extreme: Java jar with the C library for each platform, and the Maven Central workflow | a380e23ce214bafecabedd1721cdc0f0f590ea65
+    - EXTREME-JAVA-1-BINDING-TESTS-AND-PAGE | extreme: Java binding in java/ over the C library, with replay tests and the user page | 27ff5bc8cd8114cb6ecbc957307a579ca2f00862
+    - EXTREME-PLATFORM-TEMPLATE | ricemath-extreme: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 17600c5c4eaf547ad2d94d4fe720767e5b18e8dd
+- EXTREME-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | extreme: NuGet package with the C library for each platform, and its publish workflow | 374fb0195a3b150e82ef35026c087f4efb14a9a4
+- EXTREME-UNCERTAIN-04-PYTHON-AND-R | extreme: Python and R functions accept uncertain numbers under the same name | 851aef823c7afe6a5fbf6f2e7fd6d45780c46e58
+  - EXTREME-UNCERTAIN-03-C-ABI | extreme: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - EXTREME-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | extreme: Rust functions with _u take and return numbers with an uncertainty (part 2 of 2) | da3bca87067fb9c8dcb2bfb697754578b7257a40
+      - EXTREME-UNCERTAIN-02-RUST-U-FUNCTIONS | extreme: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | 2c06c501fdc279656867f228797593359a384762
+        - EXTREME-UNCERTAIN-01-PLAIN-CALLS-PINNED | extreme: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 620316743fbdaf21b18e94524b56831ef4c5e8da
+    - EXTREME-UNCERTAIN-03-C-ABI-1 | extreme: Add the optional measured C types and shared uncertainty support | 0f6da08549c43e17188798c7dfbf117a0825fe77
+    - EXTREME-UNCERTAIN-03-C-ABI-2 | extreme: Export measured and correlated C calls for every in-scope function | 7fc0aa06585ab28f96c46ce4160aa302b1017aeb
+    - EXTREME-UNCERTAIN-03-C-ABI-3 | extreme: Document the optional C calls and verify concurrent and release behavior | c52f5e0670aa7eb2d08f5ae84a69b2e3612f2a34
+  - EXTREME-UNCERTAIN-04-PYTHON-AND-R-1 | Verify and complete uncertainty propagation for extreme functions | none (closed without a recorded merge)
+  - EXTREME-UNCERTAIN-04-PYTHON-AND-R-2 | Accept uncertain scalar inputs through existing extreme Python functions | 697d9ec161c2c838ecc5adf75d1e387598826a3d
+  - EXTREME-UNCERTAIN-04-PYTHON-AND-R-3 | Support uncertain extreme R calls and verify both bindings and user pages | aaf0ee38c71e454809226d8dafa08b3536fd6fc0
+- EXTREME-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | extreme: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - EXTREME-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | Accept measured inputs in JavaScript through the existing function names | 34e4b72ce1e3719c491f6672705d93cadafe0b7d
+  - EXTREME-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | Accept measured inputs in Perl through the existing function names | c0086decc8aef618a463481ac1ddab95e44e35e2
+  - EXTREME-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | Accept measured scalar structs in MATLAB and verify all applicable bindings | 8b01cb0d3005d7e64985696d5fafa86a617d6f1f
+- EXTREME-UNCERTAIN-06-ADA-FORTRAN-COBOL | extreme: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - EXTREME-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | Ada: add measured overloads, output notes and compatibility coverage | f34a8dd7cd936a3eb392484a161853f1eab20f3c
+  - EXTREME-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | Fortran: add measured generic procedures, covariance and output notes | 9297e8bc84da9c23b609ceae5be2b173df209353
+  - EXTREME-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | COBOL: add uncertainty copybooks and verify all language pages and gate | 1c1ee1ccfa1e512a1a7c6988b1ed8208b2c0bf0f
+- EXTREME-UNCERTAIN-07-GO | extreme: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - EXTREME-UNCERTAIN-07-GO-1 | extreme: Add native Go measured values and uncertainty propagation | 12ff267cb0b9c0e2b4e6b12c4ef2ad94cb9bc5bd
+  - EXTREME-UNCERTAIN-07-GO-2 | extreme: Port all scoped Go U and Propagate functions from Rust | b7dcbfb35209c785442305259a2f35be88295ebf
+  - EXTREME-UNCERTAIN-07-GO-3 | extreme: Replay the Go uncertainty reference table and document both call forms | 75b28efa0d94c989f3ff532d7af5ea876f1a6bdb
+- EXTREME-UNCERTAIN-08-EXCEL | extreme: Excel functions with _U take values and standard deviations from cells | 8983ac4ad20281facc44d4c40b39935cf1ddbb26
+- EXTREME-UNCERTAIN-09-JAVA | extreme: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - EXTREME-UNCERTAIN-09-JAVA-1 | Add Java measured values and shared propagation result support | 5aed634939626a77fb8f5c19be999df920737029
+  - EXTREME-UNCERTAIN-09-JAVA-2 | Add measured overloads for every in-scope Java method | dd44c29251ef659ec9d6614dd02da22bd0aea853
+  - EXTREME-UNCERTAIN-09-JAVA-3 | Prove Java compatibility and document plain and measured calls | 94d752d28d617ef3a12b15a9e0c2b22bb861016a
+- EXTREME-UNCERTAIN-10-USER-DOCUMENTATION | extreme: user pages explain numbers with an uncertainty and that plain calls do not change | 4249a56b65ac7ed8b6d4586ef25fe8f3acb6a72f
+- EXTREME-UNCERTAIN-11-CSHARP | extreme: C# methods accept uncertain numbers under the same name | 19fb34112b82be64f67015f8bd6688d795ecce62
