@@ -38,7 +38,7 @@ fn git_success(args: &[&str]) -> io::Result<Vec<u8>> {
 }
 
 /// Returns the reason this run must not execute the status test, or None when it may run.
-/// The status test runs only on a native x86_64 or aarch64 host, not in a cross container.
+/// The status test runs only on a native `x86_64` or `aarch64` host, not in a cross container.
 fn skip_reason() -> Option<String> {
     let arch = std::env::consts::ARCH;
     if arch != "x86_64" && arch != "aarch64" {
@@ -186,7 +186,9 @@ fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_pa
 #[test]
 fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() -> io::Result<()> {
     if let Some(reason) = skip_reason() {
-        println!("NOT-RUN: given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged: {reason}");
+        println!(
+            "NOT-RUN: given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged: {reason}"
+        );
         return Ok(());
     }
     if !tool_present("git", "--version") {
