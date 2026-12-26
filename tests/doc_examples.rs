@@ -19,7 +19,7 @@ macro_rules! println {
     }};
 }
 
-fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_2() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::{gev_return_level, gev_sf};
     // Block maxima, in the same unit as loc and scale.
     let period = 100.0_f64;
@@ -36,7 +36,7 @@ fn readme_block_2() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_3() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::{Error, gev_return_level};
     // A return period of 0.5 blocks has no meaning: the period must be
     // above 1.
@@ -50,105 +50,105 @@ fn readme_block_3() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_5() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_5() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_pdf;
     let density = gev_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{density:.6}");
     Ok(())
 }
 
-fn readme_block_7() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_7() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_ln_pdf;
     let score = gev_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{score:.6}");
     Ok(())
 }
 
-fn readme_block_9() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_9() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_cdf;
     let probability = gev_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_11() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_11() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_sf;
     let probability = gev_sf(18.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_13() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_13() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_quantile;
     let value = gev_quantile(0.5_f64, 10.0, 2.0, 0.1)?;
     println!("{value:.6}");
     Ok(())
 }
 
-fn readme_block_15() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_15() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_pdf;
     let density = gpd_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{density:.6}");
     Ok(())
 }
 
-fn readme_block_17() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_17() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_ln_pdf;
     let score = gpd_ln_pdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{score:.6}");
     Ok(())
 }
 
-fn readme_block_19() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_19() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_cdf;
     let probability = gpd_cdf(12.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_21() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_21() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_sf;
     let probability = gpd_sf(18.0_f64, 10.0, 2.0, 0.1)?;
     println!("{probability:.6}");
     Ok(())
 }
 
-fn readme_block_23() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_23() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_quantile;
     let value = gpd_quantile(0.9_f64, 10.0, 2.0, 0.1)?;
     println!("{value:.6}");
     Ok(())
 }
 
-fn readme_block_25() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_25() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_mean;
     let mean = gev_mean(10.0_f64, 2.0, 0.1)?;
     println!("{mean:.6}");
     Ok(())
 }
 
-fn readme_block_27() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_27() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_variance;
     let variance = gev_variance(10.0_f64, 2.0, 0.1)?;
     println!("{variance:.6}");
     Ok(())
 }
 
-fn readme_block_29() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_29() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_mean;
     let mean = gpd_mean(10.0_f64, 2.0, 0.1)?;
     println!("{mean:.6}");
     Ok(())
 }
 
-fn readme_block_31() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_31() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_variance;
     let variance = gpd_variance(10.0_f64, 2.0, 0.1)?;
     println!("{variance:.6}");
     Ok(())
 }
 
-fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_33() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_l_moments;
     let moments = gev_l_moments(10.0_f64, 2.0, 0.1)?;
     println!(
@@ -158,7 +158,7 @@ fn readme_block_33() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_35() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_l_moments;
     let moments = gpd_l_moments(10.0_f64, 2.0, 0.1)?;
     println!(
@@ -169,7 +169,7 @@ fn readme_block_35() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_37() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::sample_l_moments;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
@@ -185,7 +185,7 @@ fn readme_block_37() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_39() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_fit_pwm;
     // Yearly maximum river levels in metres, in ascending order.
     let data = [
@@ -201,7 +201,7 @@ fn readme_block_39() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_41() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_fit_pwm;
     // Rainfall in mm that passed the threshold of 10 mm, in ascending
     // order.
@@ -215,7 +215,7 @@ fn readme_block_41() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_43() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_fit_mle;
     // Yearly maximum river levels in metres, in any order.
     let data = [
@@ -230,7 +230,7 @@ fn readme_block_43() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_45() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_fit_mle;
     // Rainfall in mm that passed the threshold of 10 mm, in any order.
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
@@ -243,7 +243,7 @@ fn readme_block_45() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_47() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_log_likelihood;
     let data = [
         11.2_f64, 9.0, 18.9, 10.3, 8.1, 12.7, 9.9, 15.6, 10.8, 9.4, 13.8,
@@ -254,7 +254,7 @@ fn readme_block_47() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_49() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_log_likelihood;
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
     let score = gpd_log_likelihood(&data, 10.0, 2.0, 0.1)?;
@@ -262,7 +262,7 @@ fn readme_block_49() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_51() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_return_level;
     let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
     println!("{level:.4}");
@@ -270,7 +270,7 @@ fn readme_block_51() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_53() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_return_level;
     // 365 observations per year, 5 % of them above the threshold: a
     // 100-year level.
@@ -279,7 +279,7 @@ fn readme_block_53() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_55() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::mean_excess;
     let data = [12.2_f64, 10.4, 16.0, 11.5, 19.2, 10.9, 14.3, 13.1];
     let excess = mean_excess(&data, 12.0)?;
@@ -287,14 +287,14 @@ fn readme_block_55() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-fn readme_block_57() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_57() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gpd_mean_excess;
     let excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;
     println!("{excess:.4}");
     Ok(())
 }
 
-fn readme_block_58() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_58() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_return_level;
     let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
     println!("plain: {level:.4}");
@@ -302,7 +302,7 @@ fn readme_block_58() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-fn readme_block_59() -> Result<(), ricemath_extreme::Error> {
+fn readme_block_59() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
     let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
     let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5),
@@ -311,7 +311,7 @@ fn readme_block_59() -> Result<(), ricemath_extreme::Error> {
     Ok(())
 }
 
-type Example = fn() -> Result<(), ricemath_extreme::Error>;
+type Example = fn() -> Result<(), Box<dyn std::error::Error>>;
 
 const README_EXAMPLES: &[(usize, Example)] = &[
     (2, readme_block_2),
@@ -818,7 +818,7 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_extreme::Error> 
 
 #[rustfmt::skip]
 #[test]
-fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_extreme::Error> {
+fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_extreme::gev_return_level_u;
     use ricemath_extreme::uncertain::Measured;
     let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
