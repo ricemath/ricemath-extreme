@@ -96,6 +96,10 @@ The answer is 21.6820 in the unit of your data. A yearly maximum passes this lev
 - **Check a fit.** Compare the L-moments of the curve ([gev_l_moments](#gev_l_moments), [gpd_l_moments](#gpd_l_moments)) with the L-moments of your data. For a GPD, compare [gpd_mean_excess](#gpd_mean_excess) with [mean_excess](#mean_excess).
 - **Use instead of:** [gev_return_level](#gev_return_level) instead of [gev_quantile](#gev_quantile) when you think in return periods and not in probabilities. [gev_sf](#gev_sf) instead of `1 - gev_cdf` for very small chances.
 
+## Numbers with an uncertainty
+
+The plain functions take plain numbers. Each function below that has an uncertain form says so in its **Uncertain form** line. How to use it is in [the guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## GEV distribution
 
 These functions work on the curve for block maxima, such as the highest level of each year. The shape number changes the form of the curve a lot, as the drawing shows.

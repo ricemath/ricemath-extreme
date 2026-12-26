@@ -2,6 +2,10 @@
 
 This file lists what is new in each release, newest first.
 
+## Guides, not released yet
+
+- New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
+
 ## Ada, not released yet
 
 - Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`), and `Gev_Fit_Mle` (package `Ricemath_Extreme.Gev_Mle`), with replay tests in `ada/tests/extreme_fit_tests.adb`.

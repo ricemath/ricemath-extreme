@@ -809,6 +809,26 @@ fn readme_and_all_guide_links_resolve_and_rust_blocks_run() -> std::io::Result<(
 }
 
 #[test]
+fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_return_level;
+    let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+    println!("100-block return level: {level:.4}");
+    Ok(())
+}
+
+#[rustfmt::skip]
+#[test]
+fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_extreme::Error> {
+    use ricemath_extreme::gev_return_level_u;
+    use ricemath_extreme::uncertain::Measured;
+    let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
+    // period exact; loc 10 +/- 0.5; scale 2 +/- 0.1; shape 0.1 +/- 0.02
+    let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5), m(2.0, 0.1), m(0.1, 0.02)).expect("valid");
+    println!("level: {:.4} +/- {:.4}", r.value, r.std_dev);
+    Ok(())
+}
+
+#[test]
 fn mean_excess_for_threshold_selection_block_1() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{Error, gpd_mean_excess, mean_excess};
     // Rainfall observations in mm, in any order and in their original units.
