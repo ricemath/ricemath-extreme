@@ -20,7 +20,7 @@ fn table_body<'a>(toml: &'a str, name: &str) -> Option<&'a str> {
     let header = format!("[target.{name}]");
     let start = toml.find(&header)? + header.len();
     let rest = &toml[start..];
-    let end = rest.find("\n[").map(|i| i + 1).unwrap_or(rest.len());
+    let end = rest.find("\n[").map_or(rest.len(), |i| i + 1);
     Some(&rest[..end])
 }
 
