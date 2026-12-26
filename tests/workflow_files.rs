@@ -1,5 +1,5 @@
 //! Workflow files: every file loads as YAML, c-release.yml keeps its jobs, and the line check
-//! of tools/check_action_pins.py fails on the old one-line run value and passes on the workflows.
+//! of `tools/check_action_pins.py` fails on the old one-line run value and passes on the workflows.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

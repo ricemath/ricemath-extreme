@@ -1,0 +1,4 @@
+- Plan: fix one-line run: value in c-release.yml as block, check other workflows, add check (tools/check_workflow_lines.py or existing check_action_pins.py), add test under tests/, wire into gate.sh.
+- Run only focused tests, not full gate (time limit).
+- Fixed backticks in tests/workflow_files.rs doc; running focused cargo test + clippy on that test.
+- Tests and clippy pass; committing.
