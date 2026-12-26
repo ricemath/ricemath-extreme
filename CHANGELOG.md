@@ -5,6 +5,7 @@ This file lists what is new in each release, newest first.
 ## Guides, not released yet
 
 - New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
+- The GitHub gate workflow now runs for pushes to `main`, `dev-*` and `release/**`, for tags, and for pull requests. Pushes of `task/...` branches no longer start it.
 
 ## Tests, not released yet
 
