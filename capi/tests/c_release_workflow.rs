@@ -276,7 +276,10 @@ fn every_platform_job_tests_the_unpacked_package() -> std::io::Result<()> {
     let release = read_repo(".github/workflows/release-ci.yml")?;
     for job in ["native", "musl", "emulated"] {
         let text = job_text(&release, job);
-        assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{job}");
+        assert!(
+            text.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{job}"
+        );
         assert!(text.contains("tar -xzf"), "{job}");
         assert!(text.contains("package-test"), "{job}");
         assert!(text.contains("-*.crate"), "{job}");
