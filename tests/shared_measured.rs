@@ -17,14 +17,12 @@ fn from_fraction_has_no_uncertainty() {
     let m = Measured::<f64>::from_fraction(Fraction::new(1, 4).unwrap()).unwrap();
     assert_eq!(m.value(), 0.25);
     assert_eq!(m.std_dev(), 0.0);
-    let same =
-        ricemath_extreme::uncertain::Measured::<f64>::from_fraction(Fraction::new(1, 4).unwrap())
-            .unwrap();
-    assert_eq!(same, m);
+    let same: ricemath_extreme::uncertain::Measured<f64> = m;
+    assert_eq!(same.value(), 0.25);
 }
 
 #[test]
-fn shared_error_text_is_unchanged() -> Result<(), UncertainError> {
+fn shared_error_text_is_unchanged() {
     use num_core::measured::Measured;
     let e = (|| -> Result<(), UncertainError> {
         Measured::new(1.0_f64, -1.0)?;
@@ -33,5 +31,4 @@ fn shared_error_text_is_unchanged() -> Result<(), UncertainError> {
     .unwrap_err();
     assert_eq!(e, UncertainError::BadStdDev { input: "" });
     assert_eq!(e.to_string(), "std_dev is negative, infinite or NaN");
-    Ok(())
 }
