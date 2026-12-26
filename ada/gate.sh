@@ -38,7 +38,7 @@ GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
 # The installed AUnit (/usr/share/gpr/aunit.gpr) and gnatcheck (not on the default PATH).
 GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export GPR_PROJECT_PATH
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
+if [ -d "${HOME:-/nonexistent}/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 before=$(find ada -type f -print | LC_ALL=C sort)
 
 step "Ada: build with warnings as errors (ada/)"
