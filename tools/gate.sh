@@ -552,6 +552,7 @@ else
   command -v maturin >/dev/null 2>&1 || fail "required program maturin (source package build) is missing"
   (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out)
 fi
+python3 -I tools/python/add_core_to_sdist.py target/sdist-out || fail "the checked copy of ricemath-core could not be added to the source package"
 python3 -I tools/python/check_sdist.py target/sdist-out || fail "the source package has wrong content"
 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/target/sdist-build" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 cargo check --offline ${J:-} --manifest-path python/pyo3/Cargo.toml --target-dir "$PWD/target/pyo3" --no-default-features --features free-threaded
