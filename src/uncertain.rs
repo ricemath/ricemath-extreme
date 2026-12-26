@@ -6,13 +6,6 @@
 //! `var = sum_ij g_i g_j u_i u_j r_ij` (g: partial derivatives, u: standard deviations,
 //! r: correlation matrix, identity when none is given).
 
-#![expect(
-    clippy::float_cmp,
-    clippy::indexing_slicing,
-    clippy::needless_range_loop,
-    reason = "fixed-size matrix code: indices are below the const generic size, and the checks need exact comparisons"
-)]
-
 use crate::error::Error;
 use crate::float::Float;
 use core::fmt;
@@ -264,15 +257,37 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
+/// Reads entry `(i, j)` of a square matrix; the callers keep both indices below `N`.
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// Writes entry `(i, j)` of a square matrix; the callers keep both indices below `N`.
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(x) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *x = v;
+    }
+}
+
+/// True when `a` and `b` are equal numbers (false for NaN, as `==`).
+fn same(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 0.0
+        || (a.is_infinite() && a.is_sign_positive() == b.is_sign_positive() && b.is_infinite())
+}
+
 /// Checks a correlation matrix: symmetric, unit diagonal, positive semidefinite.
 pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if !same(at(r, i, i), 1.0) {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            if r[i][j] != r[j][i] || !r[i][j].is_finite() || r[i][j].abs() > 1.0 {
+            let (a, b) = (at(r, i, j), at(r, j, i));
+            if !same(a, b) || !a.is_finite() || a.abs() > 1.0 {
                 return bad("is not symmetric or has an entry outside -1 to 1");
             }
         }
@@ -281,26 +296,25 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
     let mut l = [[0.0_f64; N]; N];
     let tol = 1e-12;
     for j in 0..N {
-        let mut d = r[j][j];
+        let mut d = at(r, j, j);
         for k in 0..j {
-            d -= l[j][k] * l[j][k];
+            d -= at(&l, j, k) * at(&l, j, k);
         }
         if d < -tol {
             return bad("is not positive semidefinite");
         }
-        let piv = if d > tol { libm::sqrt(d) } else { 0.0 };
-        l[j][j] = piv;
+        let has_pivot = d > tol;
+        let piv = if has_pivot { libm::sqrt(d) } else { 0.0 };
+        put(&mut l, j, j, piv);
         for i in (j + 1)..N {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
-            if piv == 0.0 {
-                if s.abs() > 1e-9 {
-                    return bad("is not positive semidefinite");
-                }
-            } else {
-                l[i][j] = s / piv;
+            if has_pivot {
+                put(&mut l, i, j, s / piv);
+            } else if s.abs() > 1e-9 {
+                return bad("is not positive semidefinite");
             }
         }
     }
