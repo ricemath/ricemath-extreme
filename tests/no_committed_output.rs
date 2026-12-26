@@ -143,8 +143,8 @@ impl Drop for Cleanup {
 }
 
 #[test]
-fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path()
--> io::Result<()> {
+fn given_tree_when_tracked_files_are_listed_then_no_build_scratch_log_or_home_path(
+) -> io::Result<()> {
     let markers = home_markers();
     assert!(markers.iter().all(|mark| mark.len() > 1));
     assert!(contains_home_dir(&marker("/ho", "me/")));
@@ -227,8 +227,8 @@ fn given_ignore_rules_when_a_new_build_writes_output_then_status_is_unchanged() 
 }
 
 #[test]
-fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible()
--> io::Result<()> {
+fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visible(
+) -> io::Result<()> {
     if !tool_present("git", "--version") {
         return Ok(());
     }
