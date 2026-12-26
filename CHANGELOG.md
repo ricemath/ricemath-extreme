@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
 
+## Tests, not released yet
+
+- The committed-output test now shows the exit code and stderr of a failed `git` call. It prints a `NOT-RUN:` line with the reason when it is skipped, and `tools/gate.sh` fails on that line.
+
 ## C#, not released yet
 
 - Each in-scope method has an overload with the same name that takes `Measured` inputs and returns an `UncertainResult` (value, standard deviation, gradient, warnings). Methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
@@ -116,3 +120,7 @@ These parts are in the repository but not in a package registry. Build them from
 
 - C library `capi/`: static and shared library, a library for programs without the standard library, error codes with details, a header file, and 31 functions in `f64` and `f32`. See `docs/c-api.md`.
 - Go, Perl, MATLAB and Octave, and Excel. See the pages in `docs/`.
+
+## Tests, not released yet
+
+- A failed `git` call in the committed-output test now prints git's exit code and stderr. That test runs only on native x86_64 or aarch64 and prints a `NOT-RUN:` line otherwise; `tools/gate.sh` fails on that line.

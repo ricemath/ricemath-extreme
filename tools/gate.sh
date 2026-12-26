@@ -335,6 +335,15 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+step "committed output status test ran (no NOT-RUN line)"
+if ! not_run_out=$(cargo test --offline --locked $J --test no_committed_output -- --nocapture 2>&1); then
+  printf '%s\n' "$not_run_out"
+  fail "tests/no_committed_output.rs failed"
+fi
+if printf '%s\n' "$not_run_out" | grep -q 'NOT-RUN:'; then
+  printf '%s\n' "$not_run_out" | grep 'NOT-RUN:' >&2
+  fail "the committed output status test did not run"
+fi
 cargo test --offline --locked $J --bench batch
 cargo test --offline --locked $J --bench plain_calls
 
