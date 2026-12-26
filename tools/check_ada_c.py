@@ -18,7 +18,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ADA_PAGE = "docs/ada.md"
 PAGES = ["docs/ada.md", "ada/README.md", "README.md", "docs/pages/functions.md"]
 LINK = "target/release/libricemath_extreme_capi.a -ldl -lpthread -lm"
-WITH_RE = re.compile(r"^\s*with\s+(Ricemath_Extreme\.[A-Za-z_0-9.]+)\s*;", re.MULTILINE | re.IGNORECASE)
+WITH_RE = re.compile(
+    r"^\s*with\s+(Ricemath_Extreme\.[A-Za-z_0-9.]+)\s*;", re.MULTILINE | re.IGNORECASE
+)
 IMPORT_RE = re.compile(r"\bImport\b", re.IGNORECASE)
 FALSE_RE = re.compile(
     r"no C library|without (?:the|a) C library|does not need (?:the|a) C library|"
@@ -27,23 +29,23 @@ FALSE_RE = re.compile(
 )
 
 
-def package_name(stem):
-    """ricemath_extreme-c_uncertain -> Ricemath_Extreme.C_Uncertain"""
+def package_name(stem: str) -> str:
+    """Map a file stem to its package (ricemath_extreme-c_uncertain gives Ricemath_Extreme.C_Uncertain)."""
     _, _, part = stem.partition("-")
     if not part:
         return "Ricemath_Extreme"
     return "Ricemath_Extreme." + "_".join(p.capitalize() for p in part.split("_"))
 
 
-def c_needing(root):
+def c_needing(root: pathlib.Path) -> tuple[set[str], set[str]]:
     """Return (C-importing packages, every package that needs the C library)."""
     src = root / "ada" / "src"
-    files = {}
+    files: dict[str, str] = {}
     for path in sorted(src.glob("*.ad[sb]")):
         files.setdefault(path.stem, path.read_text(encoding="utf-8"))
     imports = {stem for stem, text in files.items() if IMPORT_RE.search(text)}
     needs = {package_name(s) for s in imports}
-    withs = {}
+    withs: dict[str, set[str]] = {}
     for stem, text in files.items():
         withs.setdefault(package_name(stem), set()).update(
             m.group(1) for m in WITH_RE.finditer(text)
@@ -58,9 +60,9 @@ def c_needing(root):
     return needs & {package_name(s) for s in imports}, needs
 
 
-def problems(root):
+def problems(root: pathlib.Path) -> list[str]:
     """Return the list of problems found under root (empty when the pages are right)."""
-    found = []
+    found: list[str] = []
     direct, needs = c_needing(root)
     if not direct:
         return found
@@ -76,45 +78,53 @@ def problems(root):
         path = root / rel
         if not path.exists():
             continue
-        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if FALSE_RE.search(line):
-                found.append(f"{rel}:{lineno}: says no C library is needed")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        found.extend(
+            f"{rel}:{lineno}: says no C library is needed"
+            for lineno, line in enumerate(lines, 1)
+            if FALSE_RE.search(line)
+        )
     return found
 
 
-def self_test():
-    """A page that says no C library is needed must fail; a right page must pass."""
+def self_test() -> int:
+    """Check that a false page fails and a right page passes."""
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp)
         (base / "ada" / "src").mkdir(parents=True)
         (base / "docs").mkdir()
         (base / "ada" / "src" / "ricemath_extreme-c_uncertain.ads").write_text(
-            'package X is pragma Import (C, F, "f"); end X;\n', encoding="utf-8")
+            'package X is pragma Import (C, F, "f"); end X;\n', encoding="utf-8"
+        )
         (base / "ada" / "src" / "ricemath_extreme-gev.adb").write_text(
-            "with Ricemath_Extreme.C_Uncertain;\npackage body Y is end Y;\n", encoding="utf-8")
+            "with Ricemath_Extreme.C_Uncertain;\npackage body Y is end Y;\n", encoding="utf-8"
+        )
         false_page = "Native Ada 2022. No C library is needed.\n"
         for rel in PAGES:
             (base / rel).parent.mkdir(parents=True, exist_ok=True)
             (base / rel).write_text(false_page, encoding="utf-8")
         if not problems(base):
-            raise SystemExit("check_ada_c self-test: a false page passed")
+            print("check_ada_c self-test: a false page passed", file=sys.stderr)
+            return 1
         good = (
             "A paragraph. Native: Ricemath_Extreme.Special. Needs the C library "
             "(libricemath_extreme_capi): Ricemath_Extreme.Gev, Ricemath_Extreme.C_Uncertain.\n"
             f"`{LINK}`\n"
         )
-        (base / ADA_PAGE).write_text(good, encoding="utf-8")
-        for rel in PAGES[1:]:
+        for rel in PAGES:
             (base / rel).write_text(good, encoding="utf-8")
-        if problems(base):
-            raise SystemExit("check_ada_c self-test: a right page failed: " + "; ".join(problems(base)))
+        left = problems(base)
+        if left:
+            print("check_ada_c self-test: a right page failed: " + "; ".join(left), file=sys.stderr)
+            return 1
     print("check_ada_c self-test: ok")
+    return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test with --self-test, otherwise check the repository pages."""
     if "--self-test" in argv:
-        self_test()
-        return 0
+        return self_test()
     found = problems(ROOT)
     if found:
         for line in found:
