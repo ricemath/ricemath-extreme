@@ -30,7 +30,7 @@ FALSE_RE = re.compile(
 
 
 def package_name(stem: str) -> str:
-    """Map a file stem to its package (ricemath_extreme-c_uncertain gives Ricemath_Extreme.C_Uncertain)."""
+    """Map a file stem to its package, for example Ricemath_Extreme.C_Uncertain."""
     _, _, part = stem.partition("-")
     if not part:
         return "Ricemath_Extreme"
@@ -71,9 +71,9 @@ def problems(root: pathlib.Path) -> list[str]:
         found.append(f"{ADA_PAGE}: does not name the C library")
     if LINK not in page:
         found.append(f"{ADA_PAGE}: missing the link line '{LINK}'")
-    for pkg in sorted(needs):
-        if pkg not in page:
-            found.append(f"{ADA_PAGE}: does not name the package {pkg}")
+    found.extend(
+        f"{ADA_PAGE}: does not name the package {pkg}" for pkg in sorted(needs) if pkg not in page
+    )
     for rel in PAGES:
         path = root / rel
         if not path.exists():
