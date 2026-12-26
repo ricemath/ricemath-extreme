@@ -24,9 +24,71 @@ FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 LOCAL_PREFIXES = ("./", "docker://")
 
 
+ONE_LINE_VALUE = re.compile(r"^\s*(?:-\s+)?(run|name):[ \t]+(\S.*)$")
+STEP_START = re.compile(r"^(\s*)-\s+([A-Za-z_][\w-]*):")
+KEY = re.compile(r"^\s*([A-Za-z_][\w-]*):")
+
+
+def check_value_lines(name: str, lines: list[str]) -> list[str]:
+    """Refuse a one-line run: or name: value that YAML would read as a mapping.
+
+    The value must not start with a quote, | or >, and must not hold a colon and a
+    space or end with a colon. A trailing comment is not part of the value.
+    """
+    errors: list[str] = []
+    for number, line in enumerate(lines, 1):
+        match = ONE_LINE_VALUE.match(line)
+        if not match:
+            continue
+        value = match.group(2)
+        if value[0] in "\"'|>":
+            continue
+        value = re.split(r"\s#", value, maxsplit=1)[0].rstrip()
+        if ": " in value or value.endswith(":"):
+            key = match.group(1)
+            errors.append(
+                f"{name}:{number}: one-line {key}: value holds a colon; "
+                "quote it or write it as a block (run: |)"
+            )
+    return errors
+
+
+def check_step_keys(name: str, lines: list[str]) -> list[str]:
+    """Refuse a step that has uses: and also shell: or run:."""
+    errors: list[str] = []
+    step: dict | None = None
+
+    def finish() -> None:
+        if step is not None and "uses" in step["keys"] and step["keys"] & {"shell", "run"}:
+            errors.append(
+                f"{name}:{step['line']}: step has uses: and also shell: or run:; "
+                "an action step takes only with:"
+            )
+
+    for number, line in enumerate(lines, 1):
+        start = STEP_START.match(line)
+        if start:
+            finish()
+            step = {"col": len(start.group(1)) + 2, "line": number, "keys": {start.group(2)}}
+            continue
+        if step is None or not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent < step["col"]:
+            finish()
+            step = None
+            continue
+        key = KEY.match(line)
+        if key and indent == step["col"]:
+            step["keys"].add(key.group(1))
+    finish()
+    return errors
+
+
 def check_text(name: str, text: str) -> list[str]:
     """Return the error strings for the text of one workflow file."""
-    errors: list[str] = []
+    errors: list[str] = check_value_lines(name, text.splitlines())
+    errors.extend(check_step_keys(name, text.splitlines()))
     for number, line in enumerate(text.splitlines(), 1):
         match = USES.match(line)
         if not match:
@@ -62,6 +124,10 @@ def self_test() -> int:
         ("bad pin", bad_body, True),
         ("short sha", short_body, True),
         ("correct file", good_publish + good_checkout, False),
+        ("run colon", "      - name: x\n        run: echo a: b\n", True),
+        ("uses with run", "      - uses: actions/checkout@" + "3" * 40 + "\n"
+         "        run: ls\n", True),
+        ("block run", "      - name: x\n        run: |\n          echo a: b\n", False),
     ]
     failures: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
