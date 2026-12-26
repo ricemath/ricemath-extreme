@@ -72,18 +72,23 @@ def method_block(name: str, ins: list[str], outs: list[str]) -> list[str]:
     vals = ", ".join(f"{x}.Value" for x in ins)
     sds = ", ".join(f"{x}.StdDev" for x in ins)
     names = ", ".join(f'"{x}"' for x in ins)
-    sig = "ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation"
+    span = "ReadOnlySpan<double>"
+    sig = f"{span} value, {span} stdDev, {span} correlation"
     o = [
-        f'    /// <summary>The uncertain form of <c>{pas}</c>: one <see cref="Measured"/> '
-        "for each input, in the order of the plain call.</summary>",
+        (
+            f'    /// <summary>The uncertain form of <c>{pas}</c>: one <see cref="Measured"/> '
+            "for each input, in the order of the plain call.</summary>"
+        ),
         f"    public static {ret} {pas}({params})",
         "    {",
     ]
     o += [f'        {x}.Check("{x}");' for x in ins]
     o += [f"        return {pas}Propagate([{vals}], [{sds}], default);", "    }", ""]
     o += [
-        f"    /// <summary>The span form of <c>{pas}</c> with an optional row-major correlation "
-        "matrix (empty means independent inputs).</summary>",
+        (
+            f"    /// <summary>The span form of <c>{pas}</c> with an optional row-major "
+            "correlation matrix (empty means independent inputs).</summary>"
+        ),
         f"    public static {ret} {pas}Propagate({sig})",
         "    {",
         f'        const string function = "{name}";',
@@ -112,7 +117,8 @@ def method_block(name: str, ins: list[str], outs: list[str]) -> list[str]:
         o.append("        return new UncertainResult(function, o0, grad, names, reason);")
     else:
         rows = ", ".join(
-            f"new UncertainResult(function, o{i}, grad.AsSpan({i * n}, {n}).ToArray(), names, reason)"
+            f"new UncertainResult(function, o{i}, "
+            f"grad.AsSpan({i * n}, {n}).ToArray(), names, reason)"
             for i in range(m)
         )
         o.append(f"        return [{rows}];")
