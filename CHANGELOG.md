@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
 
+## C#, not released yet
+
+- Each in-scope method has an overload with the same name that takes `Measured` inputs and returns an `UncertainResult` (value, standard deviation, gradient, warnings). Methods with the ending `Propagate` take spans and a correlation matrix. Plain calls do not change.
+
 ## Ada, not released yet
 
 - Added `Gev_Fit_Pwm` and `Gpd_Fit_Pwm` (package `Ricemath_Extreme.Pwm_Fit`), and `Gev_Fit_Mle` (package `Ricemath_Extreme.Gev_Mle`), with replay tests in `ada/tests/extreme_fit_tests.adb`.

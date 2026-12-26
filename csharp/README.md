@@ -1016,6 +1016,52 @@ The pickands estimator result.
 
 All numeric inputs must be finite. The common units above apply to each input. A native rejection throws `ExtremeException`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument and no new package.
+If you measured an input, give it as a `Measured(value, stdDev)` in the same place. The method has the same name.
+Use `Measured.Exact(x)` for an input that is exact. `stdDev` is in the unit of the input.
+
+| Plain call | Uncertain call |
+| --- | --- |
+| `Extreme.GevReturnLevel(100.0, 10.0, 2.0, 0.1)` | `Extreme.GevReturnLevel(Measured.Exact(100), new Measured(10, 0.5), new Measured(2, 0.2), new Measured(0.1, 0.05))` |
+
+```csharp
+using RiceMath.Extreme;
+
+var level = Extreme.GevReturnLevel(Measured.Exact(100), new Measured(10, 0.5), new Measured(2, 0.2), new Measured(0.1, 0.05));
+Console.WriteLine("uncertain return level: " + level);
+```
+
+Output:
+
+```text
+uncertain return level: 21.681952475926458 +/- 1.9250745482643004
+```
+
+The result has `Value` (the same bits as the plain call), `StdDev`, `Gradient` and `Warnings`.
+A function with several outputs, such as `GevLMoments`, returns an array of results.
+For correlated inputs call the method with the ending `Propagate`, for example `GevReturnLevelPropagate`.
+It takes spans of values and standard deviations, and an optional row-by-row correlation matrix. An empty matrix means independent inputs.
+
+### A warning
+
+When an input plus or minus 2 standard deviations leaves its range, you get the full result and a `near_limit` warning that names the input. `ToString` shows it.
+
+```csharp
+var warn = Extreme.GevReturnLevel(Measured.Exact(100), new Measured(10, 0.5), new Measured(2, 1.2), new Measured(0.1, 0.05));
+Console.WriteLine("warning output: " + warn);
+```
+
+```text
+warning output: 21.681952475926458 +/- 7.174239805986868 (warning: near_limit: input scale)
+```
+
+### An output that is unavailable
+
+Where the formula jumps, an output can be unavailable. `IsAvailable` tells you. Reading `Value` throws `ExtremeException` with the reason.
+A `StdDev` that is negative, infinite or NaN throws `ExtremeException` with kind `InvalidStdDev`.
+
 ## Functions not exposed
 
 The C functions `rm_extreme_error_kind` and `rm_extreme_error_kind_name` have no method.

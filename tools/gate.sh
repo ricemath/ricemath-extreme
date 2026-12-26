@@ -610,6 +610,7 @@ step "C library: the header is generated and valid C99"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_ada_uncertain.py --check
+python3 -I tools/gen_csharp_uncertain.py --check
 printf '#include "ricemath_extreme.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 
 step "C library: release build"
