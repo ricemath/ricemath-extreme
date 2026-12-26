@@ -257,6 +257,42 @@ fn platform_workflows_use_local_templates_and_library_replay() -> std::io::Resul
     Ok(())
 }
 
+/// The text of one job: from its header line to the next job header or the end.
+fn job_text<'a>(workflow: &'a str, job: &str) -> &'a str {
+    let start = workflow.find(&format!("\n  {job}:\n")).unwrap_or(0);
+    let rest = &workflow[start + 1..];
+    let end = rest
+        .match_indices("\n  ")
+        .find(|(at, _)| {
+            let line = &rest[at + 3..];
+            !line.starts_with(' ') && line.split('\n').next().is_some_and(|l| l.ends_with(':'))
+        })
+        .map_or(rest.len(), |(at, _)| at);
+    &rest[..end]
+}
+
+#[test]
+fn every_platform_job_tests_the_unpacked_package() -> std::io::Result<()> {
+    let release = read_repo(".github/workflows/release-ci.yml")?;
+    for job in ["native", "musl", "emulated"] {
+        let text = job_text(&release, job);
+        assert!(
+            text.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{job}"
+        );
+        assert!(text.contains("tar -xzf"), "{job}");
+        assert!(text.contains("package-test"), "{job}");
+        assert!(text.contains("-*.crate"), "{job}");
+    }
+    for job in ["native", "musl"] {
+        let text = job_text(&release, job);
+        assert!(text.contains("expected exactly one .crate file"), "{job}");
+    }
+    assert!(job_text(&release, "native").contains("cygpath -u"));
+    assert!(job_text(&release, "emulated").contains("cross test --release --target"));
+    Ok(())
+}
+
 fn with_optional_header(text: &str) -> String {
     text.replace(
         "  LIB_HEADER: ricemath_extreme.h\n",
