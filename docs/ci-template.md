@@ -52,3 +52,10 @@ Steps the owner does by hand:
 2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+
+## Local ricemath-core until 0.1.3
+
+The crate needs ricemath-core 0.1.3, which is not on crates.io yet. The package jobs of `release-ci.yml`
+and the package step of `tools/gate.sh` therefore pass `--config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'`
+to `cargo package`, copy `vendor/generated/num-core` into the unpacked folder, and give the same `--config`
+to `cargo test` or `cross test`. Remove these options when ricemath-core 0.1.3 is on crates.io.

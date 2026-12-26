@@ -8,6 +8,7 @@ This file lists what is new in each release, newest first.
 
 ## Guides, not released yet
 
+- The platform tests (`release-ci.yml` and the package step of `tools/gate.sh`) package and test the crate with the local copy of ricemath-core in `vendor/generated/num-core`, because ricemath-core 0.1.3 is not on crates.io yet. Remove this when it is.
 - New guide page "Use numbers with an uncertainty", a README section, and an **Uncertain form** line for each function in the function reference. Plain calls do not change.
 - The GitHub gate workflow now runs for pushes to `main`, `dev-*` and `release/**`, for tags, and for pull requests. Pushes of `task/...` branches no longer start it.
 
