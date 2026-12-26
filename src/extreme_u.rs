@@ -297,7 +297,9 @@ fn run<T: Float, const N: usize>(
             gradient,
         }
     };
-    let all_exact = sd.iter().all(|s| s.partial_cmp(&0.0) == Some(core::cmp::Ordering::Equal));
+    let all_exact = sd
+        .iter()
+        .all(|s| s.partial_cmp(&0.0) == Some(core::cmp::Ordering::Equal));
     let e = eval(v);
     for i in 0..N {
         if !e.g[i].is_finite() && (propagate || sd[i] > 0.0) {

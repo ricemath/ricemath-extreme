@@ -259,7 +259,10 @@ pub struct Propagated<T, const N: usize> {
 
 /// Reads entry `(i, j)` of a square matrix; the callers keep both indices below `N`.
 fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
-    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(f64::NAN)
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
 }
 
 /// Writes entry `(i, j)` of a square matrix; the callers keep both indices below `N`.
@@ -271,7 +274,8 @@ fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
 
 /// True when `a` and `b` are equal numbers (false for NaN, as `==`).
 fn same(a: f64, b: f64) -> bool {
-    (a - b).abs() <= 0.0 || (a.is_infinite() && a.is_sign_positive() == b.is_sign_positive() && b.is_infinite())
+    (a - b).abs() <= 0.0
+        || (a.is_infinite() && a.is_sign_positive() == b.is_sign_positive() && b.is_infinite())
 }
 
 /// Checks a correlation matrix: symmetric, unit diagonal, positive semidefinite.
