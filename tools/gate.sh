@@ -279,6 +279,81 @@ if size > LIMIT:
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
 
+step "crates.io package: the unpacked package passes its own tests with no python3, node or git"
+python3 -I - "$PWD" <<'PY_PACKAGE_TEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+
+
+def stop(message):
+    raise SystemExit("package test: " + message)
+
+
+for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-extreme-*.crate")):
+    os.remove(old)
+result = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    cwd=repo, capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    stop("cargo package failed: " + result.stderr.strip())
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-extreme-*.crate"))
+if len(crates) != 1:
+    stop("expected exactly one .crate file, found " + str(len(crates)))
+work = tempfile.mkdtemp(prefix="extreme-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    # The archive sets every file time to 2006; cargo would then reuse test programs that a
+    # former run built for another temporary folder, so give the files the time of now.
+    for folder, _names, files in os.walk(work):
+        for name in files:
+            os.utime(os.path.join(folder, name))
+    unpacked = glob.glob(os.path.join(work, "ricemath-extreme-*"))
+    if len(unpacked) != 1:
+        stop("the crate holds no single package folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bindir, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(bindir, name)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho 'package test: " + name + " is not available here' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+
+    for key in ("HOME", "CARGO_HOME", "RUSTUP_HOME"):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    run = subprocess.run(
+        [os.path.join(bindir, "cargo"), "test", "--offline"],
+        cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
+    )
+    output = run.stdout + run.stderr
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
+    if run.returncode != 0:
+        print(output)
+        stop("cargo test failed in the unpacked package (exit " + str(run.returncode) + ")")
+    print("package test: " + str(total) + " tests passed in the unpacked package")
+    if total == 0:
+        stop("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
