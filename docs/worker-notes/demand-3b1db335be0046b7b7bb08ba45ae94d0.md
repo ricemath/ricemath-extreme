@@ -1,3 +1,4 @@
 - Start: fix gate failure (check_lints ruff baseline) and Ada page C-library wording; run only focused checks.
 - Gate fail cause: tools/check_ada_c.py has 18 ruff errors (baseline empty). Fixing it.
 - Fixed ruff errors in tools/check_ada_c.py; check_lints, check_ada_c and self-test pass. Committing.
+- Done: lint_standard tests 6/6 pass; check_ada_c ok. Final.
