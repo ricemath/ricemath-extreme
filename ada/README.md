@@ -1,6 +1,6 @@
 # ricemath_extreme (Ada)
 
-`Ricemath_Extreme` is the Ada library for extreme-value distributions. It implements the same functions as the Rust library in native Ada 2022.
+`Ricemath_Extreme` is the Ada library for extreme-value distributions. It implements the same functions as the Rust library in native Ada 2022. The calls of `Ricemath_Extreme.Gev`, `Ricemath_Extreme.Gpd`, `Ricemath_Extreme.Moments`, `Ricemath_Extreme.Return_Level` and `Ricemath_Extreme.Threshold` (and the packages that they use) need the C library `libricemath_extreme_capi`; the other packages are native Ada. See [the Ada page](../docs/ada.md) for the link line.
 
 ## Build and test
 
