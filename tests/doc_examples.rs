@@ -302,12 +302,11 @@ fn readme_block_58() -> Result<(), ricemath_extreme::Error> {
 }
 
 #[rustfmt::skip]
-#[expect(clippy::unnecessary_wraps, reason = "same signature as the other README blocks in the table")]
 fn readme_block_59() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::{gev_return_level_u, uncertain::Measured};
     let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
     let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5),
-        m(2.0, 0.1), m(0.1, 0.02)).expect("valid");
+        m(2.0, 0.1), m(0.1, 0.02))?;
     println!("uncertain: {:.4} +/- {:.4}", r.value, r.std_dev);
     Ok(())
 }
@@ -819,13 +818,12 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_extreme::Error> 
 
 #[rustfmt::skip]
 #[test]
-#[expect(clippy::unnecessary_wraps, reason = "same form as the other guide blocks")]
 fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_extreme::Error> {
     use ricemath_extreme::gev_return_level_u;
     use ricemath_extreme::uncertain::Measured;
     let m = |v: f64, sd: f64| Measured::new(v, sd).unwrap();
     // period exact; loc 10 +/- 0.5; scale 2 +/- 0.1; shape 0.1 +/- 0.02
-    let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5), m(2.0, 0.1), m(0.1, 0.02)).expect("valid");
+    let r = gev_return_level_u(m(100.0, 0.0), m(10.0, 0.5), m(2.0, 0.1), m(0.1, 0.02))?;
     println!("level: {:.4} +/- {:.4}", r.value, r.std_dev);
     Ok(())
 }
