@@ -1,0 +1,7 @@
+EXTREME-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: gate workflow runs for shared branches only
+
+ci.yml triggers push only for main, dev-*, release/** and tags, plus pull requests.
+Adds a concurrency group. Restores gate-prerequisites.mjs to base; its old-line
+assertion still needs an owner-approved scope change.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
