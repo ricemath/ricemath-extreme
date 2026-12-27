@@ -2,11 +2,29 @@
 
 This page has the install and technical text for the XLL. The [Excel page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) is the main page: it describes every function in plain words.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
-published. The XLL is never code-signed (owner decision D55). Build it locally;
-installation is an owner step.
+published. The XLL is never code-signed. Build it locally and install it by hand
+on your computer.
+
+Build the XLL as described in the Build section of the technical notes below, then:
+
+1. Copy `target/xll/ricemath_extreme.xll` to a folder you trust and can keep at a
+   stable path. Use a locally built or otherwise trusted copy.
+2. For a downloaded file, right-click the XLL in Windows Explorer and choose
+   **Properties**. On **General**, tick **Unblock**, then **Apply** and **OK**.
+   Do this before adding the file to Excel. If Unblock is absent, Windows has
+   not offered that file-level action.
+3. Open 64-bit desktop Excel. Select **File > Options > Add-ins**. In **Manage**,
+   choose **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it.
+4. Use a formula such as `=EXTREME.GEV_CDF(0,0,1,0)` (local Excel settings may
+   require semicolons). Keep only one EXTREME add-in route enabled.
+
+The XLL is never signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in. Unblock does not sign the file and does not override an
+organization's policy. Follow that policy; ask your administrator if
+Excel still blocks the trusted file. There is no signing or certificate setup.
 
 ## Which route
 
@@ -157,19 +175,34 @@ The core error-kind enum numbers are 0 success, 1 invalid_input, 2 no_value,
 `#NUM!`; other nonzero kinds map to `#VALUE!`. The Excel error constants in the
 local ABI are `xlerrNum = 36` and `xlerrValue = 15`.
 
-## Build
+## Example
+
+These worksheet calls demonstrate a GEV probability, a GPD mean and a GEV return
+level, followed by a scale error. The harness prints numbers with 12 significant
+digits (`%.12g`), without padding trailing zeros.
+
+<!-- expected output of the XLL harness example -->
+```text
+EXTREME.GEV_CDF(0,0,1,0): 0.367879441171
+EXTREME.GPD_MEAN(10,2,0.1): 12.2222222222
+EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1): 21.6819524759
+EXTREME.GEV_CDF(0,0,-1,0): #NUM!
+```
+
+## Technical notes
+
+### Build
 
 Run from the repository root. Prerequisites include the repository Rust
 toolchain, the `x86_64-pc-windows-gnu` Rust target, mingw-w64
 (`x86_64-w64-mingw32-gcc`), clang-tidy, cppcheck and Wine. Install prerequisites
-before running the gate; it does not fetch them. The full gate also checks the
-other language bindings and requires their declared tools.
+before running the build; it does not fetch them.
 
 ```sh
 nice -n 10 bash tools/gate.sh
 ```
 
-The gate builds the C static library with:
+Build the C static library with:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-extreme-capi
@@ -180,27 +213,9 @@ It links the reported native libraries into both the XLL and test harness.
 The add-in output is `target/xll/ricemath_extreme.xll`; the harness is
 `target/xll/harness.exe`. `-static-libgcc` embeds the MinGW TLS runtime so Excel
 and Wine need no compiler DLL. The build has no signing step and no certificate
-placeholder. A successful full gate ends with `GATE GREEN`.
+placeholder.
 
-## Install and unblock (owner steps)
-
-1. Copy `target/xll/ricemath_extreme.xll` to a folder you trust and can keep at a
-   stable path. Use a locally built or otherwise trusted copy.
-2. For a downloaded file, right-click the XLL in Windows Explorer and choose
-   **Properties**. On **General**, tick **Unblock**, then **Apply** and **OK**.
-   Do this before adding the file to Excel. If Unblock is absent, Windows has
-   not offered that file-level action.
-3. Open 64-bit desktop Excel. Select **File > Options > Add-ins**. In **Manage**,
-   choose **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it.
-4. Use a formula such as `=EXTREME.GEV_CDF(0,0,1,0)` (local Excel settings may
-   require semicolons). Keep only one EXTREME add-in route enabled.
-
-The XLL is never signed (D55). Windows SmartScreen or Excel may warn about an
-unsigned add-in. Unblock does not sign the file and does not override an
-organization's policy. Follow that policy; ask the owner or administrator if
-Excel still blocks the trusted file. There is no signing or certificate setup.
-
-## The declarations
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains this project's own interface declarations,
 written as own text from the public reference. No Microsoft SDK file is in the
@@ -211,7 +226,7 @@ pin 64-bit pointers, 2-byte XCHAR, the XLOPER12 type offset at 24 bytes, and tot
 size at 32 bytes. These checks pin the supported layout; they do not establish
 support for 32-bit Excel. No external reference text is reproduced here.
 
-## Lint and tests
+### Lint and tests
 
 The gate uses C11 and gcc flags `-O2 -Wall -Wextra -Wpedantic -Wconversion
 -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual
@@ -245,18 +260,4 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The Wine prefix is isolated in `target/xll/wine`. The DLL overrides disable
 mscoree and mshtml. Run from the repository root so the harness finds this guide
 at `docs/excel-xll.md`. The harness tests the ABI without launching real Excel;
-interactive installation remains an owner step.
-
-## Example
-
-These worksheet calls demonstrate a GEV probability, a GPD mean and a GEV return
-level, followed by a scale error. The harness prints numbers with 12 significant
-digits (`%.12g`), without padding trailing zeros.
-
-<!-- expected output of the XLL harness example -->
-```text
-EXTREME.GEV_CDF(0,0,1,0): 0.367879441171
-EXTREME.GPD_MEAN(10,2,0.1): 12.2222222222
-EXTREME.GEV_RETURN_LEVEL(100,10,2,0.1): 21.6819524759
-EXTREME.GEV_CDF(0,0,-1,0): #NUM!
-```
+interactive installation is a step you do by hand.
