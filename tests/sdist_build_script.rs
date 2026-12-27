@@ -55,7 +55,10 @@ fn script_builds_source_package_with_licence_copies_present_and_restores_them() 
         .current_dir(root)
         .status()
         .expect("bash runs the build script");
-    assert!(status.success(), "build_sdist.sh exits 0 with copies in python/");
+    assert!(
+        status.success(),
+        "build_sdist.sh exits 0 with copies in python/"
+    );
 
     let archives: Vec<PathBuf> = fs::read_dir(&out)
         .expect("output folder exists")
@@ -73,12 +76,18 @@ fn script_builds_source_package_with_licence_copies_present_and_restores_them() 
                 parts.len() == 2 && parts[1] == name
             })
             .count();
-        assert_eq!(at_root, 1, "{name} appears once at the root of the source package");
+        assert_eq!(
+            at_root, 1,
+            "{name} appears once at the root of the source package"
+        );
     }
 
     for name in LICENCES {
         let copy = python.join(name);
-        assert!(copy.exists(), "{name} copy is back in python/ after the build");
+        assert!(
+            copy.exists(),
+            "{name} copy is back in python/ after the build"
+        );
         let original = fs::read(root.join(name)).expect("root licence file");
         let restored = fs::read(&copy).expect("restored copy");
         assert_eq!(original, restored, "{name} in python/ equals the root file");
@@ -123,7 +132,16 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
             block.push('\n');
         }
     }
-    assert!(block.contains("tools/python/build_sdist.sh"), "sdist job calls the build script");
-    assert!(!block.contains("cp LICENSE"), "sdist job copies no licence file before the build");
-    assert!(!block.contains("cp NOTICE"), "sdist job copies no NOTICE before the build");
+    assert!(
+        block.contains("tools/python/build_sdist.sh"),
+        "sdist job calls the build script"
+    );
+    assert!(
+        !block.contains("cp LICENSE"),
+        "sdist job copies no licence file before the build"
+    );
+    assert!(
+        !block.contains("cp NOTICE"),
+        "sdist job copies no NOTICE before the build"
+    );
 }
