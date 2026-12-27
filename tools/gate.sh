@@ -642,7 +642,7 @@ CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/target/sdist-build" bash tools/pyt
 cargo check --offline ${J:-} --manifest-path python/pyo3/Cargo.toml --target-dir "$PWD/target/pyo3" --no-default-features --features free-threaded
 
 step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+bash tools/python/stage_licences.sh
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
@@ -667,17 +667,7 @@ wheels=(target/wheels/pyrmathextreme-0.1.2-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
   fail "expected exactly one pyrmathextreme-0.1.2-cp311-abi3-*.whl in target/wheels"
 fi
-python3 -I - "${wheels[0]}" <<'PY_WHEEL_LICENSES' || fail "wheel licence files differ from the repository root"
-from pathlib import Path
-import sys
-import zipfile
-
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        members = [member for member in wheel.namelist() if member.endswith("/licenses/" + name)]
-        assert len(members) == 1, f"wheel has {len(members)} copies of {name}"
-        assert wheel.read(members[0]) == Path(name).read_bytes(), f"wheel {name} differs from root"
-PY_WHEEL_LICENSES
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "wheel licence files differ from the repository root"
 rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"

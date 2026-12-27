@@ -145,3 +145,67 @@ fn no_workflow_job_runs_maturin_sdist_directly() {
         "sdist job copies no NOTICE before the build"
     );
 }
+
+fn wheel_workflow_has_licence_guards(workflow: &str) -> bool {
+    let lines: Vec<&str> = workflow.lines().collect();
+    let builds: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(index, line)| line.contains("maturin build").then_some(index))
+        .collect();
+    if builds.is_empty() {
+        return false;
+    }
+    for index in builds {
+        let start = (0..=index).rev().find(|&at| {
+            lines[at].starts_with("      - name: Build") || lines[at].contains("cat > \"$script\"")
+        });
+        let end = ((index + 1)..lines.len())
+            .find(|&at| lines[at].starts_with("      - "))
+            .unwrap_or(lines.len());
+        let Some(start) = start else { return false };
+        if !lines[start..end]
+            .iter()
+            .any(|line| line.contains("tools/python/stage_licences.sh"))
+        {
+            return false;
+        }
+    }
+    let checks = workflow
+        .matches("tools/python/check_wheel_licences.py")
+        .count();
+    if checks != 3 {
+        return false;
+    }
+    let Some((wheel_job, rest)) = workflow.split_once("  sdist:") else {
+        return false;
+    };
+    let Some((_, free_threaded)) = rest.split_once("  freethreaded:") else {
+        return false;
+    };
+    let Some((free_threaded, _)) = free_threaded.split_once("  publish:") else {
+        return false;
+    };
+    wheel_job.find("tools/python/check_wheel_licences.py")
+        < wheel_job.find("actions/upload-artifact@")
+        && free_threaded.find("tools/python/check_wheel_licences.py")
+            < free_threaded.find("actions/upload-artifact@")
+}
+
+#[test]
+fn wheel_workflow_stages_and_checks_licences_before_upload() {
+    let path = Path::new(ROOT).join(".github/workflows/wheels.yml");
+    let workflow = fs::read_to_string(path).expect("wheels.yml");
+    assert!(wheel_workflow_has_licence_guards(&workflow));
+
+    let changed = workflow.replacen("bash tools/python/stage_licences.sh", "true", 1);
+    assert!(
+        !wheel_workflow_has_licence_guards(&changed),
+        "a workflow copy missing the staging call must be refused"
+    );
+    let changed = workflow.replacen("tools/python/check_wheel_licences.py", "true", 1);
+    assert!(
+        !wheel_workflow_has_licence_guards(&changed),
+        "a workflow copy missing a wheel check must be refused"
+    );
+}
