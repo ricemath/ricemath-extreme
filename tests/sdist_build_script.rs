@@ -172,7 +172,22 @@ fn wheel_workflow_has_licence_guards(workflow: &str) -> bool {
         }
     }
     let checks = workflow.matches("tools/python/check_wheel_licences.py").count();
-    checks == 3
+    if checks != 3 {
+        return false;
+    }
+    let Some((wheel_job, rest)) = workflow.split_once("  sdist:") else {
+        return false;
+    };
+    let Some((_, free_threaded)) = rest.split_once("  freethreaded:") else {
+        return false;
+    };
+    let Some((free_threaded, _)) = free_threaded.split_once("  publish:") else {
+        return false;
+    };
+    wheel_job.find("tools/python/check_wheel_licences.py")
+        < wheel_job.find("actions/upload-artifact@")
+        && free_threaded.find("tools/python/check_wheel_licences.py")
+            < free_threaded.find("actions/upload-artifact@")
 }
 
 #[test]
