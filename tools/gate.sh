@@ -121,6 +121,9 @@ check_retired_runners() {
 step "workflow files name no retired runner"
 check_retired_runners .github/workflows
 
+step "compiled crate licence texts are current in NOTICE"
+python3 -I tools/third_party_notices.py --check
+
 # wheels.yml publishes to PyPI only on a py-v* tag: trigger, publish job, version check, OIDC scope, environment.
 # Returns 1 (with a message) when a wheels.yml breaks the publish rules. Bash only: it runs where grep is absent.
 check_publish_workflow() {
@@ -645,6 +648,8 @@ cargo check --offline ${J:-} --manifest-path python/pyo3/Cargo.toml --target-dir
 step "Python: maturin wheel (pyo3 module + ctypes layer), install, import check and replay"
 cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+cmp NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
 wheel_root="$PWD"
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathextreme/_lib
 # The ctypes layer of the wheel: the C library built above, copied in for the build only.
@@ -666,6 +671,18 @@ wheels=(target/wheels/pyrmathextreme-0.1.2-cp311-abi3-*.whl)
 if [ "${#wheels[@]}" -ne 1 ] || [ ! -f "${wheels[0]}" ]; then
   fail "expected exactly one pyrmathextreme-0.1.2-cp311-abi3-*.whl in target/wheels"
 fi
+python3 -I - "${wheels[0]}" <<'PY_WHEEL_LICENSES' || fail "wheel licence files differ from the repository root"
+from pathlib import Path
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        members = [member for member in wheel.namelist() if member.endswith("/licenses/" + name)]
+        assert len(members) == 1, f"wheel has {len(members)} copies of {name}"
+        assert wheel.read(members[0]) == Path(name).read_bytes(), f"wheel {name} differs from root"
+PY_WHEEL_LICENSES
+rm -f python/NOTICE
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_lib/(lib)?ricemath_extreme_capi\.' >/dev/null \
   || fail "the wheel ${wheels[0]} holds no pyrmathextreme/_lib/ C library"
 python3 -m zipfile -l "${wheels[0]}" | grep -E '^pyrmathextreme/_native_pyo3\.' >/dev/null \
