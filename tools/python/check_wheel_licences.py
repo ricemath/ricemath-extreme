@@ -24,12 +24,13 @@ def check(folder: Path, root: Path) -> list[str]:
             names = wheel.namelist()
             for licence, contents in expected.items():
                 matches = [
-                    name
-                    for name in names
-                    if name.endswith(f".dist-info/licenses/{licence}")
+                    name for name in names if name.endswith(f".dist-info/licenses/{licence}")
                 ]
                 if len(matches) != 1:
-                    problems.append(f"{path.name}: expected one dist-info licence {licence}, found {len(matches)}")
+                    problems.append(
+                        f"{path.name}: expected one dist-info licence {licence}, "
+                        f"found {len(matches)}"
+                    )
                 elif normalized(wheel.read(matches[0])) != contents:
                     problems.append(f"{path.name}: {licence} differs from repository root")
     return problems
