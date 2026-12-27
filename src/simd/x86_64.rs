@@ -46,15 +46,17 @@ macro_rules! lane_kernel {
                 if n == $lanes && inputs.iter().all(|i| i.len() >= base + $lanes) {
                     // Mean and Variance read three inputs: the fourth pointer repeats the first.
                     let p = |k: usize| -> *const $t {
-                        inputs.get(k).or(inputs.first()).map_or(core::ptr::null(), |s| {
-                            s.as_ptr().wrapping_add(base).cast::<$t>()
-                        })
+                        inputs
+                            .get(k)
+                            .or(inputs.first())
+                            .map_or(core::ptr::null(), |s| {
+                                s.as_ptr().wrapping_add(base).cast::<$t>()
+                            })
                     };
                     // SAFETY: every input has at least `base + $lanes` values (checked above) and
                     // `T` has the size of `$t`, so each unaligned load stays in bounds.
-                    let (a, b, c, d) = unsafe {
-                        ($load(p(0)), $load(p(1)), $load(p(2)), $load(p(3)))
-                    };
+                    let (a, b, c, d) =
+                        unsafe { ($load(p(0)), $load(p(1)), $load(p(2)), $load(p(3))) };
                     let (ok, r) = match op {
                         Op::Mean => {
                             let ok = $and(
