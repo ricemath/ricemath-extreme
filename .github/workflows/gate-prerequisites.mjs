@@ -268,32 +268,35 @@ if (process.argv[2] === '--wasm-types') {
     assert.match(workflow, /permissions:\n  contents: read/);
     assert.match(workflow, /jobs:\n  gate:\n    runs-on: ubuntu-24\.04/);
     assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
-    assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.doesNotMatch(workflow, /rustup toolchain install|rustup default|dtolnay\/rust-toolchain|setup-node|setup-go|apt-get/);
     assert.equal(pins(workflow).status, 0);
+  });
+  test('CI job uses the gate image by its sha256 digest', () => {
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n/m);
+    assert.doesNotMatch(workflow, /ricemath-gate:[^@\s]*\s*$/m);
+  });
+  test('CI checkout has fetch-depth 0', () => {
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  });
+  test('CI job adds the safe.directory line for the workspace', () => {
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+    assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
   });
   const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
   test('setup fetches every Cargo.lock of the repository', () => {
-    const ls = spawnSync('git', ['ls-files', 'Cargo.lock', '*/Cargo.lock'], { encoding: 'utf8' });
+    const ls = spawnSync('git', ['ls-files', '*Cargo.lock'], { encoding: 'utf8' });
     assert.equal(ls.status, 0, ls.stderr);
-    assert.ok(setup.includes("git ls-files 'Cargo.lock' '*/Cargo.lock'"), 'setup does not list every Cargo.lock');
-    assert.ok(setup.includes('cargo fetch --locked --manifest-path "$(dirname "$lock")/Cargo.toml"'));
+    assert.ok(setup.includes("git ls-files '*Cargo.lock'"), 'setup does not list every Cargo.lock');
+    assert.ok(setup.includes('cargo fetch --locked --manifest-path "$folder/Cargo.toml"'));
     assert.ok(ls.stdout.includes('python/pyo3/Cargo.lock'), 'python/pyo3/Cargo.lock is not tracked');
   });
-  // Tools that the runner image does not have must be installed by the setup.
-  const installed = {
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-    wine: 'wine', gofumpt: 'gofumpt@v', goimports: 'goimports@v', staticcheck: 'staticcheck@v',
-    'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-    ruff: 'ruff==', tsc: 'typescript@', nm: 'binutils', pytest: 'pytest==',
-    'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
-  };
-  for (const [tool, needle] of Object.entries(installed)) {
-    test(`setup installs ${tool}`, () => {
-      assert.ok(setup.includes(needle), `gate-setup.sh does not install ${tool} (${needle})`);
-    });
-  }
+  test('setup installs no tool or language package', () => {
+    const forbidden = /\b(apt-get|apt|sudo|npm|pip|pip3|python3 -m pip|go install|rustup|cargo install|gem|cpan|brew)\b/;
+    const lines = setup.split('\n').filter(line => !line.trimStart().startsWith('#'));
+    for (const line of lines) assert.doesNotMatch(line, forbidden, line);
+  });
   test('only repository-file skip guards remain', () => {
     const source = readFileSync(gate, 'utf8');
     const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
