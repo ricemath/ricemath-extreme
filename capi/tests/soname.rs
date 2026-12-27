@@ -7,18 +7,28 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+/// Unwraps a result, or stops the test with the failure and the step name.
+// Test helper only: a failed step must stop the test, and this is the one place that panics.
+#[allow(clippy::panic)]
+fn must<T, E: core::fmt::Debug>(result: Result<T, E>, step: &str) -> T {
+    match result {
+        Ok(value) => value,
+        Err(err) => panic!("{step}: {err:?}"),
+    }
+}
+
 fn target_dir() -> PathBuf {
-    std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root().join("target"))
+    std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root().join("target"), PathBuf::from)
 }
 
 fn build_shared_library() -> PathBuf {
-    let status = Command::new(env!("CARGO"))
-        .current_dir(root())
-        .args(["build", "--offline", "-p", "ricemath-extreme-capi"])
-        .status()
-        .expect("cargo runs");
+    let status = must(
+        Command::new(env!("CARGO"))
+            .current_dir(root())
+            .args(["build", "--offline", "-p", "ricemath-extreme-capi"])
+            .status(),
+        "cargo runs",
+    );
     assert!(status.success(), "cargo build of the C library failed");
     let lib = target_dir()
         .join("debug")
@@ -28,11 +38,10 @@ fn build_shared_library() -> PathBuf {
 }
 
 fn dynamic_section(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf runs");
+    let out = must(
+        Command::new("readelf").arg("-d").arg(path).output(),
+        "readelf runs",
+    );
     assert!(out.status.success(), "readelf failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -66,19 +75,24 @@ fn program_linked_by_full_path_needs_only_short_name() {
     // Given a program linked with the full path of the library, when readelf lists its NEEDED entries, then only the short name appears.
     let lib = build_shared_library();
     let dir = target_dir().join("soname-test");
-    std::fs::create_dir_all(&dir).expect("test folder");
+    must(std::fs::create_dir_all(&dir), "test folder");
     let source = dir.join("link_check.c");
-    std::fs::write(&source, "int main(void) { return 0; }\n").expect("write source");
+    must(
+        std::fs::write(&source, "int main(void) { return 0; }\n"),
+        "write source",
+    );
     let exe = dir.join("link_check");
-    let status = Command::new("cc")
-        .arg("-std=c99")
-        .arg(&source)
-        .arg("-Wl,--no-as-needed")
-        .arg(&lib)
-        .args(["-Wl,--as-needed", "-lm", "-ldl", "-lpthread", "-o"])
-        .arg(&exe)
-        .status()
-        .expect("cc runs");
+    let status = must(
+        Command::new("cc")
+            .arg("-std=c99")
+            .arg(&source)
+            .arg("-Wl,--no-as-needed")
+            .arg(&lib)
+            .args(["-Wl,--as-needed", "-lm", "-ldl", "-lpthread", "-o"])
+            .arg(&exe)
+            .status(),
+        "cc runs",
+    );
     assert!(status.success(), "linking by full path failed");
     let needed = needed_entries(&dynamic_section(&exe));
     assert!(
