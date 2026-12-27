@@ -1,8 +1,8 @@
 """Check that every wheel carries the repository licence files."""
 
-from pathlib import Path
 import sys
 import zipfile
+from pathlib import Path
 
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
