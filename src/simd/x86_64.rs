@@ -55,8 +55,13 @@ macro_rules! lane_kernel {
                     };
                     // SAFETY: every input has at least `base + $lanes` values (checked above) and
                     // `T` has the size of `$t`, so each unaligned load stays in bounds.
-                    let (a, b, c, d) =
-                        unsafe { ($load(p(0)), $load(p(1)), $load(p(2)), $load(p(3))) };
+                    let a = unsafe { $load(p(0)) };
+                    // SAFETY: as for the first load; `p(1)` falls back to the first input.
+                    let b = unsafe { $load(p(1)) };
+                    // SAFETY: as for the first load; `p(2)` falls back to the first input.
+                    let c = unsafe { $load(p(2)) };
+                    // SAFETY: as for the first load; `p(3)` falls back to the first input.
+                    let d = unsafe { $load(p(3)) };
                     let (ok, r) = match op {
                         Op::Mean => {
                             let ok = $and(
