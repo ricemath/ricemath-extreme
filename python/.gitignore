@@ -1,3 +1,6 @@
 /build/
 /*.egg-info/
 /pyrmathextreme/_lib/
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE

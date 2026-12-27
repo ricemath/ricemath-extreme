@@ -64,6 +64,7 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "target/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -100,6 +101,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           if [[ "$RUNNER_OS" == Windows ]]; then lib="${LIB_CAPI_FILE}.dll"; else lib="lib${LIB_CAPI_FILE}.dylib"; fi
           cp "target/release/$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -139,7 +141,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin sdist --out ../sdist-out)
       - name: Make the replay results file
         shell: bash
@@ -186,6 +188,7 @@ jobs:
             *) lib="lib${LIB_CAPI_FILE}.so" ;;
           esac
           cp "target/release/$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse
       - name: Test the wheel
