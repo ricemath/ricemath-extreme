@@ -131,3 +131,5 @@ Use compact `Fault` errors in `run`; `finish` writes the whole detail struct onc
 The order is null checks, conversions, core call, outputs on success, detail write, return.
 The code gives the C argument position; `field` gives the core name.
 No error state is stored; each call in progress uses its own struct.
+
+- The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
