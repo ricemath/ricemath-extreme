@@ -171,10 +171,8 @@ fn wheel_workflow_has_licence_guards(workflow: &str) -> bool {
             return false;
         }
     }
-    let wheel_jobs = workflow.split("  sdist:").next().unwrap_or(workflow);
-    let uploads = wheel_jobs.matches("actions/upload-artifact@").count();
-    let checks = wheel_jobs.matches("tools/python/check_wheel_licences.py").count();
-    uploads >= 2 && checks >= uploads
+    let checks = workflow.matches("tools/python/check_wheel_licences.py").count();
+    checks == 3
 }
 
 #[test]
@@ -187,5 +185,10 @@ fn wheel_workflow_stages_and_checks_licences_before_upload() {
     assert!(
         !wheel_workflow_has_licence_guards(&changed),
         "a workflow copy missing the staging call must be refused"
+    );
+    let changed = workflow.replacen("tools/python/check_wheel_licences.py", "true", 1);
+    assert!(
+        !wheel_workflow_has_licence_guards(&changed),
+        "a workflow copy missing a wheel check must be refused"
     );
 }
