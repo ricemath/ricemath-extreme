@@ -12,12 +12,12 @@ ITEMS = [
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
     ("R", "r/README.md"), ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"), ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "#kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"), ("COBOL", "cobol/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"), ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "#php"), ("Swift (under construction)", UC + "#swift"),
-    ("Visual Basic (under construction)", UC + "#vb"),
+    ("PHP", "php/README.md"), ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
 ]
 LANGS = "**Languages:** " + " | ".join(f"[{label}]({BASE}/{path})" for label, path in ITEMS)
 FOOTER = (
@@ -30,7 +30,9 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md"]
+         "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
+         "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
+PREP = "<!-- package: in preparation -->"
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[^\n]*(?:\n(?!\s*\n)[^\n]*)*")
 
@@ -124,7 +126,7 @@ def check_page(rel: str, text: str, ref: dict[str, str]) -> list[str]:
     """Return the faults of one page. A page without the user-page line is not checked."""
     if MARK not in text:
         return []
-    more = [] if rel.endswith(NO_NOTES) else check_functions(rel, text, ref)
+    more = [] if rel.endswith(NO_NOTES) or PREP in text else check_functions(rel, text, ref)
     return check_frame(rel, text) + more
 
 
@@ -164,11 +166,11 @@ def run(root: pathlib.Path) -> list[str]:
     return errs
 
 
-def build(page: str, ref: str) -> list[str]:
+def build(page: str, ref: str, rel: str = "go/README.md") -> list[str]:
     """Make a small repository in a temporary folder and return its faults."""
     root = pathlib.Path(tempfile.mkdtemp())
     for rel, text in (("src/lib.rs", "pub use roof::{rafter_length, pitch};\n"),
-                      ("docs/pages/functions.md", ref), ("go/README.md", page)):
+                      ("docs/pages/functions.md", ref), (rel, page)):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text, encoding="utf-8")
     return run(root)
@@ -201,6 +203,11 @@ def self_test() -> None:
         ("banned", ok + "\nSee PLAN.md.\n", "banned text 'PLAN.md'"),
     ):
         expect(label, build(page, ref), needle)
+    prep = f"# Kotlin\n{LANGS}\n\n{PREP}\nThe Kotlin package is in preparation.\n\n"
+    prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n{MARK}\n"
+    expect("in preparation", build(prep, ref, "kotlin/README.md"), "")
+    expect("prepared page", build(prep.replace(PREP, ""), ref, "kotlin/README.md"),
+           "function pitch is not documented")
     tail = ok.replace(f"\n{FOOTER}", "") + f"\n## Technical notes\n\nSee PLAN.md.\n\n{FOOTER}\n"
     expect("technical notes", build(tail, ref), "")
     sys.stdout.write("self-test ok\n")
