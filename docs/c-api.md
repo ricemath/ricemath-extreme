@@ -23,6 +23,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_extreme_capi -lm
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself `libricemath_extreme_capi.so` (Linux) or `@rpath/libricemath_extreme_capi.dylib` (macOS). A program finds it through an rpath or a standard folder, not through the build folder, so copy the library next to the program or into a standard folder.
+
 The import line is:
 
 ```c
