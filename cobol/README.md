@@ -862,7 +862,7 @@ Not in this language: gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_pr
 
 ### Next
 
-- A user page for COBOL, and the gate runs the COBOL tests.
+- A user page for COBOL, and tests of the COBOL examples.
 - Measured forms (`-U` groups of the copybook `rmuncert`) for 17 functions.
 
 ### 0.1.1
