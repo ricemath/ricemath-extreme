@@ -20,7 +20,9 @@ fn build_shared_library() -> PathBuf {
         .status()
         .expect("cargo runs");
     assert!(status.success(), "cargo build of the C library failed");
-    let lib = target_dir().join("debug").join("libricemath_extreme_capi.so");
+    let lib = target_dir()
+        .join("debug")
+        .join("libricemath_extreme_capi.so");
     assert!(lib.is_file(), "missing {}", lib.display());
     lib
 }
@@ -80,7 +82,9 @@ fn program_linked_by_full_path_needs_only_short_name() {
     assert!(status.success(), "linking by full path failed");
     let needed = needed_entries(&dynamic_section(&exe));
     assert!(
-        needed.iter().any(|name| name == "libricemath_extreme_capi.so"),
+        needed
+            .iter()
+            .any(|name| name == "libricemath_extreme_capi.so"),
         "NEEDED is {needed:?}"
     );
     for name in &needed {
