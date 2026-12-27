@@ -1,0 +1,7 @@
+EXTREME-PACKAGES-CARRY-LICENCE-TEXTS: gate copies licence files once, before the sdist; npm NOTICE check
+
+- Wheel step: copy licence files into python/ before comparing them (the compare came first and failed on a clean tree).
+- Remove the python/ licence copies before the source package build and after the wheel check, so a re-run does not add LICENSE-MIT twice.
+- npm step: compare wasm/js LICENSE-MIT, LICENSE-APACHE and NOTICE with the root files.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
