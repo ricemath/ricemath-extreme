@@ -157,9 +157,9 @@ fn wheel_workflow_has_licence_guards(workflow: &str) -> bool {
         return false;
     }
     for index in builds {
-        let start = (0..=index)
-            .rev()
-            .find(|&at| lines[at].starts_with("      - name: Build") || lines[at].contains("cat > \"$script\""));
+        let start = (0..=index).rev().find(|&at| {
+            lines[at].starts_with("      - name: Build") || lines[at].contains("cat > \"$script\"")
+        });
         let end = ((index + 1)..lines.len())
             .find(|&at| lines[at].starts_with("      - "))
             .unwrap_or(lines.len());
@@ -171,7 +171,9 @@ fn wheel_workflow_has_licence_guards(workflow: &str) -> bool {
             return false;
         }
     }
-    let checks = workflow.matches("tools/python/check_wheel_licences.py").count();
+    let checks = workflow
+        .matches("tools/python/check_wheel_licences.py")
+        .count();
     if checks != 3 {
         return false;
     }
