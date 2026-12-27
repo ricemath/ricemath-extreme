@@ -33,6 +33,9 @@ test("Given build-npm.sh ran, then the wasm and licence files are staged in wasm
   for (const file of [wasmName, "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     assert.ok(existsSync(join(packageDir, file)), `${file} missing in wasm/js`);
   }
+  for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.deepEqual(readFileSync(join(packageDir, file)), readFileSync(join(root, file)), `${file} differs from root`);
+  }
   assert.ok(WebAssembly.validate(readFileSync(join(packageDir, wasmName))));
 });
 
@@ -74,6 +77,12 @@ test("Given the npm pack tarball, then it lists the wasm file and nothing outsid
   const listed = packed.files.map(/** @param {{path: string}} f */ f => f.path).sort();
   assert.ok(listed.includes(wasmName));
   assert.deepEqual(listed, [...manifest.files, "package.json"].sort());
+  const extracted = join(work, "tarball-licences");
+  mkdirSync(extracted);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", extracted], root);
+  for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.deepEqual(readFileSync(join(extracted, "package", file)), readFileSync(join(root, file)), `${file} differs in npm package`);
+  }
 });
 
 test("Given the installed tarball, when load() runs with no argument, then values equal the fixture bits", () => {
