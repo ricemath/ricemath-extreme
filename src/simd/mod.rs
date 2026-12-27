@@ -77,6 +77,11 @@ pub(crate) fn try_run<T: Float, const N: usize>(
     }
     #[cfg(target_arch = "x86_64")]
     {
+        // Measured: the AVX2 `f32` variance kernel was not faster than the plain loop at 1000
+        // lanes, so that one case keeps the scalar kernel (see `docs/benchmarks.md`).
+        if matches!(op, Op::Variance) && size_of::<T>() == 4 {
+            return false;
+        }
         x86_64::run(op, inputs, out, scalar);
         true
     }
