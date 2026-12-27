@@ -16,7 +16,7 @@ npm install @ricemath/extreme
 - The package runs on every platform that has Node 22 or a modern browser. It has no native part.
 - The package is an ES module only. It has no dependencies.
 - The package includes the TypeScript types (`extreme.d.ts`).
-- Release 0.1.1 is on npm (2026-12-12).
+- The package is on npm.
 
 Import it like this:
 

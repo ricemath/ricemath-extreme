@@ -190,6 +190,10 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "install lines: no pip or npm install line names a version"
+python3 -I tools/check_install_lines.py --self-test
+python3 -I tools/check_install_lines.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
