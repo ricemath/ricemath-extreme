@@ -39,7 +39,14 @@ def tree(folder: Path) -> str:
 def packages(folder: Path) -> list[dict]:
     """Return the package entries of cargo metadata for the workspace in folder."""
     text = subprocess.run(
-        ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
+        [
+            "/usr/bin/env",
+            "cargo",
+            "metadata",
+            "--format-version=1",
+            "--locked",
+            "--offline",
+        ],
         cwd=folder,
         capture_output=True,
         text=True,
@@ -51,7 +58,11 @@ def packages(folder: Path) -> list[dict]:
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     """Return (name, version) -> (licence, source folder) of each crate in a compiled package."""
     found = {}
-    locks = [p for g in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock") for p in ROOT.glob(g)]
+    locks = [
+        p
+        for g in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock")
+        for p in ROOT.glob(g)
+    ]
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
@@ -69,7 +80,9 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
 def licence_text(folder: Path) -> str:
     """Return the MIT text of a crate when it has one, or all its licence files."""
     names = ("LICEN", "COPY", "NOTICE")
-    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names))
+    files = sorted(
+        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(names)
+    )
     if not files:
         message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
         raise SystemExit(message)
@@ -82,7 +95,9 @@ def notice() -> str:
     head = (ROOT / "NOTICE").read_text(encoding="utf-8").split(MARK)[0].rstrip()
     parts = [MARK, STD]
     for (name, version), (licence, folder) in sorted(compiled_crates().items()):
-        parts.append(f"---- {name} {version} ({licence}) ----\n\n{licence_text(folder)}")
+        parts.append(
+            f"---- {name} {version} ({licence}) ----\n\n{licence_text(folder)}"
+        )
     lines = "\n\n".join([head, *parts]).splitlines()
     return "\n".join(line.rstrip() for line in lines) + "\n"
 

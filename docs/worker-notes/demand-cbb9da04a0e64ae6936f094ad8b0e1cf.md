@@ -4,3 +4,5 @@ I will avoid the full gate because its measured runtime exceeds the session budg
 - 2026-12-27T05:29:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-cbb9da04a0e64ae6936f094ad8b0e1cf.md.
 I added deterministic NOTICE generation, wheel metadata and copy checks, plus npm and C archive comparisons.
 Next I will run focused generator, formatting, and npm package checks, then inspect the final diff.
+The notice generator and Ruff check pass; npm package tests pass in 14.6 seconds.
+Prettier is not on this shell PATH, so I will check available formatting through the project tool setup and review the diff.
