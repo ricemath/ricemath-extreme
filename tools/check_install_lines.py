@@ -21,11 +21,11 @@ PAGES = [
 
 def bad_lines(path: str, text: str) -> list[str]:
     """Return one message per install line that names a three-part version."""
-    found = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        if INSTALL.search(line) and VERSION.search(line):
-            found.append(f"{path}:{number}: install line names a version: {line.strip()}")
-    return found
+    return [
+        f"{path}:{number}: install line names a version: {line.strip()}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if INSTALL.search(line) and VERSION.search(line)
+    ]
 
 
 def scan(root: pathlib.Path) -> list[str]:
@@ -64,7 +64,7 @@ def main() -> int:
         if not failures:
             print("check_install_lines self-test: 5 cases ok")
         return 1 if failures else 0
-    errors = scan(pathlib.Path("."))
+    errors = scan(pathlib.Path())
     for error in errors:
         print(f"check_install_lines: {error}", file=sys.stderr)
     if errors:
