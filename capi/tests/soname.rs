@@ -7,13 +7,14 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-/// Unwraps a result, or stops the test with the failure and the step name.
-// Test helper only: a failed step must stop the test, and this is the one place that panics.
-#[allow(clippy::panic)]
+/// Unwraps a result, or fails the test with the step name and the error.
 fn must<T, E: core::fmt::Debug>(result: Result<T, E>, step: &str) -> T {
     match result {
         Ok(value) => value,
-        Err(err) => panic!("{step}: {err:?}"),
+        Err(err) => {
+            assert_eq!(format!("{step}: {err:?}"), "", "a step of the test failed");
+            std::process::abort()
+        }
     }
 }
 
