@@ -8,7 +8,7 @@ This page is for C programs. The functions have the prefix `rm_extreme_`. The he
 
 ## Install
 
-The C library is in this repository. It is in no package registry. To build from source, use a checkout. You need a Rust toolchain (1.85 or newer) and a C compiler for the C99 standard. Platform: Linux with the `cc` command. The gate builds and runs the examples on Linux only.
+The C library is in this repository. It is in no package registry. To build from source, use a checkout. You need a Rust toolchain (1.85 or newer) and a C compiler for the C99 standard. Platform: Linux with the `cc` command. The examples are built and run on Linux only.
 
 ```sh
 cargo build --release -p ricemath-extreme-capi
@@ -141,7 +141,7 @@ code=769 kind=1 (invalid_input)
 field=scale reason=must be finite and greater than 0
 ```
 
-The longer program [capi/examples/example.c](https://github.com/ricemath/ricemath-extreme/blob/main/capi/examples/example.c) gives more calls. The gate runs it and compares its output with this block:
+The longer program [capi/examples/example.c](https://github.com/ricemath/ricemath-extreme/blob/main/capi/examples/example.c) gives more calls. It is run, and its output is compared with this block:
 
 <!-- expected output of capi/examples/example.c -->
 ```text

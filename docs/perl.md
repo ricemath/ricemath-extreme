@@ -22,7 +22,7 @@ To build from a source checkout, follow these steps:
 2. Install FFI::Platypus 2.00 or newer. The tests also need Test2::V0.
 3. Set `RICEMATH_EXTREME_LIB` to the path of `libricemath_extreme_capi.so`, or keep the library in `target/release/` of the checkout.
 
-The module runs where Rust, a C toolchain and FFI::Platypus work. The gate runs it on Linux.
+The module runs where Rust, a C toolchain and FFI::Platypus work. It is built and tested on Linux.
 
 Import line:
 
