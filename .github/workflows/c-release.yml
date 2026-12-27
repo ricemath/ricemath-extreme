@@ -236,17 +236,18 @@ jobs:
           package = os.environ["PACKAGE"]
           if archive_path.suffix == ".zip":
               with zipfile.ZipFile(archive_path) as archive:
-                  read = archive.read
-                  names = archive.namelist()
+                  contents = {name: archive.read(name) for name in archive.namelist()}
           else:
               with tarfile.open(archive_path, "r:gz") as archive:
-                  members = {member.name: member for member in archive.getmembers()}
-                  names = list(members)
-                  read = lambda name: archive.extractfile(members[name]).read()
+                  contents = {
+                      member.name: archive.extractfile(member).read()
+                      for member in archive.getmembers()
+                      if member.isfile()
+                  }
           for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
               member = f"{package}/{name}"
-              assert member in names, f"{member} missing from archive"
-              assert read(member) == Path(name).read_bytes(), f"{name} differs from repository root"
+              assert member in contents, f"{member} missing from archive"
+              assert contents[member] == Path(name).read_bytes(), f"{name} differs from repository root"
           PY_LICENSES
             rm -f listing.txt
           done
