@@ -962,7 +962,6 @@ export RICEMATH_CAPI_INCLUDE="$PWD/capi/include"
 export RICEMATH_CAPI_LIBDIR="$PWD/target/release"
 R CMD INSTALL --library="$PWD/target/r/lib" r
 export R_LIBS="$PWD/target/r/lib${R_LIBS:+:$R_LIBS}"
-export LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export RICEMATH_EXTREME_RESULTS="$PWD/target/r/fixture_results.tsv"
 Rscript r/tests/run.R
 

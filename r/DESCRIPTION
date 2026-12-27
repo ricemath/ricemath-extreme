@@ -6,6 +6,6 @@ Authors@R: person("Kevin J.", "Rice", email = "noreply@ricemath.com", role = c("
 Description: Generalized extreme value and generalized Pareto distributions: density, distribution and quantile functions, return levels, L-moments, fits by probability weighted moments and by maximum likelihood, and tail index estimators. It calls the C library of ricemath-extreme.
 License: MIT + file LICENSE
 Encoding: UTF-8
-SystemRequirements: GNU make; the shared C library ricemath_extreme_capi
+SystemRequirements: GNU make; the C library ricemath_extreme_capi (linked statically)
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
