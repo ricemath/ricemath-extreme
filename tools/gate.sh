@@ -635,12 +635,7 @@ python3 -I tools/python/check_sdist.py --self-test
 rm -rf target/sdist-out python/pyrmathextreme/_lib
 rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 mkdir -p target/sdist-out
-if python3 -c 'import maturin' >/dev/null 2>&1; then
-  (cd python && CARGO_NET_OFFLINE=true python3 -m maturin sdist --out ../target/sdist-out)
-else
-  command -v maturin >/dev/null 2>&1 || fail "required program maturin (source package build) is missing"
-  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../target/sdist-out)
-fi
+CARGO_NET_OFFLINE=true bash tools/python/build_sdist.sh target/sdist-out || fail "the source package could not be built"
 python3 -I tools/python/add_core_to_sdist.py target/sdist-out || fail "the checked copy of ricemath-core could not be added to the source package"
 python3 -I tools/python/check_sdist.py target/sdist-out || fail "the source package has wrong content"
 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$PWD/target/sdist-build" bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv

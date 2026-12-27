@@ -9,6 +9,7 @@ This file lists what is new in each release, newest first.
 ## Licence texts, not released yet
 
 - NOTICE now carries the licence text of each crate that the compiled packages contain (the wheel, the npm package and the C archive). `tools/third_party_notices.py --write` builds the section and the gate checks it. The wheel, the npm package and the C archive carry NOTICE with LICENSE-MIT and LICENSE-APACHE. NOTICE says libm is MIT only.
+- The source package is built by `tools/python/build_sdist.sh`, in the gate and in the release workflow. It moves the licence copies out of python/ for the build, so maturin takes LICENSE-MIT, LICENSE-APACHE and NOTICE from the root once, and puts the copies back afterwards.
 
 ## Guides, not released yet
 
