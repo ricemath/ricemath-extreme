@@ -6,3 +6,5 @@ I added deterministic NOTICE generation, wheel metadata and copy checks, plus np
 Next I will run focused generator, formatting, and npm package checks, then inspect the final diff.
 The notice generator and Ruff check pass; npm package tests pass in 14.6 seconds.
 Prettier is not on this shell PATH, so I will check available formatting through the project tool setup and review the diff.
+The npm, gate prerequisite, and C release tests pass; mock archive and wheel comparisons pass too.
+The full gate remains unrun because session instructions cap its 26-minute runtime; I am checking final scope now.
