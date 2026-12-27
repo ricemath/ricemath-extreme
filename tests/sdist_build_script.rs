@@ -1,4 +1,4 @@
-//! The source package is built by tools/python/build_sdist.sh: licence copies in python/ do not break it and no workflow job runs maturin sdist directly.
+//! The source package is built by `tools/python/build_sdist.sh`: licence copies in python/ do not break it and no workflow job runs maturin sdist directly.
 
 use std::fs;
 use std::path::{Path, PathBuf};
