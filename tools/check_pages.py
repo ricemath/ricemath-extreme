@@ -6,7 +6,6 @@ import sys
 import tempfile
 
 BASE = "https://github.com/ricemath/ricemath-extreme/blob/main"
-UC = "docs/pages/under-construction.md"
 ITEMS = [
     ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
