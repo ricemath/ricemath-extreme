@@ -6,6 +6,10 @@ This file lists what is new in each release, newest first.
 
 - Rust API change: `uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` are now the shared types of `ricemath-core`, re-exported at the same paths, and `uncertain::Fraction` is new. `Measured::new` gives the shared `num_core::measured::UncertainError`; it converts into `UncertainError` of this library with `?`. `WarningKind` has one more variant (it was and is `non_exhaustive`). Fields of `Measured` are read with `value()` and `std_dev()`. Every result, warning and error text stays the same. The package version does not change.
 
+## Licence texts, not released yet
+
+- NOTICE now carries the licence text of each crate that the compiled packages contain (the wheel, the npm package and the C archive). `tools/third_party_notices.py --write` builds the section and the gate checks it. The wheel, the npm package and the C archive carry NOTICE with LICENSE-MIT and LICENSE-APACHE. NOTICE says libm is MIT only.
+
 ## Guides, not released yet
 
 - The platform tests (`release-ci.yml` and the package step of `tools/gate.sh`) package and test the crate with the local copy of ricemath-core in `vendor/generated/num-core`, because ricemath-core 0.1.3 is not on crates.io yet. Remove this when it is.
