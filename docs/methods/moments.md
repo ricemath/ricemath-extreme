@@ -10,7 +10,7 @@ Steps: Check inputs; xi >= 1 gives NoValue. For |xi| <= 1/4 use r = ln_gamma_1p_
 
 Range and errors: loc, shape finite; scale finite > 0; shape < 1. Errors: InvalidInput, NoValue.
 
-Source: not traced. The formula is the textbook one; the series branch is written in the module header of src/moments.rs. No derivation is written here, so the function stays a gap.
+Derivation: Let z = (x - loc)/scale and E = (1 + xi z)^(-1/xi). Since F(x) = exp(-E), the variable E has P(E > e) = P(F < exp(-e)) = 1 - exp(-e): E is exponential with mean 1. Solving E = (1 + xi z)^(-1/xi) for x gives x = loc + scale (E^(-xi) - 1)/xi. For an exponential E, the integral of e^(-k xi ln e) exp(-e) de is Gamma(1 - k xi), so E[E^(-k xi)] = Gamma(1 - k xi) for k xi < 1. With k = 1: mean = loc + scale (Gamma(1 - xi) - 1)/xi, finite only for xi < 1 (the code returns NoValue for xi >= 1). At xi -> 0 the series Gamma(1 - xi) = 1 + EULER xi + (EULER^2 + pi^2/6) xi^2/2 + ... gives (Gamma(1 - xi) - 1)/xi -> EULER, so mean = loc + scale EULER. The code evaluates the same value as (g_1 - 1)/xi = -r exprel(-xi r) with r = ln Gamma(1 - xi) for small |xi|, to avoid the loss of digits in the difference; this is an algebraic rewrite with exprel(u) = (exp(u) - 1)/u.
 
 ## gev_variance
 
@@ -22,7 +22,7 @@ Steps: For |xi| <= 1/4 use D/xi^2 = gamma_variance_ratio(xi) and variance = scal
 
 Range and errors: shape < 1/2; scale > 0. Errors: InvalidInput, NoValue.
 
-Source: not traced; no derivation is written here, so the function stays a gap.
+Derivation: Let z = (x - loc)/scale and E = (1 + xi z)^(-1/xi). Since F(x) = exp(-E), the variable E has P(E > e) = P(F < exp(-e)) = 1 - exp(-e): E is exponential with mean 1. Solving E = (1 + xi z)^(-1/xi) for x gives x = loc + scale (E^(-xi) - 1)/xi. For an exponential E, the integral of e^(-k xi ln e) exp(-e) de is Gamma(1 - k xi), so E[E^(-k xi)] = Gamma(1 - k xi) for k xi < 1. With k = 1 and k = 2: Var[x] = (scale/xi)^2 Var[E^(-xi)] = (scale/xi)^2 (Gamma(1 - 2 xi) - Gamma(1 - xi)^2), finite for xi < 1/2 (NoValue otherwise); loc does not change the spread. At xi -> 0 the series above give Gamma(1 - 2 xi) = 1 + 2 EULER xi + 2 (EULER^2 + pi^2/6) xi^2 + ... and Gamma(1 - xi)^2 = 1 + 2 EULER xi + (2 EULER^2 + pi^2/6) xi^2 + ...; the terms of degree 0 and 1 cancel and the xi^2 term of the difference is (pi^2/6) xi^2, so the variance is scale^2 pi^2/6. The code uses D = ln Gamma(1 - 2 xi) - 2 ln Gamma(1 - xi) and exp_m1(D) so that Gamma(1 - xi)^2 (exp(D) - 1) is formed without the subtraction; this is an algebraic rewrite.
 
 ## gpd_mean
 
@@ -34,7 +34,7 @@ Steps: Check inputs; xi >= 1 gives NoValue; evaluate the formula.
 
 Range and errors: shape < 1. Errors: InvalidInput, NoValue.
 
-Source: not traced; no derivation is written here, so the function stays a gap.
+Derivation: For the GPD, 1 - F(x) = (1 + xi z)^(-1/xi) = U with z = (x - loc)/scale. U is uniform on (0, 1), because P(U <= u) = P(F >= 1 - u) = u. Solving for x gives x = loc + scale (U^(-xi) - 1)/xi. The integral of u^(-k xi) over (0, 1) is 1/(1 - k xi) for k xi < 1, so E[U^(-xi)] = 1/(1 - xi) and mean = loc + scale (1/(1 - xi) - 1)/xi = loc + scale/(1 - xi). The function returns NoValue for xi >= 1, where the integral diverges. The case xi = 0 (exponential) is the limit: mean = loc + scale.
 
 ## gpd_variance
 
@@ -46,4 +46,4 @@ Steps: Check inputs; xi >= 1/2 gives NoValue; evaluate the formula.
 
 Range and errors: shape < 1/2. Errors: InvalidInput, NoValue.
 
-Source: not traced; no derivation is written here, so the function stays a gap.
+Derivation: With U and x as in gpd_mean, x = loc + scale (U^(-xi) - 1)/xi, so Var[x] = (scale/xi)^2 (E[U^(-2 xi)] - E[U^(-xi)]^2). The integral of u^(-k xi) over (0, 1) is 1/(1 - k xi) for k xi < 1, so E[U^(-2 xi)] = 1/(1 - 2 xi) and E[U^(-xi)] = 1/(1 - xi). The difference is 1/(1 - 2 xi) - 1/(1 - xi)^2 = ((1 - xi)^2 - (1 - 2 xi))/((1 - 2 xi)(1 - xi)^2) = xi^2/((1 - 2 xi)(1 - xi)^2). Thus variance = (scale/(1 - xi))^2/(1 - 2 xi), as the code computes with s = scale/(1 - xi). The code returns NoValue for xi >= 1/2; loc has no effect.
