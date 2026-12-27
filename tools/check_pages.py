@@ -166,11 +166,11 @@ def run(root: pathlib.Path) -> list[str]:
     return errs
 
 
-def build(page: str, ref: str, rel: str = "go/README.md") -> list[str]:
+def build(page: str, ref: str, where: str = "go/README.md") -> list[str]:
     """Make a small repository in a temporary folder and return its faults."""
     root = pathlib.Path(tempfile.mkdtemp())
     for rel, text in (("src/lib.rs", "pub use roof::{rafter_length, pitch};\n"),
-                      ("docs/pages/functions.md", ref), (rel, page)):
+                      ("docs/pages/functions.md", ref), (where, page)):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text, encoding="utf-8")
     return run(root)
