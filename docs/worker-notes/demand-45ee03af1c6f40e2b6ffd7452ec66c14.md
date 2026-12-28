@@ -1,3 +1,3 @@
-# Worker notes: demand-45ee03af1c6f40e2b6ffd7452ec66c14
-
-- 2026-12-28T14:45:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+I will read PLAN.md and the relevant dependency declarations and uses.
+I will update only current Rust crate dependency wording, preserving historical and non-Rust package claims.
+I will run focused checks for wording and the changed Rust documentation scope, since the full gate exceeds the session budget.
