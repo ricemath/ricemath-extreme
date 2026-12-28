@@ -2,10 +2,475 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-extreme/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-extreme/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-extreme/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-extreme/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-extreme/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-extreme/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-extreme/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-extreme/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-extreme/blob/main/vb/README.md)
 
-<!-- package: in preparation -->
-The Swift package is in preparation. A Swift program on Linux can call the C library of this project now. Use the page
+PLACEHOLDER
 
-[C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md)
+<!-- function-table:begin -->
+| Function | Inputs and their units | Result and its unit |
+| --- | --- | --- |
+| `sampleLMoments` (`Float` form) | `data` (data unit) | data unit and unitless L-skewness |
+| `gevFitPwm` (`Float` form) | `data` (data unit) | data unit and unitless shape |
+| `gpdFitPwm` (`Float` form) | `data` (data unit), `threshold` (data unit) | data unit and unitless shape |
+| `gevFitMle` (`Float` form) | `data` (data unit) | data unit and unitless shape |
+| `gpdFitMle` (`Float` form) | `data` (data unit), `threshold` (data unit) | data unit and unitless shape |
+| `gevLogLikelihood` (`Float` form) | `data` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit |
+| `gpdLogLikelihood` (`Float` form) | `data` (data unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit |
+| `meanExcess` (`Float` form) | `data` (data unit), `threshold` (data unit) | data unit |
+| `gevReturnLevel` (`Float` and `Measured` forms) | `period` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gpdReturnLevel` (`Float` and `Measured` forms) | `period` (no unit), `rate` (no unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gpdMeanExcess` (`Float` and `Measured` forms) | `level` (data unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gevReturnLevelGradient` (`Float` and `Measured` forms) | `period` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | unitless, unitless and data unit, respectively |
+| `gevReturnLevelVariance` (`Float` form) | `period` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit), `cov` (covariance) | squared data unit |
+| `gpdReturnLevelGradient` (`Float` and `Measured` forms) | `period` (no unit), `rate` (no unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | data unit, unitless and data unit, respectively |
+| `gpdReturnLevelVariance` (`Float` form) | `period` (no unit), `rate` (no unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit), `cov` (covariance) | squared data unit |
+| `gevPdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | inverse data unit |
+| `gevLnPdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit |
+| `gevCdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | unitless probability |
+| `gevSf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | unitless probability |
+| `gevQuantile` (`Float` and `Measured` forms) | `p` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gpdPdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | inverse data unit |
+| `gpdLnPdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit |
+| `gpdCdf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | unitless probability |
+| `gpdSf` (`Float` and `Measured` forms) | `x` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | unitless probability |
+| `gpdQuantile` (`Float` and `Measured` forms) | `p` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gevMean` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gevVariance` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | squared data unit |
+| `gpdMean` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit |
+| `gpdVariance` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | squared data unit |
+| `gevLMoments` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit and unitless L-skewness |
+| `gpdLMoments` (`Float` and `Measured` forms) | `loc` (data unit), `scale` (data unit), `shape` (no unit) | data unit and unitless L-skewness |
+| `gevRLargestLogLikelihood` (`Float` form) | `data` (data unit), `r` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit; data holds blocks of r values |
+| `pointProcessLogLikelihood` (`Float` form) | `data` (data unit), `threshold` (data unit), `blocks` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | log inverse data unit |
+| `gevScore` (`Float` form) | `data` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | loc, scale, shape order |
+| `gevObservedInformation` (`Float` form) | `data` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | loc, scale, shape order |
+| `gpdScore` (`Float` form) | `data` (data unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | scale, shape order |
+| `gpdObservedInformation` (`Float` form) | `data` (data unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | scale, shape order |
+| `gpdProfileLogLikelihood` (`Float` form) | `data` (data unit), `threshold` (data unit), `shape` (no unit) | no unit |
+| `gpdShapeProfileInterval` (`Float` form) | `data` (data unit), `threshold` (data unit), `critical` (no unit) | no unit |
+| `gevLKurtosis` (`Float` and `Measured` forms) | `shape` (no unit) | no unit |
+| `gpdLKurtosis` (`Float` and `Measured` forms) | `shape` (no unit) | no unit |
+| `gevReturnPeriod` (`Float` and `Measured` forms) | `level` (data unit), `loc` (data unit), `scale` (data unit), `shape` (no unit) | no unit |
+| `gpdReturnPeriod` (`Float` and `Measured` forms) | `level` (data unit), `rate` (no unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit) | no unit |
+| `gevReturnLevelInterval` (`Float` form) | `period` (no unit), `loc` (data unit), `scale` (data unit), `shape` (no unit), `cov` (covariance), `z` (no unit) | data unit |
+| `gpdReturnLevelInterval` (`Float` form) | `period` (no unit), `rate` (no unit), `threshold` (data unit), `scale` (data unit), `shape` (no unit), `cov` (covariance), `z` (no unit) | data unit |
+| `runsClusterCount` (`Float` form) | `data` (data unit), `threshold` (data unit), `run` (no unit) | no unit |
+| `runsExtremalIndex` (`Float` form) | `data` (data unit), `threshold` (data unit), `run` (no unit) | no unit |
+| `intervalsExtremalIndex` (`Float` form) | `data` (data unit), `threshold` (data unit) | no unit |
+| `hillEstimator` (`Float` form) | `data` (data unit), `k` (no unit) | no unit |
+| `momentEstimator` (`Float` form) | `data` (data unit), `k` (no unit) | no unit |
+| `pickandsEstimator` (`Float` form) | `data` (data unit), `k` (no unit) | no unit |
+<!-- function-table:end -->
+
+<!-- function-sections:begin -->
+### sampleLMoments
+
+```swift
+func sampleLMoments(_ data: [Double]) throws -> LMoments<Double>
+```
+
+**In plain words:** Tells you the L-moments of your own data. Use it as a first look at a sample, before you fit a curve.
+
+### gevFitPwm
+
+```swift
+func gevFitPwm(_ data: [Double]) throws -> Params<Double>
+```
+
+**In plain words:** Finds the GEV curve that suits your block maxima. It is quick and stable, and it works well for small samples.
+
+### gpdFitPwm
+
+```swift
+func gpdFitPwm(_ data: [Double], threshold: Double) throws -> Params<Double>
+```
+
+**In plain words:** Finds the GPD curve that suits the values above a threshold. It is quick and stable.
+
+### gevFitMle
+
+```swift
+func gevFitMle(_ data: [Double]) throws -> Params<Double>
+```
+
+**In plain words:** Finds the GEV curve that gets the best likelihood score on your block maxima. Use it when you have enough data and want the best fit.
+
+### gpdFitMle
+
+```swift
+func gpdFitMle(_ data: [Double], threshold: Double) throws -> Params<Double>
+```
+
+**In plain words:** Finds the GPD curve that gets the best likelihood score on the values above a threshold.
+
+### gevLogLikelihood
+
+```swift
+func gevLogLikelihood(_ data: [Double], loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Scores how well a GEV curve fits your block maxima. A higher score is a better fit.
+
+### gpdLogLikelihood
+
+```swift
+func gpdLogLikelihood(_ data: [Double], threshold: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Scores how well a GPD curve fits your values above a threshold. A higher score is a better fit.
+
+### meanExcess
+
+```swift
+func meanExcess(_ data: [Double], threshold: Double) throws -> Double
+```
+
+**In plain words:** Tells you the average distance of your values above a threshold. Try it with several thresholds to see where the tail starts.
+
+### gevReturnLevel
+
+```swift
+func gevReturnLevel(period: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how high a level is that a block maximum passes once in a given number of blocks. Use it for questions such as "the 100-year flood".
+
+### gpdReturnLevel
+
+```swift
+func gpdReturnLevel(period: Double, rate: Double, threshold: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how high a level is that your data pass once in a given number of observations. Use it when you work with values above a threshold.
+
+### gpdMeanExcess
+
+```swift
+func gpdMeanExcess(level: Double, threshold: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the average distance above a level for a GPD curve. Compare it with `mean_excess` of your data to check the fit.
+
+### gevReturnLevelGradient
+
+```swift
+func gevReturnLevelGradient(period: Double, loc: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GEV return level gradient in unitless, unitless and data units, respectively.
+
+### gevReturnLevelVariance
+
+```swift
+func gevReturnLevelVariance(period: Double, loc: Double, scale: Double, shape: Double, cov: [Double]) throws -> Double
+```
+
+**In plain words:** The GEV return level variance in squared data units.
+
+### gpdReturnLevelGradient
+
+```swift
+func gpdReturnLevelGradient(period: Double, rate: Double, threshold: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GPD return level gradient in data units, unitless and data units, respectively.
+
+### gpdReturnLevelVariance
+
+```swift
+func gpdReturnLevelVariance(period: Double, rate: Double, threshold: Double, scale: Double, shape: Double, cov: [Double]) throws -> Double
+```
+
+**In plain words:** The GPD return level variance in squared data units.
+
+### gevPdf
+
+```swift
+func gevPdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how tightly the probability packs near a value. Use it to draw the curve.
+
+### gevLnPdf
+
+```swift
+func gevLnPdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+
+### gevCdf
+
+```swift
+func gevCdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the chance that a block maximum is at most a value. Use it to find how likely a level is.
+
+### gevSf
+
+```swift
+func gevSf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the chance that a block maximum is above a value. Use it to find how likely a flood is to pass a level.
+
+### gevQuantile
+
+```swift
+func gevQuantile(p: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+
+### gpdPdf
+
+```swift
+func gpdPdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how tightly the probability packs near a value above the threshold. Use it to draw the curve.
+
+### gpdLnPdf
+
+```swift
+func gpdLnPdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Gives the natural logarithm of the density at a value. Use it when you add up the scores of many values.
+
+### gpdCdf
+
+```swift
+func gpdCdf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the chance that a value above the threshold is at most `x`. Use it to find how likely a level is.
+
+### gpdSf
+
+```swift
+func gpdSf(x: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the chance that a value above the threshold is also above `x`. Use it to find how likely an excess is.
+
+### gpdQuantile
+
+```swift
+func gpdQuantile(p: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you which value has a given cumulative probability. Use it to go from a chance back to a level.
+
+### gevMean
+
+```swift
+func gevMean(loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the average value of a GEV curve. Use it to see where the block maxima sit on average.
+
+### gevVariance
+
+```swift
+func gevVariance(loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how much a GEV curve spreads. A large variance means that block maxima differ a lot from year to year.
+
+### gpdMean
+
+```swift
+func gpdMean(loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you the average value of a GPD curve. Use it to see the typical size of values above the threshold.
+
+### gpdVariance
+
+```swift
+func gpdVariance(loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** Tells you how much a GPD curve spreads. A large variance means that the excesses differ a lot from each other.
+
+### gevLMoments
+
+```swift
+func gevLMoments(loc: Double, scale: Double, shape: Double) throws -> LMoments<Double>
+```
+
+**In plain words:** Tells you the L-moments of a GEV curve. Use it to compare a curve with the L-moments of your data.
+
+### gpdLMoments
+
+```swift
+func gpdLMoments(loc: Double, scale: Double, shape: Double) throws -> LMoments<Double>
+```
+
+**In plain words:** Tells you the L-moments of a GPD curve. Use it to compare a curve with the L-moments of your data.
+
+### gevRLargestLogLikelihood
+
+```swift
+func gevRLargestLogLikelihood(_ data: [Double], r: Int, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** The GEV r-largest log-likelihood in log inverse data units; data holds blocks of r values.
+
+### pointProcessLogLikelihood
+
+```swift
+func pointProcessLogLikelihood(_ data: [Double], threshold: Double, blocks: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** The point process log-likelihood of exceedances in log inverse data units.
+
+### gevScore
+
+```swift
+func gevScore(_ data: [Double], loc: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GEV score, 3 values in loc, scale, shape order.
+
+### gevObservedInformation
+
+```swift
+func gevObservedInformation(_ data: [Double], loc: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GEV observed information, 9 values row by row in loc, scale, shape order.
+
+### gpdScore
+
+```swift
+func gpdScore(_ data: [Double], threshold: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GPD score, 2 values in scale, shape order.
+
+### gpdObservedInformation
+
+```swift
+func gpdObservedInformation(_ data: [Double], threshold: Double, scale: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GPD observed information, 4 values row by row in scale, shape order.
+
+### gpdProfileLogLikelihood
+
+```swift
+func gpdProfileLogLikelihood(_ data: [Double], threshold: Double, shape: Double) throws -> [Double]
+```
+
+**In plain words:** The GPD profile at a fixed shape, 2 values: the maximizing scale and the profile log-likelihood.
+
+### gpdShapeProfileInterval
+
+```swift
+func gpdShapeProfileInterval(_ data: [Double], threshold: Double, critical: Double) throws -> [Double]
+```
+
+**In plain words:** The GPD shape profile interval, 2 values: lower and upper shape.
+
+### gevLKurtosis
+
+```swift
+func gevLKurtosis(shape: Double) throws -> Double
+```
+
+**In plain words:** The gev l kurtosis result.
+
+### gpdLKurtosis
+
+```swift
+func gpdLKurtosis(shape: Double) throws -> Double
+```
+
+**In plain words:** The gpd l kurtosis result.
+
+### gevReturnPeriod
+
+```swift
+func gevReturnPeriod(level: Double, loc: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** The gev return period result.
+
+### gpdReturnPeriod
+
+```swift
+func gpdReturnPeriod(level: Double, rate: Double, threshold: Double, scale: Double, shape: Double) throws -> Double
+```
+
+**In plain words:** The gpd return period result.
+
+### gevReturnLevelInterval
+
+```swift
+func gevReturnLevelInterval(period: Double, loc: Double, scale: Double, shape: Double, cov: [Double], z: Double) throws -> [Double]
+```
+
+**In plain words:** The gev return level interval result.
+
+### gpdReturnLevelInterval
+
+```swift
+func gpdReturnLevelInterval(period: Double, rate: Double, threshold: Double, scale: Double, shape: Double, cov: [Double], z: Double) throws -> [Double]
+```
+
+**In plain words:** The gpd return level interval result.
+
+### runsClusterCount
+
+```swift
+func runsClusterCount(_ data: [Double], threshold: Double, run: Int) throws -> Int
+```
+
+**In plain words:** The runs cluster count result.
+
+### runsExtremalIndex
+
+```swift
+func runsExtremalIndex(_ data: [Double], threshold: Double, run: Int) throws -> Double
+```
+
+**In plain words:** The runs extremal index result.
+
+### intervalsExtremalIndex
+
+```swift
+func intervalsExtremalIndex(_ data: [Double], threshold: Double) throws -> Double
+```
+
+**In plain words:** The intervals extremal index result.
+
+### hillEstimator
+
+```swift
+func hillEstimator(_ data: [Double], k: Int) throws -> Double
+```
+
+**In plain words:** The hill estimator result.
+
+### momentEstimator
+
+```swift
+func momentEstimator(_ data: [Double], k: Int) throws -> Double
+```
+
+**In plain words:** The moment estimator result.
+
+### pickandsEstimator
+
+```swift
+func pickandsEstimator(_ data: [Double], k: Int) throws -> Double
+```
+
+**In plain words:** The pickands estimator result.
+
+Not in this language: gevcdfpropagate, gevcdfu, gevlkurtosispropagate, gevlkurtosisu, gevlmomentspropagate, gevlmomentsu, gevlnpdfpropagate, gevlnpdfu, gevmeanpropagate, gevmeanu, gevpdfpropagate, gevpdfu, gevquantilepropagate, gevquantileu, gevreturnlevelgradientpropagate, gevreturnlevelgradientu, gevreturnlevelpropagate, gevreturnlevelu, gevreturnperiodpropagate, gevreturnperiodu, gevsfpropagate, gevsfu, gevvariancepropagate, gevvarianceu, gpdcdfpropagate, gpdcdfu, gpdlkurtosispropagate, gpdlkurtosisu, gpdlmomentspropagate, gpdlmomentsu, gpdlnpdfpropagate, gpdlnpdfu, gpdmeanexcesspropagate, gpdmeanexcessu, gpdmeanpropagate, gpdmeanu, gpdpdfpropagate, gpdpdfu, gpdquantilepropagate, gpdquantileu, gpdreturnlevelgradientpropagate, gpdreturnlevelgradientu, gpdreturnlevelpropagate, gpdreturnlevelu, gpdreturnperiodpropagate, gpdreturnperiodu, gpdsfpropagate, gpdsfu, gpdvariancepropagate, gpdvarianceu
+<!-- function-sections:end -->
 
 ## Release notes
 

@@ -164,7 +164,7 @@ def call_args(func: Func) -> str:
         elif name == "detail":
             parts.append("&detail")
         elif name.startswith("out") and "*" in ctype:
-            parts.append(f"&{out_var(func, name)}")
+            parts.append(f"&{out_var(name)}")
         elif ctype == "size_t":
             parts.append(f"{camel(name)}C")
         else:
@@ -172,7 +172,7 @@ def call_args(func: Func) -> str:
     return ", ".join(parts)
 
 
-def out_var(func: Func, name: str) -> str:
+def out_var(name: str) -> str:
     """Return the Swift variable that holds one output of a call."""
     return "out" if name == "out" else "o" + camel(name.removeprefix("out_")).capitalize()
 
@@ -182,7 +182,7 @@ def out_decls(func: Func) -> list[str]:
     elem = element(func.width)
     lines = []
     for ctype, name in outputs(func):
-        var = out_var(func, name)
+        var = out_var(name)
         if func.base in OUT_COUNT:
             lines.append(f"var {var} = [{elem}](repeating: 0, count: {OUT_COUNT[func.base]})")
         elif ctype.startswith("rm_extreme_"):
@@ -199,7 +199,7 @@ def result_expr(func: Func) -> str:
     outs = outputs(func)
     elem = element(func.width)
     if len(outs) > 1:
-        return "[" + ", ".join(out_var(func, n) for _, n in outs) + "]"
+        return "[" + ", ".join(out_var(n) for _, n in outs) + "]"
     ctype = outs[0][0]
     if "rm_extreme_params" in ctype:
         return f"Params<{elem}>(loc: out.loc, scale: out.scale, shape: out.shape)"
@@ -246,7 +246,7 @@ def measured_out(width: str) -> str:
 
 def u_outputs(func: Func) -> list[str]:
     """Return the output variable names of a measured call."""
-    return [out_var(func, n) for _, n in outputs(func) if "measured_out" in _]
+    return [out_var(n) for t, n in outputs(func) if "measured_out" in t]
 
 
 def result_wrap(func: Func, var: str) -> str:
@@ -272,7 +272,7 @@ def emit_u(func: Func) -> list[str]:
         elif name == "detail":
             parts.append("&detail")
         else:
-            parts.append(f"&{out_var(func, name)}")
+            parts.append(f"&{out_var(name)}")
     lines += [f"    let code = {func.name}({', '.join(parts)})", "    try check(code, detail)"]
     wrapped = [result_wrap(func, v) for v in outs]
     lines.append(f"    return {wrapped[0] if len(outs) == 1 else '[' + ', '.join(wrapped) + ']'}")
@@ -294,7 +294,7 @@ def emit_propagate(func: Func) -> list[str]:
     lines.append(f"    var gradient = [{elem}](repeating: 0, count: {len(outs) * int(n_in)})")
     lines.append("    var detail = rm_extreme_error_detail()")
     parts = []
-    for ctype, name in func.params:
+    for _ctype, name in func.params:
         if name == "correlation":
             parts.append("cp")
         elif name in {"value", "std_dev"}:
@@ -304,9 +304,10 @@ def emit_propagate(func: Func) -> list[str]:
         elif name == "out_grad":
             parts.append("&gradient")
         else:
-            parts.append(f"&{out_var(func, name)}")
+            parts.append(f"&{out_var(name)}")
     call = f"{func.name}({', '.join(parts)})"
-    lines.append(f"    let code = withPropagation(values, stdDevs, correlation) {{ vp, sp, cp in {call} }}")
+    wrap = "withPropagation(values, stdDevs, correlation)"
+    lines.append(f"    let code = {wrap} {{ vp, sp, cp in {call} }}")
     lines.append("    try check(code, detail)")
     wrapped = ", ".join(result_wrap(func, v) for v in outs)
     lines.append(f"    return Propagation(results: [{wrapped}], gradient: gradient)")
@@ -362,7 +363,8 @@ def dispatch_file(plain: list[Func]) -> str:
     groups: dict[str, dict[str, Func]] = {}
     for f in plain:
         groups.setdefault(f.base, {})[f.width] = f
-    lines = [BANNER.rstrip(), "// swiftlint:disable all", "", "@testable import RiceMathExtreme", ""]
+    lines = [BANNER.rstrip(), "// swiftlint:disable all", ""]
+    lines += ["@testable import RiceMathExtreme", ""]
     lines += ["let dispatchNames: [String] = ["]
     lines += [f'    "{b}", "{b}_f32",' for b in groups]
     lines += ["]", "", "func replayCall(_ name: String, _ a: [Double]) throws -> [Double]? {"]
@@ -484,7 +486,8 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         bad = [p for p, t in files.items() if not p.is_file() or p.read_text() != t]
         for path in bad:
-            sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py\n")
+            name = path.relative_to(ROOT)
+            sys.stderr.write(f"gen_swift: {name} differs; run tools/gen_swift.py\n")
         return 1 if bad else 0
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
