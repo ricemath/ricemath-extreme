@@ -1,0 +1,3 @@
+# function	reason
+rm_extreme_error_kind	Swift gives the kind of an error as the ErrorKind enum, read from the status code in Swift.
+rm_extreme_error_kind_name	The ErrorKind enum names the kinds in Swift.
