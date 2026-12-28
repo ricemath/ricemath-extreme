@@ -35,7 +35,7 @@ ricemath-extreme = "0.1"
 - The crate needs Rust 1.85 or later (edition 2024).
 - The crate has no code for one platform only. It builds for each target that Rust supports, also for targets without the standard library.
 - For `no_std`, set `default-features = false` on the dependency.
-- The only dependency is the `libm` crate.
+- The crate depends on `libm` for transcendental functions and `ricemath-core` for shared measured-number types.
 
 Import the functions from the crate root:
 
