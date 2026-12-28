@@ -23,7 +23,8 @@ object TestMain {
         return parts[0] + parts.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
     }
 
-    private fun methods(): List<Method> = Extreme::class.java.methods.filter { it.declaringClass == Extreme::class.java }
+    private fun methods(): List<Method> =
+        Extreme::class.java.methods.filter { it.declaringClass == Extreme::class.java && !it.isSynthetic }
 
     private fun notHere(): Map<String, String> {
         val rows = mutableMapOf<String, String>()

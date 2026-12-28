@@ -41,7 +41,8 @@ fun main() {
 Its output is:
 
 ```text
-OUTPUT
+return level: 21.681952
+exceedance probability: 0.010000
 ```
 
 ## Read an error
