@@ -19,7 +19,7 @@ dotnet build vb/tests/RiceMath.Extreme.Vb.Tests.vbproj -c Release --no-restore -
 
 export RICEMATH_EXTREME_LIB="$lib"
 dotnet target/vb/bin/RiceMath.Extreme.Vb.Tests/Release/net10.0/RiceMath.Extreme.Vb.Tests.dll target/vb/fixture_results.tsv
-dotnet target/vb/bin/RiceMath.Extreme.Vb.Example/Release/net10.0/RiceMath.Extreme.Vb.Example.dll > target/vb/example_output.txt
+dotnet target/vb/bin/Example/Release/net10.0/RiceMath.Extreme.Vb.Example.dll > target/vb/example_output.txt
 cat target/vb/example_output.txt
 
 # The page holds the example and its output: both must equal what ran.
