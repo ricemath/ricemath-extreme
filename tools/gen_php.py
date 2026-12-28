@@ -23,7 +23,6 @@ REF_END = "<!-- END GENERATED function reference -->"
 PREFIX = "rm_extreme_"
 DECL = re.compile(r"^(int32_t |const char \*)(rm_extreme_\w+)\((.*)\);$")
 COMMENT = re.compile(r"^/\* (.*) \*/$")
-TYPEDEF = re.compile(r"^typedef struct \{.*\} (\w+);$", re.MULTILINE)
 SUFFIX = re.compile(r"_(propagate|u|f32)$")
 SPECIAL = {"version", "error_kind", "error_kind_name", "note_text"}
 # Number of values that a call with one array output writes (the header gives no length).
@@ -222,7 +221,7 @@ def out_type(f: Func, p: Param) -> str:
     if p.name == "out_grad":
         return f"{base_type(p.ctype)}[{{GRAD}}]"
     size = ARRAY_OUT.get(f.stem, 1) if p.name == "out" and f.form == "plain" else 1
-    if p.ctype.startswith("rm_extreme_params") or p.ctype.startswith("rm_extreme_l_moments"):
+    if p.ctype.startswith(("rm_extreme_params", "rm_extreme_l_moments")):
         size = 1
     return f"{base_type(p.ctype)}[{size}]"
 
@@ -284,8 +283,10 @@ def method(funcs: list[Func], f: Func) -> str:
     for p in outs:
         text = out_type(f, p).replace("{GRAD}", str(grad))
         body.append(f"${camel(p.name)} = $ffi->new('{text}');")
-    body.append("$detail = Support::detail($ffi);")
-    body.append(f"Support::check($ffi->{f.name}({', '.join(args)}), $detail);")
+    body.extend((
+        "$detail = Support::detail($ffi);",
+        f"Support::check($ffi->{f.name}({', '.join(args)}), $detail);",
+    ))
     body.append(ret_expr)
     name = camel(f.base)
     head = [f"    /** {php_doc(f)} */",
@@ -379,7 +380,7 @@ def functions_md() -> dict[str, str]:
     text = (ROOT / FUNCTIONS_MD).read_text(encoding="utf-8")
     sections: dict[str, str] = {}
     key, buf = None, []
-    for line in [*text.splitlines(), "### end"]:
+    for line in (*text.splitlines(), "### end"):
         match = re.match(r"###\s+(.*)", line)
         if match:
             if key is not None:
