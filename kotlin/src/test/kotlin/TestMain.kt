@@ -218,7 +218,9 @@ object TestMain {
     // Given the user page, when checked, then every function, the example and the error example are on it.
     private fun page(functions: Map<String, Fn>) {
         val page = Files.readString(Path.of("kotlin/README.md"))
-        for (name in methods().map { it.name }.toSet()) check("### $name\n" in page, "undocumented function $name")
+        for (name in methods().map { it.name.removeSuffix("Propagate") }.toSet()) {
+            check("### $name\n" in page && "| `$name` |" in page, "undocumented function $name")
+        }
         check(functions.isNotEmpty(), "no function")
         val example = Files.readString(Path.of("kotlin/src/test/kotlin/Example.kt"))
         check("```kotlin\n" + example.trimEnd() + "\n```" in page, "example source differs")
