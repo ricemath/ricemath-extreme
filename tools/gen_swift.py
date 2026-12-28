@@ -431,18 +431,33 @@ def norm(name: str) -> str:
     return name.replace("_", "").replace("`", "").strip().lower()
 
 
-def sections(plain: list[Func], ref: dict[str, str]) -> list[str]:
+def section_parts(f: Func) -> tuple[str, str]:
+    """Return the heading and the Swift signature of a function section."""
+    elem = element(f.width)
+    name = camel(f.base)
+    if f.kind == "u":
+        args = ", ".join(f"{camel(n)}: Measured<{elem}>" for n in u_inputs(f))
+        outs = len(u_outputs(f))
+        ret = f"MeasuredResult<{elem}>" if outs == 1 else f"[MeasuredResult<{elem}>]"
+        return name + "U", f"func {name}({args}) throws -> {ret}"
+    if f.kind == "propagate":
+        args = f"values: [{elem}], stdDevs: [{elem}], correlation: [Double]? = nil"
+        return name + "Propagate", f"func {name}Propagate({args}) throws -> Propagation<{elem}>"
+    args = ", ".join(signature_args(f))
+    return name, f"func {name}({args}) throws -> {result_type(f)}"
+
+
+def sections(funcs: list[Func], ref: dict[str, str]) -> list[str]:
     """Return the function sections of the page and the line of missing functions."""
     lines: list[str] = []
     have: set[str] = set()
-    for f in plain:
-        if f.width != "f64" or norm(f.base) in have:
+    for f in funcs:
+        heading, sig = section_parts(f)
+        if f.width != "f64" or norm(heading) in have:
             continue
-        have.add(norm(f.base))
-        args = ", ".join(signature_args(f))
-        sig = f"func {camel(f.base)}({args}) throws -> {result_type(f)}"
-        lines += [f"### {camel(f.base)}", "", "```swift", sig, "```", ""]
-        lines += [ref.get(norm(f.base), f"**In plain words:** {f.doc}"), ""]
+        have.add(norm(heading))
+        lines += [f"### {heading}", "", "```swift", sig, "```", ""]
+        lines += [ref.get(norm(heading), f"**In plain words:** {f.doc}"), ""]
     missing = sorted(k for k in ref if k not in have)
     lines += ["Not in this language: " + ", ".join(missing), ""] if missing else []
     return lines
@@ -475,7 +490,7 @@ def build() -> dict[pathlib.Path, str]:
     }
     page = PAGE.read_text(encoding="utf-8")
     page = replace_between(page, "function-table", table_rows(plain, measured))
-    page = replace_between(page, "function-sections", sections(plain, reference()))
+    page = replace_between(page, "function-sections", sections(funcs, reference()))
     files[PAGE] = page
     return files
 

@@ -583,7 +583,405 @@ func pickandsEstimator(_ data: [Double], k: Int) throws -> Double
 
 **In plain words:** The pickands estimator result.
 
-Not in this language: gevcdfpropagate, gevcdfu, gevlkurtosispropagate, gevlkurtosisu, gevlmomentspropagate, gevlmomentsu, gevlnpdfpropagate, gevlnpdfu, gevmeanpropagate, gevmeanu, gevpdfpropagate, gevpdfu, gevquantilepropagate, gevquantileu, gevreturnlevelgradientpropagate, gevreturnlevelgradientu, gevreturnlevelpropagate, gevreturnlevelu, gevreturnperiodpropagate, gevreturnperiodu, gevsfpropagate, gevsfu, gevvariancepropagate, gevvarianceu, gpdcdfpropagate, gpdcdfu, gpdlkurtosispropagate, gpdlkurtosisu, gpdlmomentspropagate, gpdlmomentsu, gpdlnpdfpropagate, gpdlnpdfu, gpdmeanexcesspropagate, gpdmeanexcessu, gpdmeanpropagate, gpdmeanu, gpdpdfpropagate, gpdpdfu, gpdquantilepropagate, gpdquantileu, gpdreturnlevelgradientpropagate, gpdreturnlevelgradientu, gpdreturnlevelpropagate, gpdreturnlevelu, gpdreturnperiodpropagate, gpdreturnperiodu, gpdsfpropagate, gpdsfu, gpdvariancepropagate, gpdvarianceu
+### gevPdfU
+
+```swift
+func gevPdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_pdf](#gev_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevPdfPropagate
+
+```swift
+func gevPdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_pdf_u](#gev_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevLnPdfU
+
+```swift
+func gevLnPdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_ln_pdf](#gev_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevLnPdfPropagate
+
+```swift
+func gevLnPdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_ln_pdf_u](#gev_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevCdfU
+
+```swift
+func gevCdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_cdf](#gev_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevCdfPropagate
+
+```swift
+func gevCdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_cdf_u](#gev_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevSfU
+
+```swift
+func gevSf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_sf](#gev_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevSfPropagate
+
+```swift
+func gevSfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_sf_u](#gev_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevQuantileU
+
+```swift
+func gevQuantile(p: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_quantile](#gev_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevQuantilePropagate
+
+```swift
+func gevQuantilePropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_quantile_u](#gev_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdPdfU
+
+```swift
+func gpdPdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_pdf](#gpd_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdPdfPropagate
+
+```swift
+func gpdPdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_pdf_u](#gpd_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdLnPdfU
+
+```swift
+func gpdLnPdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_ln_pdf](#gpd_ln_pdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdLnPdfPropagate
+
+```swift
+func gpdLnPdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_ln_pdf_u](#gpd_ln_pdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdCdfU
+
+```swift
+func gpdCdf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_cdf](#gpd_cdf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdCdfPropagate
+
+```swift
+func gpdCdfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_cdf_u](#gpd_cdf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdSfU
+
+```swift
+func gpdSf(x: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_sf](#gpd_sf), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdSfPropagate
+
+```swift
+func gpdSfPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_sf_u](#gpd_sf_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdQuantileU
+
+```swift
+func gpdQuantile(p: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_quantile](#gpd_quantile), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdQuantilePropagate
+
+```swift
+func gpdQuantilePropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_quantile_u](#gpd_quantile_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevMeanU
+
+```swift
+func gevMean(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_mean](#gev_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevMeanPropagate
+
+```swift
+func gevMeanPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_mean_u](#gev_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevVarianceU
+
+```swift
+func gevVariance(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_variance](#gev_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevVariancePropagate
+
+```swift
+func gevVariancePropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_variance_u](#gev_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdMeanU
+
+```swift
+func gpdMean(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_mean](#gpd_mean), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdMeanPropagate
+
+```swift
+func gpdMeanPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_mean_u](#gpd_mean_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdVarianceU
+
+```swift
+func gpdVariance(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_variance](#gpd_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdVariancePropagate
+
+```swift
+func gpdVariancePropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_variance_u](#gpd_variance_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevLKurtosisU
+
+```swift
+func gevLKurtosis(shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_l_kurtosis](#gev_l_kurtosis), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevLKurtosisPropagate
+
+```swift
+func gevLKurtosisPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_l_kurtosis_u](#gev_l_kurtosis_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdLKurtosisU
+
+```swift
+func gpdLKurtosis(shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_l_kurtosis](#gpd_l_kurtosis), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdLKurtosisPropagate
+
+```swift
+func gpdLKurtosisPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_l_kurtosis_u](#gpd_l_kurtosis_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevReturnLevelU
+
+```swift
+func gevReturnLevel(period: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_return_level](#gev_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevReturnLevelPropagate
+
+```swift
+func gevReturnLevelPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_return_level_u](#gev_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdReturnLevelU
+
+```swift
+func gpdReturnLevel(period: Measured<Double>, rate: Measured<Double>, threshold: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_return_level](#gpd_return_level), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdReturnLevelPropagate
+
+```swift
+func gpdReturnLevelPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_return_level_u](#gpd_return_level_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevReturnPeriodU
+
+```swift
+func gevReturnPeriod(level: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gev_return_period](#gev_return_period), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevReturnPeriodPropagate
+
+```swift
+func gevReturnPeriodPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_return_period_u](#gev_return_period_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdReturnPeriodU
+
+```swift
+func gpdReturnPeriod(level: Measured<Double>, rate: Measured<Double>, threshold: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_return_period](#gpd_return_period), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdReturnPeriodPropagate
+
+```swift
+func gpdReturnPeriodPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_return_period_u](#gpd_return_period_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdMeanExcessU
+
+```swift
+func gpdMeanExcess(level: Measured<Double>, threshold: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> MeasuredResult<Double>
+```
+
+**In plain words:** Same as [gpd_mean_excess](#gpd_mean_excess), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdMeanExcessPropagate
+
+```swift
+func gpdMeanExcessPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_mean_excess_u](#gpd_mean_excess_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevLMomentsU
+
+```swift
+func gevLMoments(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> [MeasuredResult<Double>]
+```
+
+**In plain words:** Same as [gev_l_moments](#gev_l_moments), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gevLMomentsPropagate
+
+```swift
+func gevLMomentsPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_l_moments_u](#gev_l_moments_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gpdLMomentsU
+
+```swift
+func gpdLMoments(loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> [MeasuredResult<Double>]
+```
+
+**In plain words:** Same as [gpd_l_moments](#gpd_l_moments), but each input comes with its `std_dev` and the answer also tells you how sure it is.
+
+### gpdLMomentsPropagate
+
+```swift
+func gpdLMomentsPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_l_moments_u](#gpd_l_moments_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient.
+
+### gevReturnLevelGradientU
+
+```swift
+func gevReturnLevelGradient(period: Measured<Double>, loc: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> [MeasuredResult<Double>]
+```
+
+**In plain words:** Same as [gev_return_level_gradient](#gev_return_level_gradient), but each input comes with its `std_dev` and each of the three gradient components is one answer that also tells you how sure it is.
+
+### gevReturnLevelGradientPropagate
+
+```swift
+func gevReturnLevelGradientPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gev_return_level_gradient_u](#gev_return_level_gradient_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient of each component.
+
+### gpdReturnLevelGradientU
+
+```swift
+func gpdReturnLevelGradient(period: Measured<Double>, rate: Measured<Double>, threshold: Measured<Double>, scale: Measured<Double>, shape: Measured<Double>) throws -> [MeasuredResult<Double>]
+```
+
+**In plain words:** Same as [gpd_return_level_gradient](#gpd_return_level_gradient), but each input comes with its `std_dev` and each of the three gradient components is one answer that also tells you how sure it is.
+
+### gpdReturnLevelGradientPropagate
+
+```swift
+func gpdReturnLevelGradientPropagate(values: [Double], stdDevs: [Double], correlation: [Double]? = nil) throws -> Propagation<Double>
+```
+
+**In plain words:** Same as [gpd_return_level_gradient_u](#gpd_return_level_gradient_u), but it takes arrays of values and standard deviations and an optional correlation matrix, and it also returns the gradient of each component.
 <!-- function-sections:end -->
 
 ## Release notes
