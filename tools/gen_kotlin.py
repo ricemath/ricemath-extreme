@@ -96,8 +96,9 @@ def read_methods() -> list[Method]:
             continue
         found = SIGNATURE.match(line)
         if found:
-            params = [tuple(p.strip().rsplit(" ", 1)) for p in found.group(3).split(",") if p.strip()]
-            methods.append(Method(found.group(2), found.group(1), params, doc))  # type: ignore[arg-type]
+            raw = [p.strip().rsplit(" ", 1) for p in found.group(3).split(",") if p.strip()]
+            params = [(p[0], p[1]) for p in raw]
+            methods.append(Method(found.group(2), found.group(1), params, doc))
         doc = []
     return methods
 
@@ -289,7 +290,8 @@ def section_text(name: str, group: list[Method], blocks: dict[str, str]) -> str:
     sigs += [signature_text(m) for m in group if m is not first and (m.measured or m.narrow)
              and not (m.narrow and not m.measured)]
     out = [f"### {name}", "", "```kotlin", *sigs, "```", ""]
-    doc = " ".join(s.removeprefix("* ") for s in first.doc[1:] if s and not s.startswith(("*", "@")))
+    lines = [s.removeprefix("* ") for s in first.doc[1:] if s and not s.startswith(("*", "@"))]
+    doc = " ".join(lines)
     plain = blocks.get("In plain words") or (
         "**In plain words:** " + re.sub(r"^/\*\*\s*|\s*\*/$", "", first.doc[0]).strip() + " " + doc)
     out += [plain.strip(), ""]
@@ -315,9 +317,10 @@ def page_block(methods: list[Method]) -> str:
     missing = [k for k, b in ref.items() if "In plain words" in b
                and re.sub(r"[_`]", "", k).lower() not in done]
     intro = [
-        "The table has one line for each function. A line lists the inputs with their units and the",
-        "result with its unit. The `Float` form takes `Float` and `FloatArray` and returns a float",
-        "result. The `Measured` form takes a `Measured` for each input and returns a `Propagation`.",
+        "The table has one line for each function. A line lists the inputs with their units",
+        "and the result with its unit. The `Float` form takes `Float` and `FloatArray` and",
+        "returns a float result. The `Measured` form takes a `Measured` for each input and",
+        "returns a `Propagation`.",
         "The `Propagate` form takes the values and the standard deviations as arrays.",
         "",
     ]
