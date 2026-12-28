@@ -12,7 +12,7 @@ use RiceMath\Extreme\ExtremeException;
 
 $file = $argv[1] ?? t_fail('usage: replay.php <replay data file>');
 $catalog = (string) file_get_contents(t_root() . '/wasm/src/lib.rs');
-$catalog = explode(']', explode('pub const FUNCTION_NAMES:', $catalog, 2)[1], 2)[0];
+$catalog = explode('];', explode('pub const FUNCTION_NAMES:', $catalog, 2)[1], 2)[0];
 preg_match_all('/c"(\w+)"/', $catalog, $found);
 $names = $found[1];
 $header = t_headers();
@@ -98,9 +98,15 @@ foreach ($names as $name) {
     t_check(isset($seen[$name]) && isset($seen[$name . '_f32']), "replay must cover both widths of $name");
 }
 // A function with no replay data is named here with the reason. It is not a failure.
+$none = [];
 foreach (array_keys($header) as $name) {
-    if (!isset($seen[$name]) && !in_array($name, ['version', 'error_kind', 'error_kind_name'], true)) {
-        echo "NO-REPLAY-DATA: $name: the replay data has no row for it (errors.php checks it)\n";
+    if (!isset($seen[$name]) && !in_array($name, ['version', 'error_kind', 'error_kind_name', 'note_text'], true)) {
+        $none[] = $name;
     }
+}
+if ($none !== []) {
+    echo 'NO-REPLAY-DATA: the replay data has no row for these ' . count($none)
+        . " functions (measured forms: errors.php compares them with the plain calls): "
+        . implode(' ', $none) . "\n";
 }
 echo "replay: $count rows, equal bits\n";
