@@ -163,8 +163,7 @@ def extreme_file(methods: list[Method]) -> str:
            " * method of the same name; this layer adds names, default arguments and docs only.",
            " * Shape is xi: positive shapes have heavy upper tails. */",
            "object Extreme {"]
-    out.append("\n\n".join(kotlin_call(m) for m in keep_methods(methods)))
-    out.append("}")
+    out.extend(("\n\n".join(kotlin_call(m) for m in keep_methods(methods)), "}"))
     return generated("\n".join(out) + "\n")
 
 
