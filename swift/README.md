@@ -2,7 +2,119 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-extreme/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-extreme/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-extreme/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-extreme/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-extreme/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-extreme/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-extreme/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-extreme/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-extreme/blob/main/vb/README.md)
 
-PLACEHOLDER
+Some events are rare but large: a flood, a storm gust, a day of heavy rain. People must plan for them, but they have seen only a few in their records. This library helps you answer questions such as "How high must the wall be to hold the worst flood in 100 years?" It fits a simple curve to your measured data. Then it uses the curve to give you numbers about the rare events. Engineers, water scientists, climate scientists and insurers do this kind of work. For example, you give the library 40 yearly peak river heights. It tells you the height that a flood passes only once in 100 years, on average.
+
+The package `RiceMathExtreme` gives Swift programs access to the C library.
+It is for Swift 6 on Linux. It has no dependency except the C library of this project.
+The parts for iPhone and Mac are not in this release.
+
+## Install
+
+You need the Rust toolchain and Swift 6. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-extreme-capi
+```
+
+This makes `target/release/libricemath_extreme_capi.so`. In the `Package.swift` of your program, use a path dependency on the `swift/` folder of the copy:
+
+```swift
+dependencies: [
+    .package(path: "../ricemath-extreme/swift"),
+],
+targets: [
+    .executableTarget(name: "MyProgram", dependencies: [
+        .product(name: "RiceMathExtreme", package: "swift"),
+    ]),
+]
+```
+
+When you build your program, tell the linker where the C library is:
+
+```sh
+swift build -Xlinker -L../ricemath-extreme/target/release -Xlinker -rpath -Xlinker $PWD/../ricemath-extreme/target/release
+```
+
+The package is not in a Swift package index. Use the path dependency.
+
+## Quick start
+
+This program is `Sources/RiceMathExtremeExample/main.swift` of the package:
+
+```swift
+import Foundation
+import RiceMathExtreme
+
+do {
+    let level = try gevReturnLevel(period: 100.0, loc: 10.0, scale: 2.0, shape: 0.1)
+    print(String(format: "return level: %.6f", level))
+    let probability = try gevSf(x: level, loc: 10.0, scale: 2.0, shape: 0.1)
+    print(String(format: "exceedance probability: %.6f", probability))
+} catch {
+    print("error: \(error)")
+}
+```
+
+Run it in the copy of the repository:
+
+```sh
+swift run --package-path swift RiceMathExtremeExample -Xlinker -L$PWD/target/release -Xlinker -rpath -Xlinker $PWD/target/release
+```
+
+Output:
+
+```text
+return level: 21.681952
+exceedance probability: 0.010000
+```
+
+## Read an error
+
+A rejected call throws `ExtremeError`. A status code is never a return value.
+
+```swift
+do {
+    _ = try gevMean(loc: 0.0, scale: -1.0, shape: 0.0)
+} catch let error as ExtremeError {
+    print(error.kind)     // invalidInput
+    print(error.field)    // scale
+    print(error.reason)   // the reason from the C library
+}
+```
+
+`kind` is the enum `ErrorKind`: `invalidInput`, `noValue`, `noConvergence`, `nullPointer`, `panic`, `unknownError` or `invalidStdDev`.
+`position` is the zero-based C argument position, or `nil` when no argument applies.
+`field` and `reason` come from the C library. `expected`, `found`, `index`, `expectedValue` and `foundValue` are `nil` unless the library gives them.
+An array with a wrong length (a covariance array that does not have nine values) or a negative count throws `ArgumentError` before the C call.
+You can keep an error and continue to use the library. Calls from different threads can run at the same time.
+
+## Numbers, arrays and results
+
+Each function has a `Double` form and a `Float` overload. Use `Float` values everywhere to select the `Float` form.
+Samples are `[Double]` or `[Float]`. Counts (`r`, `run`, `k`) are `Int`. Covariance arrays have exactly nine values, row by row, in the order that the function names.
+The library does not sort or change your arrays.
+Fits return `Params` (`loc`, `scale`, `shape`). L-moments return `LMoments` (`l1`, `l2`, `l3`, `t3`). Other results with many values are arrays in the order of the C header.
+All locations, scales, thresholds, levels and sample values use your data unit. Shapes, probabilities, rates, indices and periods have no unit.
+Shape is xi: a positive shape means a heavy upper tail.
+
+## Results with a standard deviation
+
+A function with `Measured` inputs returns a `MeasuredResult` with `value`, `stdDev` and `note`.
+Make an input with `Measured(10.0, stdDev: 0.5)`. A standard deviation must be finite and not negative; if not, the call throws `ErrorKind.invalidStdDev`.
+The `note` is `nil` when there is nothing to report. Read it before you use the value: a note of kind `nearLimit` says that the result is near a limit of the method, and a note of kind `unavailable` says that `value` and `stdDev` are NaN.
+
+```swift
+let mean = try gevMean(
+    loc: Measured(10.0, stdDev: 0.5), scale: Measured(2.0, stdDev: 0.1), shape: Measured(0.1, stdDev: 0.02))
+if let note = mean.note { print(note.text) }
+print(mean.value, mean.stdDev)
+```
+
+A function that ends in `Propagate` takes `values`, `stdDevs` and an optional `correlation` matrix (row by row). It returns `Propagation` with `results` and a `gradient`: one row for each result, one column for each input.
+
+## Functions
+
+The table has one line for each function. The `Float` and `Measured` forms share the line of the function.
 
 <!-- function-table:begin -->
 | Function | Inputs and their units | Result and its unit |
@@ -59,6 +171,8 @@ PLACEHOLDER
 | `momentEstimator` (`Float` form) | `data` (data unit), `k` (no unit) | no unit |
 | `pickandsEstimator` (`Float` form) | `data` (data unit), `k` (no unit) | no unit |
 <!-- function-table:end -->
+
+The signatures below show the `Double` form.
 
 <!-- function-sections:begin -->
 ### sampleLMoments
@@ -474,7 +588,7 @@ Not in this language: gevcdfpropagate, gevcdfu, gevlkurtosispropagate, gevlkurto
 
 ## Release notes
 
-No release yet.
+Version 0.1.2: the first Swift package. It has all functions of the C library, in `Double` and `Float` forms, with `Measured` forms where the library has them. It is for Swift 6 on Linux.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
