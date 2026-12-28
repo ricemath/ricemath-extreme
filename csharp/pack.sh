@@ -38,7 +38,7 @@ results="$PWD/target/python/fixture_results.tsv"
 if [ ! -s "$results" ]; then
   results="$out/fixture_results.tsv"
   mkdir -p "$out"
-  cargo run --offline --locked --quiet -p ricemath-extreme-wasm --example fixture_results > "$results"
+  cargo run --locked --quiet -p ricemath-extreme-wasm --example fixture_results > "$results"
 fi
 
 rm -rf "$out/pkg" "$out/pkgcache" "$out/obj/RiceMath.Extreme.PackageReplay" "$out/bin/RiceMath.Extreme.PackageReplay"
