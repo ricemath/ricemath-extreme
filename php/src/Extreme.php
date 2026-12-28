@@ -10,6 +10,7 @@ final class Extreme
     private function __construct()
     {
     }
+
     /** The version of the C library. */
     public static function version(): string
     {
@@ -1170,7 +1171,7 @@ final class Extreme
         return $out[0];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevPdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1184,7 +1185,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevPdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1198,7 +1199,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevPdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1212,7 +1213,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevPdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1226,7 +1227,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevLnPdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1240,7 +1241,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevLnPdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1254,7 +1255,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevLnPdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1268,7 +1269,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevLnPdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1282,7 +1283,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevCdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1296,7 +1297,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevCdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1310,7 +1311,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevCdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1324,7 +1325,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevCdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1338,7 +1339,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevSfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1352,7 +1353,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevSfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1366,7 +1367,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevSfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1380,7 +1381,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevSfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1394,7 +1395,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevQuantileU(Measured $p, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1408,7 +1409,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevQuantilePropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1422,7 +1423,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevQuantileF32U(Measured $p, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1436,7 +1437,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevQuantileF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1450,7 +1451,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdPdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1464,7 +1465,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdPdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1478,7 +1479,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdPdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1492,7 +1493,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdPdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1506,7 +1507,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdLnPdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1520,7 +1521,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdLnPdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1534,7 +1535,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdLnPdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1548,7 +1549,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdLnPdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1562,7 +1563,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdCdfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1576,7 +1577,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdCdfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1590,7 +1591,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdCdfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1604,7 +1605,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdCdfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1618,7 +1619,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdSfU(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1632,7 +1633,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdSfPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1646,7 +1647,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdSfF32U(Measured $x, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1660,7 +1661,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdSfF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1674,7 +1675,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdQuantileU(Measured $p, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1688,7 +1689,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdQuantilePropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1702,7 +1703,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdQuantileF32U(Measured $p, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1716,7 +1717,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdQuantileF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1730,7 +1731,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevMeanU(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1743,7 +1744,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevMeanPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1757,7 +1758,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevMeanF32U(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1770,7 +1771,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevMeanF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1784,7 +1785,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevVarianceU(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1797,7 +1798,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevVariancePropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1811,7 +1812,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevVarianceF32U(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1824,7 +1825,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevVarianceF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1838,7 +1839,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdMeanU(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1851,7 +1852,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdMeanPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1865,7 +1866,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdMeanF32U(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1878,7 +1879,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdMeanF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1892,7 +1893,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdVarianceU(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1905,7 +1906,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdVariancePropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1919,7 +1920,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdVarianceF32U(Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1932,7 +1933,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdVarianceF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1946,7 +1947,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevLKurtosisU(Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1957,7 +1958,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevLKurtosisPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1971,7 +1972,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 1));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevLKurtosisF32U(Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -1982,7 +1983,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevLKurtosisF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -1996,7 +1997,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 1));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdLKurtosisU(Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2007,7 +2008,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdLKurtosisPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2021,7 +2022,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 1));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdLKurtosisF32U(Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2032,7 +2033,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdLKurtosisF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2046,7 +2047,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 1));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevReturnLevelU(Measured $period, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2060,7 +2061,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevReturnLevelPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2074,7 +2075,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevReturnLevelF32U(Measured $period, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2088,7 +2089,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevReturnLevelF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2102,7 +2103,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdReturnLevelU(Measured $period, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2117,7 +2118,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdReturnLevelPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2131,7 +2132,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 5));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdReturnLevelF32U(Measured $period, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2146,7 +2147,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdReturnLevelF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2160,7 +2161,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 5));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevReturnPeriodU(Measured $level, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2174,7 +2175,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevReturnPeriodPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2188,7 +2189,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevReturnPeriodF32U(Measured $level, Measured $loc, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2202,7 +2203,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevReturnPeriodF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2216,7 +2217,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdReturnPeriodU(Measured $level, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2231,7 +2232,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdReturnPeriodPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2245,7 +2246,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 5));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdReturnPeriodF32U(Measured $level, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2260,7 +2261,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdReturnPeriodF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2274,7 +2275,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 5));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdMeanExcessU(Measured $level, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2288,7 +2289,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdMeanExcessPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2302,7 +2303,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdMeanExcessF32U(Measured $level, Measured $threshold, Measured $scale, Measured $shape): MeasuredOut
     {
         $ffi = Support::ffi();
@@ -2316,7 +2317,7 @@ final class Extreme
         return Support::measuredOut($out[0]);
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdMeanExcessF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2330,7 +2331,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($out[0])], Support::list($outGrad, 1 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevLMomentsU(Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2345,7 +2346,7 @@ final class Extreme
         return ['l1' => Support::measuredOut($outL1[0]), 'l2' => Support::measuredOut($outL2[0]), 'l3' => Support::measuredOut($outL3[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevLMomentsPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2361,7 +2362,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outL1[0]), Support::measuredOut($outL2[0]), Support::measuredOut($outL3[0])], Support::list($outGrad, 3 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevLMomentsF32U(Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2376,7 +2377,7 @@ final class Extreme
         return ['l1' => Support::measuredOut($outL1[0]), 'l2' => Support::measuredOut($outL2[0]), 'l3' => Support::measuredOut($outL3[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevLMomentsF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2392,7 +2393,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outL1[0]), Support::measuredOut($outL2[0]), Support::measuredOut($outL3[0])], Support::list($outGrad, 3 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdLMomentsU(Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2407,7 +2408,7 @@ final class Extreme
         return ['l1' => Support::measuredOut($outL1[0]), 'l2' => Support::measuredOut($outL2[0]), 'l3' => Support::measuredOut($outL3[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdLMomentsPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2423,7 +2424,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outL1[0]), Support::measuredOut($outL2[0]), Support::measuredOut($outL3[0])], Support::list($outGrad, 3 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdLMomentsF32U(Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2438,7 +2439,7 @@ final class Extreme
         return ['l1' => Support::measuredOut($outL1[0]), 'l2' => Support::measuredOut($outL2[0]), 'l3' => Support::measuredOut($outL3[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdLMomentsF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2454,7 +2455,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outL1[0]), Support::measuredOut($outL2[0]), Support::measuredOut($outL3[0])], Support::list($outGrad, 3 * 3));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gevReturnLevelGradientU(Measured $period, Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2470,7 +2471,7 @@ final class Extreme
         return ['loc' => Support::measuredOut($outLoc[0]), 'scale' => Support::measuredOut($outScale[0]), 'shape' => Support::measuredOut($outShape[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gevReturnLevelGradientPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2486,7 +2487,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outLoc[0]), Support::measuredOut($outScale[0]), Support::measuredOut($outShape[0])], Support::list($outGrad, 3 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gevReturnLevelGradientF32U(Measured $period, Measured $loc, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2502,7 +2503,7 @@ final class Extreme
         return ['loc' => Support::measuredOut($outLoc[0]), 'scale' => Support::measuredOut($outScale[0]), 'shape' => Support::measuredOut($outShape[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gevReturnLevelGradientF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2518,7 +2519,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outLoc[0]), Support::measuredOut($outScale[0]), Support::measuredOut($outShape[0])], Support::list($outGrad, 3 * 4));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. */
     public static function gpdReturnLevelGradientU(Measured $period, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2535,7 +2536,7 @@ final class Extreme
         return ['rate' => Support::measuredOut($outRate[0]), 'scale' => Support::measuredOut($outScale[0]), 'shape' => Support::measuredOut($outShape[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. */
     public static function gpdReturnLevelGradientPropagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();
@@ -2551,7 +2552,7 @@ final class Extreme
         return new Propagation([Support::measuredOut($outRate[0]), Support::measuredOut($outScale[0]), Support::measuredOut($outShape[0])], Support::list($outGrad, 3 * 5));
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Measured inputs: value and std_dev for each input. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Measured inputs: value and std_dev for each input. Float form. */
     public static function gpdReturnLevelGradientF32U(Measured $period, Measured $rate, Measured $threshold, Measured $scale, Measured $shape): array
     {
         $ffi = Support::ffi();
@@ -2568,7 +2569,7 @@ final class Extreme
         return ['rate' => Support::measuredOut($outRate[0]), 'scale' => Support::measuredOut($outScale[0]), 'shape' => Support::measuredOut($outShape[0])];
     }
 
-    /** BEGIN GENERATED measured calls: tools/gen_capi_uncertain.py Arrays of values and std_dev; the gradient is a flat list. Float form. */
+    /** Optional measured types and shared support for the uncertain calls. Hand written. Arrays of values and std_dev; the gradient is a flat list. Float form. */
     public static function gpdReturnLevelGradientF32Propagate(array $value, array $stdDev, ?array $correlation = null): Propagation
     {
         $ffi = Support::ffi();

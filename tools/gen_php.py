@@ -148,7 +148,7 @@ def parse_header(text: str) -> list[Func]:
     doc = ""
     for line in text.splitlines():
         comment = COMMENT.match(line)
-        if comment:
+        if comment and not comment.group(1).startswith(("BEGIN", "END")):
             doc = comment.group(1)
         match = DECL.match(line)
         if match:
@@ -332,7 +332,7 @@ def wrapper(funcs: list[Func]) -> str:
             "declare(strict_types=1);", "", "namespace RiceMath\\Extreme;", "",
             "/** Static methods for every function of the C library. */", "final class Extreme",
             "{", "    private function __construct()", "    {", "    }", ""]
-    body = [SPECIAL_METHODS]
+    body = ["\n" + SPECIAL_METHODS]
     body.extend(method(funcs, f) + "\n" for f in funcs if f.base not in SPECIAL)
     return "\n".join(head) + "\n".join(body) + "}\n"
 
