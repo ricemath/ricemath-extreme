@@ -291,8 +291,12 @@ def emit_propagate(func: Func) -> list[str]:
         f"    try checkPropagation(values.count, stdDevs.count, correlation, {n_in})",
     ]
     lines += [f"    var {v} = {measured_out(func.width)}()" for v in outs]
-    lines.append(f"    var gradient = [{elem}](repeating: 0, count: {len(outs) * int(n_in)})")
-    lines.append("    var detail = rm_extreme_error_detail()")
+    lines.extend(
+        (
+            f"    var gradient = [{elem}](repeating: 0, count: {len(outs) * int(n_in)})",
+            "    var detail = rm_extreme_error_detail()",
+        )
+    )
     parts = []
     for _ctype, name in func.params:
         if name == "correlation":
@@ -307,8 +311,9 @@ def emit_propagate(func: Func) -> list[str]:
             parts.append(f"&{out_var(name)}")
     call = f"{func.name}({', '.join(parts)})"
     wrap = "withPropagation(values, stdDevs, correlation)"
-    lines.append(f"    let code = {wrap} {{ vp, sp, cp in {call} }}")
-    lines.append("    try check(code, detail)")
+    lines.extend(
+        (f"    let code = {wrap} {{ vp, sp, cp in {call} }}", "    try check(code, detail)")
+    )
     wrapped = ", ".join(result_wrap(func, v) for v in outs)
     lines.append(f"    return Propagation(results: [{wrapped}], gradient: gradient)")
     return [*lines, "}", ""]
@@ -327,8 +332,7 @@ def collect() -> list[Func]:
 def source_file(title: str, funcs: list[Func], emit: object) -> str:
     """Return the text of one generated source file."""
     lines = [BANNER + "// swiftlint:disable all", "", "import CRiceMathExtreme", ""]
-    lines.append(f"// {title}")
-    lines.append("")
+    lines.extend((f"// {title}", ""))
     for func in funcs:
         lines += emit(func)  # type: ignore[operator]
     return "\n".join(lines).rstrip() + "\n"
@@ -414,7 +418,7 @@ def reference() -> dict[str, str]:
     text = FUNCTIONS_MD.read_text(encoding="utf-8")
     out: dict[str, str] = {}
     key, buf = None, []
-    for line in [*text.splitlines(), "# end"]:
+    for line in (*text.splitlines(), "# end"):
         match = re.match(r"#{1,6}\s+(.*)", line)
         if match:
             found = PLAIN_RE.search("\n".join(buf))
