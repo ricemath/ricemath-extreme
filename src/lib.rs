@@ -29,8 +29,10 @@
 //! is `ricemath_extreme::gev::gev_cdf`. `docs/validation-report.json` in the repository states
 //! the measured agreement of every function with the fixtures.
 //!
-//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. It depends on
+//! `libm` for transcendental math and `ricemath-core` for the shared measured-number types used by
+//! the uncertainty API. Transcendental math goes through `libm`, so results are the same bits on
+//! every platform.
 //!
 //! ```
 //! use ricemath_extreme::{gev_cdf, gev_quantile};
