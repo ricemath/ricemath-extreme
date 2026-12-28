@@ -38,7 +38,7 @@ import sys
 
 page, source, expected = sys.argv[1:4]
 text = open(page, encoding="utf-8").read()
-code = re.search(r"```swift\n(.*?)```", text, re.S)
+code = re.search(r"## Quick start.*?```swift\n(.*?)```", text, re.S)
 out = re.search(r"Output:\n\n```text\n(.*?)```", text, re.S)
 if code is None or out is None:
     sys.exit("swift/README.md: no example or no output block")
