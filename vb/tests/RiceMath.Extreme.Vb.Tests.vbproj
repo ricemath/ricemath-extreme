@@ -3,7 +3,6 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>RiceMath.Extreme.Vb.Tests</AssemblyName>
     <RootNamespace>VbTests</RootNamespace>
-    <StartupObject>VbTests.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../csharp/src/RiceMath.Extreme.csproj" />

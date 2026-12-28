@@ -11,8 +11,8 @@ Namespace VbExample
             Dim chance As Double = Extreme.GevSf(level, 10.0, 2.0, 0.1)
             Console.WriteLine("exceedance probability: " & chance.ToString("F6", inv))
 
-            Dim measured As UncertainResult = Extreme.GevReturnLevel(Measured.Exact(100), New Measured(10, 0.5), New Measured(2, 0.2), New Measured(0.1, 0.05))
-            Console.WriteLine("uncertain return level: " & measured.ToString())
+            Dim spread As UncertainResult = Extreme.GevReturnLevel(Measured.Exact(100), New Measured(10, 0.5), New Measured(2, 0.2), New Measured(0.1, 0.05))
+            Console.WriteLine("uncertain return level: " & spread.ToString())
 
             Try
                 Extreme.GevCdf(1.0, 0.0, -1.0, 0.1)
