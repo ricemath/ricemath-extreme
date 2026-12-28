@@ -120,7 +120,7 @@ final class ErrorTests: XCTestCase {
             XCTAssertFalse(e.reason.isEmpty)
             XCTAssertTrue(e.description.contains("invalidInput"))
         }
-        XCTAssertThrowsError(try gevLogLikelihood([1, Double.nan], loc: 0, scale: 1, shape: 0)) { error in
+        XCTAssertThrowsError(try gevLogLikelihood([1, Double.nan] as [Double], loc: 0, scale: 1, shape: 0)) { error in
             XCTAssertEqual((error as? ExtremeError)?.field, "data")
         }
         XCTAssertGreaterThan(try gevCdf(x: 0.0, loc: 0, scale: 1, shape: 0), 0, "later calls work")
@@ -131,10 +131,10 @@ final class ErrorTests: XCTestCase {
         XCTAssertThrowsError(try gevReturnLevelVariance(period: 100, loc: 0, scale: 1, shape: 0, cov: [Double](repeating: 0, count: 8))) {
             XCTAssertEqual($0 as? ArgumentError, .covarianceLength(8))
         }
-        XCTAssertThrowsError(try hillEstimator([1, 2, 3], k: -1)) {
+        XCTAssertThrowsError(try hillEstimator([1, 2, 3] as [Double], k: -1)) {
             XCTAssertEqual($0 as? ArgumentError, .negativeCount("k"))
         }
-        XCTAssertThrowsError(try gevScore([], loc: 0, scale: 1, shape: 0), "empty sample is rejected by the library")
+        XCTAssertThrowsError(try gevScore([Double](), loc: 0, scale: 1, shape: 0), "empty sample is rejected by the library")
     }
 
     // Given the same input in both widths, when called, then the results agree to float precision.
@@ -142,7 +142,7 @@ final class ErrorTests: XCTestCase {
         let d = try gevReturnLevel(period: 100, loc: 10, scale: 2, shape: 0.1)
         let f = try gevReturnLevel(period: Float(100), loc: 10, scale: 2, shape: 0.1)
         XCTAssertEqual(Double(f), d, accuracy: 1e-4)
-        let fit = try gevFitPwm([1, 2, 3, 4, 5, 7, 9, 12, 20, 30])
+        let fit = try gevFitPwm([1, 2, 3, 4, 5, 7, 9, 12, 20, 30] as [Double])
         XCTAssertGreaterThan(fit.scale, 0)
         XCTAssertFalse(version().isEmpty)
     }
@@ -167,11 +167,11 @@ final class MeasuredTests: XCTestCase {
         let m = try gevMean(
             loc: Measured(10, stdDev: 0.5), scale: Measured(2, stdDev: 0), shape: Measured(0.1, stdDev: 0))
         XCTAssertEqual(m.stdDev, 0.5, accuracy: 1e-9)
-        let p = try gevMeanPropagate(values: [10, 2, 0.1], stdDevs: [0.5, 0, 0])
+        let p = try gevMeanPropagate(values: [10, 2, 0.1] as [Double], stdDevs: [0.5, 0, 0] as [Double])
         XCTAssertEqual(p.results[0].stdDev, 0.5, accuracy: 1e-9)
         XCTAssertEqual(p.gradient.count, 3)
         XCTAssertEqual(p.gradient[0], 1, accuracy: 1e-9)
-        XCTAssertThrowsError(try gevMeanPropagate(values: [10, 2], stdDevs: [0, 0]))
+        XCTAssertThrowsError(try gevMeanPropagate(values: [10, 2] as [Double], stdDevs: [0, 0] as [Double]))
     }
 
     // Given a negative deviation, when called, then the error kind is invalidStdDev.
