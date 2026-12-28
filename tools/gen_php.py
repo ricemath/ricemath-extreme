@@ -61,7 +61,7 @@ RESULT_TEXT = {
     "gpd_score": "list of 2 numbers: `scale`, `shape` (log(1 / data unit) per unit)",
     "gev_observed_information": "list of 9 numbers, row by row (no unit for the curve)",
     "gpd_observed_information": "list of 4 numbers, row by row (no unit for the curve)",
-    "gpd_profile_log_likelihood": "list of 2 numbers: `scale` (data unit), log-likelihood (no unit)",
+    "gpd_profile_log_likelihood": "list of 2 numbers: `scale` (data unit), log-likelihood",
     "gpd_shape_profile_interval": "list of 2 numbers: lower and upper `shape` (no unit)",
     "gev_return_level_interval": "list of 2 numbers: lower and upper level (data unit)",
     "gpd_return_level_interval": "list of 2 numbers: lower and upper level (data unit)",
@@ -121,11 +121,10 @@ class Func:
         return f"{self.ret}{self.name}({args});"
 
 
-def camel(text: str, first_upper: bool = False) -> str:  # noqa: FBT001, FBT002
-    """Return snake_case text as camelCase (or PascalCase)."""
+def camel(text: str) -> str:
+    """Return snake_case text as camelCase."""
     parts = text.split("_")
-    head = parts[0].capitalize() if first_upper else parts[0]
-    return head + "".join(p.capitalize() for p in parts[1:])
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
 def parse_params(text: str) -> list[Param]:
@@ -211,8 +210,8 @@ def prepare_input(p: Param, n_in: int) -> tuple[str, list[str], str]:
     if p.name == "correlation":
         lines = [f"{var}C = Support::matrix($ffi, '{ctype}', {var}, {n_in});"]
         return f"?array {var} = null", lines, f"{var}C"
-    lines = [f"{var}C = Support::array($ffi, '{ctype}', {var}, '{camel(p.name)}', "
-             f"{'null' if exact is None else exact});"]
+    limit = "null" if exact is None else exact
+    lines = [f"{var}C = Support::array($ffi, '{ctype}', {var}, '{camel(p.name)}', {limit});"]
     if p.name == "data":
         lines.insert(0, f"$dataLen = count({var});")
     return f"array {var}", lines, f"{var}C"
@@ -228,23 +227,26 @@ def out_type(f: Func, p: Param) -> str:
     return f"{base_type(p.ctype)}[{size}]"
 
 
-def result_of(f: Func, outs: list[Param]) -> tuple[str, str]:
-    """Return the PHP return type and the return expression."""
-    first = outs[0]
-    kind = base_type(first.ctype)
-    items = [p for p in outs if p.name != "out_grad"]
-    grad = any(p.name == "out_grad" for p in outs)
-    if grad:
+def measured_result(items: list[Param], outs: list[Param]) -> tuple[str, str]:
+    """Return the PHP return type and expression of a call with measured outputs."""
+    if len(items) != len(outs):
         values = ", ".join(f"Support::measuredOut(${camel(p.name)}[0])" for p in items)
         return "Propagation", (f"return new Propagation([{values}], "
                                f"Support::list($outGrad, {len(items)} * {{N}}));")
+    if len(items) == 1:
+        return "MeasuredOut", "return Support::measuredOut($out[0]);"
+    pairs = ", ".join(f"'{p.name[4:]}' => Support::measuredOut(${camel(p.name)}[0])"
+                      for p in items)
+    return "array", f"return [{pairs}];"
+
+
+def result_of(f: Func, outs: list[Param]) -> tuple[str, str]:
+    """Return the PHP return type and the return expression."""
+    kind = base_type(outs[0].ctype)
+    items = [p for p in outs if p.name != "out_grad"]
     if kind.startswith("rm_measured_out"):
-        if len(items) == 1:
-            return "MeasuredOut", "return Support::measuredOut($out[0]);"
-        pairs = ", ".join(f"'{p.name[4:]}' => Support::measuredOut(${camel(p.name)}[0])"
-                          for p in items)
-        return "array", f"return [{pairs}];"
-    if kind == "rm_extreme_l_moments" or kind == "rm_extreme_l_moments_f32":
+        return measured_result(items, outs)
+    if kind in ("rm_extreme_l_moments", "rm_extreme_l_moments_f32"):
         return "LMoments", "return Support::lMoments($out[0]);"
     if kind.startswith("rm_extreme_params"):
         return "Params", "return Support::params($out[0]);"
@@ -396,10 +398,8 @@ def reference(funcs: list[Func]) -> str:
     for header, body in sections.items():
         if header not in names:
             continue
-        keep = []
-        for block in re.split(r"\n\s*\n", body.strip()):
-            if re.match(r"\*\*(In plain words|Inputs|Result|It fails when):\*\*", block):
-                keep.append(block.strip())
+        keep = [b.strip() for b in re.split(r"\n\s*\n", body.strip())
+                if re.match(r"\*\*(In plain words|Inputs|Result|It fails when):\*\*", b)]
         if keep:
             out.append(f"### {names[header]}\n\n" + "\n\n".join(keep))
     return "\n\n".join(out)
