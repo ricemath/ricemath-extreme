@@ -428,7 +428,7 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 step "committed output status test ran (no NOT-RUN line)"
-if ! not_run_out=$(cargo test --offline --locked $J --test no_committed_output -- --nocapture 2>&1); then
+if ! not_run_out=$(RICEMATH_GATE=1 cargo test --offline --locked $J --test no_committed_output -- --nocapture 2>&1); then
   printf '%s\n' "$not_run_out"
   fail "tests/no_committed_output.rs failed"
 fi
