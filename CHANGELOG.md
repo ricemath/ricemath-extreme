@@ -1,5 +1,7 @@
 # Release notes
 
+- The gate sets `RICEMATH_GATE` so the committed-output status test runs in its container.
+
 This file lists what is new in each release, newest first.
 
 - The `simd` feature on x86-64 now runs one AVX2 loop with direct slice loads. It is faster than the plain loop in the measured rows, except `gpd_variance_batch` for `f32`, which uses the scalar kernel. Results have the same bits. See `docs/benchmarks.md`.

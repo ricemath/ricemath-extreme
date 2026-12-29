@@ -47,7 +47,7 @@ fn skip_reason() -> Option<String> {
     if std::env::var_os("CROSS_RUNNER").is_some() {
         return Some("CROSS_RUNNER is set (emulated run)".to_string());
     }
-    if Path::new("/.dockerenv").exists() {
+    if std::env::var_os("RICEMATH_GATE").is_none() && Path::new("/.dockerenv").exists() {
         return Some("/.dockerenv is present (cross container)".to_string());
     }
     None
