@@ -35,7 +35,7 @@ fn tag_push_release(workflow: &str) -> bool {
     };
     let conditions: Vec<_> = release
         .lines()
-        .filter(|line| line.trim_start().starts_with("if:"))
+        .filter(|line| line.starts_with("    if:"))
         .collect();
     conditions == [RELEASE_IF]
         && release.contains("    needs: build\n")
