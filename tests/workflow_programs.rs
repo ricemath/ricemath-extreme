@@ -15,7 +15,10 @@ fn workflows() -> Option<Vec<(String, String)>> {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
-            out.push((name, std::fs::read_to_string(&path).expect("workflow reads")));
+            out.push((
+                name,
+                std::fs::read_to_string(&path).expect("workflow reads"),
+            ));
         }
     }
     out.sort();
@@ -30,7 +33,11 @@ fn lib_names(text: &str) -> Vec<String> {
     while let Some(at) = text[i..].find("LIB_") {
         let start = i + at;
         let mut end = start + 4;
-        while end < bytes.len() && (bytes[end].is_ascii_uppercase() || bytes[end].is_ascii_digit() || bytes[end] == b'_') {
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end].is_ascii_digit()
+                || bytes[end] == b'_')
+        {
             end += 1;
         }
         names.push(text[start..end].to_string());
@@ -49,7 +56,10 @@ fn undefined_lib(text: &str) -> Vec<String> {
             (t.starts_with("LIB_") && t[name.len()..].starts_with(':')).then(|| name.to_string())
         })
         .collect();
-    let mut bad: Vec<String> = lib_names(text).into_iter().filter(|n| !defined.contains(n)).collect();
+    let mut bad: Vec<String> = lib_names(text)
+        .into_iter()
+        .filter(|n| !defined.contains(n))
+        .collect();
     bad.sort();
     bad.dedup();
     bad
@@ -90,20 +100,26 @@ fn job_problems(job: &str) -> Vec<String> {
     let mut bad = Vec::new();
     let lines: Vec<&str> = job.lines().filter(|l| !is_comment(l)).collect();
     let first = |pred: &dyn Fn(&str) -> bool| lines.iter().position(|l| pred(l));
-    let words = |l: &str, w: &str| l.split(|c: char| !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.')).any(|x| x == w);
-    if let Some(call) = first(&|l| words(l, "cpanm") && !l.contains("cpanminus") && !l.contains("name:")) {
+    let words = |l: &str, w: &str| {
+        l.split(|c: char| !(c.is_alphanumeric() || c == '-' || c == '_' || c == '.'))
+            .any(|x| x == w)
+    };
+    if let Some(call) =
+        first(&|l| words(l, "cpanm") && !l.contains("cpanminus") && !l.contains("name:"))
+    {
         let install = first(&|l| l.contains("install -y cpanminus"));
-        if !install.is_some_and(|i| i < call) {
+        if install.is_none_or(|i| i >= call) {
             bad.push("cpanm is not installed in an earlier step".to_string());
         }
         let env = first(&|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
-        if !env.is_some_and(|i| i < call) {
+        if env.is_none_or(|i| i >= call) {
             bad.push("cpanm without PERL5LIB in GITHUB_ENV".to_string());
         }
     }
-    if let Some(call) = first(&|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest ")) {
+    if let Some(call) = first(&|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest "))
+    {
         let install = first(&|l| l.contains("pip install") && l.contains("pytest"));
-        if !install.is_some_and(|i| i < call) {
+        if install.is_none_or(|i| i >= call) {
             bad.push("pytest is not installed in an earlier step".to_string());
         }
     }
@@ -113,7 +129,7 @@ fn job_problems(job: &str) -> Vec<String> {
     });
     if let Some(call) = java {
         let setup = first(&|l| l.contains("actions/setup-java@"));
-        if !setup.is_some_and(|i| i < call) {
+        if setup.is_none_or(|i| i >= call) {
             bad.push("java program without an earlier setup-java step".to_string());
         }
     }
@@ -148,6 +164,8 @@ fn every_program_a_job_calls_is_installed_in_that_job() {
 
 #[test]
 fn job_check_finds_missing_installs() {
-    let bad = job_problems("    steps:\n      - run: |\n          cpanm --notest X\n          python -m pytest -q\n          mvn package\n");
+    let bad = job_problems(
+        "    steps:\n      - run: |\n          cpanm --notest X\n          python -m pytest -q\n          mvn package\n",
+    );
     assert_eq!(bad.len(), 4, "{bad:?}");
 }
