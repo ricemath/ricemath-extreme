@@ -40,9 +40,9 @@ fn every_workflow_file_loads_as_yaml_and_c_release_keeps_its_steps() {
     let mut fields = text.split_whitespace();
     let jobs: usize = fields.next().unwrap().parse().unwrap();
     let steps: usize = fields.next().unwrap().parse().unwrap();
-    // Counted in the file: the jobs build and release, and 20 step items in all.
+    // Counted in the file: the jobs build and release, and 24 step items in all.
     assert_eq!(jobs, 2, "c-release.yml keeps its jobs");
-    assert_eq!(steps, 20, "c-release.yml keeps its steps");
+    assert_eq!(steps, 24, "c-release.yml keeps its steps");
     assert!(text.contains(r#"echo "$TARGET $LEVEL: built and not run""#));
 }
 
