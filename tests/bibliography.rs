@@ -243,13 +243,24 @@ fn a_written_file_that_differs_fails() -> io::Result<()> {
     if !tool_present("python3", "--version") {
         return Ok(());
     }
-    let t = failing("differs", |r| {
-        fs::write(r.join("docs/bibliography/works.bib"), "stale\n")
-    })?;
-    assert!(
-        t.contains("works.bib: differs from what --write gives"),
-        "{t}"
-    );
+    let t = failing("differs", |r| edit(r, "src/a.rs", "/// # References", "/// # Old"))?;
+    assert!(t.contains("src/a.rs: differs from what --write gives"), "{t}");
+    Ok(())
+}
+
+#[test]
+fn a_stale_made_file_is_written_and_not_compared() -> io::Result<()> {
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
+    let root = sample("made")?;
+    assert!(run(&root, "--write")?.0);
+    fs::write(root.join("docs/bibliography/works.bib"), "stale\n")?;
+    fs::remove_file(root.join("docs/pages/bibliography.md"))?;
+    let (ok, text) = run(&root, "--check")?;
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib"))?;
+    assert!(bib != "stale\n" && root.join("docs/pages/bibliography.md").is_file());
     Ok(())
 }
 

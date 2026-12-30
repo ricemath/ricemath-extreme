@@ -81,7 +81,6 @@ mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
-python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 node --test tests/neon_gate.mjs
@@ -379,10 +378,6 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
-
-step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "bibliography register: each listed public function has its sources and its method (standard-library check)"
 python3 -I tools/bibliography.py --check
@@ -993,4 +988,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

@@ -1,0 +1,2 @@
+# The bibliography tool makes works.bib, docs/pages/bibliography.md and the rustdoc references.
+run python3 -I tools/bibliography.py --write

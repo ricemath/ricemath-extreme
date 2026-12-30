@@ -5,8 +5,9 @@ Usage: python3 -I tools/bibliography.py (--check | --write) [--root DIR]
 Reads docs/bibliography/{works.toml,functions.toml,first-gaps.txt,modules.txt},
 docs/missing-citations.txt and docs/methods/*.md.
 --write makes works.bib, docs/pages/bibliography.md, the "# References" part of each
-rustdoc, the "Sources" line of each function in docs/pages/functions.md and the
-counts line of README.md. --check fails when a rule is broken or a written file differs.
+rustdoc and the "Sources" line of each function in docs/pages/functions.md. works.bib and
+docs/pages/bibliography.md are not in git: --check writes them and does not compare them.
+--check fails when a rule is broken or another written file differs.
 """
 
 import argparse
@@ -32,6 +33,7 @@ STRIP = re.compile(
     r"^[ \t]*///\n[ \t]*/// # References\n(?:.*\n)*?[ \t]*/// <!-- end references -->\n",
     re.MULTILINE,
 )
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 WRITE_HINT = "run python3 -I tools/bibliography.py --write"
 
 
@@ -400,19 +402,6 @@ def render_all(root: Path, d: dict, fns: dict) -> dict[str, str]:
         files["docs/pages/functions.md"] = render_page_sources(
             page.read_text(encoding="utf-8"), fns, funcs, gaps
         )
-    readme = root / "README.md"
-    if readme.exists() and "<!-- bibliography -->" in readme.read_text(encoding="utf-8"):
-        gap = len([n for n in gaps if n in fns])
-        line = (
-            f"<!-- bibliography -->Sources: {len(fns) - gap} of {len(fns)} listed functions "
-            f"are complete and {gap} are in the gap list; "
-            "see [the bibliography](https://github.com/ricemath/ricemath-extreme/"
-            "blob/main/docs/pages/bibliography.md).<!-- /bibliography -->"
-        )
-        t = readme.read_text(encoding="utf-8")
-        files["README.md"] = re.sub(
-            r"<!-- bibliography -->.*?<!-- /bibliography -->", lambda _: line, t, flags=re.DOTALL
-        )
     return files
 
 
@@ -437,7 +426,9 @@ def main(argv: list[str]) -> int:
     if not errs:
         for rel, text in render_all(root, d, fns).items():
             p = root / rel
-            if not p.exists() or p.read_text(encoding="utf-8") != text:
+            if rel in MADE:
+                p.write_text(text, encoding="utf-8")
+            elif not p.exists() or p.read_text(encoding="utf-8") != text:
                 errs.append(f"{rel}: differs from what --write gives; {WRITE_HINT}")
     for e in errs:
         sys.stderr.write(f"bibliography: {e}\n")
