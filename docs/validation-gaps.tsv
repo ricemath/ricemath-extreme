@@ -1,0 +1,4 @@
+# function	reason
+error_kind	gives a whole-number code of an error: compared in the C tests, no accuracy to validate
+error_kind_name	gives a text: no number to validate
+note_text	gives a text: no number to validate

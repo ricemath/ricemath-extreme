@@ -448,3 +448,21 @@ fn emit_plain_api() -> Check {
     }
     Ok(())
 }
+
+// not here: error_kind: C-header function that gives a whole-number code of an error; no Rust number result to pin.
+// not here: error_kind_name: C-header function that gives a text; a text has no bits to pin.
+// not here: note_text: C-header function that gives a text; a text has no bits to pin.
+
+#[test]
+fn given_cargo_toml_when_read_then_libm_version_is_exact() -> Check {
+    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))?;
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .ok_or("libm line missing")?;
+    assert!(
+        line.replace(' ', "").contains("=\"=0.2.16\""),
+        "libm must be pinned to =0.2.16: {line}"
+    );
+    Ok(())
+}
