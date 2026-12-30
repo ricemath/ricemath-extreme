@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`scipy.stats.genextreme`, `genpareto`, `lmoment`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called for values, source not read |
 | Coles, S., An Introduction to Statistical Modeling of Extreme Values (2001) | as published | book (cite, no text copied) | text | named by the plan (row STAT-5) as the source; not read for the seed (`read: none`), not on the machine of the seed session |
 | Hosking, J. R. M., papers on L-moments and PWM (1985, 1987, 1990) | as published | papers (cite, no text copied) | text | the L-moment and PWM estimators; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The oracle ran in a private Python environment (Python 3.14.4, scipy 1.18.1, mpmath 1.4.1, numpy 2.5.5).
 The fixture header names these versions.

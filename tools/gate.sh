@@ -79,6 +79,8 @@ cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missi
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 node --test tests/neon_gate.mjs
@@ -376,10 +378,6 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
-
-step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "bibliography register: each listed public function has its sources and its method (standard-library check)"
 python3 -I tools/bibliography.py --check
@@ -985,4 +983,12 @@ step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
