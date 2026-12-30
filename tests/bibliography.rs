@@ -243,8 +243,13 @@ fn a_written_file_that_differs_fails() -> io::Result<()> {
     if !tool_present("python3", "--version") {
         return Ok(());
     }
-    let t = failing("differs", |r| edit(r, "src/a.rs", "/// # References", "/// # Old"))?;
-    assert!(t.contains("src/a.rs: differs from what --write gives"), "{t}");
+    let t = failing("differs", |r| {
+        edit(r, "src/a.rs", "/// # References", "/// # Old")
+    })?;
+    assert!(
+        t.contains("src/a.rs: differs from what --write gives"),
+        "{t}"
+    );
     Ok(())
 }
 
