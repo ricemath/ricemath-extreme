@@ -1,0 +1,1 @@
+- The gate checks the small rules of the repository (files, versions, links, workflows, words) with `tools/check_basics.py`. The C library has a parts list (SBOM) and a pkg-config file, and the release workflows add a build proof.
