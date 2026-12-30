@@ -99,18 +99,49 @@ fn density_is_the_exponential_of_the_log_density() {
 fn moments_obey_the_location_and_scale_laws() {
     law(
         5,
-        [(-50.0, 50.0), (0.5, 20.0), (-0.2, 0.2), (0.5, 4.0), (-30.0, 30.0)],
+        [
+            (-50.0, 50.0),
+            (0.5, 20.0),
+            (-0.2, 0.2),
+            (0.5, 4.0),
+            (-30.0, 30.0),
+        ],
         |[l, s, k, a, c]| {
             let m = gev_mean(l, s, k).unwrap();
-            close("mean(a*scale)", gev_mean(l, a * s, k).unwrap() - l, a * (m - l), 1e-9);
+            close(
+                "mean(a*scale)",
+                gev_mean(l, a * s, k).unwrap() - l,
+                a * (m - l),
+                1e-9,
+            );
             close("mean(shift)", gev_mean(l + c, s, k).unwrap() - c, m, 1e-9);
             let v = gev_variance(l, s, k).unwrap();
-            close("variance(shift)", gev_variance(l + c, s, k).unwrap(), v, 1e-12);
-            close("variance(scale)", gev_variance(l, a * s, k).unwrap(), a * a * v, 1e-12);
+            close(
+                "variance(shift)",
+                gev_variance(l + c, s, k).unwrap(),
+                v,
+                1e-12,
+            );
+            close(
+                "variance(scale)",
+                gev_variance(l, a * s, k).unwrap(),
+                a * a * v,
+                1e-12,
+            );
             let v = gpd_variance(l, s, k).unwrap();
-            close("gpd variance(scale)", gpd_variance(l, a * s, k).unwrap(), a * a * v, 1e-12);
+            close(
+                "gpd variance(scale)",
+                gpd_variance(l, a * s, k).unwrap(),
+                a * a * v,
+                1e-12,
+            );
             let m = gpd_mean(l, s, k).unwrap();
-            close("gpd mean(shift)", gpd_mean(l + c, s, k).unwrap() - c, m, 1e-9);
+            close(
+                "gpd mean(shift)",
+                gpd_mean(l + c, s, k).unwrap() - c,
+                m,
+                1e-9,
+            );
         },
     );
 }
@@ -119,11 +150,22 @@ fn moments_obey_the_location_and_scale_laws() {
 fn l_moments_obey_the_location_and_scale_laws() {
     law(
         6,
-        [(-50.0, 50.0), (0.5, 20.0), (-0.3, 0.3), (0.5, 4.0), (-30.0, 30.0)],
+        [
+            (-50.0, 50.0),
+            (0.5, 20.0),
+            (-0.3, 0.3),
+            (0.5, 4.0),
+            (-30.0, 30.0),
+        ],
         |[l, s, k, a, c]| {
             let base = gev_l_moments(l, s, k).unwrap();
             let moved = gev_l_moments(l + c, a * s, k).unwrap();
-            close("l1", moved.l1, base.l1 + c + (a - 1.0) * (base.l1 - l), 1e-9);
+            close(
+                "l1",
+                moved.l1,
+                base.l1 + c + (a - 1.0) * (base.l1 - l),
+                1e-9,
+            );
             close("l2", moved.l2, a * base.l2, 1e-9);
             close("t3", moved.t3, base.t3, 1e-9);
             let base = gpd_l_moments(l, s, k).unwrap();
@@ -170,17 +212,18 @@ fn sample_l_moments_obey_the_location_and_scale_laws() {
 
 #[test]
 fn log_likelihood_is_the_sum_of_the_log_densities() {
-    law(
-        9,
-        [(0.5, 20.0), (-0.3, 0.3), (-20.0, 20.0)],
-        |[s, k, l]| {
-            let data: Vec<f64> = (1..=9)
-                .map(|i| gev_quantile(f64::from(i) / 10.0, l, s, k).unwrap())
-                .collect();
-            let sum: f64 = data.iter().map(|&x| gev_ln_pdf(x, l, s, k).unwrap()).sum();
-            close("log-likelihood", gev_ll(&data, l, s, k).unwrap(), sum, 1e-11);
-        },
-    );
+    law(9, [(0.5, 20.0), (-0.3, 0.3), (-20.0, 20.0)], |[s, k, l]| {
+        let data: Vec<f64> = (1..=9)
+            .map(|i| gev_quantile(f64::from(i) / 10.0, l, s, k).unwrap())
+            .collect();
+        let sum: f64 = data.iter().map(|&x| gev_ln_pdf(x, l, s, k).unwrap()).sum();
+        close(
+            "log-likelihood",
+            gev_ll(&data, l, s, k).unwrap(),
+            sum,
+            1e-11,
+        );
+    });
 }
 
 #[test]
@@ -192,7 +235,12 @@ fn mean_excess_is_shift_invariant_and_gpd_mean_excess_is_linear_in_the_level() {
             let data: Vec<f64> = (1..=20).map(|i| f64::from(i) * 0.7).collect();
             let moved: Vec<f64> = data.iter().map(|x| x + c).collect();
             let base = mean_excess_of(&data, 5.0).unwrap();
-            close("mean excess", mean_excess_of(&moved, 5.0 + c).unwrap(), base, 1e-9);
+            close(
+                "mean excess",
+                mean_excess_of(&moved, 5.0 + c).unwrap(),
+                base,
+                1e-9,
+            );
             let e0 = gpd_mean_excess(1.0, 1.0, s, k).unwrap();
             let e1 = gpd_mean_excess(1.0 + step, 1.0, s, k).unwrap();
             close("gpd mean excess slope", e1 - e0, k * step / (1.0 - k), 1e-6);

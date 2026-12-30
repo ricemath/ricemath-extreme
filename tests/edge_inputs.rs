@@ -218,7 +218,9 @@ fn thresholds() {
     }
     let data: [f64; 12] = sample!(2.0, 2.5, 3.1);
     whole("runs_cluster_count", |n| runs_cluster_count(&data, 4.0, n));
-    whole("runs_extremal_index", |n| runs_extremal_index(&data, 4.0, n));
+    whole("runs_extremal_index", |n| {
+        runs_extremal_index(&data, 4.0, n)
+    });
     whole("hill_estimator", |n| hill_estimator(&data, n));
     whole("moment_estimator", |n| moment_estimator(&data, n));
     whole("pickands_estimator", |n| pickands_estimator(&data, n));
@@ -246,8 +248,12 @@ fn empty_and_short_lists() {
         call("gpd_shape_profile_interval", &|| {
             gpd_shape_profile_interval(data, 0.0, 1.9).map(drop)
         });
-        call("gev_log_likelihood", &|| gev_log_likelihood(data, 1.0, 1.0, 0.1).map(drop));
-        call("gpd_log_likelihood", &|| gpd_log_likelihood(data, 0.0, 1.0, 0.1).map(drop));
+        call("gev_log_likelihood", &|| {
+            gev_log_likelihood(data, 1.0, 1.0, 0.1).map(drop)
+        });
+        call("gpd_log_likelihood", &|| {
+            gpd_log_likelihood(data, 0.0, 1.0, 0.1).map(drop)
+        });
         call("gev_r_largest_log_likelihood", &|| {
             gev_r_largest_log_likelihood(data, 1, 1.0, 1.0, 0.1).map(drop)
         });
@@ -263,11 +269,19 @@ fn empty_and_short_lists() {
             gpd_observed_information(data, 0.0, 1.0, 0.1).map(drop)
         });
         call("mean_excess", &|| mean_excess(data, 0.0).map(drop));
-        call("runs_cluster_count", &|| runs_cluster_count(data, 0.0, 1).map(drop));
-        call("runs_extremal_index", &|| runs_extremal_index(data, 0.0, 1).map(drop));
-        call("intervals_extremal_index", &|| intervals_extremal_index(data, 0.0).map(drop));
+        call("runs_cluster_count", &|| {
+            runs_cluster_count(data, 0.0, 1).map(drop)
+        });
+        call("runs_extremal_index", &|| {
+            runs_extremal_index(data, 0.0, 1).map(drop)
+        });
+        call("intervals_extremal_index", &|| {
+            intervals_extremal_index(data, 0.0).map(drop)
+        });
         call("hill_estimator", &|| hill_estimator(data, 1).map(drop));
         call("moment_estimator", &|| moment_estimator(data, 1).map(drop));
-        call("pickands_estimator", &|| pickands_estimator(data, 1).map(drop));
+        call("pickands_estimator", &|| {
+            pickands_estimator(data, 1).map(drop)
+        });
     }
 }
