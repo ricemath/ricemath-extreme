@@ -242,7 +242,7 @@ fn given_sources_when_ignore_rules_are_applied_then_hand_written_files_stay_visi
         "tests/fixtures/values.tsv",
         "src/generated/consts.rs",
         "matlab/src/mex_core.c",
-        "docs/commit-msg.txt",
+        "docs/c-api.md",
         "go/testdata/fixtures/values.tsv",
     ];
     for path in kept {
