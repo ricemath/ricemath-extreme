@@ -195,8 +195,7 @@ fn mean_excess_is_shift_invariant_and_gpd_mean_excess_is_linear_in_the_level() {
             close("mean excess", mean_excess_of(&moved, 5.0 + c).unwrap(), base, 1e-9);
             let e0 = gpd_mean_excess(1.0, 1.0, s, k).unwrap();
             let e1 = gpd_mean_excess(1.0 + step, 1.0, s, k).unwrap();
-            close("gpd mean excess", e1, e0 + k * step / (1.0 - k).max(1e-9) * 0.0 + (e1 - e0), 1e-12);
-            assert!(e1 >= e0 - 1e-12, "mean excess falls: {e0} then {e1}");
+            close("gpd mean excess slope", e1 - e0, k * step / (1.0 - k), 1e-6);
         },
     );
 }
