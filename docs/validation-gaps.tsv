@@ -1,0 +1,31 @@
+# function	reason
+error_kind	gives a whole-number code of an error: compared in the C tests, no accuracy to validate
+error_kind_name	gives a text: no number to validate
+note_text	gives a text: no number to validate
+version	gives a text: no number to validate
+batch_kernel	gives the name of the kernel as a text: no number to validate
+force_scalar_kernel	switches the kernel, gives no value: results compared bit for bit in tests/batch.rs
+gev_l_kurtosis	validated against oracle rows in tests/l_kurtosis.rs; not in the report generator
+gpd_l_kurtosis	validated against oracle rows in tests/l_kurtosis.rs; not in the report generator
+gev_observed_information	validated against oracle rows in tests/likelihood_info.rs; not in the report generator
+gpd_observed_information	validated against oracle rows in tests/likelihood_info.rs; not in the report generator
+gev_score	validated against oracle rows in tests/likelihood_info.rs; not in the report generator
+gpd_score	validated against oracle rows in tests/likelihood_info.rs; not in the report generator
+gev_return_level_gradient	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gev_return_level_variance	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gpd_return_level_gradient	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gpd_return_level_variance	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gev_return_level_interval	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gpd_return_level_interval	validated against oracle rows in tests/rl_delta.rs; not in the report generator
+gev_return_period	validated against oracle rows in tests/return_period.rs; not in the report generator
+gpd_return_period	validated against oracle rows in tests/return_period.rs; not in the report generator
+gpd_profile_log_likelihood	validated against oracle rows in tests/gpd_profile.rs; not in the report generator
+gpd_shape_profile_interval	validated against oracle rows in tests/gpd_profile.rs; not in the report generator
+gev_r_largest_log_likelihood	validated against oracle rows in tests/rlargest_pp.rs; not in the report generator
+point_process_log_likelihood	validated against oracle rows in tests/rlargest_pp.rs; not in the report generator
+hill_estimator	validated against oracle rows in tests/tail_index.rs; not in the report generator
+moment_estimator	validated against oracle rows in tests/tail_index.rs; not in the report generator
+pickands_estimator	validated against oracle rows in tests/tail_index.rs; not in the report generator
+runs_cluster_count	validated against oracle rows in tests/extremal_index.rs; not in the report generator
+runs_extremal_index	validated against oracle rows in tests/extremal_index.rs; not in the report generator
+intervals_extremal_index	validated against oracle rows in tests/extremal_index.rs; not in the report generator
