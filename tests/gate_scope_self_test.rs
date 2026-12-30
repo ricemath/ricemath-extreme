@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, the shorter gate of a review.
+//! Runs the self-test of `tools/gate_scope.py`, the shorter gate of a review.
 //! The test passes with a message when python3 or the file is not there, because the crate
 //! package has no tools/ folder.
 
