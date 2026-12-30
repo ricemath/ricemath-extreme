@@ -102,7 +102,7 @@ macro_rules! sweeps {
 /// A sample of the right size for the fits; the first three values come from the arguments.
 macro_rules! sample {
     ($a:expr, $b:expr, $c:expr) => {
-        [$a, $b, $c, 12.9, 10.7, 14.1, 9.5, 11.1, 13.3, 10.0, 15.2, 9.9]
+        [$a, $b, $c, 3.4, 3.9, 4.4, 5.0, 5.8, 6.9, 8.6, 11.5, 16.0]
     };
 }
 
@@ -139,41 +139,41 @@ fn moments() {
 #[test]
 fn fits_and_samples() {
     sweeps! {
-        sample_l_moments(a = 10.2, b = 11.5, c = 9.8) => sample_l_moments(&sample!(a, b, c));
-        gev_fit_pwm(a = 10.2, b = 11.5, c = 9.8) => gev_fit_pwm(&sample!(a, b, c));
-        gpd_fit_pwm(a = 10.2, b = 11.5, t = 5.0) => gpd_fit_pwm(&sample!(a, b, 9.8), t);
-        gev_fit_mle(a = 10.2, b = 11.5, c = 9.8) => gev_fit_mle(&sample!(a, b, c));
-        gpd_fit_mle(a = 10.2, b = 11.5, t = 5.0) => gpd_fit_mle(&sample!(a, b, 9.8), t);
-        gpd_profile_log_likelihood(a = 10.2, t = 5.0, k = 0.1) =>
-            gpd_profile_log_likelihood(&sample!(a, 11.5, 9.8), t, k);
-        gpd_shape_profile_interval(a = 10.2, t = 5.0, c = 1.92) =>
-            gpd_shape_profile_interval(&sample!(a, 11.5, 9.8), t, c);
+        sample_l_moments(a = 2.0, b = 2.5, c = 3.1) => sample_l_moments(&sample!(a, b, c));
+        gev_fit_pwm(a = 2.0, b = 2.5, c = 3.1) => gev_fit_pwm(&sample!(a, b, c));
+        gpd_fit_pwm(a = 2.0, b = 2.5, t = 1.0) => gpd_fit_pwm(&sample!(a, b, 3.1), t);
+        gev_fit_mle(a = 2.0, b = 2.5, c = 3.1) => gev_fit_mle(&sample!(a, b, c));
+        gpd_fit_mle(a = 2.0, b = 2.5, t = 1.0) => gpd_fit_mle(&sample!(a, b, 3.1), t);
+        gpd_profile_log_likelihood(a = 2.0, t = 1.0, k = 0.1) =>
+            gpd_profile_log_likelihood(&sample!(a, 2.5, 3.1), t, k);
+        gpd_shape_profile_interval(a = 2.0, t = 1.0, c = 1.92) =>
+            gpd_shape_profile_interval(&sample!(a, 2.5, 3.1), t, c);
     }
 }
 
 #[test]
 fn likelihoods() {
     sweeps! {
-        gev_log_likelihood(a = 10.2, l = 11.0, s = 2.0, k = 0.1) =>
-            gev_log_likelihood(&sample!(a, 11.5, 9.8), l, s, k);
-        gpd_log_likelihood(a = 10.2, t = 5.0, s = 2.0, k = 0.1) =>
-            gpd_log_likelihood(&sample!(a, 11.5, 9.8), t, s, k);
-        point_process_log_likelihood(a = 10.2, t = 5.0, m = 10.0, l = 11.0, s = 2.0, k = 0.1) =>
-            point_process_log_likelihood(&sample!(a, 11.5, 9.8), t, m, l, s, k);
-        gev_score(a = 10.2, l = 11.0, s = 2.0, k = 0.1) => gev_score(&sample!(a, 11.5, 9.8), l, s, k);
-        gev_observed_information(a = 10.2, l = 11.0, s = 2.0, k = 0.1) =>
-            gev_observed_information(&sample!(a, 11.5, 9.8), l, s, k);
-        gpd_score(a = 10.2, t = 5.0, s = 2.0, k = 0.1) => gpd_score(&sample!(a, 11.5, 9.8), t, s, k);
-        gpd_observed_information(a = 10.2, t = 5.0, s = 2.0, k = 0.1) =>
-            gpd_observed_information(&sample!(a, 11.5, 9.8), t, s, k);
+        gev_log_likelihood(a = 2.0, l = 5.0, s = 2.0, k = 0.1) =>
+            gev_log_likelihood(&sample!(a, 2.5, 3.1), l, s, k);
+        gpd_log_likelihood(a = 2.0, t = 1.0, s = 2.0, k = 0.1) =>
+            gpd_log_likelihood(&sample!(a, 2.5, 3.1), t, s, k);
+        point_process_log_likelihood(a = 2.0, t = 1.0, m = 10.0, l = 5.0, s = 2.0, k = 0.1) =>
+            point_process_log_likelihood(&sample!(a, 2.5, 3.1), t, m, l, s, k);
+        gev_score(a = 2.0, l = 5.0, s = 2.0, k = 0.1) => gev_score(&sample!(a, 2.5, 3.1), l, s, k);
+        gev_observed_information(a = 2.0, l = 5.0, s = 2.0, k = 0.1) =>
+            gev_observed_information(&sample!(a, 2.5, 3.1), l, s, k);
+        gpd_score(a = 2.0, t = 1.0, s = 2.0, k = 0.1) => gpd_score(&sample!(a, 2.5, 3.1), t, s, k);
+        gpd_observed_information(a = 2.0, t = 1.0, s = 2.0, k = 0.1) =>
+            gpd_observed_information(&sample!(a, 2.5, 3.1), t, s, k);
     }
     whole("gev_r_largest_log_likelihood", |r| {
-        let rows: [f64; 12] = sample!(10.2, 11.5, 9.8);
-        gev_r_largest_log_likelihood(&rows, r, 11.0, 2.0, 0.1)
+        let rows: [f64; 12] = sample!(2.0, 2.5, 3.1);
+        gev_r_largest_log_likelihood(&rows, r, 5.0, 2.0, 0.1)
     });
     sweeps! {
-        gev_r_largest_log_likelihood(a = 10.2, l = 11.0, s = 2.0, k = 0.1) =>
-            gev_r_largest_log_likelihood(&sample!(a, 11.5, 9.8), 1, l, s, k);
+        gev_r_largest_log_likelihood(a = 2.0, l = 5.0, s = 2.0, k = 0.1) =>
+            gev_r_largest_log_likelihood(&sample!(a, 2.5, 3.1), 1, l, s, k);
     }
 }
 
@@ -206,19 +206,19 @@ fn return_levels() {
 #[test]
 fn thresholds() {
     sweeps! {
-        mean_excess(a = 10.2, t = 5.0) => mean_excess(&sample!(a, 11.5, 9.8), t);
+        mean_excess(a = 2.0, t = 1.0) => mean_excess(&sample!(a, 2.5, 3.1), t);
         gpd_mean_excess(x = 3.0, t = 1.0, s = 2.0, k = 0.1) => gpd_mean_excess(x, t, s, k);
-        runs_cluster_count(a = 10.2, t = 10.0) => runs_cluster_count(&sample!(a, 11.5, 9.8), t, 2);
-        runs_extremal_index(a = 10.2, t = 10.0) => runs_extremal_index(&sample!(a, 11.5, 9.8), t, 2);
-        intervals_extremal_index(a = 10.2, t = 10.0) =>
-            intervals_extremal_index(&sample!(a, 11.5, 9.8), t);
-        hill_estimator(a = 10.2, b = 11.5) => hill_estimator(&sample!(a, b, 9.8), 4);
-        moment_estimator(a = 10.2, b = 11.5) => moment_estimator(&sample!(a, b, 9.8), 4);
-        pickands_estimator(a = 10.2, b = 11.5) => pickands_estimator(&sample!(a, b, 9.8), 4);
+        runs_cluster_count(a = 2.0, t = 4.0) => runs_cluster_count(&sample!(a, 2.5, 3.1), t, 2);
+        runs_extremal_index(a = 2.0, t = 4.0) => runs_extremal_index(&sample!(a, 2.5, 3.1), t, 2);
+        intervals_extremal_index(a = 2.0, t = 4.0) =>
+            intervals_extremal_index(&sample!(a, 2.5, 3.1), t);
+        hill_estimator(a = 2.0, b = 2.5) => hill_estimator(&sample!(a, b, 3.1), 4);
+        moment_estimator(a = 2.0, b = 2.5) => moment_estimator(&sample!(a, b, 3.1), 4);
+        pickands_estimator(a = 2.0, b = 2.5) => pickands_estimator(&sample!(a, b, 3.1), 2);
     }
-    let data: [f64; 12] = sample!(10.2, 11.5, 9.8);
-    whole("runs_cluster_count", |n| runs_cluster_count(&data, 10.0, n));
-    whole("runs_extremal_index", |n| runs_extremal_index(&data, 10.0, n));
+    let data: [f64; 12] = sample!(2.0, 2.5, 3.1);
+    whole("runs_cluster_count", |n| runs_cluster_count(&data, 4.0, n));
+    whole("runs_extremal_index", |n| runs_extremal_index(&data, 4.0, n));
     whole("hill_estimator", |n| hill_estimator(&data, n));
     whole("moment_estimator", |n| moment_estimator(&data, n));
     whole("pickands_estimator", |n| pickands_estimator(&data, n));
