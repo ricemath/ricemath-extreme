@@ -6,12 +6,18 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
 #[test]
 fn r_uncertain_inputs_pass() {
+    if !tool_present("R", "--version") || !tool_present("Rscript", "--version") {
+        return;
+    }
     let root = root();
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
