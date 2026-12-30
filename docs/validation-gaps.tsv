@@ -2,3 +2,6 @@
 error_kind	gives a whole-number code of an error: compared in the C tests, no accuracy to validate
 error_kind_name	gives a text: no number to validate
 note_text	gives a text: no number to validate
+version	gives a text: no number to validate
+batch_kernel	gives the name of the kernel as a text: no number to validate
+force_scalar_kernel	switches the kernel, gives no value: results compared bit for bit in tests/batch.rs
