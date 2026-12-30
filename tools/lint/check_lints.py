@@ -6,7 +6,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -306,12 +305,19 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
 
 
 def baseline_text(root: Path) -> str:
-    """Return the baseline: the joined file, or the join of tools/lint/baseline.d/ when it is missing."""
+    """Return the baseline: the joined file, or the join of its folder when it is missing."""
     path = root / "tools/lint/baseline.txt"
     if path.is_file():
         return path.read_text(encoding="utf-8")
     words = [sys.executable, "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"]
-    return subprocess.run(words, cwd=root, check=True, capture_output=True, text=True).stdout
+    return asyncio.run(_show(words, root))
+
+
+async def _show(words: list[str], root: Path) -> str:
+    """Run a program in a folder and return its output."""
+    process = await asyncio.create_subprocess_exec(*words, cwd=root, stdout=asyncio.subprocess.PIPE)
+    out, _ = await process.communicate()
+    return out.decode()
 
 
 def check_counts(root: Path) -> list[str]:
@@ -445,9 +451,7 @@ def main() -> int:
     if faults:
         print("\n".join(faults))
         return 1
-    total = sum(
-        int(line.split()[1]) for line in significant(baseline_text(ROOT))
-    )
+    total = sum(int(line.split()[1]) for line in significant(baseline_text(ROOT)))
     print(f"lint standard v1: ok, {total} baseline exceptions")
     return 0
 
