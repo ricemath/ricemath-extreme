@@ -86,6 +86,9 @@ def main() -> None:
     root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else here
     total, faults = 0, []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms inherit documentation from the checked handwritten function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         count, found = check_file(path, path.relative_to(root).as_posix())
         total += count
         faults += found

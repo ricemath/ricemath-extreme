@@ -352,10 +352,20 @@ const README_EXAMPLES: &[(usize, Example)] = &[
 fn generated_function_names() -> Vec<String> {
     std::fs::read_dir("src/generated")
         .expect("generated directory")
-        .map(|entry| std::fs::read_to_string(entry.expect("generated entry").path()).expect("generated source"))
-        .flat_map(|text| text.lines().filter_map(|line| {
-            line.strip_prefix("pub fn ")?.split('(').next().map(str::to_owned)
-        }).collect::<Vec<_>>())
+        .map(|entry| {
+            std::fs::read_to_string(entry.expect("generated entry").path())
+                .expect("generated source")
+        })
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| {
+                    line.strip_prefix("pub fn ")?
+                        .split('(')
+                        .next()
+                        .map(str::to_owned)
+                })
+                .collect::<Vec<_>>()
+        })
         .collect()
 }
 
@@ -387,7 +397,11 @@ fn readme_sections_and_complete_root_function_index() {
     // Generated forms inherit their plain function's documentation.
     let generated = generated_function_names();
     let mut functions = Vec::new();
-    for export in source.split("\npub use ").skip(1).filter_map(|rest| rest.split(';').next()) {
+    for export in source
+        .split("\npub use ")
+        .skip(1)
+        .filter_map(|rest| rest.split(';').next())
+    {
         if export.contains("error::")
             || export.contains("extreme_u::")
             || export.contains("float::")
