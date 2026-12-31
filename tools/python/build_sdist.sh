@@ -32,5 +32,7 @@ else
   maturin_cmd=(maturin)
 fi
 
+command -v "${maturin_cmd[0]}" >/dev/null 2>&1 || { echo "MISSING TOOL: ${maturin_cmd[0]}" >&2; exit 1; }
+
 cd "$here/python"
 "${maturin_cmd[@]}" sdist --out "$out"

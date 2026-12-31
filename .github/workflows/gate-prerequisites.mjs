@@ -96,7 +96,7 @@ if (process.argv[2] === '--wasm-types') {
   }
 
   test('all missing programs are named together before builds', () => {
-    const { home, bin } = sandbox();
+    const { home } = sandbox();
     const result = run({ HOME: home, PATH: join(home, 'empty'), RICEMATH_JS_TOOLS: join(home, 'js') });
     assert.equal(result.status, 1, result.stderr);
     for (const tool of tools.filter(name => name !== 'qemu-aarch64')) {
@@ -313,13 +313,29 @@ if (process.argv[2] === '--wasm-types') {
     const lines = setup.split('\n').filter(line => !line.trimStart().startsWith('#'));
     for (const line of lines) assert.doesNotMatch(line, forbidden, line);
   });
-  test('no gate line prints SKIPPED', () => {
-    const source = readFileSync(gate, 'utf8');
-    const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
-    const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
-    assert.equal(files.length, 0);
-    assert.equal(skips.length, files.length);
-    assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
+  test('no gate script prints SKIPPED for missing prerequisites', () => {
+    for (const path of ['tools/gate.sh', 'tools/gate.d/10-basics.sh', 'tools/gate.d/20-language-functions.sh', 'tools/gate.d/30-lint.sh', 'tools/lint.sh', 'tools/python/build_sdist.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+      const source = readFileSync(path, 'utf8');
+      assert.doesNotMatch(source, /(?:echo|printf)[^\n]*SKIPPED/, path);
+    }
+    assert.doesNotMatch(readFileSync(gate, 'utf8'), /\b(?:have|have_go|mhave|xll_ready)\b/);
+  });
+
+  test('maturin program is sufficient without its Python module', () => {
+    const { home, bin } = sandbox({ module: 'maturin', ready: true });
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /prerequisites passed/);
+    assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+  });
+
+  test('static QEMU satisfies the early prerequisite check', () => {
+    const { home, bin } = sandbox({ missingTool: 'qemu-aarch64', ready: true });
+    writeFileSync(join(bin, 'qemu-aarch64-static'), '#!/bin/bash\nexit 0\n');
+    chmodSync(join(bin, 'qemu-aarch64-static'), 0o755);
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /prerequisites passed/);
   });
 
   for (const [folder, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
