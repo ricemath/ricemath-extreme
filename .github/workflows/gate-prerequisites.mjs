@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = `as ar awk bash cat cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rustc sed sh sort tail tar tee touch tr wc xargs
+const tools = `as ar awk basename bash cat chmod cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rm rustc sed sh sort tail tar tee touch tr wc xargs
 c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint
 maturin javac java javadoc jar dotnet eslint prettier gfortran fpm cobc kotlinc php swift gprbuild gnatformat gnatcheck gnatprove pkg-config aarch64-linux-gnu-gcc qemu-aarch64
 mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy

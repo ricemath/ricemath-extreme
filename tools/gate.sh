@@ -132,7 +132,7 @@ require_tools() {
 
 # Required prerequisites: keep this before the first gate step, including scoped reviews.
 require_tools \
-  as ar awk bash cat cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rustc sed sh sort tail tar tee touch tr wc xargs \
+  as ar awk basename bash cat chmod cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rm rustc sed sh sort tail tar tee touch tr wc xargs \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
