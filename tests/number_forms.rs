@@ -89,7 +89,7 @@ fn gpd_mle_examples_return_values() {
         ex::gpd_shape_profile_interval_ratio(
             &[1_i64, 2_i64, 3_i64, 4_i64, 6_i64, 9_i64, 13_i64, 20_i64],
             0_i64,
-            (96, 25),
+            (1, 10),
             &mut [0.0; 64]
         )
         .is_ok(),

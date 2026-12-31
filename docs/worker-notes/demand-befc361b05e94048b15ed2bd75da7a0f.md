@@ -7,3 +7,5 @@ Library tests pass: 104/104, including all 51 generated examples. Updated page r
 Workspace clippy passes. Added successful-result checks for all generated examples and exact-form integer-width tests; adjusted rustdoc and signature readers to leave generated forms to their generator.
 Focused tests exposed README-parser trailing empty names and fixture checker treating number forms as oracle constants. Fixed those readers, retained constant hashes, and reran PHP/Kotlin generators as requested.
 Successful-result tests caught the documented constant-sample profile-interval example returning an error. Replaced its manifest example with the nonconstant MLE sample, then regenerated; existing module fixture tests passed so far.
+Generation, fixture integrity, bibliography, specs, page checks, formatting, workspace clippy, ruff and lint-standard checks pass. Checking no_std and plain API pins next; no generator code or fixtures changed.
+The first replacement profile sample still lacks a profile crossing at the documented critical value; selecting a successful example from the existing Rust profile tests. No implementation change needed.

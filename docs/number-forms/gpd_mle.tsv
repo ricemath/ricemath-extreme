@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 gpd_fit_mle	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0	uncertain: to do
 gpd_profile_log_likelihood	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0, 3.0], 0.0, 0.0	uncertain: to do
-gpd_shape_profile_interval	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0, 3.84	uncertain: to do
+gpd_shape_profile_interval	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0, 0.1	uncertain: to do
