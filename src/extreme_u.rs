@@ -1264,7 +1264,7 @@ fn lmoments_prop<T: Float>(
     evals: [fn([f64; 3]) -> Eval<3>; 3],
     propagate: bool,
 ) -> Result<LMomentsPropagated<T>, UncertainError> {
-    let [eval1, eval2, eval3] = evals;
+    let [first, second, third] = evals;
     let one = |k: usize, eval| {
         let pick = |v: [T; 3]| {
             plain(v).map(|m| match k {
@@ -1279,7 +1279,7 @@ fn lmoments_prop<T: Float>(
             Err(e) => Err(e),
         }
     };
-    Ok([one(0, eval1)?, one(1, eval2)?, one(2, eval3)?])
+    Ok([one(0, first)?, one(1, second)?, one(2, third)?])
 }
 
 macro_rules! lmom {
@@ -1465,7 +1465,7 @@ fn gradient_prop<T: Float, const N: usize>(
     evals: [fn([f64; N]) -> Eval<N>; 3],
     propagate: bool,
 ) -> Result<GradientPropagated<T, N>, UncertainError> {
-    let [eval1, eval2, eval3] = evals;
+    let [first, second, third] = evals;
     let one = |k: usize, eval| {
         let pick = |v: [T; N]| {
             plain(v).map(|[first, scale, shape]| match k {
@@ -1480,7 +1480,7 @@ fn gradient_prop<T: Float, const N: usize>(
             Err(e) => Err(e),
         }
     };
-    Ok([one(0, eval1)?, one(1, eval2)?, one(2, eval3)?])
+    Ok([one(0, first)?, one(1, second)?, one(2, third)?])
 }
 
 macro_rules! gradient {

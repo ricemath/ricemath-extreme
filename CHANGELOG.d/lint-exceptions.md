@@ -1,0 +1,1 @@
+- Remove the uncertainty module's file-wide indexing exception by traversing arrays with iterators, mapping arrays, and destructuring evaluator groups; preserve arithmetic order and reduce the lint baseline from four exceptions to three.
