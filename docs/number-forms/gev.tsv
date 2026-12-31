@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gev_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.0	
+gev_ln_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.0	
+gev_cdf	yes	native	yes	rounded	yes		3.0_f64, 3.0, 2.0, 0.5	
+gev_sf	yes	native	yes	rounded	yes		40.0_f64, 0.0, 1.0, 0.0	
+gev_quantile	yes	native	yes	rounded	yes		0.5_f64, 0.0, 1.0, 0.0	

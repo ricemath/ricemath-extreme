@@ -334,6 +334,11 @@ pub fn gpd_shape_profile_interval<T: Float>(
     Ok(ends)
 }
 
+#[rustfmt::skip]
+#[path = "generated/gpd_mle.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::ratio_derivatives;

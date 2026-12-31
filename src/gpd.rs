@@ -314,3 +314,8 @@ pub fn gpd_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Err
     let y = -(-p).ln_1p();
     value(loc + scale * (y * exprel(shape * y)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/gpd.rs"]
+mod forms;
+pub use forms::*;

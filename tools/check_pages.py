@@ -44,10 +44,15 @@ def norm(name: str) -> str:
 def public_names(root: pathlib.Path) -> list[str]:
     """Return the names that the crate root re-exports with `pub use module::{a, b};`."""
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    # Generated forms inherit their plain function's page; handwritten exports stay checked.
+    generated = {
+        name for path in (root / "src/generated").rglob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::\{?([^;}]*)\}?;", text, re.MULTILINE):
         names.extend(n.strip() for n in body.split(",") if re.fullmatch(r"[a-z]\w*", n.strip()))
-    return names
+    return [name for name in names if name not in generated]
 
 
 def sections(text: str) -> dict[str, str]:

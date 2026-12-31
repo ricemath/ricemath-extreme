@@ -6,7 +6,7 @@
 
 use core::fmt::Write as _;
 use ricemath_extreme::Float;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -16,11 +16,19 @@ fn compact(text: &str) -> String {
     text.split_whitespace().collect()
 }
 
-fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
+fn rust_signatures(
+    path: &Path,
+    out: &mut BTreeMap<String, String>,
+    generated: &BTreeSet<String>,
+) -> Check {
     for entry in fs::read_dir(path)? {
         let path = entry?.path();
+        // Generated forms are additions; the handwritten API remains pinned.
+        if path.ends_with("generated") {
+            continue;
+        }
         if path.is_dir() {
-            rust_signatures(&path, out)?;
+            rust_signatures(&path, out, generated)?;
         } else if path.extension().is_some_and(|ext| ext == "rs") {
             let source = fs::read_to_string(&path)?;
             let module = path
@@ -44,20 +52,28 @@ fn rust_signatures(path: &Path, out: &mut BTreeMap<String, String>) -> Check {
                     out.insert(format!("trait:Float:{name}"), compact(signature));
                 }
             }
-            exports(&module, &source, out)?;
+            exports(&module, &source, out, generated)?;
         }
     }
     Ok(())
 }
 
-fn exports(module: &str, source: &str, out: &mut BTreeMap<String, String>) -> Check {
+fn exports(
+    module: &str,
+    source: &str,
+    out: &mut BTreeMap<String, String>,
+    generated: &BTreeSet<String>,
+) -> Check {
     for part in source.split("\npub use ").skip(1) {
         let declaration = compact(part.split_once(';').ok_or("export end missing")?.0);
+        if declaration == "forms::*" && source.contains("#[path = \"generated/") {
+            continue;
+        }
         if let Some((prefix, names)) = declaration.split_once("::{") {
             for name in names
                 .trim_end_matches('}')
                 .split(',')
-                .filter(|name| !name.is_empty())
+                .filter(|name| !name.is_empty() && !generated.contains(*name))
             {
                 out.insert(
                     format!("export:{module}:{name}"),
@@ -78,7 +94,20 @@ fn exports(module: &str, source: &str, out: &mut BTreeMap<String, String>) -> Ch
 fn signatures() -> Result<BTreeMap<String, String>, Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut out = BTreeMap::new();
-    rust_signatures(&root.join("src"), &mut out)?;
+    let generated = fs::read_dir(root.join("src/generated"))?
+        .map(|entry| fs::read_to_string(entry?.path()))
+        .collect::<Result<Vec<_>, _>>()?
+        .iter()
+        .flat_map(|text| {
+            text.lines().filter_map(|line| {
+                line.strip_prefix("pub fn ")?
+                    .split('(')
+                    .next()
+                    .map(str::to_owned)
+            })
+        })
+        .collect();
+    rust_signatures(&root.join("src"), &mut out, &generated)?;
     let header = fs::read_to_string(root.join("capi/include/ricemath_extreme.h"))?;
     for line in header
         .lines()
@@ -360,11 +389,17 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
 fn given_changed_or_missing_pin_when_compared_then_function_is_named() -> Check {
     let mut before = BTreeMap::new();
     let mut after = BTreeMap::new();
-    exports("src/lib.rs", "\npub use gev::{gev_cdf};\n", &mut before)?;
+    exports(
+        "src/lib.rs",
+        "\npub use gev::{gev_cdf};\n",
+        &mut before,
+        &BTreeSet::new(),
+    )?;
     exports(
         "src/lib.rs",
         "\npub use gev::{\n gev_cdf, new_function,\n};\n",
         &mut after,
+        &BTreeSet::new(),
     )?;
     assert_eq!(differences(&before, &after), Vec::<String>::new());
     let original = current()?;

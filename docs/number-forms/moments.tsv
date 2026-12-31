@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+gev_mean	yes	native	yes	rounded	yes		0.0_f64, 1.0, 0.0	
+gev_variance	yes	native	yes	rounded	yes		0.0_f64, 1.0, 0.0	
+gpd_mean	yes	native	yes	exact	yes	loc + scale / (1 - shape)	10.0_f64, 2.0, 0.5	
+gpd_variance	yes	native	yes	exact	yes	scale ** 2 / ((1 - shape) ** 2 * (1 - 2 * shape))	0.0_f64, 3.0, 0.0	

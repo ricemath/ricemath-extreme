@@ -208,3 +208,8 @@ pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Erro
         shape: value(shape)?,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/pwm_fit.rs"]
+mod forms;
+pub use forms::*;

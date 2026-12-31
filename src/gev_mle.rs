@@ -216,6 +216,11 @@ pub fn gev_fit_mle<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
     Ok(Params { loc, scale, shape })
 }
 
+#[rustfmt::skip]
+#[path = "generated/gev_mle.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::{evaluate, ratio_derivatives};

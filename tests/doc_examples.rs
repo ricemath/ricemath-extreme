@@ -348,6 +348,27 @@ const README_EXAMPLES: &[(usize, Example)] = &[
 ];
 
 // README-EXAMPLES-END
+/// Names emitted by the number-form generator, independent of form suffixes.
+fn generated_function_names() -> Vec<String> {
+    std::fs::read_dir("src/generated")
+        .expect("generated directory")
+        .map(|entry| {
+            std::fs::read_to_string(entry.expect("generated entry").path())
+                .expect("generated source")
+        })
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| {
+                    line.strip_prefix("pub fn ")?
+                        .split('(')
+                        .next()
+                        .map(str::to_owned)
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 #[test]
 fn readme_sections_and_complete_root_function_index() {
     // Given root exports, when the README is read, then every function has an index row.
@@ -373,8 +394,14 @@ fn readme_sections_and_complete_root_function_index() {
         remainder = remainder.split_once(heading).map_or("", |(_, rest)| rest);
     }
     let source = include_str!("../src/lib.rs");
+    // Generated forms inherit their plain function's documentation.
+    let generated = generated_function_names();
     let mut functions = Vec::new();
-    for export in source.lines().filter(|line| line.starts_with("pub use ")) {
+    for export in source
+        .split("\npub use ")
+        .skip(1)
+        .filter_map(|rest| rest.split(';').next())
+    {
         if export.contains("error::")
             || export.contains("extreme_u::")
             || export.contains("float::")
@@ -388,7 +415,10 @@ fn readme_sections_and_complete_root_function_index() {
             names
                 .trim_matches(|c| matches!(c, '{' | '}' | ';'))
                 .split(',')
-                .map(str::trim),
+                .map(str::trim)
+                .filter(|name| {
+                    !name.is_empty() && !generated.iter().any(|generated| generated == name)
+                }),
         );
     }
     let rows: Vec<_> = readme
