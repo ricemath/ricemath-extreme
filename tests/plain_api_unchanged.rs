@@ -389,11 +389,17 @@ fn given_plain_baseline_when_called_then_signatures_and_bits_match() -> Check {
 fn given_changed_or_missing_pin_when_compared_then_function_is_named() -> Check {
     let mut before = BTreeMap::new();
     let mut after = BTreeMap::new();
-    exports("src/lib.rs", "\npub use gev::{gev_cdf};\n", &mut before)?;
+    exports(
+        "src/lib.rs",
+        "\npub use gev::{gev_cdf};\n",
+        &mut before,
+        &BTreeSet::new(),
+    )?;
     exports(
         "src/lib.rs",
         "\npub use gev::{\n gev_cdf, new_function,\n};\n",
         &mut after,
+        &BTreeSet::new(),
     )?;
     assert_eq!(differences(&before, &after), Vec::<String>::new());
     let original = current()?;

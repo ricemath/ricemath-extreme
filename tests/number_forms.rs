@@ -1,0 +1,337 @@
+//! Successful examples and public exports for the generated number forms.
+
+use ricemath_extreme as ex;
+
+#[test]
+fn gev_examples_return_values() {
+    assert!(
+        ex::gev_pdf_ratio(0_i64, 0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_pdf"
+    );
+    assert!(
+        ex::gev_ln_pdf_ratio(0_i64, 0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_ln_pdf"
+    );
+    assert!(
+        ex::gev_cdf_ratio(3_i64, 3_i64, 2_i64, (1, 2)).is_ok(),
+        "gev_cdf"
+    );
+    assert!(
+        ex::gev_sf_ratio(40_i64, 0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_sf"
+    );
+    assert!(
+        ex::gev_quantile_ratio((1, 2), 0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_quantile"
+    );
+}
+
+#[test]
+fn gev_mle_examples_return_values() {
+    assert!(
+        ex::gev_fit_mle_ratio(
+            &[
+                0_i64, 1_i64, 2_i64, 3_i64, 4_i64, 6_i64, 9_i64, 13_i64, 20_i64
+            ],
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "gev_fit_mle"
+    );
+}
+
+#[test]
+fn gpd_examples_return_values() {
+    assert!(
+        ex::gpd_pdf_ratio(0_i64, 0_i64, 2_i64, 0_i64).is_ok(),
+        "gpd_pdf"
+    );
+    assert!(
+        ex::gpd_ln_pdf_ratio(3_i64, 3_i64, 1_i64, 0_i64).is_ok(),
+        "gpd_ln_pdf"
+    );
+    assert!(
+        ex::gpd_cdf_ratio(5_i64, 5_i64, 2_i64, (3, 10)).is_ok(),
+        "gpd_cdf"
+    );
+    assert!(
+        ex::gpd_sf_ratio(0_i64, 0_i64, 2_i64, 0_i64).is_ok(),
+        "gpd_sf"
+    );
+    assert!(
+        ex::gpd_quantile_ratio(1_i64, 0_i64, 1_i64, (-1, 2)).is_ok(),
+        "gpd_quantile"
+    );
+}
+
+#[test]
+fn gpd_mle_examples_return_values() {
+    assert!(
+        ex::gpd_fit_mle_ratio(
+            &[1_i64, 2_i64, 3_i64, 4_i64, 6_i64, 9_i64, 13_i64, 20_i64],
+            0_i64,
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "gpd_fit_mle"
+    );
+    assert!(
+        ex::gpd_profile_log_likelihood_ratio(
+            &[0_i64, 1_i64, 2_i64, 3_i64],
+            0_i64,
+            0_i64,
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "gpd_profile_log_likelihood"
+    );
+    assert!(
+        ex::gpd_shape_profile_interval_ratio(
+            &[1_i64, 1_i64, 1_i64],
+            0_i64,
+            (96, 25),
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "gpd_shape_profile_interval"
+    );
+}
+
+#[test]
+fn likelihood_examples_return_values() {
+    assert!(
+        ex::gev_log_likelihood_ratio(&[0_i64, 0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]).is_ok(),
+        "gev_log_likelihood"
+    );
+    assert!(
+        ex::gpd_log_likelihood_ratio(&[0_i64, 1_i64, 2_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64])
+            .is_ok(),
+        "gpd_log_likelihood"
+    );
+    assert!(
+        ex::gev_r_largest_log_likelihood_ratio(
+            &[1_i64, 0_i64],
+            2,
+            0_i64,
+            1_i64,
+            0_i64,
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "gev_r_largest_log_likelihood"
+    );
+    assert!(
+        ex::point_process_log_likelihood_ratio(
+            &[1_i64, 2_i64],
+            0_i64,
+            2_i64,
+            0_i64,
+            1_i64,
+            0_i64,
+            &mut [0.0; 64]
+        )
+        .is_ok(),
+        "point_process_log_likelihood"
+    );
+    assert!(
+        ex::gev_score_ratio(&[0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]).is_ok(),
+        "gev_score"
+    );
+    assert!(
+        ex::gev_observed_information_ratio(&[0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]).is_ok(),
+        "gev_observed_information"
+    );
+    assert!(
+        ex::gpd_score_ratio(&[0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]).is_ok(),
+        "gpd_score"
+    );
+    assert!(
+        ex::gpd_observed_information_ratio(&[0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]).is_ok(),
+        "gpd_observed_information"
+    );
+}
+
+#[test]
+fn lmoments_examples_return_values() {
+    assert!(
+        ex::gev_l_moments_ratio(0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_l_moments"
+    );
+    assert!(
+        ex::gpd_l_moments_ratio(0_i64, 6_i64, -1_i64).is_ok(),
+        "gpd_l_moments"
+    );
+    assert!(ex::gev_l_kurtosis_ratio(0_i64).is_ok(), "gev_l_kurtosis");
+    assert!(ex::gpd_l_kurtosis_ratio(0_i64).is_ok(), "gpd_l_kurtosis");
+}
+
+#[test]
+fn moments_examples_return_values() {
+    assert!(ex::gev_mean_ratio(0_i64, 1_i64, 0_i64).is_ok(), "gev_mean");
+    assert!(
+        ex::gev_variance_ratio(0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_variance"
+    );
+    assert!(
+        ex::gpd_mean_ratio(10_i64, 2_i64, (1, 2)).is_ok(),
+        "gpd_mean"
+    );
+    assert!(
+        ex::gpd_variance_ratio(0_i64, 3_i64, 0_i64).is_ok(),
+        "gpd_variance"
+    );
+}
+
+#[test]
+fn pwm_fit_examples_return_values() {
+    assert!(
+        ex::gev_fit_pwm_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &mut [0.0; 64]).is_ok(),
+        "gev_fit_pwm"
+    );
+    assert!(
+        ex::gpd_fit_pwm_ratio(&[0_i64, 1_i64, 2_i64], 0_i64, &mut [0.0; 64]).is_ok(),
+        "gpd_fit_pwm"
+    );
+}
+
+#[test]
+fn return_level_examples_return_values() {
+    assert!(
+        ex::gev_return_level_ratio(2_i64, 0_i64, 1_i64, 1_i64).is_ok(),
+        "gev_return_level"
+    );
+    assert!(
+        ex::gpd_return_level_ratio(4_i64, (1, 4), 2_i64, (3, 2), (2, 5)).is_ok(),
+        "gpd_return_level"
+    );
+    assert!(
+        ex::gev_return_level_gradient_ratio(100_i64, 0_i64, 1_i64, 0_i64).is_ok(),
+        "gev_return_level_gradient"
+    );
+    assert!(
+        ex::gev_return_level_variance_ratio(
+            100_i64,
+            0_i64,
+            1_i64,
+            0_i64,
+            &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]]
+        )
+        .is_ok(),
+        "gev_return_level_variance"
+    );
+    assert!(
+        ex::gpd_return_level_gradient_ratio(100_i64, (1, 2), 0_i64, 2_i64, 0_i64).is_ok(),
+        "gpd_return_level_gradient"
+    );
+    assert!(
+        ex::gpd_return_level_variance_ratio(
+            100_i64,
+            (1, 2),
+            0_i64,
+            2_i64,
+            0_i64,
+            &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]]
+        )
+        .is_ok(),
+        "gpd_return_level_variance"
+    );
+    assert!(
+        ex::gev_return_period_ratio(-2_i64, 0_i64, 1_i64, 1_i64).is_ok(),
+        "gev_return_period"
+    );
+    assert!(
+        ex::gpd_return_period_ratio(0_i64, (1, 2), 0_i64, 1_i64, 0_i64).is_ok(),
+        "gpd_return_period"
+    );
+    assert!(
+        ex::gev_return_level_interval_ratio(
+            100_i64,
+            0_i64,
+            1_i64,
+            0_i64,
+            &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]],
+            (49, 25)
+        )
+        .is_ok(),
+        "gev_return_level_interval"
+    );
+    assert!(
+        ex::gpd_return_level_interval_ratio(
+            100_i64,
+            (1, 2),
+            0_i64,
+            2_i64,
+            0_i64,
+            &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]],
+            (49, 25)
+        )
+        .is_ok(),
+        "gpd_return_level_interval"
+    );
+}
+
+#[test]
+fn sample_examples_return_values() {
+    assert!(
+        ex::sample_l_moments_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &mut [0.0; 64]).is_ok(),
+        "sample_l_moments"
+    );
+}
+
+#[test]
+fn threshold_examples_return_values() {
+    assert!(
+        ex::runs_cluster_count_ratio(&[2_i64, 0_i64, 2_i64], 1_i64, 1, &mut [0.0; 64]).is_ok(),
+        "runs_cluster_count"
+    );
+    assert!(
+        ex::runs_extremal_index_ratio(&[2_i64, 0_i64, 2_i64], 1_i64, 1, &mut [0.0; 64]).is_ok(),
+        "runs_extremal_index"
+    );
+    assert!(
+        ex::intervals_extremal_index_ratio(&[2_i64, 0_i64, 2_i64], 1_i64, &mut [0.0; 64]).is_ok(),
+        "intervals_extremal_index"
+    );
+    assert!(
+        ex::mean_excess_ratio(&[1_i64, 2_i64, 3_i64, 6_i64], 2_i64, &mut [0.0; 64]).is_ok(),
+        "mean_excess"
+    );
+    assert!(
+        ex::gpd_mean_excess_ratio(5_i64, 1_i64, 2_i64, 0_i64).is_ok(),
+        "gpd_mean_excess"
+    );
+    assert!(
+        ex::hill_estimator_ratio(&[1_i64, 2_i64, 4_i64], 2, &mut [0.0; 64]).is_ok(),
+        "hill_estimator"
+    );
+    assert!(
+        ex::moment_estimator_ratio(&[1_i64, 2_i64, 4_i64], 2, &mut [0.0; 64]).is_ok(),
+        "moment_estimator"
+    );
+    assert!(
+        ex::pickands_estimator_ratio(&[1_i64, 2_i64, 4_i64, 8_i64], 1, &mut [0.0; 64]).is_ok(),
+        "pickands_estimator"
+    );
+}
+
+#[test]
+fn exact_forms_accept_integer_widths_and_preserve_fractions() {
+    assert_eq!(
+        ex::gpd_mean_ratio(10_i32, 2_i64, (1_i64, 2_i64)).unwrap(),
+        ex::Fraction::new(14, 1).unwrap()
+    );
+    assert_eq!(
+        ex::gpd_variance_ratio(0_u32, 3_u64, 0_i32).unwrap(),
+        ex::Fraction::new(9, 1).unwrap()
+    );
+    assert_eq!(
+        ex::lmoments::gpd_l_kurtosis_ratio(0_i64).unwrap(),
+        ex::Fraction::new(1, 6).unwrap()
+    );
+    assert_eq!(
+        ex::gpd_mean_excess_ratio(5_i64, 1_i32, (1_i64, 3_i64), 0_i32).unwrap(),
+        ex::Fraction::new(1, 3).unwrap()
+    );
+    assert!(ex::gpd_mean_ratio(0_i32, 1_i32, 1_i32).is_err());
+    assert!(ex::gev_cdf_ratio(0_i32, 0_i64, 1_u64, (0_i64, 0_i64)).is_err());
+}
