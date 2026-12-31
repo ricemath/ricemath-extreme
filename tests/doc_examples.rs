@@ -416,7 +416,9 @@ fn readme_sections_and_complete_root_function_index() {
                 .trim_matches(|c| matches!(c, '{' | '}' | ';'))
                 .split(',')
                 .map(str::trim)
-                .filter(|name| !generated.iter().any(|generated| generated == name)),
+                .filter(|name| {
+                    !name.is_empty() && !generated.iter().any(|generated| generated == name)
+                }),
         );
     }
     let rows: Vec<_> = readme
