@@ -1,0 +1,1 @@
+- Split language gaps into `tools/language_gaps/LANGUAGE.txt` so different languages can finish the same function without a merge conflict. Keep shrinking writes, reject legacy or malformed lists, and document conflict recovery.

@@ -88,7 +88,10 @@ fn implemented_gap_is_reported_and_only_its_language_file_changes() {
     let modified = fs::metadata(&other).unwrap().modified().unwrap();
     put(&tree.0, "java/Functions.java", "gev_pdf");
     let (ok, text) = run(&tree.0, &[]);
-    assert!(!ok && text.contains("java: gev_pdf is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("java: gev_pdf is there: run --write"),
+        "{text}"
+    );
     good(&tree.0, &["--write"]);
     assert_eq!(
         fs::read_to_string(tree.0.join("tools/language_gaps/java.txt")).unwrap(),
@@ -141,7 +144,10 @@ fn wrong_filename_and_legacy_list_are_errors() {
         let (ok, text) = run(&tree.0, mode);
         assert!(!ok && text.contains("tools/language_gaps.txt"), "{text}");
         assert!(text.contains("git rm tools/language_gaps.txt"), "{text}");
-        assert!(text.contains("python3 -I tools/check_language_functions.py --write"), "{text}");
+        assert!(
+            text.contains("python3 -I tools/check_language_functions.py --write"),
+            "{text}"
+        );
     }
 }
 
@@ -149,30 +155,63 @@ fn wrong_filename_and_legacy_list_are_errors() {
 fn malformed_lists_and_unjustified_exceptions_are_errors() {
     // Given corrupt entries or weak exception reasons, when checking, then keep strict diagnostics.
     let Some(tree) = tree("strict") else { return };
-    for content in ["gev_pdf: java\n", "gev_pdf\ngev_pdf\n", "gpd_pdf\ngev_pdf\n"] {
-        put(&tree.0, "tools/language_gaps/java.txt", &format!("{HEADER}{content}"));
+    for content in [
+        "gev_pdf: java\n",
+        "gev_pdf\ngev_pdf\n",
+        "gpd_pdf\ngev_pdf\n",
+    ] {
+        put(
+            &tree.0,
+            "tools/language_gaps/java.txt",
+            &format!("{HEADER}{content}"),
+        );
         let (ok, text) = run(&tree.0, &[]);
         assert!(!ok && text.contains("java.txt"), "{text}");
     }
     fs::remove_file(tree.0.join("tools/language_gaps/java.txt")).unwrap();
-    put(&tree.0, "docs/language-coverage.md", "| java | gev_pdf | later |\n");
+    put(
+        &tree.0,
+        "docs/language-coverage.md",
+        "| java | gev_pdf | later |\n",
+    );
     let (ok, text) = run(&tree.0, &[]);
     assert!(!ok && text.contains("this is no reason: later"), "{text}");
     put(&tree.0, "java/Functions.java", "gev_pdf");
-    put(&tree.0, "docs/language-coverage.md", "| java | gev_pdf | ABI restriction |\n");
+    put(
+        &tree.0,
+        "docs/language-coverage.md",
+        "| java | gev_pdf | ABI restriction |\n",
+    );
     let (ok, text) = run(&tree.0, &[]);
-    assert!(!ok && text.contains("the exception is not necessary"), "{text}");
+    assert!(
+        !ok && text.contains("the exception is not necessary"),
+        "{text}"
+    );
 }
 
 fn git(root: &Path, args: &[&str]) {
     let out = Command::new("git")
-        .args(["-c", "user.name=Kevin J. Rice", "-c", "user.email=test@example.invalid"])
-        .args(["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
+        .args([
+            "-c",
+            "user.name=Kevin J. Rice",
+            "-c",
+            "user.email=test@example.invalid",
+        ])
+        .args([
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ])
         .args(args)
         .current_dir(root)
         .output()
         .unwrap();
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]

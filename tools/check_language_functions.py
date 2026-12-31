@@ -3,8 +3,9 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt lists the functions not written yet, one sorted name per line.
+Each list only becomes shorter: --write updates only changed languages and removes empty lists.
+When the folder does not exist, --write initializes it from the language sources.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -16,7 +17,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+GAP_HEADER = (
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -133,24 +137,56 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
 
 
 def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+    """Read each language list; reject legacy files, unknown languages, and malformed lists."""
+    legacy = path.with_suffix(".txt")
+    if legacy.exists():
+        message = (
+            f"{legacy}: old gap list: take the version of the base, then run "
+            "`git rm tools/language_gaps.txt` and "
+            "`python3 -I tools/check_language_functions.py --write`; never join both sides"
+        )
+        raise ValueError(message)
+    if not path.exists():
+        return set()
+    if not path.is_dir():
+        message = f"{path}: expected a folder of language lists"
+        raise ValueError(message)
+    found = set()
+    for file in sorted(path.iterdir()):
+        if file.suffix != ".txt" or file.stem not in LANGUAGES or not file.is_file():
+            message = f"{file}: expected LANGUAGE.txt with a language in LANGUAGES"
+            raise ValueError(message)
+        text = file.read_text(encoding="utf-8")
+        lines = text.splitlines()[1:]
+        if (
+            not text.startswith(GAP_HEADER)
+            or not lines
+            or lines != sorted(set(lines))
+            or any(not WORD.fullmatch(name) for name in lines)
+        ):
+            message = f"{file}: expected the gap header and sorted, unique function names"
+            raise ValueError(message)
+        found.update((file.stem, name) for name in lines)
+    return found
 
 
 def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+    """Shrink existing lists, writing only changed languages; initialize a missing folder."""
+    previous = read_gaps(path)
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    if path.exists():
+        now &= previous
+    path.mkdir(parents=True, exist_ok=True)
+    for language in sorted(LANGUAGES):
+        before = {n for x, n in previous if x == language}
+        after = {n for x, n in now if x == language}
+        if before == after:
+            continue
+        file = path / f"{language}.txt"
+        if after:
+            file.write_text(GAP_HEADER + "".join(n + "\n" for n in sorted(after)), encoding="utf-8")
+        else:
+            file.unlink()
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -219,9 +255,12 @@ def main() -> None:
         errors = self_test(all_names, have)
     else:
         lost = absent(all_names, have)
-        if mode == "--write":
-            write_gaps(gap_file, lost, rows)
-        errors = check(lost, rows, read_gaps(gap_file))
+        try:
+            if mode == "--write":
+                write_gaps(gap_file, lost, rows)
+            errors = check(lost, rows, read_gaps(gap_file))
+        except ValueError as error:
+            sys.exit(str(error))
     if errors:
         sys.exit("\n".join(errors))
     print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
