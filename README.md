@@ -122,7 +122,7 @@ bad input period: must be finite and greater than 1
 
 ## Functions
 
-The [bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-extreme/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ### Guides by task
 
