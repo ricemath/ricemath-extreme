@@ -520,7 +520,9 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     """Return the test of the forms of one function."""
     args = example_of(f, row["example"])
     if args is None:
-        fail(f"gen_number_forms: {f.name}: the example does not fit the parameters: {row['example']}")
+        fail(
+            f"gen_number_forms: {f.name}: the example does not fit the parameters: {row['example']}"
+        )
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
