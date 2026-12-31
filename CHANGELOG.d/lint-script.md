@@ -1,0 +1,2 @@
+- One lint script for the languages other than Rust and Python: `tools/lint.sh`. The gate runs it with `--all`; a missing tool is an error.
+- Drain COBOL test output while streaming reference input, preventing pipe deadlock in the gate. Add a large-stream regression test.
