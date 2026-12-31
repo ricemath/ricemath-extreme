@@ -1,5 +1,7 @@
 //! Successful examples and public exports for the generated number forms.
 
+mod tool_present;
+
 use ricemath_extreme as ex;
 
 #[test]
