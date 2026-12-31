@@ -171,7 +171,7 @@ def dynamic_symbols(library: Path) -> set[str]:
     """Return the defined names in the dynamic symbol table of a 64-bit little-endian ELF file."""
     data = library.read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
-        raise SystemExit(f"{library}: not a 64-bit little-endian ELF file")
+        sys.exit(str(library) + ": not a 64-bit little-endian ELF file")
     shoff, shentsize, shnum = (
         int.from_bytes(data[o : o + n], "little") for o, n in ((0x28, 8), (0x3A, 2), (0x3C, 2))
     )
