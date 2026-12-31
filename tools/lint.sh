@@ -120,6 +120,28 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
+    case "$language" in
+        capi) required="cc c++" ;;
+        wasm) required="node tsc" ;;
+        go) required="gofmt go golangci-lint" ;;
+        ada) required="gnatcheck" ;;
+        r) required="Rscript" ;;
+        java) required="javac" ;;
+        csharp) required="dotnet" ;;
+        fortran) required="gfortran" ;;
+        cobol) required="cobc" ;;
+        perl) required="perlcritic podchecker" ;;
+        matlab) required="mh_lint mh_style" ;;
+        excel) required="tsc node" ;;
+    esac
+    missing=0
+    for tool in $required; do
+        if ! command -v "$tool" >/dev/null 2>&1; then
+            printf 'MISSING TOOL: %s\n' "$tool" >&2
+            missing=1
+        fi
+    done
+    [ "$missing" -eq 0 ] || exit 1
     (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done

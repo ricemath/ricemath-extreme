@@ -7,7 +7,8 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint
+const tools = `as ar awk bash cat cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rustc sed sh sort tail tar tee touch tr wc xargs
+c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint
 maturin javac java javadoc jar dotnet eslint prettier gfortran fpm cobc kotlinc php swift gprbuild gnatformat gnatcheck gnatprove pkg-config aarch64-linux-gnu-gcc qemu-aarch64
 mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
@@ -18,11 +19,11 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component, r
   const bin = join(home, 'bin');
   mkdirSync(bin);
   // These shell utilities support the prerequisite checks, not build steps.
-  for (const name of ['dirname', 'grep', 'mkdir']) {
-    symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  for (const name of ['dirname', 'grep', 'mkdir', 'cat']) {
+    if (name !== missingTool) symlinkSync(`/usr/bin/${name}`, join(bin, name));
   }
   for (const name of tools) {
-    if (name === missingTool) continue;
+    if (name === missingTool || ['dirname', 'grep', 'mkdir', 'cat'].includes(name)) continue;
     let body = 'exit 0';
     if (name === 'cargo') {
       body = `case "$*" in
@@ -320,6 +321,18 @@ if (process.argv[2] === '--wasm-types') {
     assert.equal(skips.length, files.length);
     assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
   });
+
+  for (const [folder, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`${folder} standalone gate rejects a missing ${program}`, () => {
+      const { home, bin } = sandbox({ missingTool: program });
+      const result = spawnSync('/bin/bash', [resolve(folder, 'gate.sh')], {
+        env: { HOME: home, PATH: bin }, encoding: 'utf8', timeout: 1000,
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${program}`), result.stderr);
+      assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+    });
+  }
 
   for (const missing of ['@types/node', 'typescript-eslint']) {
     test(`missing JavaScript package ${missing} fails before builds`, () => {

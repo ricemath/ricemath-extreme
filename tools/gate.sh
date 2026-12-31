@@ -7,7 +7,8 @@ set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/opt/gnatcheck/gate-bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+gate_path=${BASH_SOURCE[0]}
+case $gate_path in */*) cd "${gate_path%/*}/.." ;; *) cd .. ;; esac
 # Tool caches live in the build tree: a home cache can reject writes.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
 export CARGO_NET_OFFLINE=true
@@ -131,6 +132,7 @@ require_tools() {
 
 # Required prerequisites: keep this before the first gate step, including scoped reviews.
 require_tools \
+  as ar awk bash cat cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rustc sed sh sort tail tar tee touch tr wc xargs \
   c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
