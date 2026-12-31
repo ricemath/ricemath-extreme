@@ -1,0 +1,40 @@
+How likely is a yearly maximum to exceed this river level?	gev_sf
+What chance does a yearly maximum have of staying below this level?	gev_cdf
+What is the density of yearly maxima near this value?	gev_pdf
+What is the log density of yearly maxima at this height?	gev_ln_pdf
+Which level contains ninety five percent of yearly maxima below it?	gev_quantile
+What is the conditional chance of exceeding this height above the threshold?	gpd_sf
+What fraction of observations above the threshold fall below this level?	gpd_cdf
+What is the density near this value for observations above the threshold?	gpd_pdf
+What is the average yearly maximum for this curve?	gev_mean
+How much do yearly maxima spread around their average in squared units?	gev_variance
+What is the average observation given it exceeds the threshold?	gpd_mean
+What is the variance of threshold exceedances?	gpd_variance
+How can I summarize the centre and lopsidedness of my sorted sample?	sample_l_moments
+What are the centre and spread of a yearly maximum curve using L statistics?	gev_l_moments
+How heavy are the tails relative to spread for a Pareto curve using L statistics?	gpd_l_kurtosis
+How can I quickly fit a curve to sorted yearly maxima?	gev_fit_pwm
+How can I quickly fit sorted values above a known threshold?	gpd_fit_pwm
+Which curve parameters make my yearly maxima most likely?	gev_fit_mle
+Which curve parameters make my observations above the threshold most likely?	gpd_fit_mle
+How well does a yearly maximum curve fit my observations?	gev_log_likelihood
+How well does a threshold exceedance curve fit my observations?	gpd_log_likelihood
+How can I score several largest observations per block?	gev_r_largest_log_likelihood
+What is the point process fit score for threshold events over two blocks?	point_process_log_likelihood
+What are the likelihood slopes with respect to yearly maximum curve parameters?	gev_score
+What is the negative Hessian for a Pareto likelihood?	gpd_observed_information
+Which scale gives the best likelihood when I fix the Pareto shape?	gpd_profile_log_likelihood
+Which tail shapes are allowed by a likelihood ratio cutoff?	gpd_shape_profile_interval
+What flood height is exceeded once in one hundred years on average?	gev_return_level
+What height is exceeded once per thousand observations using a threshold rate?	gpd_return_level
+How many blocks on average separate yearly maxima above this height?	gev_return_period
+How many observations on average separate events above this height?	gpd_return_period
+What uncertainty bounds surround my yearly maximum return level?	gev_return_level_interval
+What is the variance of a threshold return level from parameter covariances?	gpd_return_level_variance
+How sensitive is a threshold return level to rate scale and shape?	gpd_return_level_gradient
+What is the average amount above a threshold in my observations?	mean_excess
+What is the expected amount above a higher level in a Pareto curve?	gpd_mean_excess
+How many groups of high observations are separated by a quiet run?	runs_cluster_count
+What share of independent extremes is estimated from gaps between exceedances?	intervals_extremal_index
+What heavy tail shape follows from log ratios of the largest observations?	hill_estimator
+What tail shape follows from gaps at three upper ranks?	pickands_estimator

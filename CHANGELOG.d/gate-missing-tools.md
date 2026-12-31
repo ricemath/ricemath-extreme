@@ -1,0 +1,1 @@
+- Fail before builds and report all missing gate prerequisites together; language gates also reject missing tools.

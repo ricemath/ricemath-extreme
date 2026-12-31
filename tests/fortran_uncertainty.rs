@@ -27,6 +27,10 @@ fn library_dir() -> Option<PathBuf> {
 /// Compile the module and one program, run it in fortran/, and return its stdout.
 fn build_and_run(program: &str, name: &str) -> Option<String> {
     if !tool_exists("gfortran") {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: gfortran"
+        );
         eprintln!("gfortran is absent: {name} skipped");
         return None;
     }

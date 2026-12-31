@@ -7,25 +7,26 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint
+const tools = `as ar awk basename bash cat chmod cmp cp cut diff dirname env find git grep gzip head ld make mkdir mktemp mv nice readlink rm rustc sed sh sort tail tar tee touch tr wc xargs
+c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint
+maturin javac java javadoc jar dotnet eslint prettier gfortran fpm cobc kotlinc php swift gprbuild gnatformat gnatcheck gnatprove pkg-config aarch64-linux-gnu-gcc qemu-aarch64
 mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox({ missingTool, missingTarget, rustupFails, module, component, ready } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'extreme-gate-'));
   const bin = join(home, 'bin');
   mkdirSync(bin);
   // These shell utilities support the prerequisite checks, not build steps.
-  for (const name of ['dirname', 'grep', 'mkdir']) {
-    symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  for (const name of ['dirname', 'grep', 'mkdir', 'cat']) {
+    if (name !== missingTool) symlinkSync(`/usr/bin/${name}`, join(bin, name));
   }
   for (const name of tools) {
-    if (name === missingTool) continue;
+    if (name === missingTool || ['dirname', 'grep', 'mkdir', 'cat'].includes(name)) continue;
     let body = 'exit 0';
     if (name === 'cargo') {
-      body = 'echo "unexpected cargo invocation" >&2; exit 73';
-      if (component || ready) body = `case "$*" in
+      body = `case "$*" in
         '${component} --version') exit 9 ;;
         'fmt --version' | 'clippy --version') exit 0 ;;
         *) echo "unexpected cargo invocation" >&2; exit 73 ;;
@@ -39,13 +40,14 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component, r
         echo 'prerequisites passed; regression test file exists'
         exit 73`;
     }
-    if ((name === 'perl' || name === 'python3') && module) {
+    if ((name === 'perl' || name === 'python3' || name === 'Rscript') && module) {
       body = `case "$*" in *${module}*) exit 9 ;; esac\nexit 0`;
     }
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
     chmodSync(path, 0o755);
   }
+  for (const name of ['@types/node', 'typescript-eslint']) mkdirSync(join(home, 'js/node_modules', name), { recursive: true });
   return { home, bin };
 }
 
@@ -59,7 +61,7 @@ function failsEarly(options, message) {
   const { home, bin } = sandbox(options);
   const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -68,30 +70,44 @@ if (process.argv[2] === '--wasm-types') {
 } else {
   for (const name of tools) {
     test(`missing tool ${name} fails before cargo`, () => {
-      failsEarly({ missingTool: name }, `required tool ${name} is not installed`);
+      failsEarly({ missingTool: name }, `MISSING TOOL: ${name}`);
     });
   }
   for (const name of targets) {
     test(`missing Rust target ${name} fails before cargo`, () => {
-      failsEarly({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`);
+      failsEarly({ missingTarget: name }, `MISSING TOOL: Rust target ${name}`);
     });
   }
   test('rustup failure has a distinct diagnostic', () => {
-    failsEarly({ rustupFails: true }, 'cannot list installed Rust targets');
+    failsEarly({ rustupFails: true }, 'MISSING TOOL: installed Rust targets');
   });
   for (const [module, message] of [
     ['FFI::Platypus', 'Perl module FFI::Platypus'],
     ['Test2::V0', 'Perl module Test2::V0'],
     ['pytest', 'Python module pytest'],
+    ['setuptools', 'Python module setuptools'],
+    ['wheel', 'Python module wheel'],
+    ['testthat', 'R package testthat'],
+    ['codetools', 'R package codetools'],
   ]) {
     test(`missing ${module} fails before cargo`, () => {
-      failsEarly({ module }, `required ${message} is missing`);
+      failsEarly({ module }, `MISSING TOOL: ${message}`);
     });
   }
 
+  test('all missing programs are named together before builds', () => {
+    const { home } = sandbox();
+    const result = run({ HOME: home, PATH: join(home, 'empty'), RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 1, result.stderr);
+    for (const tool of tools.filter(name => name !== 'qemu-aarch64')) {
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+    }
+    assert.doesNotMatch(result.stdout, /== |GATE GREEN/);
+  });
+
   for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
     test(`missing Rust component ${name} fails`, () => {
-      failsEarly({ component }, `required Rust component ${name} is missing`);
+      failsEarly({ component }, `MISSING TOOL: Rust component ${name}`);
     });
   }
 
@@ -109,7 +125,7 @@ if (process.argv[2] === '--wasm-types') {
     if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
     const source = readFileSync(gate, 'utf8');
     // Exercise the gate's exact helpers without adding a bypass to the gate itself.
-    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('# Required prerequisites:'));
     return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
       env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
     });
@@ -297,37 +313,49 @@ if (process.argv[2] === '--wasm-types') {
     const lines = setup.split('\n').filter(line => !line.trimStart().startsWith('#'));
     for (const line of lines) assert.doesNotMatch(line, forbidden, line);
   });
-  test('only repository-file skip guards remain', () => {
-    const source = readFileSync(gate, 'utf8');
-    const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
-    const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));
-    assert.equal(files.length, 5);
-    assert.equal(skips.length, files.length);
-    assert.doesNotMatch(source, /\b(?:have|have_go|mhave|xll_ready)\b/);
+  test('no gate script prints SKIPPED for missing prerequisites', () => {
+    for (const path of ['tools/gate.sh', 'tools/gate.d/10-basics.sh', 'tools/gate.d/20-language-functions.sh', 'tools/gate.d/30-lint.sh', 'tools/lint.sh', 'tools/python/build_sdist.sh', 'ada/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+      const source = readFileSync(path, 'utf8');
+      assert.doesNotMatch(source, /(?:echo|printf)[^\n]*SKIPPED/, path);
+    }
+    assert.doesNotMatch(readFileSync(gate, 'utf8'), /\b(?:have|have_go|mhave|xll_ready)\b/);
   });
 
-  // Replace the Excel tests that ran the old, optional-tool gate fragment.
-  for (const missing of ['eslint', 'prettier', 'typescript-eslint']) {
-    test(`missing Excel dependency ${missing} fails instead of skipping`, () => {
-      const { home, bin } = sandbox();
-      for (const name of ['eslint', 'prettier']) {
-        if (name === missing) continue;
-        const path = join(bin, name);
-        writeFileSync(path, '#!/bin/bash\necho "unexpected lint invocation"; exit 73\n');
-        chmodSync(path, 0o755);
-      }
-      const source = readFileSync(gate, 'utf8');
-      const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
-      const checks = source.slice(source.indexOf('require_tool eslint'), source.indexOf('step "Excel: manifest check"'));
-      const result = spawnSync('/bin/bash', ['-c', `set -eu\n${helpers}\n${checks}`], {
-        env: { HOME: home, PATH: bin, JS_TOOLS: join(home, 'js') }, encoding: 'utf8', timeout: 5000,
+  test('maturin program is sufficient without its Python module', () => {
+    const { home, bin } = sandbox({ module: 'maturin', ready: true });
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /prerequisites passed/);
+    assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+  });
+
+  test('static QEMU satisfies the early prerequisite check', () => {
+    const { home, bin } = sandbox({ missingTool: 'qemu-aarch64', ready: true });
+    writeFileSync(join(bin, 'qemu-aarch64-static'), '#!/bin/bash\nexit 0\n');
+    chmodSync(join(bin, 'qemu-aarch64-static'), 0o755);
+    const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /prerequisites passed/);
+  });
+
+  for (const [folder, program] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+    test(`${folder} standalone gate rejects a missing ${program}`, () => {
+      const { home, bin } = sandbox({ missingTool: program });
+      const result = spawnSync('/bin/bash', [resolve(folder, 'gate.sh')], {
+        env: { HOME: home, PATH: bin }, encoding: 'utf8', timeout: 1000,
       });
       assert.equal(result.status, 1, result.stdout + result.stderr);
-      const message = missing === 'typescript-eslint'
-        ? 'required JavaScript package typescript-eslint is missing'
-        : `required tool ${missing} is not installed`;
-      assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
-      assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected lint invocation/);
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${program}`), result.stderr);
+      assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+    });
+  }
+
+  for (const missing of ['@types/node', 'typescript-eslint']) {
+    test(`missing JavaScript package ${missing} fails before builds`, () => {
+      const { home, bin } = sandbox({ ready: true });
+      const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'absent') });
+      assert.equal(result.status, 1, result.stderr);
+      assert.ok(result.stderr.includes(`MISSING TOOL: JavaScript package ${missing}`), result.stderr);
     });
   }
 
