@@ -1,9 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
-batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 batch	gpd_mean_batch	yes	native	-	rounded	yes		&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
 batch	gpd_variance_batch	yes	native	-	rounded	yes		&[0.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
 batch	gpd_mean_excess_batch	yes	native	-	rounded	yes		&[5.0], &[1.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch/kernel	force_scalar_kernel	-	-	-	-	-			no real number
 gev	gev_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.0	
 gev	gev_ln_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.0	
 gev	gev_cdf	yes	native	yes	rounded	yes		3.0_f64, 3.0, 2.0, 0.5	
