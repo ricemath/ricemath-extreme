@@ -2,6 +2,6 @@
 - Leave src/extreme_u.rs out of the scope: 2 refused literals; existing numbers are unchanged.
 - Leave src/gev_mle.rs out of the scope: 2 refused literals; existing numbers are unchanged.
 - Leave src/gpd_mle.rs out of the scope: 5 refused literals; existing numbers are unchanged.
-- Leave src/pwm_fit.rs out of the scope: 1 refused literals; existing numbers are unchanged.
-- Leave src/solve.rs out of the scope: 1 refused literals; existing numbers are unchanged.
+- Leave src/pwm_fit.rs out of the scope: 1 refused literal; existing numbers are unchanged.
+- Leave src/solve.rs out of the scope: 1 refused literal; existing numbers are unchanged.
 - Leave src/uncertain.rs out of the scope: 2 refused literals; existing numbers are unchanged.
