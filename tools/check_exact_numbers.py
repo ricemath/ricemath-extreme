@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Identifiers are consumed whole, so a raw-string prefix inside a name is inert.
 IGNORED = re.compile(
-    r'(?P<comment>//[^\n]*)|(?P<block>/\*)'
+    r"(?P<comment>//[^\n]*)|(?P<block>/\*)"
     r'|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")'
     r'|(?P<string>(?:b|c)?"(?:\\[\s\S]|[^"\\])*")'
     r"|(?P<character>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\n])|[^'\\\n])')"
@@ -170,15 +170,15 @@ def self_test() -> list[str]:
         "0x1e7 + 0xFF_f64 + 0o7_u8 + 0b1_i32",
         "1..=2; 1..0.125; pair.0; pair.1.0; 1.max(2)",
         "0.125_f64 + 125e-3 + 5e-1 + 0e-99",
-        "// cited: x\\n0.5",
-        "/* outer\\n/* nested */\\n*/ 0.5",
-        '\\'a\\'; b\\'0\\'; \\'\\\\n\\'; \\'\\\\u{30}\\'; \\'"\\'',
+        "// cited: x\n0.5",
+        "/* outer\n/* nested */\n*/ 0.5",
+        "'a'; b'0'; '\\n'; '\\u{30}'; '\"'",
         'r###"0.1 "# 0.2"###; br##"0.3"##; cr"0.4"',
-        '"escaped \\\\" 0.1"; b"0.2"; c"0.3"',
+        '"escaped \\" 0.1"; b"0.2"; c"0.3"',
         '"#[cfg(test)]"; 0.5',
-        'r#"\\n#[cfg(test)]\\n0.3"#; 0.5',
-        "#[cfg(test)]\\n// cited-begin:",
-        "// exact-ok-begin: generator\\n0.1\\n// exact-ok-end\\n0.5",
+        'r#"\n#[cfg(test)]\n0.3"#; 0.5',
+        "#[cfg(test)]\n// cited-begin:",
+        "// exact-ok-begin: generator\n0.1\n// exact-ok-end\n0.5",
     ]
     fails = [
         "0.3333333333333333",
@@ -198,24 +198,24 @@ def self_test() -> list[str]:
         "// cited-begin:   ",
         "// exact-ok-begin:   ",
         "0.5; // cited:",
-        "// exact-ok-begin: formula\\n0.1\\n// exact-ok-end\\n0.2",
-        "0.1; // cited: x\\n0.2",
-        "0.1; // exact-ok: limit\\n0.2",
+        "// exact-ok-begin: formula\n0.1\n// exact-ok-end\n0.2",
+        "0.1; // cited: x\n0.2",
+        "0.1; // exact-ok: limit\n0.2",
         '0.1; " // cited: x"',
         "0.1; /* cited: x */",
         "/* // cited-begin: x */ 0.1",
         'r#"// cited-begin: x"#; 0.1',
-        '"\\n#[cfg(test)]\\n"; 0.1',
-        "/*\\n#[cfg(test)]\\n*/ 0.1",
-        'r#"\\n#[cfg(test)]\\n"#; 0.1',
+        '"\n#[cfg(test)]\n"; 0.1',
+        "/*\n#[cfg(test)]\n*/ 0.1",
+        'r#"\n#[cfg(test)]\n"#; 0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
         "1..0.1",
         "1..=0.1",
         "1.0..0.1",
         "0.1.max(2)",
         "let version1e7 = 0.1;",
-        '"escaped \\\\""; 0.1',
-        "/* outer\\n/* nested */\\n*/ 0.1",
+        '"escaped \\""; 0.1',
+        "/* outer\n/* nested */\n*/ 0.1",
     ]
     errors = [f"passing case rejected: {case!r}" for case in passes if check_text("x.rs", case)]
     errors.extend(
