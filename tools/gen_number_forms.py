@@ -717,7 +717,23 @@ def check(*, complete: bool) -> None:
             name = path.relative_to(ROOT).as_posix()
             current = path.read_text(encoding="utf-8") if path.is_file() else ""
             if current != text:
-                bad.append(f"{name}: is old; run tools/gen_number_forms.py --write {m}")
+                added = []
+                if path.suffix == ".tsv":
+                    current_names = {
+                        line.split("\t", 1)[0]
+                        for line in current.splitlines()[1:]
+                        if line and not line.startswith("#")
+                    }
+                    added = sorted(
+                        line.split("\t", 1)[0]
+                        for line in text.splitlines()[1:]
+                        if line and not line.startswith("#")
+                        and line.split("\t", 1)[0] not in current_names
+                    )
+                detail = f"; new functions: {', '.join(added)}" if added else ""
+                bad.append(
+                    f"{name}: is old{detail}; run tools/gen_number_forms.py --write {m}"
+                )
             if path.suffix == ".tsv":
                 cells = [
                     line.split("\t")

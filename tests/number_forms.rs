@@ -404,7 +404,10 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     )
     .unwrap();
     let (ok, message) = tool(&root, &["--check"]);
-    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(
+        !ok && message.contains("a.tsv: is old") && message.contains("twice"),
+        "{message}"
+    );
     assert!(tool(&root, &["--write", "a"]).0);
     let (ok, message) = tool(&root, &["--check"]);
     assert!(
