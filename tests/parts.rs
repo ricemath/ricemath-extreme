@@ -12,11 +12,10 @@ fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     let python = Command::new("python3").arg("--version").output();
     assert!(
         !tool.is_file()
-            || python.is_ok_and(|out| out.status.success())
+            || python.as_ref().is_ok_and(|out| out.status.success())
             || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
         "MISSING TOOL: python3"
     );
-    let python = Command::new("python3").arg("--version").output();
     if !tool.is_file() || python.is_err() {
         return None;
     }
