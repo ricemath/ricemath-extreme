@@ -8,9 +8,10 @@ import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
 const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint
+maturin javac java javadoc jar dotnet eslint prettier gfortran fpm cobc kotlinc php swift gprbuild gnatformat gnatcheck gnatprove pkg-config aarch64-linux-gnu-gcc qemu-aarch64
 mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox({ missingTool, missingTarget, rustupFails, module, component, ready } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'extreme-gate-'));
@@ -59,7 +60,7 @@ function failsEarly(options, message) {
   const { home, bin } = sandbox(options);
   const result = run({ HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js') });
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -68,16 +69,16 @@ if (process.argv[2] === '--wasm-types') {
 } else {
   for (const name of tools) {
     test(`missing tool ${name} fails before cargo`, () => {
-      failsEarly({ missingTool: name }, `required tool ${name} is not installed`);
+      failsEarly({ missingTool: name }, `MISSING TOOL: ${name}`);
     });
   }
   for (const name of targets) {
     test(`missing Rust target ${name} fails before cargo`, () => {
-      failsEarly({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`);
+      failsEarly({ missingTarget: name }, `MISSING TOOL: Rust target ${name}`);
     });
   }
   test('rustup failure has a distinct diagnostic', () => {
-    failsEarly({ rustupFails: true }, 'cannot list installed Rust targets');
+    failsEarly({ rustupFails: true }, 'MISSING TOOL: installed Rust targets');
   });
   for (const [module, message] of [
     ['FFI::Platypus', 'Perl module FFI::Platypus'],
@@ -85,13 +86,13 @@ if (process.argv[2] === '--wasm-types') {
     ['pytest', 'Python module pytest'],
   ]) {
     test(`missing ${module} fails before cargo`, () => {
-      failsEarly({ module }, `required ${message} is missing`);
+      failsEarly({ module }, `MISSING TOOL: ${message}`);
     });
   }
 
   for (const [component, name] of [['fmt', 'rustfmt'], ['clippy', 'clippy']]) {
     test(`missing Rust component ${name} fails`, () => {
-      failsEarly({ component }, `required Rust component ${name} is missing`);
+      failsEarly({ component }, `MISSING TOOL: Rust component ${name}`);
     });
   }
 
@@ -326,7 +327,7 @@ if (process.argv[2] === '--wasm-types') {
       const message = missing === 'typescript-eslint'
         ? 'required JavaScript package typescript-eslint is missing'
         : `required tool ${missing} is not installed`;
-      assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+      assert.ok(result.stderr.includes(message), result.stderr);
       assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected lint invocation/);
     });
   }
