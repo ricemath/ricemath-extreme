@@ -9,3 +9,4 @@ Focused tests exposed README-parser trailing empty names and fixture checker tre
 Successful-result tests caught the documented constant-sample profile-interval example returning an error. Replaced its manifest example with the nonconstant MLE sample, then regenerated; existing module fixture tests passed so far.
 Generation, fixture integrity, bibliography, specs, page checks, formatting, workspace clippy, ruff and lint-standard checks pass. Checking no_std and plain API pins next; no generator code or fixtures changed.
 The first replacement profile sample still lacks a profile crossing at the documented critical value; selecting a successful example from the existing Rust profile tests. No implementation change needed.
+No_std library tests pass (103). Profile example now uses a smaller positive deviance to obtain both crossings; running all expansion-module checks and final clippy. Changelog part added.

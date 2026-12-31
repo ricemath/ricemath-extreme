@@ -1,0 +1,1 @@
+- Add generated ratio and integer forms for the distribution, fit, likelihood, moment, return-level, sample and threshold modules; retain native f32 evaluation and exact rational results for four GPD formulas.
