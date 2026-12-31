@@ -25,7 +25,6 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component, r
     if (name === missingTool) continue;
     let body = 'exit 0';
     if (name === 'cargo') {
-      body = 'echo "unexpected cargo invocation" >&2; exit 73';
       body = `case "$*" in
         '${component} --version') exit 9 ;;
         'fmt --version' | 'clippy --version') exit 0 ;;
@@ -313,7 +312,7 @@ if (process.argv[2] === '--wasm-types') {
     const lines = setup.split('\n').filter(line => !line.trimStart().startsWith('#'));
     for (const line of lines) assert.doesNotMatch(line, forbidden, line);
   });
-  test('only repository-file skip guards remain', () => {
+  test('no gate line prints SKIPPED', () => {
     const source = readFileSync(gate, 'utf8');
     const skips = source.split('\n').filter(line => line.includes('SKIPPED:'));
     const files = skips.filter(line => /no C files|no JavaScript files|excel\/tools\/addin\.mjs|excel\/manifest\.xml/.test(line));

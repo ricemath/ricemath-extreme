@@ -39,6 +39,12 @@ fn python_uncertain_inputs_pass() {
         .status();
     match status {
         Ok(s) => assert!(s.success(), "pytest failed"),
-        Err(e) => eprintln!("skip: python3 not runnable: {e}"),
+        Err(e) => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: python3: {e}"
+            );
+            eprintln!("skip: python3 not runnable: {e}");
+        }
     }
 }
