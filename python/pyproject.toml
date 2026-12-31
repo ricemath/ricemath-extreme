@@ -51,5 +51,8 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathextreme._native_pyo3"
 python-source = "."
 locked = true
-include = [{ path = "pyrmathextreme/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathextreme/_lib/*", format = "wheel" },
+    { path = "pyrmathextreme/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathextreme/__pycache__/**"]

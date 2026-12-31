@@ -56,7 +56,8 @@ def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     # The installed wheel exposes pyo3 builtins; the source tree exposes Python functions.
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -199,8 +200,11 @@ def main() -> None:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # One entry per line keeps both copies within the task's added-line limit.
         text = (
-            '{"library": ' + json.dumps(data["library"]) + ', "groups": '
-            + json.dumps(data["groups"], ensure_ascii=False) + ', "functions": [\n'
+            '{"library": '
+            + json.dumps(data["library"])
+            + ', "groups": '
+            + json.dumps(data["groups"], ensure_ascii=False)
+            + ', "functions": [\n'
             + ",\n".join(json.dumps(e, ensure_ascii=False) for e in data["functions"])
             + "\n]}\n"
         )
