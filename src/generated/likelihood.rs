@@ -160,6 +160,13 @@ mod tests {
     }
 
     #[test]
+    fn point_process_log_likelihood_forms() {
+        assert_eq!(point_process_log_likelihood_ratio(&[1_i64, 2_i64], 0_i64, 2_i64, 0_i64, 1_i64, 0_i64, &mut [0.0; 64]), super::super::point_process_log_likelihood(&[1.0, 2.0], 0.0, 2.0, 0.0, 1.0, 0.0));
+        let big = point_process_log_likelihood_ratio(&[9_007_199_254_740_993_i64, 2_i64], 0_i64, 2_i64, 0_i64, 1_i64, 0_i64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("data")));
+    }
+
+    #[test]
     fn gev_score_forms() {
         assert_eq!(gev_score_ratio(&[0_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]), super::super::gev_score(&[0.0], 0.0, 1.0, 0.0));
         let big = gev_score_ratio(&[9_007_199_254_740_993_i64], 0_i64, 1_i64, 0_i64, &mut [0.0; 64]);

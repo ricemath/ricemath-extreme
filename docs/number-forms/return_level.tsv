@@ -2,10 +2,10 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 gev_return_level	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0, 1.0	
 gpd_return_level	yes	native	yes	rounded	yes		4.0_f64, 0.25, 2.0, 1.5, 0.4	
 gev_return_level_gradient	yes	native	yes	rounded	yes		100.0_f64, 0.0, 1.0, 0.0	
-gev_return_level_variance	yes	native	-	rounded	yes		?	?
+gev_return_level_variance	yes	native	-	rounded	yes		100.0, 0.0, 1.0, 0.0, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]]	uncertain: to do
 gpd_return_level_gradient	yes	native	yes	rounded	yes		100.0_f64, 0.5, 0.0, 2.0, 0.0	
-gpd_return_level_variance	yes	native	-	rounded	yes		?	?
+gpd_return_level_variance	yes	native	-	rounded	yes		100.0, 0.5, 0.0, 2.0, 0.0, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]]	uncertain: to do
 gev_return_period	yes	native	yes	rounded	yes		-2.0_f64, 0.0, 1.0, 1.0	
 gpd_return_period	yes	native	yes	rounded	yes		0.0_f64, 0.5, 0.0, 1.0, 0.0	
-gev_return_level_interval	yes	native	-	rounded	yes		?	?
-gpd_return_level_interval	yes	native	-	rounded	yes		?	?
+gev_return_level_interval	yes	native	-	rounded	yes		100.0, 0.0, 1.0, 0.0, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]], 1.96	uncertain: to do
+gpd_return_level_interval	yes	native	-	rounded	yes		100.0, 0.5, 0.0, 2.0, 0.0, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]], 1.96	uncertain: to do

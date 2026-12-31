@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gev_log_likelihood	yes	native	-	rounded	yes		&[0.0_f64, 0.0], 0.0, 1.0, 0.0	?
-gpd_log_likelihood	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], 0.0, 1.0, 0.0	?
-gev_r_largest_log_likelihood	yes	native	-	rounded	yes		&[1.0_f64, 0.0], 2, 0.0, 1.0, 0.0	?
-point_process_log_likelihood	yes	native	-	rounded	yes		?	?
-gev_score	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	?
-gev_observed_information	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	?
-gpd_score	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	?
-gpd_observed_information	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	?
+gev_log_likelihood	yes	native	-	rounded	yes		&[0.0_f64, 0.0], 0.0, 1.0, 0.0	uncertain: to do
+gpd_log_likelihood	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], 0.0, 1.0, 0.0	uncertain: to do
+gev_r_largest_log_likelihood	yes	native	-	rounded	yes		&[1.0_f64, 0.0], 2, 0.0, 1.0, 0.0	uncertain: to do
+point_process_log_likelihood	yes	native	-	rounded	yes		&[1.0, 2.0], 0.0, 2.0, 0.0, 1.0, 0.0	uncertain: to do
+gev_score	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	uncertain: to do
+gev_observed_information	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	uncertain: to do
+gpd_score	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	uncertain: to do
+gpd_observed_information	yes	native	-	rounded	yes		&[0.0_f64], 0.0, 1.0, 0.0	uncertain: to do

@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `lmoments`.
 
 use super::{LMoments};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`gev_l_moments`](super::gev_l_moments) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -36,12 +36,29 @@ pub fn gev_l_kurtosis_ratio(shape: impl ExactNumber) -> Result<f64, Error> {
     super::gev_l_kurtosis(number::real(shape, "shape")?)
 }
 
-/// [`gpd_l_kurtosis`](super::gpd_l_kurtosis) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`gpd_l_kurtosis`](super::gpd_l_kurtosis) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn gpd_l_kurtosis_ratio(shape: impl ExactNumber) -> Result<f64, Error> {
-    super::gpd_l_kurtosis(number::real(shape, "shape")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn gpd_l_kurtosis_ratio(shape: impl ExactNumber) -> Result<Fraction, Error> {
+    let shape = number::ratio(shape, "shape")?;
+    // The plain form checks the range of the inputs.
+    super::gpd_l_kurtosis(number::nearest(shape))?;
+    let value = || {
+        let t0 = number::whole(1_i64)?;
+        let t1 = t0.checked_add(shape)?;
+        let t2 = number::whole(2_i64)?;
+        let t3 = t2.checked_add(shape)?;
+        let t4 = t1.checked_mul(t3)?;
+        let t5 = number::whole(3_i64)?;
+        let t6 = t5.checked_sub(shape)?;
+        let t7 = number::whole(4_i64)?;
+        let t8 = t7.checked_sub(shape)?;
+        let t9 = t6.checked_mul(t8)?;
+        let t10 = t4.checked_div(t9)?;
+        Some(t10)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -71,8 +88,6 @@ mod tests {
 
     #[test]
     fn gpd_l_kurtosis_forms() {
-        assert_eq!(gpd_l_kurtosis_ratio(0_i64), super::super::gpd_l_kurtosis(0.0));
-        let big = gpd_l_kurtosis_ratio(9_007_199_254_740_993_i64);
-        assert_eq!(big.err(), Some(number::refused("shape")));
+        number::agrees(gpd_l_kurtosis_ratio(0_i64), super::super::gpd_l_kurtosis(0.0).unwrap());
     }
 }

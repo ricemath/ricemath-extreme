@@ -118,6 +118,19 @@ pub use return_level::{gev_return_level, gpd_return_level};
 pub use sample::sample_l_moments;
 pub use threshold::{gpd_mean_excess, mean_excess};
 
+// Generated number forms follow their plain functions at the crate root.
+pub use gev::{gev_pdf_ratio, gev_ln_pdf_ratio, gev_cdf_ratio, gev_sf_ratio, gev_quantile_ratio};
+pub use gev_mle::{gev_fit_mle_ratio};
+pub use gpd::{gpd_pdf_ratio, gpd_ln_pdf_ratio, gpd_cdf_ratio, gpd_sf_ratio, gpd_quantile_ratio};
+pub use gpd_mle::{gpd_fit_mle_ratio, gpd_profile_log_likelihood_ratio, gpd_shape_profile_interval_ratio};
+pub use likelihood::{gev_log_likelihood_ratio, gpd_log_likelihood_ratio, gev_r_largest_log_likelihood_ratio, point_process_log_likelihood_ratio, gev_score_ratio, gev_observed_information_ratio, gpd_score_ratio, gpd_observed_information_ratio};
+pub use lmoments::{gev_l_moments_ratio, gpd_l_moments_ratio, gev_l_kurtosis_ratio, gpd_l_kurtosis_ratio};
+pub use moments::{gev_mean_ratio, gev_variance_ratio, gpd_mean_ratio, gpd_variance_ratio};
+pub use pwm_fit::{gev_fit_pwm_ratio, gpd_fit_pwm_ratio};
+pub use return_level::{gev_return_level_ratio, gpd_return_level_ratio, gev_return_level_gradient_ratio, gev_return_level_variance_ratio, gpd_return_level_gradient_ratio, gpd_return_level_variance_ratio, gev_return_period_ratio, gpd_return_period_ratio, gev_return_level_interval_ratio, gpd_return_level_interval_ratio};
+pub use sample::{sample_l_moments_ratio};
+pub use threshold::{runs_cluster_count_ratio, runs_extremal_index_ratio, intervals_extremal_index_ratio, mean_excess_ratio, gpd_mean_excess_ratio, hill_estimator_ratio, moment_estimator_ratio, pickands_estimator_ratio};
+
 /// The crate version, from `Cargo.toml`.
 ///
 /// Range: a semantic version text such as `0.1.2`. Unit: not applicable.

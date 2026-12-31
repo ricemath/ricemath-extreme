@@ -170,9 +170,23 @@ mod tests {
     }
 
     #[test]
+    fn gev_return_level_variance_forms() {
+        assert_eq!(gev_return_level_variance_ratio(100_i64, 0_i64, 1_i64, 0_i64, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]]), super::super::gev_return_level_variance(100.0, 0.0, 1.0, 0.0, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]]));
+        let big = gev_return_level_variance_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64, 0_i64, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]]);
+        assert_eq!(big.err(), Some(number::refused("period")));
+    }
+
+    #[test]
     fn gpd_return_level_gradient_forms() {
         assert_eq!(gpd_return_level_gradient_ratio(100_i64, (1, 2), 0_i64, 2_i64, 0_i64), super::super::gpd_return_level_gradient(100.0, 0.5, 0.0, 2.0, 0.0));
         let big = gpd_return_level_gradient_ratio(9_007_199_254_740_993_i64, (1, 2), 0_i64, 2_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("period")));
+    }
+
+    #[test]
+    fn gpd_return_level_variance_forms() {
+        assert_eq!(gpd_return_level_variance_ratio(100_i64, (1, 2), 0_i64, 2_i64, 0_i64, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]]), super::super::gpd_return_level_variance(100.0, 0.5, 0.0, 2.0, 0.0, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]]));
+        let big = gpd_return_level_variance_ratio(9_007_199_254_740_993_i64, (1, 2), 0_i64, 2_i64, 0_i64, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]]);
         assert_eq!(big.err(), Some(number::refused("period")));
     }
 
@@ -188,5 +202,19 @@ mod tests {
         assert_eq!(gpd_return_period_ratio(0_i64, (1, 2), 0_i64, 1_i64, 0_i64), super::super::gpd_return_period(0.0, 0.5, 0.0, 1.0, 0.0));
         let big = gpd_return_period_ratio(9_007_199_254_740_993_i64, (1, 2), 0_i64, 1_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("level")));
+    }
+
+    #[test]
+    fn gev_return_level_interval_forms() {
+        assert_eq!(gev_return_level_interval_ratio(100_i64, 0_i64, 1_i64, 0_i64, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]], (49, 25)), super::super::gev_return_level_interval(100.0, 0.0, 1.0, 0.0, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]], 1.96));
+        let big = gev_return_level_interval_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64, 0_i64, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]], (49, 25));
+        assert_eq!(big.err(), Some(number::refused("period")));
+    }
+
+    #[test]
+    fn gpd_return_level_interval_forms() {
+        assert_eq!(gpd_return_level_interval_ratio(100_i64, (1, 2), 0_i64, 2_i64, 0_i64, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]], (49, 25)), super::super::gpd_return_level_interval(100.0, 0.5, 0.0, 2.0, 0.0, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]], 1.96));
+        let big = gpd_return_level_interval_ratio(9_007_199_254_740_993_i64, (1, 2), 0_i64, 2_i64, 0_i64, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]], (49, 25));
+        assert_eq!(big.err(), Some(number::refused("period")));
     }
 }
