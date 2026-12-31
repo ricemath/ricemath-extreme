@@ -66,22 +66,22 @@ mod tests {
 
     #[test]
     fn gpd_mean_batch_forms() {
-        assert_eq!(gpd_mean_batch_ratio(&[10_i64, 0_i64], &[2_i64, 1_i64], &[(1, 2), (0, 1)], &mut out, &mut [0.0; 64]), super::super::gpd_mean_batch(&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut out));
-        let big = gpd_mean_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &[2_i64, 1_i64], &[(1, 2), (0, 1)], &mut out, &mut [0.0; 64]);
+        assert_eq!(gpd_mean_batch_ratio(&[10_i64, 0_i64], &[2_i64, 1_i64], &[(1, 2), (0, 1)], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::gpd_mean_batch(&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut [Ok(0.0); 1]));
+        let big = gpd_mean_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &[2_i64, 1_i64], &[(1, 2), (0, 1)], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("loc")));
     }
 
     #[test]
     fn gpd_variance_batch_forms() {
-        assert_eq!(gpd_variance_batch_ratio(&[0_i64], &[2_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::gpd_variance_batch(&[0.0], &[2.0], &[0.0], &mut out));
-        let big = gpd_variance_batch_ratio(&[9_007_199_254_740_993_i64], &[2_i64], &[0_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(gpd_variance_batch_ratio(&[0_i64], &[2_i64], &[0_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::gpd_variance_batch(&[0.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]));
+        let big = gpd_variance_batch_ratio(&[9_007_199_254_740_993_i64], &[2_i64], &[0_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("loc")));
     }
 
     #[test]
     fn gpd_mean_excess_batch_forms() {
-        assert_eq!(gpd_mean_excess_batch_ratio(&[5_i64], &[1_i64], &[2_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::gpd_mean_excess_batch(&[5.0], &[1.0], &[2.0], &[0.0], &mut out));
-        let big = gpd_mean_excess_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[2_i64], &[0_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(gpd_mean_excess_batch_ratio(&[5_i64], &[1_i64], &[2_i64], &[0_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]), super::super::gpd_mean_excess_batch(&[5.0], &[1.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]));
+        let big = gpd_mean_excess_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[2_i64], &[0_i64], &mut [Ok(0.0); 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("level")));
     }
 }

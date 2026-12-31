@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gpd_mean_batch	yes	native	-	rounded	yes		&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut out	?
-gpd_variance_batch	yes	native	-	rounded	yes		&[0.0], &[2.0], &[0.0], &mut out	?
-gpd_mean_excess_batch	yes	native	-	rounded	yes		&[5.0], &[1.0], &[2.0], &[0.0], &mut out	?
+gpd_mean_batch	yes	native	-	rounded	yes		&[10.0, 0.0], &[2.0, 1.0], &[0.5, 0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
+gpd_variance_batch	yes	native	-	rounded	yes		&[0.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
+gpd_mean_excess_batch	yes	native	-	rounded	yes		&[5.0], &[1.0], &[2.0], &[0.0], &mut [Ok(0.0); 1]	no ratio formula: results are scalar function results
