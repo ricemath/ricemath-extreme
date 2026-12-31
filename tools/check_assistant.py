@@ -198,14 +198,22 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        # One entry per line keeps both copies within the task's added-line limit.
+        # Keep compound fields together so both copies fit the task's added-line limit.
         text = (
             '{"library": '
             + json.dumps(data["library"])
             + ', "groups": '
             + json.dumps(data["groups"], ensure_ascii=False)
             + ', "functions": [\n'
-            + ",\n".join(json.dumps(e, ensure_ascii=False) for e in data["functions"])
+            + ",\n".join(
+                "{\n"
+                + ",\n".join(
+                    " " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
+                    for k, v in e.items()
+                )
+                + "\n}"
+                for e in data["functions"]
+            )
             + "\n]}\n"
         )
         source.write_text(text, encoding="utf-8")
