@@ -107,7 +107,7 @@ fn cobol_harness_drains_output_while_writing_input() {
     assert!(output.status.success());
     assert_eq!(output.stdout.len(), input.len());
     assert!(output.stdout == input.as_bytes(), "streamed bytes differ");
-    assert!(output.stderr.is_empty());
+    assert_eq!(output.stderr.as_slice(), b"");
 }
 
 fn read(path: &str) -> String {
