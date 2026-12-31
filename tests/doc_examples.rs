@@ -1210,10 +1210,7 @@ fn worked_examples_run_and_match_both_language_blocks_and_results() {
         assert_eq!(rust_blocks[index], expected_rust[index]);
         assert_eq!(python_blocks[index], expected_python[index]);
         assert_eq!(text_blocks[index], expected_output[index].trim_end());
-        let indented = expected_rust[index]
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let indented = format!("    {}\n", expected_rust[index].replace('\n', "\n    "));
         assert!(
             source.contains(&indented),
             "Rust example {} lacks test copy",
