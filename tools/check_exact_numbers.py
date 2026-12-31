@@ -124,7 +124,9 @@ def decimal_literals(lines: list[str]) -> Iterator[tuple[int, str]]:
 def is_decimal(token: str) -> bool:
     """Distinguish float tokens from integers and nondecimal base literals."""
     return not token.startswith(("0x", "0o", "0b")) and (
-        "." in token or bool(re.search(r"[eE][+-]?_*[0-9]", token)) or token.endswith(("f32", "f64"))
+        "." in token
+        or bool(re.search(r"[eE][+-]?_*[0-9]", token))
+        or token.endswith(("f32", "f64"))
     )
 
 
