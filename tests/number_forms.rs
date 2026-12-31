@@ -1,5 +1,6 @@
 //! Successful examples and public exports for the generated number forms.
 
+#[path = "tool_present/mod.rs"]
 mod tool_present;
 
 use ricemath_extreme as ex;
