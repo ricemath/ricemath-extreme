@@ -19,7 +19,7 @@ IGNORED = re.compile(
 CODE_TOKEN = re.compile(
     r"0[xob][a-zA-Z0-9_]*"
     r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
-    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z_]\w*)?"
+    r"(?:[eE][+-]?[0-9_]*[0-9][0-9_]*)?(?:[a-zA-Z_]\w*)?"
     r"|[^\W\d]\w*|\.\.=?|\S"
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin)?:\s*(.*)$")
@@ -124,7 +124,7 @@ def decimal_literals(lines: list[str]) -> Iterator[tuple[int, str]]:
 def is_decimal(token: str) -> bool:
     """Distinguish float tokens from integers and nondecimal base literals."""
     return not token.startswith(("0x", "0o", "0b")) and (
-        "." in token or bool(re.search(r"[eE][+-]?[0-9]", token)) or token.endswith(("f32", "f64"))
+        "." in token or bool(re.search(r"[eE][+-]?_*[0-9]", token)) or token.endswith(("f32", "f64"))
     )
 
 
@@ -169,7 +169,7 @@ def self_test() -> list[str]:
         "3usize + 2isize + 4u128 + 5i64 + 6_u16",
         "0x1e7 + 0xFF_f64 + 0o7_u8 + 0b1_i32",
         "1..=2; 1..0.125; pair.0; pair.1.0; 1.max(2)",
-        "0.125_f64 + 125e-3 + 5e-1 + 0e-99",
+        "0.125_f64 + 125e-3 + 5e-1 + 0e-99 + 1e_3",
         "// cited: x\n0.5",
         "/* outer\n/* nested */\n*/ 0.5",
         "'a'; b'0'; '\\n'; '\\u{30}'; '\"'",
@@ -185,6 +185,7 @@ def self_test() -> list[str]:
         "0.1_f64",
         "0.1f32",
         "1e-7",
+        "1e-_7",
         "2.5e-3",
         "3.1_41",
         "1_000.1",
