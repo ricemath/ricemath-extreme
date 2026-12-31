@@ -28,7 +28,7 @@ if [ -n "${MATURIN:-}" ]; then
 elif python3 -c 'import maturin' >/dev/null 2>&1; then
   maturin_cmd=(python3 -m maturin)
 else
-  command -v maturin >/dev/null 2>&1 || { echo "required program maturin (source package build) is missing" >&2; exit 1; }
+  command -v maturin >/dev/null 2>&1 || { echo "MISSING TOOL: maturin" >&2; exit 1; }
   maturin_cmd=(maturin)
 fi
 

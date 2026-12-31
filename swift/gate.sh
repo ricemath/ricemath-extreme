@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build, test and check the Swift package. Skips only when swift is not installed.
+# Build, test and check the Swift package. A missing swift program fails the gate.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 python3 -I tools/gen_swift.py --check
 cargo build --release --offline --locked -p ricemath-extreme-capi

@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-test('without gprbuild every Ada step skips successfully', () => {
+test('without gprbuild the Ada gate fails before any build', () => {
   const bin = mkdtempSync(join(tmpdir(), 'extreme-ada-gate-'));
   for (const tool of ['find', 'sort', 'dirname']) {
     symlinkSync(`/usr/bin/${tool}`, join(bin, tool));
@@ -21,13 +21,11 @@ test('without gprbuild every Ada step skips successfully', () => {
   const result = spawnSync('/bin/bash', [resolve('ada/gate.sh')], {
     env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
   });
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stderr, '');
-  assert.equal(result.stdout.trim().split('\n').at(-1), 'GATE GREEN');
-  assert.deepEqual(result.stdout.split('\n').filter(line => line.startsWith('SKIPPED:')), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: gprbuild',
-  ]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'go']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+  }
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
 });
 ADA_GATE_TEST
   exit 0
@@ -39,22 +37,30 @@ GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}"
 GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export GPR_PROJECT_PATH
 if [ -d "${HOME:-/nonexistent}/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
+missing=0
+for tool in gprbuild gnatformat gnatcheck gnatprove go; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    printf 'MISSING TOOL: %s\n' "$tool" >&2
+    missing=1
+  fi
+done
+[ "$missing" -eq 0 ] || exit 1
 before=$(find ada -type f -print | LC_ALL=C sort)
 
 step "Ada: build with warnings as errors (ada/)"
-if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "MISSING TOOL: gprbuild" >&2; exit 1
 else
   gprbuild -j2 -P ada/ricemath_extreme.gpr -p -q "$ADA_X"
 fi
 
 step "Ada: gnatformat --check"
-if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+if ! command -v gnatformat >/dev/null 2>&1; then echo "MISSING TOOL: gnatformat" >&2; exit 1
 else
   gnatformat --check -P ada/ricemath_extreme.gpr "$ADA_X"
 fi
 
 step "Ada: gnatcheck"
-if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+if ! command -v gnatcheck >/dev/null 2>&1; then echo "MISSING TOOL: gnatcheck" >&2; exit 1
 else
   gc_log="$(mktemp)"
   gc_rc=0
@@ -71,19 +77,19 @@ else
 fi
 
 step "Ada: gnatprove level 2, silver, SPARK units"
-if ! command -v gprbuild >/dev/null 2>&1 || ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+if ! command -v gnatprove >/dev/null 2>&1; then echo "MISSING TOOL: gnatprove" >&2; exit 1
 else
   gnatprove -P ada/ricemath_extreme.gpr "$ADA_X" --level=2 --mode=all --warnings=error --checks-as-errors=on -j2
 fi
 
 step "Ada: AUnit tests, Float and Long_Float"
-if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "MISSING TOOL: gprbuild" >&2; exit 1
 else
   aunit_found=0
   for d in /usr/share/gpr ${GPR_PROJECT_PATH//:/ }; do
     if [ -f "$d/aunit.gpr" ]; then aunit_found=1; fi
   done
-  if [ "$aunit_found" -eq 0 ]; then fail "AUnit (aunit.gpr) was not found; install AUnit (/usr/share/gpr/aunit.gpr)"
+  if [ "$aunit_found" -eq 0 ]; then echo "MISSING TOOL: AUnit (aunit.gpr)" >&2; exit 1
   else
     mkdir -p "$ADA_OBJ"
     cat > "$ADA_OBJ/tests.gpr" <<ADA_TEST_PROJECT
@@ -105,7 +111,7 @@ ADA_TEST_PROJECT
     if command -v go >/dev/null 2>&1; then
       GOMAXPROCS=2 go run -p=2 ada/tests/reference.go > "$ADA_OBJ/math.tsv"
     else
-      fail "Go is required for the independent Ada math checks"
+      echo "MISSING TOOL: go" >&2; exit 1
     fi
     "$ADA_OBJ/tests/test_runner"
   fi
