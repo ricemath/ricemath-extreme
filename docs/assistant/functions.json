@@ -98,7 +98,7 @@
 {
  "function": "gev_observed_information",
  "summary": "Curvature of the yearly maximum fit quality score in curve parameters",
- "other_names": ["block maxima observed information matrix", "negative Hessian extreme value likelihood"],
+ "other_names": ["block maxima observed information matrix", "negative Hessian extreme value likelihood", "EXTREME.GEV_OBSERVED_INFORMATION"],
  "group": "likelihood",
  "whole_task": false,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -134,7 +134,7 @@
 {
  "function": "gev_r_largest_log_likelihood",
  "summary": "Fit quality score using several largest observations per block",
- "other_names": ["r largest order statistics likelihood", "multiple block extremes score"],
+ "other_names": ["r largest order statistics likelihood", "multiple block extremes score", "EXTREME.GEV_R_LARGEST_LOG_LIKELIHOOD"],
  "group": "likelihood",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite block-major observations; each block has r descending values."}, {"name": "r", "unit": "1", "meaning": "Positive number of largest observations per block."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -158,7 +158,7 @@
 {
  "function": "gev_return_level_gradient",
  "summary": "Sensitivity of a yearly maximum return level to location, scale and shape",
- "other_names": ["block maximum level parameter derivatives", "extreme value return level gradient"],
+ "other_names": ["block maximum level parameter derivatives", "extreme value return level gradient", "EXTREME.GEV_RETURN_LEVEL_GRADIENT"],
  "group": "uncertainty",
  "whole_task": false,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -170,7 +170,7 @@
 {
  "function": "gev_return_level_interval",
  "summary": "Lower and upper uncertainty bounds for a yearly maximum return level",
- "other_names": ["block maximum normal confidence interval", "flood level delta method bounds"],
+ "other_names": ["block maximum normal confidence interval", "flood level delta method bounds", "EXTREME.GEV_RETURN_LEVEL_INTERVAL"],
  "group": "uncertainty",
  "whole_task": true,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}, {"name": "cov", "unit": "parameter[i] * parameter[j]", "meaning": "Finite symmetric 3 by 3 covariance matrix in (loc, scale, shape) order; parameter units are (data, data, 1)."}, {"name": "z", "unit": "1", "meaning": "Positive finite normal multiplier for interval half width."}],
@@ -182,7 +182,7 @@
 {
  "function": "gev_return_level_variance",
  "summary": "Uncertainty variance of a yearly maximum return level from parameter covariances",
- "other_names": ["block maximum delta method variance", "flood level estimation variance"],
+ "other_names": ["block maximum delta method variance", "flood level estimation variance", "EXTREME.GEV_RETURN_LEVEL_VARIANCE"],
  "group": "uncertainty",
  "whole_task": true,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}, {"name": "cov", "unit": "parameter[i] * parameter[j]", "meaning": "Finite symmetric 3 by 3 covariance matrix in (loc, scale, shape) order; parameter units are (data, data, 1)."}],
@@ -194,7 +194,7 @@
 {
  "function": "gev_return_period",
  "summary": "Average number of blocks between yearly maxima above a chosen level",
- "other_names": ["recurrence interval of yearly flood", "block maximum return period"],
+ "other_names": ["recurrence interval of yearly flood", "block maximum return period", "EXTREME.GEV_RETURN_PERIOD"],
  "group": "returns",
  "whole_task": true,
  "inputs": [{"name": "level", "unit": "data", "meaning": "Finite chosen level; for GPD at least the threshold."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -206,7 +206,7 @@
 {
  "function": "gev_score",
  "summary": "Slopes of the yearly maximum fit quality score with respect to curve parameters",
- "other_names": ["block maxima likelihood gradient", "extreme value score vector"],
+ "other_names": ["block maxima likelihood gradient", "extreme value score vector", "EXTREME.GEV_SCORE"],
  "group": "likelihood",
  "whole_task": false,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -350,7 +350,7 @@
 {
  "function": "gpd_observed_information",
  "summary": "Curvature of the threshold exceedance fit quality score in scale and shape",
- "other_names": ["Pareto observed information matrix", "negative Hessian threshold likelihood"],
+ "other_names": ["Pareto observed information matrix", "negative Hessian threshold likelihood", "EXTREME.GPD_OBSERVED_INFORMATION"],
  "group": "likelihood",
  "whole_task": false,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -374,7 +374,7 @@
 {
  "function": "gpd_profile_log_likelihood",
  "summary": "Best scale and fit score for observations above a threshold with shape fixed",
- "other_names": ["Pareto profile likelihood", "fixed shape optimized scale"],
+ "other_names": ["Pareto profile likelihood", "fixed shape optimized scale", "EXTREME.GPD_PROFILE_LOG_LIKELIHOOD"],
  "group": "profile",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units. At least three values, not all equal."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -410,7 +410,7 @@
 {
  "function": "gpd_return_level_gradient",
  "summary": "Sensitivity of a threshold return level to exceedance rate, scale and shape",
- "other_names": ["Pareto level parameter derivatives", "threshold return level gradient"],
+ "other_names": ["Pareto level parameter derivatives", "threshold return level gradient", "EXTREME.GPD_RETURN_LEVEL_GRADIENT"],
  "group": "uncertainty",
  "whole_task": false,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "rate", "unit": "1", "meaning": "Share of observations above the threshold, in (0, 1]."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -422,7 +422,7 @@
 {
  "function": "gpd_return_level_interval",
  "summary": "Lower and upper uncertainty bounds for a threshold return level",
- "other_names": ["Pareto normal confidence interval", "threshold delta method bounds"],
+ "other_names": ["Pareto normal confidence interval", "threshold delta method bounds", "EXTREME.GPD_RETURN_LEVEL_INTERVAL"],
  "group": "uncertainty",
  "whole_task": true,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "rate", "unit": "1", "meaning": "Share of observations above the threshold, in (0, 1]."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}, {"name": "cov", "unit": "parameter[i] * parameter[j]", "meaning": "Finite symmetric 3 by 3 covariance matrix in (rate, scale, shape) order; parameter units are (1, data, 1)."}, {"name": "z", "unit": "1", "meaning": "Positive finite normal multiplier for interval half width."}],
@@ -434,7 +434,7 @@
 {
  "function": "gpd_return_level_variance",
  "summary": "Uncertainty variance of a threshold return level from parameter covariances",
- "other_names": ["Pareto delta method variance", "threshold level estimation variance"],
+ "other_names": ["Pareto delta method variance", "threshold level estimation variance", "EXTREME.GPD_RETURN_LEVEL_VARIANCE"],
  "group": "uncertainty",
  "whole_task": true,
  "inputs": [{"name": "period", "unit": "1", "meaning": "Return period: GEV blocks (>1), GPD observations (>0 with period * rate >= 1)."}, {"name": "rate", "unit": "1", "meaning": "Share of observations above the threshold, in (0, 1]."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}, {"name": "cov", "unit": "parameter[i] * parameter[j]", "meaning": "Finite symmetric 3 by 3 covariance matrix in (rate, scale, shape) order; parameter units are (1, data, 1)."}],
@@ -446,7 +446,7 @@
 {
  "function": "gpd_return_period",
  "summary": "Average number of observations between events above a chosen level",
- "other_names": ["threshold recurrence interval", "Pareto return period"],
+ "other_names": ["threshold recurrence interval", "Pareto return period", "average observations separating events above a height", "EXTREME.GPD_RETURN_PERIOD"],
  "group": "returns",
  "whole_task": true,
  "inputs": [{"name": "level", "unit": "data", "meaning": "Finite chosen level; for GPD at least the threshold."}, {"name": "rate", "unit": "1", "meaning": "Share of observations above the threshold, in (0, 1]."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -458,7 +458,7 @@
 {
  "function": "gpd_score",
  "summary": "Slopes of the threshold exceedance fit quality score with respect to scale and shape",
- "other_names": ["Pareto likelihood gradient", "threshold score vector"],
+ "other_names": ["Pareto likelihood gradient", "threshold score vector", "EXTREME.GPD_SCORE"],
  "group": "likelihood",
  "whole_task": false,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -470,7 +470,7 @@
 {
  "function": "gpd_sf",
  "summary": "Chance an observation exceeds a level given that it exceeds the threshold",
- "other_names": ["conditional exceedance probability", "Pareto survival probability", "EXTREME.GPD_SF"],
+ "other_names": ["conditional exceedance probability", "Pareto survival probability", "EXTREME.GPD_SF", "conditional chance of exceeding a height above the threshold"],
  "group": "gpd",
  "whole_task": true,
  "inputs": [{"name": "x", "unit": "data", "meaning": "Value at which to evaluate the curve; finite."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -482,7 +482,7 @@
 {
  "function": "gpd_shape_profile_interval",
  "summary": "Range of tail shapes allowed by a likelihood ratio cutoff above a threshold",
- "other_names": ["Pareto shape confidence interval", "profile deviance bounds"],
+ "other_names": ["Pareto shape confidence interval", "profile deviance bounds", "EXTREME.GPD_SHAPE_PROFILE_INTERVAL"],
  "group": "profile",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units. At least three values, not all equal."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "critical", "unit": "1", "meaning": "Positive finite likelihood ratio deviance cutoff."}],
@@ -506,7 +506,7 @@
 {
  "function": "hill_estimator",
  "summary": "Heavy upper tail shape estimated from log ratios of the largest observations",
- "other_names": ["Hill tail index", "Pareto log ratio estimator"],
+ "other_names": ["Hill tail index", "Pareto log ratio estimator", "EXTREME.HILL_ESTIMATOR"],
  "group": "tails",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in ascending order, in original data units. Hill/moment require a positive (k+1)-th largest value; Pickands needs positive rank gaps."}, {"name": "k", "unit": "1", "meaning": "Upper rank count: 1 <= k < n for Hill/moment; 1 <= k <= n/4 for Pickands."}],
@@ -518,7 +518,7 @@
 {
  "function": "intervals_extremal_index",
  "summary": "Share of independent extreme events estimated from gaps between exceedances",
- "other_names": ["intervals extremal index", "Ferro Segers estimate"],
+ "other_names": ["intervals extremal index", "Ferro Segers estimate", "EXTREME.INTERVALS_EXTREMAL_INDEX"],
  "group": "clusters",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite time-ordered observations, at least two; strict threshold exceedances count."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}],
@@ -542,7 +542,7 @@
 {
  "function": "moment_estimator",
  "summary": "Tail shape estimated from the first two moments of large observation log ratios",
- "other_names": ["moment tail index", "Dekkers Einmahl de Haan estimator"],
+ "other_names": ["moment tail index", "Dekkers Einmahl de Haan estimator", "EXTREME.MOMENT_ESTIMATOR"],
  "group": "tails",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in ascending order, in original data units. Hill/moment require a positive (k+1)-th largest value; Pickands needs positive rank gaps."}, {"name": "k", "unit": "1", "meaning": "Upper rank count: 1 <= k < n for Hill/moment; 1 <= k <= n/4 for Pickands."}],
@@ -554,7 +554,7 @@
 {
  "function": "pickands_estimator",
  "summary": "Tail shape estimated from gaps between observations at three upper ranks",
- "other_names": ["Pickands tail index", "upper order statistic spacing estimator"],
+ "other_names": ["Pickands tail index", "upper order statistic spacing estimator", "EXTREME.PICKANDS_ESTIMATOR"],
  "group": "tails",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in ascending order, in original data units. Hill/moment require a positive (k+1)-th largest value; Pickands needs positive rank gaps."}, {"name": "k", "unit": "1", "meaning": "Upper rank count: 1 <= k < n for Hill/moment; 1 <= k <= n/4 for Pickands."}],
@@ -566,7 +566,7 @@
 {
  "function": "point_process_log_likelihood",
  "summary": "Fit quality score for threshold events over a known number of blocks",
- "other_names": ["point process likelihood", "Poisson threshold event score"],
+ "other_names": ["point process likelihood", "Poisson threshold event score", "EXTREME.POINT_PROCESS_LOG_LIKELIHOOD"],
  "group": "likelihood",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite observations in any order, in original data units."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "blocks", "unit": "1", "meaning": "Positive finite number of observed blocks."}, {"name": "loc", "unit": "data", "meaning": "Location of yearly maxima, or the GPD threshold; finite."}, {"name": "scale", "unit": "data", "meaning": "Positive finite scale of the curve."}, {"name": "shape", "unit": "1", "meaning": "Finite Coles xi; positive values have a heavy upper tail. Moments and L-moments require shape below 1 (variance below 1/2)."}],
@@ -578,7 +578,7 @@
 {
  "function": "runs_cluster_count",
  "summary": "Number of groups of high observations separated by a chosen quiet run",
- "other_names": ["runs declustering count", "clusters of threshold exceedances"],
+ "other_names": ["runs declustering count", "clusters of threshold exceedances", "EXTREME.RUNS_CLUSTER_COUNT"],
  "group": "clusters",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite time-ordered observations, at least two; strict threshold exceedances count."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "run", "unit": "1", "meaning": "Positive number of consecutive nonexceedances separating clusters."}],
@@ -590,7 +590,7 @@
 {
  "function": "runs_extremal_index",
  "summary": "Share of independent extreme events estimated from clusters and exceedances",
- "other_names": ["runs extremal index", "cluster count divided by exceedance count"],
+ "other_names": ["runs extremal index", "cluster count divided by exceedance count", "EXTREME.RUNS_EXTREMAL_INDEX"],
  "group": "clusters",
  "whole_task": true,
  "inputs": [{"name": "data", "unit": "data", "meaning": "Finite time-ordered observations, at least two; strict threshold exceedances count."}, {"name": "threshold", "unit": "data", "meaning": "Known finite threshold in the original data unit."}, {"name": "run", "unit": "1", "meaning": "Positive number of consecutive nonexceedances separating clusters."}],
