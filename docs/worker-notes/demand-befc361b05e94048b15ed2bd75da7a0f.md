@@ -10,3 +10,4 @@ Successful-result tests caught the documented constant-sample profile-interval e
 Generation, fixture integrity, bibliography, specs, page checks, formatting, workspace clippy, ruff and lint-standard checks pass. Checking no_std and plain API pins next; no generator code or fixtures changed.
 The first replacement profile sample still lacks a profile crossing at the documented critical value; selecting a successful example from the existing Rust profile tests. No implementation change needed.
 No_std library tests pass (103). Profile example now uses a smaller positive deviance to obtain both crossings; running all expansion-module checks and final clippy. Changelog part added.
+All 12 new tests pass, including the successful profile interval. Plain API signature and bit pins pass; all eleven modules' fixture replays and expansion-module tests pass. Final checks cover callers and rustdoc.

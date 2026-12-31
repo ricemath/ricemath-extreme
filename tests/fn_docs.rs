@@ -116,3 +116,30 @@ fn the_gate_runs_the_check_and_cargo_doc() -> io::Result<()> {
     assert!(gate.contains("\nRUSTDOCFLAGS=\"-D warnings\" cargo doc --offline"));
     Ok(())
 }
+
+#[test]
+fn generated_forms_inherit_docs_but_handwritten_suffixes_stay_checked() -> io::Result<()> {
+    if !Path::new(ROOT).join("tools").is_dir() {
+        eprintln!("SKIPPED: source tools absent from packaged crate");
+        return Ok(());
+    }
+    if !tool_present("python3", "--version") {
+        return Ok(());
+    }
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("fn_docs/generated_forms");
+    std::fs::create_dir_all(root.join("src/generated"))?;
+    std::fs::write(
+        root.join("src/generated/forms.rs"),
+        "pub fn generated_ratio() {}\n",
+    )?;
+    std::fs::write(
+        root.join("src/manual.rs"),
+        "pub fn handwritten_ratio() {}\n",
+    )?;
+    let out = check(&root)?;
+    let report = String::from_utf8_lossy(&out.stdout);
+    assert!(!out.status.success());
+    assert!(report.contains("handwritten_ratio: missing"), "{report}");
+    assert!(!report.contains("generated_ratio"), "{report}");
+    Ok(())
+}
