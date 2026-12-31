@@ -18,7 +18,11 @@ fn git(dir: &Path, args: &[&str]) {
     let mut full = vec!["-c", "user.name=t", "-c", "user.email=t@example.invalid"];
     full.extend_from_slice(args);
     let out = run(dir, "git", &full, None);
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn write(path: &Path, text: &str) {
@@ -31,15 +35,27 @@ fn setup(script: &Path) -> (PathBuf, String) {
     let root = std::env::temp_dir().join(format!("lint_script_{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     let repo = root.join("repo");
-    write(&repo.join("tools/lint.sh"), &fs::read_to_string(script).unwrap());
+    write(
+        &repo.join("tools/lint.sh"),
+        &fs::read_to_string(script).unwrap(),
+    );
     write(&repo.join("go/a.go"), "package a\n");
     write(&repo.join("perl/lib/A.pm"), "package A;\n1;\n");
     let bin = root.join("bin");
     // Each false linter fails when the file named FINDING exists in the repository folder.
     for tool in ["go", "gofmt", "golangci-lint", "perlcritic", "podchecker"] {
-        let body = if tool == "gofmt" { "exit 0\n" } else { "test ! -e \"$FINDING_DIR/FINDING\"\n" };
+        let body = if tool == "gofmt" {
+            "exit 0\n"
+        } else {
+            "test ! -e \"$FINDING_DIR/FINDING\"\n"
+        };
         write(&bin.join(tool), &format!("#!/bin/sh\n{body}"));
-        let made = run(&root, "chmod", &["+x", bin.join(tool).to_str().unwrap()], None);
+        let made = run(
+            &root,
+            "chmod",
+            &["+x", bin.join(tool).to_str().unwrap()],
+            None,
+        );
         assert!(made.status.success());
     }
     git(&repo, &["init", "-q"]);
@@ -52,7 +68,10 @@ fn setup(script: &Path) -> (PathBuf, String) {
 
 fn lint(repo: &Path, path: &str, args: &[&str]) -> Output {
     let mut cmd = Command::new("sh");
-    cmd.arg("tools/lint.sh").args(args).current_dir(repo).env("PATH", path);
+    cmd.arg("tools/lint.sh")
+        .args(args)
+        .current_dir(repo)
+        .env("PATH", path);
     cmd.env("FINDING_DIR", repo);
     cmd.output().expect("start of the script")
 }
