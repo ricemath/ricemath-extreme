@@ -7,7 +7,7 @@ mod tool_present;
 use core::fmt::Write as _;
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Output, Stdio};
 use tool_present::tool_present;
 
 fn root() -> PathBuf {
@@ -59,7 +59,7 @@ fn build_and_run(name: &str, sources: &[&str], stdin: &str) -> Option<String> {
         "cobc failed:\n{}",
         String::from_utf8_lossy(&build.stderr)
     );
-    let mut child = Command::new(&exe)
+    let child = Command::new(&exe)
         .env("LD_LIBRARY_PATH", &lib)
         .current_dir(root())
         .stdin(Stdio::piped())
@@ -67,13 +67,7 @@ fn build_and_run(name: &str, sources: &[&str], stdin: &str) -> Option<String> {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stdin.as_bytes())
-        .unwrap();
-    let run = child.wait_with_output().unwrap();
+    let run = run_with_input(child, stdin);
     let text = String::from_utf8_lossy(&run.stdout).into_owned();
     assert!(
         run.status.success(),
@@ -81,6 +75,38 @@ fn build_and_run(name: &str, sources: &[&str], stdin: &str) -> Option<String> {
         String::from_utf8_lossy(&run.stderr)
     );
     Some(text)
+}
+
+/// Send input and collect output for a program whose streams can exceed pipe capacity.
+fn run_with_input(mut child: Child, input: &str) -> Output {
+    let mut stdin = child.stdin.take().unwrap();
+    std::thread::scope(|scope| {
+        // The child may fill stdout before it has consumed all of stdin.
+        let writer = scope.spawn(move || stdin.write_all(input.as_bytes()));
+        let output = child.wait_with_output().unwrap();
+        writer.join().unwrap().unwrap();
+        output
+    })
+}
+
+/// Given input and output larger than a pipe, when both are streamed, then all bytes return.
+#[test]
+fn cobol_harness_drains_output_while_writing_input() {
+    if !tool_present("cat", "--version") {
+        return;
+    }
+    let input = "reference row\n".repeat(32_768);
+    let child = Command::new("cat")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let output = run_with_input(child, &input);
+    assert!(output.status.success());
+    assert_eq!(output.stdout.len(), input.len());
+    assert!(output.stdout == input.as_bytes(), "streamed bytes differ");
+    assert!(output.stderr.is_empty());
 }
 
 fn read(path: &str) -> String {
