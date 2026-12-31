@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint
+const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint
 maturin javac java javadoc jar dotnet eslint prettier gfortran fpm cobc kotlinc php swift gprbuild gnatformat gnatcheck gnatprove pkg-config aarch64-linux-gnu-gcc qemu-aarch64
 mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy
 podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc`.split(/\s+/);
@@ -26,7 +26,7 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component, r
     let body = 'exit 0';
     if (name === 'cargo') {
       body = 'echo "unexpected cargo invocation" >&2; exit 73';
-      if (component || ready) body = `case "$*" in
+      body = `case "$*" in
         '${component} --version') exit 9 ;;
         'fmt --version' | 'clippy --version') exit 0 ;;
         *) echo "unexpected cargo invocation" >&2; exit 73 ;;
@@ -40,13 +40,14 @@ function sandbox({ missingTool, missingTarget, rustupFails, module, component, r
         echo 'prerequisites passed; regression test file exists'
         exit 73`;
     }
-    if ((name === 'perl' || name === 'python3') && module) {
+    if ((name === 'perl' || name === 'python3' || name === 'Rscript') && module) {
       body = `case "$*" in *${module}*) exit 9 ;; esac\nexit 0`;
     }
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
     chmodSync(path, 0o755);
   }
+  for (const name of ['@types/node', 'typescript-eslint']) mkdirSync(join(home, 'js/node_modules', name), { recursive: true });
   return { home, bin };
 }
 
@@ -110,7 +111,7 @@ if (process.argv[2] === '--wasm-types') {
     if (contents !== undefined) writeFileSync(join(dir, 'ci.yml'), contents);
     const source = readFileSync(gate, 'utf8');
     // Exercise the gate's exact helpers without adding a bypass to the gate itself.
-    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+    const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('# Required prerequisites:'));
     return spawnSync('/bin/bash', ['-c', `${helpers}\ncheck_workflow_pins "$1"`, 'pin-test', dir], {
       env: { HOME: dir, PATH: '/usr/bin:/bin' }, encoding: 'utf8', timeout: 5000,
     });
@@ -318,7 +319,7 @@ if (process.argv[2] === '--wasm-types') {
         chmodSync(path, 0o755);
       }
       const source = readFileSync(gate, 'utf8');
-      const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('for tool in'));
+      const helpers = source.slice(source.indexOf('fail() {'), source.indexOf('# Required prerequisites:'));
       const checks = source.slice(source.indexOf('require_tool eslint'), source.indexOf('step "Excel: manifest check"'));
       const result = spawnSync('/bin/bash', ['-c', `set -eu\n${helpers}\n${checks}`], {
         env: { HOME: home, PATH: bin, JS_TOOLS: join(home, 'js') }, encoding: 'utf8', timeout: 5000,

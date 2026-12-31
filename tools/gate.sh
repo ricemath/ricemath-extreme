@@ -5,20 +5,9 @@
 set -euo pipefail
 # Tool folders this gate used to add in later steps, once, before any build.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin:$HOME/.local/opt/gnatcheck/gate-bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
-# A review names the base commit of the change: the steps of the languages that the change does not
-# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
-if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
-  mkdir -p target
-  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
-    SCOPED=$(cat target/gate-scoped.sh)
-    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
-    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
-  fi
-  unset SKYBUILD_REVIEW_BASE
-fi
 # Tool caches live in the build tree: a home cache can reject writes.
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
 export CARGO_NET_OFFLINE=true
@@ -35,16 +24,16 @@ fail() {
 }
 
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }
 }
 
 require_target() {
   local installed
   if ! installed=$(rustup target list --installed 2>/dev/null); then
-    fail "cannot list installed Rust targets"
+    printf 'MISSING TOOL: installed Rust targets\n' >&2; exit 1
   fi
   if ! printf '%s\n' "$installed" | grep -qx "$1"; then
-    fail "required Rust target $1 is not installed (rustup target add $1)"
+    printf 'MISSING TOOL: Rust target %s\n' "$1" >&2; exit 1
   fi
 }
 
@@ -71,23 +60,94 @@ check_workflow_pins() {
 
 step() { printf '\n== %s\n' "$*"; }
 
-for tool in \
-  c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+# Check all prerequisites before any gate step or build. Report every missing item together.
+require_tools() {
+  local required missing=0 installed= target module
+  for required in "$@"; do
+    if ! command -v "$required" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$required" >&2
+      missing=1
+    fi
+  done
+  if ! command -v qemu-aarch64 >/dev/null 2>&1 && ! command -v qemu-aarch64-static >/dev/null 2>&1; then
+    printf 'MISSING TOOL: qemu-aarch64 (or qemu-aarch64-static)\n' >&2
+    missing=1
+  fi
+  if command -v rustup >/dev/null 2>&1; then
+    if installed=$(rustup target list --installed 2>/dev/null); then
+      for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
+        if ! [[ $'\n'"$installed"$'\n' == *$'\n'"$target"$'\n'* ]]; then
+          printf 'MISSING TOOL: Rust target %s\n' "$target" >&2
+          missing=1
+        fi
+      done
+    else
+      printf 'MISSING TOOL: installed Rust targets\n' >&2
+      missing=1
+    fi
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for module in FFI::Platypus Test2::V0; do
+      if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Perl module %s\n' "$module" >&2
+        missing=1
+      fi
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest setuptools wheel pip venv; do
+      if ! python3 -c "import $module" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Python module %s\n' "$module" >&2
+        missing=1
+      fi
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for module in testthat codetools; do
+      if ! Rscript -e "quit(status=if (requireNamespace(\"$module\", quietly=TRUE)) 0L else 1L)" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: R package %s\n' "$module" >&2
+        missing=1
+      fi
+    done
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for required in fmt clippy; do
+      if ! cargo "$required" --version >/dev/null 2>&1; then
+        module=$required
+        [ "$module" != fmt ] || module=rustfmt
+        printf 'MISSING TOOL: Rust component %s\n' "$module" >&2
+        missing=1
+      fi
+    done
+  fi
+  for module in @types/node typescript-eslint; do
+    if [ ! -d "$JS_TOOLS/node_modules/$module" ]; then
+      printf 'MISSING TOOL: JavaScript package %s\n' "$module" >&2
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ]
+}
+
+# Required prerequisites: keep this before the first gate step, including scoped reviews.
+require_tools \
+  c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
-  podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
-do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-Rscript -e 'quit(status=if (requireNamespace("testthat", quietly=TRUE)) 0L else 1L)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
-cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
+  podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  javac java javadoc jar dotnet eslint prettier gfortran fpm cobc maturin \
+  gprbuild gnatformat gnatcheck gnatprove kotlinc php swift pkg-config aarch64-linux-gnu-gcc
+
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 mkdir -p "$XDG_CACHE_HOME/golangci-lint"
 
 python3 -I tools/parts.py --write
@@ -411,7 +471,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "NOT APPLICABLE: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -424,7 +484,7 @@ fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then
-  echo "SKIPPED: no JavaScript files"
+  echo "NOT APPLICABLE: no JavaScript files"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -626,9 +686,9 @@ if python3 -c 'import maturin' >/dev/null 2>&1; then
   CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$wheel_root/target/pyo3" \
     python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
 else
-  # No maturin on this machine (the gate is offline): build the same wheel layout from
+  # The maturin Python module is absent: build the same wheel layout from
   # [tool.maturin] with cargo and zipfile. CI builds with maturin (.github/workflows/wheels.yml).
-  echo "wheel builder: tools/build_wheel_offline.py (maturin is not installed)"
+  echo "wheel builder: tools/build_wheel_offline.py (maturin program is available without its Python module)"
   cargo build --offline --locked ${J:-} --release --manifest-path python/pyo3/Cargo.toml --target-dir "$wheel_root/target/pyo3"
   python3 -I tools/build_wheel_offline.py "$wheel_root" "$wheel_root/target/pyo3/release/lib_native_pyo3.so" target/wheels
 fi
@@ -865,11 +925,11 @@ EXCEL_START=$SECONDS
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "NOT APPLICABLE: excel/tools/addin.mjs is not present"; fi
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is missing"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "MISSING TOOL: JavaScript package @types/node"
 tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -878,14 +938,14 @@ if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -v
 fi
 require_tool eslint
 require_tool prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is missing"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "MISSING TOOL: JavaScript package typescript-eslint"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ] && [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs check-manifest
-else echo "SKIPPED: excel/manifest.xml or excel/tools/addin.mjs is not present"; fi
+else echo "NOT APPLICABLE: excel/manifest.xml or excel/tools/addin.mjs is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 # The obsolete skip-policy assertions are replaced by gate-prerequisites.mjs;
@@ -895,7 +955,7 @@ RICEMATH_EXTREME_WASM="$PWD/target/wasm/ricemath_extreme_wasm.wasm" RICEMATH_EXT
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "NOT APPLICABLE: excel/tools/addin.mjs is not present"; fi
 echo "Excel steps took $((SECONDS - EXCEL_START)) seconds"
 
 XLL_CC=x86_64-w64-mingw32-gcc
