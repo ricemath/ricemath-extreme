@@ -643,6 +643,11 @@ pub fn gpd_return_level_interval<T: Float>(
     Ok([value(level - width)?, value(level + width)?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/return_level.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::delta_h;

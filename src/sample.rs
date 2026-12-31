@@ -119,6 +119,11 @@ pub fn sample_l_moments<T: Float>(data: &[T]) -> Result<LMoments<T>, Error> {
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/sample.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{pwm_weights, sample_l_moments};

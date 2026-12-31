@@ -573,6 +573,11 @@ pub fn gpd_observed_information<T: Float>(
     Ok([finite_vector([ss, sx])?, finite_vector([xs, xx])?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/likelihood.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutation_tests {
     use super::ratio_derivatives;

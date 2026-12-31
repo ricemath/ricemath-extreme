@@ -255,6 +255,11 @@ pub fn gpd_variance<T: Float>(loc: T, scale: T, shape: T) -> Result<T, Error> {
     value(s * s / (T::ONE - (shape + shape)))
 }
 
+#[rustfmt::skip]
+#[path = "generated/moments.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{gev_mean, gev_variance, gpd_mean, gpd_variance};

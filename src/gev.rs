@@ -312,6 +312,11 @@ pub fn gev_quantile<T: Float>(p: T, loc: T, scale: T, shape: T) -> Result<T, Err
     value(loc + scale * (-ly * exprel(-shape * ly)))
 }
 
+#[rustfmt::skip]
+#[path = "generated/gev.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{gev_cdf, gev_ln_pdf, gev_pdf, gev_quantile, gev_sf};

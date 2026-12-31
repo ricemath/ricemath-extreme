@@ -451,3 +451,8 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
     };
     value((log_gap(a, b) - log_gap(b, c)) / T::TWO.ln())
 }
+
+#[rustfmt::skip]
+#[path = "generated/threshold.rs"]
+mod forms;
+pub use forms::*;

@@ -290,3 +290,8 @@ pub fn gpd_l_kurtosis<T: Float>(shape: T) -> Result<T, Error> {
     let four = T::from_f64(4.0);
     value((T::ONE + shape) * (two + shape) / ((three - shape) * (four - shape)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/lmoments.rs"]
+mod forms;
+pub use forms::*;
