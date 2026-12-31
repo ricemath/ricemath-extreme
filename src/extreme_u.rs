@@ -6,11 +6,6 @@
 //! The derivatives are the exact derivatives of the formulas of `spec/`, calculated in f64
 //! (f32 forms round once at the end). Seams and limits follow `docs/uncertainty-scope.md`.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "fixed-size gradient arrays and sd, v, lim arrays are indexed below the const generic size N; a get with an error path would add dead branches to about 38 sites"
-)]
-
 use crate::error::Error;
 use crate::float::Float;
 use crate::generated::consts::{EULER, ZETA};
@@ -90,14 +85,17 @@ fn dl_dxi(z: f64, xi: f64) -> f64 {
 fn digamma(mut y: f64) -> f64 {
     let mut b = [0.0_f64; 17];
     b[0] = 1.0;
-    for m in 1..17 {
+    for m in 1..b.len() {
+        let (previous, rest) = b.split_at_mut(m);
         let mut s = 0.0;
         let mut binom = 1.0_f64; // C(m+1, 0)
-        for (j, bj) in b.iter().enumerate().take(m) {
+        for (j, bj) in previous.iter().enumerate() {
             s += binom * bj;
             binom = binom * small(m + 1 - j) / small(j + 1);
         }
-        b[m] = -s / small(m + 1);
+        if let Some(slot) = rest.first_mut() {
+            *slot = -s / small(m + 1);
+        }
     }
     let mut acc = 0.0;
     while y < 20.0 {
@@ -107,9 +105,9 @@ fn digamma(mut y: f64) -> f64 {
     let y2 = y * y;
     let mut term = 1.0;
     let mut series = 0.0;
-    for k in 1..=8 {
+    for (k, coefficient) in b.iter().step_by(2).enumerate().skip(1) {
         term /= y2;
-        series += b[2 * k] / small(2 * k) * term;
+        series += coefficient / small(2 * k) * term;
     }
     acc + libm::log(y) - 0.5 / y - series
 }
@@ -147,10 +145,10 @@ fn ln_gamma_ratio_prime(x: f64) -> f64 {
 /// `zeta(n) (2^n - 2) (n - 2) xi^(n-3) / n`.
 fn gamma_variance_ratio_prime(xi: f64) -> f64 {
     let mut acc = 0.0;
-    for i in (0..58).rev() {
-        // ZETA[i + 1] is zeta(n) with n = i + 3, the coefficient of xi^i.
+    for (i, zeta) in ZETA.iter().skip(1).take(58).enumerate().rev() {
+        // The coefficient is zeta(n) with n = i + 3, multiplying xi^i.
         let n = small(i + 3);
-        let c = ZETA[i + 1] * (libm::ldexp(1.0, small_i32(i) + 3) - 2.0) * (n - 2.0) / n;
+        let c = zeta * (libm::ldexp(1.0, small_i32(i) + 3) - 2.0) * (n - 2.0) / n;
         acc = acc * xi + c;
     }
     acc
@@ -193,20 +191,18 @@ fn unavailable(reason: &'static str) -> UncertainError {
 
 fn variance_sd<const N: usize>(g: &[f64; N], sd: &[f64; N], corr: Option<&[[f64; N]; N]>) -> f64 {
     let mut var = 0.0;
-    for i in 0..N {
-        if sd[i] == 0.0 {
+    let mut rows = corr.map(|c| c.iter());
+    for (i, (gi, si)) in g.iter().zip(sd).enumerate() {
+        let row = rows.as_mut().and_then(Iterator::next);
+        if *si == 0.0 {
             continue;
         }
-        for j in 0..N {
-            if sd[j] == 0.0 {
+        let diagonal = core::array::from_fn::<_, N, _>(|j| if i == j { 1.0 } else { 0.0 });
+        for ((gj, sj), r) in g.iter().zip(sd).zip(row.unwrap_or(&diagonal)) {
+            if *sj == 0.0 {
                 continue;
             }
-            let r = match corr {
-                Some(c) => c[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += g[i] * g[j] * sd[i] * sd[j] * r;
+            var += gi * gj * si * sj * r;
         }
     }
     if var > 0.0 { libm::sqrt(var) } else { 0.0 }
@@ -229,11 +225,11 @@ fn near_limit<const N: usize>(
     sd: &[f64; N],
     lim: &[(f64, f64); N],
 ) -> Option<Warning> {
-    for i in 0..N {
-        if sd[i] > 0.0 && (v[i] - 2.0 * sd[i] <= lim[i].0 || v[i] + 2.0 * sd[i] >= lim[i].1) {
+    for (((name, v), sd), lim) in names.iter().zip(v).zip(sd).zip(lim) {
+        if *sd > 0.0 && (v - 2.0 * sd <= lim.0 || v + 2.0 * sd >= lim.1) {
             return Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
         }
     }
@@ -268,26 +264,19 @@ fn run<T: Float, const N: usize>(
     eval: impl Fn([f64; N]) -> Eval<N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut sd = [0.0_f64; N];
-    for i in 0..N {
-        let s = std_devs[i];
+    for ((slot, s), name) in sd.iter_mut().zip(std_devs).zip(names) {
         if !(s.is_finite() && s >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+            return Err(UncertainError::BadStdDev { input: name });
         }
-        sd[i] = s.to_f64();
+        *slot = s.to_f64();
     }
     if let Some(c) = corr {
         check_correlation(c)?;
     }
     let value = plain(values)?;
-    let mut v = [0.0_f64; N];
-    for i in 0..N {
-        v[i] = values[i].to_f64();
-    }
+    let v = values.map(Float::to_f64);
     let out = |std: f64, g: &[f64; N], warning: Option<Warning>| {
-        let mut gradient = [T::ZERO; N];
-        for i in 0..N {
-            gradient[i] = T::from_f64(g[i]);
-        }
+        let gradient = g.map(T::from_f64);
         Propagated {
             output: Uncertain {
                 value,
@@ -301,9 +290,9 @@ fn run<T: Float, const N: usize>(
         .iter()
         .all(|s| s.partial_cmp(&0.0) == Some(core::cmp::Ordering::Equal));
     let e = eval(v);
-    for i in 0..N {
-        if !e.g[i].is_finite() && (propagate || sd[i] > 0.0) {
-            return Err(unavailable(no_slope(names[i])));
+    for ((gi, sd), name) in e.g.iter().zip(sd).zip(names) {
+        if !gi.is_finite() && (propagate || sd > 0.0) {
+            return Err(unavailable(no_slope(name)));
         }
     }
     let g = e.g.map(|x| if x.is_finite() { x } else { 0.0 });
@@ -374,19 +363,19 @@ fn inside(kind: Kind, is_gpd: bool, x: f64, loc: f64, sc: f64, xi: f64) -> [f64;
     match (kind, is_gpd) {
         (Kind::Cdf | Kind::Sf, false) => {
             let f = libm::exp(-t);
-            for i in 0..4 {
-                out[i] = f * t * dl[i];
+            for (out, dl) in out.iter_mut().zip(dl) {
+                *out = f * t * dl;
             }
         }
         (Kind::Cdf | Kind::Sf, true) => {
-            for i in 0..4 {
-                out[i] = t * dl[i];
+            for (out, dl) in out.iter_mut().zip(dl) {
+                *out = t * dl;
             }
         }
         _ => {
             let c = if is_gpd { -(1.0 + xi) } else { t - (1.0 + xi) };
-            for i in 0..4 {
-                out[i] = c * dl[i];
+            for (out, dl) in out.iter_mut().zip(dl) {
+                *out = c * dl;
             }
             out[2] -= 1.0 / sc;
             out[3] -= l;
@@ -1275,7 +1264,8 @@ fn lmoments_prop<T: Float>(
     evals: [fn([f64; 3]) -> Eval<3>; 3],
     propagate: bool,
 ) -> Result<LMomentsPropagated<T>, UncertainError> {
-    let one = |k: usize| {
+    let [eval1, eval2, eval3] = evals;
+    let one = |k: usize, eval| {
         let pick = |v: [T; 3]| {
             plain(v).map(|m| match k {
                 0 => m.l1,
@@ -1283,13 +1273,13 @@ fn lmoments_prop<T: Float>(
                 _ => m.l3,
             })
         };
-        match run(&N3, values, sds, corr, propagate, pick, evals[k]) {
+        match run(&N3, values, sds, corr, propagate, pick, eval) {
             Ok(p) => Ok(Ok(p)),
             Err(UncertainError::Unavailable(u)) => Ok(Err(u)),
             Err(e) => Err(e),
         }
     };
-    Ok([one(0)?, one(1)?, one(2)?])
+    Ok([one(0, eval1)?, one(1, eval2)?, one(2, eval3)?])
 }
 
 macro_rules! lmom {
@@ -1475,15 +1465,22 @@ fn gradient_prop<T: Float, const N: usize>(
     evals: [fn([f64; N]) -> Eval<N>; 3],
     propagate: bool,
 ) -> Result<GradientPropagated<T, N>, UncertainError> {
-    let one = |k: usize| {
-        let pick = |v: [T; N]| plain(v).map(|a| a[k]);
-        match run(names, values, sds, corr, propagate, pick, evals[k]) {
+    let [eval1, eval2, eval3] = evals;
+    let one = |k: usize, eval| {
+        let pick = |v: [T; N]| {
+            plain(v).map(|[first, scale, shape]| match k {
+                0 => first,
+                1 => scale,
+                _ => shape,
+            })
+        };
+        match run(names, values, sds, corr, propagate, pick, eval) {
             Ok(p) => Ok(Ok(p)),
             Err(UncertainError::Unavailable(u)) => Ok(Err(u)),
             Err(e) => Err(e),
         }
     };
-    Ok([one(0)?, one(1)?, one(2)?])
+    Ok([one(0, eval1)?, one(1, eval2)?, one(2, eval3)?])
 }
 
 macro_rules! gradient {
