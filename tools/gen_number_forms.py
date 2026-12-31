@@ -567,7 +567,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    checked = f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
