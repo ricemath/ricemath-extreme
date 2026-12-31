@@ -1135,3 +1135,100 @@ fn example_map_covers_every_public_item() {
         );
     }
 }
+
+fn worked_example_gev() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_extreme::gev_return_level;
+    let level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;
+    println!("100-year river level: {level:.4} m");
+    Ok(())
+}
+
+fn worked_example_gpd() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_extreme::gpd_mean_excess;
+    let excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;
+    println!("mean excess above 14 mm: {excess:.4} mm");
+    Ok(())
+}
+
+fn worked_example_sample() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_extreme::mean_excess;
+    let data = [12.2_f64, 10.4, 16.0, 11.5, 13.1, 14.3, 19.2, 10.9];
+    let excess = mean_excess(&data, 12.0)?;
+    println!("observed mean excess: {excess:.4} mm");
+    Ok(())
+}
+
+#[test]
+fn worked_examples_run_and_match_both_language_blocks_and_results() {
+    // Given the worked examples page, when checked, then Rust and Python examples agree with output.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page_path = root.join("docs/pages/examples.md");
+    if !page_path.is_file() {
+        eprintln!("worked examples page is absent in the unpacked crate; skipping");
+        return;
+    }
+    let page = std::fs::read_to_string(page_path).expect("worked examples page is readable");
+    let expected_rust = [
+        "use ricemath_extreme::gev_return_level;\nlet level = gev_return_level(100.0_f64, 10.0, 2.0, 0.1)?;\nprintln!(\"100-year river level: {level:.4} m\");",
+        "use ricemath_extreme::gpd_mean_excess;\nlet excess = gpd_mean_excess(14.0_f64, 10.0, 2.0, 0.1)?;\nprintln!(\"mean excess above 14 mm: {excess:.4} mm\");",
+        "use ricemath_extreme::mean_excess;\nlet data = [12.2_f64, 10.4, 16.0, 11.5, 13.1, 14.3, 19.2, 10.9];\nlet excess = mean_excess(&data, 12.0)?;\nprintln!(\"observed mean excess: {excess:.4} mm\");",
+    ];
+    let expected_python = [
+        "import pyrmathextreme as rx\n\nlevel = rx.gev_return_level(period=100, loc=10, scale=2, shape=0.1)\nprint(f\"100-year river level: {level:.4f} m\")",
+        "import pyrmathextreme as rx\n\nexcess = rx.gpd_mean_excess(level=14, threshold=10, scale=2, shape=0.1)\nprint(f\"mean excess above 14 mm: {excess:.4f} mm\")",
+        "import pyrmathextreme as rx\n\ndata = [12.2, 10.4, 16.0, 11.5, 13.1, 14.3, 19.2, 10.9]\nexcess = rx.mean_excess(data, threshold=12)\nprint(f\"observed mean excess: {excess:.4f} mm\")",
+    ];
+    let expected_output = [
+        "100-year river level: 21.6820 m\n",
+        "mean excess above 14 mm: 2.6667 mm\n",
+        "observed mean excess: 2.9600 mm\n",
+    ];
+    let examples: [Example; 3] = [
+        worked_example_gev,
+        worked_example_gpd,
+        worked_example_sample,
+    ];
+    let rust_blocks: Vec<_> = page
+        .split("```rust\n")
+        .skip(1)
+        .map(|b| b.split_once("\n```").map_or("", |(code, _)| code))
+        .collect();
+    let python_blocks: Vec<_> = page
+        .split("```python\n")
+        .skip(1)
+        .map(|b| b.split_once("\n```").map_or("", |(code, _)| code))
+        .collect();
+    let text_blocks: Vec<_> = page
+        .split("```text\n")
+        .skip(1)
+        .map(|b| b.split_once("\n```").map_or("", |(text, _)| text))
+        .collect();
+    assert_eq!(rust_blocks.len(), expected_rust.len());
+    assert_eq!(python_blocks.len(), expected_python.len());
+    assert_eq!(text_blocks.len(), expected_output.len());
+    let source = include_str!("doc_examples.rs");
+    for index in 0..expected_rust.len() {
+        assert_eq!(rust_blocks[index], expected_rust[index]);
+        assert_eq!(python_blocks[index], expected_python[index]);
+        assert_eq!(text_blocks[index], expected_output[index].trim_end());
+        let indented = format!("    {}\n", expected_rust[index].replace('\n', "\n    "));
+        assert!(
+            source.contains(&indented),
+            "Rust example {} lacks test copy",
+            index + 1
+        );
+        PRINTED.with(|printed| printed.borrow_mut().clear());
+        assert!(
+            examples[index]().is_ok(),
+            "example {} returns an error",
+            index + 1
+        );
+        let printed = PRINTED.with(|printed| printed.borrow().clone());
+        assert_eq!(
+            printed,
+            expected_output[index],
+            "example {} output",
+            index + 1
+        );
+    }
+}
