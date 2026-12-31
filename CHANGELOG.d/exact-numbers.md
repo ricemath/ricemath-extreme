@@ -1,0 +1,7 @@
+- Add the exact-number gate check and in-memory self-test for 20 hand-written Rust source files.
+- Leave src/extreme_u.rs out of the scope: 2 refused literals; existing numbers are unchanged.
+- Leave src/gev_mle.rs out of the scope: 2 refused literals; existing numbers are unchanged.
+- Leave src/gpd_mle.rs out of the scope: 5 refused literals; existing numbers are unchanged.
+- Leave src/pwm_fit.rs out of the scope: 1 refused literals; existing numbers are unchanged.
+- Leave src/solve.rs out of the scope: 1 refused literals; existing numbers are unchanged.
+- Leave src/uncertain.rs out of the scope: 2 refused literals; existing numbers are unchanged.

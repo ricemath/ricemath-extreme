@@ -20,7 +20,7 @@ CODE_TOKEN = re.compile(
     r"0[xob][a-zA-Z0-9_]*"
     r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*|\.(?![.\w]))?"
     r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[a-zA-Z_]\w*)?"
-    r"|[^\W\d]\w*|\.\.= ?|\S".replace("= ?", "=?")
+    r"|[^\W\d]\w*|\.\.=?|\S"
 )
 MARK = re.compile(r"^(cited|exact-ok)(-begin)?:\s*(.*)$")
 
@@ -124,7 +124,7 @@ def decimal_literals(lines: list[str]) -> Iterator[tuple[int, str]]:
 def is_decimal(token: str) -> bool:
     """Distinguish float tokens from integers and nondecimal base literals."""
     return not token.startswith(("0x", "0o", "0b")) and (
-        "." in token or "e" in token.lower() or token.endswith(("f32", "f64"))
+        "." in token or re.search(r"[eE][+-]?[0-9]", token) or token.endswith(("f32", "f64"))
     )
 
 
@@ -183,7 +183,9 @@ def self_test() -> list[str]:
         "0.1; // note: cited: x",
     ]
     errors = [f"passing case rejected: {case!r}" for case in passes if check_text("x.rs", case)]
-    errors.extend(f"failing case accepted: {case!r}" for case in fails if not check_text("x.rs", case))
+    errors.extend(
+        f"failing case accepted: {case!r}" for case in fails if not check_text("x.rs", case)
+    )
     expected = "x.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     if check_text("x.rs", "\n0.3333333333333333") != [expected]:
         errors.append("literal diagnostic must name the path, line and original token")
@@ -212,7 +214,7 @@ def main() -> int:
         print("usage: check_exact_numbers.py [--self-test]", file=sys.stderr)
         return 1
     try:
-        errors = self_test() if testing else check_scope(Path())
+        errors = self_test() if testing else check_scope(Path(__file__).resolve().parent.parent)
     except OSError as error:
         print(f"check_exact_numbers: {error}", file=sys.stderr)
         return 1
