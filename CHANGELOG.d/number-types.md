@@ -1,0 +1,1 @@
+- New exact input types for the `_ratio` forms: 32-bit and 64-bit integers, `Fraction` and `(numerator, denominator)` pairs (`ExactNumber`); an integer that `f64` cannot hold is refused, not rounded.

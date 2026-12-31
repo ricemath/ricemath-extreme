@@ -34,6 +34,8 @@
 //! the uncertainty API. Transcendental math goes through `libm`, so results are the same bits on
 //! every platform.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_extreme::{gev_cdf, gev_quantile};
 //! // The 100-block return level of a GEV(loc 10, scale 2, shape 0.1) maximum.
@@ -49,6 +51,7 @@ mod error;
 mod extreme_u;
 mod float;
 mod newton;
+mod number;
 mod solve;
 mod special;
 mod types;
@@ -98,6 +101,7 @@ pub use extreme_u::{
     gpd_sf_u, gpd_variance_propagate, gpd_variance_u,
 };
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{LMoments, Params};
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
