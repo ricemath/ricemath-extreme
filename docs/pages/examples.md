@@ -43,7 +43,7 @@ print(f"mean excess above 14 mm: {excess:.4f} mm")
 ```
 
 ```text
-mean excess above 14 mm: 2.4444 mm
+mean excess above 14 mm: 2.6667 mm
 ```
 
 This estimate describes the average added rainfall after the 14 millimetre level is passed.
