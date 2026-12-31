@@ -20,6 +20,8 @@ Some events are rare but large: a flood, a storm gust, a day of heavy rain. Peop
 
 ## Install
 
+See [worked examples](docs/pages/examples.md) for planning cases with return levels and rainfall thresholds.
+
 Run this command in your project:
 
 ```sh
