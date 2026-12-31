@@ -58,7 +58,7 @@ def package_files(python_dir: Path) -> list[tuple[str, bytes]]:
         (f"{PACKAGE}/{path.name}", path.read_bytes())
         for path in sorted(package_dir.iterdir())
         if path.is_file()
-        and (path.suffix in PACKAGE_SUFFIXES or path.name == "py.typed")
+        and (path.suffix in PACKAGE_SUFFIXES or path.name in ("py.typed", "assistant.json"))
     ]
     lib_dir = package_dir / "_lib"
     if lib_dir.is_dir():

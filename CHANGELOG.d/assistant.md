@@ -1,0 +1,1 @@
+- Add an assistant catalogue for all 51 plain Python functions, executable examples, 40 natural-language search questions and installed-wheel resource checks.
