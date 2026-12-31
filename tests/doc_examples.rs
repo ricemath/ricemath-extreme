@@ -378,6 +378,7 @@ fn readme_sections_and_complete_root_function_index() {
         if export.contains("error::")
             || export.contains("extreme_u::")
             || export.contains("float::")
+            || export.contains("number::")
             || export.contains("types::")
         {
             continue;
