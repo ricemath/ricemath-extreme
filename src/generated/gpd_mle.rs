@@ -68,8 +68,8 @@ mod tests {
 
     #[test]
     fn gpd_shape_profile_interval_forms() {
-        assert_eq!(gpd_shape_profile_interval_ratio(&[1_i64, 1_i64, 1_i64], 0_i64, (96, 25), &mut [0.0; 64]), super::super::gpd_shape_profile_interval(&[1.0, 1.0, 1.0], 0.0, 3.84));
-        let big = gpd_shape_profile_interval_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64], 0_i64, (96, 25), &mut [0.0; 64]);
+        assert_eq!(gpd_shape_profile_interval_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 6_i64, 9_i64, 13_i64, 20_i64], 0_i64, (96, 25), &mut [0.0; 64]), super::super::gpd_shape_profile_interval(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0, 3.84));
+        let big = gpd_shape_profile_interval_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 6_i64, 9_i64, 13_i64, 20_i64], 0_i64, (96, 25), &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("data")));
     }
 }
