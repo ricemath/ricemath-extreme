@@ -40,6 +40,10 @@ fn r_uncertain_inputs_pass() {
         .current_dir(&root)
         .output();
     let Ok(installed) = installed else {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: R"
+        );
         eprintln!("skip: R not runnable");
         return;
     };
@@ -54,7 +58,13 @@ fn r_uncertain_inputs_pass() {
         .status();
     match status {
         Ok(s) => assert!(s.success(), "R tests failed"),
-        Err(e) => eprintln!("skip: Rscript not runnable: {e}"),
+        Err(e) => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: Rscript: {e}"
+            );
+            eprintln!("skip: Rscript not runnable: {e}");
+        }
     }
 }
 

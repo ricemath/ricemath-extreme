@@ -25,6 +25,10 @@ fn library_dir() -> Option<PathBuf> {
 /// Compile the sources with cobc and run the program with `stdin`; None when a tool is absent.
 fn build_and_run(name: &str, sources: &[&str], stdin: &str) -> Option<String> {
     if Command::new("cobc").arg("--version").output().is_err() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: cobc"
+        );
         eprintln!("cobc is absent: {name} skipped");
         return None;
     }

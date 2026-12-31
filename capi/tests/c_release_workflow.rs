@@ -185,6 +185,10 @@ fn archive_packer_is_repeatable_for_tar_and_zip() -> Result<(), Box<dyn core::er
         .arg("--version")
         .output()
     {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3: {error}"
+        );
         eprintln!("SKIP: python3 cannot start: {error}");
         return Ok(());
     }
