@@ -90,13 +90,14 @@ fn run_with_input(mut child: Child, input: &str) -> Output {
 }
 
 /// Given input and output larger than a pipe, when both are streamed, then all bytes return.
+#[cfg(unix)]
 #[test]
 fn cobol_harness_drains_output_while_writing_input() {
-    if !tool_present("cat", "--version") {
+    if !tool_present("/bin/cat", "--version") {
         return;
     }
     let input = "reference row\n".repeat(32_768);
-    let child = Command::new("cat")
+    let child = Command::new("/bin/cat")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
