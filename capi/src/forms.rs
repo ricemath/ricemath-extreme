@@ -2,11 +2,29 @@
 //! The `_ratio` and `_i64` forms of the C functions: exact input numbers.
 use super::{Fail, Fault, RM_EXTREME_NO_VALUE, RmExtremeErrorDetail, RmRatio};
 use super::{finish, not_null, run};
-use ricemath_extreme::{Fraction, gev, gpd, lmoments, moments, return_level, threshold};
+use ricemath_extreme::{
+    Error, ExactNumber, Fraction, gev, gpd, lmoments, moments, return_level, threshold,
+};
 
 impl RmRatio {
     const fn pair(self) -> (i64, i64) {
         (self.num, self.den)
+    }
+
+    fn rounded(self, name: &'static str) -> Result<(i64, i64), Fail> {
+        if self.num.checked_rem(self.den) == Some(0)
+            && self
+                .num
+                .checked_div(self.den)
+                .is_some_and(|n| n.to_f64().is_none())
+        {
+            return Err(Error::InvalidInput {
+                name,
+                reason: "the integer cannot be represented exactly as double",
+            }
+            .into());
+        }
+        Ok(self.pair())
     }
 
     fn of(value: Fraction) -> Result<Self, Fail> {
@@ -41,10 +59,10 @@ pub unsafe extern "C" fn rm_extreme_gev_return_level_ratio(
         run(&["period", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
             let value = return_level::gev_return_level_ratio(
-                period.pair(),
-                loc.pair(),
-                scale.pair(),
-                shape.pair(),
+                period.rounded("period")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
             )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
@@ -109,11 +127,11 @@ pub unsafe extern "C" fn rm_extreme_gpd_return_level_ratio(
             || {
                 not_null("out", out)?;
                 let value = return_level::gpd_return_level_ratio(
-                    period.pair(),
-                    rate.pair(),
-                    threshold.pair(),
-                    scale.pair(),
-                    shape.pair(),
+                    period.rounded("period")?,
+                    rate.rounded("rate")?,
+                    threshold.rounded("threshold")?,
+                    scale.rounded("scale")?,
+                    shape.rounded("shape")?,
                 )?;
                 // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
                 unsafe {
@@ -247,7 +265,12 @@ pub unsafe extern "C" fn rm_extreme_gev_pdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gev::gev_pdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gev::gev_pdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -307,7 +330,12 @@ pub unsafe extern "C" fn rm_extreme_gev_ln_pdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gev::gev_ln_pdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gev::gev_ln_pdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -367,7 +395,12 @@ pub unsafe extern "C" fn rm_extreme_gev_cdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gev::gev_cdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gev::gev_cdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -427,7 +460,12 @@ pub unsafe extern "C" fn rm_extreme_gev_sf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gev::gev_sf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gev::gev_sf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -487,7 +525,12 @@ pub unsafe extern "C" fn rm_extreme_gev_quantile_ratio(
     finish(
         run(&["p", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gev::gev_quantile_ratio(p.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gev::gev_quantile_ratio(
+                p.rounded("p")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -547,7 +590,12 @@ pub unsafe extern "C" fn rm_extreme_gpd_pdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gpd::gpd_pdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gpd::gpd_pdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -607,7 +655,12 @@ pub unsafe extern "C" fn rm_extreme_gpd_ln_pdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gpd::gpd_ln_pdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gpd::gpd_ln_pdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -667,7 +720,12 @@ pub unsafe extern "C" fn rm_extreme_gpd_cdf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gpd::gpd_cdf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gpd::gpd_cdf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -727,7 +785,12 @@ pub unsafe extern "C" fn rm_extreme_gpd_sf_ratio(
     finish(
         run(&["x", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gpd::gpd_sf_ratio(x.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gpd::gpd_sf_ratio(
+                x.rounded("x")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -787,7 +850,12 @@ pub unsafe extern "C" fn rm_extreme_gpd_quantile_ratio(
     finish(
         run(&["p", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = gpd::gpd_quantile_ratio(p.pair(), loc.pair(), scale.pair(), shape.pair())?;
+            let value = gpd::gpd_quantile_ratio(
+                p.rounded("p")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -846,7 +914,11 @@ pub unsafe extern "C" fn rm_extreme_gev_mean_ratio(
     finish(
         run(&["loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = moments::gev_mean_ratio(loc.pair(), scale.pair(), shape.pair())?;
+            let value = moments::gev_mean_ratio(
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -904,7 +976,11 @@ pub unsafe extern "C" fn rm_extreme_gev_variance_ratio(
     finish(
         run(&["loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
-            let value = moments::gev_variance_ratio(loc.pair(), scale.pair(), shape.pair())?;
+            let value = moments::gev_variance_ratio(
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
+            )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -1080,7 +1156,7 @@ pub unsafe extern "C" fn rm_extreme_gev_l_kurtosis_ratio(
     finish(
         run(&["shape", "out"], || {
             not_null("out", out)?;
-            let value = lmoments::gev_l_kurtosis_ratio(shape.pair())?;
+            let value = lmoments::gev_l_kurtosis_ratio(shape.rounded("shape")?)?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
                 out.write(value);
@@ -1194,10 +1270,10 @@ pub unsafe extern "C" fn rm_extreme_gev_return_period_ratio(
         run(&["level", "loc", "scale", "shape", "out"], || {
             not_null("out", out)?;
             let value = return_level::gev_return_period_ratio(
-                level.pair(),
-                loc.pair(),
-                scale.pair(),
-                shape.pair(),
+                level.rounded("level")?,
+                loc.rounded("loc")?,
+                scale.rounded("scale")?,
+                shape.rounded("shape")?,
             )?;
             // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
             unsafe {
@@ -1262,11 +1338,11 @@ pub unsafe extern "C" fn rm_extreme_gpd_return_period_ratio(
             || {
                 not_null("out", out)?;
                 let value = return_level::gpd_return_period_ratio(
-                    level.pair(),
-                    rate.pair(),
-                    threshold.pair(),
-                    scale.pair(),
-                    shape.pair(),
+                    level.rounded("level")?,
+                    rate.rounded("rate")?,
+                    threshold.rounded("threshold")?,
+                    scale.rounded("scale")?,
+                    shape.rounded("shape")?,
                 )?;
                 // SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.
                 unsafe {

@@ -106,7 +106,8 @@ def rust_function(item: dict, suffix: str) -> list[str]:
     head = f'pub unsafe extern "C" fn {item["name"]}{suffix}('
     one = head + ", ".join(params) + ") -> i32 {"
     sig = [one] if len(one) <= WIDTH else [head, *(f"    {p}," for p in params), ") -> i32 {"]
-    pass_in = [f"{a}.pair()" if suffix == "_ratio" else a for a in args]
+    conversion = "pair()" if item["exact"] else 'rounded("{name}")?'
+    pass_in = [f"{a}.{conversion.format(name=a)}" if suffix == "_ratio" else a for a in args]
     names = ", ".join(f'"{a}"' for a in (*args, "out"))
     call = f"{item['module']}::{item['core']}_ratio({', '.join(pass_in)})?"
     if len(f"        let value = {call};") > WIDTH:
@@ -145,11 +146,23 @@ def rust_text() -> str:
         "//! The `_ratio` and `_i64` forms of the C functions: exact input numbers.",
         "use super::{Fail, Fault, RM_EXTREME_NO_VALUE, RmExtremeErrorDetail, RmRatio};",
         "use super::{finish, not_null, run};",
-        "use ricemath_extreme::{Fraction, gev, gpd, lmoments, moments, return_level, threshold};",
+        "use ricemath_extreme::{Error, ExactNumber, Fraction, gev, gpd, lmoments, moments, return_level, threshold};",
         "",
         "impl RmRatio {",
         "    const fn pair(self) -> (i64, i64) {",
         "        (self.num, self.den)",
+        "    }",
+        "",
+        "    fn rounded(self, name: &'static str) -> Result<(i64, i64), Fail> {",
+        "        if self.num.checked_rem(self.den) == Some(0)",
+        "            && self.num.checked_div(self.den).is_some_and(|n| n.to_f64().is_none())",
+        "        {",
+        "            return Err(Error::InvalidInput {",
+        "                name,",
+        '                reason: "the integer cannot be represented exactly as double",',
+        "            }.into());",
+        "        }",
+        "        Ok(self.pair())",
         "    }",
         "",
         "    fn of(value: Fraction) -> Result<Self, Fail> {",
