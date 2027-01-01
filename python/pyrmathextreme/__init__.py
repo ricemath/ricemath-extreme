@@ -35,6 +35,9 @@ PanicError = _backend.PanicError
 UnknownError = _backend.UnknownError
 
 __version__: str = LIB.rm_extreme_version().decode()
+from ._number_forms import _install
+
+_public.update(_install(_public))
 globals().update(_public)
 __all__ = [
     "ExtremeError",
