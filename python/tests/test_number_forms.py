@@ -184,3 +184,29 @@ def test_plain_bits() -> None:
             assert struct.pack("d", actual) == struct.pack("d", expected), name
         else:
             assert actual == expected, name
+
+
+@pytest.mark.parametrize("name", [n for n in CASES if FORMS[n][1] != "-"])
+def test_catalogue_integer(name: str) -> None:
+    """Given integer versions of catalogue inputs, when called, then exact/plain agree."""
+    args = _args(name, int)
+    # Fractional examples may encode a positive probability or rate; keep those as ratios.
+    if any(Fraction(v).denominator != 1 for v in _example(name)):
+        args = _args(name, Fraction)
+    actual = getattr(rx, name)(*args)
+    if ROWS[name]["ratio"] == "exact":
+        variables = dict(zip(inspect.signature(getattr(rx, name)).parameters, args, strict=True))
+        assert actual == _expression(ast.parse(ROWS[name]["formula"], mode="eval").body, variables)
+    else:
+        assert actual == PUBLIC[name](*(float(v) for v in args))
+
+
+def test_float32_arrays_and_overflow() -> None:
+    """Given numpy arrays and overflowing f32 results, when called, then f32 rules apply."""
+    np = pytest.importorskip("numpy")
+    data = np.array([0, 1, 2, 3, 4], dtype=np.float32)
+    assert rx.sample_l_moments(data) == PUBLIC["sample_l_moments_f32"](data)
+    with pytest.raises(rx.ExtremeError):
+        rx.gpd_mean(np.float32(0), np.float32(2.0**127), np.float32(0.75))
+    with pytest.raises(rx.ExtremeError):
+        rx.gpd_mean(np.float32(0), np.float32(float("inf")), np.float32(0))
