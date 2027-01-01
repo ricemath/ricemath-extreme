@@ -3,6 +3,7 @@
 //! The first-order rule is `s^2 = sum (df/dx_i s_i)^2` for independent inputs.
 //! Both sides and two step widths must agree; domain edges use one side.
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
+#[cfg(not(feature = "std"))]
 use crate::float::Float;
 
 /// Largest relative step.
@@ -101,4 +102,17 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
         }
     }
     if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+}
+
+/// Copy caller observations into the caller's workspace without allocation.
+pub(crate) fn sample<'a>(data: &[crate::uncertain::Measured<f64>], work: &'a mut [f64]) -> Result<&'a [f64], crate::uncertain::UncertainError> {
+    let out = work.get_mut(..data.len()).ok_or(crate::error::invalid("work", "must hold every observation"))?;
+    for (slot, measured) in out.iter_mut().zip(data) { *slot = measured.value(); }
+    Ok(out)
+}
+
+/// Construct a result, rejecting overflow in the propagated standard deviation.
+pub(crate) fn finish(value: f64, std_dev: f64, warning: Option<Warning>) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    if !std_dev.is_finite() { return Err(NO_SLOPE.into()); }
+    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
 }

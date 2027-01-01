@@ -456,3 +456,52 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 #[path = "generated/threshold.rs"]
 mod forms;
 pub use forms::*;
+
+
+/// Independent-input uncertainty of [`mean_excess`].
+///
+/// # Usage
+/// Pass measured data and threshold and a workspace of at least `data.len()` numbers.
+/// Within a fixed exceedance set, each contributing observation has slope `1/count`
+/// and the threshold has slope `-1`. A measured value on the threshold has no slope.
+/// Range and units: as the plain mean; standard deviation is in the data unit.
+/// Precision: f64 analytic first-order propagation for independent inputs.
+/// Provenance: differentiation of the sample mean definition.
+/// # Errors
+/// Plain errors, a short workspace, or `Unavailable` at a measured classification boundary.
+/// # Examples
+/// ```
+/// use ricemath_extreme::{threshold::mean_excess_u, uncertain::Measured};
+/// let m = |v| Measured::new(v, 0.01).unwrap();
+/// let r = mean_excess_u(&[m(1.0), m(2.0)], m(0.0), &mut [0.0; 2]).unwrap();
+/// assert_eq!(r.value, 1.5);
+/// ```
+/// # See also
+/// [`mean_excess`] for the strict exceedance rule.
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#mean_excess_u`
+/// <!-- end references -->
+pub fn mean_excess_u(
+    data: &[crate::uncertain::Measured<f64>],
+    threshold: crate::uncertain::Measured<f64>,
+    work: &mut [f64],
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
+    let sample = crate::numeric_slope::sample(data, work)?;
+    let value = mean_excess(sample, threshold.value())?;
+    let mut count = 0.0;
+    let mut sd = 0.0;
+    let mut warning = None;
+    for x in data {
+        let gap = x.value() - threshold.value();
+        if gap.abs() <= 0.0 && (x.std_dev() > 0.0 || threshold.std_dev() > 0.0) {
+            return Err(UncertainError::Unavailable(Unavailable { reason: "an uncertain observation is on the threshold" }));
+        }
+        if gap.abs() <= 2.0 * libm::hypot(x.std_dev(), threshold.std_dev()) && (x.std_dev() > 0.0 || threshold.std_dev() > 0.0) {
+            warning = Some(Warning { kind: WarningKind::NearLimit, input: "data" });
+        }
+        if gap > 0.0 { count += 1.0; sd = libm::hypot(sd, x.std_dev()); }
+    }
+    crate::numeric_slope::finish(value, libm::hypot(sd / count, threshold.std_dev()), warning)
+}
