@@ -2224,6 +2224,16 @@ If your class has a `covariance(other)` method, two results from the same inputs
 A result near a limit gives a `NearLimitWarning`. A bad `std_dev` raises `InvalidInputError`.
 Sample arrays do not accept uncertain values.
 
+### Measured sample forms available in Rust
+
+| Rust function | Reason |
+|---|---|
+| `gev_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gpd_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gev_r_largest_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `point_process_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `mean_excess_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+
 ## Errors
 
 All library errors are subclasses of `ExtremeError`.

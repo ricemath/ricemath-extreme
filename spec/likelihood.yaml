@@ -33,3 +33,6 @@ validation:
     what: "equals the sum of the seed's gev_ln_pdf over the data; does not depend on the order of the data; continuity at shape 0"
     test: tests/likelihood.rs
 types: [f32, f64]
+
+uncertain_forms: [gev_log_likelihood_u, gpd_log_likelihood_u]
+uncertain_test: tests/uncertain_rest.rs
