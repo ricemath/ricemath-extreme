@@ -567,7 +567,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    checked = f.result.endswith(", Error>")
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
@@ -687,9 +687,9 @@ def modules() -> list[str]:
         for p in sorted((ROOT / "src").rglob("*.rs"))
     ]
     skip = {"lib", "number"}
-    return [
+    return sorted(
         m for m in found if m not in skip and "generated/" not in m and read_module(m)
-    ]
+    )
 
 
 def joined(listed: list[str]) -> str:
@@ -717,7 +717,23 @@ def check(*, complete: bool) -> None:
             name = path.relative_to(ROOT).as_posix()
             current = path.read_text(encoding="utf-8") if path.is_file() else ""
             if current != text:
-                bad.append(f"{name}: is old; run tools/gen_number_forms.py --write {m}")
+                added = []
+                if path.suffix == ".tsv":
+                    current_names = {
+                        line.split("\t", 1)[0]
+                        for line in current.splitlines()[1:]
+                        if line and not line.startswith("#")
+                    }
+                    added = sorted(
+                        line.split("\t", 1)[0]
+                        for line in text.splitlines()[1:]
+                        if line and not line.startswith("#")
+                        and line.split("\t", 1)[0] not in current_names
+                    )
+                detail = f"; new functions: {', '.join(added)}" if added else ""
+                bad.append(
+                    f"{name}: is old{detail}; run tools/gen_number_forms.py --write {m}"
+                )
             if path.suffix == ".tsv":
                 cells = [
                     line.split("\t")

@@ -96,6 +96,8 @@ The answer is 21.6820 in the unit of your data. A yearly maximum passes this lev
 - **Check a fit.** Compare the L-moments of the curve ([gev_l_moments](#gev_l_moments), [gpd_l_moments](#gpd_l_moments)) with the L-moments of your data. For a GPD, compare [gpd_mean_excess](#gpd_mean_excess) with [mean_excess](#mean_excess).
 - **Use instead of:** [gev_return_level](#gev_return_level) instead of [gev_quantile](#gev_quantile) when you think in return periods and not in probabilities. [gev_sf](#gev_sf) instead of `1 - gev_cdf` for very small chances.
 
+Each function has a plain `f64` form; for example, `gpd_mean(10.0, 2.0, 0.5)` returns `14.0`. A function with a native generic number type also accepts `f32`; `gpd_mean(10.0_f32, 2.0, 0.5)` returns `14.0_f32`. The `_u` form takes measured numbers, and the `_ratio` form takes integers and exact ratios. A ratio result is exact when the list says `exact`; otherwise the function gives the plain result after one rounding to `f64`. A 64-bit integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the complete list.
+
 ## Numbers with an uncertainty
 
 The plain functions take plain numbers. Each function below that has an uncertain form says so in its **Uncertain form** line. How to use it is in [the guide](https://github.com/ricemath/ricemath-extreme/blob/main/docs/guide/numbers-with-an-uncertainty.md).

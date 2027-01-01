@@ -25,7 +25,7 @@ include = [
     "!/tests/matlab_measured.rs", "!/tests/matlab_page.rs", "!/tests/no_committed_output.rs",
     "!/tests/perl_measured.rs", "!/tests/python_uncertain.rs", "!/tests/r_uncertain.rs",
     "!/tests/uncertainty_guide.rs", "!/tests/workflow_files.rs", "!/tests/sdist_build_script.rs",
-    "!/tests/tool_present/**", "!/tests/sverif/**", "!/tests/neon_gate.mjs",
+    "!/tests/sverif/**", "!/tests/neon_gate.mjs",
 ]
 # Oracle generation and worker records are not needed to build or test the crate archive.
 exclude = ["/tools/oracle/**", "/docs/worker-notes/**"]

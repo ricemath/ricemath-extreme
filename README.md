@@ -1383,11 +1383,12 @@ The caller selects the threshold. Mean excess is only a diagnostic.
 
 ## Number types
 
-Each function takes `f32` or `f64`. The type `T` of all number inputs of one call must be the same.
-Use a suffix such as `100.0_f32` or `100.0_f64` to select the number type.
-The sealed `Float` trait allows only these two types. The result has the same type as the inputs.
-`Params<T>` and `LMoments<T>` hold numbers of the type `T`.
-A `f32` result has less precision than an `f64` result. Choose `f64` when you do not know which type to use.
+The plain function `gpd_mean` takes `f64` inputs; `gpd_mean(10.0, 2.0, 0.5)` returns `14.0`.
+Its generic Rust form also accepts `f32`: `gpd_mean(10.0_f32, 2.0, 0.5)` returns `14.0_f32`.
+The `_u` form takes measured numbers: `gpd_mean_u(m(10.0, 0.0), m(2.0, 0.0), m(0.5, 0.0))` has value `14.0`.
+The `_ratio` form takes integers and exact ratios: `gpd_mean_ratio(10, 2, (1, 2))` returns exact `14/1`.
+Generated `_f32` forms calculate in `f64` and round once. A ratio result is exact when its list says `exact`; otherwise it gives the plain function result after one rounding to `f64`.
+A 64-bit integer that `f64` cannot hold is an error. See `docs/number-forms.tsv` for the complete form list.
 
 ## Accuracy
 
