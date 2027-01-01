@@ -1,1 +1,2 @@
 - Keep Java header coverage strict while excluding paired C ratio and integer forms, with their reason on the Java page; retain coverage for unpaired names and every other C declaration.
+- Account for paired C ratio and integer forms in C# header coverage, with documented exclusions and checks for unpaired and unknown names.
