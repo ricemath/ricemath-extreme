@@ -1,1 +1,5 @@
-- Add independent-input measured forms for the four sample log-likelihoods and mean excess, and record exclusions for fits, covariance calculations, derivative helpers and extremal-index classification.
+- Add `gev_log_likelihood_u` for independent measured samples and shared GEV parameters.
+- Add `gpd_log_likelihood_u` for independent measured samples and shared GPD parameters.
+- Add `gev_r_largest_log_likelihood_u` for independent measured block observations and shared parameters.
+- Add `point_process_log_likelihood_u` for independent measured exceedances and shared parameters.
+- Add `mean_excess_u` with analytic slopes and threshold-boundary checks; record uncertainty exclusions for fits, covariance calculations, derivative helpers and extremal-index classification.

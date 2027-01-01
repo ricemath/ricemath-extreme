@@ -2015,6 +2015,17 @@ bad std_dev: kind=7 field=std_dev
 
 The last form is the lower-level one. `rm_extreme_gev_quantile_propagate` takes plain arrays of values and deviations, an optional row-major `correlation` matrix (NULL means no link between inputs) and an optional `out_grad` with one row for each output and one column for each input. The output pointers are `rm_measured_out`, as for the `_u` call, and the `note` rules are the same.
 
+## Measured sample forms available in Rust
+
+| Rust function | Reason |
+|---|---|
+| `gev_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gpd_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gev_r_largest_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `point_process_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `mean_excess_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
