@@ -241,7 +241,7 @@ pub fn point_process_log_likelihood_u(
 /// Within a fixed exceedance set, each contributing observation has slope `1/count`
 /// and the threshold has slope `-1`. A measured value on the threshold has no slope.
 /// Range and units: as the plain mean; standard deviation is in the data unit.
-/// Precision: f64 analytic first-order propagation for independent inputs.
+/// Precision: f64; analytic first-order propagation for independent inputs.
 /// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
 /// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the sample mean definition.
