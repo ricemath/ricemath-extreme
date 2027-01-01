@@ -72,10 +72,6 @@ fn observation_slope(x: f64, loc: f64, scale: f64, shape: f64, last: bool) -> f6
 /// <!-- end references -->
 /// # See also
 /// [`gev_log_likelihood`] for support, data ordering and parameter units.
-/// # References
-/// - No outside source: kind derived.
-/// - Method: `docs/methods/uncertain-rest.md#gev_log_likelihood_u`
-/// <!-- end references -->
 pub fn gev_log_likelihood_u(
     data: &[Measured<f64>],
     loc: Measured<f64>,
@@ -118,10 +114,6 @@ pub fn gev_log_likelihood_u(
 /// <!-- end references -->
 /// # See also
 /// [`gpd_log_likelihood`] for support, data ordering and parameter units.
-/// # References
-/// - No outside source: kind derived.
-/// - Method: `docs/methods/uncertain-rest.md#gpd_log_likelihood_u`
-/// <!-- end references -->
 pub fn gpd_log_likelihood_u(
     data: &[Measured<f64>],
     threshold: Measured<f64>,
@@ -164,10 +156,6 @@ pub fn gpd_log_likelihood_u(
 /// <!-- end references -->
 /// # See also
 /// [`gev_r_largest_log_likelihood`] for support, data ordering and parameter units.
-/// # References
-/// - No outside source: kind derived.
-/// - Method: `docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u`
-/// <!-- end references -->
 pub fn gev_r_largest_log_likelihood_u(
     data: &[Measured<f64>],
     r: usize,
@@ -219,10 +207,6 @@ pub fn gev_r_largest_log_likelihood_u(
 /// <!-- end references -->
 /// # See also
 /// [`point_process_log_likelihood`] for support, data ordering and parameter units.
-/// # References
-/// - No outside source: kind derived.
-/// - Method: `docs/methods/uncertain-rest.md#point_process_log_likelihood_u`
-/// <!-- end references -->
 pub fn point_process_log_likelihood_u(
     data: &[Measured<f64>],
     threshold: Measured<f64>,
@@ -267,10 +251,6 @@ pub fn point_process_log_likelihood_u(
 /// <!-- end references -->
 /// # See also
 /// [`mean_excess`] for the strict exceedance rule.
-/// # References
-/// - No outside source: kind derived.
-/// - Method: `docs/methods/uncertain-rest.md#mean_excess_u`
-/// <!-- end references -->
 pub fn mean_excess_u(
     data: &[Measured<f64>],
     threshold: Measured<f64>,

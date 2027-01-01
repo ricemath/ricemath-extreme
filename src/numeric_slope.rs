@@ -2,7 +2,6 @@
 //!
 //! The first-order rule is `s^2 = sum (df/dx_i s_i)^2` for independent inputs.
 //! Both sides and two step widths must agree; domain edges use one side.
-#[cfg(not(feature = "std"))]
 use crate::float::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
@@ -16,7 +15,7 @@ const NO_SLOPE: UncertainError = UncertainError::Unavailable(Unavailable {
 
 /// Rounding noise of a difference quotient.
 fn noise(h: f64, values: [f64; 3]) -> f64 {
-    let largest = values.iter().fold(0.0_f64, |a, v| a.max(v.abs()));
+    let largest = values.iter().fold(0.0_f64, |a, v| a.max(Float::abs(*v)));
     256.0 * f64::EPSILON * largest / h
 }
 
@@ -144,14 +143,12 @@ pub(crate) fn finish(
 #[cfg(test)]
 mod tests {
     use super::{slope, std_devs};
-    #[cfg(not(feature = "std"))]
-    use crate::float::Float;
 
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
             assert!(
-                (a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0),
+                libm::fabs(a.unwrap() - b) <= 1e-8 * libm::fabs(b).max(1.0),
                 "{a:?} {b}"
             );
         };
@@ -162,20 +159,20 @@ mod tests {
             slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
             3.0,
         );
-        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+        near(slope(&|x: f64| Some(libm::fabs(x - 1.0)), 1.0001, 0.1), 1.0);
     }
 
     #[test]
     fn an_edge_of_the_domain_uses_one_side() {
         let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
-        assert!((s - 1.0).abs() < 1e-7);
+        assert!(libm::fabs(s - 1.0) < 1e-7);
         let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
-        assert!((s - 4.0).abs() < 1e-7);
+        assert!(libm::fabs(s - 4.0) < 1e-7);
     }
 
     #[test]
     fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
-        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
+        assert_eq!(slope(&|x: f64| Some(libm::fabs(x)), 0.0, 0.1), None);
         assert_eq!(
             slope(
                 &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
@@ -198,11 +195,11 @@ mod tests {
     fn exact_inputs_are_skipped_and_near_domain_edges_warn() {
         let f = |x: &[f64; 1]| (x[0] >= 0.0).then_some([x[0], x[0] * x[0]]);
         let (sd, warning) = std_devs(f, &["x"], &[1.0], &[1.0]).unwrap();
-        assert!((sd[0] - 1.0).abs() < 1e-8);
-        assert!((sd[1] - 2.0).abs() < 1e-8);
+        assert!(libm::fabs(sd[0] - 1.0) < 1e-8);
+        assert!(libm::fabs(sd[1] - 2.0) < 1e-8);
         assert!(warning.is_some());
         let (sd, warning) = std_devs(|_: &[f64; 1]| Some([0.0]), &["x"], &[0.0], &[0.0]).unwrap();
-        assert!(sd[0].abs() <= 0.0);
+        assert!(libm::fabs(sd[0]) <= 0.0);
         assert!(warning.is_none());
     }
 }

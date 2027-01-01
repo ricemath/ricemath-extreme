@@ -35,6 +35,60 @@ the `_f32` suffix selects f32, and error/version functions are helpers.
 | `trait:Float:ln_gamma` | out: arithmetic/conversion helper | See Float documentation. | not applicable |
 | `trait:Float:is_nan` | out: arithmetic/conversion helper | See Float documentation. | not applicable |
 | `trait:Float:is_finite` | out: arithmetic/conversion helper | See Float documentation. | not applicable |
+| `rust:src/generated/batch.rs:gpd_mean_batch_ratio` | out: batch arrays | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/batch.rs:gpd_variance_batch_ratio` | out: batch arrays | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/batch.rs:gpd_mean_excess_batch_ratio` | out: batch arrays | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/gev.rs:gev_pdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gev.rs:gev_ln_pdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gev.rs:gev_cdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gev.rs:gev_sf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gev.rs:gev_quantile_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gev_mle.rs:gev_fit_mle_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/gpd.rs:gpd_pdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gpd.rs:gpd_ln_pdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gpd.rs:gpd_cdf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gpd.rs:gpd_sf_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gpd.rs:gpd_quantile_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/gpd_mle.rs:gpd_fit_mle_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/gpd_mle.rs:gpd_profile_log_likelihood_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/gpd_mle.rs:gpd_shape_profile_interval_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gev_log_likelihood_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gpd_log_likelihood_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gev_r_largest_log_likelihood_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:point_process_log_likelihood_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gev_score_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gev_observed_information_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gpd_score_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/likelihood.rs:gpd_observed_information_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/lmoments.rs:gev_l_moments_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/lmoments.rs:gpd_l_moments_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/lmoments.rs:gev_l_kurtosis_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/lmoments.rs:gpd_l_kurtosis_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/moments.rs:gev_mean_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/moments.rs:gev_variance_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/moments.rs:gpd_mean_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/moments.rs:gpd_variance_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/pwm_fit.rs:gev_fit_pwm_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/pwm_fit.rs:gpd_fit_pwm_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/return_level.rs:gev_return_level_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gpd_return_level_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gev_return_level_gradient_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gev_return_level_variance_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/return_level.rs:gpd_return_level_gradient_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gpd_return_level_variance_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/return_level.rs:gev_return_period_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gpd_return_period_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/return_level.rs:gev_return_level_interval_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/return_level.rs:gpd_return_level_interval_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/sample.rs:sample_l_moments_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:runs_cluster_count_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:runs_extremal_index_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:intervals_extremal_index_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:mean_excess_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:gpd_mean_excess_ratio` | out: kernel selection helper | not applicable | not applicable |
+| `rust:src/generated/threshold.rs:hill_estimator_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:moment_estimator_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/generated/threshold.rs:pickands_estimator_ratio` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/gev.rs:gev_pdf` | in scope | finite inputs; scale > 0; x any finite value | Z, S |
 | `rust:src/gev.rs:gev_ln_pdf` | in scope | finite inputs; scale > 0; x any finite value | Z, S |
 | `rust:src/gev.rs:gev_cdf` | in scope | finite inputs; scale > 0; x any finite value | Z, S |
@@ -67,6 +121,11 @@ the `_f32` suffix selects f32, and error/version functions are helpers.
 | `rust:src/moments.rs:gpd_variance` | in scope | finite inputs; scale > 0; shape < 1/2 | M: shape < 1/2 |
 | `rust:src/pwm_fit.rs:gev_fit_pwm` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/pwm_fit.rs:gpd_fit_pwm` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gev_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gpd_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gev_r_largest_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:point_process_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:mean_excess_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/return_level.rs:gev_return_level` | in scope | finite inputs; scale > 0; period > 1 | Z, R |
 | `rust:src/return_level.rs:gpd_return_level` | in scope | finite inputs; scale > 0; period > 0; 0 < rate <= 1; period*rate >= 1 | Z, R |
 | `rust:src/return_level.rs:gev_return_level_gradient` | in scope | finite inputs; scale > 0; period > 1 | Z, R, H (each gradient component) |
@@ -271,10 +330,3 @@ The bit snapshot generator is separate from this mathematical audit.
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
-
-## Go
-
-Go has a `U` function and a `Propagate` function for every function of the C header that has an
-uncertainty form (the `_f32` form counts with its f64 form). `tests/go_uncertainty_coverage.rs`
-reads the header and `go/` at run time, runs in the gate, and fails when one is missing. Its list
-of functions that cannot have a Go form is empty.
