@@ -9,3 +9,5 @@ Split test helpers to satisfy lint complexity limits; added generated route-S ma
 Generated 100 derivative/density rows; route map regenerated. Exhaustive extreme finite-position numerical/error classification remains outside completed evidence.
 Pairwise tests exposed GPD PWM/MLE/profile validation of threshold before invalid data. Reordered checks to signature order; numerical algorithms unchanged.
 Focused SVERIF and affected fitting tests pass; documentation now separates repaired protocols from remaining finite-extreme classification work.
+Final checks include generator reproducibility, Rust no_std SVERIF, C replay, spec/fixture integrity and lint. Remaining implementation work: exhaustive independent finite-extreme classification (D3.2/D3.22); upstream inventory needs authorized documentation. Full gate deferred as instructed.
+Final: 27 SVERIF tests pass in std and no_std; focused fit/documentation/mutation suites, lint, spec/fixture checks and byte-identical protocol regeneration pass. Original follow-up task definitions preserved; repair record appended. D3.2/D3.22 require continuation; whole gate remains factory work.
