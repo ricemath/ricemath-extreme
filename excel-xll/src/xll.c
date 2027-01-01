@@ -165,6 +165,7 @@ static XLOPER12 *finish_u(int32_t status, const rm_measured_out *o, size_t rows,
 #include "udf_u_list.h"
 #undef UDFU
 static const struct { const char *symbol; const char *id; const char *help; const char *types; const char *names; } registrations[] = {
+    {"xll_version", "EXTREME.VERSION", "Linked C library version as text.", "Q$", ""},
 #define UDF(name, id, shape, help) {"xll_" #name, "EXTREME." #id, help, types_##shape, names_##shape},
 #include "udf_list.h"
 #undef UDF
@@ -180,6 +181,15 @@ static int string(XLOPER12 *out, XCHAR *buffer, const char *text) {
     out->xltype = xltypeStr;
     out->val.str = buffer;
     return 1;
+}
+__declspec(dllexport) XLOPER12 *__stdcall xll_version(void);
+XLOPER12 *__stdcall xll_version(void) {
+    static _Thread_local XCHAR version[256];
+    if (string(&result, version, rm_extreme_version()) == 0) {
+        result.xltype = xltypeErr;
+        result.val.err = xlerrValue;
+    }
+    return &result;
 }
 static int register_row(Excel12v excel, XLOPER12 *module, size_t i) {
     XLOPER12 values[14] = {0};

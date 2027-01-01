@@ -150,4 +150,3 @@ point_process_log_likelihood_f32
 runs_cluster_count_f32
 runs_extremal_index_f32
 sample_l_moments_f32
-version
