@@ -6,11 +6,11 @@ fn replay<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/protocol_points.tsv").unwrap();
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().skip(2) {
-        let f: Vec<_> = line.split(t).collect();
+        let f: Vec<_> = line.split('\t').collect();
         if f[0] != kind {
             continue;
         }
-        let nums = |s: &str| s.split(,).filter_map(|v| v.parse::<f64>().ok()).collect::<Vec<_>>();
+        let nums = |s: &str| s.split(',').filter_map(|v| v.parse::<f64>().ok()).collect::<Vec<_>>();
         let d = nums(f[3]).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let args = nums(&f[4..9].join(","));
         let a = core::array::from_fn(|i| T::from_f64(args.get(i).copied().unwrap_or(f64::NAN)));
@@ -41,11 +41,11 @@ fn fits<T: Float>(kind: &str) {
     let text = include_str!("generated/fresh_points.tsv");
     let mut count = 0;
     for line in text.lines().skip(2) {
-        let f: Vec<_> = line.split(t).collect();
+        let f: Vec<_> = line.split('\t').collect();
         if f[0] != kind || !matches!(f[1], "gev_fit_mle" | "gpd_fit_mle") {
             continue;
         }
-        let d: Vec<T> = f[2].split(,).map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let d: Vec<T> = f[2].split(',').map(|s| T::from_f64(s.parse().unwrap())).collect();
         let gev = f[1] == "gev_fit_mle";
         let fit = if gev { gev_fit_mle(&d) } else { gpd_fit_mle(&d, T::ZERO) }.unwrap();
         assert!(fit.scale > T::ZERO);
@@ -57,8 +57,9 @@ fn fits<T: Float>(kind: &str) {
         } else {
             gpd_score(&d, fit.loc, fit.scale, fit.shape).unwrap().to_vec()
         };
-        // Newton stops on a caller-type sqrt(eps) step. Check the dimensionless score,
-        // normalized by sample size, with the same 32-step stopping allowance.
+        // Check dimensionless score per observation. sqrt(eps) allows for loss of
+        // half the significant bits in numerical optimization and summation;
+        // 32 accounts for the score evaluation and stopping-step conditioning.
         let n = T::from_f64(f64::from(u32::try_from(d.len()).unwrap()));
         let tol = T::from_f64(32.0) * T::EPSILON.sqrt();
         for (i, s) in score.iter().enumerate() {
