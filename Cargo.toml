@@ -17,6 +17,7 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/fixtures.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_standard.rs", "!/tests/oracle_density.rs", "!/tests/reexports.rs",
     "!/tests/sverif.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/uncertain_rest_index.rs",
     # Tests that read a file outside the package or start another program (python3, node, git, a
     # compiler, R), with the support files that only these tests use.
     "!/tests/ada_uncertainty_coverage.rs", "!/tests/bibliography.rs",
