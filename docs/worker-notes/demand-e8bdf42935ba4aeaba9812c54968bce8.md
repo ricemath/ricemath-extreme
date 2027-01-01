@@ -6,3 +6,4 @@ mw-test affected selection used pytest collection on Rust; reran with --full. Co
 Independent generator evaluates O/S switch agreement and support integrals; focused Rust run now exercises the new protocol.
 Added pairwise scalar/data error-order witnesses; MLE score, support, PWM likelihood, affine and permutation checks pass in both widths.
 Split test helpers to satisfy lint complexity limits; added generated route-S map coverage for all derivative components.
+Generated 100 derivative/density rows; route map regenerated. Exhaustive extreme finite-position numerical/error classification remains outside completed evidence.
