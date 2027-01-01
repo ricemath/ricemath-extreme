@@ -1,0 +1,1 @@
+- Add the Excel XLL worksheet function `EXTREME.VERSION()` with registration and C version comparison tests.
