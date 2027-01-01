@@ -82,13 +82,19 @@ def density(dtype: type) -> list[str]:
         for shape in (-0.25, 0.0, 0.25):
             a = [float(dtype(v)) for v in (1.125, 2.75, shape)]
             loc, scale, xi = map(mp.mpf, a)
-            lower = loc if family == "gpd" else (loc - scale / xi if xi > 0 else -mp.inf)
-            upper = loc - scale / xi if xi < 0 else mp.inf
             x = loc + scale / 2
-            def pdf(t: object, family: str = family, a: list = a) -> object:
-                return distribution(family, t, a)[0]
-            left = mp.quad(pdf, [lower, loc, x] if lower < loc else [lower, x])
-            right = mp.quad(pdf, [x, upper])
+            def transformed(t: object, family: str = family, a: list = a) -> object:
+                # t=exp(-L), x=loc+scale*(t**(-xi)-1)/xi.
+                # This maps the GEV support to (infinity,0), the GPD support to (1,0),
+                # avoiding nested exponentials at the infinite GEV lower endpoint.
+                mu, sigma, shape = map(mp.mpf, a)
+                observation = mu + sigma * (-mp.log(t) if shape == 0 else
+                                             mp.expm1(-shape * mp.log(t)) / shape)
+                jacobian = sigma * t**(-shape - 1)
+                return distribution(family, observation, a)[0] * jacobian
+            tx = mp.exp(-mp.mpf("0.5")) if xi == 0 else (1 + xi / 2)**(-1 / xi)
+            left = mp.quad(transformed, [tx, 1 if family == "gpd" else mp.inf])
+            right = mp.quad(transformed, [0, tx])
             # Independent quadrature must retain 45 digits, well below a binary64 ulp.
             if abs(left + right - 1) > mp.mpf(10)**-45:
                 message = f"{family} density normalization failed at shape {xi}"
