@@ -1,5 +1,10 @@
 # Release verification
 
+Current recheck: 2027-01-01, base `99349b1f22eb6356da3ce316fe949cd0ad34608a`.
+The latest statement table and finding dispositions at the end supersede historical
+results below. Grade B remains provisional while the focused checks are rerun;
+the full gate is reserved for factory verification in this session.
+
 F2: all 51 functions now link the shared caller-type/coefficient rule and give units, spec provenance and compiling examples in both widths. `tests/doc_examples.rs` checks these and the reconciled scope ledger in `docs/sverif/expansion.md`; PLAN remains historical.
 
 | Evidence route | Replay location and limit |
