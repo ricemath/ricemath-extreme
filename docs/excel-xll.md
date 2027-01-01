@@ -44,6 +44,7 @@ The library performs no unit conversion. Inputs must be finite.
 
 | Excel name | Arguments with units | C function |
 |---|---|---|
+| `EXTREME.VERSION` | none; returns version text | `rm_extreme_version` |
 | `EXTREME.SAMPLE_L_MOMENTS` | data (U range) | `rm_extreme_sample_l_moments` |
 | `EXTREME.GEV_FIT_PWM` | data (U range) | `rm_extreme_gev_fit_pwm` |
 | `EXTREME.GPD_FIT_PWM` | data (U range), threshold (U) | `rm_extreme_gpd_fit_pwm` |
