@@ -37,11 +37,11 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### gev_l_kurtosis
 
-**In plain words:** Gives a measure of how heavy the tails of a fitted curve are for the largest readings from fixed time spans. Use it alongside a measure of unevenness to check a curve fitted to yearly flood peaks.
+**In plain words:** Gives a measure of how much extreme readings stand out in a fitted curve for the largest readings from fixed time spans. Use it alongside a measure of unevenness to check a curve fitted to yearly flood peaks.
 
 ### gpd_l_kurtosis
 
-**In plain words:** Gives a measure of how heavy the upper tail of a fitted curve is for readings above a chosen cutoff. Use it alongside a measure of unevenness to check a description of high river readings.
+**In plain words:** Gives a measure of how much the highest readings stand out in a fitted curve for readings above a chosen cutoff. Use it alongside a measure of unevenness to check a description of high river readings.
 
 ### gev_return_level_gradient
 

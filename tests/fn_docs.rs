@@ -143,3 +143,102 @@ fn generated_forms_inherit_docs_but_handwritten_suffixes_stay_checked() -> io::R
     assert!(!report.contains("generated_ratio"), "{report}");
     Ok(())
 }
+
+#[test]
+fn given_function_pages_when_plain_words_checked_then_no_faults() -> io::Result<()> {
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_plain_words.py"])
+        .current_dir(ROOT)
+        .output()?;
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&out.stdout).contains("check_plain_words: ok,"));
+    Ok(())
+}
+
+#[test]
+fn given_part_one_when_read_then_each_function_has_short_plain_text() -> io::Result<()> {
+    let text = std::fs::read_to_string(Path::new(ROOT).join("docs/pages/plain-words/part-1.md"))?;
+    let expected = [
+        "gpd_profile_log_likelihood",
+        "gpd_shape_profile_interval",
+        "gev_r_largest_log_likelihood",
+        "point_process_log_likelihood",
+        "gev_score",
+        "gev_observed_information",
+        "gpd_score",
+        "gpd_observed_information",
+        "gev_l_kurtosis",
+        "gpd_l_kurtosis",
+        "gev_return_level_gradient",
+        "gev_return_level_variance",
+        "gpd_return_level_gradient",
+        "gpd_return_level_variance",
+        "gev_return_period",
+        "gpd_return_period",
+        "gev_return_level_interval",
+        "gpd_return_level_interval",
+        "runs_cluster_count",
+        "runs_extremal_index",
+        "intervals_extremal_index",
+        "hill_estimator",
+        "moment_estimator",
+        "pickands_estimator",
+    ];
+    let mut names = std::collections::BTreeSet::new();
+    let mut paragraphs = std::collections::BTreeSet::new();
+    for section in text.split("\n### ").skip(1) {
+        let (name, body) = section.split_once(n).ok_or_else(|| io::Error::other("no body"))?;
+        assert!(names.insert(name), "repeated section: {name}");
+        let paragraph = body
+            .trim()
+            .strip_prefix("**In plain words:** ")
+            .ok_or_else(|| io::Error::other("missing plain words label"))?;
+        assert!(!paragraph.contains(n), "multiple paragraphs: {name}");
+        assert!(paragraph.split_whitespace().count() <= 45, "too long: {name}");
+        assert!((1..=3).contains(&paragraph.matches(.).count()), "sentences: {name}");
+        assert!(
+            ["Tells ", "Gives ", "Finds ", "Counts ", "Answers "]
+                .iter()
+                .any(|verb| paragraph.starts_with(verb)),
+            "opening verb: {name}"
+        );
+        assert!(paragraph.contains(". Use it "), "missing use: {name}");
+        assert!(
+            paragraph
+                .chars()
+                .all(|c| c.is_ascii_alphabetic() || " ,.;".contains(c)),
+            "number or symbol: {name}"
+        );
+        assert!(paragraphs.insert(paragraph), "repeated text: {name}");
+    }
+    for name in expected {
+        assert!(names.contains(name), "missing section: {name}");
+    }
+    Ok(())
+}
+
+#[test]
+fn given_plain_words_gate_step_when_sourced_then_checker_passes() -> io::Result<()> {
+    let gate = std::fs::read_to_string(Path::new(ROOT).join("tools/gate.sh"))?;
+    assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
+    assert!(gate.contains("(. \"./$part\")"));
+    let out = Command::new("bash")
+        .args([
+            "-euc",
+            "step() { :; }; . tools/gate.d/96-plain-words.sh",
+        ])
+        .current_dir(ROOT)
+        .output()?;
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&out.stdout).contains("check_plain_words: ok,"));
+    Ok(())
+}
