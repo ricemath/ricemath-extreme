@@ -5,9 +5,9 @@ use core::ffi::c_char;
 mod forms;
 mod uncertain;
 mod uncertain_calls;
+pub use forms::*;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
 use ricemath_extreme::{gev_mle, gpd_mle, likelihood, pwm_fit, return_level, sample, threshold};
-pub use forms::*;
 pub use uncertain::*;
 pub use uncertain_calls::*;
 // The core functions return errors and do not panic; a static library is the last Rust artifact of a firmware image, so it must hold the handler; firmware links one Rust static library only.
