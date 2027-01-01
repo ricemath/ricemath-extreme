@@ -176,7 +176,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -218,6 +222,29 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def check_short(text: str, selected: set[str]) -> list[str]:
+    """Check that scoping preserves needed steps and produces a valid shell program."""
+    short, left_out = shorten(text, selected)
+    checks = (
+        (not valid(short), "the shell cannot read the shorter gate"),
+        (any(language(title) in selected for title in left_out), "its own step is left out"),
+        (
+            "rust" in selected and any(CORE.match(title) for title in left_out),
+            "a Rust step is left out",
+        ),
+        (
+            any("standard-library check" in title for title in left_out),
+            "a repository check is left out",
+        ),
+        (
+            'step "PHP package tests"' in short and "php" not in selected,
+            "an unrelated PHP binding step remains",
+        ),
+        ("GATE GREEN (SCOPED)" not in short, "the scoped success marker is missing"),
+    )
+    return [f"{selected}: {message}" for failed, message in checks if failed]
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -240,30 +267,20 @@ def self_test() -> int:
     ]
     for name in ("AGENTS.md", "README.md", "docs/methods/gpd.md", "docs/worker-notes/a.md"):
         cases.extend([([name], set()), (["php/a.php", name], {"php"})])
-    for lang, (_, dirs, stems) in LANGUAGES.items():
-        for name in (
-            dirs[0] + "example",
-            f"tools/gate.d/50-{stems[0]}.sh",
-            f"tools/language_gaps/{stems[0]}.txt",
-            f"tools/lint/{stems[0]}/config.toml",
-        ):
-            if owner(name) != lang:
-                cases.append(([name], {lang}))
     errors = [f"{files}: wrong languages" for files, want in cases if kept(files) != want]
+    for lang, (_, dirs, stems) in LANGUAGES.items():
+        errors.extend(
+            f"{name}: wrong owner"
+            for name in (
+                dirs[0] + "example",
+                f"tools/gate.d/50-{stems[0]}.sh",
+                f"tools/language_gaps/{stems[0]}.txt",
+                f"tools/lint/{stems[0]}/config.toml",
+            )
+            if owner(name) != lang
+        )
     for selected in [{lang} for lang in LANGUAGES] + [{"rust"}, set()]:
-        short, left_out = shorten(text, selected)
-        if not valid(short):
-            errors.append(f"{selected}: the shell cannot read the shorter gate")
-        if any(language(title) in selected for title in left_out):
-            errors.append(f"{selected}: its own step is left out")
-        if "rust" in selected and any(CORE.match(title) for title in left_out):
-            errors.append("tests/: a Rust step is left out")
-        if any("standard-library check" in title for title in left_out):
-            errors.append(f"{selected}: a repository check is left out")
-        if 'step "PHP package tests"' in short and "php" not in selected:
-            errors.append(f"{selected}: an unrelated PHP binding step remains")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{selected}: it does not print GATE GREEN (SCOPED)")
+        errors.extend(check_short(text, selected))
     if changed_files("") or changed_files("not-a-commit"):
         errors.append("an absent or invalid review base must use the whole gate")
     print("\n".join(errors) or "gate_scope self-test: ok")

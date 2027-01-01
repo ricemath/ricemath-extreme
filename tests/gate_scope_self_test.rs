@@ -46,9 +46,7 @@ fn check_selection(program: &str) {
         .args([
             "-I",
             "-c",
-            &format!(
-                "import runpy\ns = runpy.run_path('tools/gate_scope.py')\n{program}"
-            ),
+            &format!("import runpy\ns = runpy.run_path('tools/gate_scope.py')\n{program}"),
         ])
         .current_dir(root)
         .output()
