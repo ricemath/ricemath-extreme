@@ -29,3 +29,6 @@ validation:
     what: "r = 1 equals gev_log_likelihood bit for bit; shifting data, loc and threshold by one constant keeps the value"
     test: tests/rlargest_pp.rs
 types: [f32, f64]
+
+uncertain_forms: [gev_r_largest_log_likelihood_u, point_process_log_likelihood_u]
+uncertain_test: tests/uncertain_rest.rs

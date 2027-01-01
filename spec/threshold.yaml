@@ -33,3 +33,6 @@ validation:
     what: "the mean excess of a GPD sample is near the GPD line; the GPD mean excess rises with the level for shape > 0 and falls for shape < 0; at level = threshold it is the GPD mean minus the threshold"
     test: tests/threshold.rs
 types: [f32, f64]
+
+uncertain_forms: [mean_excess_u]
+uncertain_test: tests/uncertain_rest.rs

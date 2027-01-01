@@ -894,16 +894,29 @@ fn every_public_function_documents_rule_unit_and_examples() {
                 doc.push_str(line);
                 doc.push('\n');
             } else if let Some(signature) = line.strip_prefix("pub fn ") {
-                let name = signature.split('<').next().expect("function name");
+                let name = signature.split(['<', '(']).next().expect("function name");
                 for required in [
                     "Evaluation:",
                     "caller type and coefficients](crate#evaluation)",
                     "Units:",
                     "Provenance:",
-                    &format!("{name}::<f32>"),
-                    &format!("{name}::<f64>"),
                 ] {
                     assert!(doc.contains(required), "{name}: missing {required}");
+                }
+                if name.ends_with("_u") {
+                    assert!(doc.contains("Precision: f64;"), "{name}: precision missing");
+                    assert!(
+                        doc.contains(&format!("{name}(")),
+                        "{name}: measured example missing"
+                    );
+                    assert!(signature.contains("_u("));
+                } else {
+                    for width in ["f32", "f64"] {
+                        assert!(
+                            doc.contains(&format!("{name}::<{width}>")),
+                            "{name}: {width} example missing"
+                        );
+                    }
                 }
                 count += 1;
                 doc.clear();
@@ -912,7 +925,7 @@ fn every_public_function_documents_rule_unit_and_examples() {
             }
         }
     }
-    assert_eq!(count, 54);
+    assert_eq!(count, 59);
     let shared = include_str!("../src/lib.rs");
     assert!(shared.contains("# Evaluation") && shared.contains("before arithmetic"));
 }
@@ -1149,10 +1162,10 @@ fn example_map_covers_every_public_item() {
         public.extend(
             text.lines()
                 .filter_map(|l| l.strip_prefix("pub fn "))
-                .map(|s| s.split('<').next().unwrap_or_default().to_owned()),
+                .map(|s| s.split(['<', '(']).next().unwrap_or_default().to_owned()),
         );
     }
-    assert_eq!(public.len(), 83);
+    assert_eq!(public.len(), 88);
     for item in &public {
         assert!(rows.contains_key(item), "no example row for {item}");
     }
@@ -1261,4 +1274,46 @@ fn worked_examples_run_and_match_both_language_blocks_and_results() {
             index + 1
         );
     }
+}
+
+#[test]
+fn measured_sample_examples() {
+    use ricemath_extreme::{likelihood, threshold, uncertain::Measured};
+    let exact = |x| Measured::new(x, 0.0).unwrap();
+    let data = [
+        Measured::new(1.0, 0.01).unwrap(),
+        Measured::new(2.0, 0.01).unwrap(),
+    ];
+    let mut work = [0.0; 2];
+    let gpd =
+        likelihood::gpd_log_likelihood_u(&data, exact(0.0), exact(1.0), exact(0.0), &mut work)
+            .unwrap();
+    assert_eq!(gpd.value, -3.0);
+    let gev =
+        likelihood::gev_log_likelihood_u(&data, exact(0.0), exact(1.0), exact(0.0), &mut work)
+            .unwrap();
+    assert!(gev.std_dev > 0.0);
+    let largest = likelihood::gev_r_largest_log_likelihood_u(
+        &[data[1], data[0]],
+        2,
+        exact(0.0),
+        exact(1.0),
+        exact(0.0),
+        &mut work,
+    )
+    .unwrap();
+    assert!(largest.std_dev > 0.0);
+    let process = likelihood::point_process_log_likelihood_u(
+        &data,
+        exact(0.0),
+        exact(1.0),
+        exact(0.0),
+        exact(1.0),
+        exact(0.0),
+        &mut work,
+    )
+    .unwrap();
+    assert_eq!(process.value, -4.0);
+    let mean = threshold::mean_excess_u(&data, exact(0.0), &mut work).unwrap();
+    assert_eq!(mean.value, 1.5);
 }

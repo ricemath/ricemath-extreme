@@ -81,6 +81,11 @@ the `_f32` suffix selects f32, and error/version functions are helpers.
 | `rust:src/threshold.rs:runs_cluster_count` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/threshold.rs:runs_extremal_index` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/threshold.rs:intervals_extremal_index` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gev_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gpd_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:gev_r_largest_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:point_process_log_likelihood_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
+| `rust:src/rest_u.rs:mean_excess_u` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/threshold.rs:mean_excess` | out: array or sample input | See the function's Rust documentation. | not applicable |
 | `rust:src/threshold.rs:gpd_mean_excess` | in scope | finite inputs; scale > 0; shape < 1; level >= threshold; scale + shape*(level-threshold) > 0 | M: shape < 1; E |
 | `rust:src/threshold.rs:hill_estimator` | out: array or sample input | See the function's Rust documentation. | not applicable |

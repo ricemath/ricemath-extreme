@@ -1366,6 +1366,14 @@ println!("{excess:.4}");
 - **Method:** Evaluates the closed formula `(scale + shape * (level - threshold)) / (1 - shape)`.
 
 
+Measured sample forms (f64, independent inputs; caller workspace):
+
+- `gev_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gev_log_likelihood_u).
+- `gpd_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gpd_log_likelihood_u).
+- `gev_r_largest_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u).
+- `point_process_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#point_process_log_likelihood_u).
+- `mean_excess_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#mean_excess_u).
+
 ## Errors
 
 Every numeric input must be finite. Scale must be positive. Probabilities must be in `[0, 1]`.

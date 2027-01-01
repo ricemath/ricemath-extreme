@@ -52,6 +52,8 @@ mod extreme_u;
 mod float;
 mod newton;
 mod number;
+mod numeric_slope;
+mod rest_u;
 mod solve;
 mod special;
 mod types;
