@@ -1,0 +1,2 @@
+- Make PHP page and replay checks honor documented C number-form exclusions, while requiring a plain PHP call for each excluded ratio or integer form.
+- Reject integers that double cannot hold in rounded C ratio forms, retain exact results, and test every generated scalar f32, ratio and integer form.

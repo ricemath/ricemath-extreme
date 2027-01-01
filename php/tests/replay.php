@@ -99,7 +99,12 @@ foreach ($names as $name) {
 }
 // A function with no replay data is named here with the reason. It is not a failure.
 $none = [];
+$reasons = t_not_in_package();
 foreach (array_keys($header) as $name) {
+    // The number forms of this language come with their own task.
+    if (isset($reasons[$name])) {
+        continue;
+    }
     if (!isset($seen[$name]) && !in_array($name, ['version', 'error_kind', 'error_kind_name', 'note_text'], true)) {
         $none[] = $name;
     }
