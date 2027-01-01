@@ -21,6 +21,8 @@ STRUCTS = {
     "rm_extreme_l_moments_f32": ("l_moments_f32", "float", "l1 l2 l3 t3"),
 }
 KIND = {"double": "real(c_double)", "float": "real(c_float)", "size_t": "integer(c_size_t)"}
+FORMS_BEGIN = "<!-- BEGIN GENERATED number forms: fortran/tools/gen.py -->"
+FORMS_END = "<!-- END GENERATED number forms -->"
 
 
 def wrap(line: str) -> str:
@@ -58,6 +60,33 @@ def functions() -> list[tuple[str, str, list[tuple[str, str, bool, bool]]]]:
 def base(name: str) -> str:
     """Return the name without the f32 suffix."""
     return name.removesuffix("_f32")
+
+
+def number_form(name: str, known: set[str]) -> bool:
+    """Exclude a ratio or integer form only when its plain function exists."""
+    return any(name.endswith(suffix) and name.removesuffix(suffix) in known
+               for suffix in ("_ratio", "_i64"))
+
+
+def number_forms_page(excluded: list[str]) -> str:
+    """Record every excluded C name and its reason in the page."""
+    page = (ROOT / "fortran/README.md").read_text(encoding="utf-8")
+    block = "\n".join([
+        FORMS_BEGIN,
+        "## Number types",
+        "",
+        "The plain and `_f32` procedures use `real(c_double)` and `real(c_float)`.",
+        "The following C functions are not in this module: the forms of this language "
+        "come with its own task.",
+        "",
+        *(f"- `rm_extreme_{name}`" for name in excluded),
+        FORMS_END,
+    ])
+    if FORMS_BEGIN in page:
+        before, rest = page.split(FORMS_BEGIN, 1)
+        _, after = rest.split(FORMS_END, 1)
+        return before + block + after
+    return page.replace("## Release notes", block + "\n\n## Release notes", 1)
 
 
 def output_lines(name: str, ctype: str, arg: str, kind: str) -> tuple[str, str]:
@@ -371,10 +400,14 @@ def dispatcher(funcs: list) -> str:
 
 
 def main() -> int:
-    """Write the two files, or with --check report a file that differs."""
+    """Write the module, dispatcher and exclusions, or check that they are current."""
     funcs = functions()
+    known = {f[1] for f in funcs}
+    excluded = [f[1] for f in funcs if number_form(f[1], known)]
+    funcs = [f for f in funcs if f[1] not in excluded]
     files = {"fortran/src/ricemath_extreme.f90": module(funcs),
-             "fortran/test/dispatch.inc": dispatcher(funcs)}
+             "fortran/test/dispatch.inc": dispatcher(funcs),
+             "fortran/README.md": number_forms_page(excluded)}
     check = "--check" in sys.argv
     stale = []
     for rel, text in files.items():

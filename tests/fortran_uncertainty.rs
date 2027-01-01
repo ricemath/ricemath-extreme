@@ -112,6 +112,62 @@ fn fortran_generator_is_current_and_generic() {
         34,
         "one per procedure and kind"
     );
+    let header = read("capi/include/ricemath_extreme.h");
+    let names: Vec<_> = header
+        .lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_extreme_"))
+        .filter_map(|line| line.split_once('(').map(|(name, _)| name))
+        .collect();
+    let page = read("fortran/README.md");
+    let exclusions = page
+        .split_once("<!-- BEGIN GENERATED number forms: fortran/tools/gen.py -->")
+        .unwrap()
+        .1
+        .split_once("<!-- END GENERATED number forms -->")
+        .unwrap()
+        .0;
+    assert!(exclusions.contains("the forms of this language come with its own task"));
+    let mut count = 0;
+    for name in &names {
+        if ["_ratio", "_i64"].iter().any(|suffix| {
+            name.strip_suffix(suffix)
+                .is_some_and(|plain| names.contains(&plain))
+        }) {
+            count += 1;
+            assert!(exclusions.contains(&format!("- `rm_extreme_{name}`\n")));
+            assert!(!module.contains(&format!("bind(c, name='rm_extreme_{name}')")));
+        }
+    }
+    assert!(
+        count > 0,
+        "the C header must exercise number form exclusions"
+    );
+    assert_eq!(exclusions.matches("- `rm_extreme_").count(), count);
+}
+
+/// Given an unpaired form or unknown C type, when generated, then it remains an error.
+#[cfg(unix)]
+#[test]
+fn fortran_number_forms_keep_unknown_types_strict() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let check = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            "import runpy; g = runpy.run_path('fortran/tools/gen.py'); \
+             assert g['number_form']('gev_pdf_ratio', {'gev_pdf'}); \
+             assert g['number_form']('gev_pdf_i64', {'gev_pdf'}); \
+             assert not g['number_form']('unknown_ratio', {'gev_pdf'}); \
+             assert not g['number_form']('gev_pdf_other', {'gev_pdf'}); \
+             g['wrapper']('', 'unknown_ratio', [('unknown_type', 'x', False, False)])",
+        ])
+        .current_dir(root())
+        .output()
+        .unwrap();
+    assert!(!check.status.success());
+    assert!(String::from_utf8_lossy(&check.stderr).contains("KeyError: 'unknown_type'"));
 }
 
 /// Plain compatibility, reference agreement, covariance, validation and limits: the Fortran
