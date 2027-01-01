@@ -167,7 +167,7 @@ gev_cdf error: code=769 kind=1 invalid_input position=2 field=scale reason=must 
 Each function with real numbers has a `double` call. Three more forms exist for the scalar functions that the list `docs/number-forms.tsv` marks.
 
 - `_f32` takes and gives `float`. Every function has it.
-- `_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter. A ratio is rounded one time to `double`. A result that is exact is an `rm_ratio`. A result that does not fit in it is an error. A denominator of 0 is an error.
+- `_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter. A ratio is rounded one time to `double`. A result that is exact is an `rm_ratio`. A result that does not fit in it is an error. A denominator of 0 is an error. A ratio with an integer value that `double` cannot hold is an error when the result is rounded; exact-result forms retain that integer.
 - `_i64` takes an `int64_t` for each real parameter and gives what `_ratio` gives. It is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. `_i64` refuses an integer that `double` cannot hold, for example 2^53 + 1, with kind 1 and the position of the parameter. An `int32_t` goes into `_i64` with no loss.
 
 <!-- c-example -->

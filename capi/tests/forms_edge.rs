@@ -46,6 +46,54 @@ fn integer_above_two_pow_53_is_an_error_in_both_rounded_forms() {
 }
 
 #[test]
+fn rounded_ratio_boundaries_preserve_fractions_and_exact_results() {
+    for (x, expected) in [
+        (one(-BIG), RM_EXTREME_INVALID_INPUT),
+        (RmRatio { num: BIG, den: -1 }, RM_EXTREME_INVALID_INPUT),
+        (RmRatio { num: BIG, den: 2 }, 0),
+        (
+            RmRatio {
+                num: i64::MIN,
+                den: -1,
+            },
+            0,
+        ),
+        (RmRatio { num: 1, den: 0 }, RM_EXTREME_INVALID_INPUT),
+    ] {
+        let mut out = -1.0;
+        // SAFETY: valid output pointer; a null detail is allowed.
+        let code = unsafe {
+            rm_extreme_gev_pdf_ratio(
+                x,
+                one(0),
+                one(1),
+                one(0),
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(kind(code), expected, "{x:?}");
+        if code != 0 {
+            assert_eq!(code >> 8, 1, "position of x");
+            assert_eq!(out, -1.0, "errors leave output untouched");
+        }
+    }
+    let mut out = one(0);
+    // SAFETY: valid output pointer; a null detail is allowed.
+    let code = unsafe {
+        rm_extreme_gpd_mean_ratio(
+            one(BIG),
+            one(1),
+            one(0),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(out, one(BIG + 1), "exact forms retain large integers");
+}
+
+#[test]
 fn denominator_zero_is_an_error() {
     let mut out = RmRatio { num: 0, den: 1 };
     let zero = RmRatio { num: 1, den: 0 };
@@ -123,7 +171,7 @@ fn every_form_of_the_list_is_in_the_header_or_on_the_page() {
         if !header.contains(&format!(" {plain}")) {
             continue; // not bound as a scalar function: the page names these
         }
-        for (column, suffix) in [(5, "_ratio"), (6, "_i64")] {
+        for (column, suffix) in [(3, "_f32"), (5, "_ratio"), (6, "_i64")] {
             let name = format!("rm_extreme_{}{suffix}", cells[1]);
             assert!(
                 cells[column] == "-"
