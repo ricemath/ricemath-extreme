@@ -1396,11 +1396,50 @@ The `STATUS` object holds the codes: `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `N
 
 ## Number types
 
-- All arguments and results are JavaScript numbers. Data are arrays (or any array-like of numbers).
-- The `f64` functions work in double precision.
-- An `f32` call rounds each input to single precision and widens the single-precision result to a JavaScript number.
-- Return levels are in the units of your data.
-- The TypeScript types are `Params` (`loc`, `scale`, `shape`), `LMoments` (`l1`, `l2`, `l3`, `t3`), `Data`, `Pair`, `Triple`, `Covariance` and `Matrix2`.
+Plain calls on `m.f64` use JavaScript numbers in double precision. Calls on `m.f32`
+use single precision. The suffix `F32` also selects single precision on either object:
+each real input is rounded with `Math.fround`, and each real result is a single-precision
+number. Arrays and matrices keep their shape. Count arguments stay integer numbers.
+
+```js
+console.log(m.f64.gpdMeanF32(10, 2, 0.5));
+// > 14
+```
+
+Use `Ratio` for exact input fractions. Each real input can be a `bigint` or a record
+`{ num, den }` with bigint parts, in any mixture. A denominator must not be zero.
+Each input part must fit a signed 64-bit integer, from `-(2n ** 63n)` through
+`2n ** 63n - 1n`. The types are `RatioInput`, `Ratio`, `RatioData` and `RatioCovariance`.
+A result marked exact in the number-form table is a reduced `{ num, den }` record
+with a positive denominator; arithmetic uses BigInt throughout. Other results are
+numbers from the double-precision function. A whole input integer that cannot be
+represented exactly as a double throws `ExtremeError` in a rounded form.
+
+```js
+console.log(m.f64.gpdMeanRatio(10n, { num: 1n, den: 3n }, { num: 1n, den: 2n }));
+// > { num: 32n, den: 3n }
+console.log(m.f64.gevCdfRatio(0n, 0n, 1n, 0n));
+// > 0.36787944117144233
+```
+
+The suffix `I64` accepts bigint integers for real inputs, with the same range and
+result rules. Count arguments such as `k`, `r` and `run` remain JavaScript numbers.
+
+```js
+console.log(m.f64.gpdMeanI64(10n, 2n, 0n));
+// > { num: 12n, den: 1n }
+```
+
+Lists and covariance matrices accept the same nested layout as the plain calls;
+use bigint or ratio elements for their ratio forms. Conversion buffers belong to the
+JavaScript adapter. These forms add no allocation in the core statistical library.
+The existing `Params`, `LMoments`, pair and matrix output layouts stay the same.
+For all forms, return levels are in the units of the data.
+
+The functions `gpd_mean_batch`, `gpd_variance_batch` and `gpd_mean_excess_batch`
+have no forms in JavaScript: the current wasm ABI has no batch entry point or
+per-lane result buffer. Use the scalar functions on each lane. Internal kernel
+selectors have no numeric forms in the table.
 
 ## Accuracy
 
