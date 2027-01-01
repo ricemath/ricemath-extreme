@@ -1,6 +1,6 @@
 # Plain functions and uncertainty
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/REA <<cut 1255 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-extreme/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-extreme/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-extreme/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-extreme/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-extreme/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-extreme/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-extreme/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-extreme/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-extreme/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-extreme/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-extreme/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-extreme/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-extreme/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-extreme/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-extreme/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-extreme/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-extreme/blob/main/vb/README.md)
 
 Plain calls retain their signatures and result bits. This table describes which
 functions can accept uncertain real inputs in a later change. It adds no uncertainty API.
@@ -133,5 +133,153 @@ shape derivatives quantify the shape-zero branch of the public formulas.
 | gpd_return_level | 0.0 | 15.303923994999 | 15.303923994999 | corner |
 | gpd_return_period | 0.0 | -2.718281828459 | -2.718281828459 | corner |
 | gev_mean | 0.0 | 1.9781119906559 | 1.9781119906559 | corner |
-| gev_variance | 0.0 | 17.212308914197 | 17.212308914
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10173 bytes)
+| gev_variance | 0.0 | 17.212308914197 | 17.212308914197 | corner |
+
+For gev_l_moments, l1 uses gev_mean above. At zero the standard l2 is ln(2),
+t3 is 2*ln(3)/ln(2)-3 and l3=l2*t3; all four shape branches have zero step
+and identical left/right derivatives. Their derivatives at scale 2 follow below.
+
+| Component at shape=0 | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| l2 | 0.0 | 1.2806438353213 | 1.2806438353213 | corner |
+| l3 | 0.0 | 1.1085113063516 | 1.1085113063516 | corner |
+| t3 | 0.0 | 0.64264699170229 | 0.64264699170229 | corner |
+
+## Series and closed formulas (G, H, K)
+
+G is abs(shape)=1/4 in the GEV mean, variance and L-moments. L1 shares the mean
+row; t3 does not use gamma and has zero step and equal slopes. GEV variance's
+log-gamma(-2*shape) call occurs only outside this interval, so there is no extra
+switch at abs(shape)=1/8. The series through degree 60 uses stored f64 Euler/zeta values.
+H is abs(u)=1/2 in the gradient's 18-term delta_h series,
+where u=-shape*ln(-ln(1-1/period))
+for GEV and u=shape*ln(period*rate) for GPD. Multiply the H step and slopes by
+scale*L^2 for the shape-gradient component (and apply du/dinput to its slopes).
+K is shape=-1 in GEV L-kurtosis's 24-term numerator. The positive switch at +1
+is outside its valid domain. H/K use exact coefficients here; f32/f64 coefficient
+rounding adds roundoff beyond these truncation steps. G uses the stored coefficients.
+
+| Seam and output | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| G: gev_mean, shape=-0.25 | 1.4411376179125e-17 | 1.3458051656866 | 1.3458051656866 | corner |
+| G: gev_variance, shape=-0.25 | -8.619634933136e-17 | -4.5410220421286e+55 | 5.0482608789487 | corner |
+| G: gev_l_moments.l2, shape=-0.25 | -2.292901611226e-18 | 0.6507101968874 | 0.6507101968874 | corner |
+| G: gev_l_moments.l3, shape=-0.25 | -4.3491724075013e-20 | 0.66583034462799 | 0.66583034462799 | corner |
+| G: gev_mean, shape=0.25 | -2.2299827583541e-20 | 3.4317219902653 | 3.4317219902653 | corner |
+| G: gev_variance, shape=0.25 | 3.8418590782311e-16 | 98.101904962034 | 2.681685458349e+56 | corner |
+| G: gev_l_moments.l2, shape=0.25 | -4.2192860421398e-21 | 2.6755229020002 | 2.6755229020002 | corner |
+| G: gev_l_moments.l3, shape=0.25 | -1.4389338585373e-21 | 2.2624502438384 | 2.2624502438384 | corner |
+| H: delta_h, u=-0.5 | -2.9062045226789e-23 | 0.23020284747153 | 0.23020284747153 | corner |
+| H: delta_h, u=0.5 | 3.0556154065324e-23 | 0.48721270700128 | 0.48721270700128 | corner |
+| K: gev_l_kurtosis, shape=-1 | -2.1404858682629e-21 | -0.18501253161201 | -0.18501253161201 | corner |
+| Z: gev_l_kurtosis, shape=0 | 0.0 | 0.25250094428828 | 0.25250094428828 | corner |
+
+## Support, threshold and endpoints (S, T, Q)
+
+S is 1+shape*z=0. For GEV shape>0 the lower support join is flat: density, cdf
+and sf have step 0 and slopes 0 on both sides (corner). Log density returns an
+error outside either support end. For an upper end let a=-1/shape>0 and d=end-x.
+Both families' interior density is asymptotic to C*d^(a-1), C>0. Its outside
+value/slope are zero. For a>1 its step is zero; its interior slope is zero for
+a>2, finite negative for a=2, and negative infinity for 1<a<2. For a=1 the
+density drops by 1/scale (jump at typical std_dev); for a<1 it diverges (jump).
+CDF/sf have zero step; their interior slopes are +/-density and their exterior
+slopes are zero. Thus they have finite slope corners at a=1 and infinite slope
+corners at a<1 under the stated value-step rule. GEV sf used by return_period
+has the same support seam, but a zero survival gives an error after reciprocal.
+
+T is the GPD threshold x=loc. The density has step 1/scale; its right slope is
+-(1+shape)/scale^2 and its left slope is 0. CDF/sf have zero step and slopes
+0 and +/-1/scale. Log density has an error on the left, not a finite step.
+For gpd_return_period the threshold value is 1/rate and the right level slope is
+1/(rate*scale), both 2 and 1 respectively at rate .5 and scale 2. The left side
+is an invalid-input error, so no two-sided numerical step exists.
+
+The next numbers evaluate these limits at scale 2, with shape stated per row.
+
+| Seam and output | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| T: gpd_pdf, shape=0, x=1 | 0.5 | 0.0 | -0.25 | jump |
+| T: gpd_cdf, shape=0, x=1 | 0.0 | 0.0 | 0.5 | corner |
+| T: gpd_sf, shape=0, x=1 | 0.0 | 0.0 | -0.5 | corner |
+| S: gpd_pdf, shape=-1/2, x=5 | 0.0 | -0.125 | 0.0 | corner |
+| S: gpd_pdf, shape=-1, x=3 | -0.5 | 0.0 | 0.0 | jump |
+| S: gev_pdf, shape=-1/2, x=5 | 0.0 | -0.125 | 0.0 | corner |
+| S: gev_pdf, shape=-1, x=3 | -0.5 | 0.25 | 0.0 | jump |
+
+Q is p=0 or 1. At finite GEV endpoints the value step is zero, but there is
+no valid exterior derivative; infinite endpoints give errors. Interior quantile
+slope is 1/pdf(Q(p)). GPD at p=0 has value loc and right slope scale; at p=1
+with shape<0 it has value loc-scale/shape and left slope 0 for shape<-1, scale
+for shape=-1, and infinity for -1<shape<0. These are domain boundaries, not
+two-sided corners or jumps. GEV also has v=0 at p=exp(-1), a smooth interior join.
+
+| Interior quantile seam | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| gev_quantile p=exp(-1), shape=0 | 0.0 | 5.4365636569181 | 5.4365636569181 | corner |
+
+GEV return levels also have L=0 at period=1/(1-exp(-1)). The level is loc,
+with zero step and equal period slopes scale*exp(1)/period^2 (corner).
+The gradient is [1,0,0], with zero step and equal period slopes
+[0,exp(1)/period^2,0] on both sides (corner for every component).
+
+| Return-level interior seam | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| gev_return_level L=0, shape=0 | 0.0 | 2.172322539261 | 2.172322539261 | corner |
+
+## Domain seams (M, R, E)
+
+M is shape=1 for means, L-moments and L-kurtosis and shape=1/2 for variances.
+The source returns an error on or above the limit; there is no right value or slope.
+Means/variances and unnormalised L-moments diverge on approach; the L-kurtosis
+ratios have a finite limit but remain undefined at shape=1 by the API contract.
+R is period=1 for GEV (error at and below), and period*rate=1 for GPD (error below).
+At the valid GPD boundary the level is threshold and its right period slope is
+scale*rate (1 for scale 2, rate .5); the gradient tends to [scale/rate,0,0]=[4,0,0].
+Each has no numerical left slope. The GEV gradient's constant component is 1
+and the other components use exprel/delta_h; at shape=0 they are smooth.
+For scale 2, period 100, rate .5 the gradient shape-seam values and slopes are:
+
+| Gradient component at shape=0 | Step | Left slope | Right slope | Class |
+|---|---|---|---|---|
+| gev gradient[0] | 0.0 | 0.0 | 0.0 | corner |
+| gev gradient[1] | 0.0 | 10.580686454307 | 10.580686454307 | corner |
+| gev gradient[2] | 0.0 | 64.896982148725 | 64.896982148725 | corner |
+| gpd gradient[0] | 0.0 | 15.648092021713 | 15.648092021713 | corner |
+| gpd gradient[1] | 0.0 | 7.6519619974995 | 7.6519619974995 | corner |
+| gpd gradient[2] | 0.0 | 39.912868494507 | 39.912868494507 | corner |
+
+E is level=threshold (invalid below) and scale+shape*(level-threshold)=0
+(error at and above the finite upper end). The mean-excess value approaches 0
+at an upper end with interior slope shape/(1-shape); exterior slope is undefined.
+At the threshold it equals scale/(1-shape), with the same interior level slope.
+At shape=0 and scale 2 these values are 2 and slope 0. E has no finite two-sided
+step to classify because one side is an error. Scale=0, nonfinite inputs, invalid
+rate, and unrepresentable intermediate/result values are also domain boundaries.
+
+No scalar source has a table-row lookup or a clamp. The only scalar approximations
+with regime switches are G, H and K; slice fits and their private solvers are excluded.
+
+## Release notes
+
+Added the plain-call inventory and seam audit for later uncertainty support.
+
+## Technical notes
+
+Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py` (version 1).
+Definitions and branch conditions were read directly from the linked source paths,
+including the private helpers in `src/special.rs`. No outside formula text was read.
+mpmath 1.3.0; precision 50 digits.
+The bit snapshot generator is separate from this mathematical audit.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-extreme/blob/main/LICENSE-APACHE), at your option.
+
+## Go
+
+Go has a `U` function and a `Propagate` function for every function of the C header that has an
+uncertainty form (the `_f32` form counts with its f64 form). `tests/go_uncertainty_coverage.rs`
+reads the header and `go/` at run time, runs in the gate, and fails when one is missing. Its list
+of functions that cannot have a Go form is empty.
