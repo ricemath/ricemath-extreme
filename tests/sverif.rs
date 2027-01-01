@@ -205,8 +205,7 @@ fn error_order<T: Float>(name: &str, d: &[T], a: [T; 5], fields: &str, bad: T) {
             assert!(
                 matches!(call(name, d, changed),
                         Err(Error::InvalidInput {name, ..}) if name == field),
-                "{}: {field} before scalar {j}",
-                name
+                "{name}: {field} before scalar {j}"
             );
         }
     }

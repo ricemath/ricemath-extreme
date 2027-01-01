@@ -87,6 +87,7 @@ def density(dtype: type) -> list[str]:
                 # t=exp(-L), x=loc+scale*(t**(-xi)-1)/xi.
                 # This maps the GEV support to (infinity,0), the GPD support to (1,0),
                 # avoiding nested exponentials at the infinite GEV lower endpoint.
+                t = mp.mpf(t)
                 mu, sigma, shape = map(mp.mpf, a)
                 observation = mu + sigma * (-mp.log(t) if shape == 0 else
                                              mp.expm1(-shape * mp.log(t)) / shape)
