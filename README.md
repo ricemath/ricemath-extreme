@@ -1368,11 +1368,11 @@ println!("{excess:.4}");
 
 Measured sample forms (f64, independent inputs; caller workspace):
 
-- `gev_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](docs/methods/uncertain-rest.md#gev_log_likelihood_u).
-- `gpd_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](docs/methods/uncertain-rest.md#gpd_log_likelihood_u).
-- `gev_r_largest_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u).
-- `point_process_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](docs/methods/uncertain-rest.md#point_process_log_likelihood_u).
-- `mean_excess_u`: result and standard deviation use the plain function's units; see [measured sample methods](docs/methods/uncertain-rest.md#mean_excess_u).
+- `gev_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gev_log_likelihood_u).
+- `gpd_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gpd_log_likelihood_u).
+- `gev_r_largest_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u).
+- `point_process_log_likelihood_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#point_process_log_likelihood_u).
+- `mean_excess_u`: result and standard deviation use the plain function's units; see [measured sample methods](https://github.com/ricemath/ricemath-extreme/blob/main/docs/methods/uncertain-rest.md#mean_excess_u).
 
 ## Errors
 
