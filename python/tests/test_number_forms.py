@@ -4,6 +4,7 @@ import ast
 import csv
 import inspect
 import operator
+import re
 import struct
 import subprocess
 import sys
@@ -65,7 +66,9 @@ def _expression(node: ast.expr, variables: dict) -> object:
 
 def _example(name: str) -> tuple:
     text = ROWS[name]["example"].replace("_f64", "").replace("&mut ", "").replace("&", "")
-    # Rust repeat arrays and Result outputs occur only in functions absent from this binding.
+    text = re.sub(
+        r"\[([^\[\];]+); (\d+)\]", lambda m: "[" + ", ".join([m[1]] * int(m[2])) + "]", text
+    )
     expression = ast.parse("(" + text + ",)", mode="eval").body
 
     def convert(node: ast.expr) -> object:
