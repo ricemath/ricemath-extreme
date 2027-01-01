@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -30,6 +31,9 @@ EXPORT = re.compile(
     re.MULTILINE,
 )
 WIDTH = 100
+NULL = "core::ptr::null_mut()"
+RUN = "python3 -I tools/gen_capi_forms.py"
+RUSTFMT = shutil.which("rustfmt") or "rustfmt"
 SAFETY = """///
 /// # Safety
 /// A nonnull `out` must be aligned, writable and exclusively accessible for one output value.
@@ -47,7 +51,7 @@ def table() -> dict[str, tuple[str, str, str]]:
 
 
 def functions() -> list[dict]:
-    """The scalar exports that have number forms, in source order."""
+    """Return the scalar exports that have number forms, in source order."""
     source = SOURCE.read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
     rows = table()
     found = []
@@ -55,16 +59,23 @@ def functions() -> list[dict]:
         ratio, integer, example = rows.get(core, ("-", "-", ""))
         if ratio == "-":
             continue
-        found.append({
-            "doc": json.loads(doc), "name": name, "module": module, "core": core,
-            "args": args.split(", "), "exact": ratio == "exact", "integer": integer != "-",
-            "example": example,
-        })
+        found.append(
+            {
+                "doc": json.loads(doc),
+                "name": name,
+                "module": module,
+                "core": core,
+                "args": args.split(", "),
+                "exact": ratio == "exact",
+                "integer": integer != "-",
+                "example": example,
+            }
+        )
     return found
 
 
 def forms(item: dict) -> list[tuple[str, str]]:
-    """The (suffix, C type of a real parameter) pairs of a function."""
+    """Return the (suffix, C type of a real parameter) pairs of a function."""
     return [("_ratio", "rm_ratio"), *([("_i64", "int64_t")] if item["integer"] else [])]
 
 
@@ -74,7 +85,7 @@ def result_type(item: dict) -> str:
 
 
 def header_lines() -> list[str]:
-    """Declarations for capi/include/ricemath_extreme.h."""
+    """Return the declarations for capi/include/ricemath_extreme.h."""
     lines = []
     for item in functions():
         lines.append(f"/* {item['doc'].replace('*/', '* /')} */")
@@ -90,37 +101,52 @@ def rust_function(item: dict, suffix: str) -> list[str]:
     rust = "RmRatio" if suffix == "_ratio" else "i64"
     out = "RmRatio" if item["exact"] else "f64"
     args = item["args"]
-    params = [f"{a}: {rust}" for a in args] + [f"out: *mut {out}", "detail: *mut RmExtremeErrorDetail"]
+    params = [f"{a}: {rust}" for a in args] + [
+        f"out: *mut {out}",
+        "detail: *mut RmExtremeErrorDetail",
+    ]
     head = f'pub unsafe extern "C" fn {item["name"]}{suffix}('
     one = head + ", ".join(params) + ") -> i32 {"
     sig = [one] if len(one) <= WIDTH else [head, *(f"    {p}," for p in params), ") -> i32 {"]
     pass_in = [f"{a}.pair()" if suffix == "_ratio" else a for a in args]
     names = ", ".join(f'"{a}"' for a in [*args, "out"])
-    call = f'{item["module"]}::{item["core"]}_ratio({", ".join(pass_in)})?'
+    call = f"{item['module']}::{item['core']}_ratio({', '.join(pass_in)})?"
     if len(f"        let value = {call};") > WIDTH:
-        call = f'{item["module"]}::{item["core"]}_ratio(\n            ' + ", ".join(pass_in) + ",\n        )?"
-    inner = ["not_null(\"out\", out)?;", f"let value = {call};"]
+        call = (
+            f"{item['module']}::{item['core']}_ratio(\n            "
+            + ", ".join(pass_in)
+            + ",\n        )?"
+        )
+    inner = ['not_null("out", out)?;', f"let value = {call};"]
     if item["exact"]:
         inner.append("let value = RmRatio::of(value)?;")
-    inner += ["// SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.",
-              "unsafe {", "    out.write(value);", "}", "Ok(())"]
+    inner += [
+        "// SAFETY: null was rejected; the caller guarantees aligned, exclusive writable storage.",
+        "unsafe {",
+        "    out.write(value);",
+        "}",
+        "Ok(())",
+    ]
     text = [f"    finish(run(&[{names}], || {{"]
     text += [f"        {line}" for line in "\n".join(inner).splitlines()]
     text += ["    }), detail)", "}"]
     doc = f"/// {item['doc']}"
     kind = "a ratio `num / den`" if suffix == "_ratio" else "an `int64_t`"
-    note = (f"/// Each real parameter is {kind}. "
-            + ("The result is the exact ratio; a result that does not fit in `rm_ratio` is an error."
-               if item["exact"] else "The result is the rounded `double` of the plain function."))
+    note = f"/// Each real parameter is {kind}. " + (
+        "The result is the exact ratio; a result that does not fit in `rm_ratio` is an error."
+        if item["exact"]
+        else "The result is the rounded `double` of the plain function."
+    )
     return [doc, note, SAFETY, "#[unsafe(no_mangle)]", *sig, *text]
 
 
 def rust_text() -> str:
-    """The text of capi/src/forms.rs."""
+    """Return the text of capi/src/forms.rs."""
     lines = [
         "// @generated by tools/gen_capi_forms.py. Do not edit. Change docs/number-forms/*.tsv.",
         "//! The `_ratio` and `_i64` forms of the C functions: exact input numbers.",
-        "use super::{Fail, Fault, RM_EXTREME_NO_VALUE, RmExtremeErrorDetail, RmRatio, finish, not_null, run};",
+        "use super::{Fail, Fault, RM_EXTREME_NO_VALUE, RmExtremeErrorDetail, RmRatio};\n"
+        "use super::{finish, not_null, run};",
         "use ricemath_extreme::{Fraction, gev, gpd, lmoments, moments, return_level, threshold};",
         "",
         "impl RmRatio {",
@@ -155,7 +181,7 @@ def test_text() -> str:
     """The text of capi/tests/forms.rs."""
     lines = [
         "// @generated by tools/gen_capi_forms.py. Do not edit. Change docs/number-forms/*.tsv.",
-        "//! One call of each `_ratio` and `_i64` form with its example, against the plain function.",
+        "//! One call of each `_ratio` and `_i64` form with its example.",
         "use ricemath_extreme_capi::*;",
         "",
         "fn same(a: f64, b: f64) -> bool {",
@@ -163,9 +189,8 @@ def test_text() -> str:
         "}",
         "",
         "fn value(r: RmRatio) -> f64 {",
-        "    #[expect(clippy::cast_precision_loss, reason = \"test values are small\")]",
-        "    let v = r.num as f64 / r.den as f64;",
-        "    v",
+        '    let part = |n: i64| f64::from(i32::try_from(n).expect("a small test value"));',
+        "    part(r.num) / part(r.den)",
         "}",
     ]
     for item in functions():
@@ -175,33 +200,44 @@ def test_text() -> str:
         check = "value(out)" if item["exact"] else "out"
         zero = "RmRatio { num: 0, den: 1 }" if item["exact"] else "0.0"
         ratios = ", ".join(f"RmRatio {{ num: {p.numerator}, den: {p.denominator} }}" for p in parts)
-        lines += ["", "#[test]", f"fn {plain}_forms() {{",
-                  f"    let mut want = 0.0;",
-                  f"    // SAFETY: valid output pointer; a null detail is allowed.",
-                  f"    let code = unsafe {{ {plain}({floats}, &raw mut want, core::ptr::null_mut()) }};",
-                  "    assert_eq!(code, 0);",
-                  f"    let mut out = {zero};",
-                  "    // SAFETY: valid output pointer; a null detail is allowed.",
-                  f"    let code = unsafe {{ {plain}_ratio({ratios}, &raw mut out, core::ptr::null_mut()) }};",
-                  "    assert_eq!(code, 0);",
-                  f"    assert!(same({check}, want));"]
+        lines += [
+            "",
+            "#[test]",
+            f"fn {plain}_forms() {{",
+            "    let mut want = 0.0;",
+            "    // SAFETY: valid output pointer; a null detail is allowed.",
+            f"    let code = unsafe {{ {plain}({floats}, &raw mut want, core::ptr::null_mut()) }};",
+            "    assert_eq!(code, 0);",
+            f"    let mut out = {zero};",
+            "    // SAFETY: valid output pointer; a null detail is allowed.",
+            f"    let code = unsafe {{ {plain}_ratio({ratios}, &raw mut out, {NULL}) }};",
+            "    assert_eq!(code, 0);",
+            f"    assert!(same({check}, want));",
+        ]
         if item["integer"] and all(p.denominator == 1 for p in parts):
             ints = ", ".join(f"{p.numerator}" for p in parts)
-            lines += [f"    let mut out = {zero};",
-                      "    // SAFETY: valid output pointer; a null detail is allowed.",
-                      f"    let code = unsafe {{ {plain}_i64({ints}, &raw mut out, core::ptr::null_mut()) }};",
-                      "    assert_eq!(code, 0);",
-                      f"    assert!(same({check}, want));"]
+            lines += [
+                f"    let mut out = {zero};",
+                "    // SAFETY: valid output pointer; a null detail is allowed.",
+                f"    let code = unsafe {{ {plain}_i64({ints}, &raw mut out, {NULL}) }};",
+                "    assert_eq!(code, 0);",
+                f"    assert!(same({check}, want));",
+            ]
         lines += ["}"]
     return "\n".join(lines) + "\n"
 
 
 def formatted(text: str) -> str:
-    """The text as rustfmt writes it; the first line stays the marker."""
-    run = subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text,
-                         capture_output=True, text=True, check=True)
+    """Return the text as rustfmt writes it."""
+    run = subprocess.run(
+        [RUSTFMT, "--edition", "2024", "--emit", "stdout"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     body = run.stdout
-    return body[body.index("// @generated"):]
+    return body[body.index("// @generated") :]
 
 
 def main() -> None:
@@ -210,7 +246,7 @@ def main() -> None:
     if "--check" in sys.argv[1:]:
         for path, text in outputs.items():
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                sys.exit(f"{path.relative_to(ROOT)}: missing or not current; run python3 -I tools/gen_capi_forms.py")
+                sys.exit(f"{path.relative_to(ROOT)}: missing or not current; run {RUN}")
         return
     for path, text in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
