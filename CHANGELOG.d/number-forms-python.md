@@ -1,0 +1,1 @@
+- Python selects scalar ratio and exact Fraction results for integer and Fraction inputs, checks mixed integer conversions, and selects f32 for NumPy float32 inputs without importing NumPy. Generated hints, catalogue coverage and the Number types page describe the supported forms and C buffer limits.

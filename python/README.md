@@ -2283,14 +2283,63 @@ True
 
 ## Number types
 
-- Every numeric input must be finite. Scale must be positive.
-- Give numbers as `float` or `int`. Give data as a sequence of numbers (a list or a tuple).
-- PWM fits, sample L-moments and tail estimators need data in ascending order.
-- The runs and intervals estimators need data in time order.
-- Functions calculate in f64. The `_f32` forms round the inputs and calculate in f32.
-- Results are Python `float` values. Cluster counts are `int`.
-- Fits return `Params`. L-moment functions return `LMoments`. Both are frozen dataclasses (read-only records).
-- A vector is a `tuple` of floats. A matrix is a `tuple` of rows.
+The same name selects the number form from its real arguments. All Python `float` values use
+64-bit calculation. All `numpy.float32` values use 32-bit calculation; the package does not import
+NumPy. The existing `_f32` names also calculate in 32 bits and return Python floats.
+
+Integers and `fractions.Fraction` values use the ratio form when every real argument is exact.
+Exact results are `Fraction` values; other results are floats. A Python float beside an integer or
+fraction selects 64 bits. Each integer must then fit without rounding. For example, `2**53 + 1`
+is refused by rounded forms. Ratio components must fit signed 64-bit integers. A zero denominator
+is an error, as are booleans, nonfinite inputs and results outside the selected range.
+
+```python
+from fractions import Fraction
+import pyrmathextreme as ex
+
+print(ex.gpd_mean(0.0, 2.0, 0.5))
+print(ex.gpd_mean(0, 2, 0))
+print(ex.gpd_mean(0, 2, Fraction(1, 2)))
+```
+
+Output:
+
+```text
+4.0
+2
+4
+```
+
+When NumPy is installed:
+
+```python
+import numpy as np
+import pyrmathextreme as ex
+
+print(ex.gpd_mean(*(np.float32(v) for v in (0, 2, 0))))
+```
+
+Output:
+
+```text
+2.0
+```
+
+Data sequences keep the existing ascending or time-order requirements. Fits return `Params`,
+L-moments return `LMoments`, and vector and matrix results use tuples. Their current C buffer
+representations support plain and f32 calls without allocation by the library.
+
+<!-- generated number-form exceptions -->
+### Forms not carried
+
+The following functions keep their plain and f32 forms. Their sample, matrix, vector or record inputs and outputs have no ratio ABI in this binding, so ratio and integer forms are unavailable:
+
+`gev_fit_mle`, `gpd_fit_mle`, `gpd_profile_log_likelihood`, `gpd_shape_profile_interval`, `gev_log_likelihood`, `gpd_log_likelihood`, `gev_r_largest_log_likelihood`, `point_process_log_likelihood`, `gev_score`, `gev_observed_information`, `gpd_score`, `gpd_observed_information`, `gev_l_moments`, `gpd_l_moments`, `gev_fit_pwm`, `gpd_fit_pwm`, `gev_return_level_gradient`, `gev_return_level_variance`, `gpd_return_level_gradient`, `gpd_return_level_variance`, `gev_return_level_interval`, `gpd_return_level_interval`, `sample_l_moments`, `runs_cluster_count`, `runs_extremal_index`, `intervals_extremal_index`, `mean_excess`, `hill_estimator`, `moment_estimator`, `pickands_estimator`.
+
+The following catalogue functions have no C entry point carried by this package; their catalogue forms are unavailable here:
+
+`gpd_mean_batch`, `gpd_variance_batch`, `gpd_mean_excess_batch`.
+<!-- end number-form exceptions -->
 
 ## Accuracy
 

@@ -717,7 +717,10 @@ assert "wheel-venv" in pathlib.Path(pyrmathextreme.__file__).parts, pyrmathextre
 assert pyrmathextreme.BACKEND == "pyo3", pyrmathextreme.BACKEND
 native = sys.modules["pyrmathextreme._native_pyo3"]
 assert "wheel-venv" in pathlib.Path(native.__file__).parts and not native.__file__.endswith(".py"), native.__file__
-assert pyrmathextreme.gev_cdf is native.gev_cdf'
+assert "site-packages" in pathlib.Path(native.__file__).parts, native.__file__
+assert pyrmathextreme.gev_cdf.__wrapped__ is native.gev_cdf
+import struct
+assert struct.pack("d", pyrmathextreme.gev_cdf(3.0, 3.0, 2.0, 0.5)) == struct.pack("d", native.gev_cdf(3.0, 3.0, 2.0, 0.5))'
   env -u RICEMATH_EXTREME_LIB -u PYTHONPATH RICEMATH_EXTREME_RESULTS="$wheel_root/target/python/fixture_results.tsv" \
     RICEMATH_EXTREME_BACKEND=pyo3 RICEMATH_EXTREME_PYO3=1 \
     "$wheel_root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
