@@ -10,7 +10,11 @@ fn replay<T: Float>(kind: &str) {
         if f[0] != kind {
             continue;
         }
-        let nums = |s: &str| s.split(',').filter_map(|v| v.parse::<f64>().ok()).collect::<Vec<_>>();
+        let nums = |s: &str| {
+            s.split(',')
+                .filter_map(|v| v.parse::<f64>().ok())
+                .collect::<Vec<_>>()
+        };
         let d = nums(f[3]).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let args = nums(&f[4..9].join(","));
         let a = core::array::from_fn(|i| T::from_f64(args.get(i).copied().unwrap_or(f64::NAN)));
@@ -21,8 +25,15 @@ fn replay<T: Float>(kind: &str) {
         assert_eq!(s.len(), o.len());
         for i in 0..y.len() {
             let bound = k * T::EPSILON.to_f64() * scale[i];
-            assert!((o[i] - s[i]).abs() <= k * f64::EPSILON * scale[i], "O/S: {line}");
-            assert!((y[i].to_f64() - s[i]).abs() <= bound, "{line}: {} bound {bound}", y[i]);
+            assert!(
+                (o[i] - s[i]).abs() <= k * f64::EPSILON * scale[i],
+                "O/S: {line}"
+            );
+            assert!(
+                (y[i].to_f64() - s[i]).abs() <= bound,
+                "{line}: {} bound {bound}",
+                y[i]
+            );
         }
         seen.insert(f[2]);
     }
@@ -45,17 +56,31 @@ fn fits<T: Float>(kind: &str) {
         if f[0] != kind || !matches!(f[1], "gev_fit_mle" | "gpd_fit_mle") {
             continue;
         }
-        let d: Vec<T> = f[2].split(',').map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let d: Vec<T> = f[2]
+            .split(',')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let gev = f[1] == "gev_fit_mle";
-        let fit = if gev { gev_fit_mle(&d) } else { gpd_fit_mle(&d, T::ZERO) }.unwrap();
+        let fit = if gev {
+            gev_fit_mle(&d)
+        } else {
+            gpd_fit_mle(&d, T::ZERO)
+        }
+        .unwrap();
         assert!(fit.scale > T::ZERO);
         let z: Vec<T> = d.iter().map(|x| (*x - fit.loc) / fit.scale).collect();
         assert!(z.iter().all(|x| T::ONE + fit.shape * *x > T::ZERO));
-        if !gev { assert!(z.iter().all(|x| *x >= T::ZERO)); }
+        if !gev {
+            assert!(z.iter().all(|x| *x >= T::ZERO));
+        }
         let score = if gev {
-            gev_score(&d, fit.loc, fit.scale, fit.shape).unwrap().to_vec()
+            gev_score(&d, fit.loc, fit.scale, fit.shape)
+                .unwrap()
+                .to_vec()
         } else {
-            gpd_score(&d, fit.loc, fit.scale, fit.shape).unwrap().to_vec()
+            gpd_score(&d, fit.loc, fit.scale, fit.shape)
+                .unwrap()
+                .to_vec()
         };
         // Check dimensionless score per observation. sqrt(eps) allows for loss of
         // half the significant bits in numerical optimization and summation;
@@ -63,7 +88,11 @@ fn fits<T: Float>(kind: &str) {
         let n = T::from_f64(f64::from(u32::try_from(d.len()).unwrap()));
         let tol = T::from_f64(32.0) * T::EPSILON.sqrt();
         for (i, s) in score.iter().enumerate() {
-            let unit = if i + 1 == score.len() { T::ONE } else { fit.scale };
+            let unit = if i + 1 == score.len() {
+                T::ONE
+            } else {
+                fit.scale
+            };
             assert!((*s * unit / n).abs() <= tol, "{} score {s}", f[1]);
         }
         if gev {
@@ -75,13 +104,33 @@ fn fits<T: Float>(kind: &str) {
         let mut reverse = d.clone();
         reverse.reverse();
         let shifted: Vec<T> = d.iter().map(|x| T::from_f64(3.0) + T::TWO * *x).collect();
-        for (data, loc, scale) in [(&reverse, fit.loc, fit.scale),
-            (&shifted, T::from_f64(3.0) + T::TWO * fit.loc, T::TWO * fit.scale)] {
-            let p = if gev { gev_fit_mle(data) } else {
-                gpd_fit_mle(data, if core::ptr::eq(data, &reverse) { T::ZERO } else { T::from_f64(3.0) })
-            }.unwrap();
+        for (data, loc, scale) in [
+            (&reverse, fit.loc, fit.scale),
+            (
+                &shifted,
+                T::from_f64(3.0) + T::TWO * fit.loc,
+                T::TWO * fit.scale,
+            ),
+        ] {
+            let p = if gev {
+                gev_fit_mle(data)
+            } else {
+                gpd_fit_mle(
+                    data,
+                    if core::ptr::eq(data, &reverse) {
+                        T::ZERO
+                    } else {
+                        T::from_f64(3.0)
+                    },
+                )
+            }
+            .unwrap();
             for (actual, expected) in [(p.loc, loc), (p.scale, scale), (p.shape, fit.shape)] {
-                assert!((actual - expected).abs() <= tol * (T::ONE + expected.abs()), "{} affine/permutation", f[1]);
+                assert!(
+                    (actual - expected).abs() <= tol * (T::ONE + expected.abs()),
+                    "{} affine/permutation",
+                    f[1]
+                );
             }
         }
         count += 1;
@@ -89,6 +138,10 @@ fn fits<T: Float>(kind: &str) {
     assert_eq!(count, 6);
 }
 #[test]
-fn fresh_mle_protocol_f64() { fits::<f64>("float64"); }
+fn fresh_mle_protocol_f64() {
+    fits::<f64>("float64");
+}
 #[test]
-fn fresh_mle_protocol_f32() { fits::<f32>("float32"); }
+fn fresh_mle_protocol_f32() {
+    fits::<f32>("float32");
+}

@@ -3,3 +3,4 @@ Repair open findings within packet scope; keep generated data reproducible.
 Run focused Rust and binding checks; full gate belongs to factory.
 Added failing protocol tests; generating independent switch derivatives and density integrals next.
 mw-test affected selection used pytest collection on Rust; reran with --full. Correcting test syntax before reference replay.
+Independent generator evaluates O/S switch agreement and support integrals; focused Rust run now exercises the new protocol.

@@ -2,10 +2,10 @@
 mod common;
 #[path = "sverif/edge_grid.rs"]
 mod edge_grid;
-#[path = "sverif/protocol.rs"]
-mod protocol;
 #[path = "sverif/iteration_limit_witness.rs"]
 mod iteration_limit_witness;
+#[path = "sverif/protocol.rs"]
+mod protocol;
 mod tool_present;
 use ricemath_extreme::{Error, Float, LMoments, Params};
 use ricemath_extreme::{
