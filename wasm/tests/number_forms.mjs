@@ -109,3 +109,8 @@ test("Given bad number forms, when called, then bounds, zero denominators and f3
     assert.deepEqual(precision.gpdMeanRatio(-(1n << 63n), 1n, 0n), {num: -(1n << 63n) + 1n, den: 1n});
   }
 });
+test("Given a rounded integer fraction, when normalized, then lossy whole inputs error", () => {
+  assert.throws(() => m.f64.gevCdfRatio({num: -9007199254740993n, den: -1n}, 0n, 1n, 0n));
+  assert.equal(m.f64.gevCdfRatio(9007199254740992n, 0n, 1n, 0n), 1);
+  assert.throws(() => m.f64.gpdVarianceF32(0, 1e30, 0));
+});

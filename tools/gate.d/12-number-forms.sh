@@ -4,4 +4,4 @@ python3 -I tools/gen_capi_forms.py --check
 python3 -I tools/gen_wasm_forms.py --check
 step "JavaScript number forms: table examples and bounds"
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown
-node --test wasm/tests/number_forms.mjs target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm
+node wasm/tests/number_forms.mjs target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm
