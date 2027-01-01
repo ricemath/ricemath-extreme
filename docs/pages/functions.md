@@ -1001,6 +1001,10 @@ Each also has a `_propagate` form. It takes arrays of values and standard deviat
 
 **In plain words:** Same as [gpd_variance](#gpd_variance), but each input comes with its `std_dev` and the answer also tells you how sure it is.
 
+## COBOL: additional plain calls
+
+The [COBOL page](https://github.com/ricemath/ricemath-extreme/blob/main/cobol/README.md#additional-plain-calls) gives the CALL forms for L-kurtosis, scores, observed information, return-period and return-level uncertainty calculations, profile likelihood, r-largest and point-process likelihoods, tail estimators, declustering and the version string. The `rmextra` copybook supplies their result storage and call references.
+
 ## Ada: new functions
 
 Some Ada packages need the C library: the GEV and GPD, moments, return level and threshold calls do. The [Ada page](https://github.com/ricemath/ricemath-extreme/blob/main/docs/ada.md) names them and gives the link line.
