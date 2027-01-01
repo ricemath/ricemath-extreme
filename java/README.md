@@ -1019,7 +1019,12 @@ System.out.println(measured.stdDev());     // standard deviation of the result
 
 ## Functions not exposed
 
-None. Every function in `ricemath_extreme.h` has a Java method.
+The C names ending in `_ratio` and `_i64` are not exposed when their
+plain C function exists: the forms of this language come with its own task.
+These are the ratio and integer forms added for C; Java keeps its existing
+`double` and `float` methods. Every other function in `ricemath_extreme.h`
+has a Java method. The header coverage test checks this rule for every declaration
+and rejects an unknown name even when it ends in one of these suffixes.
 The current header declares no C callback function, so there is no Java callback interface.
 
 ## Release notes

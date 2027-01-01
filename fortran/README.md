@@ -615,6 +615,56 @@ status: 0
 note: near_limit: scale
 ```
 
+<!-- BEGIN GENERATED number forms: fortran/tools/gen.py -->
+## Number types
+
+The plain and `_f32` procedures use `real(c_double)` and `real(c_float)`.
+The following C functions are not in this module: the forms of this language come with its own task.
+
+- `rm_extreme_gev_return_level_ratio`
+- `rm_extreme_gev_return_level_i64`
+- `rm_extreme_gpd_return_level_ratio`
+- `rm_extreme_gpd_return_level_i64`
+- `rm_extreme_gpd_mean_excess_ratio`
+- `rm_extreme_gpd_mean_excess_i64`
+- `rm_extreme_gev_pdf_ratio`
+- `rm_extreme_gev_pdf_i64`
+- `rm_extreme_gev_ln_pdf_ratio`
+- `rm_extreme_gev_ln_pdf_i64`
+- `rm_extreme_gev_cdf_ratio`
+- `rm_extreme_gev_cdf_i64`
+- `rm_extreme_gev_sf_ratio`
+- `rm_extreme_gev_sf_i64`
+- `rm_extreme_gev_quantile_ratio`
+- `rm_extreme_gev_quantile_i64`
+- `rm_extreme_gpd_pdf_ratio`
+- `rm_extreme_gpd_pdf_i64`
+- `rm_extreme_gpd_ln_pdf_ratio`
+- `rm_extreme_gpd_ln_pdf_i64`
+- `rm_extreme_gpd_cdf_ratio`
+- `rm_extreme_gpd_cdf_i64`
+- `rm_extreme_gpd_sf_ratio`
+- `rm_extreme_gpd_sf_i64`
+- `rm_extreme_gpd_quantile_ratio`
+- `rm_extreme_gpd_quantile_i64`
+- `rm_extreme_gev_mean_ratio`
+- `rm_extreme_gev_mean_i64`
+- `rm_extreme_gev_variance_ratio`
+- `rm_extreme_gev_variance_i64`
+- `rm_extreme_gpd_mean_ratio`
+- `rm_extreme_gpd_mean_i64`
+- `rm_extreme_gpd_variance_ratio`
+- `rm_extreme_gpd_variance_i64`
+- `rm_extreme_gev_l_kurtosis_ratio`
+- `rm_extreme_gev_l_kurtosis_i64`
+- `rm_extreme_gpd_l_kurtosis_ratio`
+- `rm_extreme_gpd_l_kurtosis_i64`
+- `rm_extreme_gev_return_period_ratio`
+- `rm_extreme_gev_return_period_i64`
+- `rm_extreme_gpd_return_period_ratio`
+- `rm_extreme_gpd_return_period_i64`
+<!-- END GENERATED number forms -->
+
 ## Release notes
 
 ### Next

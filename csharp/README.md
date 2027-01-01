@@ -1064,6 +1064,10 @@ A `StdDev` that is negative, infinite or NaN throws `ExtremeException` with kind
 
 ## Functions not exposed
 
+C names ending in `_ratio` and `_i64` are also excluded when their plain C function exists:
+the forms of this language come with its own task. Other names still need a C# method or a
+named exclusion below. The plain and `float` overloads keep their present signatures.
+
 The C functions `rm_extreme_error_kind` and `rm_extreme_error_kind_name` have no method.
 The reason: a C# method never returns a status code. `ExtremeException.Kind` gives the kind as an `ErrorKind`.
 Every other function of `ricemath_extreme.h` has a method.

@@ -47,7 +47,8 @@ foreach (array_keys($stems) as $stem) {
     t_check(str_contains($table, $cell) || isset($reasons[$stem]), "the table has no line for $stem");
 }
 foreach (array_keys(t_headers()) as $name) {
-    if (!in_array($name, ['version', 'error_kind', 'error_kind_name', 'note_text'], true)) {
+    // The number forms of this language come with their own task.
+    if (!isset($reasons[$name]) && !in_array($name, ['version', 'error_kind', 'error_kind_name', 'note_text'], true)) {
         t_check(str_contains($table, '`' . t_camel($name) . '`'), "the table does not name " . t_camel($name));
     }
 }

@@ -321,7 +321,8 @@ def emit_propagate(func: Func) -> list[str]:
 
 def collect() -> list[Func]:
     """Return all statistical functions of the headers, with the input count of u calls."""
-    funcs = [f for h in HEADERS for f in parse_header(h) if not is_helper(f)]
+    funcs = [f for h in HEADERS for f in parse_header(h)
+             if not is_helper(f) and not f.name.endswith(("_ratio", "_i64"))]
     inputs = {(f.base, f.width): len(u_inputs(f)) for f in funcs if f.kind == "u"}
     for f in funcs:
         if f.kind == "propagate":

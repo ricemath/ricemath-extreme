@@ -67,6 +67,10 @@ internal static partial class Program
     private static string Pascal(string name) =>
         string.Concat(name.Split('_').Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
 
+    private static bool DeferredNumberForm(string name, HashSet<string> names) =>
+        new[] { "_ratio", "_i64" }.Any(suffix =>
+            name.EndsWith(suffix, StringComparison.Ordinal) && names.Contains(name[..^suffix.Length]));
+
     // Given each function of the header, when this runs, then it has a C# method or a named reason in the README.
     private static void Coverage()
     {
@@ -81,10 +85,28 @@ internal static partial class Program
             exceptions.Add(m.Groups[1].Value);
         }
 
+        var declarations = Regex.Matches(header, @"int32_t rm_extreme_(\w+)\(|const char \*rm_extreme_(\w+)\(");
+        var names = declarations.Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).ToHashSet();
+        Check(names.Count == declarations.Count, "duplicate C declaration");
+        Check(DeferredNumberForm("gev_pdf_ratio", new HashSet<string> { "gev_pdf" }), "paired ratio form");
+        Check(DeferredNumberForm("gev_pdf_i64", new HashSet<string> { "gev_pdf" }), "paired integer form");
+        Check(!DeferredNumberForm("unknown_ratio", names), "unpaired ratio must stay in coverage");
+        Check(!DeferredNumberForm("unknown_i64", names), "unpaired integer must stay in coverage");
+        Check(!DeferredNumberForm("gev_pdf_other", names), "unknown suffix must stay in coverage");
+        Check(listed!.Contains("the forms of this language come with its own task", StringComparison.Ordinal)
+            && listed.Contains("`_ratio` and `_i64`", StringComparison.Ordinal)
+            && listed.Contains("plain C function exists", StringComparison.Ordinal), "undocumented number form exclusions");
         int count = 0;
-        foreach (Match m in Regex.Matches(header, @"int32_t rm_extreme_(\w+)\(|const char \*rm_extreme_(\w+)\("))
+        int excluded = 0;
+        foreach (Match m in declarations)
         {
             string name = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
+            if (DeferredNumberForm(name, names))
+            {
+                excluded++;
+                continue;
+            }
+
             bool narrow = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = narrow ? name[..^4] : name;
             var found = methods.Where(method => method.Name == Pascal(baseName)).ToArray();
@@ -104,6 +126,8 @@ internal static partial class Program
         }
 
         Check(count > 100, "header parse found too few functions");
+        Check(excluded > 0 && count + excluded == names.Count, "incomplete header coverage");
+        Console.WriteLine($"     C# header coverage: {count} functions, {excluded} documented number form exclusions");
     }
 
     private static double[] Decode(string text) =>

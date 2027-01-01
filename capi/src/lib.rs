@@ -2,8 +2,10 @@
 //! The reason and core field name cross the boundary in the caller-owned error detail struct.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod forms;
 mod uncertain;
 mod uncertain_calls;
+pub use forms::*;
 use ricemath_extreme::{Error, Float, LMoments, Params, gev, gpd, lmoments, moments};
 use ricemath_extreme::{gev_mle, gpd_mle, likelihood, pwm_fit, return_level, sample, threshold};
 pub use uncertain::*;
@@ -114,6 +116,15 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         field,
         reason,
     }
+}
+/// An exact ratio `num / den` at the C boundary.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Denominator; 0 is an error.
+    pub den: i64,
 }
 /// C layout of the core Params output.
 #[repr(C)]
