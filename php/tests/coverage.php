@@ -39,6 +39,12 @@ $source = (string) file_get_contents(dirname(__DIR__) . '/src/Extreme.php');
 $reasons = t_not_in_package();
 foreach (array_keys($reasons) as $name) {
     t_check(in_array($name, $names, true), "not-in-this-package.tsv names $name, which is not in the headers");
+    if (preg_match('/_(ratio|i64)$/', $name) === 1) {
+        // The number forms of this language come with their own task.
+        $plain = (string) preg_replace('/_(ratio|i64)$/', '', $name);
+        t_check(in_array($plain, $names, true) && str_contains($source, '->rm_extreme_' . $plain . '('),
+            "number form $name has no plain PHP call");
+    }
 }
 $missing = t_uncovered($names, $source, $reasons);
 t_check($missing === [], 'no PHP call and no reason line for: ' . implode(', ', $missing));
