@@ -203,6 +203,69 @@ int32_t rm_extreme_moment_estimator_f32(const float *data, size_t data_len, size
 /* The pickands estimator result. */
 int32_t rm_extreme_pickands_estimator(const double *data, size_t data_len, size_t k, double *out, rm_extreme_error_detail *detail);
 int32_t rm_extreme_pickands_estimator_f32(const float *data, size_t data_len, size_t k, float *out, rm_extreme_error_detail *detail);
+/* The GEV return level in data units. */
+int32_t rm_extreme_gev_return_level_ratio(rm_ratio period, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_return_level_i64(int64_t period, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD return level in data units. */
+int32_t rm_extreme_gpd_return_level_ratio(rm_ratio period, rm_ratio rate, rm_ratio threshold, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_return_level_i64(int64_t period, int64_t rate, int64_t threshold, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD mean excess in data units. */
+int32_t rm_extreme_gpd_mean_excess_ratio(rm_ratio level, rm_ratio threshold, rm_ratio scale, rm_ratio shape, rm_ratio *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_mean_excess_i64(int64_t level, int64_t threshold, int64_t scale, int64_t shape, rm_ratio *out, rm_extreme_error_detail *detail);
+/* The GEV pdf in inverse data units. */
+int32_t rm_extreme_gev_pdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_pdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV log density in log inverse data units. */
+int32_t rm_extreme_gev_ln_pdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_ln_pdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV cdf in unitless probability. */
+int32_t rm_extreme_gev_cdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_cdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV sf in unitless probability. */
+int32_t rm_extreme_gev_sf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_sf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV quantile in data units. */
+int32_t rm_extreme_gev_quantile_ratio(rm_ratio p, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_quantile_i64(int64_t p, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD pdf in inverse data units. */
+int32_t rm_extreme_gpd_pdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_pdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD log density in log inverse data units. */
+int32_t rm_extreme_gpd_ln_pdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_ln_pdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD cdf in unitless probability. */
+int32_t rm_extreme_gpd_cdf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_cdf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD sf in unitless probability. */
+int32_t rm_extreme_gpd_sf_ratio(rm_ratio x, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_sf_i64(int64_t x, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD quantile in data units. */
+int32_t rm_extreme_gpd_quantile_ratio(rm_ratio p, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_quantile_i64(int64_t p, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV mean in data units. */
+int32_t rm_extreme_gev_mean_ratio(rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_mean_i64(int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GEV variance in squared data units. */
+int32_t rm_extreme_gev_variance_ratio(rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_variance_i64(int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The GPD mean in data units. */
+int32_t rm_extreme_gpd_mean_ratio(rm_ratio loc, rm_ratio scale, rm_ratio shape, rm_ratio *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_mean_i64(int64_t loc, int64_t scale, int64_t shape, rm_ratio *out, rm_extreme_error_detail *detail);
+/* The GPD variance in squared data units. */
+int32_t rm_extreme_gpd_variance_ratio(rm_ratio loc, rm_ratio scale, rm_ratio shape, rm_ratio *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_variance_i64(int64_t loc, int64_t scale, int64_t shape, rm_ratio *out, rm_extreme_error_detail *detail);
+/* The gev l kurtosis result. */
+int32_t rm_extreme_gev_l_kurtosis_ratio(rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_l_kurtosis_i64(int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The gpd l kurtosis result. */
+int32_t rm_extreme_gpd_l_kurtosis_ratio(rm_ratio shape, rm_ratio *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_l_kurtosis_i64(int64_t shape, rm_ratio *out, rm_extreme_error_detail *detail);
+/* The gev return period result. */
+int32_t rm_extreme_gev_return_period_ratio(rm_ratio level, rm_ratio loc, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gev_return_period_i64(int64_t level, int64_t loc, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
+/* The gpd return period result. */
+int32_t rm_extreme_gpd_return_period_ratio(rm_ratio level, rm_ratio rate, rm_ratio threshold, rm_ratio scale, rm_ratio shape, double *out, rm_extreme_error_detail *detail);
+int32_t rm_extreme_gpd_return_period_i64(int64_t level, int64_t rate, int64_t threshold, int64_t scale, int64_t shape, double *out, rm_extreme_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
