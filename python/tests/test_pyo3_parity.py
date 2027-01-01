@@ -87,7 +87,7 @@ def _arguments(name: str, changes: dict[str, object]) -> dict[str, object]:
 def test_given_ctypes_names_when_compared_then_each_exists_in_pyo3(native: ModuleType) -> None:
     """Given the public names of the ctypes layer, when compared, then each exists in pyo3."""
     missing = [name for name in NAMES if not callable(getattr(native, name, None))]
-    assert missing == []
+    assert not missing
 
 
 @pytest.mark.parametrize("name", NAMES)

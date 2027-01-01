@@ -136,7 +136,7 @@ def test_version_is_the_crate_version() -> None:
 
 def test_missing_library_fails_the_import() -> None:
     """Check missing library fails the import."""
-    env = {**os.environ, "RICEMATH_EXTREME_LIB": str(ROOT / "target" / "no-such-library.so")}
+    env = os.environ | {"RICEMATH_EXTREME_LIB": str(ROOT / "target" / "no-such-library.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     run = subprocess.run(
         [sys.executable, "-c", "import pyrmathextreme"],
