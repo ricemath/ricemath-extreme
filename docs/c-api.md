@@ -194,7 +194,10 @@ int main(void)
 Output:
 
 ```text
-OUTPUT
+f32: 0.3678795
+i64: 0.367879441171442
+ratio: 14/1
+2^53 + 1: code=257
 ```
 
 These functions have no `_ratio` or `_i64` form, because their input is a list, a structure or an array that the binding cannot carry without an allocation by the library, or because their result is not one number: `rm_extreme_gev_fit_mle`, `rm_extreme_gpd_fit_mle`, `rm_extreme_gpd_profile_log_likelihood`, `rm_extreme_gpd_shape_profile_interval`, `rm_extreme_gev_log_likelihood`, `rm_extreme_gpd_log_likelihood`, `rm_extreme_gev_r_largest_log_likelihood`, `rm_extreme_point_process_log_likelihood`, `rm_extreme_gev_score`, `rm_extreme_gev_observed_information`, `rm_extreme_gpd_score`, `rm_extreme_gpd_observed_information`, `rm_extreme_gev_l_moments`, `rm_extreme_gpd_l_moments`, `rm_extreme_gev_fit_pwm`, `rm_extreme_gpd_fit_pwm`, `rm_extreme_gev_return_level_gradient`, `rm_extreme_gev_return_level_variance`, `rm_extreme_gpd_return_level_gradient`, `rm_extreme_gpd_return_level_variance`, `rm_extreme_gev_return_level_interval`, `rm_extreme_gpd_return_level_interval`, `rm_extreme_sample_l_moments`, `rm_extreme_runs_cluster_count`, `rm_extreme_runs_extremal_index`, `rm_extreme_intervals_extremal_index`, `rm_extreme_mean_excess`, `rm_extreme_hill_estimator`, `rm_extreme_moment_estimator`, `rm_extreme_pickands_estimator`.

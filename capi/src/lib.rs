@@ -117,6 +117,15 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         reason,
     }
 }
+/// An exact ratio `num / den` at the C boundary.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Denominator; 0 is an error.
+    pub den: i64,
+}
 /// C layout of the core Params output.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]

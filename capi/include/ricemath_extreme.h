@@ -43,6 +43,7 @@ extern "C" {
 #define RM_EXTREME_DETAIL_EXPECTED_VALUE 8u
 #define RM_EXTREME_DETAIL_FOUND_VALUE 16u
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_extreme_error_detail;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double loc; double scale; double shape; } rm_extreme_params;
 typedef struct { float loc; float scale; float shape; } rm_extreme_params_f32;
 typedef struct { double l1; double l2; double l3; double t3; } rm_extreme_l_moments;
