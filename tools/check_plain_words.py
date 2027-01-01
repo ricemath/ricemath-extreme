@@ -15,7 +15,7 @@ COMMENT = "Volume of the tank from the diameter and the height."
 FORMS = ("_batch_u", "_batch", "_propagate", "_u")
 NAME = re.compile(r"^[A-Za-z_]\w*(?:(?:::|\.)[A-Za-z_]\w*)*$")
 PUB = re.compile(
-    r'^\s*pub\s+(?:(?:const|async|unsafe)\s+|extern\s+(?:"[^"\n]+"\s+)?)*fn\s+([a-z_][a-z0-9_]*)',
+    r'^\s*pub\s+(?:(?:const|async|unsafe)\s+|extern\s+(?:"[^"\n]*"\s+)?)*fn\s+([a-z_][a-z0-9_]*)',
     re.MULTILINE,
 )
 ALL_PUBLIC = False  # True when the site also has a page for each public function of src/
