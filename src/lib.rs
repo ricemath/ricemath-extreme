@@ -50,6 +50,7 @@
 mod error;
 mod extreme_u;
 mod numeric_slope;
+mod rest_u;
 mod float;
 mod newton;
 mod number;

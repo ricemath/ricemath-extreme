@@ -1,0 +1,1 @@
+- Add independent-input measured forms for the four sample log-likelihoods and mean excess, and record exclusions for fits, covariance calculations, derivative helpers and extremal-index classification.
