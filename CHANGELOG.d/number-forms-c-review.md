@@ -1,0 +1,1 @@
+- Keep Java header coverage strict while excluding paired C ratio and integer forms, with their reason on the Java page; retain coverage for unpaired names and every other C declaration.
