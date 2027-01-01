@@ -87,11 +87,11 @@ def density(dtype: type) -> list[str]:
                 # t=exp(-L), x=loc+scale*(t**(-xi)-1)/xi.
                 # This maps the GEV support to (infinity,0), the GPD support to (1,0),
                 # avoiding nested exponentials at the infinite GEV lower endpoint.
-                t = mp.mpf(t)
+                parameter = mp.mpf(t)
                 mu, sigma, shape = map(mp.mpf, a)
-                observation = mu + sigma * (-mp.log(t) if shape == 0 else
-                                             mp.expm1(-shape * mp.log(t)) / shape)
-                jacobian = sigma * t**(-shape - 1)
+                observation = mu + sigma * (-mp.log(parameter) if shape == 0 else
+                                             mp.expm1(-shape * mp.log(parameter)) / shape)
+                jacobian = sigma * parameter**(-shape - 1)
                 return distribution(family, observation, a)[0] * jacobian
             tx = mp.exp(-mp.mpf("0.5")) if xi == 0 else (1 + xi / 2)**(-1 / xi)
             left = mp.quad(transformed, [tx, 1 if family == "gpd" else mp.inf])
