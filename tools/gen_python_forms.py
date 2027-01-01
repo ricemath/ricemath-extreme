@@ -77,7 +77,9 @@ def stub_text() -> str:
         "_Real: TypeAlias = float | int | Fraction | _Float32\n\n"
     )
     text = text.replace('_U = TypeVar("_U")', types + '_U = TypeVar("_U")')
-    text = re.sub(r"def \w+\([\s\S]*?\)", lambda m: re.sub(r"\bfloat\b", "_Real", m[0]), text)
+    text = re.sub(
+        r"def \w+\([\s\S]*?\)", lambda m: re.sub(r"\bfloat\b(?! \| _U)", "_Real", m[0]), text
+    )
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             name = row["function"]
