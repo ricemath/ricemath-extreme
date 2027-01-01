@@ -38,16 +38,31 @@ public final class BindingTest {
         return result.toString();
     }
 
-    // Given every declaration in the header, when inspected, then a typed Java method exists.
+    private static boolean deferredNumberForm(String name, Set<String> names) {
+        return List.of("_ratio", "_i64").stream().anyMatch(suffix ->
+                name.endsWith(suffix) && names.contains(name.substring(0, name.length() - suffix.length())));
+    }
+
+    // Given each C declaration, when inspected, then it has a Java method or a documented exclusion.
     private static Map<String, Function> coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_extreme.h"));
         Matcher declarations = Pattern.compile(
                 "(?:int32_t |const char \\*)(rm_extreme_(\\w+))\\(([^;]+)\\);").matcher(header);
         Map<String, Function> functions = new HashMap<>();
         Set<String> all = new HashSet<>();
+        while (declarations.find()) check(all.add(declarations.group(2)), "duplicate C declaration");
+        declarations.reset();
+        check(deferredNumberForm("gev_pdf_ratio", Set.of("gev_pdf")), "paired ratio form");
+        check(deferredNumberForm("gev_pdf_i64", Set.of("gev_pdf")), "paired integer form");
+        check(!deferredNumberForm("unknown_ratio", all), "unpaired ratio must stay in coverage");
+        check(!deferredNumberForm("gev_pdf_other", all), "unknown suffix must stay in coverage");
+        Set<String> excluded = new HashSet<>();
         while (declarations.find()) {
             String name = declarations.group(2);
-            all.add(name);
+            if (deferredNumberForm(name, all)) {
+                excluded.add(name);
+                continue;
+            }
             boolean narrow = name.endsWith("_f32");
             String base = name.replaceFirst("_f32$", "");
             List<Class<?>> types = new ArrayList<>();
@@ -69,7 +84,13 @@ public final class BindingTest {
             check(method.getReturnType() != void.class, name);
             functions.put(name, new Function(base, method, inputs));
         }
-        check(all.size() == functions.size() && all.size() > 100, "incomplete header coverage");
+        check(all.size() == functions.size() + excluded.size() && functions.size() > 100,
+                "incomplete header coverage");
+        check(!excluded.isEmpty(), "header must exercise number form exclusions");
+        String page = Files.readString(Path.of("java/README.md"));
+        check(page.contains("the forms of this language come with its own task")
+                && page.contains("`_ratio` and `_i64`")
+                && page.contains("plain C function exists"), "undocumented number form exclusions");
         check(Extreme.version().equals(version()), "version differs from Cargo.toml");
         for (int i = 0; i <= 6; i++) {
             check(Extreme.errorKind(i).ordinal() == i, "errorKind " + i);
@@ -77,7 +98,8 @@ public final class BindingTest {
         }
         check(Extreme.errorKind(257) == ExtremeException.Kind.INVALID_INPUT, "encoded kind");
         check(Extreme.errorKind(255) == ExtremeException.Kind.UNKNOWN_ERROR, "unknown kind");
-        System.out.println("Java header coverage: " + functions.size() + " functions");
+        System.out.println("Java header coverage: " + functions.size() + " functions, "
+                + excluded.size() + " documented number form exclusions");
         return functions;
     }
 
