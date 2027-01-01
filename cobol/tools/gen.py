@@ -396,7 +396,7 @@ def extra_page(header: str) -> str:
              "consecutive `RM-EXTRA-VALUE` elements starting at 1. `runs_cluster_count` writes",
              "`RM-EXTRA-COUNT` instead. `version` returns a pointer and has no status or detail.", "",
              "The existing `cobol/test/replay.cob` and generated dispatcher replay all numerical",
-             "calls against the native fixture stream from `tests/data/`, including invalid inputs.",
+             "calls against the native reference results from `tests/data/`, including invalid inputs.",
              "`cobol/test/version.cob` checks the version string separately.", ""]
     for name, result in EXTRA.items():
         lines += [f"### `{name}`", "", "```cobol", *extra_call(name, by_name[name]), "```", "",
