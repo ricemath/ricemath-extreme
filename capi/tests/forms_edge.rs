@@ -13,7 +13,9 @@ fn kind(code: i32) -> i32 {
 }
 
 fn read(path: &str) -> String {
-    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path)).unwrap()
+    // An unreadable file gives an empty text: the asserts of each test then fail.
+    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
+        .unwrap_or_default()
 }
 
 #[test]

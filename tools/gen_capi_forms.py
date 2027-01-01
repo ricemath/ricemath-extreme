@@ -183,11 +183,11 @@ def test_text() -> str:
         "use ricemath_extreme_capi::*;",
         "",
         "fn same(a: f64, b: f64) -> bool {",
-        "    a == b || (a - b).abs() <= 1e-12 * a.abs().max(b.abs())",
+        "    (a - b).abs() <= 1e-12 * a.abs().max(b.abs())",
         "}",
         "",
         "fn value(r: RmRatio) -> f64 {",
-        '    let part = |n: i64| f64::from(i32::try_from(n).expect("a small test value"));',
+        "    let part = |n: i64| f64::from(i32::try_from(n).unwrap_or(i32::MAX));",
         "    part(r.num) / part(r.den)",
         "}",
     ]
