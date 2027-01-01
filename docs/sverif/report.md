@@ -271,4 +271,19 @@ and O/S assertions passed. This executes only repository oracle definitions and
 permitted package value calls; it never calls the crate. Runtime Rust replay
 separately compares the crate to these generated values.
 
+The O/S edge-table retry uses the same non-writing pattern, including the
+independent quantile-integral/sample routes and the independent profile/fit solver:
+
+```python
+p = runpy.run_path('tools/sverif/edge_points.py', run_name='recheck')
+expected = Path('tests/sverif/generated/edge_points.tsv').read_text().splitlines()[2:]
+for dtype in (p['np'].float64, p['np'].float32):
+    for name in ('os_rows', 'second_rows'):
+        actual = p[name](dtype)
+        functions = {s.split('\t')[2] for s in actual}
+        wanted = [s for s in expected if s.split('\t')[0] == dtype.__name__
+                  and s.split('\t')[1] == 'os' and s.split('\t')[2] in functions]
+        assert actual == wanted
+```
+
 SVERIF: B 2027-01-01 99349b1f22eb6356da3ce316fe949cd0ad34608a
