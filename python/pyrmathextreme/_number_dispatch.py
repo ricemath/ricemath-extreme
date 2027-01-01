@@ -57,7 +57,15 @@ def _ratio_call(function: Callable, values: tuple, *, exact: bool) -> object:
     out = _Ratio() if exact else ctypes.c_double()
     detail = _native.Detail()
     code = function(*(_ratio(value) for value in values), ctypes.byref(out), ctypes.byref(detail))
-    _errors.check(code, detail)
+    try:
+        _errors.check(code, detail)
+    except _errors.ExtremeError as error:
+        backend = sys.modules.get("pyrmathextreme._native_pyo3")
+        if backend is None:
+            raise
+        wrapped = getattr(backend, type(error).__name__)(str(error))
+        wrapped.__dict__.update(error.__dict__)
+        raise wrapped from None
     return Fraction(out.num, out.den) if exact else out.value
 
 
