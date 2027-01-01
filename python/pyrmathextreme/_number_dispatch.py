@@ -88,6 +88,14 @@ def _wrap(name: str, public: dict, forms: tuple) -> Callable:
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         values = signature.bind(*args, **kwargs).args
+        values = tuple(
+            tuple(tuple(row) for row in value)
+            if names[i] == "cov"
+            else tuple(value)
+            if names[i] == "data"
+            else value
+            for i, value in enumerate(values)
+        )
         leaves = [v for i in real for v in _leaves(values[i])]
         if any(isinstance(v, bool) for v in leaves) or any(
             isinstance(v, bool) for i, v in enumerate(values) if i not in real
