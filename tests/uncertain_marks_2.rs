@@ -29,6 +29,9 @@ fn no_function_of_the_task_is_marked_to_do() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name} has no line"));
         let reason = line.split('\t').nth(col).unwrap_or("");
-        assert!(!reason.contains("to do"), "{module}::{name} is still `to do`");
+        assert!(
+            !reason.contains("to do"),
+            "{module}::{name} is still `to do`"
+        );
     }
 }
