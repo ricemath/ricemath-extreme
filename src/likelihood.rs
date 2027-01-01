@@ -578,6 +578,11 @@ pub fn gpd_observed_information<T: Float>(
 mod forms;
 pub use forms::*;
 
+pub use crate::rest_u::{
+    gev_log_likelihood_u, gev_r_largest_log_likelihood_u, gpd_log_likelihood_u,
+    point_process_log_likelihood_u,
+};
+
 #[cfg(test)]
 mod mutation_tests {
     use super::ratio_derivatives;
@@ -590,8 +595,3 @@ mod mutation_tests {
         assert_eq!(first.to_bits(), expected.to_bits());
     }
 }
-
-pub use crate::rest_u::{
-    gev_log_likelihood_u, gev_r_largest_log_likelihood_u, gpd_log_likelihood_u,
-    point_process_log_likelihood_u,
-};
