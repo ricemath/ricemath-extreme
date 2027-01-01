@@ -2,6 +2,8 @@
 mod common;
 #[path = "sverif/edge_grid.rs"]
 mod edge_grid;
+#[path = "sverif/protocol.rs"]
+mod protocol;
 #[path = "sverif/iteration_limit_witness.rs"]
 mod iteration_limit_witness;
 mod tool_present;
