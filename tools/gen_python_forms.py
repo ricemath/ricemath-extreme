@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -33,19 +34,26 @@ def render() -> str:
             ratio = f"rm_extreme_{name}_ratio"
             integer = f"rm_extreme_{name}_i64"
             available = ratio + "(" in header and row["ratio"] != "-"
-            lines.append(
-                f'    "{name}": ({row["f32"] != "-"!r}, '
-                f'{row["ratio"] if available else "-"!r}, '
-                f'{ratio if available else ""!r}, '
-                f'{integer if available and row["integer"] != "-" else ""!r}),'
+            values = (
+                row["f32"] != "-",
+                row["ratio"] if available else "-",
+                ratio if available else "",
+                integer if available and row["integer"] != "-" else "",
             )
+            lines.append(f'    "{name}": (')
+            lines.extend(
+                "        " + (repr(v) if isinstance(v, bool) else json.dumps(v)) + ","
+                for v in values
+            )
+            lines.append("    ),")
     lines += [
-        "}", "", "",
+        "}",
+        "",
+        "",
         "def _install(public: dict) -> dict:",
         '    """Build each function from its catalogue row and the selected backend."""',
-        "    return {",
-        "        name: _wrap(name, public, *forms) for name, forms in FORMS.items()",
-        "    }", "",
+        "    return {name: _wrap(name, public, forms) for name, forms in FORMS.items()}",
+        "",
     ]
     return "\n".join(lines)
 

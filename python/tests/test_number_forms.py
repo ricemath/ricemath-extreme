@@ -15,11 +15,11 @@ def test_exact_ratio() -> None:
 
 def test_large_integer() -> None:
     """Given 2^53+1, when a rounded form runs, then it refuses lost bits."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="represent|exact|convert"):
         rx.gev_cdf(2**53 + 1, 0, 1, 0)
 
 
 def test_boolean() -> None:
     """Given bool, when a real argument is checked, then it is refused."""
     with pytest.raises(TypeError):
-        rx.gev_cdf(False, 0.0, 1.0, 0.0)
+        rx.gev_cdf(x=False, loc=0.0, scale=1.0, shape=0.0)

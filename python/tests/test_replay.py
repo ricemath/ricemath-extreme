@@ -227,7 +227,7 @@ def test_backend_in_use() -> None:
     if expected == "pyo3":
         native = importlib.import_module("pyrmathextreme._native_pyo3")
         for name in FUNCTIONS:
-            assert getattr(rx, name) is getattr(native, name), name
+            assert getattr(getattr(rx, name), "__wrapped__", getattr(rx, name)) is getattr(native, name), name
             assert getattr(rx, name + "_f32") is getattr(native, name + "_f32"), name
         assert rx.ExtremeError is native.ExtremeError
 

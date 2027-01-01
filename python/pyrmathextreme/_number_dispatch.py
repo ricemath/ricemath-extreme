@@ -7,7 +7,7 @@ import inspect
 import sys
 from fractions import Fraction
 from functools import wraps
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import _errors, _native
 from ._functions import _TABLE, PUBLIC
@@ -41,19 +41,19 @@ def _ratio(value: int | Fraction) -> _Ratio:
     return _Ratio(number.numerator, number.denominator)
 
 
-def _leaves(value: Any) -> list:
+def _leaves(value: object) -> list:
     if isinstance(value, (tuple, list)):
         return [v for item in value for v in _leaves(item)]
     return [value]
 
 
-def _convert(value: Any) -> Any:
+def _convert(value: object) -> object:
     if isinstance(value, (tuple, list)):
         return tuple(_convert(item) for item in value)
     return _checked_float(value)
 
 
-def _ratio_call(function: Any, values: tuple, *, exact: bool) -> object:
+def _ratio_call(function: Callable, values: tuple, *, exact: bool) -> object:
     out = _Ratio() if exact else ctypes.c_double()
     detail = _native.Detail()
     code = function(*(_ratio(value) for value in values), ctypes.byref(out), ctypes.byref(detail))
@@ -61,9 +61,8 @@ def _ratio_call(function: Any, values: tuple, *, exact: bool) -> object:
     return Fraction(out.num, out.den) if exact else out.value
 
 
-def _wrap(
-    name: str, public: dict, single: bool, ratio: str, ratio_name: str, integer_name: str
-) -> Callable:
+def _wrap(name: str, public: dict, forms: tuple) -> Callable:
+    single, ratio, ratio_name, _integer_name = forms
     plain = public[name]
     narrow = public.get(name + "_f32") if single else None
     signature = inspect.signature(PUBLIC[name])
