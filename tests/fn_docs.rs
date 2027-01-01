@@ -192,19 +192,31 @@ fn given_part_one_when_read_then_each_function_has_short_plain_text() -> io::Res
     let mut names = std::collections::BTreeSet::new();
     let mut paragraphs = std::collections::BTreeSet::new();
     for section in text.split("\n### ").skip(1) {
-        let (name, body) = section.split_once(n).ok_or_else(|| io::Error::other("no body"))?;
+        let (name, body) = section
+            .split_once(n)
+            .ok_or_else(|| io::Error::other("no body"))?;
         assert!(names.insert(name), "repeated section: {name}");
         let paragraph = body
             .trim()
             .strip_prefix("**In plain words:** ")
             .ok_or_else(|| io::Error::other("missing plain words label"))?;
         assert!(!paragraph.contains(n), "multiple paragraphs: {name}");
-        assert!(paragraph.split_whitespace().count() <= 45, "too long: {name}");
+        assert!(
+            paragraph.split_whitespace().count() <= 45,
+            "too long: {name}"
+        );
         assert!((1..=3).contains(&paragraph.matches(.).count()), "sentences: {name}");
         assert!(
-            ["Tells ", "Gives ", "Finds ", "Counts ", "Answers "]
-                .iter()
-                .any(|verb| paragraph.starts_with(verb)),
+            [
+                "Tells ",
+                "Gives ",
+                "Finds ",
+                "Counts ",
+                "Answers ",
+                "Estimates "
+            ]
+            .iter()
+            .any(|verb| paragraph.starts_with(verb)),
             "opening verb: {name}"
         );
         assert!(paragraph.contains(". Use it "), "missing use: {name}");
@@ -228,10 +240,7 @@ fn given_plain_words_gate_step_when_sourced_then_checker_passes() -> io::Result<
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));
     let out = Command::new("bash")
-        .args([
-            "-euc",
-            "step() { :; }; . tools/gate.d/96-plain-words.sh",
-        ])
+        .args(["-euc", "step() { :; }; . tools/gate.d/96-plain-words.sh"])
         .current_dir(ROOT)
         .output()?;
     assert!(
