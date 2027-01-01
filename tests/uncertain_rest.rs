@@ -1,0 +1,30 @@
+//! Given measured samples, the remaining uncertainty forms preserve values and analytic slopes.
+use ricemath_extreme::{likelihood, threshold, uncertain::Measured};
+
+fn m(value: f64, sd: f64) -> Measured<f64> {
+    Measured::new(value, sd).unwrap()
+}
+
+#[test]
+fn sums_and_mean_have_analytic_observation_slopes_and_plain_bits() {
+    let data = [m(1.0, 0.03), m(2.0, 0.04)];
+    let mut work = [0.0; 2];
+    let (loc, scale, shape) = (m(0.0, 0.0), m(2.0, 0.0), m(0.0, 0.0));
+    let gpd = likelihood::gpd_log_likelihood_u(&data, loc, scale, shape, &mut work).unwrap();
+    assert_eq!(gpd.value.to_bits(), likelihood::gpd_log_likelihood(&[1.0, 2.0], 0.0, 2.0, 0.0).unwrap().to_bits());
+    assert!((gpd.std_dev - 0.025).abs() < 1e-12);
+    let gev = likelihood::gev_log_likelihood_u(&data, loc, scale, shape, &mut work).unwrap();
+    let slope = |x: f64| (libm::exp(-x / 2.0) - 1.0) / 2.0;
+    let sd = libm::hypot(0.03 * slope(1.0), 0.04 * slope(2.0));
+    assert!((gev.std_dev - sd).abs() < 1e-12);
+    assert_eq!(gev.value.to_bits(), likelihood::gev_log_likelihood(&[1.0, 2.0], 0.0, 2.0, 0.0).unwrap().to_bits());
+    let r = likelihood::gev_r_largest_log_likelihood_u(&[data[1], data[0]], 2, loc, scale, shape, &mut work).unwrap();
+    assert!((r.std_dev - libm::hypot(0.02, 0.03 * slope(1.0))).abs() < 1e-12);
+    assert_eq!(r.value.to_bits(), likelihood::gev_r_largest_log_likelihood(&[2.0, 1.0], 2, 0.0, 2.0, 0.0).unwrap().to_bits());
+    let pp = likelihood::point_process_log_likelihood_u(&data, loc, m(1.0, 0.0), loc, scale, shape, &mut work).unwrap();
+    assert!((pp.std_dev - 0.025).abs() < 1e-12);
+    assert_eq!(pp.value.to_bits(), likelihood::point_process_log_likelihood(&[1.0, 2.0], 0.0, 1.0, 0.0, 2.0, 0.0).unwrap().to_bits());
+    let mean = threshold::mean_excess_u(&data, m(0.0, 0.02), &mut work).unwrap();
+    assert!((mean.std_dev - libm::hypot(0.025, 0.02)).abs() < 1e-12);
+    assert_eq!(mean.value.to_bits(), threshold::mean_excess(&[1.0, 2.0], 0.0).unwrap().to_bits());
+}
