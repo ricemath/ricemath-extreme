@@ -1679,6 +1679,16 @@ fmt.Printf("%.5g\n", result)
 
 - **Method:** Evaluates `log((a-b)/(b-c))/log(2)` for the values at ranks k, 2k and 4k from the largest.
 
+### Measured sample forms available in Rust
+
+| Rust function | Reason |
+|---|---|
+| `gev_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gpd_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `gev_r_largest_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `point_process_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+| `mean_excess_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
+
 ## Errors
 
 Each function returns `(result, error)`. The error is `nil` or one of three types:
@@ -1788,16 +1798,6 @@ Further reading: the document https://github.com/ricemath/ricemath-extreme/blob/
 
 
 Not in this language: gev_pdf_u gev_pdf_propagate gev_ln_pdf_u gev_ln_pdf_propagate gev_cdf_u gev_cdf_propagate gev_sf_u gev_sf_propagate gev_quantile_u gev_quantile_propagate gev_mean_u gev_mean_propagate gev_variance_u gev_variance_propagate gpd_pdf_u gpd_pdf_propagate gpd_ln_pdf_u gpd_ln_pdf_propagate gpd_cdf_u gpd_cdf_propagate gpd_sf_u gpd_sf_propagate gpd_quantile_u gpd_quantile_propagate gpd_mean_u gpd_mean_propagate gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_level_propagate gev_return_level_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gpd_mean_excess_propagate gpd_mean_excess_u gpd_return_level_propagate gpd_return_level_u gpd_return_period_propagate gpd_return_period_u gpd_variance_propagate gpd_variance_u gev_return_level_gradient_u gev_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_level_gradient_propagate
-
-## Measured sample forms available in Rust
-
-| Rust function | Reason |
-|---|---|
-| `gev_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
-| `gpd_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
-| `gev_r_largest_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
-| `point_process_log_likelihood_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
-| `mean_excess_u` | Not exported: the measured-sample and caller-workspace interface is available through Rust only. |
 
 
 ---
