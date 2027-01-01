@@ -8,3 +8,4 @@ Added pairwise scalar/data error-order witnesses; MLE score, support, PWM likeli
 Split test helpers to satisfy lint complexity limits; added generated route-S map coverage for all derivative components.
 Generated 100 derivative/density rows; route map regenerated. Exhaustive extreme finite-position numerical/error classification remains outside completed evidence.
 Pairwise tests exposed GPD PWM/MLE/profile validation of threshold before invalid data. Reordered checks to signature order; numerical algorithms unchanged.
+Focused SVERIF and affected fitting tests pass; documentation now separates repaired protocols from remaining finite-extreme classification work.

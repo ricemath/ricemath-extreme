@@ -153,3 +153,22 @@ Recheck 3 (base cffc4e92, after fix rows R3-1, R3-2 and R3-3). No test in tests/
 F4 (B): closed in recheck 3. Fix R3-3 computes the f32 mirror of `tools/sverif/fresh_points.py --rules` with correctly rounded f32 log and expm1 (mpmath value rounded once); `rule_generator_is_reproducible` compares every column with the committed rows again and passes, as do `f32_caller_type_arithmetic_witness` and `f32_coefficient_rounded_once_witness`.
 F1 (B): still open for D3.1, D3.2, D3.8, D3.22, D4.3, D4.8, D4.10, D4.12 (follow-ups R4-1 to R4-3) and D1.24 (owner decision). No ignored test belongs to F1: the missing evidence is missing tests, not failing ones. No check of this row showed wrong code.
 SVERIF: B 2026-12-07 cffc4e92
+
+
+Repair progress after recheck 3 (not a regrade): R4-1 now has independent numeric
+score/Hessian and return-gradient switch derivatives, with S in the generated
+component route map. R4-2 has support-normalizing density quadrature, cdf/sf
+derivatives, partial-integral replay and fresh MLE property tests in both widths.
+R4-3 pairwise nonfinite input tests exposed GPD PWM/MLE/profile validation of
+threshold before invalid data; finite-data validation now precedes threshold in
+signature order. `mw-test --full tests/sverif.rs tests/pwm_fit.rs tests/gpd_mle.rs
+ tests/gpd_profile.rs tests/gev_mle.rs` exits 0, with SVERIF 27 passed, 0 ignored.
+The protocol table contains 100 generated rows. Its O/S agreement is checked
+before writing, and every returned component is replayed at runtime. Derivative
+bounds use sums of absolute per-observation terms with 256 eps (allowance for
+roughly a hundred arithmetic operations and cancellation across the derivative
+formulas); gradient and density bounds retain 16 eps and generated condition scales.
+
+D3.2 and D3.22 remain open for the exhaustive finite-extreme positional protocol;
+D1.24 still lacks authorized pinned documentation. No new full-gate result is
+claimed. `followups.md` names the remaining work and separates it from repairs.
