@@ -858,6 +858,423 @@ only a plain call (`return_period`, `l_kurtosis`). Use the plain call for these 
 
 Not in this language: gev_l_kurtosis_propagate gev_l_kurtosis_u gev_l_moments_propagate gev_l_moments_u gev_return_period_propagate gev_return_period_u gpd_l_kurtosis_propagate gpd_l_kurtosis_u gpd_l_moments_propagate gpd_l_moments_u gev_return_level_gradient_propagate gev_return_level_gradient_u gpd_return_level_gradient_propagate gpd_return_level_gradient_u gpd_return_period_propagate gpd_return_period_u
 
+<!-- extra-calls:begin -->
+## Additional plain calls
+
+Copy `rmextra` in working-storage for the result storage used below, and `rmdetail`
+for the error detail. Declare real inputs as `COMP-2` and counts (`data-count`,
+`r`, `k`, `run-length`) as `BINARY-DOUBLE UNSIGNED`. Declare `rc` as `BINARY-LONG`.
+`data-items` is a table of `COMP-2`, passed from its first element. Its count is
+the number of elements, not bytes. `covariance` is a nine-element `COMP-2` table,
+row by row in loc, scale, shape order for GEV and rate, scale, shape order for GPD.
+The GPD rate is the exceedance probability per observation; threshold is fixed.
+`z` is the nonnegative normal multiplier for a delta-method interval; `critical`
+is the positive likelihood-ratio cutoff for a shape profile interval.
+
+Check `rc` before reading results. All calls below share the C validation and error
+detail rules. The output storage is reused by the next call. Array results occupy
+consecutive `RM-EXTRA-VALUE` elements starting at 1. `runs_cluster_count` writes
+`RM-EXTRA-COUNT` instead. `version` returns a pointer and has no status or detail.
+
+The existing `cobol/test/replay.cob` and generated dispatcher replay all numerical
+calls against the native fixture stream from `tests/data/`, including invalid inputs.
+`cobol/test/version.cob` checks the version string separately.
+
+### `gev_l_kurtosis`
+
+```cobol
+CALL "rm_extreme_gev_l_kurtosis" USING
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The dimensionless GEV L-kurtosis.
+
+### `gev_observed_information`
+
+```cobol
+CALL "rm_extreme_gev_observed_information" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Nine observed-information entries, row by row in loc, scale, shape order.
+
+### `gev_r_largest_log_likelihood`
+
+```cobol
+CALL "rm_extreme_gev_r_largest_log_likelihood" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE r
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The GEV log-likelihood for blocks of r largest observations.
+
+Store each block consecutively, with its r values in descending order.
+
+### `gev_return_level_gradient`
+
+```cobol
+CALL "rm_extreme_gev_return_level_gradient" USING
+    BY VALUE period
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE RM-EXTRA-VALUE(2)
+    BY REFERENCE RM-EXTRA-VALUE(3)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Three derivatives of the return level, in loc, scale, shape order.
+
+### `gev_return_level_interval`
+
+```cobol
+CALL "rm_extreme_gev_return_level_interval" USING
+    BY VALUE period
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE covariance
+    BY VALUE z
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Two return-level bounds, lower then upper, in data units.
+
+### `gev_return_level_variance`
+
+```cobol
+CALL "rm_extreme_gev_return_level_variance" USING
+    BY VALUE period
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE covariance
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The return-level variance in squared data units.
+
+### `gev_return_period`
+
+```cobol
+CALL "rm_extreme_gev_return_period" USING
+    BY VALUE level
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The return period of a level, in blocks.
+
+### `gev_score`
+
+```cobol
+CALL "rm_extreme_gev_score" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Three log-likelihood derivatives, in loc, scale, shape order.
+
+### `gpd_l_kurtosis`
+
+```cobol
+CALL "rm_extreme_gpd_l_kurtosis" USING
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The dimensionless GPD L-kurtosis.
+
+### `gpd_observed_information`
+
+```cobol
+CALL "rm_extreme_gpd_observed_information" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Four observed-information entries, row by row in scale, shape order.
+
+### `gpd_profile_log_likelihood`
+
+```cobol
+CALL "rm_extreme_gpd_profile_log_likelihood" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Two results: the maximizing scale, then the profile log-likelihood at a fixed shape.
+
+### `gpd_return_level_gradient`
+
+```cobol
+CALL "rm_extreme_gpd_return_level_gradient" USING
+    BY VALUE period
+    BY VALUE rate
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE RM-EXTRA-VALUE(2)
+    BY REFERENCE RM-EXTRA-VALUE(3)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Three derivatives of the return level, in rate, scale, shape order.
+
+### `gpd_return_level_interval`
+
+```cobol
+CALL "rm_extreme_gpd_return_level_interval" USING
+    BY VALUE period
+    BY VALUE rate
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE covariance
+    BY VALUE z
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Two return-level bounds, lower then upper, in data units.
+
+### `gpd_return_level_variance`
+
+```cobol
+CALL "rm_extreme_gpd_return_level_variance" USING
+    BY VALUE period
+    BY VALUE rate
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE covariance
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The return-level variance in squared data units.
+
+### `gpd_return_period`
+
+```cobol
+CALL "rm_extreme_gpd_return_period" USING
+    BY VALUE level
+    BY VALUE rate
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The return period of a level, in observations.
+
+### `gpd_score`
+
+```cobol
+CALL "rm_extreme_gpd_score" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Two log-likelihood derivatives, in scale, shape order; the threshold is fixed.
+
+### `gpd_shape_profile_interval`
+
+```cobol
+CALL "rm_extreme_gpd_shape_profile_interval" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE critical
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** Two shape bounds, lower then upper, from the profile likelihood.
+
+### `hill_estimator`
+
+```cobol
+CALL "rm_extreme_hill_estimator" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE k
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The Hill tail-shape estimate from the largest k observations.
+
+Pass positive data sorted in ascending order. `k` selects upper order statistics;
+the library checks the sample size and estimator domain.
+
+### `intervals_extremal_index`
+
+```cobol
+CALL "rm_extreme_intervals_extremal_index" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The extremal index estimated from intervals between threshold exceedances.
+
+### `moment_estimator`
+
+```cobol
+CALL "rm_extreme_moment_estimator" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE k
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The moment tail-shape estimate from the largest k observations.
+
+Pass positive data sorted in ascending order. `k` selects upper order statistics;
+the library checks the sample size and estimator domain.
+
+### `pickands_estimator`
+
+```cobol
+CALL "rm_extreme_pickands_estimator" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE k
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The Pickands tail-shape estimate using the k, 2k and 4k upper order statistics.
+
+Pass positive data sorted in ascending order. `k` selects upper order statistics;
+the library checks the sample size and estimator domain.
+
+### `point_process_log_likelihood`
+
+```cobol
+CALL "rm_extreme_point_process_log_likelihood" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE blocks
+    BY VALUE loc
+    BY VALUE scale
+    BY VALUE shape
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The point-process log-likelihood of threshold exceedances over blocks.
+
+### `runs_cluster_count`
+
+```cobol
+CALL "rm_extreme_runs_cluster_count" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE run-length
+    BY REFERENCE RM-EXTRA-COUNT
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The number of exceedance clusters separated by run observations at or below the threshold.
+
+### `runs_extremal_index`
+
+```cobol
+CALL "rm_extreme_runs_extremal_index" USING
+    BY REFERENCE data-items
+    BY VALUE data-count
+    BY VALUE threshold
+    BY VALUE run-length
+    BY REFERENCE RM-EXTRA-VALUE(1)
+    BY REFERENCE rm-extreme-error-detail RETURNING rc
+END-CALL
+```
+
+**In plain words:** The extremal index estimated as clusters divided by exceedances.
+
+### `version`
+
+```cobol
+CALL "rm_extreme_version" RETURNING RM-EXTRA-VERSION END-CALL
+```
+
+**In plain words:** Returns the library version as immutable text ending in a NUL byte.
+Declare a `PIC X(64)` item in linkage, set its address to `RM-EXTRA-VERSION`,
+then `UNSTRING` it with `DELIMITED BY LOW-VALUE`. Do not change or free the text.
+<!-- extra-calls:end -->
+
 ## Release notes
 
 ### Next

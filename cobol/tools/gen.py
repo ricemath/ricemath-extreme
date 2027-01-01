@@ -318,6 +318,102 @@ def dispatcher(funcs: list) -> str:
     return "\n".join(out)
 
 
+# Public plain calls whose replay cases already exist in the dispatcher.
+EXTRA = {
+    "gev_l_kurtosis": "The dimensionless GEV L-kurtosis.",
+    "gev_observed_information": "Nine observed-information entries, row by row in loc, scale, shape order.",
+    "gev_r_largest_log_likelihood": "The GEV log-likelihood for blocks of r largest observations.",
+    "gev_return_level_gradient": "Three derivatives of the return level, in loc, scale, shape order.",
+    "gev_return_level_interval": "Two return-level bounds, lower then upper, in data units.",
+    "gev_return_level_variance": "The return-level variance in squared data units.",
+    "gev_return_period": "The return period of a level, in blocks.",
+    "gev_score": "Three log-likelihood derivatives, in loc, scale, shape order.",
+    "gpd_l_kurtosis": "The dimensionless GPD L-kurtosis.",
+    "gpd_observed_information": "Four observed-information entries, row by row in scale, shape order.",
+    "gpd_profile_log_likelihood": "Two results: the maximizing scale, then the profile log-likelihood at a fixed shape.",
+    "gpd_return_level_gradient": "Three derivatives of the return level, in rate, scale, shape order.",
+    "gpd_return_level_interval": "Two return-level bounds, lower then upper, in data units.",
+    "gpd_return_level_variance": "The return-level variance in squared data units.",
+    "gpd_return_period": "The return period of a level, in observations.",
+    "gpd_score": "Two log-likelihood derivatives, in scale, shape order; the threshold is fixed.",
+    "gpd_shape_profile_interval": "Two shape bounds, lower then upper, from the profile likelihood.",
+    "hill_estimator": "The Hill tail-shape estimate from the largest k observations.",
+    "intervals_extremal_index": "The extremal index estimated from intervals between threshold exceedances.",
+    "moment_estimator": "The moment tail-shape estimate from the largest k observations.",
+    "pickands_estimator": "The Pickands tail-shape estimate using the k, 2k and 4k upper order statistics.",
+    "point_process_log_likelihood": "The point-process log-likelihood of threshold exceedances over blocks.",
+    "runs_cluster_count": "The number of exceedance clusters separated by run observations at or below the threshold.",
+    "runs_extremal_index": "The extremal index estimated as clusters divided by exceedances.",
+}
+
+
+def extra_call(name: str, params: list) -> list[str]:
+    """Return the public f64 CALL form in C parameter order."""
+    lines = [f'CALL "rm_extreme_{name}" USING']
+    slot = 0
+    for ctype, arg, pointer in params:
+        if pointer and arg.startswith("out"):
+            slot += 1
+            target = "RM-EXTRA-COUNT" if ctype == "size_t" else f"RM-EXTRA-VALUE({slot})"
+        else:
+            target = {"data": "data-items", "data_len": "data-count", "cov": "covariance",
+                      "run": "run-length"}.get(arg, arg.replace("_", "-"))
+        lines.append(f"    BY {'REFERENCE' if pointer else 'VALUE'} {target}")
+    return lines + ["    BY REFERENCE rm-extreme-error-detail RETURNING rc", "END-CALL"]
+
+
+def extra_copybook(header: str) -> str:
+    """Return reusable result storage and public CALL references for the extended functions."""
+    by_name = dict(functions(header))
+    lines = [HEADER.rstrip(),
+             "*> Copy in working-storage; the CALL references below belong in procedure division.",
+             "*> Each call reuses the result storage; copy results before the next call.",
+             "01 RM-EXTRA-RESULTS.", "   05 RM-EXTRA-VALUE COMP-2 OCCURS 9.",
+             "01 RM-EXTRA-COUNT BINARY-DOUBLE UNSIGNED.",
+             "01 RM-EXTRA-VERSION USAGE POINTER."]
+    for name in EXTRA:
+        lines += ["*>", f"*> {name}"]
+        lines += ["*> " + line for line in extra_call(name, by_name[name])]
+    lines += ['*> CALL "rm_extreme_version" RETURNING RM-EXTRA-VERSION END-CALL']
+    return "\n".join(lines) + "\n"
+
+
+def extra_page(header: str) -> str:
+    """Return the generated public call reference sections of the COBOL user page."""
+    by_name = dict(functions(header))
+    lines = ["## Additional plain calls", "",
+             "Copy `rmextra` in working-storage for the result storage used below, and `rmdetail`",
+             "for the error detail. Declare real inputs as `COMP-2` and counts (`data-count`,",
+             "`r`, `k`, `run-length`) as `BINARY-DOUBLE UNSIGNED`. Declare `rc` as `BINARY-LONG`.",
+             "`data-items` is a table of `COMP-2`, passed from its first element. Its count is",
+             "the number of elements, not bytes. `covariance` is a nine-element `COMP-2` table,",
+             "row by row in loc, scale, shape order for GEV and rate, scale, shape order for GPD.",
+             "The GPD rate is the exceedance probability per observation; threshold is fixed.",
+             "`z` is the nonnegative normal multiplier for a delta-method interval; `critical`",
+             "is the positive likelihood-ratio cutoff for a shape profile interval.", "",
+             "Check `rc` before reading results. All calls below share the C validation and error",
+             "detail rules. The output storage is reused by the next call. Array results occupy",
+             "consecutive `RM-EXTRA-VALUE` elements starting at 1. `runs_cluster_count` writes",
+             "`RM-EXTRA-COUNT` instead. `version` returns a pointer and has no status or detail.", "",
+             "The existing `cobol/test/replay.cob` and generated dispatcher replay all numerical",
+             "calls against the native fixture stream from `tests/data/`, including invalid inputs.",
+             "`cobol/test/version.cob` checks the version string separately.", ""]
+    for name, result in EXTRA.items():
+        lines += [f"### `{name}`", "", "```cobol", *extra_call(name, by_name[name]), "```", "",
+                  f"**In plain words:** {result}", ""]
+        if name in ("hill_estimator", "moment_estimator", "pickands_estimator"):
+            lines += ["Pass positive data sorted in ascending order. `k` selects upper order statistics;",
+                      "the library checks the sample size and estimator domain.", ""]
+        if name == "gev_r_largest_log_likelihood":
+            lines += ["Store each block consecutively, with its r values in descending order.", ""]
+    lines += ["### `version`", "", "```cobol",
+              'CALL "rm_extreme_version" RETURNING RM-EXTRA-VERSION END-CALL', "```", "",
+              "**In plain words:** Returns the library version as immutable text ending in a NUL byte.",
+              "Declare a `PIC X(64)` item in linkage, set its address to `RM-EXTRA-VERSION`,",
+              "then `UNSTRING` it with `DELIMITED BY LOW-VALUE`. Do not change or free the text.", ""]
+    return "\n".join(lines)
+
+
 def main() -> int:
     """Write the files, or with --check report a file that differs."""
     header = (ROOT / "capi/include/ricemath_extreme.h").read_text(encoding="utf-8")
@@ -334,6 +430,12 @@ def main() -> int:
         "cobol/test/udispatch.cob": udispatcher(),
         "cobol/test/dispatch.cob": dispatcher(functions(header)),
     }
+    files["cobol/copy/rmextra.cpy"] = extra_copybook(header)
+    page = (ROOT / "cobol/README.md").read_text(encoding="utf-8")
+    begin, end = "<!-- extra-calls:begin -->", "<!-- extra-calls:end -->"
+    before, rest = page.split(begin, 1)
+    after = rest.split(end, 1)[1]
+    files["cobol/README.md"] = before + begin + "\n" + extra_page(header) + end + after
     check = "--check" in sys.argv
     stale = []
     for rel, text in files.items():

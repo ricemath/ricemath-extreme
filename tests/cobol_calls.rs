@@ -10,14 +10,31 @@ fn extended_calls_have_public_forms_and_replay() {
         return;
     }
     let names = [
-        "gev_l_kurtosis", "gev_observed_information", "gev_r_largest_log_likelihood",
-        "gev_return_level_gradient", "gev_return_level_interval", "gev_return_level_variance",
-        "gev_return_period", "gev_score", "gpd_l_kurtosis", "gpd_observed_information",
-        "gpd_profile_log_likelihood", "gpd_return_level_gradient", "gpd_return_level_interval",
-        "gpd_return_level_variance", "gpd_return_period", "gpd_score",
-        "gpd_shape_profile_interval", "hill_estimator", "intervals_extremal_index",
-        "moment_estimator", "pickands_estimator", "point_process_log_likelihood",
-        "runs_cluster_count", "runs_extremal_index", "version",
+        "gev_l_kurtosis",
+        "gev_observed_information",
+        "gev_r_largest_log_likelihood",
+        "gev_return_level_gradient",
+        "gev_return_level_interval",
+        "gev_return_level_variance",
+        "gev_return_period",
+        "gev_score",
+        "gpd_l_kurtosis",
+        "gpd_observed_information",
+        "gpd_profile_log_likelihood",
+        "gpd_return_level_gradient",
+        "gpd_return_level_interval",
+        "gpd_return_level_variance",
+        "gpd_return_period",
+        "gpd_score",
+        "gpd_shape_profile_interval",
+        "hill_estimator",
+        "intervals_extremal_index",
+        "moment_estimator",
+        "pickands_estimator",
+        "point_process_log_likelihood",
+        "runs_cluster_count",
+        "runs_extremal_index",
+        "version",
     ];
     let read = |path| std::fs::read_to_string(root.join(path)).unwrap();
     let page = read("cobol/README.md");
@@ -32,6 +49,9 @@ fn extended_calls_have_public_forms_and_replay() {
         assert!(copy.contains(&call), "{name}: copybook call");
         assert!(!gaps.lines().any(|line| line == name), "{name}: stale gap");
         let source = if name == "version" { &version } else { &replay };
-        assert!(source.to_uppercase().contains(&call.to_uppercase()), "{name}: replay call");
+        assert!(
+            source.to_uppercase().contains(&call.to_uppercase()),
+            "{name}: replay call"
+        );
     }
 }

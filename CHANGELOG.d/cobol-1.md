@@ -1,0 +1,1 @@
+- Document 25 additional COBOL plain calls with generated call references and result storage in `rmextra`; reuse numerical fixture replay and add a version-string smoke check.
