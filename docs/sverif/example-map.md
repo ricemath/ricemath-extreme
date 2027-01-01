@@ -103,3 +103,9 @@ map and the example files (`public_items_document_range_unit_and_provenance`,
 | `gpd_mean_batch` | doctest `src/batch.rs` | - | - | - | - |
 | `gpd_variance_batch` | doctest `src/batch.rs` | - | - | - | - |
 | `gpd_mean_excess_batch` | doctest `src/batch.rs` | - | - | - | - |
+
+| `gev_log_likelihood_u` | `measured_sample_examples` | - | - | - | - |
+| `gpd_log_likelihood_u` | `measured_sample_examples` | - | - | - | - |
+| `gev_r_largest_log_likelihood_u` | `measured_sample_examples` | - | - | - | - |
+| `point_process_log_likelihood_u` | `measured_sample_examples` | - | - | - | - |
+| `mean_excess_u` | `measured_sample_examples` | - | - | - | - |

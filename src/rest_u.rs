@@ -54,6 +54,8 @@ fn observation_slope(x: f64, loc: f64, scale: f64, shape: f64, last: bool) -> f6
 /// `data.len()` elements. Shared parameter effects are summed before squaring.
 /// Range and units: as the plain function; standard deviation has the result's unit.
 /// Precision: f64; analytic observation slopes and checked central differences for parameters.
+/// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
+/// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the plain formula and independent-input variance addition.
 /// # Errors
 /// Plain errors, a short workspace, or `Unavailable` for a nonfinite or ambiguous slope.
@@ -96,6 +98,8 @@ pub fn gev_log_likelihood_u(
 /// `data.len()` elements. Shared parameter effects are summed before squaring.
 /// Range and units: as the plain function; standard deviation has the result's unit.
 /// Precision: f64; analytic observation slopes and checked central differences for parameters.
+/// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
+/// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the plain formula and independent-input variance addition.
 /// # Errors
 /// Plain errors, a short workspace, or `Unavailable` for a nonfinite or ambiguous slope.
@@ -138,6 +142,8 @@ pub fn gpd_log_likelihood_u(
 /// `data.len()` elements. Shared parameter effects are summed before squaring.
 /// Range and units: as the plain function; standard deviation has the result's unit.
 /// Precision: f64; analytic observation slopes and checked central differences for parameters.
+/// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
+/// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the plain formula and independent-input variance addition.
 /// # Errors
 /// Plain errors, a short workspace, or `Unavailable` for a nonfinite or ambiguous slope.
@@ -189,6 +195,8 @@ pub fn gev_r_largest_log_likelihood_u(
 /// `data.len()` elements. Shared parameter effects are summed before squaring.
 /// Range and units: as the plain function; standard deviation has the result's unit.
 /// Precision: f64; analytic observation slopes and checked central differences for parameters.
+/// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
+/// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the plain formula and independent-input variance addition.
 /// # Errors
 /// Plain errors, a short workspace, or `Unavailable` for a nonfinite or ambiguous slope.
@@ -234,6 +242,8 @@ pub fn point_process_log_likelihood_u(
 /// and the threshold has slope `-1`. A measured value on the threshold has no slope.
 /// Range and units: as the plain mean; standard deviation is in the data unit.
 /// Precision: f64 analytic first-order propagation for independent inputs.
+/// Evaluation: [caller type and coefficients](crate#evaluation), in f64.
+/// Units: as the plain function; standard deviations use the output unit.
 /// Provenance: differentiation of the sample mean definition.
 /// # Errors
 /// Plain errors, a short workspace, or `Unavailable` at a measured classification boundary.
