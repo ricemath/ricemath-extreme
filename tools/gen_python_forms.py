@@ -88,6 +88,9 @@ def stub_text() -> str:
             match = re.search(rf"def {name}\((.*?)\)", text, re.DOTALL)
             if match is None:
                 continue
+            # float annotations also admit int, so the fallback includes exact results.
+            end = match.end()
+            text = text[:end] + text[end:].replace(" -> float:", " -> float | Fraction:", 1)
             args = match[1].replace("_Real", "int | Fraction")
             exact = f"@overload\ndef {name}({args}) -> Fraction: ...\n"
             if len(exact.splitlines()[1]) > 100:

@@ -49,7 +49,7 @@ OPS = {
 }
 
 
-def _expression(node: ast.expr, variables: dict) -> object:
+def _expression(node: ast.expr, variables: dict[str, Fraction]) -> Fraction:
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
     if isinstance(node, ast.Name):
@@ -76,7 +76,9 @@ def _example(name: str) -> tuple:
             return tuple(convert(item) for item in node.elts)
         return _expression(node, {})
 
-    return convert(expression)
+    result = convert(expression)
+    assert isinstance(result, tuple)
+    return result
 
 
 def _map(value: object, kind: type) -> object:
@@ -210,3 +212,23 @@ def test_float32_arrays_and_overflow() -> None:
         rx.gpd_mean(np.float32(0), np.float32(2.0**127), np.float32(0.75))
     with pytest.raises(rx.ExtremeError):
         rx.gpd_mean(np.float32(0), np.float32(float("inf")), np.float32(0))
+
+
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("gpd_mean", (0, 1, 0)),
+        ("gpd_variance", (0, 1, 0)),
+        ("gpd_l_kurtosis", (0,)),
+        ("gpd_mean_excess", (1, 0, 1, 0)),
+    ],
+)
+def test_exact_and_plain_result_types(name: str, args: tuple[int, ...]) -> None:
+    """Given exact or float inputs, when dispatched, then result types match the form."""
+    function = getattr(rx, name)
+    exact = function(*args)
+    plain = function(*(float(arg) for arg in args))
+    assert isinstance(exact, Fraction)
+    assert isinstance(plain, float)
+    assert float(exact) == plain
+    assert inspect.signature(function) == inspect.signature(PUBLIC[name])

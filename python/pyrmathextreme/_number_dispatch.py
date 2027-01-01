@@ -66,7 +66,7 @@ def _ratio_call(function: Callable, values: tuple, *, exact: bool) -> object:
         wrapped = getattr(backend, type(error).__name__)(str(error))
         wrapped.__dict__.update(error.__dict__)
         raise wrapped from None
-    return Fraction(out.num, out.den) if exact else out.value
+    return Fraction(out.num, out.den) if isinstance(out, _Ratio) else out.value
 
 
 def _wrap(name: str, public: dict, forms: tuple) -> Callable:
@@ -110,5 +110,5 @@ def _wrap(name: str, public: dict, forms: tuple) -> Callable:
             values = tuple(_convert(v) if i in real else v for i, v in enumerate(values))
         return plain(*values)
 
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    setattr(call, "__signature__", signature)
     return call
