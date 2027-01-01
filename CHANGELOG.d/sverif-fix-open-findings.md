@@ -1,0 +1,2 @@
+- Fix GPD PWM, MLE and profile validation order: simultaneous nonfinite data and threshold now report InvalidInput data before threshold, matching signature order. Add pairwise public-input regressions in both widths.
+- Add independent density quadrature, score/information and return-gradient switch references, fresh MLE property checks, and component route-map evidence. Record the remaining finite-extreme classification gap explicitly.

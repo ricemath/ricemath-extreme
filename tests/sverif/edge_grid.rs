@@ -210,7 +210,9 @@ fn route_map_names_each_component() {
         seen.iter_mut().zip(xs).for_each(|(s, x)| *s |= x);
     }
     assert_eq!(external.len(), 51);
-    let s_route: BTreeSet<_> = rows(EDGE).filter(|f| f[1] == "os").map(|f| f[2]).collect();
+    let mut s_route: BTreeSet<_> = rows(EDGE).filter(|f| f[1] == "os").map(|f| f[2]).collect();
+    let protocol = include_str!("generated/protocol_points.tsv");
+    s_route.extend(rows(protocol).map(|f| f[2]));
     // Given the route map, when compared with the 51 functions, then each MLE and profile
     // component names S.
     for name in SECOND_SOLVER {
@@ -220,6 +222,21 @@ fn route_map_names_each_component() {
             .filter(|((f, _), r)| *f == name && r.contains('S'))
             .count();
         assert_eq!(n, external[name].len(), "{name}");
+    }
+    for name in [
+        "gev_score",
+        "gpd_score",
+        "gev_observed_information",
+        "gpd_observed_information",
+        "gev_return_level_gradient",
+        "gpd_return_level_gradient",
+    ] {
+        assert!(s_route.contains(name), "{name}");
+        assert!(
+            map.iter()
+                .filter(|((f, _), _)| *f == name)
+                .all(|(_, r)| r.contains('S'))
+        );
     }
     let components: usize = external.values().map(Vec::len).sum();
     assert_eq!(map.len(), components);
