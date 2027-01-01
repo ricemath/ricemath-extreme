@@ -19,7 +19,7 @@ fn read(path: &str) -> String {
 }
 
 #[test]
-fn integer_above_two_pow_53_is_an_error_and_a_ratio_is_rounded() {
+fn integer_above_two_pow_53_is_an_error_in_both_rounded_forms() {
     let mut out = 0.0;
     // SAFETY: valid output pointer; a null detail is allowed.
     let code = unsafe { rm_extreme_gev_pdf_i64(BIG, 0, 1, 0, &raw mut out, core::ptr::null_mut()) };
@@ -36,8 +36,8 @@ fn integer_above_two_pow_53_is_an_error_and_a_ratio_is_rounded() {
             core::ptr::null_mut(),
         )
     };
-    // A ratio is rounded one time, as in the Rust form: only an integer form refuses.
-    assert_eq!(code, 0);
+    assert_eq!(kind(code), RM_EXTREME_INVALID_INPUT);
+    assert_eq!(code >> 8, 1, "position of x");
     // 2^53 itself is exact.
     // SAFETY: as above.
     let code =
