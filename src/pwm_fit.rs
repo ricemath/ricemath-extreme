@@ -185,8 +185,8 @@ pub fn gev_fit_pwm<T: Float>(data: &[T]) -> Result<Params<T>, Error> {
 ///
 ///     use ricemath_extreme::pwm_fit::gpd_fit_pwm; assert!(gpd_fit_pwm::<f32>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok()); assert!(gpd_fit_pwm::<f64>(&[1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0], 0.0).is_ok());
 pub fn gpd_fit_pwm<T: Float>(data: &[T], threshold: T) -> Result<Params<T>, Error> {
-    check_finite("threshold", threshold)?;
     check_data(data, 3)?;
+    check_finite("threshold", threshold)?;
     check_sorted(data)?;
     if data.iter().any(|&v| v < threshold) {
         return Err(invalid(

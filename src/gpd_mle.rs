@@ -13,8 +13,8 @@
 //! one row for each field (`variant` `<sample>/loc`, `/scale`, `/shape`; `a1` is the
 //! threshold). The result has `loc = threshold` exactly.
 //!
-//! Inputs, in this order: `threshold` finite (`InvalidInput "threshold"`);
-//! `crate::error::check_data(data, 3)` (any order of the data); every value at least
+//! Inputs, in signature order: `crate::error::check_data(data, 3)` (any order of the data);
+//! `threshold` finite (`InvalidInput "threshold"`); every value at least
 //! `threshold` (`InvalidInput "data"`). All exceedances equal: `NoValue`.
 //!
 //! Method: maximize the log-likelihood of the exceedances `y_i = x_i - threshold` in the
@@ -238,8 +238,8 @@ pub fn gpd_profile_log_likelihood<T: Float>(
 }
 
 fn profile_data<T: Float>(data: &[T], threshold: T) -> Result<(), Error> {
-    check_finite("threshold", threshold)?;
     check_data(data, 3)?;
+    check_finite("threshold", threshold)?;
     if data.iter().any(|&x| x < threshold) {
         return Err(invalid("data", "must be at least the threshold"));
     }

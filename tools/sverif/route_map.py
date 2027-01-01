@@ -20,6 +20,7 @@ def main() -> None:
         for i, x in enumerate(xs):
             seen[i] |= x != "-"
     s_route = {f[2] for f in rows("edge_points.tsv") if f[1] == "os"}
+    s_route.update(f[2] for f in rows("protocol_points.tsv"))
     for name in sorted(count):
         for i in range(count[name]):
             routes = "O" + ("X" if external[name][i] else "") + ("S" if name in s_route else "")
