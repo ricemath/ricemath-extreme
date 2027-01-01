@@ -389,7 +389,7 @@ def extra_page(header: str) -> str:
              "the number of elements, not bytes. `covariance` is a nine-element `COMP-2` table,",
              "row by row in loc, scale, shape order for GEV and rate, scale, shape order for GPD.",
              "The GPD rate is the exceedance probability per observation; threshold is fixed.",
-             "`z` is the nonnegative normal multiplier for a delta-method interval; `critical`",
+             "`z` is the positive normal multiplier for a delta-method interval; `critical`",
              "is the positive likelihood-ratio cutoff for a shape profile interval.", "",
              "Check `rc` before reading results. All calls below share the C validation and error",
              "detail rules. The output storage is reused by the next call. Array results occupy",
@@ -401,9 +401,12 @@ def extra_page(header: str) -> str:
     for name, result in EXTRA.items():
         lines += [f"### `{name}`", "", "```cobol", *extra_call(name, by_name[name]), "```", "",
                   f"**In plain words:** {result}", ""]
-        if name in ("hill_estimator", "moment_estimator", "pickands_estimator"):
+        if name in ("hill_estimator", "moment_estimator"):
             lines += ["Pass positive data sorted in ascending order. `k` selects upper order statistics;",
                       "the library checks the sample size and estimator domain.", ""]
+        if name == "pickands_estimator":
+            lines += ["Pass data sorted in ascending order, with `k >= 1` and at least `4k` observations.",
+                      "The data need not be positive; the selected spacings must be positive.", ""]
         if name == "gev_r_largest_log_likelihood":
             lines += ["Store each block consecutively, with its r values in descending order.", ""]
     lines += ["### `version`", "", "```cobol",

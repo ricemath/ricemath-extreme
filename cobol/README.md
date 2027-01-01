@@ -868,7 +868,7 @@ for the error detail. Declare real inputs as `COMP-2` and counts (`data-count`,
 the number of elements, not bytes. `covariance` is a nine-element `COMP-2` table,
 row by row in loc, scale, shape order for GEV and rate, scale, shape order for GPD.
 The GPD rate is the exceedance probability per observation; threshold is fixed.
-`z` is the nonnegative normal multiplier for a delta-method interval; `critical`
+`z` is the positive normal multiplier for a delta-method interval; `critical`
 is the positive likelihood-ratio cutoff for a shape profile interval.
 
 Check `rc` before reading results. All calls below share the C validation and error
@@ -1213,8 +1213,8 @@ END-CALL
 
 **In plain words:** The Pickands tail-shape estimate using the k, 2k and 4k upper order statistics.
 
-Pass positive data sorted in ascending order. `k` selects upper order statistics;
-the library checks the sample size and estimator domain.
+Pass data sorted in ascending order, with `k >= 1` and at least `4k` observations.
+The data need not be positive; the selected spacings must be positive.
 
 ### `point_process_log_likelihood`
 
