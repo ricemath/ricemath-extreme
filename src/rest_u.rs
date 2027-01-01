@@ -65,6 +65,11 @@ fn observation_slope(x: f64, loc: f64, scale: f64, shape: f64, last: bool) -> f6
 /// let result = gev_log_likelihood_u(&[m(1.0), m(2.0)], m(0.0), m(2.0), m(0.0), &mut work).unwrap();
 /// assert!(result.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#gev_log_likelihood_u`
+/// <!-- end references -->
 /// # See also
 /// [`gev_log_likelihood`] for support, data ordering and parameter units.
 /// # References
@@ -106,6 +111,11 @@ pub fn gev_log_likelihood_u(
 /// let result = gpd_log_likelihood_u(&[m(1.0), m(2.0)], m(0.0), m(2.0), m(0.0), &mut work).unwrap();
 /// assert!(result.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#gpd_log_likelihood_u`
+/// <!-- end references -->
 /// # See also
 /// [`gpd_log_likelihood`] for support, data ordering and parameter units.
 /// # References
@@ -147,6 +157,11 @@ pub fn gpd_log_likelihood_u(
 /// let result = gev_r_largest_log_likelihood_u(&[m(2.0), m(1.0)], 2, m(0.0), m(2.0), m(0.0), &mut work).unwrap();
 /// assert!(result.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u`
+/// <!-- end references -->
 /// # See also
 /// [`gev_r_largest_log_likelihood`] for support, data ordering and parameter units.
 /// # References
@@ -197,6 +212,11 @@ pub fn gev_r_largest_log_likelihood_u(
 /// let result = point_process_log_likelihood_u(&[m(1.0), m(2.0)], m(0.0), m(1.0), m(0.0), m(2.0), m(0.0), &mut work).unwrap();
 /// assert!(result.std_dev > 0.0);
 /// ```
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#point_process_log_likelihood_u`
+/// <!-- end references -->
 /// # See also
 /// [`point_process_log_likelihood`] for support, data ordering and parameter units.
 /// # References
@@ -240,6 +260,11 @@ pub fn point_process_log_likelihood_u(
 /// let r = mean_excess_u(&[m(1.0), m(2.0)], m(0.0), &mut [0.0; 2]).unwrap();
 /// assert_eq!(r.value, 1.5);
 /// ```
+///
+/// # References
+/// - No outside source: kind derived.
+/// - Method: `docs/methods/uncertain-rest.md#mean_excess_u`
+/// <!-- end references -->
 /// # See also
 /// [`mean_excess`] for the strict exceedance rule.
 /// # References
@@ -247,10 +272,10 @@ pub fn point_process_log_likelihood_u(
 /// - Method: `docs/methods/uncertain-rest.md#mean_excess_u`
 /// <!-- end references -->
 pub fn mean_excess_u(
-    data: &[crate::uncertain::Measured<f64>],
-    threshold: crate::uncertain::Measured<f64>,
+    data: &[Measured<f64>],
+    threshold: Measured<f64>,
     work: &mut [f64],
-) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+) -> Result<Uncertain<f64>, UncertainError> {
     use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
     let sample = crate::numeric_slope::sample(data, work)?;
     let value = mean_excess(sample, threshold.value())?;
