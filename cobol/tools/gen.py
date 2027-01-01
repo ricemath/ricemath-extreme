@@ -93,6 +93,8 @@ def functions(header: str) -> list:
     found = []
     pattern = r"int32_t rm_extreme_(\w+)\(([^)]*rm_extreme_error_detail \*detail)\);"
     for match in re.finditer(pattern, header):
+        if match[1].endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         params = []
         for text in match[2].split(", ")[:-1]:
             param = re.fullmatch(r"(?:const )?(\w+) (\*?)(\w+)", text)
