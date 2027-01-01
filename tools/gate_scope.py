@@ -221,25 +221,51 @@ def valid(text: str) -> bool:
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
-    errors = [
-        f"{files}: wrong languages"
-        for files, want in (
-            (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], set()),
-            ([], None),
-            (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
-            (["perl/a.pm", "r/b.R"], {"perl", "r"}),
-        )
-        if kept(files) != want
+    cases = [
+        (["perl/a.pm", "src/lib.rs"], None),
+        (["capi/src/lib.rs"], None),
+        (["unknown.file"], None),
+        (["php/a.php", "unknown.file"], None),
+        (["tools/gate.d/50-common.sh"], None),
+        (["tools/lint/unknown.toml"], None),
+        (["tools/language_gaps/rustic.txt"], None),
+        (["CHANGELOG.md"], set()),
+        ([], None),
+        (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
+        (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+        (["tests/gpd.rs"], {"rust"}),
+        (["tests/gpd.rs", "php/a.php"], {"rust", "php"}),
+        (["kotlin/Functions.kt"], {"kotlin", "java"}),
+        (["tools/gate.d/50-excel-xll.sh"], {"xll", "excel", "wasm"}),
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for name in ("AGENTS.md", "README.md", "docs/methods/gpd.md", "docs/worker-notes/a.md"):
+        cases.extend([([name], set()), (["php/a.php", name], {"php"})])
+    for lang, (_, dirs, stems) in LANGUAGES.items():
+        for name in (
+            dirs[0] + "example",
+            f"tools/gate.d/50-{stems[0]}.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}/config.toml",
+        ):
+            if owner(name) != lang:
+                cases.append(([name], {lang}))
+    errors = [f"{files}: wrong languages" for files, want in cases if kept(files) != want]
+    for selected in [{lang} for lang in LANGUAGES] + [{"rust"}, set()]:
+        short, left_out = shorten(text, selected)
         if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+            errors.append(f"{selected}: the shell cannot read the shorter gate")
+        if any(language(title) in selected for title in left_out):
+            errors.append(f"{selected}: its own step is left out")
+        if "rust" in selected and any(CORE.match(title) for title in left_out):
+            errors.append("tests/: a Rust step is left out")
+        if any("standard-library check" in title for title in left_out):
+            errors.append(f"{selected}: a repository check is left out")
+        if 'step "PHP package tests"' in short and "php" not in selected:
+            errors.append(f"{selected}: an unrelated PHP binding step remains")
         if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+            errors.append(f"{selected}: it does not print GATE GREEN (SCOPED)")
+    if changed_files("") or changed_files("not-a-commit"):
+        errors.append("an absent or invalid review base must use the whole gate")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

@@ -66,7 +66,7 @@ fn language_changes_keep_dependencies_and_repository_checks() {
     // Given one binding change, when scoped, then its prerequisites and shared checks run.
     check_selection(
         r#"
-assert s['kept'](['excel/functions.ts']) == {'excel', 'wasm'}
+assert s['kept'](['kotlin/Functions.kt']) == {'kotlin', 'java'}
 assert s['kept'](['php/src/functions.php']) == {'php'}
 text = 'step "repository checks"\ntrue\nstep "PHP package tests"\ntrue\nstep "Go: tests"\ntrue\nstep "cargo test"\ntrue\n# A step of a task\nprintf "GATE GREEN\\n"\n'
 short, omitted = s['shorten'](text, s['kept'](['php/src/functions.php']))
