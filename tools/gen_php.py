@@ -422,7 +422,9 @@ def page(funcs: list[Func]) -> str:
 
 def outputs(funcs: list[Func], text: str) -> dict[str, str]:
     """Return the text of each generated file, by path."""
-    result = {DECL_OUT: declarations(funcs, text), WRAP_OUT: wrapper(funcs)}
+    declared = funcs
+    funcs = [f for f in funcs if not f.name.endswith(("_ratio", "_i64"))]
+    result = {DECL_OUT: declarations(declared, text), WRAP_OUT: wrapper(funcs)}
     if (ROOT / PAGE).is_file() and TABLE_BEGIN in (ROOT / PAGE).read_text(encoding="utf-8"):
         result[PAGE] = page(funcs)
     return result

@@ -206,6 +206,8 @@ def not_here(methods: list[Method]) -> str:
             continue
         if "_f32" in name and name.endswith(("_u", "_propagate")):
             why = "The Java package has no float form of a Measured call."
+        elif name.endswith(("_ratio", "_i64")):
+            why = "The forms of this language come with its own task."
         else:
             why = "The Java package has no method for this function."
         rows.append(f"rm_extreme_{name}\t{why}")
