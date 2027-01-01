@@ -13,6 +13,7 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "replay.h"
+#include "ricemath_extreme.h"
 #define UNPACK(...) __VA_ARGS__
 #define EXPAND(tuple) UNPACK tuple
 #define SHAPE(tag, invoke, csig, call, prep, kind, n, lead, types, names, native) \
@@ -20,6 +21,7 @@
 #include "udf_list.h"
 #undef SHAPE
 static struct { const char *symbol; const char *id; const char *types; const char *names; unsigned seen; } rows[] = {
+    {"xll_version", "EXTREME.VERSION", "Q$", "", 0},
 #define UDF(name, id, shape, help) {"xll_" #name, "EXTREME." #id, types_##shape, names_##shape, 0},
 #include "udf_list.h"
 #undef UDF
@@ -58,6 +60,20 @@ int __stdcall MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     out->val.num = 1;
     return xlretSuccess;
 }
+/* Given the linked C library, when VERSION is called twice, then its Excel text matches. */
+static void check_version(HMODULE module) {
+    typedef XLOPER12 *(__stdcall *Version)(void);
+    FARPROC address = GetProcAddress(module, "xll_version");
+    Version version = NULL;
+    memcpy((void *)&version, (const void *)&address, sizeof version);
+    check(version != NULL);
+    if (version == NULL) { return; }
+    for (unsigned i = 0; i < 2; ++i) {
+        const XLOPER12 *value = version();
+        check(value != NULL);
+        if (value != NULL) { check(equal(value, rm_extreme_version())); }
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -77,6 +93,7 @@ int main(int argc, char **argv) {
         check(rows[i].seen == 1);
         ids[i] = rows[i].id;
     }
+    check_version(module);
     check(check_docs(module, ids, documented, sizeof rows / sizeof rows[0]) == 0);
     fail_registration = 1;
     if (open != NULL) { check(open() == 0); }
