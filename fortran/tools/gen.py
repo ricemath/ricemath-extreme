@@ -76,8 +76,8 @@ def number_forms_page(excluded: list[str]) -> str:
         "## Number types",
         "",
         "The plain and `_f32` procedures use `real(c_double)` and `real(c_float)`.",
-        "The following C functions are not in this module: the forms of this language "
-        "come with its own task.",
+        ("The following C functions are not in this module: the forms of this language "
+         "come with its own task."),
         "",
         *(f"- `rm_extreme_{name}`" for name in excluded),
         FORMS_END,
@@ -194,7 +194,8 @@ def measured_parts(funcs: list) -> tuple[str, str, str]:
             ctype = "c_out_f32" if single else "c_out"
             nan = f"ieee_value(0.0_{kind[5:-1]}, ieee_quiet_nan)"
             cifs += [
-                f"    function c_{full}_propagate(value, std_dev, correlation, out, grad, detail) &",
+                (f"    function c_{full}_propagate(value, std_dev, correlation, "
+                 "out, grad, detail) &"),
                 f"        result(code) bind(c, name='rm_extreme_{full}_propagate')",
                 "      import",
                 f"      {kind}, intent(in) :: value(*), std_dev(*)",
@@ -217,8 +218,10 @@ def measured_parts(funcs: list) -> tuple[str, str, str]:
                          f"  end interface {full}"]
             quoted = ", ".join(f"'{i}'" for i in inputs)
             procs += [
-                f"  !> {name} with measured inputs; the C propagate call gives value, std_dev, note, gradient.",
-                f"  subroutine {full}_measured({', '.join(inputs)}, out, status, detail, correlation, gradient)",
+                (f"  !> {name} with measured inputs; the C propagate call gives "
+                 "value, std_dev, note, gradient."),
+                (f"  subroutine {full}_measured({', '.join(inputs)}, "
+                 "out, status, detail, correlation, gradient)"),
                 f"    type({mtype}), intent(in) :: {', '.join(inputs)}",
                 f"    type({otype}), intent(out) :: out",
                 "    integer, intent(out) :: status",
@@ -249,13 +252,15 @@ def measured_parts(funcs: list) -> tuple[str, str, str]:
                 "    end if",
                 f"    status = int(c_{full}_propagate(v, s, cp, co, g, detail))",
                 "    if (status == 0) then",
-                "      ! The propagate call knows no input names: ask the plain measured call for the name.",
+                ("      ! The propagate call knows no input names: "
+                 "ask the plain measured call for the name."),
                 "      if (iand(co%note, 255_c_int32_t) == 1_c_int32_t .and. co%note < 256) then",
                 f"        if (int(c_{full}_u({', '.join(inputs)}, cu)) == 0) co%note = cu%note",
                 "      end if",
                 "      out%value = co%value",
                 "      out%std_dev = co%std_dev",
-                "      call decode_note(co%note, names, out%note_kind, out%note_position, out%note_input)",
+                ("      call decode_note(co%note, names, out%note_kind, "
+                 "out%note_position, out%note_input)"),
                 "    end if",
                 "    if (present(gradient)) then",
                 "      gradient = " + nan,
@@ -282,7 +287,8 @@ def module(funcs: list) -> str:
         head.rstrip(), *types, *public, "", "  interface",
         "\n".join(p[0] for p in pairs), head_interfaces(), m_ifs,
         "  end interface", "", m_generics, "", "contains", "",
-        "\n\n".join(p[1] for p in pairs), "", m_procs, "", tail.rstrip(), "", "end module ricemath_extreme", "",
+        "\n\n".join(p[1] for p in pairs), "", m_procs, "", tail.rstrip(), "",
+        "end module ricemath_extreme", "",
     ])
 
 
