@@ -5,3 +5,4 @@ t10: wrote tools/gen_capi_forms.py (forms.rs, tests/forms.rs, header via gen_cap
 t25: capi forms.rs+tests+page done, RmRatio in lib.rs. next: run capi tests, fix gen_*.py / api_names / other langs
 t33: capi done; gens php/swift/kotlin/keep updated; next api_names FORMS, python/wasm/other lang coverage tests, changelog, gate.d
 t45: fixing ruff for gen_capi_forms.py, lint baseline; then changelog, gate.d, final
+t50: lint ok; remaining changelog, clippy capi, wasm/py/php tests check

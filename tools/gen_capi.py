@@ -233,7 +233,8 @@ def main() -> None:
     options = parser.parse_args()
     source = (ROOT / SOURCE).read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
     constants, structs, exports = declarations(source.splitlines())
-    spec = importlib.util.spec_from_file_location("gen_capi_forms", ROOT / "tools/gen_capi_forms.py")
+    path = ROOT / "tools/gen_capi_forms.py"
+    spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
     forms = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(forms)
     exports += forms.header_lines()
