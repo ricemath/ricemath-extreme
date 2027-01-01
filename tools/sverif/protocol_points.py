@@ -8,9 +8,10 @@ FP = EP["FP"]
 mp, np = FP["mp"], FP["np"]
 
 
-def row(dtype: type, mode: str, name: str, data: list, a: list,
-        o: list, scale: list, k: int, s: list) -> str:
+def row(inputs: tuple, outputs: tuple) -> str:
     """Serialize the existing edge-table layout, with independently computed S values."""
+    dtype, mode, name, data, a = inputs
+    o, scale, k, s = outputs
     for i, (x, y) in enumerate(zip(o, s, strict=True)):
         if abs(x - y) > k * mp.mpf(2)**-52 * scale[i]:
             message = f"{name} O/S disagree: {x} versus {y}"
@@ -34,28 +35,31 @@ def derivatives(dtype: type) -> list[str]:
                 orders += [tuple(int(i == h) + int(j == h) for h in range(len(point)))
                            for i in range(len(point)) for j in range(len(point))]
                 s = [(-1 if sum(order) == 2 else 1) * mp.diff(
-                    lambda *p: EP["own_ll"](family, list(map(mp.mpf, data)), p), point, order)
+                    lambda *p, family=family, data=data:
+                    EP["own_ll"](family, list(map(mp.mpf, data)), p), point, order)
                      for order in orders]
                 values, scales = FP["li"].oracle(FP["li"].Case(family, "switch", a), data)
                 n = len(point)
-                for tail, part in (("score", slice(0, n)), ("observed_information", slice(n, None))):
+                parts = (("score", slice(0, n)), ("observed_information", slice(n, None)))
+                for tail, part in parts:
                     # Same derivative protocol as the module oracle: sum of absolute
                     # per-observation terms, k=256 for differentiation and summation.
-                    lines.append(row(dtype, "derivative", family + "_" + tail, data, a,
-                                     values[part], scales[part], 256, s[part]))
+                    lines.append(row((dtype, "derivative", family + "_" + tail, data, a),
+                                     (values[part], scales[part], 256, s[part])))
         period, rate = float(dtype(17.3)), float(dtype(0.37))
         logarg = (-mp.log(-mp.log1p(-1 / mp.mpf(period))) if family == "gev"
                   else mp.log(mp.mpf(period) * rate))
         for sign in (-1, 1):
             center = dtype(float(sign * mp.mpf("0.5") / logarg))
-            for shape in (np.nextafter(center, dtype(-np.inf)), np.nextafter(center, dtype(np.inf))):
+            adjacent = (np.nextafter(center, dtype(-np.inf)), np.nextafter(center, dtype(np.inf)))
+            for shape in adjacent:
                 a = ([period, 1.0, 2.0, float(shape)] if family == "gev" else
                      [period, rate, 1.0, 2.0, float(shape)])
                 o = FP["rd"].grad_mp(family, list(map(mp.mpf, a)))
                 s = EP["second_gradient"](family, a)
                 scale = [FP["rd"].scale_of(family, i, a, None, v) for i, v in enumerate(o)]
-                lines.append(row(dtype, "derivative", family + "_return_level_gradient", [], a,
-                                 o, scale, 16, s))
+                lines.append(row((dtype, "derivative", family + "_return_level_gradient", [], a),
+                                 (o, scale, 16, s)))
     return lines
 
 
@@ -81,7 +85,8 @@ def density(dtype: type) -> list[str]:
             lower = loc if family == "gpd" else (loc - scale / xi if xi > 0 else -mp.inf)
             upper = loc - scale / xi if xi < 0 else mp.inf
             x = loc + scale / 2
-            pdf = lambda t, family=family, a=a: distribution(family, t, a)[0]
+            def pdf(t: object, family: str = family, a: list = a) -> object:
+                return distribution(family, t, a)[0]
             left = mp.quad(pdf, [lower, loc, x] if lower < loc else [lower, x])
             right = mp.quad(pdf, [x, upper])
             # Independent quadrature must retain 45 digits, well below a binary64 ulp.
@@ -94,11 +99,11 @@ def density(dtype: type) -> list[str]:
             if abs(deriv - neg_sf) > mp.mpf(10)**-45:
                 message = f"{family} cdf and sf derivatives disagree"
                 raise ArithmeticError(message)
-            for tail, o, s in zip(("pdf", "cdf", "sf"), direct, (deriv, left, right), strict=True):
+            for tail, s in zip(("pdf", "cdf", "sf"), (deriv, left, right), strict=True):
                 name = family + "_" + tail
                 args = [float(x), *a]
                 values, scales, _ = FP["evaluate"](name, [], args, dtype)
-                lines.append(row(dtype, "density", name, [], args, values, scales, 16, [s]))
+                lines.append(row((dtype, "density", name, [], args), (values, scales, 16, [s])))
     return lines
 
 
