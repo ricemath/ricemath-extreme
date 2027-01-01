@@ -193,19 +193,22 @@ fn given_part_one_when_read_then_each_function_has_short_plain_text() -> io::Res
     let mut paragraphs = std::collections::BTreeSet::new();
     for section in text.split("\n### ").skip(1) {
         let (name, body) = section
-            .split_once(n)
+            .split_once('\n')
             .ok_or_else(|| io::Error::other("no body"))?;
         assert!(names.insert(name), "repeated section: {name}");
         let paragraph = body
             .trim()
             .strip_prefix("**In plain words:** ")
             .ok_or_else(|| io::Error::other("missing plain words label"))?;
-        assert!(!paragraph.contains(n), "multiple paragraphs: {name}");
+        assert!(!paragraph.contains('\n'), "multiple paragraphs: {name}");
         assert!(
             paragraph.split_whitespace().count() <= 45,
             "too long: {name}"
         );
-        assert!((1..=3).contains(&paragraph.matches(.).count()), "sentences: {name}");
+        assert!(
+            (1..=3).contains(&paragraph.matches('.').count()),
+            "sentences: {name}"
+        );
         assert!(
             [
                 "Tells ",
