@@ -457,5 +457,4 @@ pub fn pickands_estimator<T: Float>(data: &[T], k: usize) -> Result<T, Error> {
 mod forms;
 pub use forms::*;
 
-
 pub use crate::rest_u::mean_excess_u;

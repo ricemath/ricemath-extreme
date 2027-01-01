@@ -1,9 +1,11 @@
 //! Independent-input measured forms of sample sums and means.
-use crate::likelihood::{gev_log_likelihood, gpd_log_likelihood, gev_r_largest_log_likelihood, point_process_log_likelihood};
-use crate::threshold::mean_excess;
-use crate::special::log1p_ratio;
 use crate::Error;
-
+use crate::likelihood::{
+    gev_log_likelihood, gev_r_largest_log_likelihood, gpd_log_likelihood,
+    point_process_log_likelihood,
+};
+use crate::special::log1p_ratio;
+use crate::threshold::mean_excess;
 
 use crate::uncertain::{Measured, Uncertain, UncertainError};
 
@@ -21,7 +23,10 @@ fn likelihood_uncertainty<const N: usize>(
     let deviations = params.map(|p| p.std_dev());
     let value = plain(sample, &values)?;
     let ([mut sd], warning) = crate::numeric_slope::std_devs(
-        |x| plain(sample, x).ok().map(|v| [v]), &names, &values, &deviations,
+        |x| plain(sample, x).ok().map(|v| [v]),
+        &names,
+        &values,
+        &deviations,
     )?;
     for (i, x) in data.iter().enumerate() {
         if x.std_dev() > 0.0 {
@@ -34,7 +39,11 @@ fn likelihood_uncertainty<const N: usize>(
 /// Derivative of a log-density contribution with respect to its observation.
 fn observation_slope(x: f64, loc: f64, scale: f64, shape: f64, last: bool) -> f64 {
     let z = (x - loc) / scale;
-    let tail = if last { libm::exp(-z * log1p_ratio(shape * z)) } else { 0.0 };
+    let tail = if last {
+        libm::exp(-z * log1p_ratio(shape * z))
+    } else {
+        0.0
+    };
     (tail - (1.0 + shape)) / (scale * (1.0 + shape * z))
 }
 
@@ -62,10 +71,21 @@ fn observation_slope(x: f64, loc: f64, scale: f64, shape: f64, last: bool) -> f6
 /// - No outside source: kind derived.
 /// - Method: `docs/methods/uncertain-rest.md#gev_log_likelihood_u`
 /// <!-- end references -->
-pub fn gev_log_likelihood_u(data: &[Measured<f64>], loc: Measured<f64>, scale: Measured<f64>, shape: Measured<f64>, work: &mut [f64]) -> Result<Uncertain<f64>, UncertainError> {
-    likelihood_uncertainty(data, [loc, scale, shape], ["loc", "scale", "shape"], work,
+pub fn gev_log_likelihood_u(
+    data: &[Measured<f64>],
+    loc: Measured<f64>,
+    scale: Measured<f64>,
+    shape: Measured<f64>,
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UncertainError> {
+    likelihood_uncertainty(
+        data,
+        [loc, scale, shape],
+        ["loc", "scale", "shape"],
+        work,
         |sample, x| gev_log_likelihood(sample, x[0], x[1], x[2]),
-        |_i, x| observation_slope(x, loc.value(), scale.value(), shape.value(), true))
+        |_i, x| observation_slope(x, loc.value(), scale.value(), shape.value(), true),
+    )
 }
 
 /// Independent-input uncertainty of [`gpd_log_likelihood`].
@@ -92,10 +112,21 @@ pub fn gev_log_likelihood_u(data: &[Measured<f64>], loc: Measured<f64>, scale: M
 /// - No outside source: kind derived.
 /// - Method: `docs/methods/uncertain-rest.md#gpd_log_likelihood_u`
 /// <!-- end references -->
-pub fn gpd_log_likelihood_u(data: &[Measured<f64>], threshold: Measured<f64>, scale: Measured<f64>, shape: Measured<f64>, work: &mut [f64]) -> Result<Uncertain<f64>, UncertainError> {
-    likelihood_uncertainty(data, [threshold, scale, shape], ["threshold", "scale", "shape"], work,
+pub fn gpd_log_likelihood_u(
+    data: &[Measured<f64>],
+    threshold: Measured<f64>,
+    scale: Measured<f64>,
+    shape: Measured<f64>,
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UncertainError> {
+    likelihood_uncertainty(
+        data,
+        [threshold, scale, shape],
+        ["threshold", "scale", "shape"],
+        work,
         |sample, x| gpd_log_likelihood(sample, x[0], x[1], x[2]),
-        |_i, x| observation_slope(x, threshold.value(), scale.value(), shape.value(), false))
+        |_i, x| observation_slope(x, threshold.value(), scale.value(), shape.value(), false),
+    )
 }
 
 /// Independent-input uncertainty of [`gev_r_largest_log_likelihood`].
@@ -122,10 +153,30 @@ pub fn gpd_log_likelihood_u(data: &[Measured<f64>], threshold: Measured<f64>, sc
 /// - No outside source: kind derived.
 /// - Method: `docs/methods/uncertain-rest.md#gev_r_largest_log_likelihood_u`
 /// <!-- end references -->
-pub fn gev_r_largest_log_likelihood_u(data: &[Measured<f64>], r: usize, loc: Measured<f64>, scale: Measured<f64>, shape: Measured<f64>, work: &mut [f64]) -> Result<Uncertain<f64>, UncertainError> {
-    likelihood_uncertainty(data, [loc, scale, shape], ["loc", "scale", "shape"], work,
+pub fn gev_r_largest_log_likelihood_u(
+    data: &[Measured<f64>],
+    r: usize,
+    loc: Measured<f64>,
+    scale: Measured<f64>,
+    shape: Measured<f64>,
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UncertainError> {
+    likelihood_uncertainty(
+        data,
+        [loc, scale, shape],
+        ["loc", "scale", "shape"],
+        work,
         |sample, x| gev_r_largest_log_likelihood(sample, r, x[0], x[1], x[2]),
-        |i, x| observation_slope(x, loc.value(), scale.value(), shape.value(), (i + 1) % r == 0))
+        |i, x| {
+            observation_slope(
+                x,
+                loc.value(),
+                scale.value(),
+                shape.value(),
+                (i + 1) % r == 0,
+            )
+        },
+    )
 }
 
 /// Independent-input uncertainty of [`point_process_log_likelihood`].
@@ -152,12 +203,24 @@ pub fn gev_r_largest_log_likelihood_u(data: &[Measured<f64>], r: usize, loc: Mea
 /// - No outside source: kind derived.
 /// - Method: `docs/methods/uncertain-rest.md#point_process_log_likelihood_u`
 /// <!-- end references -->
-pub fn point_process_log_likelihood_u(data: &[Measured<f64>], threshold: Measured<f64>, blocks: Measured<f64>, loc: Measured<f64>, scale: Measured<f64>, shape: Measured<f64>, work: &mut [f64]) -> Result<Uncertain<f64>, UncertainError> {
-    likelihood_uncertainty(data, [threshold, blocks, loc, scale, shape], ["threshold", "blocks", "loc", "scale", "shape"], work,
+pub fn point_process_log_likelihood_u(
+    data: &[Measured<f64>],
+    threshold: Measured<f64>,
+    blocks: Measured<f64>,
+    loc: Measured<f64>,
+    scale: Measured<f64>,
+    shape: Measured<f64>,
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UncertainError> {
+    likelihood_uncertainty(
+        data,
+        [threshold, blocks, loc, scale, shape],
+        ["threshold", "blocks", "loc", "scale", "shape"],
+        work,
         |sample, x| point_process_log_likelihood(sample, x[0], x[1], x[2], x[3], x[4]),
-        |_i, x| observation_slope(x, loc.value(), scale.value(), shape.value(), false))
+        |_i, x| observation_slope(x, loc.value(), scale.value(), shape.value(), false),
+    )
 }
-
 
 /// Independent-input uncertainty of [`mean_excess`].
 ///
@@ -197,12 +260,22 @@ pub fn mean_excess_u(
     for x in data {
         let gap = x.value() - threshold.value();
         if gap.abs() <= 0.0 && (x.std_dev() > 0.0 || threshold.std_dev() > 0.0) {
-            return Err(UncertainError::Unavailable(Unavailable { reason: "an uncertain observation is on the threshold" }));
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "an uncertain observation is on the threshold",
+            }));
         }
-        if gap.abs() <= 2.0 * libm::hypot(x.std_dev(), threshold.std_dev()) && (x.std_dev() > 0.0 || threshold.std_dev() > 0.0) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: "data" });
+        if gap.abs() <= 2.0 * libm::hypot(x.std_dev(), threshold.std_dev())
+            && (x.std_dev() > 0.0 || threshold.std_dev() > 0.0)
+        {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "data",
+            });
         }
-        if gap > 0.0 { count += 1.0; sd = libm::hypot(sd, x.std_dev()); }
+        if gap > 0.0 {
+            count += 1.0;
+            sd = libm::hypot(sd, x.std_dev());
+        }
     }
     crate::numeric_slope::finish(value, libm::hypot(sd / count, threshold.std_dev()), warning)
 }

@@ -49,11 +49,11 @@
 
 mod error;
 mod extreme_u;
-mod numeric_slope;
-mod rest_u;
 mod float;
 mod newton;
 mod number;
+mod numeric_slope;
+mod rest_u;
 mod solve;
 mod special;
 mod types;

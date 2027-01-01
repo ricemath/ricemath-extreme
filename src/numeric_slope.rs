@@ -2,9 +2,9 @@
 //!
 //! The first-order rule is `s^2 = sum (df/dx_i s_i)^2` for independent inputs.
 //! Both sides and two step widths must agree; domain edges use one side.
-use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 #[cfg(not(feature = "std"))]
 use crate::float::Float;
+use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest relative step.
 const STEP: f64 = 1e-3;
@@ -98,21 +98,111 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
-    if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+    if out.iter().all(|s| s.is_finite()) {
+        Ok((out, warning))
+    } else {
+        Err(NO_SLOPE)
+    }
 }
 
 /// Copy caller observations into the caller's workspace without allocation.
-pub(crate) fn sample<'a>(data: &[crate::uncertain::Measured<f64>], work: &'a mut [f64]) -> Result<&'a [f64], crate::uncertain::UncertainError> {
-    let out = work.get_mut(..data.len()).ok_or(crate::error::invalid("work", "must hold every observation"))?;
-    for (slot, measured) in out.iter_mut().zip(data) { *slot = measured.value(); }
+pub(crate) fn sample<'a>(
+    data: &[crate::uncertain::Measured<f64>],
+    work: &'a mut [f64],
+) -> Result<&'a [f64], crate::uncertain::UncertainError> {
+    let out = work
+        .get_mut(..data.len())
+        .ok_or(crate::error::invalid("work", "must hold every observation"))?;
+    for (slot, measured) in out.iter_mut().zip(data) {
+        *slot = measured.value();
+    }
     Ok(out)
 }
 
 /// Construct a result, rejecting overflow in the propagated standard deviation.
-pub(crate) fn finish(value: f64, std_dev: f64, warning: Option<Warning>) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
-    if !std_dev.is_finite() { return Err(NO_SLOPE.into()); }
-    Ok(crate::uncertain::Uncertain { value, std_dev, warning })
+pub(crate) fn finish(
+    value: f64,
+    std_dev: f64,
+    warning: Option<Warning>,
+) -> Result<crate::uncertain::Uncertain<f64>, crate::uncertain::UncertainError> {
+    if !std_dev.is_finite() {
+        return Err(NO_SLOPE.into());
+    }
+    Ok(crate::uncertain::Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{slope, std_devs};
+    #[cfg(not(feature = "std"))]
+    use crate::float::Float;
+
+    #[test]
+    fn smooth_functions_have_the_analytic_slope() {
+        let near = |a: Option<f64>, b: f64| {
+            assert!(
+                (a.unwrap() - b).abs() <= 1e-8 * b.abs().max(1.0),
+                "{a:?} {b}"
+            );
+        };
+        near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
+        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
+        near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            3.0,
+        );
+        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+    }
+
+    #[test]
+    fn an_edge_of_the_domain_uses_one_side() {
+        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
+        assert!((s - 1.0).abs() < 1e-7);
+        let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
+        assert!((s - 4.0).abs() < 1e-7);
+    }
+
+    #[test]
+    fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
+        assert_eq!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1), None);
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            None
+        );
+    }
+
+    #[test]
+    fn exact_inputs_are_skipped_and_near_domain_edges_warn() {
+        let f = |x: &[f64; 1]| (x[0] >= 0.0).then_some([x[0], x[0] * x[0]]);
+        let (sd, warning) = std_devs(f, &["x"], &[1.0], &[1.0]).unwrap();
+        assert!((sd[0] - 1.0).abs() < 1e-8);
+        assert!((sd[1] - 2.0).abs() < 1e-8);
+        assert!(warning.is_some());
+        let (sd, warning) = std_devs(|_: &[f64; 1]| Some([0.0]), &["x"], &[0.0], &[0.0]).unwrap();
+        assert!(sd[0].abs() <= 0.0);
+        assert!(warning.is_none());
+    }
 }

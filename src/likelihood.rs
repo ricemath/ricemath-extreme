@@ -591,5 +591,7 @@ mod mutation_tests {
     }
 }
 
-
-pub use crate::rest_u::{gev_log_likelihood_u, gpd_log_likelihood_u, gev_r_largest_log_likelihood_u, point_process_log_likelihood_u};
+pub use crate::rest_u::{
+    gev_log_likelihood_u, gev_r_largest_log_likelihood_u, gpd_log_likelihood_u,
+    point_process_log_likelihood_u,
+};
