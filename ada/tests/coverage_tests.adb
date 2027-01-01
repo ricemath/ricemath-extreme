@@ -116,10 +116,23 @@ is
                      Is_F32 : constant Boolean :=
                        Base'Length > 4
                        and then Base (Base'Last - 3 .. Base'Last) = "_f32";
+                     --  The ratio and i64 forms come with their own task;
+                     --  they are left out only when the plain function is
+                     --  there.
+                     Is_Ratio : constant Boolean :=
+                       Base'Length > 6
+                       and then Base (Base'Last - 5 .. Base'Last) = "_ratio"
+                       and then Has_Word
+                         (Text, Base (Base'First .. Base'Last - 6));
+                     Is_I64 : constant Boolean :=
+                       Base'Length > 4
+                       and then Base (Base'Last - 3 .. Base'Last) = "_i64"
+                       and then Has_Word
+                         (Text, Base (Base'First .. Base'Last - 4));
                   begin
                      --  The f32 entry is the same Ada function, instantiated
                      --  for Float; only the base name is checked.
-                     if not Is_F32 then
+                     if not (Is_F32 or else Is_Ratio or else Is_I64) then
                         Count := Count + 1;
                         if not Has_Word (Text, Base)
                           and then not Excepted (Base)
