@@ -286,4 +286,12 @@ for dtype in (p['np'].float64, p['np'].float32):
         assert actual == wanted
 ```
 
+Result: all four batches match their committed rows byte-for-byte: 37
+integral/sample O/S rows and 12 second-solver rows per width, 98 rows total.
+The f64 batches took 24.56 s and 166.31 s; f32 took 19.69 s and 140.85 s.
+These are standalone oracle regeneration times, not new-test runtimes. Both
+widths' generated replay tests pass separately. An initial comparison harness
+attempt used a nonexistent `OS` lookup; it was corrected to derive the function
+set from each generated batch before the successful four-batch run.
+
 SVERIF: B 2027-01-01 99349b1f22eb6356da3ce316fe949cd0ad34608a
