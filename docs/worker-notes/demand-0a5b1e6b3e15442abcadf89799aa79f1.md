@@ -1,2 +1,3 @@
 Plan: read AGENTS.md, number-forms.tsv, capi generator; add f32/ratio/i64 forms to capi via generator; fix other-language checks.
 t1: read gen_capi.py, number-forms.tsv, core generated ratio fns. next: write tools/gen_capi_forms.py
+- 2027-01-01T04:04:15Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-0a5b1e6b3e15442abcadf89799aa79f1.md.
