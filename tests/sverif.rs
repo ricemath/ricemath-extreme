@@ -212,7 +212,7 @@ fn error_order<T: Float>(name: &str, d: &[T], a: [T; 5], fields: &str, bad: T) {
     }
     // Data is first in sample signatures; two bad observations also report data.
     if !d.is_empty() {
-        let mut changed = d.clone();
+        let mut changed = d.to_vec();
         changed[0] = bad;
         let last = changed.len() - 1;
         changed[last] = bad;

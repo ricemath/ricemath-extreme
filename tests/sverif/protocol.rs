@@ -4,7 +4,7 @@ use ricemath_extreme::{Float, gev_mle::*, gpd_mle::*, likelihood::*, pwm_fit::*}
 
 fn replay<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/protocol_points.tsv").unwrap();
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = std::collections::BTreeMap::new();
     for line in text.lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
         if f[0] != kind {
@@ -35,9 +35,19 @@ fn replay<T: Float>(kind: &str) {
                 y[i]
             );
         }
-        seen.insert(f[2]);
+        *seen.entry(f[2]).or_insert(0) += 1;
     }
     assert_eq!(seen.len(), 12);
+    for (name, count) in seen {
+        let expected = if name.ends_with("gradient") {
+            4
+        } else if name.ends_with("score") || name.ends_with("information") {
+            6
+        } else {
+            3
+        };
+        assert_eq!(count, expected, "{name}");
+    }
 }
 #[test]
 fn independent_derivatives_and_density_f64() {
