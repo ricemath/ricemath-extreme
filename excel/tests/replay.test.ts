@@ -21,6 +21,9 @@ function checkCoverage(exports: Record<string, ExcelFunction>): void {
     ),
   );
   for (const member of Object.keys(module.f64).filter((key): boolean => key !== "call")) {
+    // Number forms use bigint or single precision; Office custom functions carry doubles.
+    if (/(F32|Ratio|I64)$/.test(member) && members.has(member.replace(/(F32|Ratio|I64)$/, "")))
+      continue;
     const name = members.get(member);
     assert.ok(name && exports[name], `missing custom function for wrapper member: ${member}`);
     assert.equal(

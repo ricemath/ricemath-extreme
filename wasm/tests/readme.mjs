@@ -56,7 +56,14 @@ test("Given the README, then the sections are in the order of the row", () => {
 test("Given the type declarations, then each function has a section with the parts of the row", () => {
   const dts = readFileSync(join(root, "wasm/js/extreme.d.ts"), "utf8");
   const iface = dts.slice(dts.indexOf("export interface Functions"), dts.indexOf("export interface ExtremeModule"));
-  const names = [...iface.matchAll(/^  (\w+)\(/gm)].map(m => m[1]).filter(n => n !== "call");
+  const declared = [...iface.matchAll(/^  (\w+)\(/gm)].map(m => m[1]);
+  const names = declared.filter(n => n !== "call" && !/(F32|Ratio|I64)$/.test(n));
+  for (const form of declared.filter(n => /(F32|Ratio|I64)$/.test(n))) {
+    assert.ok(names.includes(form.replace(/(F32|Ratio|I64)$/, "")), `no plain form for ${form}`);
+    const suffix = form.match(/(F32|Ratio|I64)$/)[0];
+    const section = readme.slice(readme.indexOf("## Number types"), readme.indexOf("## Accuracy"));
+    assert.ok(section.includes(`\`${suffix}\``), `no number type explanation for ${form}`);
+  }
   assert.ok(names.length >= 50);
   for (const name of names) {
     const start = readme.indexOf(`\n### \`${name}\`\n`);
