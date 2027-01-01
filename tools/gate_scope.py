@@ -52,11 +52,9 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL_FOLDERS = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
+NEUTRAL_FILES = {"CHANGELOG.md", "PROVENANCE.md", "AGENTS.md", "README.md"}
+SUPPORT = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,8 +63,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,13 +72,24 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(SUPPORT):
+        # Longer aliases win: excel-xll belongs to XLL, not Excel.
+        matches = [
+            (len(stem), lang)
+            for lang, (_, _, stems) in LANGUAGES.items()
+            for stem in stems
+            if re.search(rf"(?:^|[/_.-]){re.escape(stem)}(?:[/_.-]|$)", name)
+        ]
+        return max(matches)[1] if matches else None
+    if name in NEUTRAL_FILES or name.startswith(NEUTRAL_FOLDERS):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not owners or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -163,7 +172,10 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -205,28 +217,67 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def check_short(text: str, selected: set[str]) -> list[str]:
+    """Check that scoping preserves needed steps and produces a valid shell program."""
+    short, left_out = shorten(text, selected)
+    checks = (
+        (not valid(short), "the shell cannot read the shorter gate"),
+        (any(language(title) in selected for title in left_out), "its own step is left out"),
+        (
+            "rust" in selected and any(CORE.match(title) for title in left_out),
+            "a Rust step is left out",
+        ),
+        (
+            any("standard-library check" in title for title in left_out),
+            "a repository check is left out",
+        ),
+        (
+            'step "PHP package tests"' in short and "php" not in selected,
+            "an unrelated PHP binding step remains",
+        ),
+        ("GATE GREEN (SCOPED)" not in short, "the scoped success marker is missing"),
+    )
+    return [f"{selected}: {message}" for failed, message in checks if failed]
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
-    errors = [
-        f"{files}: wrong languages"
-        for files, want in (
-            (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
-            ([], None),
-            (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
-            (["perl/a.pm", "r/b.R"], {"perl", "r"}),
-        )
-        if kept(files) != want
+    cases = [
+        (["perl/a.pm", "src/lib.rs"], None),
+        (["capi/src/lib.rs"], None),
+        (["unknown.file"], None),
+        (["php/a.php", "unknown.file"], None),
+        (["tools/gate.d/50-common.sh"], None),
+        (["tools/lint/unknown.toml"], None),
+        (["tools/language_gaps/rustic.txt"], None),
+        (["CHANGELOG.md"], set()),
+        ([], None),
+        (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
+        (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+        (["tests/gpd.rs"], {"rust"}),
+        (["tests/gpd.rs", "php/a.php"], {"rust", "php"}),
+        (["kotlin/Functions.kt"], {"kotlin", "java"}),
+        (["tools/gate.d/50-excel-xll.sh"], {"xll", "excel", "wasm"}),
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for name in ("AGENTS.md", "README.md", "docs/methods/gpd.md", "docs/worker-notes/a.md"):
+        cases.extend([([name], set()), (["php/a.php", name], {"php"})])
+    errors = [f"{files}: wrong languages" for files, want in cases if kept(files) != want]
+    for lang, (_, dirs, stems) in LANGUAGES.items():
+        errors.extend(
+            f"{name}: wrong owner"
+            for name in (
+                dirs[0] + "example",
+                f"tools/gate.d/50-{stems[0]}.sh",
+                f"tools/language_gaps/{stems[0]}.txt",
+                f"tools/lint/{stems[0]}/config.toml",
+            )
+            if owner(name) != lang
+        )
+    for selected in [{lang} for lang in LANGUAGES] + [{"rust"}, set()]:
+        errors.extend(check_short(text, selected))
+    if changed_files("") or changed_files("not-a-commit"):
+        errors.append("an absent or invalid review base must use the whole gate")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
