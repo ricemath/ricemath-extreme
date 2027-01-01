@@ -107,7 +107,7 @@ def rust_function(item: dict, suffix: str) -> list[str]:
     one = head + ", ".join(params) + ") -> i32 {"
     sig = [one] if len(one) <= WIDTH else [head, *(f"    {p}," for p in params), ") -> i32 {"]
     pass_in = [f"{a}.pair()" if suffix == "_ratio" else a for a in args]
-    names = ", ".join(f'"{a}"' for a in [*args, "out"])
+    names = ", ".join(f'"{a}"' for a in (*args, "out"))
     call = f"{item['module']}::{item['core']}_ratio({', '.join(pass_in)})?"
     if len(f"        let value = {call};") > WIDTH:
         call = (
@@ -213,7 +213,7 @@ def test_text() -> str:
             f"    assert!(same({check}, want));",
         ]
         if item["integer"] and all(p.denominator == 1 for p in parts):
-            ints = ", ".join(f"{p.numerator}" for p in parts)
+            ints = ", ".join(str(p.numerator) for p in parts)
             lines += [
                 f"    let mut out = {zero};",
                 "    // SAFETY: valid output pointer; a null detail is allowed.",

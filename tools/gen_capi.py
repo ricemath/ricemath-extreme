@@ -235,6 +235,8 @@ def main() -> None:
     constants, structs, exports = declarations(source.splitlines())
     path = ROOT / "tools/gen_capi_forms.py"
     spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
+    if spec is None or spec.loader is None:
+        reject(0, "cannot load tools/gen_capi_forms.py")
     forms = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(forms)
     exports += forms.header_lines()
