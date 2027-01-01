@@ -1,0 +1,1 @@
+- Keep the Fortran generator compatible with the C ratio and integer forms, document each excluded name, and test that unknown types still fail.
