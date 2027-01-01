@@ -467,7 +467,9 @@ def gpd_mean_excess(
     level: int | Fraction, threshold: int | Fraction, scale: int | Fraction, shape: int | Fraction
 ) -> Fraction: ...
 @overload
-def gpd_mean_excess(level: _Real, threshold: _Real, scale: _Real, shape: _Real) -> float | Fraction: ...
+def gpd_mean_excess(
+    level: _Real, threshold: _Real, scale: _Real, shape: _Real
+) -> float | Fraction: ...
 @overload
 def gpd_mean_excess(
     level: float | _U, threshold: float | _U, scale: float | _U, shape: float | _U

@@ -110,5 +110,5 @@ def _wrap(name: str, public: dict, forms: tuple) -> Callable:
             values = tuple(_convert(v) if i in real else v for i, v in enumerate(values))
         return plain(*values)
 
-    setattr(call, "__signature__", signature)
+    call.__dict__["__signature__"] = signature
     return call

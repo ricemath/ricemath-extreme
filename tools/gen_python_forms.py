@@ -89,8 +89,11 @@ def stub_text() -> str:
             if match is None:
                 continue
             # float annotations also admit int, so the fallback includes exact results.
-            end = match.end()
-            text = text[:end] + text[end:].replace(" -> float:", " -> float | Fraction:", 1)
+            fallback = f"def {name}({match[1]}) -> float | Fraction: ..."
+            if len(fallback) > 100:
+                fallback = f"def {name}(\n    {match[1]}\n) -> float | Fraction: ..."
+            end = match.end() + len(" -> float: ...")
+            text = text[: match.start()] + fallback + text[end:]
             args = match[1].replace("_Real", "int | Fraction")
             exact = f"@overload\ndef {name}({args}) -> Fraction: ...\n"
             if len(exact.splitlines()[1]) > 100:
