@@ -9,7 +9,7 @@ gev	gev_ln_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 1.0, 0.0
 gev	gev_cdf	yes	native	yes	rounded	yes		3.0_f64, 3.0, 2.0, 0.5	
 gev	gev_sf	yes	native	yes	rounded	yes		40.0_f64, 0.0, 1.0, 0.0	
 gev	gev_quantile	yes	native	yes	rounded	yes		0.5_f64, 0.0, 1.0, 0.0	
-gev_mle	gev_fit_mle	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]	uncertain: to do
+gev_mle	gev_fit_mle	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 6.0, 9.0, 13.0, 20.0]	uncertain: list input, use Monte Carlo of the caller
 gpd	gpd_pdf	yes	native	yes	rounded	yes		0.0_f64, 0.0, 2.0, 0.0	
 gpd	gpd_ln_pdf	yes	native	yes	rounded	yes		3.0_f64, 3.0, 1.0, 0.0	
 gpd	gpd_cdf	yes	native	yes	rounded	yes		5.0_f64, 5.0, 2.0, 0.3	
@@ -34,7 +34,7 @@ moments	gev_mean	yes	native	yes	rounded	yes		0.0_f64, 1.0, 0.0
 moments	gev_variance	yes	native	yes	rounded	yes		0.0_f64, 1.0, 0.0	
 moments	gpd_mean	yes	native	yes	exact	yes	loc + scale / (1 - shape)	10.0_f64, 2.0, 0.5	
 moments	gpd_variance	yes	native	yes	exact	yes	scale ** 2 / ((1 - shape) ** 2 * (1 - 2 * shape))	0.0_f64, 3.0, 0.0	
-pwm_fit	gev_fit_pwm	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0]	uncertain: to do
+pwm_fit	gev_fit_pwm	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0]	uncertain: list input, use Monte Carlo of the caller
 pwm_fit	gpd_fit_pwm	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], 0.0	uncertain: list input, use Monte Carlo of the caller
 return_level	gev_return_level	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0, 1.0	
 return_level	gpd_return_level	yes	native	yes	rounded	yes		4.0_f64, 0.25, 2.0, 1.5, 0.4	
@@ -46,12 +46,12 @@ return_level	gev_return_period	yes	native	yes	rounded	yes		-2.0_f64, 0.0, 1.0, 1
 return_level	gpd_return_period	yes	native	yes	rounded	yes		0.0_f64, 0.5, 0.0, 1.0, 0.0	
 return_level	gev_return_level_interval	yes	native	-	rounded	yes		100.0, 0.0, 1.0, 0.0, &[[1.0, 0.0, 0.0], [0.0; 3], [0.0; 3]], 1.96	uncertain: covariance matrix input; independent uncertainties per entry discard correlations
 return_level	gpd_return_level_interval	yes	native	-	rounded	yes		100.0, 0.5, 0.0, 2.0, 0.0, &[[0.0; 3], [0.0, 1.0, 0.0], [0.0; 3]], 1.96	uncertain: covariance matrix input; independent uncertainties per entry discard correlations
-sample	sample_l_moments	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0]	uncertain: to do
+sample	sample_l_moments	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 3.0, 4.0]	uncertain: list input, use Monte Carlo of the caller
 threshold	runs_cluster_count	yes	native	-	rounded	yes		&[2.0_f64, 0.0, 2.0], 1.0, 1	uncertain: the result is not a real number
 threshold	runs_extremal_index	yes	native	-	rounded	yes		&[2.0, 0.0, 2.0], 1.0, 1	uncertain: discrete exceedance classification and time gaps; use Monte Carlo of the caller
 threshold	intervals_extremal_index	yes	native	-	rounded	yes		&[2.0_f64, 0.0, 2.0], 1.0	uncertain: discrete exceedance classification and time gaps; use Monte Carlo of the caller
 threshold	mean_excess	yes	native	yes	rounded	yes		&[1.0_f64, 2.0, 3.0, 6.0], 2.0	
 threshold	gpd_mean_excess	yes	native	yes	exact	yes	(scale + shape * (level - threshold)) / (1 - shape)	5.0_f64, 1.0, 2.0, 0.0	
-threshold	hill_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: to do
-threshold	moment_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: to do
-threshold	pickands_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], 1	uncertain: to do
+threshold	hill_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: list input, use Monte Carlo of the caller
+threshold	moment_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: list input, use Monte Carlo of the caller
+threshold	pickands_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], 1	uncertain: list input, use Monte Carlo of the caller

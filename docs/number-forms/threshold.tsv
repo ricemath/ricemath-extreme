@@ -4,6 +4,6 @@ runs_extremal_index	yes	native	-	rounded	yes		&[2.0, 0.0, 2.0], 1.0, 1	uncertain
 intervals_extremal_index	yes	native	-	rounded	yes		&[2.0_f64, 0.0, 2.0], 1.0	uncertain: discrete exceedance classification and time gaps; use Monte Carlo of the caller
 mean_excess	yes	native	yes	rounded	yes		&[1.0_f64, 2.0, 3.0, 6.0], 2.0	
 gpd_mean_excess	yes	native	yes	exact	yes	(scale + shape * (level - threshold)) / (1 - shape)	5.0_f64, 1.0, 2.0, 0.0	
-hill_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: to do
-moment_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: to do
-pickands_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], 1	uncertain: to do
+hill_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: list input, use Monte Carlo of the caller
+moment_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0], 2	uncertain: list input, use Monte Carlo of the caller
+pickands_estimator	yes	native	-	rounded	yes		&[1.0_f64, 2.0, 4.0, 8.0], 1	uncertain: list input, use Monte Carlo of the caller
