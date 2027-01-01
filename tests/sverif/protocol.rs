@@ -48,6 +48,34 @@ fn independent_derivatives_and_density_f32() {
     replay::<f32>("float32");
 }
 
+fn transformed_fit<T: Float>(d: &[T], fit: ricemath_extreme::Params<T>, gev: bool, tol: T) {
+    let mut reverse = d.to_vec();
+    reverse.reverse();
+    let shifted: Vec<T> = d.iter().map(|x| T::from_f64(3.0) + T::TWO * *x).collect();
+    for (data, loc, scale, threshold) in [
+        (&reverse, fit.loc, fit.scale, T::ZERO),
+        (
+            &shifted,
+            T::from_f64(3.0) + T::TWO * fit.loc,
+            T::TWO * fit.scale,
+            T::from_f64(3.0),
+        ),
+    ] {
+        let p = if gev {
+            gev_fit_mle(data)
+        } else {
+            gpd_fit_mle(data, threshold)
+        }
+        .unwrap();
+        for (actual, expected) in [(p.loc, loc), (p.scale, scale), (p.shape, fit.shape)] {
+            assert!(
+                (actual - expected).abs() <= tol * (T::ONE + expected.abs()),
+                "affine/permutation"
+            );
+        }
+    }
+}
+
 fn fits<T: Float>(kind: &str) {
     let text = include_str!("generated/fresh_points.tsv");
     let mut count = 0;
@@ -101,38 +129,7 @@ fn fits<T: Float>(kind: &str) {
             let end = gev_log_likelihood(&d, fit.loc, fit.scale, fit.shape).unwrap();
             assert!(end + tol * (T::ONE + start.abs()) >= start);
         }
-        let mut reverse = d.clone();
-        reverse.reverse();
-        let shifted: Vec<T> = d.iter().map(|x| T::from_f64(3.0) + T::TWO * *x).collect();
-        for (data, loc, scale) in [
-            (&reverse, fit.loc, fit.scale),
-            (
-                &shifted,
-                T::from_f64(3.0) + T::TWO * fit.loc,
-                T::TWO * fit.scale,
-            ),
-        ] {
-            let p = if gev {
-                gev_fit_mle(data)
-            } else {
-                gpd_fit_mle(
-                    data,
-                    if core::ptr::eq(data, &reverse) {
-                        T::ZERO
-                    } else {
-                        T::from_f64(3.0)
-                    },
-                )
-            }
-            .unwrap();
-            for (actual, expected) in [(p.loc, loc), (p.scale, scale), (p.shape, fit.shape)] {
-                assert!(
-                    (actual - expected).abs() <= tol * (T::ONE + expected.abs()),
-                    "{} affine/permutation",
-                    f[1]
-                );
-            }
-        }
+        transformed_fit(&d, fit, gev, tol);
         count += 1;
     }
     assert_eq!(count, 6);

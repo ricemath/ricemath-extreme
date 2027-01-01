@@ -93,7 +93,6 @@ def density(dtype: type) -> list[str]:
             if abs(left + right - 1) > mp.mpf(10)**-45:
                 message = f"{family} density normalization failed at shape {xi}"
                 raise ArithmeticError(message)
-            direct = distribution(family, x, a)
             deriv = mp.diff(lambda t, family=family, a=a: distribution(family, t, a)[1], x)
             neg_sf = -mp.diff(lambda t, family=family, a=a: distribution(family, t, a)[2], x)
             if abs(deriv - neg_sf) > mp.mpf(10)**-45:

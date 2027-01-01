@@ -190,6 +190,55 @@ fn positional_nonfinite_and_typed_overflow() {
     assert_eq!(gpd_cdf(0.0_f32, 0.0, f32::from_bits(1), 0.0), Ok(0.0));
 }
 
+fn error_order<T: Float>(name: &str, d: &[T], a: [T; 5], fields: &str, bad: T) {
+    // Given two invalid scalar inputs, then signature order decides the error.
+    let positions: Vec<_> = fields
+        .split_whitespace()
+        .enumerate()
+        .filter(|(_, field)| *field != "-")
+        .collect();
+    for (p, &(i, field)) in positions.iter().enumerate() {
+        for &(j, _) in &positions[p + 1..] {
+            let mut changed = a;
+            changed[i] = bad;
+            changed[j] = bad;
+            assert!(
+                matches!(call(name, d, changed),
+                        Err(Error::InvalidInput {name, ..}) if name == field),
+                "{}: {field} before scalar {j}",
+                name
+            );
+        }
+    }
+    // Data is first in sample signatures; two bad observations also report data.
+    if !d.is_empty() {
+        let mut changed = d.clone();
+        changed[0] = bad;
+        let last = changed.len() - 1;
+        changed[last] = bad;
+        assert!(
+            matches!(
+                call(name, &changed, a),
+                Err(Error::InvalidInput { name: "data", .. })
+            ),
+            "{}",
+            name
+        );
+        for &(i, _) in &positions {
+            let mut args = a;
+            args[i] = bad;
+            assert!(
+                matches!(
+                    call(name, &changed, args),
+                    Err(Error::InvalidInput { name: "data", .. })
+                ),
+                "{}",
+                name
+            );
+        }
+    }
+}
+
 fn positional_replay<T: Float>(kind: &str) {
     // Given independent valid inputs, when one position is nonfinite, then its field is reported.
     let text = include_str!("sverif/generated/fresh_points.tsv");
@@ -236,34 +285,7 @@ fn positional_replay<T: Float>(kind: &str) {
             _ => "loc scale shape",
         };
         for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
-            // Given two invalid scalar inputs, then signature order decides the error.
-            let positions: Vec<_> = fields.split_whitespace().enumerate()
-                .filter(|(_, field)| *field != "-").collect();
-            for (p, &(i, field)) in positions.iter().enumerate() {
-                for &(j, _) in &positions[p + 1..] {
-                    let mut changed = a;
-                    changed[i] = bad;
-                    changed[j] = bad;
-                    assert!(matches!(call(f[1], &d, changed),
-                        Err(Error::InvalidInput {name, ..}) if name == field),
-                        "{}: {field} before scalar {j}", f[1]);
-                }
-            }
-            // Data is first in sample signatures; two bad observations also report data.
-            if !d.is_empty() {
-                let mut changed = d.clone();
-                changed[0] = bad;
-                let last = changed.len() - 1;
-                changed[last] = bad;
-                assert!(matches!(call(f[1], &changed, a),
-                    Err(Error::InvalidInput {name: "data", ..})), "{}", f[1]);
-                for &(i, _) in &positions {
-                    let mut args = a;
-                    args[i] = bad;
-                    assert!(matches!(call(f[1], &changed, args),
-                        Err(Error::InvalidInput {name: "data", ..})), "{}", f[1]);
-                }
-            }
+            error_order(f[1], &d, a, fields, bad);
             for (i, field) in fields
                 .split_whitespace()
                 .enumerate()
