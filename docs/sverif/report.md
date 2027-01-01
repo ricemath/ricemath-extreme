@@ -1,5 +1,10 @@
 # Release verification
 
+Current recheck: 2027-01-01, base `99349b1f22eb6356da3ce316fe949cd0ad34608a`.
+The latest statement table and finding dispositions at the end supersede historical
+results below. Grade B is the lowest grade of the open findings. The full gate is reserved
+for factory verification in this session; no current GATE GREEN is claimed.
+
 F2: all 51 functions now link the shared caller-type/coefficient rule and give units, spec provenance and compiling examples in both widths. `tests/doc_examples.rs` checks these and the reconciled scope ledger in `docs/sverif/expansion.md`; PLAN remains historical.
 
 | Evidence route | Replay location and limit |
@@ -172,3 +177,121 @@ formulas); gradient and density bounds retain 16 eps and generated condition sca
 D3.2 and D3.22 remain open for the exhaustive finite-extreme positional protocol;
 D1.24 still lacks authorized pinned documentation. No new full-gate result is
 claimed. `followups.md` names the remaining work and separates it from repairs.
+
+
+## Independent recheck after the last fixes (2027-01-01)
+
+Reviewed base: `99349b1f22eb6356da3ce316fe949cd0ad34608a`. This section supersedes
+all earlier statement results, finding dispositions and grade lines. Earlier runs
+remain historical evidence, including their failures; the word `repaired` was not
+used as proof. No implementation, oracle, generated reference, tolerance or frozen
+definition of done was changed by this recheck.
+
+`python3 -I -c 'import mpmath'` succeeds (1.3.0), so the fallback interpreter is
+unnecessary. Available numpy/scipy versions are 2.3.5/1.16.3. These are recorded as
+the tools actually used, not the newer versions named by the original oracle.
+The protocol regeneration below uses package value calls only; no upstream source
+or external documentation was read. All numerical regeneration was in memory.
+
+### Current statement table
+
+This table revisits every statement previously marked SKIPPED or no. A partial
+result is still open and never counts as a pass for the whole statement.
+
+| Statement ID | Current result | Rechecked evidence and remaining limit |
+|---|---|---|
+| D1.24 | LIMIT (B) | Only repository inputs and `PROVENANCE.md` were available. No permitted pinned public-method documentation exists among the supplied sources. Root declarations cannot establish an exhaustive upstream inventory. The source/provenance and offline restrictions prevent closing this limit here. No external source was fetched. |
+| D1.25 | yes | `tests/doc_examples.rs::scope_ledger_separates_implemented_additions_from_exclusions` passes against the current expansion ledger; obsolete PLAN exclusions are not mistaken for unimplemented specs. |
+| D2.7 | yes | `f3_l_kurtosis_f32` and `f3_l_kurtosis_f64` both run, with no ignore, and meet the unchanged generated bounds. F3 remains closed. |
+| D2.21 | yes for the generated finite grid | `edge_grid::quantile_integral_and_second_solver_os_f32/f64` and `edge_grid::mle_and_profile_second_solver_f32/f64` pass. The independent O/S generators are re-evaluated in memory as described below. This is finite-grid agreement, not a global bound. |
+| D3.1 | partial (B) | `all_public_positions_f32/f64` pass for the 51 functions: individual nonfinite scalar/data positions, scalar pairs and data/scalar precedence. `edge_grid::covariance_and_integer_controls_f32/f64` pass for individual covariance and control errors. Inspection of `call`, `positional_replay` and `error_order` shows that covariance and interval critical values are supplied as valid constants rather than included in the pair cross-product. Complete covariance/critical and integer-control precedence is not certified. |
+| D3.2, D3.22 | partial (B) | `edge_grid::switch_and_subnormal_grid_f32/f64` and `positional_nonfinite_and_typed_overflow` pass. These cover the ten distribution functions' selected subnormal grids and a typed density overflow, not signed zero, negative, subnormal, MIN_POSITIVE and MAX values in every float/data/covariance position of the other 41 functions. Per-function f32-overflow/finite-f64 classification remains absent. |
+| D3.8 | yes for the generated switch grid | `protocol::independent_derivatives_and_density_f32/f64` pass. In-memory 80-digit regeneration reproduces all 100 protocol rows exactly, checking O against independently differentiated S. The score/Hessian points include the adjacent typed shapes around both signs of 0.5 with an observation at z=1; return-gradient points straddle both signs of abs(u)=0.5. |
+| D3.23 | yes | `iteration_limit_witness::public_iteration_limit_witnesses`, `positional_nonfinite_and_typed_overflow`, the all-public-position tests and C `mle_iteration_limit_is_no_convergence_through_c` pass. Actual public MLE calls reach NoConvergence; this is not inferred from a private solver or status mapping. |
+| D4.3 | yes for the finite parameter protocol | Independent protocol regeneration checks full-support density normalization and opposing cdf/sf derivatives to 45 decimal digits at shapes -1/4, 0, 1/4; Rust replays density and partial-integral probabilities in both widths. Selected GPD/property tests also pass. Quadrature agreement and crate replay are distinct checks. |
+| D4.8 | partial (B) | `protocol::fresh_mle_protocol_f32/f64` pass for six samples per width, including support, positive scale, score, PWM comparison, reversal and affine fits. However `tests/sverif/protocol.rs::fits` uses `32 sqrt(eps)` for score and likelihood, and `transformed_fit` uses it times `1+abs(expected)` for fit components. The DOD requires independently propagated C9 property bounds; the half-significand rationale is not that propagation. Fitted scores are evaluated by the crate, not fresh independent differentiation at those fitted parameters. Independent fitted-parameter replay passes separately but does not close these property-protocol gaps. |
+| D4.10 | yes for independent derivative components | Protocol tests and 100-row regeneration pass for scores and all information components; independent numeric differentiation checks component order and mixed partials. The fitted-score part remains with the D4.8 gap, not a claim of independent fitted-score validation. |
+| D4.12 | yes for tested gradients/covariances | Protocol tests pass against independent derivatives; `tests/rl_delta.rs` and `tests/return_period.rs` pass the original gradient, covariance and interval replay/properties. The switch derivatives meet the generated bounds without modification. |
+| D4.14 | yes for tested samples | `edge_grid::mle_and_profile_second_solver_f32/f64` and `tests/gpd_profile.rs` pass. The independent second solver supplies profile maxima/crossings; the module tests retain interval-containing-fit and larger-critical properties. |
+| D5.1, D5.2 | yes for the reported C repair | From `capi/`, focused `tests/replay.rs`, `tests/replay_extended.rs` and `tests/no_convergence.rs` pass: 2, 7 and 1 tests. They replay original and extended values/errors in both widths, compare Rust errors and preserve output sentinels on failure; NoConvergence is exercised through C. Boundary-only panic handling remains inspected rather than deliberately triggered, as in the frozen DOD. |
+| D5.7 | yes for the reported Go repair | Direct focused Go tests `TestEdgeArgumentsMatchRustErrorKind`, `TestInfiniteAndRangeEdgesMatchRustErrorKind`, `TestMleIterationLimitIsNoConvergence` pass, including both widths. |
+| D5.9 | mapping and existing cgo scope rechecked | The three existing cgo parity/error/isolation tests are rerun with `ricemath_capi`. Their 31-function surface is the declared subset, not an assertion of extended bindings. The 1/2/3 conversion remains in `go/cgo/extremecgo.go::fail`; C's iteration-limit witness proves status 3. No new cgo-specific iteration-limit witness is claimed. |
+| D5.11 | yes for the reported ctypes edge repair | The 83 existing cases of `python/tests/test_edge_parity.py` were called directly without a pytest runner: 1 table check, 40 NaN cases, 40 range cases, 2 iteration-limit cases. All pass against the freshly built C shared library. Optional boundary-detail behavior retains its historical inspected/tested scope. |
+| D5.12 | reported edge gap closed; global binding certification limited | Freshly built wasm: `node wasm/tests/edge_parity.mjs target/wasm32-unknown-unknown/release/ricemath_extreme_wasm.wasm` exits 0: 126 invalid-input calls and 392 range calls, plus public iteration-limit assertions. C, Go and ctypes checks above also pass. These are the previous edge repair's cases, not an exhaustive all-binding finite-extreme protocol; D3.2/D3.22 remain open. Missing/deferred surfaces retain the baseline rule. |
+| D6.1, D6.2 | core repair passes; full statement partial (B) | `tests/doc_examples.rs` and all 161 current Rust doctests pass. The example map/check covers 83 original core items. Its binding columns explicitly contain `-` for many functions (for example gev_fit_mle and gev_score), and do not establish an example for every binding public item. A core checklist and a few compiling binding examples do not certify the frozen DOD's per-item Rust/binding scope. No full binding-item documentation/example checklist was demonstrated. |
+| D6.3 | yes for the original core coefficient/caller-type rule | Documentation checks, `f32_caller_type_arithmetic_witness`, `f32_coefficient_rounded_once_witness` and `rule_generator_is_reproducible` pass. The latter actually runs with the installed numeric packages; it is not the unavailable-generator fallback. |
+| D7.2 | F3 regression closed; D4.8 property bound gap remains | Both F3 tests pass at their original fixture bounds. No bound or generated value changed. Do not generalize this to all property tolerances: D4.8's `32 sqrt(eps)` has not been justified by the frozen bound protocol. |
+| D7.3 | yes for the component route-map repair | `edge_grid::route_map_names_each_component` passes, requiring S for every score, information, gradient, MLE/profile component where supplied, and matching every returned component of the 51-function fresh grid. This route map does not turn unavailable upstream documentation into an independent route. |
+| D7.7 | NOT RUN; factory verification pending | The session explicitly prohibits `tools/gate.sh` and any whole-gate equivalent. Focused successes below do not establish exit 0 or GATE GREEN on this head. Earlier green gates are historical only. |
+
+### Finding dispositions
+
+- F1 (B), open: D3.1 covariance/critical/control precedence; D3.2/D3.22 exhaustive finite-extreme positions and representability; D4.8 independent fitted-score/property-bound protocol. The upstream-method inventory D1.24 is a separate named source limit and retains B. Switch derivatives (D3.8), density protocol (D4.3), independent derivative components (D4.10/D4.12), and the reported second-solver/binding-edge repairs pass their actual checks. Missing evidence is not an observed numerical implementation failure.
+- F2 (B), core repair confirmed; open for the full D6.1/D6.2 binding-item scope. The scope ledger and original core documentation/example tests pass. The current map explicitly leaves binding examples uncovered; no blanket all-item closure is justified.
+- F3 (formerly D), closed: both unignored L-kurtosis witnesses pass their unchanged generated bounds in `tests/sverif.rs`. The prior failing diagnostic is historical and was not rerun as an ignored-test command, because these tests are now active.
+- F4 (formerly B), closed: `rule_generator_is_reproducible` executes the generator twice and compares all committed columns when the version header matches. An additional direct run of `python3 -I tools/sverif/fresh_points.py --rules --stdout`, captured in memory and compared with `Path(...).read_bytes()`, confirms strict byte identity including the header and every column. Both arithmetic-rule witnesses also pass.
+- Full-gate verification D7.7 remains pending with the factory, not a new claim of a green gate or an observed gate failure.
+
+The lowest grade among the open findings/limits is B (F1, F2 and D1.24). No open
+accuracy failure of grade D was observed by these focused checks. A is therefore
+not supported. The follow-up file contains only the remaining evidence gaps and
+the source limit, not rows for repairs already demonstrated.
+
+### Focused execution record
+
+All commands used offline dependencies and at most two build workers. No full
+gate, coverage run, external fetch, publishing command or implementation repair
+was performed. Test runtimes are measured suite times, not build times.
+
+- `nice -n 10 mw-test --full tests/sverif.rs tests/doc_examples.rs tests/gpd_profile.rs tests/likelihood_info.rs tests/rl_delta.rs tests/return_period.rs tests/gpd.rs tests/properties.rs`: exit 0; SVERIF 27 passed, 0 failed, 0 ignored in 5.27 s. Every selected suite passed. No per-test timing was measured, so this does not claim the historical under-5-second-per-test target.
+- From `capi/`, `nice -n 10 mw-test --full tests/replay.rs tests/replay_extended.rs tests/no_convergence.rs`: exit 0; 10 tests total, 0 failed, 0 ignored (suite times 5.94 s, 2.70 s, 0.07 s).
+- `nice -n 10 cargo test --offline --locked -j 2 --doc -p ricemath-extreme`: exit 0; 161 passed, 0 failed, 0 ignored, completed in 2.71 s including merged doctest compilation.
+- From `go/`, `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOMAXPROCS=2 go test -p 2 -count=1 -run 'Test(EdgeArgumentsMatchRustErrorKind|InfiniteAndRangeEdgesMatchRustErrorKind|MleIterationLimitIsNoConvergence)$' -v .`: exit 0; 3 passed, 0.056 s. `mw-test` dispatches these paths to Cargo here, so the Go runner was invoked directly.
+- From `go/`, `GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOMAXPROCS=2 CGO_ENABLED=1 go test -p 2 -tags ricemath_capi -count=1 -run 'Test(CgoAgreesWithPureGoOnFixtureRows|InvalidInputKeepsTypeAndName|EightGoroutinesGetTheirOwnResults)$' -v ./cgo`: exit 0; 3 tests passed in 1.259 s; 13,639 fixture rows compared, 11,131 with equal bits. This does not assert exact-bit identity for all Go computations.
+- After the report edits, `nice -n 10 mw-test --full tests/sverif.rs tests/doc_examples.rs`: exit 0; 27 SVERIF and 22 documentation tests passed, no failures or ignores (13.42 s and 0.01 s respectively while independent regeneration also ran). `python3 -I tools/check_basics.py` exits 0 (`basics: ok`); `git diff --check` is clean.
+- Fresh wasm build: `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-wasm --target wasm32-unknown-unknown`: exit 0. The Node command in D5.12 then exits 0. Its first attempt against the unbuilt `target/wasm/` copy failed with ENOENT; the successful attempt uses the actual fresh build output.
+- Fresh C library build: `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-extreme-capi`: exit 0. ctypes direct cases above all pass. Go cgo uses this same build's static library.
+- `python3 -I tools/check_fixtures.py`: exit 0, 6 files match MANIFEST. `python3 -I tools/bibliography.py --check`: exit 0, 53 current public functions. The frozen original SVERIF numerical inventory remains 51; no claim of a new all-function audit is made for later additions.
+
+Protocol regeneration is reproducible without writing a generated table:
+
+```python
+import runpy
+from pathlib import Path
+p = runpy.run_path('tools/sverif/protocol_points.py', run_name='recheck')
+with p['mp'].workdps(80):
+    actual = []
+    for dtype in (p['np'].float64, p['np'].float32):
+        actual += p['derivatives'](dtype) + p['density'](dtype)
+assert actual == Path('tests/sverif/generated/protocol_points.tsv').read_text().splitlines()[2:]
+```
+
+Result: 100 rows byte-identical; full-support normalization, derivative agreement
+and O/S assertions passed. This executes only repository oracle definitions and
+permitted package value calls; it never calls the crate. Runtime Rust replay
+separately compares the crate to these generated values.
+
+The O/S edge-table retry uses the same non-writing pattern, including the
+independent quantile-integral/sample routes and the independent profile/fit solver:
+
+```python
+p = runpy.run_path('tools/sverif/edge_points.py', run_name='recheck')
+expected = Path('tests/sverif/generated/edge_points.tsv').read_text().splitlines()[2:]
+for dtype in (p['np'].float64, p['np'].float32):
+    for name in ('os_rows', 'second_rows'):
+        actual = p[name](dtype)
+        functions = {s.split('\t')[2] for s in actual}
+        wanted = [s for s in expected if s.split('\t')[0] == dtype.__name__
+                  and s.split('\t')[1] == 'os' and s.split('\t')[2] in functions]
+        assert actual == wanted
+```
+
+Result: all four batches match their committed rows byte-for-byte: 37
+integral/sample O/S rows and 12 second-solver rows per width, 98 rows total.
+The f64 batches took 24.56 s and 166.31 s; f32 took 19.69 s and 140.85 s.
+These are standalone oracle regeneration times, not new-test runtimes. Both
+widths' generated replay tests pass separately. An initial comparison harness
+attempt used a nonexistent `OS` lookup; it was corrected to derive the function
+set from each generated batch before the successful four-batch run.
+
+SVERIF: B 2027-01-01 99349b1f22eb6356da3ce316fe949cd0ad34608a

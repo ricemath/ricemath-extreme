@@ -1,0 +1,1 @@
+- Independently recheck SVERIF repairs; retain grade B for finite-extreme, precedence, fit-bound and binding-documentation evidence gaps and the upstream-source limit, with full-gate verification reserved for the factory.
