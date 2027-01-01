@@ -1,0 +1,1 @@
+- Review gates recognize language support files, keep Rust checks for tests-only changes, and retain repository checks for documentation changes. Unknown files and changes to the Rust or C library still select the whole gate; merge gates are unchanged.

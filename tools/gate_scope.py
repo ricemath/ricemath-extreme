@@ -52,10 +52,6 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
 NEUTRAL_FOLDERS = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
 NEUTRAL_FILES = {"CHANGELOG.md", "PROVENANCE.md", "AGENTS.md", "README.md"}
 SUPPORT = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
@@ -179,7 +175,6 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         and (
             language(title) not in {None, *langs}
             or ("rust" not in langs and CORE.match(title))
-            or TOGETHER.search(title)
         )
     }
     # The setup lines before a step belong to it.
