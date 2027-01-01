@@ -29,7 +29,15 @@ export class ExtremeError extends Error {
   input: string;
   reason: string;
 }
+export type Ratio = Readonly<{num: bigint; den: bigint}>;
+export type RatioInput = bigint | Ratio;
+export type RatioData = ArrayLike<RatioInput>;
+export type RatioTriple = readonly [RatioInput, RatioInput, RatioInput];
+export type IntegerTriple = readonly [bigint, bigint, bigint];
+export type IntegerCovariance = readonly [IntegerTriple, IntegerTriple, IntegerTriple];
+export type RatioCovariance = readonly [RatioTriple, RatioTriple, RatioTriple];
 export interface Functions {
+  // NUMBER_FORMS
   call(name: string, args: Data): ReadonlyArray<number>;
   sampleLMoments(data: Data): LMoments;
   gevFitPwm(data: Data): Params;

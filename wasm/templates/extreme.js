@@ -113,6 +113,89 @@ function result(name, values) {
   return values.length === 1 ? values[0] : Object.freeze(values);
 }
 
+/** @typedef {{num: bigint, den: bigint}} Ratio */
+/** @typedef {readonly [string, string[], string[], ((...args: Ratio[]) => Ratio) | null]} NumberForm */
+/** @type {NumberForm[]} */
+// NUMBER_FORMS
+
+/** @param {bigint} num @param {bigint} [den] @returns {Ratio} */
+function ratio(num, den = 1n) {
+  if (den === 0n) badCall("ratio denominator is zero");
+  if (den < 0n) { num = -num; den = -den; }
+  let a = num < 0n ? -num : num, b = den;
+  while (b) { const remainder = a % b; a = b; b = remainder; }
+  return Object.freeze({num: num / a, den: den / a});
+}
+
+/** @param {string} op @param {Ratio} a @param {Ratio} b @returns {Ratio} */
+function operate(op, a, b) {
+  switch (op) {
+    case "+": return ratio(a.num * b.den + b.num * a.den, a.den * b.den);
+    case "-": return ratio(a.num * b.den - b.num * a.den, a.den * b.den);
+    case "*": return ratio(a.num * b.num, a.den * b.den);
+    case "/": return ratio(a.num * b.den, a.den * b.num);
+    case "**": return ratio(a.num ** b.num, a.den ** b.num);
+    default: return badCall("unknown ratio operation");
+  }
+}
+
+/** @param {unknown} value @param {boolean} integer @returns {Ratio} */
+function inputRatio(value, integer) {
+  const pair = typeof value === "bigint" ? {num: value, den: 1n} : value;
+  if (!pair || typeof pair !== "object" || !("num" in pair) || !("den" in pair)
+    || typeof pair.num !== "bigint" || typeof pair.den !== "bigint"
+    || (integer && typeof value !== "bigint")) badCall("expected a bigint or {num, den} bigint parts");
+  for (const part of [pair.num, pair.den]) {
+    if (part < -(1n << 63n) || part >= (1n << 63n)) badCall("ratio part is outside signed 64-bit range");
+  }
+  return ratio(pair.num, pair.den);
+}
+
+/** @param {unknown} value @param {(value: any) => any} convert @returns {any} */
+function mapNumbers(value, convert) {
+  if (typeof value === "object" && value !== null && !("num" in value)) {
+    if (!("length" in value)) badCall("expected a number array");
+    return Array.from(/** @type {ArrayLike<unknown>} */ (value), item => mapNumbers(item, convert));
+  }
+  return convert(value);
+}
+
+/** @param {Functions} f64 @param {Functions} f32 */
+function installNumberForms(f64, f32) {
+  for (const [member, kinds, forms, exact] of NUMBER_FORMS) {
+    for (const functions of [f64, f32]) {
+      for (const suffix of forms) {
+        functions[member + suffix] = (...args) => {
+          if (args.length !== kinds.length) badCall(`wrong argument count: ${member}${suffix}`);
+          if (suffix === "F32") {
+            const converted = args.map((arg, i) => kinds[i] === "whole" ? arg
+              : mapNumbers(arg, value => {
+                if (typeof value !== "number") badCall("expected a number");
+                return Math.fround(value);
+              }));
+            const output = f32[member](...converted);
+            if (typeof output === "number") return Math.fround(output);
+            if (Array.isArray(output)) return Object.freeze(mapNumbers(output, Math.fround));
+            return Object.freeze(Object.fromEntries(Object.entries(output).map(([key, value]) => [key, Math.fround(value)])));
+          }
+          const ratios = args.map((arg, i) => kinds[i] === "whole" ? arg
+            : mapNumbers(arg, value => inputRatio(value, suffix === "I64")));
+          const numbers = ratios.map((arg, i) => kinds[i] === "whole" ? arg
+            : mapNumbers(arg, value => {
+              const rounded = Number(value.num) / Number(value.den);
+              if (!exact && value.den === 1n && BigInt(rounded) !== value.num) {
+                badCall("integer cannot be represented exactly as double");
+              }
+              return rounded;
+            }));
+          const plain = f64[member](...numbers);
+          return exact ? exact(...ratios) : plain;
+        };
+      }
+    }
+  }
+}
+
 /** File name of the module that the npm package ships next to this file. */
 const PACKAGED_WASM = "ricemath_extreme.wasm";
 
@@ -256,8 +339,10 @@ export async function load(source) {
         }
       };
     }
-    return Object.freeze(functions);
+    return functions;
   }
+  const f64 = precision("rm_extreme_wasm_call"), f32 = precision("rm_extreme_wasm_call_f32");
+  installNumberForms(f64, f32);
   return Object.freeze({version, exports, functionNames,
-    f64: precision("rm_extreme_wasm_call"), f32: precision("rm_extreme_wasm_call_f32")});
+    f64: Object.freeze(f64), f32: Object.freeze(f32)});
 }
